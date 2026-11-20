@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from http.client import HTTPException
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .models import LookupResult, LookupStatus
@@ -26,9 +26,17 @@ _opener = build_opener(_HttpsRedirectHandler())
 
 
 def fetch_json(
-    url: str, *, timeout: float, accept: str = "application/json"
+    url: str,
+    *,
+    timeout: float,
+    accept: str = "application/json",
+    auth_headers: dict[str, str] | None = None,
+    form: dict[str, str] | None = None,
 ) -> tuple[object, str]:
-    request = Request(url, headers={"Accept": accept, "User-Agent": "PROTEUS enrichment"})
+    data = urlencode(form).encode("ascii") if form is not None else None
+    request = Request(url, data=data, headers={"Accept": accept, "User-Agent": "PROTEUS enrichment"})
+    for name, value in (auth_headers or {}).items():
+        request.add_unredirected_header(name, value)
     try:
         with _opener.open(request, timeout=timeout) as response:
             payload = response.read(_MAX_JSON_BYTES + 1)

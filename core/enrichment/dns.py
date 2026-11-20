@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 from datetime import datetime, timezone
+from ipaddress import IPv4Address, IPv6Address
 
 from dns.exception import DNSException
 from dns.resolver import NoResolverConfiguration, NXDOMAIN, Resolver
@@ -14,6 +15,9 @@ from .names import ascii_hostname
 
 
 _SOURCE = "System DNS"
+_UNAVAILABLE = LookupResult[None](
+    LookupStatus.SOURCE_UNAVAILABLE, source=_SOURCE, detail="No DNS resolver configured"
+)
 _RECORD_TYPES = ("A", "AAAA", "MX", "NS", "TXT")
 _SPF = re.compile(r"^v=spf1(?: |$)", re.IGNORECASE)
 _DMARC = re.compile(r"^v=DMARC1(?:\s*;|$)")
@@ -67,11 +71,9 @@ def lookup_dns(domain: str, *, timeout: float = 3.0) -> DnsEnrichment:
     try:
         resolver = Resolver()
     except (NoResolverConfiguration, OSError):
-        missing = LookupResult(
-            LookupStatus.SOURCE_UNAVAILABLE, source=_SOURCE, detail="No DNS resolver configured"
-        )
         return DnsEnrichment(
-            a=missing, aaaa=missing, mx=missing, ns=missing, txt=missing, spf=missing, dmarc=missing
+            a=_UNAVAILABLE, aaaa=_UNAVAILABLE, mx=_UNAVAILABLE, ns=_UNAVAILABLE,
+            txt=_UNAVAILABLE, spf=_UNAVAILABLE, dmarc=_UNAVAILABLE,
         )
 
     results = {
@@ -80,3 +82,14 @@ def lookup_dns(domain: str, *, timeout: float = 3.0) -> DnsEnrichment:
     }
     dmarc = _lookup(resolver, f"_dmarc.{domain}.", "TXT", timeout)
     return DnsEnrichment(**results, spf=_policy(results["txt"], _SPF), dmarc=_policy(dmarc, _DMARC))
+
+
+def lookup_ptr(
+    address: IPv4Address | IPv6Address, *, timeout: float = 3.0
+) -> LookupResult[tuple[str, ...]]:
+    """Collect PTR records for the canonical reverse DNS name of an IP."""
+    try:
+        resolver = Resolver()
+    except (NoResolverConfiguration, OSError):
+        return _UNAVAILABLE
+    return _lookup(resolver, f"{address.reverse_pointer}.", "PTR", timeout)

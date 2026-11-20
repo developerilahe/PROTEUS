@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from ipaddress import IPv4Address, IPv6Address, ip_address
+from typing import TypeVar
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
 from .http import checked_now, fetch_json, lookup_error
-from .models import LookupResult, LookupStatus, Registration
+from .models import LookupResult, LookupStatus, NetworkRegistration, Registration
 from .names import ascii_hostname
 
 
 _BOOTSTRAP = "rdap.org"
+T = TypeVar("T")
 
 
 def _objects(payload: dict, field: str) -> list[dict]:
@@ -75,19 +79,43 @@ def _registration(payload: object, domain: str) -> Registration:
     )
 
 
-def lookup_rdap(domain: str, *, timeout: float = 5.0) -> LookupResult[Registration]:
-    """Look up the registrable domain and attribute data to the registry server."""
-    domain = ascii_hostname(domain)
+def _network_registration(payload: object, address: str) -> NetworkRegistration:
+    if not isinstance(payload, dict) or payload.get("objectClassName") != "ip network":
+        raise ValueError("Expected an RDAP IP network response")
+    ip = ip_address(address)
+    start = _text(payload.get("startAddress"))
+    end = _text(payload.get("endAddress"))
+    for boundary, is_start in ((start, True), (end, False)):
+        if boundary is None:
+            continue
+        bound = ip_address(boundary)
+        if bound.version != ip.version or (bound > ip if is_start else bound < ip):
+            raise ValueError("RDAP network does not cover the requested address")
+    return NetworkRegistration(
+        name=_text(payload.get("name")),
+        handle=_text(payload.get("handle")),
+        start_address=start,
+        end_address=end,
+        country_code=_text(payload.get("country")),
+    )
+
+
+def _lookup(
+    kind: str,
+    subject: str,
+    parse: Callable[[object, str], T],
+    timeout: float,
+) -> LookupResult[T]:
     checked_at = checked_now()
     source = _BOOTSTRAP
     try:
         payload, final_url = fetch_json(
-            f"https://{_BOOTSTRAP}/domain/{quote(domain, safe='')}",
+            f"https://{_BOOTSTRAP}/{kind}/{quote(subject, safe=':')}",
             timeout=timeout,
             accept="application/rdap+json, application/json",
         )
         source = urlsplit(final_url).hostname or source
-        data = _registration(payload, domain)
+        data = parse(payload, subject)
     except HTTPError as error:
         source = urlsplit(error.geturl()).hostname or source
         if error.code == 404:
@@ -104,3 +132,15 @@ def lookup_rdap(domain: str, *, timeout: float = 5.0) -> LookupResult[Registrati
     except (OSError, ValueError) as error:
         return lookup_error(error, source, checked_at)
     return LookupResult(LookupStatus.FOUND, data=data, source=source, checked_at=checked_at)
+
+
+def lookup_rdap(domain: str, *, timeout: float = 5.0) -> LookupResult[Registration]:
+    """Look up the registrable domain and attribute data to the registry server."""
+    return _lookup("domain", ascii_hostname(domain), _registration, timeout)
+
+
+def lookup_network_registration(
+    address: IPv4Address | IPv6Address, *, timeout: float = 5.0
+) -> LookupResult[NetworkRegistration]:
+    """Look up the public IP allocation at its regional Internet registry."""
+    return _lookup("ip", str(address), _network_registration, timeout)
