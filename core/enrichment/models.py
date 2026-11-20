@@ -119,3 +119,4 @@ class DomainEnrichment:
     reputation: LookupResult[Reputation] = _NOT_COLLECTED
     certificates: LookupResult[tuple[Certificate, ...]] = _NOT_COLLECTED
     infrastructure: tuple[IpInfrastructure, ...] = ()
+    collection_note: str | None = None

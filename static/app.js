@@ -212,14 +212,83 @@ function switchDossierTab(tabId) {
     if (pane) pane.classList.add("active");
 }
 
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+function lookupRows(label, result, fields = []) {
+    const status = {
+        found: "Found", no_records: "No records found", lookup_failed: "Lookup failed",
+        source_unavailable: "Source unavailable", not_collected: "Data not collected"
+    }[result.status];
+    const retry = result.retry_after_seconds == null
+        ? null : "Retry after " + result.retry_after_seconds + "s";
+    const provenance = [status, result.source, result.checked_at, result.detail, retry].filter(Boolean);
+    const rows = [[label, provenance.join(" · ")], ...fields].filter(([, value]) =>
+        value != null && value !== "" && (!Array.isArray(value) || value.length)
+    );
+    return '<div class="data-block">' + rows.map(([key, value]) =>
+        '<div class="data-row"><span class="data-label">' + escapeHtml(key)
+        + '</span><span style="overflow-wrap:anywhere">' + escapeHtml(
+            Array.isArray(value) ? value.join(", ") : value
+        ) + '</span></div>'
+    ).join("") + '</div>';
+}
+
+function liveDnsRows(enrichment) {
+    const registration = enrichment.rdap.data || {};
+    const fields = [
+        ["Registrar", registration.registrar], ["Registered", registration.registration_date],
+        ["Expires", registration.expiration_date], ["Domain status", registration.domain_statuses],
+        ["Registry nameservers", registration.nameservers]
+    ];
+    const dns = Object.entries(enrichment.dns).map(([type, result]) =>
+        lookupRows(type.toUpperCase(), result, [["Records", result.data]])
+    ).join("");
+    const certificates = enrichment.certificates.data || [];
+    const certFields = certificates.length ? [["Entries", certificates.length]] : [];
+    certificates.slice(0, 5).forEach(cert => {
+        certFields.push(["Names", cert.names], ["Issuer", cert.issuer],
+            ["Logged", cert.logged_at], ["Valid from", cert.not_before], ["Valid until", cert.not_after]);
+    });
+    if (certificates.length > 5) certFields.push(["Full list", "Available in the JSON export"]);
+    const note = enrichment.collection_note ? '<p>' + escapeHtml(enrichment.collection_note) + '</p>' : "";
+    return note + lookupRows("RDAP", enrichment.rdap, fields) + dns
+        + lookupRows("Certificate Transparency", enrichment.certificates, certFields);
+}
+
+function liveIpRows(infrastructure) {
+    if (!infrastructure.length) return '<p>No addresses available for infrastructure lookup.</p>';
+    return infrastructure.map(ip => {
+        const network = ip.registration.data || {};
+        return lookupRows(ip.address + " registration", ip.registration, [
+            ["Allocation name", network.name], ["Registry handle", network.handle],
+            ["Range start", network.start_address], ["Range end", network.end_address],
+            ["Registration country", network.country_code]
+        ]) + lookupRows(ip.address + " PTR", ip.ptr, [["Names", ip.ptr.data]]);
+    }).join("");
+}
+
+function reputationRows(result) {
+    const data = result.data || {};
+    return lookupRows("Reputation", result, [
+        ["Malicious", data.malicious], ["Suspicious", data.suspicious], ["Harmless", data.harmless],
+        ["Undetected", data.undetected], ["Matched URLs", data.matched_url_count],
+        ["Last analysis", data.last_analysis_at]
+    ]);
+}
+
 function renderDossier(f) {
     const drawer = document.getElementById("investigation-drawer");
     if (!drawer || !currentData) return;
     const impact = currentData.impact || {};
+    const live = currentData.online_enrich ? f.enrichment : null;
 
     const signalsHtml = (f.signals || []).map(s => `
         <div class="signal-item">
-            <span style="color:var(--text-dim)">${s.label}${s.evidence ? ` <span class="evidence">— ${s.evidence}</span>` : ""}</span>
+            <span style="color:var(--text-dim)">${escapeHtml(s.label)}${s.evidence ? ` <span class="evidence">— ${escapeHtml(s.evidence)}</span>` : ""}</span>
             <span class="signal-pts">+${s.points}</span>
         </div>
     `).join("");
@@ -328,11 +397,11 @@ function renderDossier(f) {
                         <div class="data-row"><span class="data-label">Defensive Cost</span><span>${impact.defensive_cost || "N/A"}</span></div>
                     </div>
                 </div>
-                <div class="section-title">Historical Timeline</div>
-                <div class="timeline">${timelineHtml}</div>
+                ${live ? "" : `<div class="section-title">Historical Timeline</div><div class="timeline">${timelineHtml}</div>`}
             </div>
 
             <div id="tab-dns" class="tab-pane">
+                ${live ? liveDnsRows(live) : `
                 <div class="section-title">DNS & Mail Posture</div>
                 <div class="data-grid">
                     <div class="data-block">
@@ -361,9 +430,11 @@ function renderDossier(f) {
                         <div class="data-row"><span class="data-label">SANs</span><span>${(tls.sans || []).join(", ") || "N/A"}</span></div>
                     </div>
                 </div>
+                `}
             </div>
 
             <div id="tab-network" class="tab-pane">
+                ${live ? liveIpRows(live.infrastructure) : `
                 <div class="section-title">IP & ASN Ownership</div>
                 <div class="data-grid">
                     <div class="data-block">
@@ -381,10 +452,11 @@ function renderDossier(f) {
                 </div>
                 <div class="section-title">Historical IPs</div>
                 <div class="data-block">${pastIpsHtml}</div>
+                `}
             </div>
 
             <div id="tab-dna" class="tab-pane">
-                ${f.dna ? `
+                ${live ? '<p>Brand DNA and drift were not collected.</p>' : f.dna ? `
                 <div class="section-title">Brand DNA Match</div>
                 <div class="data-grid">
                     <div class="data-block">
@@ -405,8 +477,7 @@ function renderDossier(f) {
             </div>
 
             <div id="tab-osint" class="tab-pane">
-                <div class="section-title">News & Advisories</div>
-                ${newsHtml}
+                ${live ? reputationRows(live.reputation) : `<div class="section-title">News & Advisories</div>${newsHtml}`}
                 <div class="section-title">External OSINT Sources</div>
                 <div class="osint-grid">${osintLinksHtml}</div>
             </div>
@@ -667,11 +738,14 @@ function renderOsintMatrixView() {
             </select>
             <span class="badge">${target.tier} · ${target.score}/100 · ${target.technique_label}</span>
         </div>
+        ${currentData.online_enrich && target.enrichment ? reputationRows(target.enrichment.reputation)
+            + liveDnsRows(target.enrichment) + liveIpRows(target.enrichment.infrastructure) : `
         <div class="osint-conclusions">
             <div class="osint-section-title" style="margin-bottom:12px;">Discovery Matrix Conclusions</div>
             ${conclusionsHtml}
         </div>
         ${sectionsHtml}
+        `}
     `;
 }
 

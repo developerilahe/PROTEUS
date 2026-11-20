@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .confusables import skeleton
+from .enrichment.models import DomainEnrichment, LookupStatus
 from .lures import RISKY_TLDS, TYPO_TLDS, lures_in, tld_of
 from .models import Candidate, DnsFacts, Finding, Signal
 from .normalize import brand_in_subdomain_only, has_mixed_script, normalize, to_ascii
@@ -130,7 +131,9 @@ def _lure_signals(candidate: Candidate) -> list[Signal]:
     return _cap(out, LURE_CAP)
 
 
-def _infra_signals(facts: DnsFacts | None, candidate: Candidate) -> list[Signal]:
+def _infra_signals(
+    facts: DnsFacts | None, candidate: Candidate, enrichment: DomainEnrichment | None
+) -> list[Signal]:
     out: list[Signal] = []
     if facts is not None:
         if facts.a_records or facts.aaaa_records:
@@ -139,12 +142,17 @@ def _infra_signals(facts: DnsFacts | None, candidate: Candidate) -> list[Signal]
         if facts.mx_records:
             out.append(_sig("mx_present", "Mail-enabled (MX present)", 4,
                             ", ".join(facts.mx_records[:2])))
-        if not facts.spf:
+        if enrichment is None and not facts.spf:
             out.append(_sig("spf_absent", "SPF record absent or weak", 2))
-        if not facts.dmarc:
+        if enrichment is None and not facts.dmarc:
             out.append(_sig("dmarc_absent", "DMARC record absent", 2))
         if facts.created_days_ago is not None and facts.created_days_ago < 30:
             out.append(_sig("fresh_domain", f"Registered {facts.created_days_ago}d ago", 2))
+    if enrichment is not None and facts and facts.is_live:
+        if enrichment.dns.spf.status == LookupStatus.NO_RECORDS:
+            out.append(_sig("spf_absent", "SPF record absent", 2))
+        if enrichment.domain == enrichment.registrable and enrichment.dns.dmarc.status == LookupStatus.NO_RECORDS:
+            out.append(_sig("dmarc_absent", "DMARC record absent", 2))
     tld = tld_of(candidate.registrable)
     if tld in RISKY_TLDS or tld in TYPO_TLDS:
         out.append(_sig("risky_tld", f"Risky/typo TLD .{tld}", 2))
@@ -171,6 +179,8 @@ def analyze_candidate(
     candidate: Candidate,
     facts: DnsFacts | None,
     allowlist: set[str] | frozenset[str] | None = None,
+    *,
+    enrichment: DomainEnrichment | None = None,
 ) -> Finding | None:
     if candidate.registrable.lower() == normalize(brand):
         return None
@@ -185,7 +195,7 @@ def analyze_candidate(
         [_technique_signal(candidate)]
         + _similarity_signals(brand, candidate)
         + _lure_signals(candidate)
-        + _infra_signals(facts, candidate)
+        + _infra_signals(facts, candidate, enrichment)
     )
 
     total = sum(s.points for s in signals)

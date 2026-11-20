@@ -1,12 +1,14 @@
+from dataclasses import asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from fastapi.staticfiles import StaticFiles
 
 from fastapi import FastAPI, Response, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from core.enrichment.cache import EnrichmentCache
+from core.normalize import to_ascii
 from core.permutations import generate
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
@@ -35,6 +37,7 @@ BASE_DIR = Path(__file__).parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 FIXTURE = BASE_DIR / "data" / "fixtures" / "dns_fixture.json"
+ENRICHMENT_CACHE = EnrichmentCache()
 STATIC_DIR.mkdir(exist_ok=True)
 
 
@@ -49,19 +52,26 @@ class ScanRequest(BaseModel):
 
 @app.post("/api/scan")
 def scan_brand(req: ScanRequest):
-    resolver = DynamicResolver(FIXTURE, online=req.online_enrich)
+    resolver = DynamicResolver(FIXTURE, online=req.online_enrich, cache=ENRICHMENT_CACHE)
     candidates = generate(req.brand, max_candidates=2000)
-    allowlist = set(a.lower() for a in req.allowlist)
-    allowlist.add(req.brand.lower())
+    allowlist = {to_ascii(name) for name in req.allowlist}
+    allowlist.add(to_ascii(req.brand))
 
     findings = []
+    enrichments = {}
+    if req.online_enrich:
+        candidates.sort(key=lambda candidate: -candidate.weight)
     for c in candidates:
-        if c.registrable.lower() in allowlist:
+        if to_ascii(c.registrable) in allowlist:
             continue
-        facts = resolver.lookup(c.registrable)
-        f = analyze_candidate(req.brand, c, facts, allowlist=allowlist)
+        facts, enrichment = resolver.resolve(c.ascii_form, c.registrable)
+        f = analyze_candidate(
+            req.brand, c, facts, allowlist=allowlist,
+            enrichment=enrichment if req.online_enrich else None,
+        )
         if f:
             findings.append(f)
+            enrichments[c.domain] = enrichment
 
     ordered = sort_findings(findings)
     geo = build_geo_data(ordered)
@@ -72,12 +82,16 @@ def scan_brand(req: ScanRequest):
     now = datetime.now(timezone.utc)
 
     for f in ordered:
-        dna = get_brand_dna(req.brand, f, req.scan_pass)
-        precrime = get_precrime_risk(f)
-        drift, drift_data = get_drift_status(f, req.scan_pass)
+        enrichment = enrichments[f.candidate.domain]
+        dna, precrime, drift, drift_data = None, None, False, None
+        timeline, osint_matrix = [], {"sections": [], "conclusions": {}}
+        if not req.online_enrich:
+            dna = get_brand_dna(req.brand, f, req.scan_pass)
+            precrime = get_precrime_risk(f)
+            drift, drift_data = get_drift_status(f, req.scan_pass)
+            timeline = get_historical_timeline(f)
+            osint_matrix = build_osint_matrix(req.brand, f)
         osint = get_osint_intel(req.brand, f, req.online_enrich)
-        timeline = get_historical_timeline(f)
-        osint_matrix = build_osint_matrix(req.brand, f)
 
         is_live = bool(f.facts and f.facts.is_live)
         if drift:
@@ -86,10 +100,19 @@ def scan_brand(req: ScanRequest):
             status = "PRECRIME"
         elif is_live:
             status = "LIVE INFRA"
+        elif req.online_enrich:
+            status = "NOT COLLECTED" if enrichment.collection_note else "NO LIVE DNS EVIDENCE"
         else:
             status = "UNRESOLVED"
 
         facts = f.facts
+        registration_date = None
+        last_checked = now.isoformat()
+        if req.online_enrich:
+            registration_date = enrichment.rdap.data.registration_date if enrichment.rdap.data else None
+            last_checked = enrichment.rdap.checked_at
+        elif facts and facts.created_days_ago is not None:
+            registration_date = (now - timedelta(days=facts.created_days_ago)).isoformat()
         results.append({
             "domain": f.candidate.domain,
             "punycode": f.candidate.ascii_form,
@@ -105,6 +128,7 @@ def scan_brand(req: ScanRequest):
             "initial_importance": f.candidate.importance,
             "initial_weight": f.candidate.weight,
             "status": status,
+            "enrichment": asdict(enrichment),
             "osint": osint,
             "osint_matrix": osint_matrix,
             "timeline": timeline,
@@ -137,10 +161,8 @@ def scan_brand(req: ScanRequest):
                 "created_days_ago": facts.created_days_ago
                 if facts and facts.created_days_ago is not None
                 else None,
-                "first_seen": (now - timedelta(days=facts.created_days_ago)).isoformat()
-                if facts and facts.created_days_ago is not None
-                else None,
-                "last_checked": now.isoformat(),
+                "first_seen": registration_date,
+                "last_checked": last_checked,
             },
             "tls": {
                 "issuer": facts.tls_issuer if facts and facts.tls_issuer else "N/A",
@@ -156,8 +178,9 @@ def scan_brand(req: ScanRequest):
             "drift_data": drift_data,
         })
 
-    app.state.last_scan = {
+    scan = {
         "brand": req.brand,
+        "online_enrich": req.online_enrich,
         "generated": len(candidates),
         "tiers": tier_counts(ordered),
         "impact": impact,
@@ -166,7 +189,8 @@ def scan_brand(req: ScanRequest):
         "clusters": clusters,
         "raw_findings": ordered,
     }
-    return app.state.last_scan
+    app.state.last_scan = scan
+    return scan
 
 
 @app.get("/api/export/csv")
@@ -187,7 +211,10 @@ def get_json():
     if not scan:
         return Response("No scan data available", status_code=404)
     return Response(
-        export_json(scan["raw_findings"], scan["brand"]),
+        export_json(
+            scan["raw_findings"], scan["brand"],
+            enrichments={finding["domain"]: finding["enrichment"] for finding in scan["findings"]},
+        ),
         media_type="application/json",
         headers={"Content-Disposition": "attachment; filename=proteus_triage.json"},
     )

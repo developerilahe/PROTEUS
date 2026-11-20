@@ -234,7 +234,7 @@ def _osint_links(brand: str, finding: Finding) -> dict[str, list[dict]]:
 
 def get_osint_intel(brand: str, finding: Finding, online: bool) -> dict:
     return {
-        "intel": _news_items(brand, finding),
+        "intel": [] if online else _news_items(brand, finding),
         "links": _osint_links(brand, finding),
         "live_enrich_requested": bool(online),
         "source": finding.facts.source if finding.facts else "NO DATA",

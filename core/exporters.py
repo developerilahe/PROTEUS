@@ -5,7 +5,7 @@ import csv
 import io
 import json
 from datetime import datetime, timezone
-from typing import Iterable
+from typing import Iterable, Mapping
 
 from .models import Finding
 from .triage import sort_findings
@@ -56,12 +56,20 @@ def export_csv(findings: Iterable[Finding]) -> str:
     return buf.getvalue()
 
 
-def export_json(findings: Iterable[Finding], brand: str | None = None) -> str:
+def export_json(
+    findings: Iterable[Finding], brand: str | None = None, *,
+    enrichments: Mapping[str, dict] | None = None,
+) -> str:
     ordered = sort_findings(findings)
+    records = [_finding_to_dict(f) for f in ordered]
+    if enrichments is not None:
+        for record in records:
+            if record["domain"] in enrichments:
+                record["enrichment"] = enrichments[record["domain"]]
     payload = {
         "brand": brand,
         "count": len(ordered),
-        "findings": [_finding_to_dict(f) for f in ordered],
+        "findings": records,
     }
     return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
 
