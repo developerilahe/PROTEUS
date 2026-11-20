@@ -204,3 +204,7 @@ def analyze_candidate(
         similarity_pct=similarity_pct,
         mutation_type=_mutation_type(candidate),
     )
+
+
+# Export the unified analytical assessment
+from core.analysis import assess_domain  # noqa: E402
