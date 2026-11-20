@@ -500,17 +500,6 @@ def extract_form_evidence_signals(
                 )
             )
 
-    # Fallback to DNA login form indicator if inspection wasn't performed
-    elif dna and dna.get("login_form") and not signals:
-        signals.append(
-            create_signal(
-                key="credential_form",
-                label="Authentication / login form detected on page",
-                points=12,
-                evidence="Heuristic scan identified credential entry fields",
-            )
-        )
-
     return _cap_category_signals(signals, CATEGORY_CAPS["credential_form"])
 
 
