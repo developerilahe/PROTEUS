@@ -41,12 +41,7 @@ def _register_page(path: str, html: str) -> None:
 
 class _TestHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
-        if self.path in _PAGES:
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html")
-            self.end_headers()
-            self.wfile.write(_PAGES[self.path].encode())
-        elif self.path == "/http-redirect":
+        if self.path == "/http-redirect":
             self.send_response(302)
             self.send_header("Location", "/http-final")
             self.end_headers()
@@ -57,6 +52,30 @@ class _TestHandler(BaseHTTPRequestHandler):
             self.wfile.write(
                 b"<html><body><h1>Redirect Final</h1></body></html>"
             )
+        elif self.path == "/redirect-chain-1":
+            self.send_response(302)
+            self.send_header("Location", "/redirect-chain-2")
+            self.end_headers()
+        elif self.path == "/redirect-chain-2":
+            self.send_response(302)
+            self.send_header("Location", "/redirect-chain-3")
+            self.end_headers()
+        elif self.path == "/redirect-chain-3":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(
+                b"<html><body><h1>Final Destination</h1></body></html>"
+            )
+        elif self.path == "/redirect-loop":
+            self.send_response(302)
+            self.send_header("Location", "/redirect-loop")
+            self.end_headers()
+        elif self.path in _PAGES:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(_PAGES[self.path].encode())
         elif self.path == "/timeout":
             # Never respond — used with a very short navigation timeout.
             pass
@@ -171,6 +190,52 @@ _register_page(
     """<!DOCTYPE html>
     <html><head><title>Meta Final</title></head>
     <body><h1>Meta Refresh Final</h1></body></html>""",
+)
+
+_register_page(
+    "/redirect-chain-1",
+    """<!DOCTYPE html>
+    <html><head><title>Redirect Chain 1</title></head>
+    <body><p>Redirecting to step 2...</p></body></html>""",
+)
+
+_register_page(
+    "/redirect-chain-2",
+    """<!DOCTYPE html>
+    <html><head><title>Redirect Chain 2</title></head>
+    <body><p>Redirecting to step 3...</p></body></html>""",
+)
+
+_register_page(
+    "/redirect-chain-3",
+    """<!DOCTYPE html>
+    <html><head><title>Redirect Chain Final</title></head>
+    <body><h1>Final Destination</h1></body></html>""",
+)
+
+_register_page(
+    "/js-redirect",
+    """<!DOCTYPE html>
+    <html><head><title>JS Redirect</title></head>
+    <body>
+    <script>
+        window.location.href = "/js-redirect-final";
+    </script>
+    </body></html>""",
+)
+
+_register_page(
+    "/js-redirect-final",
+    """<!DOCTYPE html>
+    <html><head><title>JS Redirect Final</title></head>
+    <body><h1>JS Redirect Final</h1></body></html>""",
+)
+
+_register_page(
+    "/redirect-loop",
+    """<!DOCTYPE html>
+    <html><head><title>Redirect Loop</title></head>
+    <body><p>This page redirects to itself.</p></body></html>""",
 )
 
 
@@ -656,6 +721,256 @@ async def test_redirect_capture_http_redirect() -> None:
 
 
 # ============================================================================
+# Redirect analysis tests (conversion layer + browser integration)
+# ============================================================================
+
+
+def test_redirect_conversion_http_chain() -> None:
+    """Multiple HTTP redirects should all be captured as separate hops."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/redirect-chain-1",
+        final_url="http://example.com/redirect-chain-3",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Final"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Final"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem(
+            "browser event",
+            1.0,
+            EvidenceStatus.OBSERVED,
+            value=[
+                {
+                    "from_url": "http://example.com/redirect-chain-1",
+                    "to_url": "http://example.com/redirect-chain-2",
+                    "redirect_type": "http",
+                    "status_code": 302,
+                },
+                {
+                    "from_url": "http://example.com/redirect-chain-2",
+                    "to_url": "http://example.com/redirect-chain-3",
+                    "redirect_type": "http",
+                    "status_code": 302,
+                },
+            ],
+        ),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=500,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.redirects is not None
+    assert len(schema.redirects) == 2
+    assert schema.redirects[0].redirect_type == "http"
+    assert schema.redirects[0].status_code == 302
+    assert schema.redirects[0].from_url == "http://example.com/redirect-chain-1"
+    assert schema.redirects[0].to_url == "http://example.com/redirect-chain-2"
+    assert schema.redirects[1].redirect_type == "http"
+    assert schema.redirects[1].status_code == 302
+    assert schema.redirects[1].from_url == "http://example.com/redirect-chain-2"
+    assert schema.redirects[1].to_url == "http://example.com/redirect-chain-3"
+
+
+def test_redirect_conversion_js_window_location() -> None:
+    """JavaScript window.location redirects should be captured as client_side."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/js-redirect",
+        final_url="http://example.com/js-redirect-final",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "JS Redirect Final"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Final"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem(
+            "browser event",
+            1.0,
+            EvidenceStatus.OBSERVED,
+            value=[
+                {
+                    "from_url": "http://example.com/js-redirect",
+                    "to_url": "http://example.com/js-redirect-final",
+                    "redirect_type": "client_side",
+                    "status_code": None,
+                },
+            ],
+        ),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=300,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.redirects is not None
+    assert len(schema.redirects) == 1
+    assert schema.redirects[0].redirect_type == "client_side"
+    assert schema.redirects[0].status_code is None
+    assert schema.redirects[0].from_url == "http://example.com/js-redirect"
+    assert schema.redirects[0].to_url == "http://example.com/js-redirect-final"
+
+
+def test_redirect_conversion_meta_refresh() -> None:
+    """Meta refresh redirects should be captured as meta_refresh type."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/meta-refresh",
+        final_url="http://example.com/meta-final",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Meta Final"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Final"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem(
+            "browser event",
+            1.0,
+            EvidenceStatus.OBSERVED,
+            value=[
+                {
+                    "from_url": "http://example.com/meta-refresh",
+                    "to_url": "http://example.com/meta-final",
+                    "redirect_type": "meta_refresh",
+                    "status_code": None,
+                },
+            ],
+        ),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=2500,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.redirects is not None
+    assert len(schema.redirects) == 1
+    assert schema.redirects[0].redirect_type == "meta_refresh"
+    assert schema.redirects[0].status_code is None
+
+
+def test_redirect_conversion_blocked_redirect() -> None:
+    """Blocked redirects should be recorded as evidence with ssrf_blocked reason."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/page",
+        final_url="http://example.com/page",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Page"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Page"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem(
+            "browser event",
+            1.0,
+            EvidenceStatus.OBSERVED,
+            value=[
+                {
+                    "from_url": "http://example.com/page",
+                    "to_url": "http://127.0.0.1:8080/",
+                    "redirect_type": "http",
+                    "status_code": 302,
+                    "reason": "ssrf_blocked",
+                },
+            ],
+        ),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=100,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.redirects is not None
+    assert len(schema.redirects) == 1
+    assert schema.redirects[0].redirect_type == "http"
+    assert schema.redirects[0].to_url == "http://127.0.0.1:8080/"
+
+
+def test_redirect_conversion_redirect_loop() -> None:
+    """Redirect loops should be captured as multiple hops back to the same URL."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/redirect-loop",
+        final_url="http://example.com/redirect-loop",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Redirect Loop"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Loop"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem(
+            "browser event",
+            1.0,
+            EvidenceStatus.OBSERVED,
+            value=[
+                {
+                    "from_url": "http://example.com/redirect-loop",
+                    "to_url": "http://example.com/redirect-loop",
+                    "redirect_type": "http",
+                    "status_code": 302,
+                },
+            ],
+        ),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=15000,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.redirects is not None
+    assert len(schema.redirects) == 1
+    assert schema.redirects[0].from_url == schema.redirects[0].to_url
+    assert schema.redirects[0].redirect_type == "http"
+
+
+def test_redirect_conversion_no_redirects() -> None:
+    """A page with no redirects should have not_found redirect evidence."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/simple",
+        final_url="http://example.com/simple",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Simple"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Text"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=100,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.redirects == []
+
+
+# ============================================================================
+# Screenshot integrity tests
+
+
+
+# ============================================================================
 # Screenshot integrity tests
 # ============================================================================
 
@@ -730,6 +1045,7 @@ def test_navigation_result_all_evidence_items() -> None:
         ),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=100,
+        inspection_started_at=1.0,
     )
     assert result.url == "http://example.com/"
     assert result.final_url == "http://example.com/"

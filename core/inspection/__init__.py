@@ -11,7 +11,12 @@ are intentionally out of scope for this phase.
 
 from __future__ import annotations
 
-from .browser import BrowserService, InspectionError, NavigationBlocked
+from .browser import (
+    BrowserService,
+    InspectionError,
+    NavigationBlocked,
+    navigation_result_to_schema,
+)
 from .models import (
     EvidenceItem,
     EvidenceStatus,
@@ -29,5 +34,6 @@ __all__ = [
     "NavigationBlocked",
     "NavigationResult",
     "is_destination_allowed",
+    "navigation_result_to_schema",
     "validate_url_scheme",
 ]

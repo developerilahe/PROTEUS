@@ -191,6 +191,7 @@ def test_navigation_result_fields() -> None:
         screenshots={},
         errors=(),
         duration_ms=100,
+        inspection_started_at=1.0,
     )
     assert result.url == "http://example.com/"
     assert result.final_url == "http://example.com/"
@@ -215,6 +216,7 @@ def test_navigation_result_blocked() -> None:
         duration_ms=0,
         blocked=True,
         block_reason="loopback",
+        inspection_started_at=1.0,
     )
     assert result.blocked is True
     assert result.block_reason == "loopback"

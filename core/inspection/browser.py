@@ -32,6 +32,7 @@ import asyncio
 import hashlib
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -54,6 +55,14 @@ from .network import (
     is_destination_allowed,
     is_redirect_destination_allowed,
     validate_url_scheme,
+)
+
+from core.schemas import (
+    FormEvidenceSchema,
+    FormFieldSchema,
+    InspectionResultSchema,
+    RedirectHopSchema,
+    ScreenshotRefSchema,
 )
 
 _CHROMIUM_LAUNCH_ARGS: tuple[str, ...] = (
@@ -729,6 +738,7 @@ class BrowserService:
                     screenshots=screenshots_evidence,
                     errors=errors_evidence,
                     duration_ms=duration_ms,
+                    inspection_started_at=start_time,
                 )
 
             except NavigationBlocked:
@@ -748,3 +758,138 @@ class BrowserService:
                         await context.close()
                     except Exception:  # noqa: BLE001
                         pass
+
+
+def navigation_result_to_schema(
+    result: NavigationResult, brand: str | None = None
+) -> InspectionResultSchema:
+    """Convert an internal ``NavigationResult`` to the public
+    ``InspectionResultSchema`` API contract.
+
+    Every ``EvidenceItem`` observation is mapped to its flat value when the
+    status is ``observed``; otherwise a safe default is used (None, "", [],
+    {}). Screenshot references expose only the ``reference_id`` as the
+    ``path`` field — never an actual filesystem path.
+    """
+
+    def _evidence_value(evidence: EvidenceItem, default: Any) -> Any:
+        if evidence.status == EvidenceStatus.OBSERVED:
+            return evidence.value if evidence.value is not None else default
+        return default
+
+    domain = urlsplit(result.url).hostname or ""
+    final_domain = urlsplit(result.final_url).hostname or domain
+
+    # Title
+    title_value = _evidence_value(result.title, None)
+    title_str: str | None = title_value if isinstance(title_value, str) else None
+
+    # Visible text
+    visible_text_value = _evidence_value(result.visible_text, "")
+    visible_text_str: str = (
+        visible_text_value if isinstance(visible_text_value, str) else ""
+    )
+
+    # Metadata
+    metadata_value = _evidence_value(result.metadata, {})
+    metadata_dict: dict[str, str] = (
+        metadata_value if isinstance(metadata_value, dict) else {}
+    )
+
+    # Brand mentions
+    mentions_value = _evidence_value(result.brand_mentions, [])
+    brand_mentions_list: list[str] = (
+        mentions_value if isinstance(mentions_value, list) else []
+    )
+
+    # Forms
+    forms_value = _evidence_value(result.forms, [])
+    forms_list: list[FormEvidenceSchema] = []
+    if isinstance(forms_value, list):
+        for idx, form in enumerate(forms_value):
+            if not isinstance(form, dict):
+                continue
+            fields_value = form.get("fields", [])
+            fields_list: list[FormFieldSchema] = []
+            if isinstance(fields_value, list):
+                for f in fields_value:
+                    if not isinstance(f, dict):
+                        continue
+                    fields_list.append(
+                        FormFieldSchema(
+                            name=f.get("name"),
+                            type=f.get("type"),
+                            autocomplete=f.get("autocomplete"),
+                            placeholder=f.get("placeholder"),
+                            required=bool(f.get("required", False)),
+                        )
+                    )
+            forms_list.append(
+                FormEvidenceSchema(
+                    form_index=idx,
+                    action=form.get("action"),
+                    method=form.get("method"),
+                    fields=fields_list,
+                    external_destination=bool(form.get("external_destination", False)),
+                    destination_domain=form.get("destination_domain"),
+                    form_type=form.get("form_type"),
+                )
+            )
+
+    # Redirects
+    redirects_value = _evidence_value(result.redirects, [])
+    redirects_list: list[RedirectHopSchema] = []
+    if isinstance(redirects_value, list):
+        for r in redirects_value:
+            if not isinstance(r, dict):
+                continue
+            redirects_list.append(
+                RedirectHopSchema(
+                    from_url=r.get("from_url", ""),
+                    to_url=r.get("to_url", ""),
+                    status_code=r.get("status_code"),
+                    redirect_type=r.get("redirect_type", "client_side"),
+                )
+            )
+
+    # Screenshots — reference_id is used as path (never a filesystem path)
+    screenshots_value = _evidence_value(result.screenshots, {})
+    screenshots_dict: dict[str, ScreenshotRefSchema] = {}
+    if isinstance(screenshots_value, dict):
+        for kind, ref in screenshots_value.items():
+            if not isinstance(ref, dict):
+                continue
+            screenshots_dict[kind] = ScreenshotRefSchema(
+                kind=ref.get("kind", kind),
+                path=ref.get("reference_id", ""),
+                sha256=ref.get("sha256", ""),
+                timestamp=datetime.fromtimestamp(
+                    ref.get("timestamp", 0), tz=timezone.utc
+                ),
+                width=int(ref.get("width", 0)),
+                height=int(ref.get("height", 0)),
+            )
+
+    # Errors
+    errors_value = _evidence_value(result.errors, [])
+    errors_list: list[str] = (
+        errors_value if isinstance(errors_value, list) else []
+    )
+
+    return InspectionResultSchema(
+        domain=domain,
+        url=result.url,
+        final_url=result.final_url,
+        title=title_str,
+        visible_text=visible_text_str,
+        metadata=metadata_dict,
+        brand_mentions=brand_mentions_list,
+        forms=forms_list,
+        redirects=redirects_list,
+        screenshots=screenshots_dict,
+        errors=errors_list,
+        timestamp=datetime.fromtimestamp(
+            result.inspection_started_at, tz=timezone.utc
+        ),
+        inspection_duration_ms=result.duration_ms,
+    )

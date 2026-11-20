@@ -115,5 +115,6 @@ class NavigationResult:
     screenshots: EvidenceItem
     errors: EvidenceItem
     duration_ms: int
+    inspection_started_at: float
     blocked: bool = False
     block_reason: str | None = None
