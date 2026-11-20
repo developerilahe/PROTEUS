@@ -1,5 +1,6 @@
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
+from fastapi.staticfiles import StaticFiles
 
 from fastapi import FastAPI, Response, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -31,7 +32,8 @@ from core.exporters import (
 app = FastAPI(title="PROTEUS - Threat Intel")
 
 BASE_DIR = Path(__file__).parent
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 FIXTURE = BASE_DIR / "data" / "fixtures" / "dns_fixture.json"
 STATIC_DIR.mkdir(exist_ok=True)
 
