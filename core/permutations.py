@@ -19,7 +19,7 @@ TECHNIQUES: dict[str, dict] = {
     "tld_substitution": {"importance": "High", "weight": 70, "family": "tld"},
     "homoglyph": {"importance": "Very High", "weight": 90, "family": "homoglyph"},
     "idn_punycode": {"importance": "Very High", "weight": 90, "family": "homoglyph"},
-    "subdomain_impersonation": {"importance": "High", "weight": 65, "family": "subdomain"},
+    "subdomain_impersonation": {"importance": "High", "weight": 80, "family": "subdomain"},
     "brand_abbreviation": {"importance": "Medium", "weight": 45, "family": "keyword"},
     "brand_geography": {"importance": "Medium", "weight": 50, "family": "keyword"},
     "brand_service": {"importance": "High", "weight": 70, "family": "keyword"},
@@ -279,10 +279,12 @@ def _gen_abbreviation(label: str, tld: str) -> list[Candidate]:
         out.append(_emit(
             _join(first + rest[1:], tld),
             "brand_abbreviation", "drop_inner_letter",
+            index="1",
         ))
     out.append(_emit(
         _join(first + rest[-2:], tld),
         "brand_abbreviation", "first_plus_last_two",
+        index="last_two",
     ))
     for tok in ("login", "secure", "verify"):
         out.append(_emit(

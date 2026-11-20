@@ -206,6 +206,19 @@
       "dmarc": null,
       "created_days_ago": 3,
       "registrar": "namecheap"
+    },
+    "login-portal.xyz": {
+      "a_records": ["185.220.101.5"],
+      "mx_records": ["10 mx.login-portal.xyz"],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 4,
+      "registrar": "cheapregistrar",
+      "asn": "AS208091",
+      "asn_org": "HostSlick",
+      "country": "NL",
+      "infra_role": "Bulletproof/High-Risk Hosting",
+      "tls_issuer": "Let's Encrypt"
     }
   }
 }
