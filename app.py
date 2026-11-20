@@ -352,29 +352,40 @@ def get_misp(scan_id: UUID, domain: str):
     if not job or not job.results:
         return Response("No scan data available", status_code=404)
     for f in job.results.findings:
-        if f.candidate.domain == domain:
+        # Match by either Unicode domain or ASCII form (Punycode)
+        if f.candidate.domain == domain or f.candidate.ascii_form == domain:
+            # Use the finding's candidate object directly (handles encoding)
+            candidate_obj = type('obj', (object,), {
+                'domain': f.candidate.domain,
+                'ascii_form': f.candidate.ascii_form,
+                'technique': f.candidate.technique,
+            })()
+            facts_obj = None
+            if f.facts:
+                facts_obj = type('obj', (object,), {
+                    'a_records': f.facts.a_records,
+                    'asn': f.facts.asn,
+                    'tls_fingerprint': f.facts.tls_fingerprint,
+                })()
             finding_obj = type('obj', (object,), {
-                'candidate': type('obj', (object,), {
-                    'domain': f.candidate.domain,
-                    'ascii_form': f.candidate.ascii_form,
-                })(),
-                'facts': type('obj', (object,), {
-                    'a_records': f.facts.a_records if f.facts else (),
-                    'asn': f.facts.asn if f.facts else None,
-                    'tls_fingerprint': f.facts.tls_fingerprint if f.facts else None,
-                })() if f.facts else None,
+                'candidate': candidate_obj,
+                'facts': facts_obj,
                 'tier': f.tier,
                 'score': f.score,
-                'candidate': type('obj', (object,), {
-                    'technique': f.candidate.technique,
-                })(),
             })()
-            misp = generate_misp_event(finding_obj)
+            try:
+                misp = generate_misp_event(finding_obj)
+            except Exception as e:
+                import traceback
+                traceback.print_exc()
+                raise HTTPException(status_code=500, detail=str(e))
             import json as _json
+            # Use ASCII-safe filename (use ascii_form or sanitized domain)
+            safe_domain = f.candidate.ascii_form.replace(".", "_")
             return Response(
                 _json.dumps(misp, indent=2),
                 media_type="application/json",
-                headers={"Content-Disposition": f"attachment; filename=proteus_misp_{domain}.json"},
+                headers={"Content-Disposition": f"attachment; filename=proteus_misp_{safe_domain}.json"},
             )
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
 
