@@ -75,6 +75,15 @@ def export_json(
 
 
 def _finding_to_dict(f: Finding) -> dict:
+    inspection = getattr(f, "inspection", None)
+    if inspection is not None:
+        try:
+            inspection = inspection.model_dump()
+            # Convert datetime to ISO string for JSON serialization
+            if isinstance(inspection.get("timestamp"), datetime):
+                inspection["timestamp"] = inspection["timestamp"].isoformat()
+        except AttributeError:
+            inspection = dict(inspection)
     return {
         "domain": f.candidate.domain,
         "ascii_form": f.candidate.ascii_form,
@@ -94,6 +103,9 @@ def _finding_to_dict(f: Finding) -> dict:
             {"key": s.key, "label": s.label, "points": s.points, "evidence": s.evidence}
             for s in f.signals
         ],
+        "inspection": inspection,
+        "initial_score": getattr(f, "initial_score", None),
+        "initial_tier": getattr(f, "initial_tier", None),
     }
 
 

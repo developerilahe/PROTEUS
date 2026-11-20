@@ -123,6 +123,9 @@ class FindingSchema(BaseModel):
     drift: bool = False
     drift_data: dict[str, Any] | None = None
     inspection: InspectionResultSchema | None = None
+    initial_score: int | None = None
+    initial_tier: Tier | None = None
+    initial_signals: list[SignalSchema] | None = None
 
 
 class ScanRequest(BaseModel):

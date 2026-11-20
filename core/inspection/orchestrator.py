@@ -41,13 +41,16 @@ class InspectionOrchestrator:
         return self._max_inspections
 
     def _is_eligible(self, finding: Finding) -> bool:
-        """A finding is eligible for inspection if it has live DNS infrastructure.
+        """A finding is eligible for inspection if it has live web infrastructure.
 
-        Domains without A/AAAA/MX records cannot host a website worth
-        inspecting, and inspecting them wastes browser resources.
+        Requires at least one A or AAAA record. MX-only domains (mail servers
+        without web hosting) are not eligible, as they cannot serve a website
+        for the browser to inspect.
         """
         facts = finding.facts
-        return facts is not None and facts.is_live
+        if facts is None:
+            return False
+        return bool(facts.a_records or facts.aaaa_records)
 
     async def inspect_findings(
         self,

@@ -16,6 +16,7 @@ from core.permutations import generate
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.triage import sort_findings, tier_counts
+from core.models import TIER_ORDER
 from core.intel import (
     get_brand_dna,
     get_precrime_risk,
@@ -27,6 +28,7 @@ from core.intel import (
     calculate_aggregate_impact,
     build_osint_matrix,
 )
+from core.analysis import assess_domain
 from core.exporters import (
     export_csv,
     export_json,
@@ -189,6 +191,13 @@ def _to_finding_schema(
     scan_pass: int,
     online_enrich: bool,
     inspection_result: InspectionResultSchema | None = None,
+    initial_score: int | None = None,
+    initial_tier: Tier | None = None,
+    initial_signals: list[SignalSchema] | None = None,
+    final_score: int | None = None,
+    final_tier: Tier | None = None,
+    final_signals: list[SignalSchema] | None = None,
+    confidence_score: int | None = None,
 ) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
     precrime = get_precrime_risk(f)
@@ -207,13 +216,27 @@ def _to_finding_schema(
     else:
         status = Status.UNRESOLVED
 
+    # Use final assessment values if available, otherwise fall back to initial.
+    final_score_val = final_score if final_score is not None else f.score
+    final_tier_val = final_tier if final_tier is not None else f.tier
+    final_signals_val = (
+        [_to_signal_schema(s) for s in final_signals]
+        if final_signals is not None
+        else [_to_signal_schema(s) for s in f.signals]
+    )
+    initial_signals_val = (
+        [_to_signal_schema(s) for s in initial_signals]
+        if initial_signals is not None
+        else None
+    )
+
     return FindingSchema(
         brand=brand,
         candidate=_to_candidate_schema(f.candidate),
         facts=_to_dns_facts_schema(f.facts),
-        signals=[_to_signal_schema(s) for s in f.signals],
-        tier=f.tier,
-        score=f.score,
+        signals=final_signals_val,
+        tier=final_tier_val,
+        score=final_score_val,
         similarity_pct=f.similarity_pct,
         mutation_type=f.mutation_type,
         status=status,
@@ -225,6 +248,10 @@ def _to_finding_schema(
         drift=drift,
         drift_data=drift_data,
         inspection=inspection_result,
+        initial_score=initial_score if initial_score is not None else f.score,
+        initial_tier=initial_tier if initial_tier is not None else f.tier,
+        initial_signals=initial_signals_val,
+        confidence_score=confidence_score,
     )
 
 
@@ -282,16 +309,91 @@ async def run_scan_job(scan_id: UUID):
             job.current_step = "inspection failed"
             job.updated_at = datetime.now(timezone.utc)
 
-    finding_schemas = [
-        _to_finding_schema(
-            f,
-            req.brand,
-            req.scan_pass.value,
-            req.online_enrich,
-            inspection_result=inspection_results.get(f.candidate.domain),
+    # Evidence-aware final reassessment: call assess_domain() for findings
+    # that were inspected, using actual InspectionResultSchema observations.
+    # Findings without inspection keep their initial assessment.
+    final_assessments: dict[str, dict[str, Any]] = {}
+    if req.inspect_websites and inspection_results:
+        # Build a domain -> related count map from clusters
+        domain_cluster_count: dict[str, int] = {}
+        for cluster in clusters:
+            members = cluster.get("members", [])
+            cluster_size = len(members)
+            for m in members:
+                m_domain = m.get("domain", "") if isinstance(m, dict) else str(m)
+                domain_cluster_count[m_domain] = cluster_size
+
+        for f in ordered:
+            insp = inspection_results.get(f.candidate.domain)
+            if insp is None:
+                continue
+            assessment = assess_domain(
+                brand=req.brand,
+                candidate=f.candidate,
+                dns_facts=f.facts,
+                inspection=insp.model_dump(),
+                threat_intel=None,
+                dna=get_brand_dna(req.brand, f, req.scan_pass.value),
+                related_domains_count=domain_cluster_count.get(
+                    f.candidate.domain, 0
+                ),
+            )
+            final_assessments[f.candidate.domain] = assessment
+
+    # Re-sort findings by final scores (assessment-adjusted where available).
+    def _final_score(finding: FindingSchema) -> int:
+        return final_assessments.get(finding.candidate.domain, {}).get(
+            "risk_score", finding.score
         )
-        for f in ordered
-    ]
+
+    ordered_final = sorted(
+        ordered,
+        key=lambda f: (
+            TIER_ORDER.get(
+                final_assessments.get(f.candidate.domain, {}).get("severity", f.tier),
+                TIER_ORDER.get(f.tier, 3),
+            ),
+            -_final_score(f),
+            f.candidate.registrable,
+        ),
+    )
+
+    finding_schemas = []
+    for f in ordered_final:
+        assessment = final_assessments.get(f.candidate.domain)
+        insp_result = inspection_results.get(f.candidate.domain)
+        finding_schemas.append(
+            _to_finding_schema(
+                f,
+                req.brand,
+                req.scan_pass.value,
+                req.online_enrich,
+                inspection_result=insp_result,
+                initial_score=f.score,
+                initial_tier=f.tier,
+                initial_signals=f.signals,
+                final_score=assessment.get("risk_score") if assessment else None,
+                final_tier=(
+                    Tier(assessment["severity"])
+                    if assessment and assessment.get("severity")
+                    else None
+                ),
+                final_signals=[
+                    SignalSchema(
+                        key=s["key"],
+                        label=s["label"],
+                        points=s["points"],
+                        evidence=s.get("evidence", ""),
+                    )
+                    for s in assessment.get("signals", [])
+                ]
+                if assessment
+                else None,
+                confidence_score=assessment.get("confidence_score")
+                if assessment
+                else None,
+            )
+        )
 
     job.results = ScanResults(
         scan_id=scan_id,
@@ -300,7 +402,7 @@ async def run_scan_job(scan_id: UUID):
         online_enrich=req.online_enrich,
         inspect_websites=req.inspect_websites,
         generated=len(candidates),
-        tiers=tier_counts(ordered),
+        tiers=tier_counts(ordered_final),
         impact=impact,
         findings=finding_schemas,
         geo=geo,

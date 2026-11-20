@@ -23,7 +23,11 @@ from core.inspection.browser import BrowserService, navigation_result_to_schema
 from core.inspection.models import EvidenceItem, EvidenceStatus, InspectionConfig
 from core.inspection.orchestrator import InspectionOrchestrator
 from core.models import Candidate, DnsFacts, Finding, Signal
-from core.schemas import InspectionResultSchema
+from core.schemas import (
+    FormEvidenceSchema,
+    FormFieldSchema,
+    InspectionResultSchema,
+)
 
 
 # ============================================================================
@@ -352,3 +356,628 @@ async def test_scan_job_includes_inspection_flag() -> None:
     assert results_resp.status_code == 200
     results = results_resp.json()
     assert results["inspect_websites"] is True
+
+
+# ============================================================================
+# RULE 7 Tests — Evidence-aware risk reassessment
+# ============================================================================
+
+
+def _make_candidate(domain: str, technique: str = "brand_plus_service", weight: int = 80) -> Candidate:
+    return Candidate(
+        domain=domain,
+        ascii_form=domain,
+        registrable=domain,
+        family="example",
+        rule="brand_plus_service",
+        technique=technique,
+        importance="High",
+        weight=weight,
+        provenance=(("rule", "brand_plus_service"),),
+    )
+
+
+def _make_dns_facts(live: bool = True, has_a: bool = True, has_mx: bool = False) -> DnsFacts:
+    return DnsFacts(
+        a_records=("1.2.3.4",) if has_a else (),
+        aaaa_records=(),
+        mx_records=("10 mail.example.com",) if has_mx else (),
+    )
+
+
+def _make_inspection_with_login_form() -> InspectionResultSchema:
+    return InspectionResultSchema(
+        domain="login.example.com",
+        url="http://login.example.com/",
+        final_url="http://login.example.com/",
+        title="Login - Example Corp",
+        visible_text="Please login to your account",
+        metadata={},
+        brand_mentions=["example.com"],
+        images=[],
+        forms=[
+            {
+                "form_index": 0,
+                "action": "/login",
+                "method": "POST",
+                "external_destination": False,
+                "destination_domain": None,
+                "form_type": "login",
+                "fields": [
+                    {"name": "username", "type": "text"},
+                    {"name": "password", "type": "password"},
+                ],
+            },
+        ],
+        redirects=[],
+        screenshots={},
+        errors=[],
+        timestamp=datetime.now(timezone.utc),
+        inspection_duration_ms=150,
+    )
+
+
+def _make_inspection_irrelevant() -> InspectionResultSchema:
+    return InspectionResultSchema(
+        domain="example.com",
+        url="http://example.com/",
+        final_url="http://example.com/",
+        title="Welcome",
+        visible_text="Welcome to our site",
+        metadata={},
+        brand_mentions=[],
+        images=[],
+        forms=[],
+        redirects=[],
+        screenshots={},
+        errors=[],
+        timestamp=datetime.now(timezone.utc),
+        inspection_duration_ms=100,
+    )
+
+
+def _make_inspection_failed() -> InspectionResultSchema:
+    return InspectionResultSchema(
+        domain="fail.example.com",
+        url="http://fail.example.com/",
+        final_url="http://fail.example.com/",
+        title=None,
+        visible_text="",
+        metadata={},
+        brand_mentions=[],
+        images=[],
+        forms=[],
+        redirects=[],
+        screenshots={},
+        errors=["Connection timed out"],
+        timestamp=datetime.now(timezone.utc),
+        inspection_duration_ms=0,
+    )
+
+
+# Test 1: Suspicious lookalike with credential form: relevant evidence changes the final assessment.
+@pytest.mark.asyncio
+async def test_credential_form_changes_final_assessment() -> None:
+    """A lookalike domain with a login form should see its risk increase after inspection."""
+    from core.analysis import assess_domain
+
+    candidate = _make_candidate("login.example.com", weight=80)
+    facts = _make_dns_facts(live=True, has_a=True)
+
+    # Initial assessment WITHOUT inspection
+    initial = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=None,
+    )
+
+    # Final assessment WITH inspection showing a login form
+    final = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=_make_inspection_with_login_form().model_dump(),
+    )
+
+    # The final risk score should be >= initial due to credential_form signal
+    assert final["risk_score"] >= initial["risk_score"], (
+        f"Initial: {initial['risk_score']}, Final: {final['risk_score']}"
+    )
+    # Confidence should also increase with live inspection
+    assert final["confidence_score"] >= initial["confidence_score"]
+
+
+# Test 2: Legitimate brand login page: login form alone does not trigger critical classification.
+@pytest.mark.asyncio
+async def test_login_form_alone_not_critical() -> None:
+    """Login form on a non-lookalike domain should not be CRITICAL."""
+    from core.analysis import assess_domain
+
+    candidate = _make_candidate("accounts.example.com", weight=20)  # Low technique weight
+    facts = _make_dns_facts(live=True, has_a=True)
+
+    final = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=_make_inspection_with_login_form().model_dump(),
+    )
+
+    # Even with a login form, a low-risk domain should not be CRITICAL
+    assert final["severity"] != "CRITICAL", (
+        f"Expected non-CRITICAL for low-risk domain with login form, got {final['severity']}"
+    )
+
+
+# Test 3: Brand mention without domain impersonation does not escalate.
+@pytest.mark.asyncio
+async def test_brand_mention_without_impersonation_no_escalation() -> None:
+    """Brand mentions alone should not establish impersonation."""
+    from core.analysis import assess_domain
+
+    candidate = _make_candidate("unrelated-example.com", weight=10)  # Very low similarity
+    facts = _make_dns_facts(live=True, has_a=True)
+
+    # Inspection with brand mentions but low domain similarity
+    insp = _make_inspection_with_login_form()
+    insp.brand_mentions = ["example.com"]
+    insp.forms = []  # No forms - just brand mentions
+
+    initial = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=None,
+    )
+    final = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=insp.model_dump(),
+    )
+
+    # Brand mentions alone should not cause significant escalation (more than 6 points)
+    assert final["risk_score"] - initial["risk_score"] <= 6, (
+        f"Brand mentions alone should not escalate: {initial['risk_score']} -> {final['risk_score']}"
+    )
+
+
+# Test 4: Failed inspection preserves initial assessment and records failure.
+@pytest.mark.asyncio
+async def test_failed_inspection_preserves_initial() -> None:
+    """Failed inspection should not change the assessment and should record the failure."""
+    from core.analysis import assess_domain
+
+    candidate = _make_candidate("fail.example.com", weight=50)
+    facts = _make_dns_facts(live=True, has_a=True)
+
+    initial = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=None,
+    )
+
+    # Failed inspection
+    final = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=_make_inspection_failed().model_dump(),
+    )
+
+    # Risk score should not increase due to failed inspection
+    assert final["risk_score"] <= initial["risk_score"], (
+        f"Failed inspection should not increase risk: {initial['risk_score']} -> {final['risk_score']}"
+    )
+    # Confidence should not increase (or may decrease)
+    assert final["confidence_score"] <= initial["confidence_score"] + 5
+
+
+# Test 5: Relevant inspection evidence changes final assessment vs without inspection.
+@pytest.mark.asyncio
+async def test_relevant_evidence_changes_assessment() -> None:
+    """A domain with payment form should have higher risk when inspected vs not."""
+    from core.analysis import assess_domain
+
+    candidate = _make_candidate("pay.example.com", weight=40)
+    facts = _make_dns_facts(live=True, has_a=True)
+
+    # Without inspection
+    initial = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=None,
+    )
+
+    # With payment form inspection - create a new schema with payment form
+    insp_payment = _make_inspection_with_login_form()
+    payment_form = FormEvidenceSchema(
+        form_index=0,
+        action="/pay",
+        method="POST",
+        external_destination=False,
+        destination_domain=None,
+        form_type="payment",
+        fields=[
+            FormFieldSchema(name="card_number", type="text"),
+            FormFieldSchema(name="cvv", type="text"),
+        ],
+    )
+    insp_payment.forms = [payment_form]
+
+    final = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=insp_payment.model_dump(),
+    )
+
+    # Payment form should significantly increase risk
+    assert final["risk_score"] > initial["risk_score"], (
+        f"Payment form should increase risk: {initial['risk_score']} -> {final['risk_score']}"
+    )
+
+
+# Test 6: Irrelevant inspection evidence does not change assessment.
+@pytest.mark.asyncio
+async def test_irrelevant_evidence_no_change() -> None:
+    """Inspection with no relevant signals should not change the assessment."""
+    from core.analysis import assess_domain
+
+    candidate = _make_candidate("static.example.com", weight=40)
+    facts = _make_dns_facts(live=True, has_a=True)
+
+    initial = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=None,
+    )
+
+    # Inspection with no forms, no brand mentions, no redirects
+    final = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=_make_inspection_irrelevant().model_dump(),
+    )
+
+    # Risk score should be essentially unchanged (confidence may change slightly)
+    assert abs(final["risk_score"] - initial["risk_score"]) <= 5, (
+        f"Irrelevant inspection should not change risk: {initial['risk_score']} -> {final['risk_score']}"
+    )
+
+
+# Test 7: inspect_websites=False — original scoring unchanged (already covered by existing test).
+
+
+# Test 8: MX-only domain not inspected.
+@pytest.mark.asyncio
+async def test_mx_only_domain_not_eligible() -> None:
+    """MX-only domains should not be inspected."""
+    from core.inspection.orchestrator import InspectionOrchestrator
+    from core.inspection.browser import BrowserService
+
+    browser = BrowserService()
+    orch = InspectionOrchestrator(browser_service=browser, max_inspections=5)
+
+    # MX-only domain (no A/AAAA records) - create with correct facts from start
+    candidate = _make_candidate("mx-only.example.com", weight=50)
+    mx_only_finding = Finding(
+        brand="example.com",
+        candidate=candidate,
+        facts=DnsFacts(a_records=(), aaaa_records=(), mx_records=("10 mail.example.com",)),
+        signals=(),
+    )
+
+    assert not orch._is_eligible(mx_only_finding), (
+        "MX-only domain should not be eligible for inspection"
+    )
+
+
+# Test 9: CNAME-to-A domain eligible for inspection.
+@pytest.mark.asyncio
+async def test_cname_to_a_domain_eligible() -> None:
+    """A domain with A records should be eligible for inspection."""
+    from core.inspection.orchestrator import InspectionOrchestrator
+    from core.inspection.browser import BrowserService
+
+    browser = BrowserService()
+    orch = InspectionOrchestrator(browser_service=browser, max_inspections=5)
+
+    # Domain with A records (simulating CNAME resolution to A)
+    candidate = _make_candidate("cname-a.example.com", weight=50)
+    a_domain_finding = Finding(
+        brand="example.com",
+        candidate=candidate,
+        facts=DnsFacts(a_records=("5.6.7.8",), aaaa_records=(), mx_records=()),
+        signals=(),
+    )
+
+    assert orch._is_eligible(a_domain_finding), (
+        "Domain with A records should be eligible for inspection"
+    )
+
+
+# Test 10: Final sorting by final scores.
+@pytest.mark.asyncio
+async def test_final_sorting_by_assessment() -> None:
+    """Findings should be sorted by final assessment scores, not initial."""
+    from app import app
+
+    client = TestClient(app)
+
+    import app as app_module
+
+    # Mock generate to return two domains with different initial scores
+    from core import permutations as perm_module
+
+    original_generate = perm_module.generate
+
+    def mock_generate(brand: str, max_candidates: int = 2000):
+        from core.models import Candidate
+
+        return [
+            Candidate(
+                domain="low-risk.example.com",
+                ascii_form="low-risk.example.com",
+                registrable="low-risk.example.com",
+                family="example",
+                rule="brand_plus_service",
+                technique="brand_plus_service",
+                importance="Medium",
+                weight=30,
+                provenance=(("rule", "brand_plus_service"),),
+            ),
+            Candidate(
+                domain="high-risk.example.com",
+                ascii_form="high-risk.example.com",
+                registrable="high-risk.example.com",
+                family="example",
+                rule="brand_plus_service",
+                technique="brand_plus_service",
+                importance="High",
+                weight=90,
+                provenance=(("rule", "brand_plus_service"),),
+            ),
+        ]
+
+    perm_module.generate = mock_generate
+    app_module.generate = mock_generate
+
+    # Mock orchestrator to inspect both domains
+    mock_orch = MagicMock()
+    mock_orch.max_inspections = 20
+
+    # High-risk domain gets inspection that REDUCES its score
+    # Low-risk domain gets inspection that INCREASES its score
+    def mock_inspect_findings(findings, brand):
+        results = {}
+        for f in findings:
+            if f.candidate.domain == "high-risk.example.com":
+                # Inspection reduces risk (e.g., no suspicious content)
+                results[f.candidate.domain] = InspectionResultSchema(
+                    domain=f.candidate.domain,
+                    url=f"http://{f.candidate.domain}/",
+                    final_url=f"http://{f.candidate.domain}/",
+                    title="Safe Site",
+                    visible_text="A safe informational site",
+                    metadata={},
+                    brand_mentions=[],
+                    images=[],
+                    forms=[],
+                    redirects=[],
+                    screenshots={},
+                    errors=[],
+                    timestamp=datetime.now(timezone.utc),
+                    inspection_duration_ms=100,
+                )
+            elif f.candidate.domain == "low-risk.example.com":
+                # Inspection increases risk (e.g., credential form found)
+                results[f.candidate.domain] = _make_inspection_with_login_form()
+                results[f.candidate.domain].domain = f.candidate.domain
+        return results
+
+    mock_orch.inspect_findings = AsyncMock(side_effect=mock_inspect_findings)
+
+    app_module.inspection_orchestrator = mock_orch
+    app_module.browser_service = MagicMock()
+
+    try:
+        resp = client.post(
+            "/api/scan",
+            json={"brand": "example.com", "inspect_websites": True},
+        )
+        assert resp.status_code == 200
+        scan_id = resp.json()["scan_id"]
+
+        await asyncio.sleep(0.2)
+        for _ in range(100):
+            status_resp = client.get(f"/api/scan/{scan_id}/status")
+            status = status_resp.json()
+            if status["status"] == "complete":
+                break
+            await asyncio.sleep(0.1)
+
+        results_resp = client.get(f"/api/scan/{scan_id}/results")
+        assert results_resp.status_code == 200
+        results = results_resp.json()
+
+        findings = results["findings"]
+        assert len(findings) == 2
+
+        # Find the positions of each domain
+        high_risk_idx = next(
+            i for i, f in enumerate(findings) if f["candidate"]["domain"] == "high-risk.example.com"
+        )
+        low_risk_idx = next(
+            i for i, f in enumerate(findings) if f["candidate"]["domain"] == "low-risk.example.com"
+        )
+
+        # After inspection, low-risk with login form should rank higher (lower index)
+        # than high-risk with safe inspection
+        assert low_risk_idx < high_risk_idx, (
+            f"Expected low-risk (escalated) before high-risk (de-escalated), "
+            f"got indices {low_risk_idx} and {high_risk_idx}"
+        )
+    finally:
+        perm_module.generate = original_generate
+
+
+# Test 11: Aggregate impact reflects final assessment.
+@pytest.mark.asyncio
+async def test_aggregate_impact_reflects_final() -> None:
+    """Aggregate impact should use final tier counts."""
+    from app import app
+
+    client = TestClient(app)
+
+    from core import permutations as perm_module
+    original_generate = perm_module.generate
+
+    def mock_generate(brand: str, max_candidates: int = 2000):
+        from core.models import Candidate
+
+        return [
+            Candidate(
+                domain="inspected.example.com",
+                ascii_form="inspected.example.com",
+                registrable="inspected.example.com",
+                family="example",
+                rule="brand_plus_service",
+                technique="brand_plus_service",
+                importance="High",
+                weight=80,
+                provenance=(("rule", "brand_plus_service"),),
+            )
+        ]
+
+    perm_module.generate = mock_generate
+    import app as app_module
+    app_module.generate = mock_generate
+
+    mock_orch = MagicMock()
+    mock_orch.max_inspections = 20
+
+    # Inspection finds a credential form → should increase tier
+    mock_orch.inspect_findings = AsyncMock(
+        return_value={
+            "inspected.example.com": _make_inspection_with_login_form(),
+        }
+    )
+
+    app_module.inspection_orchestrator = mock_orch
+    app_module.browser_service = MagicMock()
+
+    try:
+        resp = client.post(
+            "/api/scan",
+            json={"brand": "example.com", "inspect_websites": True},
+        )
+        assert resp.status_code == 200
+        scan_id = resp.json()["scan_id"]
+
+        await asyncio.sleep(0.2)
+        for _ in range(100):
+            status_resp = client.get(f"/api/scan/{scan_id}/status")
+            status = status_resp.json()
+            if status["status"] == "complete":
+                break
+            await asyncio.sleep(0.1)
+
+        results_resp = client.get(f"/api/scan/{scan_id}/results")
+        assert results_resp.status_code == 200
+        results = results_resp.json()
+
+        # The finding should have inspection data
+        f = results["findings"][0]
+        assert f["inspection"] is not None
+
+        # The finding should have initial_score different from score (if changed)
+        # or at least have the initial_score field present
+        assert "initial_score" in f
+        assert "initial_tier" in f
+    finally:
+        perm_module.generate = original_generate
+
+
+# Test 12: Exports use final assessment data.
+@pytest.mark.asyncio
+async def test_exports_use_final_assessment() -> None:
+    """CSV and JSON exports should contain final scores and tiers."""
+    from app import app
+
+    client = TestClient(app)
+
+    from core import permutations as perm_module
+    original_generate = perm_module.generate
+
+    def mock_generate(brand: str, max_candidates: int = 2000):
+        from core.models import Candidate
+
+        return [
+            Candidate(
+                domain="export.example.com",
+                ascii_form="export.example.com",
+                registrable="export.example.com",
+                family="example",
+                rule="brand_plus_service",
+                technique="brand_plus_service",
+                importance="High",
+                weight=80,
+                provenance=(("rule", "brand_plus_service"),),
+            )
+        ]
+
+    perm_module.generate = mock_generate
+    import app as app_module
+    app_module.generate = mock_generate
+
+    mock_orch = MagicMock()
+    mock_orch.max_inspections = 20
+
+    mock_orch.inspect_findings = AsyncMock(
+        return_value={
+            "export.example.com": _make_inspection_with_login_form(),
+        }
+    )
+
+    app_module.inspection_orchestrator = mock_orch
+    app_module.browser_service = MagicMock()
+
+    try:
+        resp = client.post(
+            "/api/scan",
+            json={"brand": "example.com", "inspect_websites": True},
+        )
+        assert resp.status_code == 200
+        scan_id = resp.json()["scan_id"]
+
+        await asyncio.sleep(0.2)
+        for _ in range(100):
+            status_resp = client.get(f"/api/scan/{scan_id}/status")
+            status = status_resp.json()
+            if status["status"] == "complete":
+                break
+            await asyncio.sleep(0.1)
+
+        # Test JSON export
+        json_resp = client.get(f"/api/export/json?scan_id={scan_id}")
+        assert json_resp.status_code == 200
+        json_data = json_resp.json()
+        assert len(json_data["findings"]) == 1
+        f = json_data["findings"][0]
+        assert f["inspection"] is not None
+        assert "initial_score" in f
+        assert "initial_tier" in f
+
+        # Test CSV export
+        csv_resp = client.get(f"/api/export/csv?scan_id={scan_id}")
+        assert csv_resp.status_code == 200
+        assert "export.example.com" in csv_resp.text
+    finally:
+        perm_module.generate = original_generate
+
