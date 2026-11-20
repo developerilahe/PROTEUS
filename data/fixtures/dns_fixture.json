@@ -3,18 +3,29 @@
     "acmecorp.com": {
       "a_records": ["93.184.216.34"],
       "mx_records": ["10 mail.acmecorp.com"],
-      "ns_records": ["ns1.acmecorp.com"],
+      "ns_records": ["ns1.acmecorp.com", "ns2.acmecorp.com"],
       "spf": "v=spf1 include:_spf.acmecorp.com -all",
       "dmarc": "v=DMARC1; p=reject",
       "created_days_ago": 7200,
-      "registrar": "corporate"
+      "registrar": "Corporate Registrar",
+      "asn": "AS15133",
+      "asn_org": "Edgecast Inc.",
+      "country": "US",
+      "infra_role": "CDN",
+      "tls_issuer": "DigiCert"
     },
     "acmecorp.net": {
       "a_records": ["93.184.216.35"],
+      "ns_records": ["ns1.acmecorp.com"],
       "spf": "v=spf1 -all",
       "dmarc": "v=DMARC1; p=reject",
       "created_days_ago": 7000,
-      "registrar": "corporate"
+      "registrar": "Corporate Registrar",
+      "asn": "AS15133",
+      "asn_org": "Edgecast Inc.",
+      "country": "US",
+      "infra_role": "CDN",
+      "tls_issuer": "DigiCert"
     },
     "acmecorp-login.xyz": {
       "a_records": ["185.220.101.5"],
@@ -23,15 +34,59 @@
       "spf": null,
       "dmarc": null,
       "created_days_ago": 6,
-      "registrar": "cheapregistrar"
+      "registrar": "cheapregistrar",
+      "asn": "AS208091",
+      "asn_org": "HostSlick",
+      "country": "NL",
+      "infra_role": "Bulletproof/High-Risk Hosting",
+      "tls_issuer": "Let's Encrypt"
     },
-    "\u0430cmecorp.com": {
+    "аcmecorp.com": {
       "a_records": ["45.142.213.11"],
       "mx_records": [],
       "spf": null,
       "dmarc": null,
       "created_days_ago": 45,
-      "registrar": "privacy-protect"
+      "registrar": "privacy-protect",
+      "asn": "AS9009",
+      "asn_org": "M247",
+      "country": "RO",
+      "infra_role": "Shared Hosting",
+      "tls_issuer": "Let's Encrypt"
+    },
+    "acmecorp-verify.top": {
+      "a_records": ["185.220.101.5"],
+      "mx_records": ["10 mail.acmecorp-verify.top"],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 4,
+      "registrar": "cheapregistrar",
+      "asn": "AS208091",
+      "asn_org": "HostSlick",
+      "country": "NL",
+      "infra_role": "Bulletproof/High-Risk Hosting",
+      "tls_issuer": "ZeroSSL"
+    },
+    "acmecorp-billing.shop": {
+      "a_records": ["185.220.101.5"],
+      "mx_records": ["10 mail.acmecorp-billing.shop"],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 8,
+      "registrar": "cheapregistrar",
+      "asn": "AS208091",
+      "asn_org": "HostSlick",
+      "country": "NL",
+      "infra_role": "Bulletproof/High-Risk Hosting",
+      "tls_issuer": "Let's Encrypt"
+    },
+    "acmecorp-support.com": {
+      "a_records": [],
+      "mx_records": [],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 2,
+      "registrar": "namecheap"
     },
     "acmecorp.zip": {
       "a_records": ["104.21.23.44"],
@@ -39,14 +94,37 @@
       "spf": null,
       "dmarc": null,
       "created_days_ago": 20,
-      "registrar": "bulk-reg"
+      "registrar": "bulk-reg",
+      "asn": "AS13335",
+      "asn_org": "Cloudflare, Inc.",
+      "country": "US",
+      "infra_role": "CDN",
+      "tls_issuer": "Google Trust Services"
+    },
+    "acmecorp-wallet.cyou": {
+      "a_records": ["104.21.23.44"],
+      "mx_records": [],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 11,
+      "registrar": "bulk-reg",
+      "asn": "AS13335",
+      "asn_org": "Cloudflare, Inc.",
+      "country": "US",
+      "infra_role": "CDN",
+      "tls_issuer": "Google Trust Services"
     },
     "acmecorp.co": {
       "a_records": ["104.21.23.55"],
       "spf": "v=spf1 -all",
       "dmarc": "v=DMARC1; p=none",
       "created_days_ago": 2000,
-      "registrar": "colo"
+      "registrar": "colo",
+      "asn": "AS13335",
+      "asn_org": "Cloudflare, Inc.",
+      "country": "US",
+      "infra_role": "CDN",
+      "tls_issuer": "DigiCert"
     },
     "login-portal.xyz": {
       "a_records": ["185.199.108.99"],
@@ -55,7 +133,12 @@
       "spf": null,
       "dmarc": null,
       "created_days_ago": 3,
-      "registrar": "cheapregistrar"
+      "registrar": "cheapregistrar",
+      "asn": "AS14061",
+      "asn_org": "DigitalOcean, LLC",
+      "country": "DE",
+      "infra_role": "VPS Provider",
+      "tls_issuer": "Let's Encrypt"
     },
     "secure-auth.click": {
       "a_records": ["45.9.148.12"],
@@ -63,7 +146,41 @@
       "spf": null,
       "dmarc": null,
       "created_days_ago": 15,
-      "registrar": "cheapregistrar"
+      "registrar": "cheapregistrar",
+      "asn": "AS44477",
+      "asn_org": "Stark Industries Networks",
+      "country": "RU",
+      "infra_role": "Bulletproof/High-Risk Hosting",
+      "tls_issuer": "Sectigo"
+    },
+    "verify-acmecorp.icu": {
+      "a_records": ["45.9.148.12"],
+      "mx_records": ["10 mail.verify-acmecorp.icu"],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 9,
+      "registrar": "cheapregistrar",
+      "asn": "AS44477",
+      "asn_org": "Stark Industries Networks",
+      "country": "RU",
+      "infra_role": "Bulletproof/High-Risk Hosting",
+      "tls_issuer": "Sectigo"
+    },
+    "acmecorp-alert.live": {
+      "a_records": [],
+      "mx_records": [],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 5,
+      "registrar": "privacy-protect"
+    },
+    "acmecorp-secure.rest": {
+      "a_records": [],
+      "mx_records": [],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 12,
+      "registrar": "privacy-protect"
     }
   }
 }

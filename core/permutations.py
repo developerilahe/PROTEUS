@@ -132,7 +132,7 @@ def _tld_variants(label: str, tld: str) -> list[Candidate]:
         out.append(_emit(_join(label, alt), "tld", "typo_tld", to=alt))
     out.append(_emit(f"{label}{tld}.com", "tld", "dot_omission", omitted="."))
     for parent in SUBDOMAIN_PARENTS:
-        out.append(_emit(f"{label}.{parent}", "tld", "subdomain_abuse", parent=parent))
+        out.append(_emit(f"{label}.{parent}", "tld", "subdomain_abuse"))
     return out
 
 

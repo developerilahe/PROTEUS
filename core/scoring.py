@@ -1,4 +1,5 @@
-"""Pure, deterministic 0-100 scoring with explainable Signal provenance."""
+"""Pure, deterministic 0-100 scoring with explainable Signal provenance,
+accurate lexical/confusable similarity, and strict liveness gating."""
 from __future__ import annotations
 
 from .confusables import skeleton
@@ -10,6 +11,23 @@ from .similarity import damerau_levenshtein
 SIMILARITY_CAP = 40
 LURE_CAP = 20
 INFRA_CAP = 40
+
+_MUTATION_LABELS: dict[str, str] = {
+    "homoglyph_sub": "Homoglyph substitution",
+    "omission": "Character omission",
+    "transposition": "Character transposition",
+    "duplication": "Character duplication",
+    "qwerty_sub": "Keyboard-adjacent substitution",
+    "insertion": "Character insertion",
+    "brand_lure": "Brand + lure concatenation",
+    "lure_brand": "Lure + brand concatenation",
+    "brandlure": "Brand/lure concatenation",
+    "lurebrand": "Lure/brand concatenation",
+    "risky_tld": "Risky TLD swap",
+    "typo_tld": "Typo TLD swap",
+    "dot_omission": "Dot omission",
+    "subdomain_abuse": "Subdomain impersonation",
+}
 
 
 def _sig(key: str, label: str, points: int, evidence: str = "") -> Signal:
@@ -28,6 +46,23 @@ def _cap(signals: list[Signal], cap: int) -> list[Signal]:
 
 def _brand_label(brand: str) -> str:
     return normalize(brand).split(".")[0]
+
+
+def compute_similarity_pct(brand_label: str, reg_label: str) -> int:
+    if not reg_label:
+        return 0
+    if reg_label == brand_label:
+        return 100
+    brand_sk = skeleton(brand_label)
+    reg_sk = skeleton(reg_label)
+    if reg_sk == brand_sk and reg_label != brand_label:
+        return 96
+    if brand_sk and brand_sk in reg_sk:
+        extra = max(0, len(reg_sk) - len(brand_sk))
+        return max(70, 100 - 2 * extra)
+    dist = damerau_levenshtein(brand_label, reg_label)
+    ratio = 1.0 - dist / max(len(brand_label), len(reg_label))
+    return max(0, min(100, round(ratio * 100)))
 
 
 def _similarity_signals(brand: str, candidate: Candidate) -> list[Signal]:
@@ -104,17 +139,19 @@ def _infra_signals(facts: DnsFacts | None, candidate: Candidate) -> list[Signal]
 
 def _tier(score: int, facts: DnsFacts | None, brand: str, candidate: Candidate) -> str:
     live = bool(facts and facts.is_live)
-    if score >= 75 and live:
+    if live and score >= 75:
         return "CRITICAL"
-    if score >= 75:
-        return "HIGH"
-    if score >= 55 and live:
+    if live and score >= 55:
         return "HIGH"
     if score >= 35:
         return "WATCH"
     if facts is None and skeleton(candidate.registrable) == skeleton(_brand_label(brand)):
         return "WATCH"
     return "LOW"
+
+
+def _mutation_type(candidate: Candidate) -> str:
+    return _MUTATION_LABELS.get(candidate.rule, candidate.family.replace("_", " ").title())
 
 
 def analyze_candidate(
@@ -137,6 +174,18 @@ def analyze_candidate(
     if not signals:
         return None
 
+    brand_label = _brand_label(brand)
+    reg_label = candidate.registrable.lower().split(".")[0]
+    similarity_pct = compute_similarity_pct(brand_label, reg_label)
+
     total = sum(s.points for s in signals)
     tier = _tier(total, facts, brand, candidate)
-    return Finding(brand=brand, candidate=candidate, facts=facts, signals=signals, tier=tier)
+    return Finding(
+        brand=brand,
+        candidate=candidate,
+        facts=facts,
+        signals=signals,
+        tier=tier,
+        similarity_pct=similarity_pct,
+        mutation_type=_mutation_type(candidate),
+    )
