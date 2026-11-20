@@ -1,4 +1,11 @@
-"""Pydantic schemas for PROTEUS API contracts."""
+"""Pydantic schemas for PROTEUS API contracts.
+
+SINGLE SOURCE OF TRUTH: All API request/response models are defined here.
+Other modules MUST import from this file rather than defining their own models.
+This ensures consistency across the API, frontend, and integration layers.
+
+Ownership: Integration & Dashboard team maintains this file.
+"""
 from __future__ import annotations
 
 from datetime import datetime

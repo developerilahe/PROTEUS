@@ -84,6 +84,10 @@ class ScanJob(BaseModel):
 
 scan_jobs: dict[UUID, ScanJob] = {}
 
+# WARNING: In-memory job store for MVP only.
+# Do NOT run with multiple workers (uvicorn --workers > 1) or behind a load balancer.
+# Scan state is lost on server restart. For production, replace with Celery + Redis.
+
 
 def _to_candidate_schema(c) -> CandidateSchema:
     return CandidateSchema(
@@ -228,12 +232,8 @@ async def run_scan_job(scan_id: UUID):
         tiers=tier_counts(ordered),
         impact=impact,
         findings=finding_schemas,
-        geo=[
-            GeoPointSchema(**g) for g in geo
-        ],
-        clusters=[
-            ClusterSchema(**c) for c in clusters
-        ],
+        geo=geo,
+        clusters=clusters,
         completed_at=datetime.now(timezone.utc),
     )
 
@@ -383,7 +383,7 @@ def get_misp(scan_id: UUID, domain: str):
 def get_takedown(scan_id: UUID, domain: str, channel: str = "Domain Registrar"):
     job = scan_jobs.get(scan_id)
     if not job or not job.results:
-        return {"error": "No scan data available"}
+        raise HTTPException(status_code=404, detail="Scan not found")
     for f in job.results.findings:
         if f.candidate.domain == domain:
             if not f.facts or not f.facts.is_live:
@@ -401,6 +401,7 @@ def get_takedown(scan_id: UUID, domain: str, channel: str = "Domain Registrar"):
                 "report": generate_takedown_report(finding_obj, channel),
                 "misp": generate_misp_event(finding_obj),
             }
+    raise HTTPException(status_code=404, detail="Domain not found in current scan")
     return {"error": "Domain not found in current scan"}
 
 

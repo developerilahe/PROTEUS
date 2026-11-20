@@ -151,9 +151,12 @@ def _infra_signals(facts: DnsFacts | None, candidate: Candidate) -> list[Signal]
     return _cap(out, INFRA_CAP)
 
 
-def _tier(score: int, facts: DnsFacts | None) -> str:
+def _tier(score: int, facts: DnsFacts | None, candidate: Candidate | None = None) -> str:
     live = bool(facts and facts.is_live)
+    is_subdomain_impersonation = candidate and candidate.technique == "subdomain_impersonation"
     if live and score >= 75:
+        return "CRITICAL"
+    if live and is_subdomain_impersonation and score >= 60:
         return "CRITICAL"
     if live and score >= 55:
         return "HIGH"
@@ -194,7 +197,7 @@ def analyze_candidate(
     if not signals:
         return None
 
-    tier = _tier(total, facts)
+    tier = _tier(total, facts, candidate)
     return Finding(
         brand=brand,
         candidate=candidate,

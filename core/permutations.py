@@ -19,7 +19,7 @@ TECHNIQUES: dict[str, dict] = {
     "tld_substitution": {"importance": "High", "weight": 70, "family": "tld"},
     "homoglyph": {"importance": "Very High", "weight": 90, "family": "homoglyph"},
     "idn_punycode": {"importance": "Very High", "weight": 90, "family": "homoglyph"},
-    "subdomain_impersonation": {"importance": "High", "weight": 80, "family": "subdomain"},
+    "subdomain_impersonation": {"importance": "High", "weight": 65, "family": "subdomain"},
     "brand_abbreviation": {"importance": "Medium", "weight": 45, "family": "keyword"},
     "brand_geography": {"importance": "Medium", "weight": 50, "family": "keyword"},
     "brand_service": {"importance": "High", "weight": 70, "family": "keyword"},
