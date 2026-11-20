@@ -292,7 +292,6 @@ async def run_scan_job(scan_id: UUID):
     ordered = sort_findings(findings)
     geo = build_geo_data(ordered)
     clusters = build_campaign_clusters(ordered)
-    impact = calculate_aggregate_impact(ordered)
 
     # Inspect websites if requested and a browser service is available.
     inspection_results: dict[str, InspectionResultSchema] = {}
@@ -358,6 +357,21 @@ async def run_scan_job(scan_id: UUID):
         ),
     )
 
+    # Recalculate aggregate impact from final assessment tiers/scores.
+    # Build updated Finding objects with final tiers so calculate_aggregate_impact
+    # reflects post-inspection tier distribution.
+    from dataclasses import replace
+
+    final_findings = []
+    for f in ordered_final:
+        assessment = final_assessments.get(f.candidate.domain)
+        if assessment and assessment.get("severity"):
+            final_findings.append(replace(f, tier=assessment["severity"]))
+        else:
+            final_findings.append(f)
+
+    impact = calculate_aggregate_impact(final_findings)
+
     finding_schemas = []
     for f in ordered_final:
         assessment = final_assessments.get(f.candidate.domain)
@@ -402,7 +416,7 @@ async def run_scan_job(scan_id: UUID):
         online_enrich=req.online_enrich,
         inspect_websites=req.inspect_websites,
         generated=len(candidates),
-        tiers=tier_counts(ordered_final),
+        tiers=tier_counts(finding_schemas),
         impact=impact,
         findings=finding_schemas,
         geo=geo,

@@ -34,7 +34,7 @@ from core.similarity import damerau_levenshtein
 # Total theoretical maximum = 100
 # ============================================================================
 CATEGORY_CAPS = {
-    "technique": 25,       # Baseline technique weight
+    "technique": 50,       # Baseline technique weight
     "similarity": 20,      # Domain string & homoglyph similarity
     "registration": 15,    # Age, registrar, TLD risk
     "dns_infra": 15,       # A/AAAA, MX, SPF/DMARC absence, bulletproof hosting
@@ -103,7 +103,7 @@ def extract_technique_signals(candidate: Candidate) -> list[Signal]:
     """Evaluates the primary impersonation technique baseline."""
     signals: list[Signal] = []
     # Base weight normalized to technique cap
-    pts = min(CATEGORY_CAPS["technique"], max(5, candidate.weight // 4))
+    pts = min(CATEGORY_CAPS["technique"], candidate.weight // 2)
     signals.append(
         create_signal(
             key="technique_baseline",
@@ -401,32 +401,16 @@ def extract_branding_signals(
     inspection: Mapping[str, Any] | None,
     dna: Mapping[str, Any] | None = None,
 ) -> list[Signal]:
-    """Evaluates website branding evidence, logo matches, and title spoofing."""
+    """Evaluates website branding evidence, logo matches, and title spoofing.
+
+    Only live inspection observations contribute signals. Deterministic DNA
+    fields (logo_match, visual_match) are intentionally excluded because they
+    are hash-generated heuristics, not observed evidence.
+    """
     signals: list[Signal] = []
     brand_label = _get_brand_label(brand)
 
-    # Brand DNA analysis
-    if dna:
-        if dna.get("logo_match"):
-            signals.append(
-                create_signal(
-                    key="brand_logo_impersonation",
-                    label="Target brand logo detected on webpage",
-                    points=10,
-                    evidence="Computer vision / DOM perceptual match with authentic brand logo",
-                )
-            )
-        if dna.get("visual_match"):
-            signals.append(
-                create_signal(
-                    key="visual_layout_clone",
-                    label="Visual layout mimics authentic brand portal",
-                    points=5,
-                    evidence="Perceptual hash indicates cloned frontend styling",
-                )
-            )
-
-    # Web inspection records
+    # Web inspection records only
     if inspection:
         title = (inspection.get("title") or "").lower()
         if brand_label in title:

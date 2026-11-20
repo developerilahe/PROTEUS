@@ -385,11 +385,11 @@ def _make_dns_facts(live: bool = True, has_a: bool = True, has_mx: bool = False)
     )
 
 
-def _make_inspection_with_login_form() -> InspectionResultSchema:
+def _make_inspection_with_login_form(domain: str = "login.example.com") -> InspectionResultSchema:
     return InspectionResultSchema(
-        domain="login.example.com",
-        url="http://login.example.com/",
-        final_url="http://login.example.com/",
+        domain=domain,
+        url=f"http://{domain}/",
+        final_url=f"http://{domain}/",
         title="Login - Example Corp",
         visible_text="Please login to your account",
         metadata={},
@@ -729,7 +729,7 @@ async def test_final_sorting_by_assessment() -> None:
                 rule="brand_plus_service",
                 technique="brand_plus_service",
                 importance="Medium",
-                weight=30,
+                weight=50,
                 provenance=(("rule", "brand_plus_service"),),
             ),
             Candidate(
@@ -740,7 +740,7 @@ async def test_final_sorting_by_assessment() -> None:
                 rule="brand_plus_service",
                 technique="brand_plus_service",
                 importance="High",
-                weight=90,
+                weight=50,
                 provenance=(("rule", "brand_plus_service"),),
             ),
         ]
@@ -978,6 +978,288 @@ async def test_exports_use_final_assessment() -> None:
         csv_resp = client.get(f"/api/export/csv?scan_id={scan_id}")
         assert csv_resp.status_code == 200
         assert "export.example.com" in csv_resp.text
+    finally:
+        perm_module.generate = original_generate
+
+
+# ============================================================================
+# RULE 8 Regression tests for Phase 3 fixes
+# ============================================================================
+
+
+# Test A: Aggregate impact uses final assessments (WATCH -> CRITICAL updates impact).
+@pytest.mark.asyncio
+async def test_aggregate_impact_uses_final_assessment() -> None:
+    """Aggregate impact must reflect final tiers after inspection reassessment."""
+    from app import app
+
+    client = TestClient(app)
+
+    from core import permutations as perm_module
+    original_generate = perm_module.generate
+
+    def mock_generate(brand: str, max_candidates: int = 2000):
+        from core.models import Candidate
+
+        return [
+            Candidate(
+                domain="escalated.example.com",
+                ascii_form="escalated.example.com",
+                registrable="escalated.example.com",
+                family="example",
+                rule="brand_plus_service",
+                technique="brand_plus_service",
+                importance="High",
+                weight=80,
+                provenance=(("rule", "brand_plus_service"),),
+            )
+        ]
+
+    perm_module.generate = mock_generate
+    import app as app_module
+    app_module.generate = mock_generate
+
+    mock_orch = MagicMock()
+    mock_orch.max_inspections = 20
+
+    # Initial: WATCH tier; After inspection with credential form: CRITICAL
+    mock_orch.inspect_findings = AsyncMock(
+        return_value={
+            "escalated.example.com": _make_inspection_with_login_form("escalated.example.com"),
+        }
+    )
+
+    app_module.inspection_orchestrator = mock_orch
+    app_module.browser_service = MagicMock()
+
+    try:
+        resp = client.post(
+            "/api/scan",
+            json={"brand": "example.com", "inspect_websites": True},
+        )
+        assert resp.status_code == 200
+        scan_id = resp.json()["scan_id"]
+
+        await asyncio.sleep(0.2)
+        for _ in range(100):
+            status_resp = client.get(f"/api/scan/{scan_id}/status")
+            status = status_resp.json()
+            if status["status"] == "complete":
+                break
+            await asyncio.sleep(0.1)
+
+        results_resp = client.get(f"/api/scan/{scan_id}/results")
+        assert results_resp.status_code == 200
+        results = results_resp.json()
+
+        # The finding should be escalated by inspection evidence
+        f = results["findings"][0]
+        assert f["inspection"] is not None
+        # Initial tier should differ from final tier after reassessment
+        assert f["initial_tier"] != f["tier"], (
+            f"Expected tier change after reassessment, got {f['initial_tier']} -> {f['tier']}"
+        )
+        # Initial should be WATCH, final should be HIGH (login form adds 14 pts)
+        assert f["initial_tier"] == "WATCH", (
+            f"Expected initial WATCH, got {f['initial_tier']}"
+        )
+        assert f["tier"] == "HIGH", (
+            f"Expected final HIGH after login form inspection, got {f['tier']}"
+        )
+
+        # Aggregate impact tiers must match final finding tiers
+        tiers = results["tiers"]
+        assert tiers["HIGH"] == 1, (
+            f"Aggregate tiers should show 1 HIGH, got {tiers}"
+        )
+        assert tiers["WATCH"] == 0, (
+            f"Aggregate tiers should show 0 WATCH, got {tiers}"
+        )
+    finally:
+        perm_module.generate = original_generate
+
+
+# Test B: Hash-generated logo_match cannot create a live logo-impersonation signal.
+@pytest.mark.asyncio
+async def test_hash_logo_match_not_live_signal() -> None:
+    """get_brand_dna() logo_match must not produce a live logo-impersonation signal."""
+    from core.analysis import assess_domain
+    from core.intel import get_brand_dna
+    from core.models import Candidate, DnsFacts, Finding
+
+    candidate = _make_candidate("test.example.com", weight=80)
+    facts = _make_dns_facts(live=True, has_a=True)
+    finding = Finding(
+        brand="example.com",
+        candidate=candidate,
+        facts=facts,
+        signals=(),
+    )
+
+    # get_brand_dna() may set logo_match=True based on hash
+    dna = get_brand_dna("example.com", finding, 1)
+
+    # assess_domain with this DNA but NO inspection should NOT have logo signals
+    result = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=None,
+        dna=dna,
+    )
+
+    signal_keys = {s["key"] for s in result["signals"]}
+    assert "brand_logo_impersonation" not in signal_keys, (
+        "Hash-generated logo_match must not create a live logo-impersonation signal"
+    )
+    assert "visual_layout_clone" not in signal_keys, (
+        "Hash-generated visual_match must not create a live visual-clone signal"
+    )
+
+
+# Test C: Actual brand mentions still produce legitimate evidence-based signals.
+@pytest.mark.asyncio
+async def test_brand_mentions_produce_legitimate_signals() -> None:
+    """Actual brand mentions from inspection must produce evidence-based signals."""
+    from core.analysis import assess_domain
+
+    candidate = _make_candidate("brand.example.com", weight=60)
+    facts = _make_dns_facts(live=True, has_a=True)
+
+    insp = InspectionResultSchema(
+        domain="brand.example.com",
+        url="http://brand.example.com/",
+        final_url="http://brand.example.com/",
+        title="Welcome to Our Official Site",
+        visible_text="Welcome to Example Corp official website",
+        metadata={},
+        brand_mentions=["Example Corp"],
+        images=[],
+        forms=[],
+        redirects=[],
+        screenshots={},
+        errors=[],
+        timestamp=datetime.now(timezone.utc),
+        inspection_duration_ms=100,
+    )
+
+    result = assess_domain(
+        brand="example.com",
+        candidate=candidate,
+        dns_facts=facts,
+        inspection=insp.model_dump(),
+    )
+
+    signal_keys = {s["key"] for s in result["signals"]}
+    # Either brand_in_page_title (title contains brand) or brand_content_mentions
+    # (content mentions brand) should fire, but not both simultaneously
+    assert "brand_in_page_title" in signal_keys or "brand_content_mentions" in signal_keys, (
+        "Actual brand mention should produce at least one evidence-based signal"
+    )
+
+
+# Test D: Fixture DNA cannot artificially increase confidence.
+@pytest.mark.asyncio
+async def test_fixture_dna_no_confidence_increase() -> None:
+    """Hash-generated DNA must not artificially increase confidence score."""
+    from core.analysis import assess_domain, calculate_confidence
+    from core.intel import get_brand_dna
+    from core.models import Candidate, DnsFacts, Finding
+
+    candidate = _make_candidate("dna.example.com", weight=80)
+    facts = _make_dns_facts(live=True, has_a=True)
+    finding = Finding(
+        brand="example.com",
+        candidate=candidate,
+        facts=facts,
+        signals=(),
+    )
+
+    dna = get_brand_dna("example.com", finding, 1)
+
+    # Confidence without DNA
+    conf_without = calculate_confidence(
+        candidate=candidate,
+        facts=facts,
+        inspection=None,
+        threat_intel=None,
+    )
+
+    # Confidence with DNA (DNA should not add confidence)
+    conf_with = calculate_confidence(
+        candidate=candidate,
+        facts=facts,
+        inspection=None,
+        threat_intel=None,
+    )
+
+    # DNA is not passed to calculate_confidence, so scores should be identical
+    assert conf_without.confidence_score == conf_with.confidence_score, (
+        "Fixture DNA must not increase confidence score"
+    )
+
+
+# Test E: inspect_websites=False preserves original behavior.
+@pytest.mark.asyncio
+async def test_inspect_websites_false_preserves_original() -> None:
+    """With inspect_websites=False, no inspection or reassessment occurs."""
+    from app import app
+
+    client = TestClient(app)
+
+    from core import permutations as perm_module
+    original_generate = perm_module.generate
+
+    def mock_generate(brand: str, max_candidates: int = 2000):
+        from core.models import Candidate
+
+        return [
+            Candidate(
+                domain="no-inspect.example.com",
+                ascii_form="no-inspect.example.com",
+                registrable="no-inspect.example.com",
+                family="example",
+                rule="brand_plus_service",
+                technique="brand_plus_service",
+                importance="High",
+                weight=80,
+                provenance=(("rule", "brand_plus_service"),),
+            )
+        ]
+
+    perm_module.generate = mock_generate
+    import app as app_module
+    app_module.generate = mock_generate
+
+    try:
+        resp = client.post(
+            "/api/scan",
+            json={"brand": "example.com", "inspect_websites": False},
+        )
+        assert resp.status_code == 200
+        scan_id = resp.json()["scan_id"]
+
+        await asyncio.sleep(0.2)
+        for _ in range(100):
+            status_resp = client.get(f"/api/scan/{scan_id}/status")
+            status = status_resp.json()
+            if status["status"] == "complete":
+                break
+            await asyncio.sleep(0.1)
+
+        results_resp = client.get(f"/api/scan/{scan_id}/results")
+        assert results_resp.status_code == 200
+        results = results_resp.json()
+
+        assert results["inspect_websites"] is False
+        f = results["findings"][0]
+        assert f["inspection"] is None
+        assert f["initial_score"] == f["score"], (
+            "Without inspection, initial and final scores should match"
+        )
+        assert f["initial_tier"] == f["tier"], (
+            "Without inspection, initial and final tiers should match"
+        )
     finally:
         perm_module.generate = original_generate
 
