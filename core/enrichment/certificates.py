@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
+from .cache import EnrichmentCache, cached_lookup
 from .http import checked_now, fetch_json, lookup_error
 from .models import Certificate, LookupResult, LookupStatus
 from .names import ascii_hostname
@@ -45,9 +46,7 @@ def _certificates(payload: object, domain: str) -> tuple[Certificate, ...]:
     return tuple(records)
 
 
-def lookup_certificates(domain: str, *, timeout: float = 5.0) -> LookupResult[tuple[Certificate, ...]]:
-    """Return matching logged identities and dates from crt.sh."""
-    domain = ascii_hostname(domain)
+def _lookup(domain: str, timeout: float) -> LookupResult[tuple[Certificate, ...]]:
     checked_at = checked_now()
     params = urlencode({"q": domain, "output": "json"})
     try:
@@ -58,3 +57,11 @@ def lookup_certificates(domain: str, *, timeout: float = 5.0) -> LookupResult[tu
     if not records:
         return LookupResult(LookupStatus.NO_RECORDS, source=_SOURCE, checked_at=checked_at)
     return LookupResult(LookupStatus.FOUND, data=records, source=_SOURCE, checked_at=checked_at)
+
+
+def lookup_certificates(
+    domain: str, *, timeout: float = 5.0, cache: EnrichmentCache | None = None
+) -> LookupResult[tuple[Certificate, ...]]:
+    """Return matching logged identities and dates from crt.sh."""
+    domain = ascii_hostname(domain)
+    return cached_lookup(cache, _SOURCE, "hostname", domain, lambda: _lookup(domain, timeout))

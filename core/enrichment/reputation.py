@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import quote
 
+from .cache import EnrichmentCache, cached_lookup
 from .http import checked_now, fetch_json, lookup_error
 from .models import LookupResult, LookupStatus, Reputation
 from .names import ascii_hostname
@@ -96,15 +97,23 @@ def _lookup_urlhaus(domain: str, key: str, timeout: float) -> LookupResult[Reput
     return LookupResult(LookupStatus.FOUND, data=report, source=_URLHAUS, checked_at=checked_at)
 
 
-def lookup_reputation(domain: str, *, timeout: float = 5.0) -> LookupResult[Reputation]:
+def lookup_reputation(
+    domain: str, *, timeout: float = 5.0, cache: EnrichmentCache | None = None
+) -> LookupResult[Reputation]:
     """Use VIRUSTOTAL_API_KEY when configured, otherwise try URLHAUS_AUTH_KEY."""
     domain = ascii_hostname(domain)
     virustotal_key = os.environ.get("VIRUSTOTAL_API_KEY", "").strip()
     if virustotal_key:
-        return _lookup_virustotal(domain, virustotal_key, timeout)
+        return cached_lookup(
+            cache, _VIRUSTOTAL, "domain", domain,
+            lambda: _lookup_virustotal(domain, virustotal_key, timeout),
+        )
     urlhaus_key = os.environ.get("URLHAUS_AUTH_KEY", "").strip()
     if urlhaus_key:
-        return _lookup_urlhaus(domain, urlhaus_key, timeout)
+        return cached_lookup(
+            cache, _URLHAUS, "host", domain,
+            lambda: _lookup_urlhaus(domain, urlhaus_key, timeout),
+        )
     return LookupResult(
         LookupStatus.SOURCE_UNAVAILABLE,
         source="VirusTotal / URLhaus",

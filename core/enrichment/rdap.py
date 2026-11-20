@@ -8,6 +8,7 @@ from typing import TypeVar
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 
+from .cache import EnrichmentCache, cached_lookup
 from .http import checked_now, fetch_json, lookup_error
 from .models import LookupResult, LookupStatus, NetworkRegistration, Registration
 from .names import ascii_hostname
@@ -134,13 +135,25 @@ def _lookup(
     return LookupResult(LookupStatus.FOUND, data=data, source=source, checked_at=checked_at)
 
 
-def lookup_rdap(domain: str, *, timeout: float = 5.0) -> LookupResult[Registration]:
+def lookup_rdap(
+    domain: str, *, timeout: float = 5.0, cache: EnrichmentCache | None = None
+) -> LookupResult[Registration]:
     """Look up the registrable domain and attribute data to the registry server."""
-    return _lookup("domain", ascii_hostname(domain), _registration, timeout)
+    domain = ascii_hostname(domain)
+    return cached_lookup(
+        cache, _BOOTSTRAP, "domain", domain,
+        lambda: _lookup("domain", domain, _registration, timeout),
+    )
 
 
 def lookup_network_registration(
-    address: IPv4Address | IPv6Address, *, timeout: float = 5.0
+    address: IPv4Address | IPv6Address, *,
+    timeout: float = 5.0,
+    cache: EnrichmentCache | None = None,
 ) -> LookupResult[NetworkRegistration]:
     """Look up the public IP allocation at its regional Internet registry."""
-    return _lookup("ip", str(address), _network_registration, timeout)
+    subject = str(address)
+    return cached_lookup(
+        cache, _BOOTSTRAP, "ip", subject,
+        lambda: _lookup("ip", subject, _network_registration, timeout),
+    )

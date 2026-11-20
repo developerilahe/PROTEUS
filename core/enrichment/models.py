@@ -28,6 +28,8 @@ class LookupResult(Generic[T]):
     source: str | None = None
     checked_at: str | None = None
     detail: str | None = None
+    http_status: int | None = None
+    retry_after_seconds: int | None = None
 
     def __post_init__(self) -> None:
         if (self.status == LookupStatus.FOUND) != (self.data is not None):

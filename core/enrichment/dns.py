@@ -10,6 +10,7 @@ from ipaddress import IPv4Address, IPv6Address
 from dns.exception import DNSException
 from dns.resolver import NoResolverConfiguration, NXDOMAIN, Resolver
 
+from .cache import EnrichmentCache, cached_lookup
 from .models import DnsEnrichment, LookupResult, LookupStatus
 from .names import ascii_hostname
 
@@ -24,8 +25,30 @@ _DMARC = re.compile(r"^v=DMARC1(?:\s*;|$)")
 
 
 def _lookup(
-    resolver: Resolver, name: str, record_type: str, timeout: float
+    resolver: Resolver | None,
+    name: str,
+    record_type: str,
+    timeout: float,
+    cache: EnrichmentCache | None,
 ) -> LookupResult[tuple[str, ...]]:
+    return cached_lookup(
+        cache, _SOURCE, record_type, name,
+        lambda: _resolve(resolver, name, record_type, timeout),
+    )
+
+
+def _resolver() -> Resolver | None:
+    try:
+        return Resolver()
+    except (NoResolverConfiguration, OSError):
+        return None
+
+
+def _resolve(
+    resolver: Resolver | None, name: str, record_type: str, timeout: float
+) -> LookupResult[tuple[str, ...]]:
+    if resolver is None:
+        return _UNAVAILABLE
     checked_at = datetime.now(timezone.utc).isoformat()
     try:
         answer = resolver.resolve(
@@ -65,31 +88,24 @@ def _policy(
     return replace(records, data=values)
 
 
-def lookup_dns(domain: str, *, timeout: float = 3.0) -> DnsEnrichment:
+def lookup_dns(
+    domain: str, *, timeout: float = 3.0, cache: EnrichmentCache | None = None
+) -> DnsEnrichment:
     """Look up the exact hostname and its _dmarc name, without policy inheritance."""
     domain = ascii_hostname(domain)
-    try:
-        resolver = Resolver()
-    except (NoResolverConfiguration, OSError):
-        return DnsEnrichment(
-            a=_UNAVAILABLE, aaaa=_UNAVAILABLE, mx=_UNAVAILABLE, ns=_UNAVAILABLE,
-            txt=_UNAVAILABLE, spf=_UNAVAILABLE, dmarc=_UNAVAILABLE,
-        )
-
+    resolver = _resolver()
     results = {
-        record_type.lower(): _lookup(resolver, f"{domain}.", record_type, timeout)
+        record_type.lower(): _lookup(resolver, f"{domain}.", record_type, timeout, cache)
         for record_type in _RECORD_TYPES
     }
-    dmarc = _lookup(resolver, f"_dmarc.{domain}.", "TXT", timeout)
+    dmarc = _lookup(resolver, f"_dmarc.{domain}.", "TXT", timeout, cache)
     return DnsEnrichment(**results, spf=_policy(results["txt"], _SPF), dmarc=_policy(dmarc, _DMARC))
 
 
 def lookup_ptr(
-    address: IPv4Address | IPv6Address, *, timeout: float = 3.0
+    address: IPv4Address | IPv6Address, *,
+    timeout: float = 3.0,
+    cache: EnrichmentCache | None = None,
 ) -> LookupResult[tuple[str, ...]]:
     """Collect PTR records for the canonical reverse DNS name of an IP."""
-    try:
-        resolver = Resolver()
-    except (NoResolverConfiguration, OSError):
-        return _UNAVAILABLE
-    return _lookup(resolver, f"{address.reverse_pointer}.", "PTR", timeout)
+    return _lookup(_resolver(), f"{address.reverse_pointer}.", "PTR", timeout, cache)

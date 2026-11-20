@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from http.client import HTTPException
+from math import ceil
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -51,6 +53,24 @@ def checked_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _retry_after_seconds(value: str | None, checked_at: str) -> int | None:
+    if not value:
+        return None
+    value = value.strip()
+    try:
+        if value.isascii() and value.isdecimal():
+            seconds = int(value)
+            float(seconds)  # Ensure the delay fits the monotonic clock's representation.
+            return seconds
+        deadline = parsedate_to_datetime(value)
+        if deadline.tzinfo is None:
+            deadline = deadline.replace(tzinfo=timezone.utc)
+        observed = datetime.fromisoformat(checked_at)
+        return max(0, ceil((deadline - observed).total_seconds()))
+    except (ValueError, OverflowError):
+        return None
+
+
 def lookup_error(
     error: OSError | ValueError, source: str, checked_at: str
 ) -> LookupResult[None]:
@@ -59,6 +79,12 @@ def lookup_error(
     if isinstance(error, HTTPError):
         if error.code in (401, 403, 429) or 500 <= error.code < 600:
             status = LookupStatus.SOURCE_UNAVAILABLE
-        detail = f"HTTP {error.code}"
+        retry_after = None
+        if error.code in (429, 503) and error.headers is not None:
+            retry_after = _retry_after_seconds(error.headers.get("Retry-After"), checked_now())
         error.close()
+        return LookupResult(
+            status, source=source, checked_at=checked_at, detail=f"HTTP {error.code}",
+            http_status=error.code, retry_after_seconds=retry_after,
+        )
     return LookupResult(status, source=source, checked_at=checked_at, detail=detail)
