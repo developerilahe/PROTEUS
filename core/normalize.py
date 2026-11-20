@@ -1,137 +1,266 @@
-"""Domain normalization, IDNA/punycode, script detection, eTLD+1 extraction."""
+"""Domain normalization, IDNA/Punycode, script detection, and eTLD+1 extraction."""
+
 from __future__ import annotations
 
 import unicodedata
 from pathlib import Path
 
+import idna
+
+
+# Known multi-label public suffixes.
+# This is a practical starter list, not a complete Public Suffix List.
 MULTI_PART_SUFFIXES: frozenset[str] = frozenset({
-    "co.uk", "org.uk", "gov.uk", "ac.uk", "me.uk", "net.uk", "ltd.uk", "plc.uk",
+    # Azerbaijan
+    "biz.az",
+    "co.az",
+    "com.az",
+    "edu.az",
+    "gov.az",
+    "info.az",
+    "int.az",
+    "mil.az",
+    "name.az",
+    "net.az",
+    "org.az",
+    "pp.az",
+    "pro.az",
+
+    # Russia
+    "com.ru",
+    "net.ru",
+    "org.ru",
+    "gov.ru",
+    "edu.ru",
+    "ac.ru",
+    "mil.ru",
+    "int.ru",
+
+    # United Kingdom
+    "co.uk", "org.uk", "gov.uk", "ac.uk",
+    "me.uk", "net.uk", "ltd.uk", "plc.uk",
+
+    # Australia
     "com.au", "net.au", "org.au", "edu.au", "gov.au",
+
+    # New Zealand
     "co.nz", "net.nz", "org.nz",
+
+    # Japan
     "co.jp", "ne.jp", "or.jp", "ac.jp", "go.jp",
+
+    # India
     "co.in", "net.in", "org.in",
+
+    # Brazil
     "com.br", "net.br", "org.br",
+
+    # South Africa
     "co.za", "org.za", "net.za",
+
+    # Mexico
     "com.mx", "org.mx", "net.mx",
+
+    # China
     "com.cn", "net.cn", "org.cn",
+
+    # South Korea
     "co.kr", "or.kr",
+
+    # Israel
     "co.il", "org.il",
+
+    # Singapore, Hong Kong, Taiwan
     "com.sg", "com.hk", "com.tw",
+
+    # Indonesia
     "co.id", "or.id",
-    "com.ar", "com.tr", "com.pl", "com.ua", "com.vn",
+
+    # Other countries
+    "com.ar",
+    "com.tr",
+    "com.pl",
+    "com.ua",
+    "com.vn",
 })
 
+
 _SCRIPT_RANGES: tuple[tuple[int, int, str], ...] = (
+    # Latin
     (0x0041, 0x005A, "latin"),
     (0x0061, 0x007A, "latin"),
     (0x00C0, 0x024F, "latin"),
+
+    # Greek
     (0x0370, 0x03FF, "greek"),
+
+    # Cyrillic
     (0x0400, 0x04FF, "cyrillic"),
     (0x0500, 0x052F, "cyrillic"),
 )
 
 
 def _script_of(ch: str) -> str | None:
+    """Return the script of a character when it is in a known range."""
     cp = ord(ch)
+
     for lo, hi, script in _SCRIPT_RANGES:
         if lo <= cp <= hi:
             return script
+
     return None
 
 
 def scripts_in(label: str) -> set[str]:
+    """Return the scripts detected in a domain label."""
     out: set[str] = set()
+
     for ch in label:
-        s = _script_of(ch)
-        if s:
-            out.add(s)
+        script = _script_of(ch)
+
+        if script:
+            out.add(script)
+
     return out
 
 
 def has_mixed_script(label: str) -> bool:
+    """Check whether a label contains characters from multiple scripts."""
     return len(scripts_in(label)) > 1
 
 
 def normalize(domain: str) -> str:
+    """Apply basic Unicode normalization to a domain."""
     if not domain:
         return domain
+
     domain = domain.strip().rstrip(".").lower()
+
     return unicodedata.normalize("NFC", domain)
 
 
 def to_ascii_label(label: str) -> str:
+    """Convert one Unicode domain label to validated IDNA ASCII."""
     if not label:
         return label
-    if label.isascii():
-        return label.lower()
+
     try:
-        return "xn--" + label.encode("punycode").decode("ascii")
-    except (UnicodeError, UnicodeDecodeError):
+        return idna.encode(
+            label,
+            uts46=True,
+            std3_rules=True,
+        ).decode("ascii").lower()
+
+    except (idna.IDNAError, UnicodeError):
         return label.lower()
 
 
 def from_ascii_label(label: str) -> str:
+    """Decode a Punycode/IDNA label into Unicode."""
     if not label:
         return label
+
     low = label.lower()
-    if not low.startswith("xn--"):
-        return low
+
     try:
-        return low[4:].encode("ascii").decode("punycode")
-    except (UnicodeError, UnicodeDecodeError):
+        return idna.decode(
+            low.encode("ascii"),
+            uts46=True,
+        )
+
+    except (idna.IDNAError, UnicodeError):
         return low
 
 
 def to_ascii(domain: str) -> str:
+    """Convert a domain to its ASCII/IDNA representation."""
     domain = normalize(domain)
+
     if not domain:
         return domain
-    return ".".join(to_ascii_label(l) for l in domain.split(".") if l)
+
+    return ".".join(
+        to_ascii_label(label)
+        for label in domain.split(".")
+    )
 
 
 def from_ascii(domain: str) -> str:
+    """Decode IDNA labels in a domain into Unicode."""
     domain = normalize(domain)
+
     if not domain:
         return domain
-    return ".".join(from_ascii_label(l) for l in domain.split(".") if l)
+
+    return ".".join(
+        from_ascii_label(label)
+        for label in domain.split(".")
+    )
 
 
 def registrable_domain(domain: str) -> str:
+    """Extract the registrable domain using the known suffix list."""
     domain = normalize(domain)
+
     if not domain:
         return domain
-    decoded = from_ascii(domain)
-    labels = [l for l in decoded.split(".") if l]
+
+    # Use ASCII form for consistent suffix matching.
+    ascii_domain = to_ascii(domain)
+    labels = [label for label in ascii_domain.split(".") if label]
+
     if len(labels) < 2:
-        return decoded
-    if len(labels) >= 3 and ".".join(labels[-2:]) in MULTI_PART_SUFFIXES:
+        return ascii_domain
+
+    last_two = ".".join(labels[-2:])
+
+    if last_two in MULTI_PART_SUFFIXES and len(labels) >= 3:
         return ".".join(labels[-3:])
+
     return ".".join(labels[-2:])
 
 
 def brand_in_subdomain_only(brand_label: str, domain: str) -> bool:
+    """Check whether the brand appears in a subdomain, not the registered name."""
     brand = brand_label.split(".")[0].lower()
-    decoded = from_ascii(normalize(domain))
-    reg = registrable_domain(domain)
-    if brand in reg.lower():
+
+    ascii_domain = to_ascii(domain)
+    registrable = registrable_domain(ascii_domain)
+
+    if brand in registrable.lower():
         return False
-    reg_labels = set(reg.lower().split("."))
-    sub_labels = [l.lower() for l in decoded.split(".") if l and l.lower() not in reg_labels]
-    return any(brand in l for l in sub_labels)
+
+    domain_labels = ascii_domain.split(".")
+    registrable_labels = set(registrable.split("."))
+
+    subdomain_labels = [
+        label
+        for label in domain_labels
+        if label and label not in registrable_labels
+    ]
+
+    return any(brand in label for label in subdomain_labels)
 
 
 def load_psl(path: str | Path | None = None) -> frozenset[str]:
+    """Load additional public suffixes from a local PSL-style file."""
     suffixes = set(MULTI_PART_SUFFIXES)
+
     if path:
         p = Path(path)
+
         if p.exists():
-            with p.open(encoding="utf-8") as f:
-                for line in f:
+            with p.open(encoding="utf-8") as file:
+                for line in file:
                     line = line.strip()
+
                     if not line or line.startswith("//"):
                         continue
+
                     if line.startswith("!"):
                         suffixes.add(line[1:].lower())
+
                     elif "*." not in line:
                         suffixes.add(line.lower())
+
     return frozenset(suffixes)
