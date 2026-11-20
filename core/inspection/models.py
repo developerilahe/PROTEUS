@@ -1,4 +1,4 @@
-"""Internal configuration models for the website inspection service.
+"""Internal configuration and evidence models for the website inspection service.
 
 These models are internal to the inspection subsystem and do not duplicate
 the API contracts defined in ``core/schemas.py`` (e.g. ``InspectionResultSchema``,
@@ -8,6 +8,45 @@ the API contracts defined in ``core/schemas.py`` (e.g. ``InspectionResultSchema`
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+
+
+class EvidenceStatus(str, Enum):
+    """Status of an individual evidence observation.
+
+    * ``observed`` — successfully collected from the target.
+    * ``not_found`` — successfully checked; no matching evidence exists.
+    * ``unavailable`` — could not be checked (feature not supported, etc.).
+    * ``failed`` — collection attempted but errored.
+    """
+
+    OBSERVED = "observed"
+    NOT_FOUND = "not_found"
+    UNAVAILABLE = "unavailable"
+    FAILED = "failed"
+
+
+@dataclass(frozen=True)
+class EvidenceItem:
+    """A single piece of extracted evidence with integrity metadata.
+
+    Attributes:
+        source: Where the evidence came from (e.g. "DOM", "HTTP response",
+            "browser event", "network request").
+        timestamp: Unix epoch seconds when the evidence was collected.
+        status: Whether the evidence was observed, not found, unavailable,
+            or failed.
+        value: The extracted value (any JSON-serialisable type), or None
+            when the status is not observed.
+        error: Error message when status is ``failed`` or ``unavailable``.
+    """
+
+    source: str
+    timestamp: float
+    status: EvidenceStatus
+    value: Any = None
+    error: str | None = None
 
 
 @dataclass(frozen=True)
@@ -45,6 +84,10 @@ class InspectionConfig:
     # Whether to capture a full-page screenshot.
     capture_fullpage_screenshot: bool = False
 
+    # Directory (relative to project root) where screenshots are stored.
+    # Must be outside publicly served static directories.
+    screenshot_dir: str = "data/screenshots"
+
     # Additional Chromium launch arguments beyond the secure defaults.
     extra_launch_args: tuple[str, ...] = field(default_factory=tuple)
 
@@ -55,18 +98,22 @@ class NavigationResult:
 
     This is not an API contract; callers are expected to convert it into
     ``core.schemas.InspectionResultSchema`` or a domain-specific structure.
+
+    Every top-level observation carries an ``EvidenceItem`` so that
+    callers can distinguish between "successfully collected", "checked but
+    absent", "could not check", and "collection failed".
     """
 
     url: str
     final_url: str
-    title: str | None
-    visible_text: str
-    metadata: dict[str, str]
-    brand_mentions: tuple[str, ...]
-    forms: tuple[dict, ...]
-    redirects: tuple[dict, ...]
-    screenshots: dict[str, dict]
-    errors: tuple[str, ...]
+    title: EvidenceItem
+    visible_text: EvidenceItem
+    metadata: EvidenceItem
+    brand_mentions: EvidenceItem
+    forms: EvidenceItem
+    redirects: EvidenceItem
+    screenshots: EvidenceItem
+    errors: EvidenceItem
     duration_ms: int
     blocked: bool = False
     block_reason: str | None = None

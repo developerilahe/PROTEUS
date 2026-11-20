@@ -15,6 +15,11 @@ This module provides a ``BrowserService`` that:
   extraction fails.
 * Never launches Chromium with ``--no-sandbox``; sandboxing remains enabled.
 
+Evidence integrity: every extracted observation carries an
+``EvidenceItem`` with source, timestamp, status
+(``observed`` / ``not_found`` / ``unavailable`` / ``failed``), and the
+original value where appropriate.
+
 Security note: browser-level controls (URL validation, request interception,
 context isolation) are defense-in-depth. Network egress should additionally
 be restricted at the container / firewall level. Do not claim SSRF
@@ -25,9 +30,9 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import os
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -38,7 +43,12 @@ from playwright.async_api import (
     async_playwright,
 )
 
-from .models import InspectionConfig, NavigationResult
+from .models import (
+    EvidenceItem,
+    EvidenceStatus,
+    InspectionConfig,
+    NavigationResult,
+)
 from .network import (
     NavigationBlocked,
     is_destination_allowed,
@@ -83,15 +93,6 @@ _DEFAULT_NAVIGATION_TIMEOUT = 15.0
 
 # Default extraction timeout in seconds.
 _DEFAULT_EXTRACTION_TIMEOUT = 10.0
-
-
-@dataclass
-class _ActiveInspection:
-    """Tracks an in-flight inspection for concurrency accounting."""
-
-    context: BrowserContext
-    page: Page
-    started_at: float
 
 
 class InspectionError(RuntimeError):
@@ -177,36 +178,122 @@ class BrowserService:
     def _sha256(self, data: bytes) -> str:
         return hashlib.sha256(data).hexdigest()
 
-    async def _extract_page_data(self, page: Page, start_time: float) -> NavigationResult:
-        """Extract all inspectable data from a loaded page."""
-        # Wait for DOM content to be ready (with timeout).
+    def _domain_dir(self, domain: str) -> Path:
+        """Get the screenshot directory for a domain, outside static dirs.
+
+        Screenshots are stored under ``data/screenshots/`` which is outside
+        the publicly served ``static/`` directory.
+        """
+        domain_hash = self._sha256(domain.encode())[:16]
+        return Path(self._config.screenshot_dir) / domain_hash
+
+    async def _store_screenshot(
+        self, domain: str, kind: str, data: bytes
+    ) -> dict[str, Any]:
+        """Store a screenshot outside publicly served static directories.
+
+        Returns a reference dict (never the filesystem path):
+
+        {
+            "kind": str,
+            "sha256": str,
+            "width": int,
+            "height": int,
+            "timestamp": float,
+            "reference_id": str,
+        }
+
+        The filesystem path is intentionally never included in the return
+        value, preventing arbitrary local filesystem path exposure.
+        """
+        sha = self._sha256(data)
+        timestamp = time.time()
+        domain_hash = self._sha256(domain.encode())[:16]
+        reference_id = f"{domain_hash}_{int(timestamp * 1000)}_{kind}"
+
+        domain_dir = self._domain_dir(domain)
+        domain_dir.mkdir(parents=True, exist_ok=True)
+
+        file_path = domain_dir / f"{reference_id}.png"
+        file_path.write_bytes(data)
+
+        return {
+            "kind": kind,
+            "sha256": sha,
+            "width": self._config.viewport_width,
+            "height": self._config.viewport_height,
+            "timestamp": timestamp,
+            "reference_id": reference_id,
+            # Note: intentionally NOT including filesystem path.
+        }
+
+    # ------------------------------------------------------------------
+    # Evidence extractors — each returns an EvidenceItem
+    # ------------------------------------------------------------------
+
+    async def _extract_title(self, page: Page) -> EvidenceItem:
+        start = time.time()
         try:
-            await asyncio.wait_for(
-                page.wait_for_load_state("domcontentloaded"),
-                timeout=self._config.extraction_timeout,
+            title = await asyncio.wait_for(
+                page.title(), timeout=self._config.extraction_timeout
             )
-        except asyncio.TimeoutError:
-            # Continue with whatever we have; record as a soft error.
-            pass
+            if title and title.strip():
+                return EvidenceItem(
+                    source="DOM",
+                    timestamp=start,
+                    status=EvidenceStatus.OBSERVED,
+                    value=title.strip(),
+                )
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.NOT_FOUND,
+                value=None,
+            )
+        except Exception as exc:  # noqa: BLE001
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error=str(exc),
+            )
 
-        title = await page.title()
-
-        # Extract visible text (bounded to avoid memory exhaustion).
-        visible_text = ""
+    async def _extract_visible_text(self, page: Page) -> EvidenceItem:
+        start = time.time()
         try:
-            visible_text = await asyncio.wait_for(
+            text = await asyncio.wait_for(
                 page.evaluate(
                     "() => document.body ? document.body.innerText || '' : ''"
                 ),
                 timeout=self._config.extraction_timeout,
             )
-            if isinstance(visible_text, str):
-                visible_text = visible_text[: _MAX_VISIBLE_TEXT_BYTES]
-        except Exception:  # noqa: BLE001
-            visible_text = ""
+            if isinstance(text, str):
+                text = text[:_MAX_VISIBLE_TEXT_BYTES]
+                if text and text.strip():
+                    return EvidenceItem(
+                        source="DOM",
+                        timestamp=start,
+                        status=EvidenceStatus.OBSERVED,
+                        value=text,
+                    )
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.NOT_FOUND,
+                value="",
+            )
+        except Exception as exc:  # noqa: BLE001
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error=str(exc),
+            )
 
-        # Extract basic metadata from <meta> tags.
-        metadata: dict[str, str] = {}
+    async def _extract_metadata(self, page: Page) -> EvidenceItem:
+        start = time.time()
         try:
             metadata = await asyncio.wait_for(
                 page.evaluate(
@@ -223,99 +310,211 @@ class BrowserService:
                 ),
                 timeout=self._config.extraction_timeout,
             )
-            if not isinstance(metadata, dict):
-                metadata = {}
-        except Exception:  # noqa: BLE001
-            metadata = {}
-
-        # Detect form elements and their attributes.
-        forms = await self._extract_forms(page)
-
-        # Capture screenshots if configured.
-        screenshots: dict[str, dict] = {}
-        if self._config.capture_viewport_screenshot:
-            try:
-                screenshot_bytes = await asyncio.wait_for(
-                    page.screenshot(full_page=False),
-                    timeout=self._config.screenshot_timeout,
+            if isinstance(metadata, dict) and metadata:
+                return EvidenceItem(
+                    source="DOM",
+                    timestamp=start,
+                    status=EvidenceStatus.OBSERVED,
+                    value=metadata,
                 )
-                screenshots["viewport"] = {
-                    "path": f"screenshot_viewport_{self._sha256(screenshot_bytes)[:16]}.png",
-                    "sha256": self._sha256(screenshot_bytes),
-                    "width": self._config.viewport_width,
-                    "height": self._config.viewport_height,
-                    "timestamp": time.time(),
-                }
-            except Exception:  # noqa: BLE001
-                pass
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.NOT_FOUND,
+                value={},
+            )
+        except Exception as exc:  # noqa: BLE001
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error=str(exc),
+            )
 
-        if self._config.capture_fullpage_screenshot:
-            try:
-                screenshot_bytes = await asyncio.wait_for(
-                    page.screenshot(full_page=True),
-                    timeout=self._config.screenshot_timeout,
+    async def _extract_brand_mentions(
+        self, page: Page, brand: str | None
+    ) -> EvidenceItem:
+        start = time.time()
+        try:
+            mentions = await asyncio.wait_for(
+                page.evaluate(
+                    f"""(() => {{
+                        const brand = {brand!r};
+                        if (!brand) return [];
+                        const text = document.body ? document.body.innerText : '';
+                        const title = document.title || '';
+                        const combined = (title + ' ' + text).toLowerCase();
+                        const b = brand.toLowerCase();
+                        const found = combined.includes(b) ? [brand] : [];
+                        return found;
+                    }})()"""
+                ),
+                timeout=self._config.extraction_timeout,
+            )
+            if isinstance(mentions, list) and mentions:
+                return EvidenceItem(
+                    source="DOM",
+                    timestamp=start,
+                    status=EvidenceStatus.OBSERVED,
+                    value=mentions,
                 )
-                screenshots["fullpage"] = {
-                    "path": f"screenshot_fullpage_{self._sha256(screenshot_bytes)[:16]}.png",
-                    "sha256": self._sha256(screenshot_bytes),
-                    "width": self._config.viewport_width,
-                    "height": self._config.viewport_height,
-                    "timestamp": time.time(),
-                }
-            except Exception:  # noqa: BLE001
-                pass
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.NOT_FOUND,
+                value=[],
+            )
+        except Exception as exc:  # noqa: BLE001
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error=str(exc),
+            )
 
-        duration_ms = int((time.time() - start_time) * 1000)
+    async def _extract_forms(self, page: Page) -> EvidenceItem:
+        """Detect forms in the actual DOM, including dynamically rendered ones.
 
-        return NavigationResult(
-            url=page.url,
-            final_url=page.url,
-            title=title or None,
-            visible_text=visible_text,
-            metadata=metadata,
-            brand_mentions=tuple(),  # populated by caller/risk engine
-            forms=tuple(forms),
-            redirects=tuple(),  # populated by route handler
-            screenshots=screenshots,
-            errors=tuple(),
-            duration_ms=duration_ms,
-        )
-
-    async def _extract_forms(self, page: Page) -> list[dict]:
-        """Extract form elements from the current page."""
-        forms_data: list[dict] = []
+        Inspects live DOM elements (not HTML source), records field types and
+        relevant attributes, never submits forms or enters credentials, and
+        records external action destinations without interacting with them.
+        """
+        start = time.time()
         try:
             forms = await asyncio.wait_for(
                 page.evaluate(
-                    "() => {"
-                    "const forms = document.querySelectorAll('form');"
-                    "return Array.from(forms, form => {"
-                    "  const fields = Array.from(form.elements).map(el => {"
-                    "    return {"
-                    "      name: el.name || null,"
-                    "      type: el.type || null,"
-                    "      autocomplete: el.autocomplete || null,"
-                    "      placeholder: el.placeholder || null,"
-                    "      required: el.required,"
-                    "    };"
-                    "  });"
-                    "  return {"
-                    "    action: form.action || null,"
-                    "    method: form.method || null,"
-                    "    fields,"
-                    "  };"
-                    "});"
-                    "}"
+                    """
+                    () => {
+                        const forms = document.querySelectorAll('form');
+                        return Array.from(forms, form => {
+                            const fields = Array.from(form.elements).map(el => {
+                                return {
+                                    name: el.name || null,
+                                    type: el.type || null,
+                                    tagName: el.tagName,
+                                    autocomplete: el.autocomplete || null,
+                                    placeholder: el.placeholder || null,
+                                    required: el.required,
+                                    disabled: el.disabled,
+                                    value: el.value || null,
+                                };
+                            });
+                            const action = form.action || null;
+                            let destination_domain = null;
+                            let external_destination = false;
+                            if (action) {
+                                try {
+                                    const url = new URL(action, window.location.href);
+                                    destination_domain = url.hostname;
+                                    external_destination = url.hostname !== window.location.hostname;
+                                } catch (e) {
+                                    // Malformed action URL — treat as external for safety
+                                    external_destination = true;
+                                }
+                            }
+                            return {
+                                action,
+                                method: form.method || null,
+                                external_destination,
+                                destination_domain,
+                                fields,
+                            };
+                        });
+                    }
+                    """
                 ),
                 timeout=self._config.extraction_timeout,
             )
             if isinstance(forms, list):
-                forms_data = forms
-        except Exception:  # noqa: BLE001
-            pass
-        return forms_data
+                if forms:
+                    return EvidenceItem(
+                        source="DOM",
+                        timestamp=start,
+                        status=EvidenceStatus.OBSERVED,
+                        value=forms,
+                    )
+                return EvidenceItem(
+                    source="DOM",
+                    timestamp=start,
+                    status=EvidenceStatus.NOT_FOUND,
+                    value=[],
+                )
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error="Unexpected form data structure",
+            )
+        except Exception as exc:  # noqa: BLE001
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error=str(exc),
+            )
 
-    async def inspect(self, url: str) -> NavigationResult:
+    async def _capture_screenshots(
+        self, page: Page, domain: str
+    ) -> EvidenceItem:
+        start = time.time()
+        screenshots: dict[str, Any] = {}
+        errors: list[str] = []
+
+        if self._config.capture_viewport_screenshot:
+            try:
+                data = await asyncio.wait_for(
+                    page.screenshot(full_page=False),
+                    timeout=self._config.screenshot_timeout,
+                )
+                ref = await self._store_screenshot(domain, "viewport", data)
+                screenshots["viewport"] = ref
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"viewport screenshot failed: {exc}")
+
+        if self._config.capture_fullpage_screenshot:
+            try:
+                data = await asyncio.wait_for(
+                    page.screenshot(full_page=True),
+                    timeout=self._config.screenshot_timeout,
+                )
+                ref = await self._store_screenshot(domain, "fullpage", data)
+                screenshots["fullpage"] = ref
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"fullpage screenshot failed: {exc}")
+
+        if screenshots:
+            return EvidenceItem(
+                source="browser event",
+                timestamp=start,
+                status=EvidenceStatus.OBSERVED,
+                value=screenshots,
+            )
+        if errors:
+            return EvidenceItem(
+                source="browser event",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value={},
+                error="; ".join(errors),
+            )
+        return EvidenceItem(
+            source="browser event",
+            timestamp=start,
+            status=EvidenceStatus.NOT_FOUND,
+            value={},
+        )
+
+    # ------------------------------------------------------------------
+    # Main inspection entry point
+    # ------------------------------------------------------------------
+
+    async def inspect(
+        self, url: str, brand: str | None = None
+    ) -> NavigationResult:
         """Navigate to a URL in an isolated context and extract page data.
 
         A fresh browser context is created for every call and is guaranteed
@@ -323,9 +522,11 @@ class BrowserService:
 
         Args:
             url: The URL to inspect (must be http or https).
+            brand: Optional brand name for brand mention detection.
 
         Returns:
-            A ``NavigationResult`` with extracted page data.
+            A ``NavigationResult`` with all observations wrapped in
+            ``EvidenceItem`` instances.
 
         Raises:
             NavigationBlocked: If the URL or any redirect destination is
@@ -335,7 +536,7 @@ class BrowserService:
         """
         # Pre-flight SSRF validation (before touching Playwright).
         validate_url_scheme(url)
-        is_destination_allowed(url)  # raises NavigationBlocked if prohibited
+        is_destination_allowed(url)
 
         await self._ensure_started()
         assert self._browser is not None
@@ -344,7 +545,9 @@ class BrowserService:
             context: BrowserContext | None = None
             page: Page | None = None
             start_time = time.time()
-            redirects: list[dict] = []
+            redirect_hops: list[dict[str, Any]] = []
+            blocked_redirects: list[dict[str, Any]] = []
+            navigation_errors: list[str] = []
 
             try:
                 # Fresh context per inspection: no shared cookies, storage,
@@ -359,32 +562,74 @@ class BrowserService:
                 )
 
                 # Block file downloads at the context level.
-                context.on("download", lambda download: asyncio.create_task(
-                    download.cancel()
-                ))
+                context.on("download", lambda download: asyncio.create_task(download.cancel()))
 
-                # Request interception: validate redirect destinations and
-                # block navigation to prohibited addresses at the network layer.
-                # Captures redirect destinations for the inspection result.
+                # Track navigation history for redirect detection.
+                navigation_history: list[str] = [url]
+
+                def on_framenavigated(frame: Any) -> None:
+                    # Only track main frame navigations.
+                    if frame is not context.main_frame:
+                        return
+                    new_url = frame.url
+                    if new_url != navigation_history[-1]:
+                        navigation_history.append(new_url)
+
+                context.on("framenavigated", on_framenavigated)
+
+                # Request interception: block prohibited destinations at the
+                # network layer (defense-in-depth alongside URL validation).
                 async def on_request(request: Any) -> None:
                     req_url = request.url
                     try:
                         is_redirect_destination_allowed(req_url)
-                        # Record redirect destinations (a request to a URL
-                        # different from the current page URL indicates a hop).
-                        if page is not None and request.url != page.url:
-                            redirects.append(
-                                {
-                                    "from_url": page.url,
-                                    "to_url": request.url,
-                                    "redirect_type": "http",
-                                }
-                            )
                     except NavigationBlocked:
-                        # Abort requests to prohibited destinations.
+                        blocked_redirects.append(
+                            {
+                                "from_url": navigation_history[-1],
+                                "to_url": req_url,
+                                "redirect_type": "http",
+                                "reason": "ssrf_blocked",
+                            }
+                        )
                         asyncio.create_task(request.abort())
 
                 await context.route("**/*", on_request)
+
+                # Capture HTTP redirect responses (3xx) with Location headers.
+                def on_response(response: Any) -> None:
+                    try:
+                        status = response.status
+                        if 300 <= status < 400:
+                            location = response.headers.get("location", "")
+                            if location:
+                                redirect_hops.append(
+                                    {
+                                        "from_url": response.url,
+                                        "to_url": location,
+                                        "redirect_type": "http",
+                                        "status_code": status,
+                                    }
+                                )
+                                # Revalidate redirect destination.
+                                try:
+                                    is_redirect_destination_allowed(location)
+                                except NavigationBlocked:
+                                    blocked_redirects.append(
+                                        {
+                                            "from_url": response.url,
+                                            "to_url": location,
+                                            "redirect_type": "http",
+                                            "status_code": status,
+                                            "reason": "ssrf_blocked",
+                                        }
+                                    )
+                    except Exception:  # noqa: BLE001
+                        pass
+
+                context.on("response", on_response)
+
+                page = await context.new_page()
 
                 # Navigate with a hard timeout.
                 try:
@@ -408,20 +653,82 @@ class BrowserService:
                         f"Final destination {page.url!r} is prohibited", page.url
                     ) from exc
 
-                result = await self._extract_page_data(page, start_time)
-                # Override with captured redirect information and final URL.
+                # If the final URL differs from the initial URL and it's not
+                # already captured as a redirect hop, record it.
+                if page.url != url and page.url not in navigation_history:
+                    navigation_history.append(page.url)
+
+                # Build redirect hop list from navigation history.
+                for i in range(1, len(navigation_history)):
+                    from_url = navigation_history[i - 1]
+                    to_url = navigation_history[i]
+                    # Avoid duplicating entries already captured via response events.
+                    already_captured = any(
+                        r.get("from_url") == from_url and r.get("to_url") == to_url
+                        for r in redirect_hops
+                    )
+                    if not already_captured:
+                        redirect_hops.append(
+                            {
+                                "from_url": from_url,
+                                "to_url": to_url,
+                                "redirect_type": "client_side",
+                                "status_code": None,
+                            }
+                        )
+
+                # Extract all evidence observations.
+                title_evidence = await self._extract_title(page)
+                visible_text_evidence = await self._extract_visible_text(page)
+                metadata_evidence = await self._extract_metadata(page)
+                brand_mentions_evidence = await self._extract_brand_mentions(
+                    page, brand
+                )
+                forms_evidence = await self._extract_forms(page)
+                screenshots_evidence = await self._capture_screenshots(page, url)
+
+                # Build redirect evidence.
+                all_redirects = redirect_hops + blocked_redirects
+                if all_redirects:
+                    redirects_evidence = EvidenceItem(
+                        source="browser event",
+                        timestamp=start_time,
+                        status=EvidenceStatus.OBSERVED,
+                        value=all_redirects,
+                    )
+                else:
+                    redirects_evidence = EvidenceItem(
+                        source="browser event",
+                        timestamp=start_time,
+                        status=EvidenceStatus.NOT_FOUND,
+                        value=[],
+                    )
+
+                errors_evidence = EvidenceItem(
+                    source="browser event",
+                    timestamp=start_time,
+                    status=(
+                        EvidenceStatus.OBSERVED
+                        if navigation_errors
+                        else EvidenceStatus.NOT_FOUND
+                    ),
+                    value=navigation_errors,
+                )
+
+                duration_ms = int((time.time() - start_time) * 1000)
+
                 return NavigationResult(
                     url=url,
                     final_url=page.url,
-                    title=result.title,
-                    visible_text=result.visible_text,
-                    metadata=result.metadata,
-                    brand_mentions=result.brand_mentions,
-                    forms=result.forms,
-                    redirects=tuple(redirects),
-                    screenshots=result.screenshots,
-                    errors=result.errors,
-                    duration_ms=int((time.time() - start_time) * 1000),
+                    title=title_evidence,
+                    visible_text=visible_text_evidence,
+                    metadata=metadata_evidence,
+                    brand_mentions=brand_mentions_evidence,
+                    forms=forms_evidence,
+                    redirects=redirects_evidence,
+                    screenshots=screenshots_evidence,
+                    errors=errors_evidence,
+                    duration_ms=duration_ms,
                 )
 
             except NavigationBlocked:
