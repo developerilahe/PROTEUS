@@ -1,21 +1,32 @@
 """Network-level SSRF protection and URL validation for website inspection.
 
 This module implements destination allowlisting logic that runs *before*
-any Playwright navigation. It complements (but does not replace) Playwright
-request interception: per the project security requirements, URL validation
-and request interception alone are not sufficient SSRF protection. Network
-egress should additionally be restricted at the container/firewall layer.
+and *during* any Playwright navigation. It complements (but does not replace)
+Playwright request interception: per the project security requirements, URL
+validation and request interception alone are not sufficient SSRF protection.
+Network egress should additionally be restricted at the container/firewall
+layer.
 
-The protection covers:
+Protection provided (application layer):
 - Only HTTP and HTTPS URL schemes are permitted.
 - Loopback addresses (127.0.0.0/8, ::1) are blocked.
 - RFC 1918 private ranges (10/8, 172.16/12, 192.168/16) are blocked.
 - Link-local addresses (169.254/16, fe80::/10) are blocked, which includes
   the AWS/EC2 and Azure instance metadata endpoint 169.254.169.254.
 - Reserved ranges (0.0.0.0/8, 240/4, multicast, etc.) are blocked.
-- Hostnames that resolve to any of the above are blocked, with re-resolution
-  checked after redirects to mitigate DNS rebinding.
-- Redirect destinations are validated against the same rules.
+- Hostnames are resolved and every resolved address is checked against the
+  prohibited ranges.
+- Redirect destinations are validated against the same rules at request time.
+- The final navigation URL is re-validated after navigation completes.
+
+Limitations (require deployment-level controls):
+- DNS rebinding: a hostname that resolves to a public address at pre-flight
+  validation time may resolve to a private address by the time Chromium
+  connects. Application-level validation cannot fully eliminate this TOCTOU
+  window. Network-level egress filtering (dedicated container, controlled
+  proxy/firewall) is required to fully mitigate.
+- Playwright request interception can be bypassed by sophisticated payloads;
+  it is defense-in-depth, not a primary security boundary.
 """
 
 from __future__ import annotations
@@ -59,9 +70,9 @@ def _is_private_or_reserved(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -
 def _is_hostname_blocked(host: str) -> bool:
     """Resolve a hostname and block if any resolved address is prohibited.
 
-    DNS rebinding mitigation: we resolve the hostname fresh each call. Callers
-    should re-validate after any redirect because the resolved address may
-    change between the initial navigation and a subsequent hop.
+    DNS rebinding mitigation: we resolve the hostname fresh each call.
+    Callers should re-validate after any redirect because the resolved
+    address may change between the initial navigation and a subsequent hop.
     """
     try:
         infos = __import__("socket").getaddrinfo(host, None, type=__import__("socket").SOCK_STREAM)
@@ -151,7 +162,7 @@ def is_destination_allowed(url: str) -> bool:
             )
         return True
 
-    # Hostname: resolve and check every address.
+    # Hostname: resolve and check every resolved address.
     if _is_hostname_blocked(host):
         raise NavigationBlocked(
             f"Hostname {host!r} resolves to a prohibited address", url
@@ -159,7 +170,7 @@ def is_destination_allowed(url: str) -> bool:
     return True
 
 
-def is_redirect_destination_allowed(from_url: str, to_url: str) -> bool:
+def is_redirect_destination_allowed(to_url: str) -> bool:
     """Validate a redirect destination against SSRF policy.
 
     The redirect target is checked independently of the origin URL because a

@@ -365,26 +365,26 @@ class BrowserService:
 
                 # Request interception: validate redirect destinations and
                 # block navigation to prohibited addresses at the network layer.
+                # Captures redirect destinations for the inspection result.
                 async def on_request(request: Any) -> None:
                     req_url = request.url
                     try:
-                        is_redirect_destination_allowed(url, req_url)
+                        is_redirect_destination_allowed(req_url)
+                        # Record redirect destinations (a request to a URL
+                        # different from the current page URL indicates a hop).
+                        if page is not None and request.url != page.url:
+                            redirects.append(
+                                {
+                                    "from_url": page.url,
+                                    "to_url": request.url,
+                                    "redirect_type": "http",
+                                }
+                            )
                     except NavigationBlocked:
                         # Abort requests to prohibited destinations.
                         asyncio.create_task(request.abort())
 
                 await context.route("**/*", on_request)
-
-                page = await context.new_page()
-
-                # Track redirect destinations for post-hoc validation.
-                def on_response(response: Any) -> None:
-                    # Playwright does not directly expose redirect chains via
-                    # a simple event; we record the final URL and let the
-                    # request-finished handler capture intermediate URLs.
-                    pass
-
-                context.on("response", on_response)
 
                 # Navigate with a hard timeout.
                 try:

@@ -182,23 +182,17 @@ def test_destination_allowed_ipv6_public() -> None:
 
 
 def test_redirect_destination_allowed() -> None:
-    assert is_redirect_destination_allowed(
-        "http://example.com/page1", "http://example.com/page2"
-    ) is True
+    assert is_redirect_destination_allowed("http://example.com/page2") is True
 
 
 def test_redirect_destination_blocked_loopback() -> None:
     with pytest.raises(NavigationBlocked):
-        is_redirect_destination_allowed(
-            "http://example.com/", "http://127.0.0.1/"
-        )
+        is_redirect_destination_allowed("http://127.0.0.1/")
 
 
 def test_redirect_destination_blocked_metadata() -> None:
     with pytest.raises(NavigationBlocked):
-        is_redirect_destination_allowed(
-            "http://example.com/", "http://169.254.169.254/latest/meta-data/"
-        )
+        is_redirect_destination_allowed("http://169.254.169.254/latest/meta-data/")
 
 
 # ---------------------------------------------------------------------------
