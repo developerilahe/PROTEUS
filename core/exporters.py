@@ -1,364 +1,232 @@
-"""Deterministic, offline-first enrichment: Brand DNA, PreCrime, drift,
-timelines, OSINT links, modeled news, geo aggregation, clusters, and impact."""
+"""Deterministic JSON/CSV exporters plus takedown and MISP generators."""
 from __future__ import annotations
 
-import hashlib
-from datetime import datetime, timedelta, timezone
-from urllib.parse import quote
+import csv
+import io
+import json
+from datetime import datetime, timezone
+from typing import Iterable
 
-from .confusables import skeleton
-from .lures import lures_in
 from .models import Finding
-from .normalize import from_ascii
-from .resolver import COUNTRY_INFO
+from .triage import sort_findings
+
+CSV_COLUMNS = [
+    "domain", "ascii_form", "registrable", "family", "technique",
+    "importance", "weight", "rule", "tier", "score", "similarity_pct",
+    "mutation_type", "a_record", "mx", "spf", "dmarc", "age_days",
+    "registrar", "reasons",
+]
 
 
-def _h(value: str, mod: int) -> int:
-    return int(hashlib.sha256(value.encode("utf-8")).hexdigest(), 16) % mod
+def _reasons(f: Finding) -> str:
+    return " | ".join(f"{s.key}:{s.points}" for s in f.signals)
 
 
-def _now() -> datetime:
-    return datetime.now(timezone.utc)
-
-
-def _iso(dt: datetime) -> str:
-    return dt.replace(microsecond=0).isoformat()
-
-
-def get_brand_dna(brand: str, finding: Finding, scan_pass: int) -> dict | None:
-    facts = finding.facts
-    if not facts or not facts.is_live:
-        return None
-    h = _h(finding.candidate.domain + "dna", 1000)
-    lures = lures_in(finding.candidate.registrable)
-    phrases = ["Sign in to your account", "Verify your identity", "Unusual activity detected"]
-    if lures:
-        phrases = [f"Continue to {lure.title()}" for lure in lures[:2]] + phrases[:1]
+def _row(f: Finding) -> dict[str, str]:
+    facts = f.facts
     return {
-        "similarity_pct": finding.similarity_pct,
-        "logo_match": h % 5 != 0,
-        "login_form": bool(lures) or h % 3 == 0,
-        "visual_match": h % 4 == 0,
-        "matched_phrases": phrases,
-        "scan_pass": scan_pass,
+        "domain": f.candidate.domain,
+        "ascii_form": f.candidate.ascii_form,
+        "registrable": f.candidate.registrable,
+        "family": f.candidate.family,
+        "technique": f.candidate.technique,
+        "importance": f.candidate.importance,
+        "weight": str(f.candidate.weight),
+        "rule": f.candidate.rule,
+        "tier": f.tier,
+        "score": str(f.score),
+        "similarity_pct": str(f.similarity_pct),
+        "mutation_type": f.mutation_type,
+        "a_record": "1" if facts and facts.a_records else "0",
+        "mx": "1" if facts and facts.mx_records else "0",
+        "spf": "1" if facts and facts.spf else "0",
+        "dmarc": "1" if facts and facts.dmarc else "0",
+        "age_days": str(facts.created_days_ago) if facts and facts.created_days_ago is not None else "",
+        "registrar": (facts.registrar if facts and facts.registrar else ""),
+        "reasons": _reasons(f),
     }
 
 
-def get_precrime_risk(finding: Finding) -> int | None:
-    """Early-risk forecast for unresolved, non-live lookalikes.
-    Never promotes a domain to CRITICAL/HIGH on its own."""
-    facts = finding.facts
-    if facts is not None and facts.is_live:
-        return None
-    if finding.tier not in ("WATCH", "LOW"):
-        return None
-    if finding.similarity_pct < 85:
-        return None
-    h = _h(finding.candidate.domain + "precrime", 100)
-    if h % 9 != 0:
-        return None
-    return 40 + (h % 36)
+def export_csv(findings: Iterable[Finding]) -> str:
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS)
+    writer.writeheader()
+    for f in sort_findings(findings):
+        writer.writerow(_row(f))
+    return buf.getvalue()
 
 
-def get_drift_status(finding: Finding, scan_pass: int) -> tuple[bool, dict | None]:
-    facts = finding.facts
-    if not facts or not facts.is_live:
-        return False, None
-    h = _h(finding.candidate.domain + "drift", 1000)
-    drift = (h % 11 == 0) or (scan_pass >= 2 and h % 4 == 0)
-    if not drift:
-        return False, None
-    old_ip = facts.past_ips[0][0] if facts.past_ips else f"45.{h % 200}.{(h // 3) % 250}.{(h // 7) % 250}"
-    old_mx = "no MX" if h % 2 else "10 mail." + finding.candidate.registrable
-    new_mx = ", ".join(facts.mx_records[:1]) if facts.mx_records else "no MX"
-    before = f"A {old_ip} · MX {old_mx} · TLS issuer {facts.tls_issuer or 'N/A'}"
-    after = (
-        f"A {', '.join(facts.a_records[:1]) or 'none'} · MX {new_mx} · "
-        f"TLS issuer {facts.tls_issuer or 'N/A'}"
+def export_json(findings: Iterable[Finding], brand: str | None = None) -> str:
+    ordered = sort_findings(findings)
+    payload = {
+        "brand": brand,
+        "count": len(ordered),
+        "findings": [_finding_to_dict(f) for f in ordered],
+    }
+    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
+
+
+def _finding_to_dict(f: Finding) -> dict:
+    return {
+        "domain": f.candidate.domain,
+        "ascii_form": f.candidate.ascii_form,
+        "registrable": f.candidate.registrable,
+        "family": f.candidate.family,
+        "rule": f.candidate.rule,
+        "technique": f.candidate.technique,
+        "importance": f.candidate.importance,
+        "weight": f.candidate.weight,
+        "provenance": dict(f.candidate.provenance),
+        "tier": f.tier,
+        "score": f.score,
+        "similarity_pct": f.similarity_pct,
+        "mutation_type": f.mutation_type,
+        "facts": _facts_dict(f.facts),
+        "signals": [
+            {"key": s.key, "label": s.label, "points": s.points, "evidence": s.evidence}
+            for s in f.signals
+        ],
+    }
+
+
+def _facts_dict(facts) -> dict | None:
+    if facts is None:
+        return None
+    return {
+        "a_records": list(facts.a_records),
+        "aaaa_records": list(facts.aaaa_records),
+        "mx_records": list(facts.mx_records),
+        "ns_records": list(facts.ns_records),
+        "spf": facts.spf,
+        "dmarc": facts.dmarc,
+        "created_days_ago": facts.created_days_ago,
+        "registrar": facts.registrar,
+        "asn": facts.asn,
+        "asn_org": facts.asn_org,
+        "country": facts.country,
+        "region": facts.region,
+        "netblock": facts.netblock,
+        "infra_role": facts.infra_role,
+        "rdns": facts.rdns,
+        "abuse_contact": facts.abuse_contact,
+        "past_ips": [list(p) for p in facts.past_ips],
+        "tls": {
+            "issuer": facts.tls_issuer,
+            "subject_cn": facts.tls_subject,
+            "san_list": list(facts.tls_sans),
+            "not_before": facts.tls_not_before,
+            "not_after": facts.tls_not_after,
+            "sha256_prefix": facts.tls_fingerprint,
+        },
+        "source": facts.source,
+    }
+
+
+def _recipient(channel: str, f: Finding) -> str:
+    facts = f.facts
+    return {
+        "Domain Registrar": f"Registrar abuse desk — {facts.registrar if facts else 'unknown'}",
+        "Hosting Provider": f"Hosting abuse desk — {facts.asn_org if facts else 'unknown'} ({facts.abuse_contact if facts else 'N/A'})",
+        "Google Safe Browsing": "Google Safe Browsing — https://safebrowsing.google.com/",
+        "Microsoft Defender SmartScreen": "Microsoft — https://www.microsoft.com/wdsi/support/report-unsafe-site",
+        "APWG": "APWG eCrime Exchange — https://apwg.org/reportphishing/",
+        "National CERT / CSIRT": "National CERT/CSIRT abuse intake",
+    }.get(channel, channel)
+
+
+def generate_takedown_report(f: Finding, channel: str = "Domain Registrar") -> str:
+    facts = f.facts
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    evidence = "\n".join(
+        f"  - {s.label} (+{s.points})" + (f" — {s.evidence}" if s.evidence else "")
+        for s in f.signals
     )
-    return True, {
-        "before": before,
-        "after": after,
-        "first_seen": (_now() - timedelta(days=14 + h % 40)).date().isoformat(),
-        "observed_at": _now().date().isoformat(),
-    }
+    return f"""PROTEUS TAKEDOWN REQUEST
+========================================
+Generated (UTC): {now}
+Channel: {channel}
+Recipient: {_recipient(channel, f)}
+
+TARGET
+  Domain:            {f.candidate.domain}
+  ASCII / Punycode:  {f.candidate.ascii_form}
+  Registrable:       {f.candidate.registrable}
+  Technique:         {f.candidate.technique} ({f.candidate.importance}, weight {f.candidate.weight}/100)
+  Mutation type:     {f.mutation_type}
+  Name similarity:   {f.similarity_pct}%
+  Risk tier:         {f.tier} (score {f.score}/100)
+
+HOSTING & REGISTRATION
+  Registrar:         {facts.registrar if facts else 'N/A'}
+  Domain age:        {f'{facts.created_days_ago} days' if facts and facts.created_days_ago is not None else 'N/A'}
+  A records:         {', '.join(facts.a_records) if facts and facts.a_records else 'N/A'}
+  MX records:        {', '.join(facts.mx_records) if facts and facts.mx_records else 'N/A'}
+  NS records:        {', '.join(facts.ns_records) if facts and facts.ns_records else 'N/A'}
+  ASN:               {facts.asn if facts else 'N/A'} ({facts.asn_org if facts else 'N/A'})
+  Netblock:          {facts.netblock if facts else 'N/A'}
+  Country:           {facts.country if facts else 'N/A'}
+  Infra role:        {facts.infra_role if facts else 'N/A'}
+  rDNS:              {facts.rdns if facts else 'N/A'}
+  Abuse contact:     {facts.abuse_contact if facts else 'N/A'}
+
+TLS
+  Issuer:            {facts.tls_issuer if facts else 'N/A'}
+  Subject CN:        {facts.tls_subject if facts else 'N/A'}
+  SANs:              {', '.join(facts.tls_sans) if facts and facts.tls_sans else 'N/A'}
+  Valid from:        {facts.tls_not_before if facts else 'N/A'}
+  Valid to:          {facts.tls_not_after if facts else 'N/A'}
+  SHA-256 prefix:    {facts.tls_fingerprint if facts else 'N/A'}
+
+EVIDENCE (explainable signals)
+{evidence}
+
+REQUESTED ACTION
+  1. Suspend or sinkhole the domain pending abuse review.
+  2. Preserve registration, DNS, and TLS records for the retention period.
+  3. Confirm receipt and provide a case reference.
+
+LEGAL / SAFETY NOTE
+  This report is generated from defensive brand-protection analysis.
+  All telemetry is fixture-derived unless explicitly tagged LIVE PUBLIC.
+  No unauthorized access, scanning, or payload interaction was performed.
+
+Signature: PROTEUS / Lookalike Sentinel — automated brand protection
+"""
 
 
-def get_historical_timeline(finding: Finding) -> list[dict]:
-    facts = finding.facts
-    now = _now()
-    h = _h(finding.candidate.domain + "timeline", 1000)
-    events: list[dict] = []
-
-    if facts and facts.created_days_ago is not None:
-        events.append({
-            "time": (now - timedelta(days=facts.created_days_ago)).isoformat(),
-            "kind": "registration",
-            "event": f"Domain registered via {facts.registrar or 'unknown registrar'}",
-        })
-    else:
-        events.append({
-            "time": (now - timedelta(days=30 + h % 200)).isoformat(),
-            "kind": "registration",
-            "event": "Registration record unavailable in fixture (unresolved candidate)",
-        })
-
-    if facts and facts.is_live:
-        events.append({
-            "time": (now - timedelta(days=7 + h % 25)).isoformat(),
-            "kind": "dns",
-            "event": f"A record observed at {', '.join(facts.a_records[:1]) or 'unknown'}",
-        })
-        if facts.tls_not_before and facts.tls_not_before != "N/A":
-            events.append({
-                "time": facts.tls_not_before,
-                "kind": "tls",
-                "event": f"TLS certificate issued by {facts.tls_issuer or 'unknown'}",
-            })
-        if facts.mx_records:
-            events.append({
-                "time": (now - timedelta(days=3 + h % 15)).isoformat(),
-                "kind": "mail",
-                "event": f"MX configured: {facts.mx_records[0]} (mail-spoofing exposure)",
-            })
-    else:
-        events.append({
-            "time": (now - timedelta(days=2 + h % 10)).isoformat(),
-            "kind": "analysis",
-            "event": "Lexical/confusable analysis flagged candidate; no active hosting observed",
-        })
-
-    events.append({
-        "time": _iso(now),
-        "kind": "scan",
-        "event": f"Last checked — status unresolved" if not (facts and facts.is_live) else "Last checked — live infrastructure confirmed",
-    })
-    return sorted(events, key=lambda e: e["time"])
-
-
-def _news_items(brand: str, finding: Finding) -> list[dict]:
-    now = _now()
-    domain = finding.candidate.registrable
-    search = f"https://news.google.com/search?q={quote(brand + ' phishing')}"
-    items = [
-        {
-            "source": "PROTEUS Advisory Modeling",
-            "type": "modeled",
-            "sentiment": "elevated",
-            "kind": "offline",
-            "title": f"Modeled credential-harvesting pattern consistent with {domain}",
-            "summary": (
-                f"Offline heuristic model groups {domain} with known brand-impersonation "
-                f"infrastructure classes. Not a verified incident; monitor and corroborate."
-            ),
-            "date": _iso(now - timedelta(days=1 + _h(domain + "n1", 6))),
-            "link": search,
-        },
-        {
-            "source": "PROTEUS Brand Watch",
-            "type": "advisory",
-            "sentiment": "neutral",
-            "kind": "offline",
-            "title": f"{brand} lookalike registration cluster observed (fixture)",
-            "summary": (
-                "Deterministic offline fixture summarizes lookalike registration trends "
-                "for this brand. Treat as a monitoring prompt, not a confirmed campaign."
-            ),
-            "date": _iso(now - timedelta(days=4 + _h(domain + "n2", 9))),
-            "link": search,
-        },
+def generate_misp_event(f: Finding) -> dict:
+    facts = f.facts
+    attributes = [
+        {"type": "domain", "category": "Network activity", "to_ids": True, "value": f.candidate.domain},
+        {"type": "domain", "category": "Network activity", "to_ids": True, "value": f.candidate.ascii_form},
     ]
-    if finding.facts and finding.facts.is_live and finding.score >= 60:
-        items.insert(0, {
-            "source": "PROTEUS PreCrime",
-            "type": "precrime",
-            "sentiment": "elevated",
-            "kind": "offline",
-            "title": f"Live infrastructure on {domain} raises pre-weaponization risk",
-            "summary": (
-                "Domain resolves and presents mail/HTTP posture consistent with staged "
-                "phishing. Phishing status: Not confirmed."
-            ),
-            "date": _iso(now - timedelta(days=_h(domain + "n3", 3))),
-            "link": search,
-        })
-    return items
-
-
-def _osint_links(brand: str, finding: Finding) -> dict[str, list[dict]]:
-    domain = finding.candidate.registrable
-    q = quote(domain)
-    ip = finding.facts.a_records[0] if finding.facts and finding.facts.a_records else None
-    asn = finding.facts.asn if finding.facts else None
-    infra: list[dict] = []
-    if ip:
-        infra.append({
-            "source": "Shodan",
-            "url": f"https://www.shodan.io/host/{quote(ip)}",
-            "desc": "Observed services on hosting IP (read-only)",
-        })
-        infra.append({
-            "source": "ipinfo.io",
-            "url": f"https://ipinfo.io/{quote(ip)}",
-            "desc": "ASN, geo, and rDNS for the hosting IP",
-        })
-    if asn:
-        infra.append({
-            "source": "Hurricane Electric BGP",
-            "url": f"https://bgp.he.net/{quote(asn)}",
-            "desc": "ASN routing and peer information",
-        })
-    infra.append({
-        "source": "Censys",
-        "url": f"https://search.censys.io/search?resource=hosts&q={q}",
-        "desc": "Certificate and host observations (read-only)",
-    })
-
-    return {
-        "registration": [
-            {"source": "RDAP", "url": f"https://rdap.org/domain/{q}", "desc": "Public registry registration record"},
-            {"source": "ICANN Lookup", "url": f"https://lookup.icann.org/en/lookup?q={q}", "desc": "Registrar and registry data"},
-            {"source": "crt.sh", "url": f"https://crt.sh/?q={q}", "desc": "Certificate transparency history"},
-        ],
-        "reputation": [
-            {"source": "Google Safe Browsing", "url": f"https://transparencyreport.google.com/safe-browsing/search?url={q}", "desc": "Public Safe Browsing transparency"},
-            {"source": "VirusTotal", "url": f"https://www.virustotal.com/gui/domain/{q}", "desc": "Multi-engine reputation (public page)"},
-            {"source": "URLScan", "url": f"https://urlscan.io/domain/{q}", "desc": "Public scan history"},
-            {"source": "AlienVault OTX", "url": f"https://otx.alienvault.com/indicator/domain/{q}", "desc": "Community threat pulses"},
-            {"source": "PhishTank", "url": f"https://phishtank.org/search.php?q={q}", "desc": "Community phishing submissions"},
-        ],
-        "infrastructure": infra,
-        "brand protection": [
-            {"source": "APWG", "url": "https://apwg.org/reportphishing/", "desc": "Report a suspected phishing URL"},
-            {"source": "MISP Project", "url": "https://www.misp-project.org/", "desc": "Threat-sharing platform reference"},
-            {"source": "Google News Search", "url": f"https://news.google.com/search?q={quote(brand + ' brand abuse')}", "desc": "Public news search for this brand"},
-        ],
-    }
-
-
-def get_osint_intel(brand: str, finding: Finding, online: bool) -> dict:
-    return {
-        "intel": _news_items(brand, finding),
-        "links": _osint_links(brand, finding),
-        "live_enrich_requested": bool(online),
-        "source": finding.facts.source if finding.facts else "NO DATA",
-    }
-
-
-def build_geo_data(findings: list[Finding]) -> list[dict]:
-    agg: dict[str, dict] = {}
-    for f in findings:
-        facts = f.facts
-        if not facts or not facts.country or facts.country not in COUNTRY_INFO:
-            continue
-        code = facts.country
-        name, lat, lon = COUNTRY_INFO[code]
-        g = agg.setdefault(code, {
-            "code": code,
-            "name": name,
-            "coords": [(lon + 180.0) / 360.0, (90.0 - lat) / 180.0],
-            "count": 0,
-            "threats": 0,
-            "asns": set(),
-            "domains": [],
-        })
-        g["count"] += 1
-        if facts.is_live:
-            g["threats"] += 1
+    if facts:
+        for ip in facts.a_records:
+            attributes.append({"type": "ip-dst", "category": "Network activity", "to_ids": True, "value": ip})
         if facts.asn:
-            g["asns"].add(facts.asn)
-        g["domains"].append(f.candidate.domain)
-
-    out = []
-    for g in agg.values():
-        out.append({
-            "code": g["code"],
-            "name": g["name"],
-            "coords": g["coords"],
-            "count": g["count"],
-            "threats": g["threats"],
-            "asns": sorted(g["asns"])[:6],
-            "domains": sorted(g["domains"])[:12],
-        })
-    return sorted(out, key=lambda x: (-x["count"], x["code"]))
-
-
-def build_campaign_clusters(findings: list[Finding]) -> list[dict]:
-    by_ip: dict[str, list[Finding]] = {}
-    for f in findings:
-        if not f.facts or not f.facts.a_records:
-            continue
-        by_ip.setdefault(f.facts.a_records[0], []).append(f)
-
-    clusters: list[dict] = []
-    for ip, members in by_ip.items():
-        if len(members) < 2:
-            continue
-        sample = members[0].facts
-        threats = sum(1 for m in members if m.facts and m.facts.is_live)
-        clusters.append({
-            "ip": ip,
-            "asn": sample.asn or "N/A",
-            "org": sample.asn_org or "N/A",
-            "country": sample.country or "N/A",
-            "role": sample.infra_role or "N/A",
-            "members": [
-                {"domain": m.candidate.domain, "tier": m.tier, "score": m.score}
-                for m in sorted(members, key=lambda x: -x.score)
-            ],
-            "threats": threats,
-            "confidence": min(97, 55 + 12 * len(members) + 4 * threats),
-            "caveat": (
-                "Shared hosting/CDN caveat: co-location does not prove common "
-                "ownership. Corroborate with registrar, certificate, and timing data."
-            ),
-        })
-
-    if not clusters:
-        by_asn: dict[str, list[Finding]] = {}
-        for f in findings:
-            if f.facts and f.facts.asn:
-                by_asn.setdefault(f.facts.asn, []).append(f)
-        for asn, members in by_asn.items():
-            if len(members) < 3:
-                continue
-            sample = members[0].facts
-            clusters.append({
-                "ip": (sample.a_records[0] if sample and sample.a_records else "N/A"),
-                "asn": asn,
-                "org": sample.asn_org or "N/A" if sample else "N/A",
-                "country": sample.country or "N/A" if sample else "N/A",
-                "role": sample.infra_role or "N/A" if sample else "N/A",
-                "members": [
-                    {"domain": m.candidate.domain, "tier": m.tier, "score": m.score}
-                    for m in sorted(members, key=lambda x: -x.score)
-                ],
-                "threats": sum(1 for m in members if m.facts and m.facts.is_live),
-                "confidence": min(88, 40 + 8 * len(members)),
-                "caveat": (
-                    "ASN-level grouping is weaker than IP-level grouping. "
-                    "Large providers host unrelated tenants."
-                ),
+            attributes.append({"type": "AS", "category": "Network activity", "to_ids": False, "value": facts.asn})
+        if facts.tls_fingerprint and facts.tls_fingerprint != "N/A":
+            attributes.append({
+                "type": "x509-fingerprint-sha256",
+                "category": "Network activity",
+                "to_ids": False,
+                "value": facts.tls_fingerprint.replace(":", ""),
             })
-
-    return sorted(clusters, key=lambda c: (-len(c["members"]), c["ip"]))
-
-
-def calculate_aggregate_impact(findings: list[Finding]) -> dict:
-    total = len(findings)
-    live = sum(1 for f in findings if f.facts and f.facts.is_live)
-    critical = sum(1 for f in findings if f.tier == "CRITICAL")
-    triage_hours = round(total * 0.35 + live * 1.5 + critical * 2.0, 1)
-    low = 8_000 + live * 4_500 + critical * 6_000
-    high = low * 3 + 25_000
     return {
-        "harm_category": "Credential phishing & brand impersonation",
-        "triage_hours": triage_hours,
-        "exposure_low": f"${low:,}",
-        "exposure_high": f"${high:,}",
-        "defensive_cost": f"${(low // 3):,}",
-        "note": (
-            "Modeled business impact derived from candidate volume, liveness, and "
-            "tier distribution. Not a verified financial loss figure."
-        ),
+        "Event": {
+            "info": f"PROTEUS lookalike: {f.candidate.domain} — {f.candidate.technique} ({f.tier} {f.score})",
+            "distribution": "0",
+            "threat_level_id": "1" if f.tier == "CRITICAL" else "2",
+            "analysis": "1",
+            "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "published": False,
+            "Attribute": attributes,
+            "Tag": [
+                {"name": "brand-abuse"},
+                {"name": "lookalike-domain"},
+                {"name": f"technique:{f.candidate.technique}"},
+                {"name": f"tier:{f.tier.lower()}"},
+                {"name": "tlp:amber"},
+            ],
+        }
     }

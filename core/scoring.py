@@ -1,32 +1,42 @@
-"""Pure, deterministic 0-100 scoring with explainable Signal provenance,
-accurate lexical/confusable similarity, and strict liveness gating."""
+"""Explainable 0-100 scoring: technique baseline + similarity + lure + infra."""
 from __future__ import annotations
 
 from .confusables import skeleton
-from .lures import RISKY_TLDS, TYPO_TLDS, has_hyphenated_lure, lures_in, tld_of
+from .lures import RISKY_TLDS, TYPO_TLDS, lures_in, tld_of
 from .models import Candidate, DnsFacts, Finding, Signal
 from .normalize import brand_in_subdomain_only, has_mixed_script, normalize, to_ascii
 from .similarity import damerau_levenshtein
 
-SIMILARITY_CAP = 40
-LURE_CAP = 20
-INFRA_CAP = 40
+TECHNIQUE_CAP = 50
+SIMILARITY_CAP = 25
+LURE_CAP = 10
+INFRA_CAP = 15
 
 _MUTATION_LABELS: dict[str, str] = {
-    "homoglyph_sub": "Homoglyph substitution",
-    "omission": "Character omission",
-    "transposition": "Character transposition",
-    "duplication": "Character duplication",
-    "qwerty_sub": "Keyboard-adjacent substitution",
-    "insertion": "Character insertion",
-    "brand_lure": "Brand + lure concatenation",
-    "lure_brand": "Lure + brand concatenation",
-    "brandlure": "Brand/lure concatenation",
-    "lurebrand": "Lure/brand concatenation",
-    "risky_tld": "Risky TLD swap",
-    "typo_tld": "Typo TLD swap",
-    "dot_omission": "Dot omission",
-    "subdomain_abuse": "Subdomain impersonation",
+    "digit_for_letter": "Digit-for-letter substitution",
+    "drop_char": "Character omission",
+    "insert_char": "Character insertion",
+    "double_char": "Character repetition",
+    "swap_adjacent": "Adjacent character transposition",
+    "insert_hyphen": "Hyphenation",
+    "prepend_token": "Prefix token addition",
+    "append_token": "Suffix token addition",
+    "brand_plus_token": "Combosquatting (brand + token)",
+    "token_plus_brand": "Combosquatting (token + brand)",
+    "swap_tld": "TLD substitution",
+    "single_char_swap": "Single-character homoglyph swap",
+    "full_idn_label": "Full IDN label (Punycode)",
+    "partial_idn_label": "Partial IDN label (Punycode)",
+    "brand_as_subdomain": "Brand as subdomain of attacker parent",
+    "drop_inner_letter": "Brand abbreviation",
+    "first_plus_last_two": "Abbreviated brand (first + last two)",
+    "initial_plus_keyword": "Initial + keyword abbreviation",
+    "brand_plus_geo": "Brand + geography",
+    "brand_geo_concat": "Brand + geography (concatenated)",
+    "brand_plus_service": "Brand + service word",
+    "typo_plus_keyword": "Typo + keyword combo",
+    "transposed_plus_keyword": "Transposition + keyword combo",
+    "unknown": "Unclassified mutation",
 }
 
 
@@ -59,10 +69,20 @@ def compute_similarity_pct(brand_label: str, reg_label: str) -> int:
         return 96
     if brand_sk and brand_sk in reg_sk:
         extra = max(0, len(reg_sk) - len(brand_sk))
-        return max(70, 100 - 2 * extra)
+        return max(65, 100 - 3 * extra)
     dist = damerau_levenshtein(brand_label, reg_label)
     ratio = 1.0 - dist / max(len(brand_label), len(reg_label))
     return max(0, min(100, round(ratio * 100)))
+
+
+def _technique_signal(candidate: Candidate) -> Signal:
+    base = min(TECHNIQUE_CAP, candidate.weight // 2)
+    return _sig(
+        "technique_baseline",
+        f"Technique: {candidate.technique.replace('_', ' ').title()} ({candidate.importance})",
+        base,
+        f"Initial heuristic weight {candidate.weight}/100 — adjusted by context",
+    )
 
 
 def _similarity_signals(brand: str, candidate: Candidate) -> list[Signal]:
@@ -74,30 +94,29 @@ def _similarity_signals(brand: str, candidate: Candidate) -> list[Signal]:
     reg_label_sk = skeleton(reg_label)
 
     if brand_in_subdomain_only(brand_label, candidate.domain):
-        out.append(_sig("brand_in_subdomain_only", "Brand appears only in subdomain, not eTLD+1", 20,
-                        evidence=f"eTLD+1={candidate.registrable}"))
+        out.append(_sig("brand_in_subdomain_only", "Brand only in subdomain", 15,
+                        f"eTLD+1={candidate.registrable}"))
     elif reg_label_sk == brand_sk and reg_label != brand_label:
-        out.append(_sig("homoglyph_clone", "Skeleton-identical clone (different codepoints)", 25,
-                        evidence=f"'{reg_label}' folds to '{reg_label_sk}'"))
+        out.append(_sig("homoglyph_clone", "Skeleton-identical clone", 15,
+                        f"'{reg_label}' folds to '{reg_label_sk}'"))
     elif reg_label == brand_label and reg != normalize(brand):
-        out.append(_sig("tld_swap_same_label", "Brand label reused on different TLD", 20,
-                        evidence=f"eTLD+1={candidate.registrable}"))
+        out.append(_sig("tld_swap_same_label", "Brand label reused on another TLD", 12,
+                        f"eTLD+1={candidate.registrable}"))
     else:
         dist = damerau_levenshtein(brand_label, reg_label)
         if dist == 1:
-            out.append(_sig("typosquat_distance_1", "Edit distance 1 from brand", 20, evidence="distance=1"))
+            out.append(_sig("typosquat_distance_1", "Edit distance 1 from brand", 12))
         elif dist == 2:
-            out.append(_sig("typosquat_distance_2", "Edit distance 2 from brand", 12, evidence="distance=2"))
+            out.append(_sig("typosquat_distance_2", "Edit distance 2 from brand", 7))
         elif brand_label in reg:
-            out.append(_sig("brand_in_registrable", "Brand embedded inside registrable domain", 20,
-                            evidence=f"'{brand_label}' in '{reg}'"))
+            out.append(_sig("brand_in_registrable", "Brand embedded in registrable", 12,
+                            f"'{brand_label}' in '{reg}'"))
 
     if has_mixed_script(reg):
-        out.append(_sig("mixed_script", "Mixed-script label (Latin + Cyrillic/Greek)", 5,
-                        evidence=f"scripts in '{reg}'"))
+        out.append(_sig("mixed_script", "Mixed-script label (Latin + Cyrillic/Greek)", 3))
     if any(lbl.startswith("xn--") for lbl in to_ascii(candidate.registrable).split(".")):
-        out.append(_sig("punycode_label", "Punycode (xn--) label present", 3,
-                        evidence=candidate.ascii_form or candidate.domain))
+        out.append(_sig("punycode_label", "Punycode (xn--) label present", 2,
+                        candidate.ascii_form or candidate.domain))
     return _cap(out, SIMILARITY_CAP)
 
 
@@ -105,11 +124,9 @@ def _lure_signals(candidate: Candidate) -> list[Signal]:
     out: list[Signal] = []
     lures = lures_in(candidate.registrable)
     if lures:
-        out.append(_sig("lure_present", "Brand-lure token present", 15, evidence=", ".join(lures)))
-        for extra in lures[1:2]:
-            out.append(_sig(f"lure_extra_{extra}", f"Additional lure '{extra}'", 3))
-    if has_hyphenated_lure(candidate.registrable):
-        out.append(_sig("hyphenated_lure", "Hyphenated lure construction", 2))
+        out.append(_sig("lure_present", "Brand-lure token present", 6, ", ".join(lures)))
+    if candidate.technique in ("brand_typo_keyword", "combosquatting"):
+        out.append(_sig("technique_combo", "Combined typo + lure construction", 4))
     return _cap(out, LURE_CAP)
 
 
@@ -117,27 +134,24 @@ def _infra_signals(facts: DnsFacts | None, candidate: Candidate) -> list[Signal]
     out: list[Signal] = []
     if facts is not None:
         if facts.a_records or facts.aaaa_records:
-            out.append(_sig("a_record", "Live DNS (A/AAAA present)", 10,
-                            evidence=", ".join((*facts.a_records, *facts.aaaa_records)[:2])))
+            out.append(_sig("a_record", "Live DNS (A/AAAA)", 5,
+                            ", ".join((*facts.a_records, *facts.aaaa_records)[:2])))
         if facts.mx_records:
-            out.append(_sig("mx_present", "Mail-enabled (MX present)", 10,
-                            evidence=", ".join(facts.mx_records[:2])))
+            out.append(_sig("mx_present", "Mail-enabled (MX present)", 4,
+                            ", ".join(facts.mx_records[:2])))
         if not facts.spf:
-            out.append(_sig("spf_absent", "SPF record absent or weak", 4))
+            out.append(_sig("spf_absent", "SPF record absent or weak", 2))
         if not facts.dmarc:
-            out.append(_sig("dmarc_absent", "DMARC record absent", 4))
-        if facts.created_days_ago is not None:
-            if facts.created_days_ago < 30:
-                out.append(_sig("fresh_domain", f"Registered {facts.created_days_ago} days ago", 8))
-            elif facts.created_days_ago < 90:
-                out.append(_sig("recent_domain", f"Registered {facts.created_days_ago} days ago", 5))
+            out.append(_sig("dmarc_absent", "DMARC record absent", 2))
+        if facts.created_days_ago is not None and facts.created_days_ago < 30:
+            out.append(_sig("fresh_domain", f"Registered {facts.created_days_ago}d ago", 2))
     tld = tld_of(candidate.registrable)
     if tld in RISKY_TLDS or tld in TYPO_TLDS:
-        out.append(_sig("risky_tld", f"Risky/typo TLD .{tld}", 4))
+        out.append(_sig("risky_tld", f"Risky/typo TLD .{tld}", 2))
     return _cap(out, INFRA_CAP)
 
 
-def _tier(score: int, facts: DnsFacts | None, brand: str, candidate: Candidate) -> str:
+def _tier(score: int, facts: DnsFacts | None) -> str:
     live = bool(facts and facts.is_live)
     if live and score >= 75:
         return "CRITICAL"
@@ -145,13 +159,11 @@ def _tier(score: int, facts: DnsFacts | None, brand: str, candidate: Candidate) 
         return "HIGH"
     if score >= 35:
         return "WATCH"
-    if facts is None and skeleton(candidate.registrable) == skeleton(_brand_label(brand)):
-        return "WATCH"
     return "LOW"
 
 
 def _mutation_type(candidate: Candidate) -> str:
-    return _MUTATION_LABELS.get(candidate.rule, candidate.family.replace("_", " ").title())
+    return _MUTATION_LABELS.get(candidate.rule, candidate.technique.replace("_", " ").title())
 
 
 def analyze_candidate(
@@ -160,26 +172,29 @@ def analyze_candidate(
     facts: DnsFacts | None,
     allowlist: set[str] | frozenset[str] | None = None,
 ) -> Finding | None:
-    brand_norm = normalize(brand)
-    if candidate.registrable.lower() == brand_norm:
+    if candidate.registrable.lower() == normalize(brand):
         return None
     if allowlist and candidate.registrable.lower() in {a.lower() for a in allowlist}:
-        return None
-
-    signals = tuple(
-        _similarity_signals(brand, candidate)
-        + _lure_signals(candidate)
-        + _infra_signals(facts, candidate)
-    )
-    if not signals:
         return None
 
     brand_label = _brand_label(brand)
     reg_label = candidate.registrable.lower().split(".")[0]
     similarity_pct = compute_similarity_pct(brand_label, reg_label)
 
+    signals = tuple(
+        [_technique_signal(candidate)]
+        + _similarity_signals(brand, candidate)
+        + _lure_signals(candidate)
+        + _infra_signals(facts, candidate)
+    )
+
     total = sum(s.points for s in signals)
-    tier = _tier(total, facts, brand, candidate)
+    if total > 100:
+        total = 100
+    if not signals:
+        return None
+
+    tier = _tier(total, facts)
     return Finding(
         brand=brand,
         candidate=candidate,

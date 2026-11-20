@@ -20,6 +20,9 @@ class Candidate:
     registrable: str
     family: str
     rule: str
+    technique: str = "unknown"
+    importance: str = "Medium"
+    weight: int = 50
     provenance: tuple[tuple[str, str], ...] = ()
 
     @property
@@ -46,7 +49,6 @@ class DnsFacts:
     created_days_ago: int | None = None
     registrar: str | None = None
 
-    # IP / ASN / Geo
     asn: str | None = None
     asn_org: str | None = None
     country: str | None = None
@@ -57,7 +59,6 @@ class DnsFacts:
     abuse_contact: str | None = None
     past_ips: tuple[tuple[str, str], ...] = ()
 
-    # TLS / SSL
     tls_issuer: str | None = None
     tls_subject: str | None = None
     tls_sans: tuple[str, ...] = ()
@@ -65,7 +66,6 @@ class DnsFacts:
     tls_not_after: str | None = None
     tls_fingerprint: str | None = None
 
-    # Provenance of the telemetry itself
     source: str = "OFFLINE FIXTURE"
 
     @property
@@ -122,8 +122,7 @@ class Finding:
         total = sum(s.points for s in self.signals)
         if total < 0 or total > 100:
             raise ValueError(
-                f"score {total} outside [0,100] for {self.candidate.registrable} "
-                f"signals={[s.key for s in self.signals]}"
+                f"score {total} outside [0,100] for {self.candidate.registrable}"
             )
         object.__setattr__(self, "score", total)
 

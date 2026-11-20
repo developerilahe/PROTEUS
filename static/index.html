@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PROTEUS - Threat Intel</title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
     <nav class="topbar">
@@ -13,13 +14,14 @@
         <div class="nav-links">
             <a href="#" class="active" data-view="view-triage">Triage & Dossier</a>
             <a href="#" data-view="view-constellation">Threat Map</a>
+            <a href="#" data-view="view-osint">OSINT Matrix</a>
             <a href="#" data-view="view-history">History & PreCrime</a>
         </div>
     </nav>
 
     <div class="command-strip">
         <div class="scan-controls">
-            <input type="text" id="brand-input" value="pashabank.com.tr">
+            <input type="text" id="brand-input" value="acmecorp.com">
             <select id="scan-pass">
                 <option value="1">Scan #1 (Baseline)</option>
                 <option value="2">Scan #2 (Drift Check)</option>
@@ -31,8 +33,9 @@
             <button id="scan-btn">Execute</button>
         </div>
         <div class="export-controls">
-            <button class="btn-outline" onclick="window.location.href='/api/export/csv'">CSV</button>
-            <button class="btn-outline" onclick="window.location.href='/api/export/json'">JSON</button>
+            <button class="btn-outline" onclick="downloadCSV()">CSV</button>
+            <button class="btn-outline" onclick="downloadJSON()">JSON</button>
+            <button class="btn-outline" onclick="downloadMISPSelected()">MISP JSON</button>
         </div>
     </div>
 
@@ -52,7 +55,7 @@
                         <span class="pill" data-filter="PRECRIME">PRECRIME</span>
                     </div>
                     <div class="search-bar">
-                        <input type="text" id="search-input" placeholder="Search domains..." oninput="renderTriageList()">
+                        <input type="text" id="search-input" placeholder="Search domains, techniques..." oninput="renderTriageList()">
                     </div>
                     <div id="findings-list"></div>
                 </div>
@@ -80,6 +83,7 @@
                         <g id="country-pins"></g>
                     </svg>
                     <div id="geo-legend" class="geo-legend"></div>
+                    <div id="geo-inspector" class="geo-inspector"></div>
                 </div>
                 <div id="map-clusters" class="map-pane">
                     <div id="clusters-container" class="clusters-grid"></div>
@@ -92,6 +96,16 @@
                         </table>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section id="view-osint" class="view">
+            <div style="padding: 24px; overflow-y: auto; flex: 1;">
+                <h1 style="font-family:var(--font-display); margin-bottom: 8px;">OSINT Source Matrix</h1>
+                <p class="subhead" style="color:var(--text-dim); margin-bottom: 24px;">
+                    Source-to-indicator mapping and PROTEUS conclusions across registration, DNS/history, reputation, and hosting infrastructure.
+                </p>
+                <div id="osint-matrix-container"></div>
             </div>
         </section>
 
