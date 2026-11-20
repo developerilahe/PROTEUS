@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lookalike Sentinel</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Anti-AI-slop typography pairing: Newsreader + IBM Plex -->
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -14,46 +11,73 @@
     <nav class="topbar">
         <div class="logo">Lookalike Sentinel</div>
         <div class="nav-links">
-            <a href="#" class="active" id="nav-scanner">Scanner</a>
-            <a href="#" id="nav-findings">Findings</a>
+            <a href="#" class="active" data-view="view-scanner">Scanner & Triage</a>
+            <a href="#" data-view="view-summary">Executive Summary</a>
+            <a href="#" data-view="view-constellation">Constellation Map</a>
+            <a href="#" data-view="view-drift">PreCrime & Drift</a>
         </div>
+        <div class="metrics" id="top-metrics"></div>
     </nav>
 
     <main class="container">
         <!-- SCANNER VIEW -->
         <section id="view-scanner" class="view active">
-            <header class="view-header">
-                <h1>Brand Protection</h1>
-                <p class="subhead">Generate permutations, resolve infrastructure, and score active threats offline.</p>
-            </header>
-
-            <div class="scanner-box">
-                <input type="text" id="brand-input" value="acmecorp.com" placeholder="Enter brand domain..." autocomplete="off" spellcheck="false">
-                <button id="scan-btn">Run Scan</button>
-            </div>
-
-            <div id="scan-progress" class="progress-line hidden"></div>
-            <div id="scanner-results" class="results-list"></div>
-        </section>
-
-        <!-- FINDINGS VIEW -->
-        <section id="view-findings" class="view">
             <header class="view-header flex-between">
                 <div>
-                    <h1>Triage Report</h1>
-                    <p class="subhead">Actionable intelligence sorted by risk and infrastructure.</p>
+                    <h1>Brand Protection Workspace</h1>
+                    <p class="subhead">Legal multi-source intelligence. Deterministic local scoring.</p>
                 </div>
-                <div class="export-actions">
-                    <button class="btn-outline" onclick="exportData('csv')">Export CSV</button>
-                    <button class="btn-outline" onclick="exportData('json')">Export JSON</button>
+                <div class="scan-controls">
+                    <select id="scan-pass">
+                        <option value="1">Scan #1 (Initial)</option>
+                        <option value="2">Scan #2 (Drift Check)</option>
+                    </select>
+                    <input type="text" id="brand-input" value="acmecorp.com">
+                    <button id="scan-btn">Execute</button>
+                    <button class="btn-outline" onclick="window.location.href='/api/export/csv'">Export CSV</button>
                 </div>
             </header>
-            <div id="findings-container" class="findings-grid">
-                <!-- Rendered by JS -->
+
+            <div class="workspace">
+                <div class="list-pane" id="findings-list"></div>
+                <div class="detail-pane" id="investigation-drawer">
+                    <div class="empty-state">Select a finding to investigate.</div>
+                </div>
             </div>
         </section>
-    </main>
 
+        <!-- EXECUTIVE SUMMARY VIEW -->
+        <section id="view-summary" class="view">
+            <header class="view-header flex-between">
+                <div>
+                    <h1>Executive Threat Summary</h1>
+                    <p class="subhead">High-level boardroom report generated from active scan data.</p>
+                </div>
+                <button class="btn-outline" onclick="window.location.href='/api/export/summary'">Download Summary (.md)</button>
+            </header>
+            <div class="summary-grid" id="summary-container">
+                <div class="empty-state">Run a scan first.</div>
+            </div>
+        </section>
+
+        <!-- CONSTELLATION VIEW -->
+        <section id="view-constellation" class="view">
+            <header class="view-header">
+                <h1>Infrastructure Constellation</h1>
+                <p class="subhead">SVG Node-Link graph mapping domains to shared infrastructure.</p>
+            </header>
+            <div class="graph-container" id="svg-container"></div>
+        </section>
+
+        <!-- DRIFT VIEW -->
+        <section id="view-drift" class="view">
+            <header class="view-header">
+                <h1>Identity Drift & PreCrime</h1>
+                <p class="subhead">Track unconfirmed staging domains and detect weaponization.</p>
+            </header>
+            <div class="matrix-grid" id="drift-matrix"></div>
+        </section>
+    </main>
     <script src="/static/app.js"></script>
 </body>
 </html>

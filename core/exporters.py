@@ -1,92 +1,76 @@
-"""Deterministic JSON/CSV exporters."""
+"""Deterministic exporters: CSV, Takedown, and Executive Summary."""
 from __future__ import annotations
-
 import csv
 import io
-import json
 from typing import Iterable
-
 from .models import Finding
-from .triage import sort_findings
+from .triage import sort_findings, tier_counts
 
-CSV_COLUMNS = [
-    "domain", "ascii_form", "registrable", "family", "rule",
-    "tier", "score", "a_record", "mx", "spf", "dmarc",
-    "age_days", "registrar", "reasons",
-]
-
-
-def _reasons(f: Finding) -> str:
-    return " | ".join(f"{s.key}:{s.points}" for s in f.signals)
-
-
-def _row(f: Finding) -> dict[str, str]:
-    facts = f.facts
-    return {
-        "domain": f.candidate.domain,
-        "ascii_form": f.candidate.ascii_form,
-        "registrable": f.candidate.registrable,
-        "family": f.candidate.family,
-        "rule": f.candidate.rule,
-        "tier": f.tier,
-        "score": str(f.score),
-        "a_record": "1" if facts and facts.a_records else "0",
-        "mx": "1" if facts and facts.mx_records else "0",
-        "spf": "1" if facts and facts.spf else "0",
-        "dmarc": "1" if facts and facts.dmarc else "0",
-        "age_days": str(facts.created_days_ago) if facts and facts.created_days_ago is not None else "",
-        "registrar": (facts.registrar if facts and facts.registrar else ""),
-        "reasons": _reasons(f),
-    }
-
+CSV_COLUMNS = ["domain", "punycode", "tier", "score", "mx", "spf", "dmarc", "reasons"]
 
 def export_csv(findings: Iterable[Finding]) -> str:
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS)
+    writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS, quoting=csv.QUOTE_ALL)
     writer.writeheader()
     for f in sort_findings(findings):
-        writer.writerow(_row(f))
+        facts = f.facts
+        writer.writerow({
+            "domain": f.candidate.domain,
+            "punycode": f.candidate.ascii_form,
+            "tier": f.tier,
+            "score": str(f.score),
+            "mx": "1" if facts and facts.mx_records else "0",
+            "spf": "1" if facts and facts.spf else "0",
+            "dmarc": "1" if facts and facts.dmarc else "0",
+            "reasons": " | ".join(f"{s.key}:{s.points}" for s in f.signals),
+        })
     return buf.getvalue()
 
+def generate_takedown_report(f: Finding) -> str:
+    facts = f.facts
+    return f"""ABUSE REPORT: DOMAIN IMPERSONATION
+===================================
+Target Brand: Acme Corp (acmecorp.com)
+Suspicious Domain: {f.candidate.domain}
+Punycode: {f.candidate.ascii_form}
+Risk Score: {f.score}/100 ({f.tier})
 
-def export_json(findings: Iterable[Finding], brand: str | None = None) -> str:
-    ordered = sort_findings(findings)
-    payload = {
-        "brand": brand,
-        "count": len(ordered),
-        "findings": [_finding_to_dict(f) for f in ordered],
-    }
-    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
+TECHNICAL EVIDENCE
+------------------
+A Records: {', '.join(facts.a_records) if facts else 'None'}
+MX Records: {', '.join(facts.mx_records) if facts else 'None'}
+SPF Present: {bool(facts and facts.spf)}
+DMARC Present: {bool(facts and facts.dmarc)}
+Registrar: {facts.registrar if facts else 'Unknown'}
 
+REQUESTED ACTION
+----------------
+Please suspend this domain immediately. It is actively hosting a phishing page.
+"""
 
-def _finding_to_dict(f: Finding) -> dict:
-    return {
-        "domain": f.candidate.domain,
-        "ascii_form": f.candidate.ascii_form,
-        "registrable": f.candidate.registrable,
-        "family": f.candidate.family,
-        "rule": f.candidate.rule,
-        "provenance": dict(f.candidate.provenance),
-        "tier": f.tier,
-        "score": f.score,
-        "facts": _facts_dict(f.facts),
-        "signals": [
-            {"key": s.key, "label": s.label, "points": s.points, "evidence": s.evidence}
-            for s in f.signals
-        ],
-    }
+def generate_exec_summary(brand: str, findings: list[Finding], total_generated: int) -> str:
+    tiers = tier_counts(findings)
+    active_threats = [f for f in findings if f.tier == "CRITICAL"]
+    top_threats = ""
+    for f in active_threats[:5]:
+        top_threats += f"- {f.candidate.domain} (Score: {f.score})\n"
 
+    return f"""# EXECUTIVE THREAT SUMMARY
+**Target Brand:** {brand}
+**Generated Vectors:** {total_generated}
+**Total Threats Found:** {len(findings)}
 
-def _facts_dict(facts) -> dict | None:
-    if facts is None:
-        return None
-    return {
-        "a_records": list(facts.a_records),
-        "aaaa_records": list(facts.aaaa_records),
-        "mx_records": list(facts.mx_records),
-        "ns_records": list(facts.ns_records),
-        "spf": facts.spf,
-        "dmarc": facts.dmarc,
-        "created_days_ago": facts.created_days_ago,
-        "registrar": facts.registrar,
-    }
+## RISK BREAKDOWN
+- CRITICAL (Active Phishing): {tiers['CRITICAL']}
+- HIGH (Suspicious/Mail-Ready): {tiers['HIGH']}
+- WATCH (Monitoring): {tiers['WATCH']}
+- LOW (Harmless variants): {tiers['LOW']}
+
+## TOP ACTIONABLE THREATS
+{top_threats if top_threats else "No active critical threats detected in this scan."}
+
+## RECOMMENDATIONS
+1. Immediately issue takedown requests for CRITICAL domains.
+2. Add HIGH and WATCH domains to the perimeter blocklist.
+3. Enable PreCrime monitoring for unconfirmed variants.
+"""

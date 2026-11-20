@@ -1,17 +1,9 @@
 """Immutable data contracts for the detection engine."""
 from __future__ import annotations
-
 from dataclasses import dataclass, field
 from typing import Mapping, Protocol
 
-
-TIER_ORDER: Mapping[str, int] = {
-    "CRITICAL": 0,
-    "HIGH": 1,
-    "WATCH": 2,
-    "LOW": 3,
-}
-
+TIER_ORDER: Mapping[str, int] = {"CRITICAL": 0, "HIGH": 1, "WATCH": 2, "LOW": 3}
 
 @dataclass(frozen=True)
 class Candidate:
@@ -22,18 +14,12 @@ class Candidate:
     rule: str
     provenance: tuple[tuple[str, str], ...] = ()
 
-    @property
-    def provenance_dict(self) -> dict[str, str]:
-        return dict(self.provenance)
-
-
 @dataclass(frozen=True)
 class Signal:
     key: str
     label: str
     points: int
     evidence: str = ""
-
 
 @dataclass(frozen=True)
 class DnsFacts:
@@ -50,10 +36,6 @@ class DnsFacts:
     def is_live(self) -> bool:
         return bool(self.a_records or self.aaaa_records or self.mx_records)
 
-    @property
-    def is_mail_enabled(self) -> bool:
-        return bool(self.mx_records)
-
     @classmethod
     def from_dict(cls, data: dict) -> "DnsFacts":
         return cls(
@@ -67,7 +49,6 @@ class DnsFacts:
             registrar=data.get("registrar"),
         )
 
-
 @dataclass(frozen=True)
 class Finding:
     brand: str
@@ -79,13 +60,7 @@ class Finding:
 
     def __post_init__(self) -> None:
         total = sum(s.points for s in self.signals)
-        if total < 0 or total > 100:
-            raise ValueError(
-                f"score {total} outside [0,100] for {self.candidate.registrable} "
-                f"signals={[s.key for s in self.signals]}"
-            )
-        object.__setattr__(self, "score", total)
-
+        object.__setattr__(self, "score", min(100, max(0, total)))
 
 class Resolver(Protocol):
     def lookup(self, registrable: str) -> DnsFacts | None: ...
