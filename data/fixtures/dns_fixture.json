@@ -1,0 +1,69 @@
+{
+  "domains": {
+    "acmecorp.com": {
+      "a_records": ["93.184.216.34"],
+      "mx_records": ["10 mail.acmecorp.com"],
+      "ns_records": ["ns1.acmecorp.com"],
+      "spf": "v=spf1 include:_spf.acmecorp.com -all",
+      "dmarc": "v=DMARC1; p=reject",
+      "created_days_ago": 7200,
+      "registrar": "corporate"
+    },
+    "acmecorp.net": {
+      "a_records": ["93.184.216.35"],
+      "spf": "v=spf1 -all",
+      "dmarc": "v=DMARC1; p=reject",
+      "created_days_ago": 7000,
+      "registrar": "corporate"
+    },
+    "acmecorp-login.xyz": {
+      "a_records": ["185.220.101.5"],
+      "mx_records": ["10 mx.acmecorp-login.xyz"],
+      "ns_records": ["ns1.cheap-host.xyz"],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 6,
+      "registrar": "cheapregistrar"
+    },
+    "\u0430cmecorp.com": {
+      "a_records": ["45.142.213.11"],
+      "mx_records": [],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 45,
+      "registrar": "privacy-protect"
+    },
+    "acmecorp.zip": {
+      "a_records": ["104.21.23.44"],
+      "mx_records": ["5 mail.acmecorp.zip"],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 20,
+      "registrar": "bulk-reg"
+    },
+    "acmecorp.co": {
+      "a_records": ["104.21.23.55"],
+      "spf": "v=spf1 -all",
+      "dmarc": "v=DMARC1; p=none",
+      "created_days_ago": 2000,
+      "registrar": "colo"
+    },
+    "login-portal.xyz": {
+      "a_records": ["185.199.108.99"],
+      "mx_records": ["10 mail.login-portal.xyz"],
+      "ns_records": ["ns1.cheap-host.xyz"],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 3,
+      "registrar": "cheapregistrar"
+    },
+    "secure-auth.click": {
+      "a_records": ["45.9.148.12"],
+      "mx_records": [],
+      "spf": null,
+      "dmarc": null,
+      "created_days_ago": 15,
+      "registrar": "cheapregistrar"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lookalike Sentinel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Anti-AI-slop typography pairing: Newsreader + IBM Plex -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="topbar">
+        <div class="logo">Lookalike Sentinel</div>
+        <div class="nav-links">
+            <a href="#" class="active" id="nav-scanner">Scanner</a>
+            <a href="#" id="nav-findings">Findings</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- SCANNER VIEW -->
+        <section id="view-scanner" class="view active">
+            <header class="view-header">
+                <h1>Brand Protection</h1>
+                <p class="subhead">Generate permutations, resolve infrastructure, and score active threats offline.</p>
+            </header>
+
+            <div class="scanner-box">
+                <input type="text" id="brand-input" value="acmecorp.com" placeholder="Enter brand domain..." autocomplete="off" spellcheck="false">
+                <button id="scan-btn">Run Scan</button>
+            </div>
+
+            <div id="scan-progress" class="progress-line hidden"></div>
+            <div id="scanner-results" class="results-list"></div>
+        </section>
+
+        <!-- FINDINGS VIEW -->
+        <section id="view-findings" class="view">
+            <header class="view-header flex-between">
+                <div>
+                    <h1>Triage Report</h1>
+                    <p class="subhead">Actionable intelligence sorted by risk and infrastructure.</p>
+                </div>
+                <div class="export-actions">
+                    <button class="btn-outline" onclick="exportData('csv')">Export CSV</button>
+                    <button class="btn-outline" onclick="exportData('json')">Export JSON</button>
+                </div>
+            </header>
+            <div id="findings-container" class="findings-grid">
+                <!-- Rendered by JS -->
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
