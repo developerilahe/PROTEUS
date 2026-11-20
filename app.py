@@ -1,8 +1,10 @@
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from fastapi.staticfiles import StaticFiles
+from uuid import UUID
+from typing import Any
+from enum import Enum
 
-from fastapi import FastAPI, Response, HTTPException
+from fastapi import FastAPI, Response, HTTPException, BackgroundTasks
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -28,6 +30,25 @@ from core.exporters import (
     generate_takedown_report,
     generate_misp_event,
 )
+from core.schemas import (
+    ScanRequest,
+    ScanResponse,
+    ScanProgress,
+    ScanResults,
+    FindingSchema,
+    ScanStatus,
+    Tier,
+    Status,
+    SignalSchema,
+    CandidateSchema,
+    DnsFactsSchema,
+    GeoPointSchema,
+    ClusterSchema,
+    ImpactSchema,
+    TakedownChannel,
+    ExportRequest,
+    new_scan_id,
+)
 
 app = FastAPI(title="PROTEUS - Threat Intel")
 
@@ -38,194 +59,347 @@ FIXTURE = BASE_DIR / "data" / "fixtures" / "dns_fixture.json"
 STATIC_DIR.mkdir(exist_ok=True)
 
 
-class ScanRequest(BaseModel):
-    brand: str
-    scan_pass: int = 1
-    online_enrich: bool = False
-    allowlist: list[str] = Field(
-        default_factory=lambda: ["acmecorp.com", "acmecorp.net"]
+class ScanJobState(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETE = "complete"
+    FAILED = "failed"
+
+
+class ScanJob(BaseModel):
+    scan_id: UUID
+    request: ScanRequest
+    state: ScanJobState = ScanJobState.PENDING
+    progress_pct: int = 0
+    current_step: str = "initializing"
+    domains_total: int = 0
+    domains_processed: int = 0
+    findings_so_far: int = 0
+    results: ScanResults | None = None
+    error: str | None = None
+    started_at: datetime | None = None
+    updated_at: datetime | None = None
+    completed_at: datetime | None = None
+
+
+scan_jobs: dict[UUID, ScanJob] = {}
+
+
+def _to_candidate_schema(c) -> CandidateSchema:
+    return CandidateSchema(
+        domain=c.domain,
+        ascii_form=c.ascii_form,
+        registrable=c.registrable,
+        family=c.family,
+        rule=c.rule,
+        technique=c.technique,
+        importance=c.importance,
+        weight=c.weight,
+        provenance=c.provenance_dict,
     )
 
 
-@app.post("/api/scan")
-def scan_brand(req: ScanRequest):
+def _to_dns_facts_schema(facts) -> DnsFactsSchema | None:
+    if facts is None:
+        return None
+    return DnsFactsSchema(
+        a_records=list(facts.a_records),
+        aaaa_records=list(facts.aaaa_records),
+        mx_records=list(facts.mx_records),
+        ns_records=list(facts.ns_records),
+        spf=facts.spf,
+        dmarc=facts.dmarc,
+        created_days_ago=facts.created_days_ago,
+        registrar=facts.registrar,
+        asn=facts.asn,
+        asn_org=facts.asn_org,
+        country=facts.country,
+        region=facts.region,
+        netblock=facts.netblock,
+        infra_role=facts.infra_role,
+        rdns=facts.rdns,
+        abuse_contact=facts.abuse_contact,
+        past_ips=[{"ip": ip, "seen": ts} for ip, ts in facts.past_ips],
+        tls_issuer=facts.tls_issuer,
+        tls_subject=facts.tls_subject,
+        tls_sans=list(facts.tls_sans),
+        tls_not_before=facts.tls_not_before,
+        tls_not_after=facts.tls_not_after,
+        tls_fingerprint=facts.tls_fingerprint,
+        source=facts.source,
+        is_live=facts.is_live,
+        is_mail_enabled=facts.is_mail_enabled,
+    )
+
+
+def _to_signal_schema(s) -> SignalSchema:
+    return SignalSchema(key=s.key, label=s.label, points=s.points, evidence=s.evidence)
+
+
+def _to_finding_schema(f: FindingSchema, brand: str, scan_pass: int, online_enrich: bool) -> FindingSchema:
+    dna = get_brand_dna(brand, f, scan_pass)
+    precrime = get_precrime_risk(f)
+    drift, drift_data = get_drift_status(f, scan_pass)
+    osint = get_osint_intel(brand, f, online_enrich)
+    timeline = get_historical_timeline(f)
+    osint_matrix = build_osint_matrix(brand, f)
+
+    is_live = bool(f.facts and f.facts.is_live)
+    if drift:
+        status = Status.DRIFT_DETECTED
+    elif precrime:
+        status = Status.PRECRIME
+    elif is_live:
+        status = Status.LIVE_INFRA
+    else:
+        status = Status.UNRESOLVED
+
+    return FindingSchema(
+        brand=brand,
+        candidate=_to_candidate_schema(f.candidate),
+        facts=_to_dns_facts_schema(f.facts),
+        signals=[_to_signal_schema(s) for s in f.signals],
+        tier=f.tier,
+        score=f.score,
+        similarity_pct=f.similarity_pct,
+        mutation_type=f.mutation_type,
+        status=status,
+        osint=osint,
+        osint_matrix=osint_matrix,
+        timeline=timeline,
+        dna=dna,
+        precrime=precrime,
+        drift=drift,
+        drift_data=drift_data,
+    )
+
+
+async def run_scan_job(scan_id: UUID):
+    job = scan_jobs[scan_id]
+    req = job.request
+    job.state = ScanJobState.RUNNING
+    job.started_at = datetime.now(timezone.utc)
+    job.updated_at = job.started_at
+    job.current_step = "generating candidates"
+
     resolver = DynamicResolver(FIXTURE, online=req.online_enrich)
     candidates = generate(req.brand, max_candidates=2000)
     allowlist = set(a.lower() for a in req.allowlist)
     allowlist.add(req.brand.lower())
 
+    job.domains_total = len(candidates)
+    job.updated_at = datetime.now(timezone.utc)
+
     findings = []
-    for c in candidates:
+    for i, c in enumerate(candidates):
         if c.registrable.lower() in allowlist:
             continue
+        job.current_step = f"analyzing {c.registrable}"
+        job.domains_processed = i + 1
+        job.progress_pct = int((i + 1) / len(candidates) * 100)
+        job.updated_at = datetime.now(timezone.utc)
+
         facts = resolver.lookup(c.registrable)
-        f = analyze_candidate(req.brand, c, facts, allowlist=allowlist)
-        if f:
-            findings.append(f)
+        finding = analyze_candidate(req.brand, c, facts, allowlist=allowlist)
+        if finding:
+            findings.append(finding)
+            job.findings_so_far = len(findings)
+
+    job.current_step = "enriching findings"
+    job.updated_at = datetime.now(timezone.utc)
 
     ordered = sort_findings(findings)
     geo = build_geo_data(ordered)
     clusters = build_campaign_clusters(ordered)
     impact = calculate_aggregate_impact(ordered)
 
-    results = []
-    now = datetime.now(timezone.utc)
+    finding_schemas = [
+        _to_finding_schema(f, req.brand, req.scan_pass.value, req.online_enrich)
+        for f in ordered
+    ]
 
-    for f in ordered:
-        dna = get_brand_dna(req.brand, f, req.scan_pass)
-        precrime = get_precrime_risk(f)
-        drift, drift_data = get_drift_status(f, req.scan_pass)
-        osint = get_osint_intel(req.brand, f, req.online_enrich)
-        timeline = get_historical_timeline(f)
-        osint_matrix = build_osint_matrix(req.brand, f)
+    job.results = ScanResults(
+        scan_id=scan_id,
+        brand=req.brand,
+        scan_pass=req.scan_pass,
+        online_enrich=req.online_enrich,
+        inspect_websites=req.inspect_websites,
+        generated=len(candidates),
+        tiers=tier_counts(ordered),
+        impact=impact,
+        findings=finding_schemas,
+        geo=[
+            GeoPointSchema(**g) for g in geo
+        ],
+        clusters=[
+            ClusterSchema(**c) for c in clusters
+        ],
+        completed_at=datetime.now(timezone.utc),
+    )
 
-        is_live = bool(f.facts and f.facts.is_live)
-        if drift:
-            status = "DRIFT DETECTED"
-        elif precrime:
-            status = "PRECRIME"
-        elif is_live:
-            status = "LIVE INFRA"
-        else:
-            status = "UNRESOLVED"
+    job.state = ScanJobState.COMPLETE
+    job.progress_pct = 100
+    job.current_step = "complete"
+    job.completed_at = datetime.now(timezone.utc)
+    job.updated_at = job.completed_at
 
-        facts = f.facts
-        results.append({
-            "domain": f.candidate.domain,
-            "punycode": f.candidate.ascii_form,
-            "registrable": f.candidate.registrable,
-            "family": f.candidate.family,
-            "rule": f.candidate.rule,
-            "tier": f.tier,
-            "score": f.score,
-            "similarity_pct": f.similarity_pct,
-            "mutation_type": f.mutation_type,
-            "technique": f.candidate.technique,
-            "technique_label": f.candidate.technique.replace("_", " ").title(),
-            "initial_importance": f.candidate.importance,
-            "initial_weight": f.candidate.weight,
-            "status": status,
-            "osint": osint,
-            "osint_matrix": osint_matrix,
-            "timeline": timeline,
-            "signals": [
-                {"key": s.key, "label": s.label, "points": s.points, "evidence": s.evidence}
-                for s in f.signals
-            ],
-            "dns": {
-                "a": list(facts.a_records) if facts else [],
-                "aaaa": list(facts.aaaa_records) if facts else [],
-                "mx": list(facts.mx_records) if facts else [],
-                "ns": list(facts.ns_records) if facts else [],
-                "spf": bool(facts and facts.spf),
-                "spf_raw": facts.spf if facts else None,
-                "dmarc": bool(facts and facts.dmarc),
-                "dmarc_raw": facts.dmarc if facts else None,
-                "asn": facts.asn if facts and facts.asn else "N/A",
-                "asn_org": facts.asn_org if facts and facts.asn_org else "N/A",
-                "country": facts.country if facts and facts.country else "N/A",
-                "region": facts.region if facts and facts.region else "N/A",
-                "infra_role": facts.infra_role if facts and facts.infra_role else "N/A",
-                "netblock": facts.netblock if facts and facts.netblock else "N/A",
-                "rdns": facts.rdns if facts and facts.rdns else "N/A",
-                "abuse_contact": facts.abuse_contact if facts and facts.abuse_contact else "N/A",
-                "past_ips": [{"ip": ip, "seen": ts} for ip, ts in (facts.past_ips if facts else ())],
-                "source": facts.source if facts else "NO DATA",
-            },
-            "rdap": {
-                "registrar": facts.registrar if facts and facts.registrar else "N/A",
-                "created_days_ago": facts.created_days_ago
-                if facts and facts.created_days_ago is not None
-                else None,
-                "first_seen": (now - timedelta(days=facts.created_days_ago)).isoformat()
-                if facts and facts.created_days_ago is not None
-                else None,
-                "last_checked": now.isoformat(),
-            },
-            "tls": {
-                "issuer": facts.tls_issuer if facts and facts.tls_issuer else "N/A",
-                "subject": facts.tls_subject if facts and facts.tls_subject else "N/A",
-                "sans": list(facts.tls_sans) if facts else [],
-                "not_before": facts.tls_not_before if facts and facts.tls_not_before else "N/A",
-                "not_after": facts.tls_not_after if facts and facts.tls_not_after else "N/A",
-                "fingerprint": facts.tls_fingerprint if facts and facts.tls_fingerprint else "N/A",
-            },
-            "dna": dna,
-            "precrime": precrime,
-            "drift": drift,
-            "drift_data": drift_data,
-        })
 
-    app.state.last_scan = {
-        "brand": req.brand,
-        "generated": len(candidates),
-        "tiers": tier_counts(ordered),
-        "impact": impact,
-        "findings": results,
-        "geo": geo,
-        "clusters": clusters,
-        "raw_findings": ordered,
-    }
-    return app.state.last_scan
+@app.post("/api/scan", response_model=ScanResponse)
+async def start_scan(req: ScanRequest, background_tasks: BackgroundTasks):
+    scan_id = new_scan_id()
+    job = ScanJob(scan_id=scan_id, request=req)
+    scan_jobs[scan_id] = job
+    background_tasks.add_task(run_scan_job, scan_id)
+    return ScanResponse(
+        scan_id=scan_id,
+        status=ScanStatus.PENDING,
+        message="Scan started. Poll /api/scan/{scan_id}/status for progress.",
+    )
+
+
+@app.get("/api/scan/{scan_id}/status", response_model=ScanProgress)
+async def get_scan_status(scan_id: UUID):
+    job = scan_jobs.get(scan_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    return ScanProgress(
+        scan_id=job.scan_id,
+        status=ScanStatus(job.state.value),
+        progress_pct=job.progress_pct,
+        current_step=job.current_step,
+        domains_total=job.domains_total,
+        domains_processed=job.domains_processed,
+        findings_so_far=job.findings_so_far,
+        started_at=job.started_at or datetime.now(timezone.utc),
+        updated_at=job.updated_at or datetime.now(timezone.utc),
+        error=job.error,
+    )
+
+
+@app.get("/api/scan/{scan_id}/results", response_model=ScanResults)
+async def get_scan_results(scan_id: UUID):
+    job = scan_jobs.get(scan_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Scan not found")
+    if job.state != ScanJobState.COMPLETE:
+        raise HTTPException(status_code=409, detail=f"Scan not complete (state: {job.state.value})")
+    if not job.results:
+        raise HTTPException(status_code=500, detail="Scan complete but no results")
+    return job.results
 
 
 @app.get("/api/export/csv")
-def get_csv():
-    scan = getattr(app.state, "last_scan", None)
-    if not scan:
+def get_csv(scan_id: UUID):
+    job = scan_jobs.get(scan_id)
+    if not job or not job.results:
         return Response("No scan data available", status_code=404)
+    raw_findings = [
+        type('obj', (object,), {
+            'candidate': type('obj', (object,), {
+                'domain': f.candidate.domain,
+                'ascii_form': f.candidate.ascii_form,
+                'registrable': f.candidate.registrable,
+                'family': f.candidate.family,
+                'rule': f.candidate.rule,
+                'technique': f.candidate.technique,
+                'importance': f.candidate.importance,
+                'weight': f.candidate.weight,
+                'provenance': f.candidate.provenance,
+            })(),
+            'facts': type('obj', (object,), {
+                'a_records': f.facts.a_records if f.facts else (),
+                'aaaa_records': f.facts.aaaa_records if f.facts else (),
+                'mx_records': f.facts.mx_records if f.facts else (),
+                'ns_records': f.facts.ns_records if f.facts else (),
+                'spf': f.facts.spf if f.facts else None,
+                'dmarc': f.facts.dmarc if f.facts else None,
+                'created_days_ago': f.facts.created_days_ago if f.facts else None,
+                'registrar': f.facts.registrar if f.facts else None,
+            })() if f.facts else None,
+            'signals': [
+                type('obj', (object,), {'key': s.key, 'label': s.label, 'points': s.points, 'evidence': s.evidence})()
+                for s in f.signals
+            ],
+            'tier': f.tier,
+            'score': f.score,
+            'similarity_pct': f.similarity_pct,
+            'mutation_type': f.mutation_type,
+        })()
+        for f in job.results.findings
+    ]
     return Response(
-        export_csv(scan["raw_findings"]),
+        export_csv(raw_findings),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=proteus_triage.csv"},
+        headers={"Content-Disposition": f"attachment; filename=proteus_triage_{scan_id}.csv"},
     )
 
 
 @app.get("/api/export/json")
-def get_json():
-    scan = getattr(app.state, "last_scan", None)
-    if not scan:
+def get_json(scan_id: UUID):
+    job = scan_jobs.get(scan_id)
+    if not job or not job.results:
         return Response("No scan data available", status_code=404)
     return Response(
-        export_json(scan["raw_findings"], scan["brand"]),
+        export_json(job.results.findings, job.results.brand),
         media_type="application/json",
-        headers={"Content-Disposition": "attachment; filename=proteus_triage.json"},
+        headers={"Content-Disposition": f"attachment; filename=proteus_triage_{scan_id}.json"},
     )
 
 
 @app.get("/api/export/misp/{domain}")
-def get_misp(domain: str):
-    scan = getattr(app.state, "last_scan", None)
-    if not scan:
+def get_misp(scan_id: UUID, domain: str):
+    job = scan_jobs.get(scan_id)
+    if not job or not job.results:
         return Response("No scan data available", status_code=404)
-    for f in scan["raw_findings"]:
+    for f in job.results.findings:
         if f.candidate.domain == domain:
-            misp = generate_misp_event(f)
+            finding_obj = type('obj', (object,), {
+                'candidate': type('obj', (object,), {
+                    'domain': f.candidate.domain,
+                    'ascii_form': f.candidate.ascii_form,
+                })(),
+                'facts': type('obj', (object,), {
+                    'a_records': f.facts.a_records if f.facts else (),
+                    'asn': f.facts.asn if f.facts else None,
+                    'tls_fingerprint': f.facts.tls_fingerprint if f.facts else None,
+                })() if f.facts else None,
+                'tier': f.tier,
+                'score': f.score,
+                'candidate': type('obj', (object,), {
+                    'technique': f.candidate.technique,
+                })(),
+            })()
+            misp = generate_misp_event(finding_obj)
             import json as _json
             return Response(
                 _json.dumps(misp, indent=2),
                 media_type="application/json",
-                headers={
-                    "Content-Disposition": f"attachment; filename=proteus_misp_{domain}.json"
-                },
+                headers={"Content-Disposition": f"attachment; filename=proteus_misp_{domain}.json"},
             )
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
 
 
 @app.get("/api/takedown/{domain}")
-def get_takedown(domain: str, channel: str = "Domain Registrar"):
-    scan = getattr(app.state, "last_scan", None)
-    if not scan:
+def get_takedown(scan_id: UUID, domain: str, channel: str = "Domain Registrar"):
+    job = scan_jobs.get(scan_id)
+    if not job or not job.results:
         return {"error": "No scan data available"}
-    for f in scan["raw_findings"]:
+    for f in job.results.findings:
         if f.candidate.domain == domain:
             if not f.facts or not f.facts.is_live:
-                return {
-                    "error": "No active hosting observed. Takedown not applicable."
-                }
+                return {"error": "No active hosting observed. Takedown not applicable."}
+            finding_obj = type('obj', (object,), {
+                'candidate': f.candidate,
+                'facts': f.facts,
+                'tier': f.tier,
+                'score': f.score,
+                'similarity_pct': f.similarity_pct,
+                'mutation_type': f.mutation_type,
+                'signals': f.signals,
+            })()
             return {
-                "report": generate_takedown_report(f, channel),
-                "misp": generate_misp_event(f),
+                "report": generate_takedown_report(finding_obj, channel),
+                "misp": generate_misp_event(finding_obj),
             }
     return {"error": "Domain not found in current scan"}
 

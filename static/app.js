@@ -4,6 +4,8 @@ let activeFilter = "ALL";
 let selectedDomain = null;
 let activeMapTab = "geo";
 let activeOsintDomain = null;
+let currentScanId = null;
+let pollInterval = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     const scanBtn = document.getElementById("scan-btn");
@@ -40,8 +42,10 @@ async function runScan() {
     const brandInput = document.getElementById("brand-input");
     const passInput = document.getElementById("scan-pass");
     const onlineInput = document.getElementById("online-toggle");
+    const inspectInput = document.getElementById("inspect-toggle");
     const btn = document.getElementById("scan-btn");
     const drawer = document.getElementById("investigation-drawer");
+    const progressContainer = document.getElementById("scan-progress");
 
     if (!brandInput || !btn) {
         console.error("PROTEUS: required DOM nodes missing.");
@@ -51,19 +55,24 @@ async function runScan() {
     const brand = brandInput.value.trim() || "acmecorp.com";
     const scanPass = parseInt((passInput && passInput.value) || "1", 10);
     const online = !!(onlineInput && onlineInput.checked);
+    const inspect = !!(inspectInput && inspectInput.checked);
 
     const searchInput = document.getElementById("search-input");
     if (searchInput) searchInput.value = "";
-    if (drawer) drawer.innerHTML = `<div class="empty-state">Running scan…</div>`;
+    if (drawer) drawer.innerHTML = `<div class="empty-state">Initializing scan…</div>`;
+    if (progressContainer) progressContainer.classList.remove("hidden");
 
-    btn.textContent = "Scanning...";
+    btn.textContent = "Starting...";
     btn.disabled = true;
+
+    clearInterval(pollInterval);
+    pollInterval = null;
 
     try {
         const res = await fetch("/api/scan", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ brand, scan_pass: scanPass, online_enrich: online }),
+            body: JSON.stringify({ brand, scan_pass: scanPass, online_enrich: online, inspect_websites: inspect }),
         });
 
         if (!res.ok) {
@@ -71,8 +80,22 @@ async function runScan() {
             throw new Error(`HTTP ${res.status} — ${text.slice(0, 200)}`);
         }
 
-        currentData = await res.json();
+        const startData = await res.json();
+        currentScanId = startData.scan_id;
+        console.log("PROTEUS scan started:", currentScanId);
+
+        await pollScanProgress(currentScanId);
+
+        const resultsRes = await fetch(`/api/scan/${currentScanId}/results`);
+        if (!resultsRes.ok) {
+            const text = await resultsRes.text();
+            throw new Error(`HTTP ${resultsRes.status} — ${text.slice(0, 200)}`);
+        }
+
+        currentData = await resultsRes.json();
         console.log("PROTEUS scan complete:", currentData);
+
+        if (progressContainer) progressContainer.classList.add("hidden");
 
         if (!currentData.findings || currentData.findings.length === 0) {
             if (drawer) drawer.innerHTML = `<div class="empty-state">Scan returned zero findings. Brand has no matching fixture entries.</div>`;
@@ -91,6 +114,7 @@ async function runScan() {
         if (firstRow) firstRow.click();
     } catch (err) {
         console.error("PROTEUS scan failed:", err);
+        if (progressContainer) progressContainer.classList.add("hidden");
         if (drawer) {
             drawer.innerHTML = `
                 <div class="empty-state" style="color:var(--crit);">
@@ -105,7 +129,51 @@ async function runScan() {
     } finally {
         btn.textContent = "Execute";
         btn.disabled = false;
+        clearInterval(pollInterval);
+        pollInterval = null;
     }
+}
+
+async function pollScanProgress(scanId) {
+    const progressContainer = document.getElementById("scan-progress");
+    const progressBar = document.getElementById("progress-bar");
+    const progressText = document.getElementById("progress-text");
+    const progressStep = document.getElementById("progress-step");
+    const progressCounts = document.getElementById("progress-counts");
+
+    return new Promise((resolve, reject) => {
+        pollInterval = setInterval(async () => {
+            try {
+                const res = await fetch(`/api/scan/${scanId}/status`);
+                if (!res.ok) {
+                    const text = await res.text();
+                    throw new Error(`HTTP ${res.status} — ${text.slice(0, 200)}`);
+                }
+                const status = await res.json();
+
+                if (progressBar) progressBar.style.width = `${status.progress_pct}%`;
+                if (progressText) progressText.textContent = `${status.progress_pct}%`;
+                if (progressStep) progressStep.textContent = status.current_step;
+                if (progressCounts) {
+                    progressCounts.textContent = `${status.domains_processed}/${status.domains_total} domains • ${status.findings_so_far} findings`;
+                }
+
+                if (status.status === "complete") {
+                    clearInterval(pollInterval);
+                    pollInterval = null;
+                    resolve();
+                } else if (status.status === "failed") {
+                    clearInterval(pollInterval);
+                    pollInterval = null;
+                    reject(new Error(status.error || "Scan failed"));
+                }
+            } catch (err) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+                reject(err);
+            }
+        }, 1000);
+    });
 }
 
 function highlightConfusables(domain) {
@@ -156,8 +224,8 @@ function renderTriageList() {
     if (q) {
         filtered = filtered.filter(f =>
             f.domain.toLowerCase().includes(q) ||
-            (f.technique || "").toLowerCase().includes(q) ||
-            (f.technique_label || "").toLowerCase().includes(q)
+            (f.candidate && f.candidate.technique || "").toLowerCase().includes(q) ||
+            (f.candidate && f.candidate.technique.replace("_", " ").title() || "").toLowerCase().includes(q)
         );
     }
 
@@ -176,13 +244,17 @@ function renderTriageList() {
             : f.status === "UNRESOLVED" ? "badge mute"
             : "badge";
 
+        const techniqueLabel = f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label;
+        const initialImportance = f.candidate ? f.candidate.importance : f.initial_importance;
+        const initialWeight = f.candidate ? f.candidate.weight : f.initial_weight;
+
         el.innerHTML = `
             <div class="f-row-left">
                 <span class="f-domain">${highlightConfusables(f.domain)}</span>
                 <div class="f-tags">
                     <span class="badge">${f.tier}</span>
                     <span class="${badgeClass}">${f.status}</span>
-                    <span class="technique-tag ${importanceClass(f.initial_importance)}">${f.technique_label} · ${f.initial_importance} (${f.initial_weight}/100)</span>
+                    <span class="technique-tag ${importanceClass(initialImportance)}">${techniqueLabel} · ${initialImportance} (${initialWeight}/100)</span>
                 </div>
                 <div class="f-subrow">
                     <span class="sub-label">Sim ${f.similarity_pct}%</span>
@@ -274,33 +346,48 @@ function renderDossier(f) {
     ` : `<p style="color:var(--text-mute);">No drift between scan passes.</p>`;
 
     const isEligible = f.status === "LIVE INFRA" || f.status === "DRIFT DETECTED";
+    const mispHref = currentScanId ? `/api/export/misp/${encodeURIComponent(f.domain)}?scan_id=${currentScanId}` : `/api/export/misp/${encodeURIComponent(f.domain)}`;
     const actionHtml = isEligible
         ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button onclick="openTakedown('${f.domain}')">Generate Takedown Report</button>
-              <a class="btn-outline" style="text-decoration:none; padding:8px 12px;" href="/api/export/misp/${encodeURIComponent(f.domain)}" download>Download MISP JSON</a>
+              <a class="btn-outline" style="text-decoration:none; padding:8px 12px;" href="${mispHref}" download>Download MISP JSON</a>
            </div>`
         : `<div style="font-family:var(--font-data); font-size:13px; color:var(--text-mute); padding:16px; border:1px dashed var(--border); text-align:center; border-radius:2px;">No active hosting observed. Takedown not applicable.</div>`;
 
-    const dns = f.dns || {};
-    const rdap = f.rdap || {};
-    const tls = f.tls || {};
-    const pastIpsHtml = (dns.past_ips && dns.past_ips.length > 0)
-        ? dns.past_ips.map(p => `<div class="data-row"><span class="data-label">Past IP</span><span>${p.ip} · ${(p.seen || "").slice(0,10)}</span></div>`).join("")
+    const dns = f.facts || {};
+    const rdap = f.facts ? {
+        registrar: f.facts.registrar,
+        created_days_ago: f.facts.created_days_ago
+    } : {};
+    const tls = f.facts ? {
+        issuer: f.facts.tls_issuer,
+        subject: f.facts.tls_subject,
+        fingerprint: f.facts.tls_fingerprint,
+        not_before: f.facts.tls_not_before,
+        not_after: f.facts.tls_not_after,
+        sans: f.facts.tls_sans
+    } : {};
+    const pastIpsHtml = (f.facts && f.facts.past_ips && f.facts.past_ips.length > 0)
+        ? f.facts.past_ips.map(p => `<div class="data-row"><span class="data-label">Past IP</span><span>${p.ip} · ${(p.seen || "").slice(0,10)}</span></div>`).join("")
         : `<div class="data-row"><span class="data-label">Past IPs</span><span>None recorded</span></div>`;
+
+    const dataSource = f.facts ? f.facts.source : "NO DATA";
+    const inspectionBadge = f.inspection ? `<span class="badge" style="background:var(--low);color:var(--bg);">LIVE INSPECTION</span>` : `<span class="badge mute">FIXTURE MODEL</span>`;
 
     drawer.innerHTML = `
         <div class="dossier-header">
             <div class="dossier-domain">${highlightConfusables(f.domain)}</div>
             <div class="dossier-meta">
-                <span>${f.punycode}</span><span>·</span><span>${f.status}</span><span>·</span><span>${f.registrable}</span>
+                <span>${f.candidate ? f.candidate.ascii_form : f.punycode}</span><span>·</span><span>${f.status}</span><span>·</span><span>${f.candidate ? f.candidate.registrable : f.registrable}</span>
+                ${inspectionBadge}
             </div>
             <div class="dossier-score">${f.score}<span style="font-size:16px; color:var(--text-mute)"> / 100</span></div>
             <div style="font-family:var(--font-data); font-size:13px; color:var(--accent); margin-top:6px;">
                 Name Similarity ${f.similarity_pct}% · ${f.mutation_type}
             </div>
-            <div class="technique-banner ${importanceClass(f.initial_importance)}">
-                <span class="technique-name">${f.technique_label}</span>
-                <span class="technique-meta">Initial importance: <strong>${f.initial_importance}</strong> · Initial heuristic weight: <strong>${f.initial_weight}/100</strong> · <em>Adjusted by context &amp; observed evidence</em></span>
+            <div class="technique-banner ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}">
+                <span class="technique-name">${f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label}</span>
+                <span class="technique-meta">Initial importance: <strong>${f.candidate ? f.candidate.importance : f.initial_importance}</strong> · Initial heuristic weight: <strong>${f.candidate ? f.candidate.weight : f.initial_weight}/100</strong> · <em>Adjusted by context & observed evidence</em></span>
             </div>
         </div>
 
@@ -336,10 +423,10 @@ function renderDossier(f) {
                 <div class="section-title">DNS & Mail Posture</div>
                 <div class="data-grid">
                     <div class="data-block">
-                        <div class="data-row"><span class="data-label">A Records</span><span>${(dns.a || []).join(", ") || "N/A"}</span></div>
-                        <div class="data-row"><span class="data-label">AAAA Records</span><span>${(dns.aaaa || []).join(", ") || "N/A"}</span></div>
-                        <div class="data-row"><span class="data-label">MX Records</span><span>${(dns.mx || []).join(", ") || "N/A"}</span></div>
-                        <div class="data-row"><span class="data-label">NS Records</span><span>${(dns.ns || []).join(", ") || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">A Records</span><span>${(dns.a_records || []).join(", ") || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">AAAA Records</span><span>${(dns.aaaa_records || []).join(", ") || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">MX Records</span><span>${(dns.mx_records || []).join(", ") || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">NS Records</span><span>${(dns.ns_records || []).join(", ") || "N/A"}</span></div>
                     </div>
                     <div class="data-block">
                         <div class="data-row"><span class="data-label">SPF</span><span>${dns.spf ? "✅ Present" : "❌ Missing"}</span></div>
@@ -361,6 +448,10 @@ function renderDossier(f) {
                         <div class="data-row"><span class="data-label">SANs</span><span>${(tls.sans || []).join(", ") || "N/A"}</span></div>
                     </div>
                 </div>
+                <div class="section-title">Data Source</div>
+                <div class="data-block">
+                    <div class="data-row"><span class="data-label">Source</span><span>${dataSource}</span></div>
+                </div>
             </div>
 
             <div id="tab-network" class="tab-pane">
@@ -376,7 +467,6 @@ function renderDossier(f) {
                         <div class="data-row"><span class="data-label">Netblock</span><span>${dns.netblock || "N/A"}</span></div>
                         <div class="data-row"><span class="data-label">rDNS / PTR</span><span>${dns.rdns || "N/A"}</span></div>
                         <div class="data-row"><span class="data-label">Abuse Contact</span><span>${dns.abuse_contact || "N/A"}</span></div>
-                        <div class="data-row"><span class="data-label">Data Source</span><span>${dns.source || "N/A"}</span></div>
                     </div>
                 </div>
                 <div class="section-title">Historical IPs</div>
@@ -440,8 +530,8 @@ function renderHistory() {
                 <div class="f-domain" style="font-size:15px;">${highlightConfusables(f.domain)}</div>
                 <span class="badge drift">DRIFT DETECTED</span>
             </div>
-            <div class="technique-tag ${importanceClass(f.initial_importance)}" style="margin-bottom:12px;">
-                ${f.technique_label} · ${f.initial_importance} (${f.initial_weight}/100)
+            <div class="technique-tag ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}" style="margin-bottom:12px;">
+                ${f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
             </div>
             <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">Scan #1</div>
             <div style="font-family:var(--font-data); font-size:13px; color:var(--text-dim); margin-bottom:12px;">
@@ -474,8 +564,8 @@ function renderHistory() {
                 <div class="f-domain" style="font-size:15px;">${highlightConfusables(f.domain)}</div>
                 <span class="badge" style="background:var(--watch); color:var(--bg);">PRECRIME</span>
             </div>
-            <div class="technique-tag ${importanceClass(f.initial_importance)}" style="margin-bottom:12px;">
-                ${f.technique_label} · ${f.initial_importance} (${f.initial_weight}/100)
+            <div class="technique-tag ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}" style="margin-bottom:12px;">
+                ${f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
             </div>
             <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">PreCrime Risk</div>
             <div style="font-family:var(--font-data); font-size:13px; color:var(--watch);">
@@ -665,7 +755,7 @@ function renderOsintMatrixView() {
             <select id="osint-domain-select" onchange="activeOsintDomain = this.value; renderOsintMatrixView();">
                 ${selectorOptions}
             </select>
-            <span class="badge">${target.tier} · ${target.score}/100 · ${target.technique_label}</span>
+            <span class="badge">${target.tier} · ${target.score}/100 · ${target.candidate ? target.candidate.technique.replace("_", " ").title() : target.technique_label}</span>
         </div>
         <div class="osint-conclusions">
             <div class="osint-section-title" style="margin-bottom:12px;">Discovery Matrix Conclusions</div>
@@ -683,13 +773,13 @@ async function openTakedown(domain) {
 }
 
 async function refreshTakedown() {
-    if (!selectedDomain) return;
+    if (!selectedDomain || !currentScanId) return;
     const channelEl = document.getElementById("takedown-channel");
     const channel = channelEl ? channelEl.value : "Domain Registrar";
     const reportEl = document.getElementById("modal-report-text");
     if (!reportEl) return;
     try {
-        const res = await fetch(`/api/takedown/${encodeURIComponent(selectedDomain)}?channel=${encodeURIComponent(channel)}`);
+        const res = await fetch(`/api/takedown/${encodeURIComponent(selectedDomain)}?channel=${encodeURIComponent(channel)}&scan_id=${currentScanId}`);
         const data = await res.json();
         if (data.error) {
             reportEl.textContent = data.error;
@@ -730,17 +820,17 @@ function downloadReport() {
 }
 
 function downloadCSV() {
-    if (!currentData) return;
-    window.location.href = "/api/export/csv";
+    if (!currentScanId) return;
+    window.location.href = `/api/export/csv?scan_id=${currentScanId}`;
 }
 
 function downloadJSON() {
-    if (!currentData) return;
-    window.location.href = "/api/export/json";
+    if (!currentScanId) return;
+    window.location.href = `/api/export/json?scan_id=${currentScanId}`;
 }
 
 function downloadMISPSelected() {
     const domain = selectedDomain || (currentData && currentData.findings[0] && currentData.findings[0].domain);
-    if (!domain) return;
-    window.location.href = `/api/export/misp/${encodeURIComponent(domain)}`;
+    if (!domain || !currentScanId) return;
+    window.location.href = `/api/export/misp/${encodeURIComponent(domain)}?scan_id=${currentScanId}`;
 }
