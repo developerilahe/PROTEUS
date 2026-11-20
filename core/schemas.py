@@ -88,8 +88,14 @@ class DnsFactsSchema(BaseModel):
     tls_not_after: str | None = None
     tls_fingerprint: str | None = None
     source: str = "OFFLINE FIXTURE"
-    is_live: bool = False
-    is_mail_enabled: bool = False
+
+    @property
+    def is_live(self) -> bool:
+        return bool(self.a_records or self.aaaa_records or self.mx_records)
+
+    @property
+    def is_mail_enabled(self) -> bool:
+        return bool(self.mx_records)
 
 
 class FindingSchema(BaseModel):
@@ -116,7 +122,7 @@ class ScanRequest(BaseModel):
     scan_pass: ScanPass = ScanPass.BASELINE
     online_enrich: bool = False
     inspect_websites: bool = False
-    allowlist: list[str] = Field(default_factory=lambda: ["acmecorp.com", "acmecorp.net"])
+    allowlist: list[str] = Field(default_factory=list)
 
 
 class ScanResponse(BaseModel):
@@ -148,8 +154,8 @@ class ScanResults(BaseModel):
     tiers: dict[str, int]
     impact: dict[str, Any]
     findings: list[FindingSchema]
-    geo: list[dict[str, Any]]
-    clusters: list[dict[str, Any]]
+    geo: list[GeoPointSchema]
+    clusters: list[ClusterSchema]
     completed_at: datetime
 
 
