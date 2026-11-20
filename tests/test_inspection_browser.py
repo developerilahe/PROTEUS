@@ -19,7 +19,7 @@ from core.inspection.browser import (
     InspectionError,
     NavigationBlocked,
 )
-from core.inspection.models import InspectionConfig
+from core.inspection.models import EvidenceItem, EvidenceStatus, InspectionConfig
 from core.inspection.network import NavigationBlocked as NetworkBlocked
 
 
@@ -192,6 +192,7 @@ def test_navigation_result_fields() -> None:
         errors=(),
         duration_ms=100,
         inspection_started_at=1.0,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
     )
     assert result.url == "http://example.com/"
     assert result.final_url == "http://example.com/"
@@ -217,6 +218,7 @@ def test_navigation_result_blocked() -> None:
         blocked=True,
         block_reason="loopback",
         inspection_started_at=1.0,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
     )
     assert result.blocked is True
     assert result.block_reason == "loopback"

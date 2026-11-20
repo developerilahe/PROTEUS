@@ -200,6 +200,14 @@ class ScreenshotRefSchema(BaseModel):
     height: int
 
 
+class ImageSchema(BaseModel):
+    src: str
+    alt: str | None = None
+    width: int | None = None
+    height: int | None = None
+    is_logo_candidate: bool = False
+
+
 class InspectionResultSchema(BaseModel):
     domain: str
     url: str
@@ -208,6 +216,7 @@ class InspectionResultSchema(BaseModel):
     visible_text: str = ""
     metadata: dict[str, str] = {}
     brand_mentions: list[str] = []
+    images: list[ImageSchema] = []
     forms: list[FormEvidenceSchema] = []
     redirects: list[RedirectHopSchema] = []
     screenshots: dict[str, ScreenshotRefSchema] = {}

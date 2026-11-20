@@ -60,6 +60,7 @@ from .network import (
 from core.schemas import (
     FormEvidenceSchema,
     FormFieldSchema,
+    ImageSchema,
     InspectionResultSchema,
     RedirectHopSchema,
     ScreenshotRefSchema,
@@ -389,6 +390,8 @@ class BrowserService:
         Inspects live DOM elements (not HTML source), records field types and
         relevant attributes, never submits forms or enters credentials, and
         records external action destinations without interacting with them.
+        Classifies each form as login, payment, otp, verification, or unknown
+        based on field names and types.
         """
         start = time.time()
         try:
@@ -423,11 +426,44 @@ class BrowserService:
                                     external_destination = true;
                                 }
                             }
+
+                            // Classify form type based on field names and types
+                            const fieldNames = fields.map(f => (f.name || '').toLowerCase());
+                            const fieldTypes = fields.map(f => (f.type || '').toLowerCase());
+                            const hasPassword = fieldTypes.includes('password') ||
+                                fieldNames.some(n => n.includes('pass') || n.includes('secret'));
+                            const hasEmail = fieldTypes.includes('email') ||
+                                fieldNames.some(n => n.includes('email'));
+                            const hasCard = fieldNames.some(n =>
+                                n.includes('card') || n.includes('cc_') || n.includes('cvv') ||
+                                n.includes('cvc') || n.includes('expir') || n.includes('pan') ||
+                                n.includes('iban')
+                            );
+                            const hasOtp = fieldNames.some(n =>
+                                n.includes('otp') || n.includes('verification_code') ||
+                                n.includes('auth_code') || n.includes('confirm_code')
+                            );
+                            const hasVerify = fieldNames.some(n =>
+                                n.includes('verify') || n.includes('confirm')
+                            );
+
+                            let form_type = 'unknown';
+                            if (hasCard) {
+                                form_type = 'payment';
+                            } else if (hasPassword || (hasEmail && hasVerify)) {
+                                form_type = 'login';
+                            } else if (hasOtp) {
+                                form_type = 'otp';
+                            } else if (hasVerify) {
+                                form_type = 'verification';
+                            }
+
                             return {
                                 action,
                                 method: form.method || null,
                                 external_destination,
                                 destination_domain,
+                                form_type,
                                 fields,
                             };
                         });
@@ -456,6 +492,103 @@ class BrowserService:
                 status=EvidenceStatus.FAILED,
                 value=None,
                 error="Unexpected form data structure",
+            )
+        except Exception as exc:  # noqa: BLE001
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error=str(exc),
+            )
+
+    async def _extract_images(self, page: Page) -> EvidenceItem:
+        """Extract image URLs from the DOM, including logo candidates.
+
+        Inspects `` tags and `` tags in the live DOM, resolves relative
+        URLs against the page URL, and flags likely logo images (small
+        dimensions, "logo" in alt/src, or common logo file names).
+        Never downloads or inspects image content.
+        """
+        start = time.time()
+        try:
+            images = await asyncio.wait_for(
+                page.evaluate(
+                    """
+                    () => {
+                        const images = [];
+                        const seen = new Set();
+
+                        const addImg = (el) => {
+                            const src = el.src || el.currentSrc || null;
+                            if (!src || seen.has(src)) return;
+                            seen.add(src);
+
+                            const alt = el.alt || null;
+                            const width = el.naturalWidth || el.width || null;
+                            const height = el.naturalHeight || el.height || null;
+
+                            // Heuristic: likely a logo candidate
+                            let isLogoCandidate = false;
+                            const srcLower = (src || '').toLowerCase();
+                            const altLower = (alt || '').toLowerCase();
+                            if (
+                                altLower.includes('logo') ||
+                                srcLower.includes('logo') ||
+                                srcLower.includes('brand') ||
+                                (width && width <= 200 && height && height <= 200)
+                            ) {
+                                isLogoCandidate = true;
+                            }
+
+                            images.push({
+                                src,
+                                alt,
+                                width,
+                                height,
+                                is_logo_candidate: isLogoCandidate,
+                            });
+                        };
+
+                        // Image tags
+                        document.querySelectorAll('img').forEach(addImg);
+
+                        // Picture source tags
+                        document.querySelectorAll('picture source').forEach(el => {
+                            const srcset = el.srcset || null;
+                            if (srcset && !seen.has(srcset)) {
+                                seen.add(srcset);
+                                images.push({
+                                    src: srcset,
+                                    alt: null,
+                                    width: null,
+                                    height: null,
+                                    is_logo_candidate: false,
+                                });
+                            }
+                        });
+
+                        return images;
+                    }
+                    """
+                ),
+                timeout=self._config.extraction_timeout,
+            )
+            if isinstance(images, list):
+                return EvidenceItem(
+                    source="DOM",
+                    timestamp=start,
+                    status=(
+                        EvidenceStatus.OBSERVED if images else EvidenceStatus.NOT_FOUND
+                    ),
+                    value=images,
+                )
+            return EvidenceItem(
+                source="DOM",
+                timestamp=start,
+                status=EvidenceStatus.FAILED,
+                value=None,
+                error="Unexpected image data structure",
             )
         except Exception as exc:  # noqa: BLE001
             return EvidenceItem(
@@ -695,6 +828,7 @@ class BrowserService:
                 )
                 forms_evidence = await self._extract_forms(page)
                 screenshots_evidence = await self._capture_screenshots(page, url)
+                images_evidence = await self._extract_images(page)
 
                 # Build redirect evidence.
                 all_redirects = redirect_hops + blocked_redirects
@@ -736,6 +870,7 @@ class BrowserService:
                     forms=forms_evidence,
                     redirects=redirects_evidence,
                     screenshots=screenshots_evidence,
+                    images=images_evidence,
                     errors=errors_evidence,
                     duration_ms=duration_ms,
                     inspection_started_at=start_time,
@@ -870,6 +1005,23 @@ def navigation_result_to_schema(
                 height=int(ref.get("height", 0)),
             )
 
+    # Images — extracted from img tags and picture sources
+    images_value = _evidence_value(result.images, [])
+    images_list: list[ImageSchema] = []
+    if isinstance(images_value, list):
+        for img in images_value:
+            if not isinstance(img, dict):
+                continue
+            images_list.append(
+                ImageSchema(
+                    src=img.get("src", ""),
+                    alt=img.get("alt"),
+                    width=img.get("width"),
+                    height=img.get("height"),
+                    is_logo_candidate=bool(img.get("is_logo_candidate", False)),
+                )
+            )
+
     # Errors
     errors_value = _evidence_value(result.errors, [])
     errors_list: list[str] = (
@@ -884,6 +1036,7 @@ def navigation_result_to_schema(
         visible_text=visible_text_str,
         metadata=metadata_dict,
         brand_mentions=brand_mentions_list,
+        images=images_list,
         forms=forms_list,
         redirects=redirects_list,
         screenshots=screenshots_dict,

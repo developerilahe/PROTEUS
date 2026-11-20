@@ -113,6 +113,7 @@ class NavigationResult:
     forms: EvidenceItem
     redirects: EvidenceItem
     screenshots: EvidenceItem
+    images: EvidenceItem
     errors: EvidenceItem
     duration_ms: int
     inspection_started_at: float

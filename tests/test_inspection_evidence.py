@@ -760,6 +760,7 @@ def test_redirect_conversion_http_chain() -> None:
         screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=500,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
         inspection_started_at=1.0,
     )
 
@@ -806,6 +807,7 @@ def test_redirect_conversion_js_window_location() -> None:
         screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=300,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
         inspection_started_at=1.0,
     )
 
@@ -848,6 +850,7 @@ def test_redirect_conversion_meta_refresh() -> None:
         screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=2500,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
         inspection_started_at=1.0,
     )
 
@@ -889,6 +892,7 @@ def test_redirect_conversion_blocked_redirect() -> None:
         screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=100,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
         inspection_started_at=1.0,
     )
 
@@ -929,6 +933,7 @@ def test_redirect_conversion_redirect_loop() -> None:
         screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=15000,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
         inspection_started_at=1.0,
     )
 
@@ -957,12 +962,204 @@ def test_redirect_conversion_no_redirects() -> None:
         screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=100,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
         inspection_started_at=1.0,
     )
 
     schema = navigation_result_to_schema(result)
 
     assert schema.redirects == []
+
+
+@pytest.mark.asyncio
+async def test_image_extraction_logo_candidate() -> None:
+    """Image extraction should find img tags and flag logo candidates."""
+    service = BrowserService()
+
+    mock_browser = MagicMock()
+    mock_context = MagicMock()
+    mock_page = MagicMock()
+    mock_page.url = "http://example.com/page"
+    mock_page.title = AsyncMock(return_value="Page")
+    mock_page.evaluate = AsyncMock(
+        return_value=[
+            {
+                "src": "/logo.png",
+                "alt": "Company Logo",
+                "width": 100,
+                "height": 50,
+                "is_logo_candidate": True,
+            },
+            {
+                "src": "/hero.jpg",
+                "alt": "Hero image",
+                "width": 1200,
+                "height": 400,
+                "is_logo_candidate": False,
+            },
+        ]
+    )
+    mock_page.goto = AsyncMock(return_value=None)
+    mock_page.screenshot = AsyncMock(return_value=b"mock-screenshot-bytes")
+    mock_context.new_page = AsyncMock(return_value=mock_page)
+    mock_context.route = AsyncMock(return_value=None)
+    mock_browser.new_context = AsyncMock(return_value=mock_context)
+
+    with patch.object(service, "_ensure_started", new=AsyncMock()), patch.object(
+        service, "_browser", mock_browser
+    ):
+        result = await service.inspect("http://example.com/page")
+
+    assert result.images.status == EvidenceStatus.OBSERVED
+    images = result.images.value
+    assert isinstance(images, list)
+    assert len(images) == 2
+    assert images[0]["src"] == "/logo.png"
+    assert images[0]["alt"] == "Company Logo"
+    assert images[0]["is_logo_candidate"] is True
+    assert images[1]["src"] == "/hero.jpg"
+    assert images[1]["is_logo_candidate"] is False
+
+
+@pytest.mark.asyncio
+async def test_brand_mentions_extraction() -> None:
+    """Brand mentions should be extracted from page title and text."""
+    service = BrowserService()
+
+    mock_browser = MagicMock()
+    mock_context = MagicMock()
+    mock_page = MagicMock()
+    mock_page.url = "http://example.com/page"
+    mock_page.title = AsyncMock(return_value="Acme Corp - Login")
+
+    def evaluate_side_effect(js, *args, **kwargs):
+        js_str = str(js)
+        if "brand" in js_str.lower() and "innerText" in js_str:
+            return ["Acme Corp"]
+        return {}
+
+    mock_page.evaluate = AsyncMock(side_effect=evaluate_side_effect)
+    mock_page.goto = AsyncMock(return_value=None)
+    mock_page.screenshot = AsyncMock(return_value=b"mock-screenshot-bytes")
+    mock_context.new_page = AsyncMock(return_value=mock_page)
+    mock_context.route = AsyncMock(return_value=None)
+    mock_browser.new_context = AsyncMock(return_value=mock_context)
+
+    with patch.object(service, "_ensure_started", new=AsyncMock()), patch.object(
+        service, "_browser", mock_browser
+    ):
+        result = await service.inspect("http://example.com/page", brand="Acme Corp")
+
+    assert result.brand_mentions.status == EvidenceStatus.OBSERVED
+    mentions = result.brand_mentions.value
+    assert isinstance(mentions, list)
+    assert "Acme Corp" in mentions
+
+
+@pytest.mark.asyncio
+async def test_metadata_extraction() -> None:
+    """HTML metadata should be extracted from meta tags."""
+    service = BrowserService()
+
+    mock_browser = MagicMock()
+    mock_context = MagicMock()
+    mock_page = MagicMock()
+    mock_page.url = "http://example.com/page"
+    mock_page.title = AsyncMock(return_value="Page")
+    mock_page.evaluate = AsyncMock(
+        return_value={
+            "description": "A test page",
+            "generator": "test-gen",
+            "viewport": "width=device-width",
+        }
+    )
+    mock_page.goto = AsyncMock(return_value=None)
+    mock_page.screenshot = AsyncMock(return_value=b"mock-screenshot-bytes")
+    mock_context.new_page = AsyncMock(return_value=mock_page)
+    mock_context.route = AsyncMock(return_value=None)
+    mock_browser.new_context = AsyncMock(return_value=mock_context)
+
+    with patch.object(service, "_ensure_started", new=AsyncMock()), patch.object(
+        service, "_browser", mock_browser
+    ):
+        result = await service.inspect("http://example.com/page")
+
+    assert result.metadata.status == EvidenceStatus.OBSERVED
+    metadata = result.metadata.value
+    assert isinstance(metadata, dict)
+    assert metadata.get("description") == "A test page"
+    assert metadata.get("generator") == "test-gen"
+
+
+def test_image_schema_conversion() -> None:
+    """ImageSchema should convert from image evidence correctly."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/page",
+        final_url="http://example.com/page",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Page"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Text"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        images=EvidenceItem(
+            "DOM",
+            1.0,
+            EvidenceStatus.OBSERVED,
+            value=[
+                {
+                    "src": "/logo.png",
+                    "alt": "Company Logo",
+                    "width": 100,
+                    "height": 50,
+                    "is_logo_candidate": True,
+                },
+            ],
+        ),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=100,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.images is not None
+    assert len(schema.images) == 1
+    assert schema.images[0].src == "/logo.png"
+    assert schema.images[0].alt == "Company Logo"
+    assert schema.images[0].width == 100
+    assert schema.images[0].height == 50
+    assert schema.images[0].is_logo_candidate is True
+
+
+def test_image_conversion_not_found() -> None:
+    """When no images are found, schema.images should be empty."""
+    from core.inspection.browser import navigation_result_to_schema
+    from core.inspection.models import NavigationResult
+
+    result = NavigationResult(
+        url="http://example.com/page",
+        final_url="http://example.com/page",
+        title=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Page"),
+        visible_text=EvidenceItem("DOM", 1.0, EvidenceStatus.OBSERVED, "Text"),
+        metadata=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        brand_mentions=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        forms=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        redirects=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        screenshots=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, {}),
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
+        errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
+        duration_ms=100,
+        inspection_started_at=1.0,
+    )
+
+    schema = navigation_result_to_schema(result)
+
+    assert schema.images == []
 
 
 # ============================================================================
@@ -1045,6 +1242,7 @@ def test_navigation_result_all_evidence_items() -> None:
         ),
         errors=EvidenceItem("browser event", 1.0, EvidenceStatus.NOT_FOUND, []),
         duration_ms=100,
+        images=EvidenceItem("DOM", 1.0, EvidenceStatus.NOT_FOUND, []),
         inspection_started_at=1.0,
     )
     assert result.url == "http://example.com/"
