@@ -1,16 +1,22 @@
-"""Offline fixture resolver with deterministic enrichment and a guarded,
-opt-in, capped, read-only live DNS hook (short timeout + automatic fallback)."""
+"""Offline fixtures and opt-in public domain enrichment."""
 from __future__ import annotations
 
 import hashlib
 import json
-import socket
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .enrichment.cache import EnrichmentCache
+from .enrichment.certificates import lookup_certificates
+from .enrichment.dns import lookup_dns
+from .enrichment.infrastructure import lookup_ip
+from .enrichment.models import DomainEnrichment, IpInfrastructure, LookupResult, LookupStatus
+from .enrichment.names import ascii_hostname
+from .enrichment.rdap import lookup_rdap
+from .enrichment.reputation import lookup_reputation
 from .models import DnsFacts, Resolver
-from .normalize import from_ascii, to_ascii
+from .normalize import from_ascii, registrable_domain, to_ascii
 
 
 COUNTRY_INFO: dict[str, tuple[str, float, float]] = {
@@ -113,40 +119,64 @@ class FixtureResolver:
 
 
 class DynamicResolver:
-    """Fixture-first resolver. Optionally refreshes A records for a small,
-    capped number of known domains via read-only DNS with a short timeout.
-    All live attempts degrade silently to the offline fixture."""
+    """Resolve a scan's selected candidates through public data sources."""
 
     LIVE_CAP = 8
-    LIVE_TIMEOUT = 1.4
+    IP_CAP = 4
 
-    def __init__(self, fixture_path: str | Path, online: bool = False):
+    def __init__(
+        self, fixture_path: str | Path, online: bool = False, *, cache: EnrichmentCache | None = None
+    ):
         self.online = bool(online)
-        self._fixture = FixtureResolver(fixture_path)
+        self._fixture = None if self.online else FixtureResolver(fixture_path)
+        self._cache = cache if cache is not None else EnrichmentCache()
         self._live_attempts = 0
 
     def lookup(self, registrable: str) -> DnsFacts | None:
-        facts = self._fixture.lookup(registrable)
-        if facts is None:
-            return None
-        if self.online and self._live_attempts < self.LIVE_CAP:
-            self._live_attempts += 1
-            live_ips = self._live_a(registrable)
-            if live_ips:
-                facts = _replace(facts, a_records=tuple(live_ips), source="LIVE PUBLIC")
+        facts, _ = self.resolve(registrable, registrable)
         return facts
 
-    def _live_a(self, registrable: str) -> list[str] | None:
+    def resolve(self, domain: str, registrable: str) -> tuple[DnsFacts | None, DomainEnrichment]:
+        enrichment = self.lookup_enrichment(domain, registrable)
+        if self._fixture is not None:
+            return self._fixture.lookup(registrable), enrichment
+        return _live_facts(enrichment), enrichment
+
+    def lookup_enrichment(self, domain: str, registrable: str | None = None) -> DomainEnrichment:
+        registrable = registrable or registrable_domain(domain)
+        if not self.online:
+            return DomainEnrichment(
+                to_ascii(domain), to_ascii(registrable), collection_note="Live enrichment disabled"
+            )
         try:
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(
-                    socket.getaddrinfo, registrable, None, socket.AF_INET
-                )
-                infos = future.result(timeout=self.LIVE_TIMEOUT)
-            ips = sorted({info[4][0] for info in infos})
-            return ips or None
-        except Exception:
-            return None
+            hostname = ascii_hostname(domain)
+            base = ascii_hostname(registrable)
+        except ValueError:
+            return DomainEnrichment(
+                to_ascii(domain), to_ascii(registrable), collection_note="Invalid hostname"
+            )
+        if self._live_attempts >= self.LIVE_CAP:
+            return DomainEnrichment(hostname, base, collection_note="Scan lookup budget reached")
+
+        self._live_attempts += 1
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            dns_future = pool.submit(lookup_dns, hostname, timeout=2, cache=self._cache)
+            rdap_future = pool.submit(lookup_rdap, base, cache=self._cache)
+            reputation_future = pool.submit(lookup_reputation, hostname, cache=self._cache)
+            certificate_future = pool.submit(lookup_certificates, hostname, cache=self._cache)
+            dns = dns_future.result()
+            addresses = dict.fromkeys((*(dns.a.data or ()), *(dns.aaaa.data or ())))
+            skipped = LookupResult(LookupStatus.NOT_COLLECTED, detail="IP lookup budget reached")
+            infrastructure = tuple(
+                lookup_ip(ip, timeout=3, cache=self._cache)
+                if index < self.IP_CAP else IpInfrastructure(ip, registration=skipped, ptr=skipped)
+                for index, ip in enumerate(addresses)
+            )
+            return DomainEnrichment(
+                hostname, base, rdap=rdap_future.result(), dns=dns,
+                reputation=reputation_future.result(), certificates=certificate_future.result(),
+                infrastructure=infrastructure,
+            )
 
 
 class NoopResolver:
@@ -154,10 +184,35 @@ class NoopResolver:
         return None
 
 
-def _replace(facts: DnsFacts, **updates) -> DnsFacts:
-    data = {f: getattr(facts, f) for f in facts.__dataclass_fields__}
-    data.update(updates)
-    return DnsFacts(**data)
+def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
+    dns = enrichment.dns
+    registration = enrichment.rdap.data
+    age = None
+    if registration and registration.registration_date:
+        try:
+            registered = datetime.fromisoformat(registration.registration_date.replace("Z", "+00:00"))
+            if registered.tzinfo is not None:
+                age = (_now() - registered).days
+                if age < 0:
+                    age = None
+        except ValueError:
+            pass
+    # A null MX is a published DNS answer indicating that the host accepts no mail.
+    mx = tuple(record for record in (dns.mx.data or ()) if record.split() != ["0", "."])
+    facts = DnsFacts(
+        a_records=dns.a.data or (),
+        aaaa_records=dns.aaaa.data or (),
+        mx_records=mx,
+        ns_records=dns.ns.data or (),
+        spf=next(iter(dns.spf.data or ()), None),
+        dmarc=next(iter(dns.dmarc.data or ()), None),
+        created_days_ago=age,
+        registrar=registration.registrar if registration else None,
+        source="LIVE PUBLIC",
+    )
+    if registration or facts.is_live or facts.ns_records or facts.spf or facts.dmarc:
+        return facts
+    return None
 
 
 def _enrich(registrable: str, data: dict) -> DnsFacts:
@@ -241,7 +296,9 @@ def _enrich(registrable: str, data: dict) -> DnsFacts:
 
 
 def assert_offline_safe(resolver: Resolver) -> None:
-    if isinstance(resolver, (FixtureResolver, DynamicResolver, NoopResolver)):
+    if isinstance(resolver, (FixtureResolver, NoopResolver)):
+        return
+    if isinstance(resolver, DynamicResolver) and not resolver.online:
         return
     raise RuntimeError(
         f"Resolver {type(resolver).__name__} is not offline-safe. "

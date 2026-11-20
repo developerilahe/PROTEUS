@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from uuid import UUID
@@ -9,6 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from core.enrichment.cache import EnrichmentCache
+from core.normalize import to_ascii
 from core.permutations import generate
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
@@ -56,6 +59,7 @@ BASE_DIR = Path(__file__).parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 FIXTURE = BASE_DIR / "data" / "fixtures" / "dns_fixture.json"
+ENRICHMENT_CACHE = EnrichmentCache()
 STATIC_DIR.mkdir(exist_ok=True)
 
 
@@ -188,8 +192,8 @@ async def run_scan_job(scan_id: UUID):
 
     resolver = DynamicResolver(FIXTURE, online=req.online_enrich)
     candidates = generate(req.brand, max_candidates=2000)
-    allowlist = set(a.lower() for a in req.allowlist)
-    allowlist.add(req.brand.lower())
+    allowlist = {to_ascii(name) for name in req.allowlist}
+    allowlist.add(to_ascii(req.brand))
 
     job.domains_total = len(candidates)
     job.updated_at = datetime.now(timezone.utc)

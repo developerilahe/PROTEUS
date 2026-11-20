@@ -29,3 +29,26 @@ def tier_counts(findings: Iterable[Finding]) -> dict[str, int]:
 def summarize(findings: Iterable[Finding]) -> dict:
     findings = list(findings)
     return {"total": len(findings), "by_tier": tier_counts(findings)}
+
+
+def triage_by_severity(assessments: Iterable[dict]) -> dict[str, list[dict]]:
+    """Groups assessments or findings by severity (CRITICAL, HIGH, WATCH, LOW)."""
+    grouped: dict[str, list[dict]] = {t: [] for t in TIER_ORDER}
+    for item in assessments:
+        sev = item.get("severity") or item.get("tier") or "LOW"
+        if sev not in grouped:
+            grouped[sev] = []
+        grouped[sev].append(item)
+    return grouped
+
+
+def triage_high_confidence_threats(
+    assessments: Iterable[dict],
+    min_confidence: int = 60,
+) -> list[dict]:
+    """Filters findings that meet or exceed a confidence corroboration threshold."""
+    return [
+        a for a in assessments
+        if a.get("confidence_score", 0) >= min_confidence
+        and a.get("severity") in ("CRITICAL", "HIGH")
+    ]
