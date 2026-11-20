@@ -126,6 +126,7 @@ class BrowserService:
         self._lock = asyncio.Lock()
         self._semaphore = asyncio.Semaphore(self._config.max_concurrent_inspections)
         self._started = False
+        self._screenshot_refs: dict[str, Path] = {}
 
     @property
     def is_started(self) -> bool:
@@ -227,6 +228,9 @@ class BrowserService:
         file_path = domain_dir / f"{reference_id}.png"
         file_path.write_bytes(data)
 
+        # Track mapping for authorized retrieval (never exposed in API responses)
+        self._screenshot_refs[reference_id] = file_path
+
         return {
             "kind": kind,
             "sha256": sha,
@@ -236,6 +240,15 @@ class BrowserService:
             "reference_id": reference_id,
             # Note: intentionally NOT including filesystem path.
         }
+
+    def get_screenshot_path(self, reference_id: str) -> Path | None:
+        """Look up the stored filesystem path for a screenshot reference_id.
+
+        Returns None if the reference_id is unknown. This is the only
+        mechanism for resolving a reference to a file, ensuring that
+        arbitrary filesystem paths cannot be requested through the API.
+        """
+        return self._screenshot_refs.get(reference_id)
 
     # ------------------------------------------------------------------
     # Evidence extractors — each returns an EvidenceItem

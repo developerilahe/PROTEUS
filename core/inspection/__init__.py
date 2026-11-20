@@ -11,12 +11,7 @@ are intentionally out of scope for this phase.
 
 from __future__ import annotations
 
-from .browser import (
-    BrowserService,
-    InspectionError,
-    NavigationBlocked,
-    navigation_result_to_schema,
-)
+from .browser import BrowserService, InspectionError, NavigationBlocked, navigation_result_to_schema
 from .models import (
     EvidenceItem,
     EvidenceStatus,
@@ -24,6 +19,7 @@ from .models import (
     NavigationResult,
 )
 from .network import is_destination_allowed, validate_url_scheme
+from .orchestrator import InspectionOrchestrator, create_inspection_orchestrator
 
 __all__ = [
     "BrowserService",
@@ -31,9 +27,11 @@ __all__ = [
     "EvidenceStatus",
     "InspectionConfig",
     "InspectionError",
+    "InspectionOrchestrator",
     "NavigationBlocked",
     "NavigationResult",
     "is_destination_allowed",
     "navigation_result_to_schema",
     "validate_url_scheme",
+    "create_inspection_orchestrator",
 ]

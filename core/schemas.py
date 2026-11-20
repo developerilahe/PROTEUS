@@ -122,6 +122,7 @@ class FindingSchema(BaseModel):
     precrime: int | None = None
     drift: bool = False
     drift_data: dict[str, Any] | None = None
+    inspection: InspectionResultSchema | None = None
 
 
 class ScanRequest(BaseModel):

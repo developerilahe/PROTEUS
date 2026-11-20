@@ -33,6 +33,7 @@ from core.exporters import (
     generate_takedown_report,
     generate_misp_event,
 )
+from core.inspection.orchestrator import create_inspection_orchestrator
 from core.schemas import (
     ScanRequest,
     ScanResponse,
@@ -51,6 +52,7 @@ from core.schemas import (
     TakedownChannel,
     ExportRequest,
     new_scan_id,
+    InspectionResultSchema,
 )
 
 app = FastAPI(title="PROTEUS - Threat Intel")
@@ -61,6 +63,43 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 FIXTURE = BASE_DIR / "data" / "fixtures" / "dns_fixture.json"
 ENRICHMENT_CACHE = EnrichmentCache()
 STATIC_DIR.mkdir(exist_ok=True)
+
+# Dedicated inspection service (lifecycle managed by app startup/shutdown).
+# Kept separate from the HTTP layer so app.py stays a thin routing layer.
+browser_service = None  # type: ignore
+inspection_orchestrator = None  # type: ignore
+
+
+from contextlib import asynccontextmanager
+
+
+@asynccontextmanager
+async def app_lifespan(app: FastAPI):
+    global browser_service, inspection_orchestrator
+    browser_service = None
+    inspection_orchestrator = None
+    try:
+        from core.inspection.browser import BrowserService
+        from core.inspection.models import InspectionConfig
+
+        browser_service = BrowserService(config=InspectionConfig())
+        await browser_service.start()
+        inspection_orchestrator = create_inspection_orchestrator(
+            config=InspectionConfig(),
+            max_inspections=20,
+        )
+        yield
+    finally:
+        if browser_service is not None:
+            try:
+                await browser_service.stop()
+            except Exception:  # noqa: BLE001
+                pass
+        browser_service = None
+        inspection_orchestrator = None
+
+
+app.router.lifespan_context = app_lifespan
 
 
 class ScanJobState(str, Enum):
@@ -144,7 +183,13 @@ def _to_signal_schema(s) -> SignalSchema:
     return SignalSchema(key=s.key, label=s.label, points=s.points, evidence=s.evidence)
 
 
-def _to_finding_schema(f: FindingSchema, brand: str, scan_pass: int, online_enrich: bool) -> FindingSchema:
+def _to_finding_schema(
+    f: FindingSchema,
+    brand: str,
+    scan_pass: int,
+    online_enrich: bool,
+    inspection_result: InspectionResultSchema | None = None,
+) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
     precrime = get_precrime_risk(f)
     drift, drift_data = get_drift_status(f, scan_pass)
@@ -179,6 +224,7 @@ def _to_finding_schema(f: FindingSchema, brand: str, scan_pass: int, online_enri
         precrime=precrime,
         drift=drift,
         drift_data=drift_data,
+        inspection=inspection_result,
     )
 
 
@@ -221,8 +267,29 @@ async def run_scan_job(scan_id: UUID):
     clusters = build_campaign_clusters(ordered)
     impact = calculate_aggregate_impact(ordered)
 
+    # Inspect websites if requested and a browser service is available.
+    inspection_results: dict[str, InspectionResultSchema] = {}
+    if req.inspect_websites and inspection_orchestrator is not None and ordered:
+        job.current_step = "inspecting websites"
+        job.updated_at = datetime.now(timezone.utc)
+        try:
+            inspection_results = await inspection_orchestrator.inspect_findings(
+                findings=ordered,
+                brand=req.brand,
+            )
+        except Exception as exc:  # noqa: BLE001 - inspection failure must not kill scan
+            job.error = f"Inspection orchestration failed: {exc}"
+            job.current_step = "inspection failed"
+            job.updated_at = datetime.now(timezone.utc)
+
     finding_schemas = [
-        _to_finding_schema(f, req.brand, req.scan_pass.value, req.online_enrich)
+        _to_finding_schema(
+            f,
+            req.brand,
+            req.scan_pass.value,
+            req.online_enrich,
+            inspection_result=inspection_results.get(f.candidate.domain),
+        )
         for f in ordered
     ]
 
@@ -418,6 +485,53 @@ def get_takedown(scan_id: UUID, domain: str, channel: str = "Domain Registrar"):
             }
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
     return {"error": "Domain not found in current scan"}
+
+
+@app.get("/api/screenshot/{scan_id}/{reference_id}")
+async def get_screenshot(scan_id: UUID, reference_id: str):
+    """Retrieve a stored screenshot by reference_id.
+
+    Access is allowlisted: the reference_id must belong to a finding in the
+    specified scan job, and the resolved path must live under the configured
+    screenshot directory. Arbitrary filesystem paths cannot be requested.
+    """
+    job = scan_jobs.get(scan_id)
+    if not job or not job.results:
+        raise HTTPException(status_code=404, detail="Scan not found")
+
+    # Allowlisted lookup: reference_id must belong to one of this scan's findings.
+    authorized = False
+    for f in job.results.findings:
+        if f.inspection and f.inspection.screenshots:
+            for _kind, ref in f.inspection.screenshots.items():
+                if ref.get("reference_id") == reference_id:
+                    authorized = True
+                    break
+        if authorized:
+            break
+
+    if not authorized:
+        raise HTTPException(status_code=403, detail="Screenshot not authorized for this scan")
+
+    if browser_service is None:
+        raise HTTPException(status_code=503, detail="Inspection service unavailable")
+
+    file_path = browser_service.get_screenshot_path(reference_id)
+    if file_path is None or not file_path.exists():
+        raise HTTPException(status_code=404, detail="Screenshot file not found")
+
+    # Defense in depth: ensure the resolved path is under the screenshot directory.
+    screenshot_dir = Path(browser_service._config.screenshot_dir).resolve()
+    try:
+        file_path.resolve().relative_to(screenshot_dir)
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Screenshot path outside authorized directory")
+
+    return FileResponse(
+        path=str(file_path),
+        media_type="image/png",
+        filename=f"{reference_id}.png",
+    )
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
