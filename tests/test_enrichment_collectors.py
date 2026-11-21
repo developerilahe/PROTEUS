@@ -3,11 +3,11 @@
 import unittest
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
-from dns.exception import Timeout
+from dns.exception import DNSException, Timeout
 from dns.rdata import from_text
 from dns.resolver import NoNameservers, NoResolverConfiguration, NXDOMAIN
 
-from core.enrichment.dns import lookup_dns
+from core.enrichment.dns import _SOURCE, lookup_dns
 from core.enrichment.models import LookupStatus
 from core.enrichment.rdap import lookup_rdap
 
@@ -143,3 +143,81 @@ class DnsCollectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lookup_dns("bad..example.com")
         resolver.assert_not_called()
+
+    @patch("core.enrichment.dns.Resolver")
+    def test_successful_a_record_lookup(self, resolver):
+        answers = {
+            ("example.com.", "A"): self._answer("A", "192.0.2.4"),
+        }
+
+        def response(name, record_type, *, lifetime, raise_on_no_answer, search):
+            answer = answers.get((name, record_type))
+            if answer is None:
+                raise NXDOMAIN()
+            return answer
+
+        resolver.return_value.resolve.side_effect = response
+        result = lookup_dns("example.com")
+        self.assertEqual(result.a.status, LookupStatus.FOUND)
+        self.assertEqual(result.a.data, ("192.0.2.4",))
+        self.assertEqual(result.a.source, "DNS resolver 192.0.2.53")
+
+    @patch("core.enrichment.dns.Resolver")
+    def test_nxdomain_returns_no_records(self, resolver):
+        resolver.return_value.resolve.side_effect = NXDOMAIN()
+        result = lookup_dns("nonexistent.example.com")
+        self.assertEqual(result.a.status, LookupStatus.NO_RECORDS)
+        self.assertEqual(result.a.source, _SOURCE)
+        self.assertEqual(result.a.detail, "NXDOMAIN")
+
+    @patch("core.enrichment.dns.Resolver")
+    def test_dns_exception_returns_lookup_failed(self, resolver):
+        resolver.return_value.resolve.side_effect = DNSException("timeout")
+        result = lookup_dns("example.com")
+        self.assertEqual(result.a.status, LookupStatus.LOOKUP_FAILED)
+        self.assertEqual(result.a.source, _SOURCE)
+        self.assertEqual(result.a.detail, "DNSException")
+
+    @patch("core.enrichment.dns.Resolver")
+    def test_os_error_returns_lookup_failed(self, resolver):
+        resolver.return_value.resolve.side_effect = OSError("network unreachable")
+        result = lookup_dns("example.com")
+        self.assertEqual(result.a.status, LookupStatus.LOOKUP_FAILED)
+        self.assertEqual(result.a.source, _SOURCE)
+        self.assertEqual(result.a.detail, "OSError")
+
+    @patch("core.enrichment.dns.Resolver")
+    def test_no_resolver_configured_returns_source_unavailable(self, resolver):
+        resolver.return_value = None
+        result = lookup_dns("example.com")
+        self.assertEqual(result.a.status, LookupStatus.SOURCE_UNAVAILABLE)
+        self.assertEqual(result.a.source, _SOURCE)
+        self.assertEqual(result.a.detail, "No DNS resolver configured")
+
+    @patch("core.enrichment.dns.Resolver")
+    def test_empty_answer_returns_no_records(self, resolver):
+        resolver.return_value.resolve.return_value = self._answer("A")
+        result = lookup_dns("example.com")
+        self.assertEqual(result.a.status, LookupStatus.NO_RECORDS)
+        self.assertEqual(result.a.source, "DNS resolver 192.0.2.53")
+        self.assertIsNone(result.a.data)
+
+    @patch("core.enrichment.dns.Resolver")
+    def test_one_record_type_failure_does_not_affect_others(self, resolver):
+        answers = {
+            ("example.com.", "A"): self._answer("A", "192.0.2.4"),
+            ("example.com.", "AAAA"): self._answer("AAAA"),
+            ("example.com.", "MX"): self._answer("MX", "0 ."),
+        }
+
+        def response(name, record_type, *, lifetime, raise_on_no_answer, search):
+            answer = answers.get((name, record_type))
+            if answer is None:
+                raise NXDOMAIN()
+            return answer
+
+        resolver.return_value.resolve.side_effect = response
+        result = lookup_dns("example.com")
+        self.assertEqual(result.a.status, LookupStatus.FOUND)
+        self.assertEqual(result.aaaa.status, LookupStatus.NO_RECORDS)
+        self.assertEqual(result.mx.data, ("0 .",))
