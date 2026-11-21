@@ -142,14 +142,10 @@ def test_destination_blocked_local_domain() -> None:
         is_destination_allowed("http://local/")
 
 
-def test_destination_allowed_public_hostname() -> None:
-    # These are real public DNS names; resolution may fail in offline
-    # environments, in which case fail-closed (block) is expected.
-    try:
-        assert is_destination_allowed("http://example.com/") is True
-    except NavigationBlocked:
-        # In sandboxed offline CI, DNS may not resolve; fail-closed is correct.
-        pass
+def test_destination_allowed_public_literal() -> None:
+    # Deterministic: public IP literal, no DNS. Hostname resolution is
+    # exercised separately in tests/test_live_dns.py (opt-in only).
+    assert is_destination_allowed("http://93.184.216.34/") is True
 
 
 # ---------------------------------------------------------------------------
@@ -182,7 +178,7 @@ def test_destination_allowed_ipv6_public() -> None:
 
 
 def test_redirect_destination_allowed() -> None:
-    assert is_redirect_destination_allowed("http://example.com/page2") is True
+    assert is_redirect_destination_allowed("http://93.184.216.34/page2") is True
 
 
 def test_redirect_destination_blocked_loopback() -> None:

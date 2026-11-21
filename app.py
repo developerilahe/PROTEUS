@@ -615,19 +615,33 @@ async def get_screenshot(scan_id: UUID, reference_id: str):
     if not job or not job.results:
         raise HTTPException(status_code=404, detail="Scan not found")
 
-    # Allowlisted lookup: reference_id must belong to one of this scan's findings.
-    authorized = False
-    for f in job.results.findings:
-        if f.inspection and f.inspection.screenshots:
-            for _kind, ref in f.inspection.screenshots.items():
-                if ref.get("reference_id") == reference_id:
-                    authorized = True
-                    break
-        if authorized:
-            break
+    # Allowlisted lookup: the reference must belong to this scan's findings.
+    # ``ScreenshotRefSchema`` stores the opaque reference in ``path`` (never a
+    # filesystem path), so compare against that field.
+    authorized = any(
+        ref.path == reference_id
+        for f in job.results.findings
+        if f.inspection
+        for _kind, ref in f.inspection.screenshots.items()
+    )
 
     if not authorized:
-        raise HTTPException(status_code=403, detail="Screenshot not authorized for this scan")
+        # Distinguish a reference owned by another scan (403) from one that
+        # does not exist at all (404).
+        belongs_elsewhere = any(
+            ref.path == reference_id
+            for other in scan_jobs.values()
+            if other.scan_id != scan_id and other.results is not None
+            for f in other.results.findings
+            if f.inspection
+            for _kind, ref in f.inspection.screenshots.items()
+        )
+        if belongs_elsewhere:
+            raise HTTPException(
+                status_code=403,
+                detail="Screenshot not authorized for this scan",
+            )
+        raise HTTPException(status_code=404, detail="Screenshot not found")
 
     if browser_service is None:
         raise HTTPException(status_code=503, detail="Inspection service unavailable")

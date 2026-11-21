@@ -30,12 +30,14 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from playwright.async_api import (
     Browser as PlaywrightBrowser,
@@ -92,7 +94,6 @@ _CHROMIUM_LAUNCH_ARGS: tuple[str, ...] = (
     "--metrics-recording-only",
     "--mute-audio",
     "--safebrowsing-disable-auto-update",
-    "--single-process",
 )
 
 # Maximum bytes for extracted visible text to prevent memory exhaustion.
@@ -142,14 +143,18 @@ async def _intercept_request(
         to_url = route.request.url
         is_redirect_destination_allowed(to_url)
     except NavigationBlocked:
-        blocked_redirects.append(
-            {
-                "from_url": navigation_history[-1] if navigation_history else "",
-                "to_url": to_url,
-                "redirect_type": "http",
-                "reason": "ssrf_blocked",
-            }
-        )
+        if not any(
+            entry.get("to_url") == to_url and entry.get("reason") == "ssrf_blocked"
+            for entry in blocked_redirects
+        ):
+            blocked_redirects.append(
+                {
+                    "from_url": navigation_history[-1] if navigation_history else "",
+                    "to_url": to_url,
+                    "redirect_type": "http",
+                    "reason": "ssrf_blocked",
+                }
+            )
         await route.abort()
     except Exception:  # noqa: BLE001 - fail closed on unexpected errors
         # Unknown failure (including an unreadable request URL): never
@@ -157,6 +162,28 @@ async def _intercept_request(
         await route.abort()
     else:
         await route.continue_()
+
+
+def _meta_refresh_target(html: bytes, base_url: str) -> str | None:
+    """Return the absolute target of a meta refresh, if present.
+
+    Meta refresh is client-side behaviour and must not be reported as an
+    HTTP redirect or given a fabricated status code.
+    """
+    for tag in re.findall(rb"<meta\b[^>]*>", html, re.I):
+        if not re.search(rb"http-equiv\s*=\s*['\"]?\s*refresh", tag, re.I):
+            continue
+        match = re.search(rb"content\s*=\s*([\"'])(.*?)\1", tag, re.I | re.S)
+        if not match:
+            continue
+        content = match.group(2).decode("latin-1", "replace")
+        target_match = re.search(r"url\s*=\s*(.+)$", content, re.I)
+        if not target_match:
+            continue
+        target = target_match.group(1).strip().strip("'\"").strip()
+        if target:
+            return urljoin(base_url, target)
+    return None
 
 
 class InspectionError(RuntimeError):
@@ -199,6 +226,9 @@ class BrowserService:
             self._browser = await self._playwright.chromium.launch(
                 args=list(_CHROMIUM_LAUNCH_ARGS) + list(self._config.extra_launch_args),
                 headless=True,
+                # Playwright adds --no-sandbox by default; enable the renderer
+                # sandbox explicitly so hostile pages stay contained.
+                chromium_sandbox=True,
             )
             self._started = True
         except Exception as exc:  # noqa: BLE001 - surface as domain error
@@ -417,7 +447,7 @@ class BrowserService:
             mentions = await asyncio.wait_for(
                 page.evaluate(
                     f"""(() => {{
-                        const brand = {brand!r};
+                        const brand = {json.dumps(brand)};
                         if (!brand) return [];
                         const text = document.body ? document.body.innerText : '';
                         const title = document.title || '';
@@ -457,8 +487,8 @@ class BrowserService:
         Inspects live DOM elements (not HTML source), records field types and
         relevant attributes, never submits forms or enters credentials, and
         records external action destinations without interacting with them.
-        Classifies each form as login, payment, otp, verification, or unknown
-        based on field names and types.
+        Classifies each form as login, registration, payment, otp, verification,
+        or unknown based on field names and types.
         """
         start = time.time()
         try:
@@ -477,7 +507,6 @@ class BrowserService:
                                     placeholder: el.placeholder || null,
                                     required: el.required,
                                     disabled: el.disabled,
-                                    value: el.value || null,
                                 };
                             });
                             const action = form.action || null;
@@ -494,13 +523,17 @@ class BrowserService:
                                 }
                             }
 
-                            // Classify form type based on field names and types
+                            // Classify form type from field semantics. A password
+                            // field alone is not proof of a login form.
                             const fieldNames = fields.map(f => (f.name || '').toLowerCase());
                             const fieldTypes = fields.map(f => (f.type || '').toLowerCase());
                             const hasPassword = fieldTypes.includes('password') ||
                                 fieldNames.some(n => n.includes('pass') || n.includes('secret'));
                             const hasEmail = fieldTypes.includes('email') ||
                                 fieldNames.some(n => n.includes('email'));
+                            const hasUsername = fieldNames.some(n =>
+                                n.includes('user') || n.includes('login')
+                            );
                             const hasCard = fieldNames.some(n =>
                                 n.includes('card') || n.includes('cc_') || n.includes('cvv') ||
                                 n.includes('cvc') || n.includes('expir') || n.includes('pan') ||
@@ -513,14 +546,36 @@ class BrowserService:
                             const hasVerify = fieldNames.some(n =>
                                 n.includes('verify') || n.includes('confirm')
                             );
+                            const hasConfirmPassword = fieldNames.some(n =>
+                                n.includes('confirm') || n.includes('repeat') ||
+                                n.includes('password2') || n.includes('password_2')
+                            );
+                            const hasNameFields = fieldNames.some(n =>
+                                n.includes('firstname') || n.includes('lastname') ||
+                                n.includes('fullname') || n.includes('first_name') ||
+                                n.includes('last_name') || n.includes('full_name') || n === 'name'
+                            );
+                            const hasTerms = fieldNames.some(n =>
+                                n.includes('terms') || n.includes('consent')
+                            );
+                            const actionLower = (action || '').toLowerCase();
+                            const registrationAction = actionLower.includes('register') ||
+                                actionLower.includes('signup') || actionLower.includes('sign_up') ||
+                                actionLower.includes('create-account');
+                            const looksLikeRegistration = hasConfirmPassword || hasTerms ||
+                                (hasNameFields && (hasPassword || hasEmail)) || registrationAction;
 
                             let form_type = 'unknown';
                             if (hasCard) {
                                 form_type = 'payment';
-                            } else if (hasPassword || (hasEmail && hasVerify)) {
-                                form_type = 'login';
                             } else if (hasOtp) {
                                 form_type = 'otp';
+                            } else if (hasPassword) {
+                                if (looksLikeRegistration) {
+                                    form_type = 'registration';
+                                } else if (hasEmail || hasUsername) {
+                                    form_type = 'login';
+                                }
                             } else if (hasVerify) {
                                 form_type = 'verification';
                             }
@@ -594,16 +649,20 @@ class BrowserService:
                             const alt = el.alt || null;
                             const width = el.naturalWidth || el.width || null;
                             const height = el.naturalHeight || el.height || null;
+                            const loaded = el.complete && el.naturalWidth > 0;
 
-                            // Heuristic: likely a logo candidate
+                            // Heuristic: likely a logo candidate, but only for
+                            // images that actually loaded.
                             let isLogoCandidate = false;
                             const srcLower = (src || '').toLowerCase();
                             const altLower = (alt || '').toLowerCase();
                             if (
-                                altLower.includes('logo') ||
-                                srcLower.includes('logo') ||
-                                srcLower.includes('brand') ||
-                                (width && width <= 200 && height && height <= 200)
+                                loaded && (
+                                    altLower.includes('logo') ||
+                                    srcLower.includes('logo') ||
+                                    srcLower.includes('brand') ||
+                                    (width && width <= 200 && height && height <= 200)
+                                )
                             ) {
                                 isLogoCandidate = true;
                             }
@@ -614,6 +673,7 @@ class BrowserService:
                                 width,
                                 height,
                                 is_logo_candidate: isLogoCandidate,
+                                loaded,
                             });
                         };
 
@@ -717,6 +777,41 @@ class BrowserService:
             value={},
         )
 
+    def _failure_result(
+        self,
+        url: str,
+        page: Page | None,
+        blocked_redirects: list[dict[str, Any]],
+        message: str,
+        start_time: float,
+    ) -> NavigationResult:
+        """Preserve blocked-redirect evidence when navigation cannot finish."""
+        final_url = page.url if page is not None else url
+        return NavigationResult(
+            url=url,
+            final_url=final_url,
+            title=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, None),
+            visible_text=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, ""),
+            metadata=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, {}),
+            brand_mentions=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, []),
+            forms=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, []),
+            redirects=EvidenceItem(
+                "browser event",
+                start_time,
+                EvidenceStatus.OBSERVED,
+                list(blocked_redirects),
+            ),
+            screenshots=EvidenceItem(
+                "browser event", start_time, EvidenceStatus.NOT_FOUND, {}
+            ),
+            images=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, []),
+            errors=EvidenceItem(
+                "browser event", start_time, EvidenceStatus.OBSERVED, [message]
+            ),
+            duration_ms=int((time.time() - start_time) * 1000),
+            inspection_started_at=start_time,
+        )
+
     # ------------------------------------------------------------------
     # Main inspection entry point
     # ------------------------------------------------------------------
@@ -807,27 +902,35 @@ class BrowserService:
                         if 300 <= status < 400:
                             location = response.headers.get("location", "")
                             if location:
+                                # Resolve relative Location headers against the
+                                # response URL before validation and evidence.
+                                resolved = urljoin(response.url, location)
                                 redirect_hops.append(
                                     {
                                         "from_url": response.url,
-                                        "to_url": location,
+                                        "to_url": resolved,
                                         "redirect_type": "http",
                                         "status_code": status,
                                     }
                                 )
-                                # Revalidate redirect destination.
+                                # Revalidate the resolved redirect destination.
                                 try:
-                                    is_redirect_destination_allowed(location)
+                                    is_redirect_destination_allowed(resolved)
                                 except NavigationBlocked:
-                                    blocked_redirects.append(
-                                        {
-                                            "from_url": response.url,
-                                            "to_url": location,
-                                            "redirect_type": "http",
-                                            "status_code": status,
-                                            "reason": "ssrf_blocked",
-                                        }
-                                    )
+                                    if not any(
+                                        entry.get("to_url") == resolved
+                                        and entry.get("reason") == "ssrf_blocked"
+                                        for entry in blocked_redirects
+                                    ):
+                                        blocked_redirects.append(
+                                            {
+                                                "from_url": response.url,
+                                                "to_url": resolved,
+                                                "redirect_type": "http",
+                                                "status_code": status,
+                                                "reason": "ssrf_blocked",
+                                            }
+                                        )
                     except Exception:  # noqa: BLE001
                         pass
 
@@ -836,17 +939,28 @@ class BrowserService:
                 page = await context.new_page()
 
                 # Navigate with a hard timeout.
+                main_response = None
                 try:
-                    await asyncio.wait_for(
+                    main_response = await asyncio.wait_for(
                         page.goto(url, wait_until="domcontentloaded"),
                         timeout=self._config.navigation_timeout,
                     )
                 except asyncio.TimeoutError as exc:
-                    raise InspectionError(
+                    message = (
                         f"Navigation timed out after {self._config.navigation_timeout}s"
-                    ) from exc
+                    )
+                    if blocked_redirects:
+                        return self._failure_result(
+                            url, page, blocked_redirects, message, start_time
+                        )
+                    raise InspectionError(message) from exc
                 except Exception as exc:  # noqa: BLE001
-                    raise InspectionError(f"Navigation failed: {exc}") from exc
+                    message = f"Navigation failed: {exc}"
+                    if blocked_redirects:
+                        return self._failure_result(
+                            url, page, blocked_redirects, message, start_time
+                        )
+                    raise InspectionError(message) from exc
 
                 # Validate the final URL after navigation (DNS rebinding /
                 # redirect-to-prohibited mitigation).
@@ -857,29 +971,70 @@ class BrowserService:
                         f"Final destination {page.url!r} is prohibited", page.url
                     ) from exc
 
+                # Meta refresh is client-side navigation: record it separately
+                # from HTTP redirects and JavaScript navigation.
+                if main_response is not None:
+                    try:
+                        content_length = main_response.headers.get("content-length", "")
+                        small_enough = (
+                            not content_length or int(content_length) <= 512 * 1024
+                        )
+                    except (TypeError, ValueError):
+                        small_enough = True
+                    if small_enough:
+                        try:
+                            body = await asyncio.wait_for(
+                                main_response.body(), timeout=2.0
+                            )
+                            meta_target = _meta_refresh_target(body, main_response.url)
+                        except Exception:  # noqa: BLE001
+                            meta_target = None
+                        if meta_target and meta_target != main_response.url:
+                            redirect_hops.append(
+                                {
+                                    "from_url": main_response.url,
+                                    "to_url": meta_target,
+                                    "redirect_type": "meta_refresh",
+                                    "status_code": None,
+                                }
+                            )
+                            try:
+                                if page.url != meta_target:
+                                    await asyncio.wait_for(
+                                        page.wait_for_url(meta_target), timeout=2.0
+                                    )
+                                await asyncio.wait_for(
+                                    page.wait_for_load_state("load"), timeout=2.0
+                                )
+                            except Exception:  # noqa: BLE001
+                                pass
+
                 # If the final URL differs from the initial URL and it's not
                 # already captured as a redirect hop, record it.
                 if page.url != url and page.url not in navigation_history:
                     navigation_history.append(page.url)
 
-                # Build redirect hop list from navigation history.
+                # Add client-side hops only when they are not already explained
+                # by HTTP or meta-refresh evidence.
+                hop_targets = {
+                    hop.get("to_url") for hop in redirect_hops if hop.get("to_url")
+                }
+                hop_pairs = {
+                    (hop.get("from_url"), hop.get("to_url")) for hop in redirect_hops
+                }
                 for i in range(1, len(navigation_history)):
                     from_url = navigation_history[i - 1]
                     to_url = navigation_history[i]
-                    # Avoid duplicating entries already captured via response events.
-                    already_captured = any(
-                        r.get("from_url") == from_url and r.get("to_url") == to_url
-                        for r in redirect_hops
+                    if (from_url, to_url) in hop_pairs or to_url in hop_targets:
+                        continue
+                    redirect_hops.append(
+                        {
+                            "from_url": from_url,
+                            "to_url": to_url,
+                            "redirect_type": "client_side",
+                            "status_code": None,
+                        }
                     )
-                    if not already_captured:
-                        redirect_hops.append(
-                            {
-                                "from_url": from_url,
-                                "to_url": to_url,
-                                "redirect_type": "client_side",
-                                "status_code": None,
-                            }
-                        )
 
                 # Extract all evidence observations.
                 title_evidence = await self._extract_title(page)

@@ -28,6 +28,30 @@ from core.inspection.models import (
 from core.inspection.network import NavigationBlocked
 
 
+@pytest.fixture(autouse=True)
+def _deterministic_dns(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep inspection tests independent of live DNS.
+
+    The evidence tests use ``example.com`` as a synthetic hostname with a
+    mocked page; pre-flight policy must not depend on the machine's resolver.
+    All other hosts fall through to the production validator.
+    """
+    from urllib.parse import urlsplit
+
+    import core.inspection.browser as browser_module
+
+    real_allowed = browser_module.is_destination_allowed
+
+    def policy(url: str) -> bool:
+        host = urlsplit(url).hostname or ""
+        if host in {"example.com", "www.example.com"}:
+            return True
+        return real_allowed(url)
+
+    monkeypatch.setattr(browser_module, "is_destination_allowed", policy)
+    monkeypatch.setattr(browser_module, "is_redirect_destination_allowed", policy)
+
+
 # ============================================================================
 # Local test server with controlled HTML pages
 # ============================================================================
