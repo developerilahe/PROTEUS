@@ -1,0 +1,88 @@
+{
+  "version": "1.0",
+  "description": "Controlled DNS fixture data for validation testing - NOT live DNS data",
+  "domains": {
+    "example.com": {
+      "a_records": ["1.2.3.4"],
+      "aaaa_records": [],
+      "mx_records": ["10 mail.example.com"],
+      "ns_records": ["ns1.example.com", "ns2.example.com"],
+      "registrar": "Example Registrar",
+      "created_days_ago": 1825,
+      "is_live": true,
+      "source": "test_fixture"
+    },
+    "ex4mple.com": {
+      "a_records": ["5.6.7.8"],
+      "aaaa_records": [],
+      "mx_records": [],
+      "ns_records": ["ns1.evil-hosting.com"],
+      "registrar": "Bulletproof Registrar",
+      "created_days_ago": 30,
+      "is_live": true,
+      "source": "test_fixture"
+    },
+    "example-login.com": {
+      "a_records": ["9.10.11.12"],
+      "aaaa_records": [],
+      "mx_records": [],
+      "ns_records": ["ns1.suspicious-hosting.com"],
+      "registrar": "Cheap Registrar",
+      "created_days_ago": 14,
+      "is_live": true,
+      "source": "test_fixture"
+    },
+    "nonexistent-domain-12345.com": {
+      "a_records": [],
+      "aaaa_records": [],
+      "mx_records": [],
+      "ns_records": [],
+      "registrar": null,
+      "created_days_ago": null,
+      "is_live": false,
+      "source": "test_fixture",
+      "nxdomain": true
+    },
+    "example.org": {
+      "a_records": ["3.4.5.6"],
+      "aaaa_records": [],
+      "mx_records": ["10 mail.example.org"],
+      "ns_records": ["ns1.example.org"],
+      "registrar": "Example Registrar",
+      "created_days_ago": 2000,
+      "is_live": true,
+      "source": "test_fixture"
+    },
+    "example.attacker.com": {
+      "a_records": ["99.88.77.66"],
+      "aaaa_records": [],
+      "mx_records": [],
+      "ns_records": ["ns1.attacker.com"],
+      "registrar": "Attacker Registrar",
+      "created_days_ago": 7,
+      "is_live": true,
+      "source": "test_fixture"
+    },
+    "xn--cmecorp-1fg.com": {
+      "a_records": ["55.66.77.88"],
+      "aaaa_records": [],
+      "mx_records": [],
+      "ns_records": ["ns1.homoglyph-hosting.com"],
+      "registrar": "Cheap IDN Registrar",
+      "created_days_ago": 45,
+      "is_live": true,
+      "source": "test_fixture",
+      "ascii_form": "аcmecorp.com"
+    },
+    "example-uk.com": {
+      "a_records": ["11.22.33.44"],
+      "aaaa_records": [],
+      "mx_records": ["10 mail.example-uk.com"],
+      "ns_records": ["ns1.uk-hosting.com"],
+      "registrar": "UK Registrar",
+      "created_days_ago": 60,
+      "is_live": true,
+      "source": "test_fixture"
+    }
+  }
+}
