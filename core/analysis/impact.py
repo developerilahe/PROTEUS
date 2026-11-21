@@ -9,7 +9,7 @@ Evaluates organizational and financial exposure caused by brand abuse:
 """
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 from dataclasses import dataclass, field
 
 
@@ -99,7 +99,7 @@ def assess_business_impact(
         reputation_damage = "CRITICAL"
     elif has_credential_form or (has_threat_intel and similarity_pct >= 75):
         impact_level = "HIGH"
-    elif risk_score >= 60 or similarity_pct >= 80:
+    elif has_threat_intel or similarity_pct >= 80:
         impact_level = "MODERATE"
     else:
         impact_level = "LOW"

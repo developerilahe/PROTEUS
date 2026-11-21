@@ -130,6 +130,7 @@ def assess_domain(
                 "label": s.label,
                 "points": s.points,
                 "evidence": s.evidence,
+                "provenance": s.provenance,
             }
             for s in risk.signals
         ],

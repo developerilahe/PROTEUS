@@ -36,6 +36,8 @@ class Signal:
     label: str
     points: int
     evidence: str = ""
+    # observed | fixture | lexical | heuristic | derived | threat_intel
+    provenance: str = ""
 
 
 @dataclass(frozen=True)
@@ -65,8 +67,15 @@ class DnsFacts:
     tls_not_before: str | None = None
     tls_not_after: str | None = None
     tls_fingerprint: str | None = None
+    # Actual collection time of certificate data (separate from validity dates).
+    tls_observed_at: str | None = None
 
     source: str = "OFFLINE FIXTURE"
+    # DNS collection outcome: resolved | nxdomain | nodata | timeout |
+    # servfail | refused | lookup_failed | source_unavailable | not_collected |
+    # unknown | fixture
+    dns_status: str = "unknown"
+    observed_at: str | None = None
 
     @property
     def is_live(self) -> bool:
@@ -103,7 +112,10 @@ class DnsFacts:
             tls_not_before=data.get("tls_not_before") or tls.get("not_before"),
             tls_not_after=data.get("tls_not_after") or tls.get("not_after"),
             tls_fingerprint=data.get("tls_fingerprint") or tls.get("sha256_prefix"),
+            tls_observed_at=data.get("tls_observed_at") or tls.get("observed_at"),
             source=data.get("source", "OFFLINE FIXTURE"),
+            dns_status=data.get("dns_status", "unknown"),
+            observed_at=data.get("observed_at"),
         )
 
 

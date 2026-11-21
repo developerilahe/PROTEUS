@@ -14,16 +14,25 @@ CSV_COLUMNS = [
     "domain", "ascii_form", "registrable", "family", "technique",
     "importance", "weight", "rule", "tier", "score", "similarity_pct",
     "mutation_type", "a_record", "mx", "spf", "dmarc", "age_days",
-    "registrar", "reasons",
+    "registrar", "confidence_score", "confidence_level", "confidence_factors",
+    "confidence_missing", "impact_level", "impact_harm_categories",
+    "impact_financial", "impact_reputation", "initial_score", "initial_tier",
+    "facts_source", "dns_status", "observed_at", "tls_observed_at",
+    "inspected", "score_capped", "reasons",
 ]
 
 
 def _reasons(f: Finding) -> str:
-    return " | ".join(f"{s.key}:{s.points}" for s in f.signals)
+    parts = []
+    for s in f.signals:
+        provenance = getattr(s, "provenance", "")
+        parts.append(f"{s.key}:{s.points}" + (f"[{provenance}]" if provenance else ""))
+    return " | ".join(parts)
 
 
 def _row(f: Finding) -> dict[str, str]:
     facts = f.facts
+    impact = getattr(f, "business_impact", None) or {}
     return {
         "domain": f.candidate.domain,
         "ascii_form": f.candidate.ascii_form,
@@ -43,6 +52,29 @@ def _row(f: Finding) -> dict[str, str]:
         "dmarc": "1" if facts and facts.dmarc else "0",
         "age_days": str(facts.created_days_ago) if facts and facts.created_days_ago is not None else "",
         "registrar": (facts.registrar if facts and facts.registrar else ""),
+        "confidence_score": str(getattr(f, "confidence_score", "") or ""),
+        "confidence_level": getattr(f, "confidence_level", "") or "",
+        "confidence_factors": "; ".join(getattr(f, "confidence_factors", None) or []),
+        "confidence_missing": "; ".join(getattr(f, "confidence_missing", None) or []),
+        "impact_level": impact.get("impact_level", "") if isinstance(impact, dict) else "",
+        "impact_harm_categories": "; ".join(
+            impact.get("harm_categories", []) if isinstance(impact, dict) else []
+        ),
+        "impact_financial": (
+            impact.get("financial_exposure_level", "") if isinstance(impact, dict) else ""
+        ),
+        "impact_reputation": (
+            impact.get("reputation_damage_potential", "") if isinstance(impact, dict) else ""
+        ),
+        "initial_score": str(getattr(f, "initial_score", "") or ""),
+        "initial_tier": getattr(f, "initial_tier", "") or "",
+        "facts_source": getattr(facts, "source", "") if facts else "",
+        "dns_status": getattr(facts, "dns_status", "") if facts else "",
+        "observed_at": (getattr(facts, "observed_at", "") or "") if facts else "",
+        "tls_observed_at": (
+            getattr(facts, "tls_observed_at", "") or "") if facts else "",
+        "inspected": "1" if getattr(f, "inspection", None) else "0",
+        "score_capped": "1" if getattr(f, "score_capped", False) else "0",
         "reasons": _reasons(f),
     }
 
@@ -59,6 +91,7 @@ def export_csv(findings: Iterable[Finding]) -> str:
 def export_json(
     findings: Iterable[Finding], brand: str | None = None, *,
     enrichments: Mapping[str, dict] | None = None,
+    clusters: Iterable[object] | None = None,
 ) -> str:
     ordered = sort_findings(findings)
     records = [_finding_to_dict(f) for f in ordered]
@@ -71,7 +104,33 @@ def export_json(
         "count": len(ordered),
         "findings": records,
     }
+    if clusters is not None:
+        payload["clusters"] = [_cluster_dict(cluster) for cluster in clusters]
     return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
+
+
+def _cluster_dict(cluster) -> dict:
+    if hasattr(cluster, "model_dump"):
+        return cluster.model_dump()
+    return dict(cluster)
+
+
+def _past_ip_record(value) -> dict | list | object:
+    """Preserve dictionary records and legacy arrays as their own shapes."""
+    if isinstance(value, Mapping):
+        return dict(value)
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return value
+
+
+def _signal_dict(s) -> dict:
+    if hasattr(s, "model_dump"):
+        return s.model_dump()
+    return {
+        "key": s.key, "label": s.label, "points": s.points,
+        "evidence": s.evidence, "provenance": getattr(s, "provenance", ""),
+    }
 
 
 def _finding_to_dict(f: Finding) -> dict:
@@ -100,12 +159,29 @@ def _finding_to_dict(f: Finding) -> dict:
         "mutation_type": f.mutation_type,
         "facts": _facts_dict(f.facts),
         "signals": [
-            {"key": s.key, "label": s.label, "points": s.points, "evidence": s.evidence}
+            {
+                "key": s.key,
+                "label": s.label,
+                "points": s.points,
+                "evidence": s.evidence,
+                "provenance": getattr(s, "provenance", ""),
+            }
             for s in f.signals
         ],
         "inspection": inspection,
+        "confidence_score": getattr(f, "confidence_score", None),
+        "confidence_level": getattr(f, "confidence_level", None),
+        "confidence_factors": getattr(f, "confidence_factors", None),
+        "confidence_missing": getattr(f, "confidence_missing", None),
+        "business_impact": getattr(f, "business_impact", None),
+        "signal_total": getattr(f, "signal_total", None),
+        "score_capped": getattr(f, "score_capped", False),
         "initial_score": getattr(f, "initial_score", None),
         "initial_tier": getattr(f, "initial_tier", None),
+        "initial_signals": (
+            [_signal_dict(s) for s in getattr(f, "initial_signals", None) or []]
+            or None
+        ),
     }
 
 
@@ -129,7 +205,7 @@ def _facts_dict(facts) -> dict | None:
         "infra_role": facts.infra_role,
         "rdns": facts.rdns,
         "abuse_contact": facts.abuse_contact,
-        "past_ips": [list(p) for p in facts.past_ips],
+        "past_ips": [_past_ip_record(value) for value in (facts.past_ips or [])],
         "tls": {
             "issuer": facts.tls_issuer,
             "subject_cn": facts.tls_subject,
@@ -137,8 +213,11 @@ def _facts_dict(facts) -> dict | None:
             "not_before": facts.tls_not_before,
             "not_after": facts.tls_not_after,
             "sha256_prefix": facts.tls_fingerprint,
+            "observed_at": getattr(facts, "tls_observed_at", None),
         },
         "source": facts.source,
+        "dns_status": getattr(facts, "dns_status", "unknown"),
+        "observed_at": getattr(facts, "observed_at", None),
     }
 
 

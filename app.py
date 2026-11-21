@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from core.enrichment.cache import EnrichmentCache
+from core.enrichment.models import LookupStatus
 from core.normalize import to_ascii
 from core.permutations import generate
 from core.resolver import DynamicResolver
@@ -19,7 +20,6 @@ from core.triage import sort_findings, tier_counts
 from core.models import TIER_ORDER
 from core.intel import (
     get_brand_dna,
-    get_precrime_risk,
     get_drift_status,
     get_historical_timeline,
     get_osint_intel,
@@ -28,7 +28,7 @@ from core.intel import (
     calculate_aggregate_impact,
     build_osint_matrix,
 )
-from core.analysis import assess_domain
+from core.analysis import assess_domain, calculate_confidence, assess_business_impact
 from core.exporters import (
     export_csv,
     export_json,
@@ -175,14 +175,20 @@ def _to_dns_facts_schema(facts) -> DnsFactsSchema | None:
         tls_not_before=facts.tls_not_before,
         tls_not_after=facts.tls_not_after,
         tls_fingerprint=facts.tls_fingerprint,
+        tls_observed_at=facts.tls_observed_at,
         source=facts.source,
         is_live=facts.is_live,
         is_mail_enabled=facts.is_mail_enabled,
+        dns_status=facts.dns_status,
+        observed_at=facts.observed_at,
     )
 
 
 def _to_signal_schema(s) -> SignalSchema:
-    return SignalSchema(key=s.key, label=s.label, points=s.points, evidence=s.evidence)
+    return SignalSchema(
+        key=s.key, label=s.label, points=s.points, evidence=s.evidence,
+        provenance=getattr(s, "provenance", ""),
+    )
 
 
 def _to_finding_schema(
@@ -198,9 +204,12 @@ def _to_finding_schema(
     final_tier: Tier | None = None,
     final_signals: list[SignalSchema] | None = None,
     confidence_score: int | None = None,
+    confidence_level: str | None = None,
+    confidence_factors: list[str] | None = None,
+    confidence_missing: list[str] | None = None,
+    business_impact: dict[str, Any] | None = None,
 ) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
-    precrime = get_precrime_risk(f)
     drift, drift_data = get_drift_status(f, scan_pass)
     osint = get_osint_intel(brand, f, online_enrich)
     timeline = get_historical_timeline(f)
@@ -209,8 +218,8 @@ def _to_finding_schema(
     is_live = bool(f.facts and f.facts.is_live)
     if drift:
         status = Status.DRIFT_DETECTED
-    elif precrime:
-        status = Status.PRECRIME
+    elif f.facts and f.facts.source != "LIVE PUBLIC":
+        status = Status.FIXTURE
     elif is_live:
         status = Status.LIVE_INFRA
     else:
@@ -244,15 +253,55 @@ def _to_finding_schema(
         osint_matrix=osint_matrix,
         timeline=timeline,
         dna=dna,
-        precrime=precrime,
         drift=drift,
         drift_data=drift_data,
         inspection=inspection_result,
+        confidence_score=confidence_score,
+        confidence_level=confidence_level,
+        confidence_factors=confidence_factors or [],
+        confidence_missing=confidence_missing or [],
+        business_impact=business_impact,
+        signal_total=sum(s.points for s in final_signals_val),
+        score_capped=sum(s.points for s in final_signals_val) > final_score_val,
         initial_score=initial_score if initial_score is not None else f.score,
         initial_tier=initial_tier if initial_tier is not None else f.tier,
         initial_signals=initial_signals_val,
-        confidence_score=confidence_score,
     )
+
+
+def _threat_intel_from_enrichment(enrichment) -> dict[str, Any] | None:
+    """Translate a reputation lookup into attributable threat-intel evidence.
+
+    Unavailable/failed lookups return None (missing evidence), never a clean
+    result. Stale hits are flagged and excluded from scoring.
+    """
+    reputation = enrichment.reputation
+    if reputation.status == LookupStatus.FOUND and reputation.data is not None:
+        intel: dict[str, Any] = {
+            "malicious_votes": reputation.data.malicious or 0,
+            "suspicious": reputation.data.suspicious or 0,
+            "source": reputation.source or "reputation provider",
+            "checked_at": reputation.checked_at,
+            "status": "found",
+        }
+        if reputation.checked_at:
+            try:
+                observed = datetime.fromisoformat(
+                    reputation.checked_at.replace("Z", "+00:00"))
+                if observed.tzinfo and (
+                    datetime.now(timezone.utc) - observed
+                ) > timedelta(days=7):
+                    intel["stale"] = True
+            except ValueError:
+                intel["stale"] = True
+        return intel
+    if reputation.status == LookupStatus.NO_RECORDS:
+        return {
+            "source": reputation.source or "reputation provider",
+            "checked_at": reputation.checked_at,
+            "status": "no_records",
+        }
+    return None
 
 
 async def run_scan_job(scan_id: UUID):
@@ -272,6 +321,7 @@ async def run_scan_job(scan_id: UUID):
     job.updated_at = datetime.now(timezone.utc)
 
     findings = []
+    threat_intel_by_domain: dict[str, dict[str, Any] | None] = {}
     for i, c in enumerate(candidates):
         if c.registrable.lower() in allowlist:
             continue
@@ -280,8 +330,13 @@ async def run_scan_job(scan_id: UUID):
         job.progress_pct = int((i + 1) / len(candidates) * 100)
         job.updated_at = datetime.now(timezone.utc)
 
-        facts = resolver.lookup(c.registrable)
-        finding = analyze_candidate(req.brand, c, facts, allowlist=allowlist)
+        facts, enrichment = resolver.resolve(c.registrable, c.registrable)
+        threat_intel = _threat_intel_from_enrichment(enrichment)
+        threat_intel_by_domain[c.domain] = threat_intel
+        threat_intel_by_domain.setdefault(c.registrable, threat_intel)
+        finding = analyze_candidate(
+            req.brand, c, facts, allowlist=allowlist, threat_intel=threat_intel
+        )
         if finding:
             findings.append(finding)
             job.findings_so_far = len(findings)
@@ -292,6 +347,15 @@ async def run_scan_job(scan_id: UUID):
     ordered = sort_findings(findings)
     geo = build_geo_data(ordered)
     clusters = build_campaign_clusters(ordered)
+
+    # Domain -> cluster size, used for per-finding impact context.
+    domain_cluster_count: dict[str, int] = {}
+    for cluster in clusters:
+        members = cluster.get("members", [])
+        cluster_size = len(members)
+        for m in members:
+            m_domain = m.get("domain", "") if isinstance(m, dict) else str(m)
+            domain_cluster_count[m_domain] = cluster_size
 
     # Inspect websites if requested and a browser service is available.
     inspection_results: dict[str, InspectionResultSchema] = {}
@@ -313,15 +377,6 @@ async def run_scan_job(scan_id: UUID):
     # Findings without inspection keep their initial assessment.
     final_assessments: dict[str, dict[str, Any]] = {}
     if req.inspect_websites and inspection_results:
-        # Build a domain -> related count map from clusters
-        domain_cluster_count: dict[str, int] = {}
-        for cluster in clusters:
-            members = cluster.get("members", [])
-            cluster_size = len(members)
-            for m in members:
-                m_domain = m.get("domain", "") if isinstance(m, dict) else str(m)
-                domain_cluster_count[m_domain] = cluster_size
-
         for f in ordered:
             insp = inspection_results.get(f.candidate.domain)
             if insp is None:
@@ -331,7 +386,7 @@ async def run_scan_job(scan_id: UUID):
                 candidate=f.candidate,
                 dns_facts=f.facts,
                 inspection=insp.model_dump(),
-                threat_intel=None,
+                threat_intel=threat_intel_by_domain.get(f.candidate.domain),
                 dna=get_brand_dna(req.brand, f, req.scan_pass.value),
                 related_domains_count=domain_cluster_count.get(
                     f.candidate.domain, 0
@@ -372,10 +427,46 @@ async def run_scan_job(scan_id: UUID):
 
     impact = calculate_aggregate_impact(final_findings)
 
+    # Per-finding confidence and business impact (distinct from the aggregate).
+    confidence_by_domain: dict[str, dict[str, Any]] = {}
+    impact_by_domain: dict[str, dict[str, Any] | None] = {}
+    for f in ordered_final:
+        domain = f.candidate.domain
+        assessment = final_assessments.get(domain)
+        if assessment:
+            breakdown = assessment["confidence_breakdown"]
+            confidence_by_domain[domain] = {
+                "score": assessment["confidence_score"],
+                "level": breakdown["confidence_level"],
+                "factors": breakdown["corroborating_factors"],
+                "missing": breakdown["missing_evidence"],
+            }
+            impact_by_domain[domain] = assessment.get("business_impact")
+        else:
+            conf = calculate_confidence(
+                f.candidate, f.facts, None, threat_intel_by_domain.get(domain)
+            )
+            confidence_by_domain[domain] = {
+                "score": conf.confidence_score,
+                "level": conf.confidence_level,
+                "factors": conf.corroborating_factors,
+                "missing": conf.missing_evidence,
+            }
+            impact_by_domain[domain] = asdict(assess_business_impact(
+                req.brand,
+                f.score,
+                f.signals,
+                f.similarity_pct,
+                inspection=None,
+                threat_intel=threat_intel_by_domain.get(domain),
+                related_domains_count=domain_cluster_count.get(domain, 0),
+            ))
+
     finding_schemas = []
     for f in ordered_final:
         assessment = final_assessments.get(f.candidate.domain)
         insp_result = inspection_results.get(f.candidate.domain)
+        confidence = confidence_by_domain.get(f.candidate.domain, {})
         finding_schemas.append(
             _to_finding_schema(
                 f,
@@ -398,16 +489,22 @@ async def run_scan_job(scan_id: UUID):
                         label=s["label"],
                         points=s["points"],
                         evidence=s.get("evidence", ""),
+                        provenance=s.get("provenance", ""),
                     )
                     for s in assessment.get("signals", [])
                 ]
                 if assessment
                 else None,
-                confidence_score=assessment.get("confidence_score")
-                if assessment
-                else None,
+                confidence_score=confidence.get("score"),
+                confidence_level=confidence.get("level"),
+                confidence_factors=confidence.get("factors"),
+                confidence_missing=confidence.get("missing"),
+                business_impact=impact_by_domain.get(f.candidate.domain),
             )
         )
+
+    # Rebuild clusters after reassessment so they reflect final tiers/scores.
+    final_clusters = build_campaign_clusters(finding_schemas)
 
     job.results = ScanResults(
         scan_id=scan_id,
@@ -420,7 +517,7 @@ async def run_scan_job(scan_id: UUID):
         impact=impact,
         findings=finding_schemas,
         geo=geo,
-        clusters=clusters,
+        clusters=final_clusters,
         completed_at=datetime.now(timezone.utc),
     )
 
@@ -480,40 +577,7 @@ def get_csv(scan_id: UUID):
     job = scan_jobs.get(scan_id)
     if not job or not job.results:
         return Response("No scan data available", status_code=404)
-    raw_findings = [
-        type('obj', (object,), {
-            'candidate': type('obj', (object,), {
-                'domain': f.candidate.domain,
-                'ascii_form': f.candidate.ascii_form,
-                'registrable': f.candidate.registrable,
-                'family': f.candidate.family,
-                'rule': f.candidate.rule,
-                'technique': f.candidate.technique,
-                'importance': f.candidate.importance,
-                'weight': f.candidate.weight,
-                'provenance': f.candidate.provenance,
-            })(),
-            'facts': type('obj', (object,), {
-                'a_records': f.facts.a_records if f.facts else (),
-                'aaaa_records': f.facts.aaaa_records if f.facts else (),
-                'mx_records': f.facts.mx_records if f.facts else (),
-                'ns_records': f.facts.ns_records if f.facts else (),
-                'spf': f.facts.spf if f.facts else None,
-                'dmarc': f.facts.dmarc if f.facts else None,
-                'created_days_ago': f.facts.created_days_ago if f.facts else None,
-                'registrar': f.facts.registrar if f.facts else None,
-            })() if f.facts else None,
-            'signals': [
-                type('obj', (object,), {'key': s.key, 'label': s.label, 'points': s.points, 'evidence': s.evidence})()
-                for s in f.signals
-            ],
-            'tier': f.tier,
-            'score': f.score,
-            'similarity_pct': f.similarity_pct,
-            'mutation_type': f.mutation_type,
-        })()
-        for f in job.results.findings
-    ]
+    raw_findings = job.results.findings
     return Response(
         export_csv(raw_findings),
         media_type="text/csv",
@@ -527,7 +591,8 @@ def get_json(scan_id: UUID):
     if not job or not job.results:
         return Response("No scan data available", status_code=404)
     return Response(
-        export_json(job.results.findings, job.results.brand),
+        export_json(job.results.findings, job.results.brand,
+                    clusters=job.results.clusters),
         media_type="application/json",
         headers={"Content-Disposition": f"attachment; filename=proteus_triage_{scan_id}.json"},
     )

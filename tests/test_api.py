@@ -272,8 +272,23 @@ async def test_full_scan_completes():
 
 
 @pytest.mark.asyncio
-async def test_scan_with_online_enrich_flag():
-    """Test that online_enrich flag is accepted (doesn't need actual DNS)."""
+async def test_scan_with_online_enrich_flag(monkeypatch):
+    """Test that online_enrich flag is accepted without public DNS."""
+    import app as app_module
+    from core.enrichment.models import DomainEnrichment
+
+    class FakeResolver:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def resolve(self, domain, registrable):
+            return None, DomainEnrichment(domain, registrable,
+                                          collection_note="deterministic test")
+
+        def lookup(self, registrable):
+            return None
+
+    monkeypatch.setattr(app_module, "DynamicResolver", FakeResolver)
     start = client.post("/api/scan", json={"brand": "acmecorp.com", "online_enrich": True})
     assert start.status_code == 200
     scan_id = start.json()["scan_id"]

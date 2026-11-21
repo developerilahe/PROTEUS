@@ -55,6 +55,7 @@ class TestProteusAnalysis(unittest.TestCase):
             created_days_ago=5,
             asn="AS13335",
             asn_org="Cloudflare, Inc.",
+            source="LIVE PUBLIC",
         )
         inspection = {
             "title": "AcmeCorp Portal Login",
@@ -156,7 +157,7 @@ class TestProteusAnalysis(unittest.TestCase):
         self.assertEqual(res_bare.confidence_level, "LOW")
 
         # 2. Candidate + Verified DNS
-        facts = DnsFacts(a_records=("1.2.3.4",), registrar="Namecheap")
+        facts = DnsFacts(a_records=("1.2.3.4",), registrar="Namecheap", source="LIVE PUBLIC")
         res_dns = calculate_confidence(self.cand_phish, facts=facts)
         self.assertGreater(res_dns.confidence_score, res_bare.confidence_score)
 

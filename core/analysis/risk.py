@@ -34,24 +34,31 @@ from core.similarity import damerau_levenshtein
 # Total theoretical maximum = 100
 # ============================================================================
 CATEGORY_CAPS = {
-    "technique": 50,       # Baseline technique weight
-    "similarity": 20,      # Domain string & homoglyph similarity
-    "registration": 15,    # Age, registrar, TLD risk
-    "dns_infra": 15,       # A/AAAA, MX, SPF/DMARC absence, bulletproof hosting
-    "threat_intel": 20,    # Blocklist hits, malware/phishing reports
-    "branding": 15,        # Visual similarity, logo match, title spoofing
-    "credential_form": 25, # Password, OTP, credit card inputs
-    "redirect": 10,        # Deceptive redirect hops, cross-domain redirection
+    "technique": 50,       # Technique baseline
+    "similarity": 25,      # Lexical / homoglyph similarity
+    "lure": 10,            # Brand-lure tokens
+    "infra": 15,           # DNS, mail, TLD, age
+    "threat_intel": 20,    # Provider hits / tags
+    "branding": 15,        # Observed page branding
+    "credential_form": 25, # Observed forms
+    "redirect": 10,        # Observed redirects
 }
 
 OVERALL_SCORE_CAP = 100
 
 SEVERITY_THRESHOLDS = {
-    "CRITICAL": 80,
-    "HIGH": 60,
+    "CRITICAL": 75,
+    "HIGH": 55,
     "WATCH": 35,
     "LOW": 0,
 }
+
+
+def _with_provenance(signal: Signal, provenance: str) -> Signal:
+    return Signal(
+        key=signal.key, label=signal.label, points=signal.points,
+        evidence=signal.evidence, provenance=provenance,
+    )
 
 
 def create_signal(key: str, label: str, points: int, evidence: str = "") -> Signal:
@@ -351,9 +358,11 @@ def extract_dns_infra_signals(facts: DnsFacts | None) -> list[Signal]:
 
 def extract_threat_intel_signals(threat_intel: Mapping[str, Any] | None) -> list[Signal]:
     """Evaluates third-party threat feeds, blocklists, and malware/phishing reports."""
-    if not threat_intel:
+    if not threat_intel or threat_intel.get("stale"):
         return []
 
+    source = str(threat_intel.get("source") or "threat intelligence")
+    observed = str(threat_intel.get("checked_at") or "unknown time")
     signals: list[Signal] = []
 
     # Direct blocklist or malicious categorization
@@ -366,7 +375,10 @@ def extract_threat_intel_signals(threat_intel: Mapping[str, Any] | None) -> list
                 key="blocklist_confirmed_hit",
                 label="Confirmed hit on threat intelligence blocklists",
                 points=18,
-                evidence=f"Listed on: {', '.join(str(b) for b in blocklists[:3])}",
+                evidence=(
+                    f"Listed on: {', '.join(str(b) for b in blocklists[:3])} "
+                    f"(source {source}, observed {observed})"
+                ),
             )
         )
     elif malicious_count > 0:
@@ -376,7 +388,7 @@ def extract_threat_intel_signals(threat_intel: Mapping[str, Any] | None) -> list
                 key="threat_intel_flagged",
                 label=f"Flagged malicious by {malicious_count} security engines",
                 points=pts,
-                evidence=f"{malicious_count} vendor detections reported",
+                evidence=f"{malicious_count} detections ({source}, observed {observed})",
             )
         )
 
@@ -389,7 +401,7 @@ def extract_threat_intel_signals(threat_intel: Mapping[str, Any] | None) -> list
                 key="phishing_threat_tag",
                 label=f"Threat intelligence category: {', '.join(matching_tags).upper()}",
                 points=6,
-                evidence=f"Observed tags: {', '.join(matching_tags)}",
+                evidence=f"Observed tags: {', '.join(matching_tags)} ({source}, {observed})",
             )
         )
 
@@ -561,58 +573,92 @@ def calculate_risk(
     threat_intel: Mapping[str, Any] | None = None,
     dna: Mapping[str, Any] | None = None,
 ) -> RiskAssessment:
-    """Computes explainable, multi-dimensional risk score for a domain candidate."""
+    """Authoritative scoring model for both initial and post-inspection states.
+
+    The base dimensions are identical to the initial scan model; inspection and
+    threat-intelligence observations are additive evidence categories. This
+    guarantees that the same evidence produces the same score regardless of
+    whether website inspection ran.
+    """
+    # Imported lazily to avoid the scoring <-> analysis import cycle.
+    from core.scoring import (
+        _infra_signals,
+        _lure_signals,
+        _similarity_signals,
+        _technique_signal,
+        _tier,
+    )
+
     brand_label = _get_brand_label(brand)
     reg_label = candidate.registrable.lower().split(".")[0]
     similarity_pct = compute_domain_similarity(brand_label, reg_label)
 
-    # Collect signals across all 8 independent dimensions
-    tech_sigs = extract_technique_signals(candidate)
-    sim_sigs = extract_similarity_signals(brand, candidate)
-    reg_sigs = extract_registration_signals(facts, candidate)
-    dns_sigs = extract_dns_infra_signals(facts)
-    intel_sigs = extract_threat_intel_signals(threat_intel)
-    brand_sigs = extract_branding_signals(brand, inspection, dna)
-    form_sigs = extract_form_evidence_signals(inspection, dna)
-    redir_sigs = extract_redirect_signals(inspection)
+    fixture = bool(facts and facts.source != "LIVE PUBLIC")
+    base_provenance = "fixture" if fixture else "observed"
+
+    tech_sigs = [
+        _with_provenance(_technique_signal(candidate), "heuristic")
+    ]
+    sim_sigs = [
+        _with_provenance(sig, "lexical")
+        for sig in _similarity_signals(brand, candidate)
+    ]
+    lure_sigs = [
+        _with_provenance(sig, "heuristic")
+        for sig in _lure_signals(candidate)
+    ]
+    infra_sigs = [
+        _with_provenance(
+            sig,
+            base_provenance
+            if sig.key in ("a_record", "mx_present", "spf_absent",
+                           "dmarc_absent", "fresh_domain")
+            else "static",
+        )
+        for sig in _infra_signals(facts, candidate, None)
+    ]
+
+    intel_sigs = [
+        _with_provenance(sig, "threat_intel")
+        for sig in extract_threat_intel_signals(threat_intel)
+    ]
+    brand_sigs = [
+        _with_provenance(sig, "observed")
+        for sig in extract_branding_signals(brand, inspection, dna)
+    ]
+    form_sigs = [
+        _with_provenance(sig, "observed")
+        for sig in extract_form_evidence_signals(inspection, dna)
+    ]
+    redir_sigs = [
+        _with_provenance(sig, "observed")
+        for sig in extract_redirect_signals(inspection)
+    ]
 
     all_signals = (
         tech_sigs
         + sim_sigs
-        + reg_sigs
-        + dns_sigs
+        + lure_sigs
+        + infra_sigs
         + intel_sigs
         + brand_sigs
         + form_sigs
         + redir_sigs
     )
 
-    # Calculate category subtotals
     breakdown = {
         "technique": sum(s.points for s in tech_sigs),
         "similarity": sum(s.points for s in sim_sigs),
-        "registration": sum(s.points for s in reg_sigs),
-        "dns_infra": sum(s.points for s in dns_sigs),
+        "lure": sum(s.points for s in lure_sigs),
+        "infra": sum(s.points for s in infra_sigs),
         "threat_intel": sum(s.points for s in intel_sigs),
         "branding": sum(s.points for s in brand_sigs),
         "credential_form": sum(s.points for s in form_sigs),
         "redirect": sum(s.points for s in redir_sigs),
     }
 
-    raw_total = sum(s.points for s in all_signals)
-    risk_score = min(OVERALL_SCORE_CAP, raw_total)
-
-    # Determine severity
-    # Elevate severity if active credential/payment collection is confirmed on live site
-    has_live_harvesting = bool(form_sigs and (facts and facts.is_live))
-    if risk_score >= SEVERITY_THRESHOLDS["CRITICAL"] or (has_live_harvesting and risk_score >= 70):
-        severity = "CRITICAL"
-    elif risk_score >= SEVERITY_THRESHOLDS["HIGH"] or (has_live_harvesting and risk_score >= 50):
-        severity = "HIGH"
-    elif risk_score >= SEVERITY_THRESHOLDS["WATCH"]:
-        severity = "WATCH"
-    else:
-        severity = "LOW"
+    risk_score = min(OVERALL_SCORE_CAP, sum(s.points for s in all_signals))
+    severity = _tier(risk_score, facts, candidate)
 
     return RiskAssessment(
         risk_score=risk_score,

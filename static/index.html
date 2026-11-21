@@ -18,7 +18,7 @@
             <a href="#" class="active" data-view="view-triage">Triage & Dossier</a>
             <a href="#" data-view="view-constellation">Threat Map</a>
             <a href="#" data-view="view-osint">OSINT Matrix</a>
-            <a href="#" data-view="view-history">History & PreCrime</a>
+            <a href="#" data-view="view-history">History & Drift</a>
         </div>
     </nav>
 
@@ -32,6 +32,10 @@
             <label class="toggle-switch">
                 <input type="checkbox" id="online-toggle">
                 <span>Live Enrich</span>
+            </label>
+            <label class="toggle-switch">
+                <input type="checkbox" id="inspect-toggle">
+                <span>Inspect Sites</span>
             </label>
             <button id="scan-btn">Execute</button>
         </div>
@@ -55,7 +59,7 @@
                         <span class="pill" data-filter="WATCH">WATCH</span>
                         <span class="pill" data-filter="LIVE">LIVE</span>
                         <span class="pill" data-filter="DRIFT">DRIFT</span>
-                        <span class="pill" data-filter="PRECRIME">PRECRIME</span>
+                        <span class="pill" data-filter="FIXTURE">FIXTURE</span>
                     </div>
                     <div class="search-bar">
                         <input type="text" id="search-input" placeholder="Search domains, techniques..." oninput="renderTriageList()">
@@ -114,7 +118,7 @@
 
         <section id="view-history" class="view">
             <div style="padding: 24px; overflow-y: auto; flex: 1;">
-                <h1 style="font-family:var(--font-display); margin-bottom: 8px;">History, Drift & PreCrime</h1>
+                <h1 style="font-family:var(--font-display); margin-bottom: 8px;">History & Drift</h1>
                 <p class="subhead" style="color:var(--text-dim); margin-bottom: 32px;">Historical timeline, staging candidates, and verified drift.</p>
                 <div id="drift-matrix" class="matrix-grid"></div>
             </div>

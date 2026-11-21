@@ -39,7 +39,7 @@ class Tier(str, Enum):
 
 class Status(str, Enum):
     LIVE_INFRA = "LIVE INFRA"
-    PRECRIME = "PRECRIME"
+    FIXTURE = "FIXTURE"
     DRIFT_DETECTED = "DRIFT DETECTED"
     UNRESOLVED = "UNRESOLVED"
 
@@ -56,6 +56,7 @@ class SignalSchema(BaseModel):
     label: str
     points: int
     evidence: str = ""
+    provenance: str = ""
 
 
 class CandidateSchema(BaseModel):
@@ -94,7 +95,10 @@ class DnsFactsSchema(BaseModel):
     tls_not_before: str | None = None
     tls_not_after: str | None = None
     tls_fingerprint: str | None = None
+    tls_observed_at: str | None = None
     source: str = "OFFLINE FIXTURE"
+    dns_status: str = "unknown"
+    observed_at: str | None = None
 
     @property
     def is_live(self) -> bool:
@@ -119,10 +123,16 @@ class FindingSchema(BaseModel):
     osint_matrix: dict[str, Any] = {}
     timeline: list[dict[str, Any]] = []
     dna: dict[str, Any] | None = None
-    precrime: int | None = None
     drift: bool = False
     drift_data: dict[str, Any] | None = None
     inspection: InspectionResultSchema | None = None
+    confidence_score: int | None = None
+    confidence_level: str | None = None
+    confidence_factors: list[str] = []
+    confidence_missing: list[str] = []
+    business_impact: dict[str, Any] | None = None
+    signal_total: int | None = None
+    score_capped: bool = False
     initial_score: int | None = None
     initial_tier: Tier | None = None
     initial_signals: list[SignalSchema] | None = None
@@ -241,6 +251,7 @@ class GeoPointSchema(BaseModel):
 
 class ClusterSchema(BaseModel):
     ip: str
+    ips: list[str] = []
     asn: str
     org: str
     country: str
@@ -248,7 +259,17 @@ class ClusterSchema(BaseModel):
     members: list[dict[str, Any]]
     threats: int
     confidence: int
+    core_confidence: int | None = None
     caveat: str
+    relationship_level: str | None = None
+    pivot: dict[str, Any] | None = None
+    evidence: list[dict[str, Any]] = []
+    edges: list[dict[str, Any]] = []
+    cores: list[dict[str, Any]] = []
+    bridges: list[dict[str, Any]] = []
+    cohesion: dict[str, Any] | None = None
+    data_source: str | None = None
+    highest_severity: str | None = None
 
 
 class ImpactSchema(BaseModel):

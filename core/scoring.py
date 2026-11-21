@@ -1,6 +1,8 @@
 """Explainable 0-100 scoring: technique baseline + similarity + lure + infra."""
 from __future__ import annotations
 
+from typing import Any
+
 from .confusables import skeleton
 from .enrichment.models import DomainEnrichment, LookupStatus
 from .lures import RISKY_TLDS, TYPO_TLDS, lures_in, tld_of
@@ -142,16 +144,20 @@ def _infra_signals(
         if facts.mx_records:
             out.append(_sig("mx_present", "Mail-enabled (MX present)", 4,
                             ", ".join(facts.mx_records[:2])))
-        if enrichment is None and not facts.spf:
+        if enrichment is None and facts.mx_records and not facts.spf:
             out.append(_sig("spf_absent", "SPF record absent or weak", 2))
-        if enrichment is None and not facts.dmarc:
+        if enrichment is None and facts.mx_records and not facts.dmarc:
             out.append(_sig("dmarc_absent", "DMARC record absent", 2))
         if facts.created_days_ago is not None and facts.created_days_ago < 30:
             out.append(_sig("fresh_domain", f"Registered {facts.created_days_ago}d ago", 2))
     if enrichment is not None and facts and facts.is_live:
-        if enrichment.dns.spf.status == LookupStatus.NO_RECORDS:
+        if facts.mx_records and enrichment.dns.spf.status == LookupStatus.NO_RECORDS:
             out.append(_sig("spf_absent", "SPF record absent", 2))
-        if enrichment.domain == enrichment.registrable and enrichment.dns.dmarc.status == LookupStatus.NO_RECORDS:
+        if (
+            facts.mx_records
+            and enrichment.domain == enrichment.registrable
+            and enrichment.dns.dmarc.status == LookupStatus.NO_RECORDS
+        ):
             out.append(_sig("dmarc_absent", "DMARC record absent", 2))
     tld = tld_of(candidate.registrable)
     if tld in RISKY_TLDS or tld in TYPO_TLDS:
@@ -160,13 +166,10 @@ def _infra_signals(
 
 
 def _tier(score: int, facts: DnsFacts | None, candidate: Candidate | None = None) -> str:
-    live = bool(facts and facts.is_live)
     is_subdomain_impersonation = candidate and candidate.technique == "subdomain_impersonation"
-    if live and score >= 75:
+    if score >= 75 or (is_subdomain_impersonation and score >= 60):
         return "CRITICAL"
-    if live and is_subdomain_impersonation and score >= 60:
-        return "CRITICAL"
-    if live and score >= 55:
+    if score >= 55:
         return "HIGH"
     if score >= 35:
         return "WATCH"
@@ -184,37 +187,27 @@ def analyze_candidate(
     allowlist: set[str] | frozenset[str] | None = None,
     *,
     enrichment: DomainEnrichment | None = None,
+    threat_intel: Any = None,
 ) -> Finding | None:
     if candidate.registrable.lower() == normalize(brand):
         return None
     if allowlist and candidate.registrable.lower() in {a.lower() for a in allowlist}:
         return None
 
-    brand_label = _brand_label(brand)
-    reg_label = candidate.registrable.lower().split(".")[0]
-    similarity_pct = compute_similarity_pct(brand_label, reg_label)
+    # One authoritative scoring path for initial and post-inspection states.
+    from core.analysis.risk import calculate_risk
 
-    signals = tuple(
-        [_technique_signal(candidate)]
-        + _similarity_signals(brand, candidate)
-        + _lure_signals(candidate)
-        + _infra_signals(facts, candidate, enrichment)
-    )
-
-    total = sum(s.points for s in signals)
-    if total > 100:
-        total = 100
-    if not signals:
+    risk = calculate_risk(brand, candidate, facts, threat_intel=threat_intel)
+    if not risk.signals:
         return None
 
-    tier = _tier(total, facts, candidate)
     return Finding(
         brand=brand,
         candidate=candidate,
         facts=facts,
-        signals=signals,
-        tier=tier,
-        similarity_pct=similarity_pct,
+        signals=tuple(risk.signals),
+        tier=risk.severity,
+        similarity_pct=risk.similarity_pct,
         mutation_type=_mutation_type(candidate),
     )
 

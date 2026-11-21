@@ -286,8 +286,9 @@ async def test_scan_with_inspect_websites_true_includes_inspection() -> None:
         assert login_finding["inspection"]["forms"][0]["form_type"] == "login"
     finally:
         perm_module.generate = original_generate
-
-
+        app_module.generate = original_generate
+        app_module.inspection_orchestrator = None
+        app_module.browser_service = None
 @pytest.mark.asyncio
 async def test_scan_with_inspect_websites_false_no_inspection() -> None:
     """POST /api/scan with inspect_websites=False returns findings without inspection data."""
@@ -825,8 +826,9 @@ async def test_final_sorting_by_assessment() -> None:
         )
     finally:
         perm_module.generate = original_generate
-
-
+        app_module.generate = original_generate
+        app_module.inspection_orchestrator = None
+        app_module.browser_service = None
 # Test 11: Aggregate impact reflects final assessment.
 @pytest.mark.asyncio
 async def test_aggregate_impact_reflects_final() -> None:
@@ -902,8 +904,9 @@ async def test_aggregate_impact_reflects_final() -> None:
         assert "initial_tier" in f
     finally:
         perm_module.generate = original_generate
-
-
+        app_module.generate = original_generate
+        app_module.inspection_orchestrator = None
+        app_module.browser_service = None
 # Test 12: Exports use final assessment data.
 @pytest.mark.asyncio
 async def test_exports_use_final_assessment() -> None:
@@ -980,8 +983,9 @@ async def test_exports_use_final_assessment() -> None:
         assert "export.example.com" in csv_resp.text
     finally:
         perm_module.generate = original_generate
-
-
+        app_module.generate = original_generate
+        app_module.inspection_orchestrator = None
+        app_module.browser_service = None
 # ============================================================================
 # RULE 8 Regression tests for Phase 3 fixes
 # ============================================================================
@@ -1077,8 +1081,9 @@ async def test_aggregate_impact_uses_final_assessment() -> None:
         )
     finally:
         perm_module.generate = original_generate
-
-
+        app_module.generate = original_generate
+        app_module.inspection_orchestrator = None
+        app_module.browser_service = None
 # Test B: Hash-generated logo_match cannot create a live logo-impersonation signal.
 @pytest.mark.asyncio
 async def test_hash_logo_match_not_live_signal() -> None:
@@ -1262,4 +1267,6 @@ async def test_inspect_websites_false_preserves_original() -> None:
         )
     finally:
         perm_module.generate = original_generate
-
+        app_module.generate = original_generate
+        app_module.inspection_orchestrator = None
+        app_module.browser_service = None

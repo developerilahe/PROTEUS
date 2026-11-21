@@ -201,14 +201,14 @@ function renderKPIs() {
     const liveCount = (currentData.findings || []).filter(
         f => f.status === "LIVE INFRA" || f.status === "DRIFT DETECTED"
     ).length;
-    const driftCount = (currentData.findings || []).filter(f => f.drift || f.precrime).length;
+    const driftCount = (currentData.findings || []).filter(f => f.drift).length;
     const clusterCount = (currentData.clusters || []).length;
 
     bar.innerHTML = `
         <div class="kpi-box"><span class="kpi-label">Total Candidates</span><span class="kpi-value">${currentData.generated || 0}</span></div>
-        <div class="kpi-box"><span class="kpi-label">Live Threats</span><span class="kpi-value" style="color:var(--crit)">${liveCount}</span></div>
+        <div class="kpi-box"><span class="kpi-label">Live Domains</span><span class="kpi-value" style="color:var(--crit)">${liveCount}</span></div>
         <div class="kpi-box"><span class="kpi-label">Campaign Clusters</span><span class="kpi-value">${clusterCount}</span></div>
-        <div class="kpi-box"><span class="kpi-label">Drift / PreCrime</span><span class="kpi-value" style="color:var(--watch)">${driftCount}</span></div>
+        <div class="kpi-box"><span class="kpi-label">Observed Drift</span><span class="kpi-value" style="color:var(--watch)">${driftCount}</span></div>
         <div class="kpi-box"><span class="kpi-label">Est. Triage Saved</span><span class="kpi-value">${imp.triage_hours || 0} hrs</span></div>
     `;
 }
@@ -222,7 +222,7 @@ function renderTriageList() {
     if (activeFilter !== "ALL") {
         if (activeFilter === "LIVE") filtered = filtered.filter(f => f.status === "LIVE INFRA");
         else if (activeFilter === "DRIFT") filtered = filtered.filter(f => f.status === "DRIFT DETECTED");
-        else if (activeFilter === "PRECRIME") filtered = filtered.filter(f => f.status === "PRECRIME");
+        else if (activeFilter === "FIXTURE") filtered = filtered.filter(f => f.status === "FIXTURE");
         else filtered = filtered.filter(f => f.tier === activeFilter);
     }
 
@@ -368,12 +368,12 @@ function reputationRows(result) {
 function renderDossier(f) {
     const drawer = document.getElementById("investigation-drawer");
     if (!drawer || !currentData) return;
-    const impact = currentData.impact || {};
+    const impact = f.business_impact || null;
     const live = currentData.online_enrich ? f.enrichment : null;
 
     const signalsHtml = (f.signals || []).map(s => `
         <div class="signal-item">
-            <span style="color:var(--text-dim)">${escapeHtml(s.label)}${s.evidence ? ` <span class="evidence">— ${escapeHtml(s.evidence)}</span>` : ""}</span>
+            <span style="color:var(--text-dim)">${escapeHtml(s.label)}${s.provenance ? ` <span class="evidence">[${escapeHtml(s.provenance)}]</span>` : ""}${s.evidence ? ` <span class="evidence">- ${escapeHtml(s.evidence)}</span>` : ""}</span>
             <span class="signal-pts">+${s.points}</span>
         </div>
     `).join("");
@@ -413,16 +413,16 @@ function renderDossier(f) {
 
     const timelineHtml = (f.timeline || []).map(t => `
         <div class="timeline-item">
-            <span class="timeline-date">${t.time.slice(0,10)}</span>
-            <span class="timeline-event"><span class="timeline-kind">${t.kind}</span>${t.event}</span>
+            <span class="timeline-date" title="${escapeHtml(t.time)}">${escapeHtml(t.time.slice(0, 16).replace("T", " "))}</span>
+            <span class="timeline-event"><span class="timeline-kind">${escapeHtml(t.kind)}</span>${escapeHtml(t.event)}${t.source ? ` · ${escapeHtml(t.source)}` : ""}</span>
         </div>
     `).join("");
 
     const driftHtml = f.drift ? `
         <div class="drift-box">
-            <div style="color:var(--text-mute); margin-bottom:6px; font-size:11px; text-transform:uppercase;">Scan #1</div>
+            <div style="color:var(--text-mute); margin-bottom:6px; font-size:11px; text-transform:uppercase;">Previous observed record</div>
             <div>${f.drift_data.before}</div>
-            <div style="color:var(--text-mute); margin-top:14px; margin-bottom:6px; font-size:11px; text-transform:uppercase;">Scan #2</div>
+            <div style="color:var(--text-mute); margin-top:14px; margin-bottom:6px; font-size:11px; text-transform:uppercase;">Current observation</div>
             <div style="color:var(--crit)">${f.drift_data.after}</div>
         </div>
     ` : `<p style="color:var(--text-mute);">No drift between scan passes.</p>`;
@@ -445,6 +445,7 @@ function renderDossier(f) {
         issuer: f.facts.tls_issuer,
         subject: f.facts.tls_subject,
         fingerprint: f.facts.tls_fingerprint,
+        observed_at: f.facts.tls_observed_at,
         not_before: f.facts.tls_not_before,
         not_after: f.facts.tls_not_after,
         sans: f.facts.tls_sans
@@ -454,7 +455,43 @@ function renderDossier(f) {
         : `<div class="data-row"><span class="data-label">Past IPs</span><span>None recorded</span></div>`;
 
     const dataSource = f.facts ? f.facts.source : "NO DATA";
-    const inspectionBadge = f.inspection ? `<span class="badge" style="background:var(--low);color:var(--bg);">LIVE INSPECTION</span>` : `<span class="badge mute">FIXTURE MODEL</span>`;
+    const dnsStatus = f.facts ? (f.facts.dns_status || "unknown") : "not_collected";
+    const hasDnsEvidence = Boolean(f.facts && (
+        (f.facts.a_records && f.facts.a_records.length) ||
+        (f.facts.aaaa_records && f.facts.aaaa_records.length) ||
+        (f.facts.mx_records && f.facts.mx_records.length) ||
+        (f.facts.ns_records && f.facts.ns_records.length)
+    ));
+    const inconclusiveLabels = {
+        timeout: "LIVE DNS INCONCLUSIVE (TIMEOUT)",
+        servfail: "LIVE DNS INCONCLUSIVE (SERVFAIL)",
+        refused: "LIVE DNS INCONCLUSIVE (REFUSED)",
+        lookup_failed: "LIVE DNS FAILED",
+        source_unavailable: "LIVE LOOKUP UNAVAILABLE",
+        not_collected: "NO DNS COLLECTION",
+        unknown: "LIVE DNS UNKNOWN"
+    };
+    let provenanceLabel;
+    if (dataSource === "OFFLINE FIXTURE") {
+        provenanceLabel = f.inspection ? "FIXTURE DNS + LIVE INSPECTION" : "FIXTURE MODEL";
+    } else if (dataSource === "LIVE PUBLIC") {
+        if (hasDnsEvidence && dnsStatus === "resolved") {
+            provenanceLabel = f.inspection ? "LIVE DNS + LIVE INSPECTION" : "LIVE DNS (NO INSPECTION)";
+        } else if (dnsStatus === "nxdomain") {
+            provenanceLabel = f.inspection ? "LIVE DNS: NXDOMAIN + LIVE INSPECTION" : "LIVE DNS: NXDOMAIN";
+        } else if (dnsStatus === "nodata") {
+            provenanceLabel = f.inspection ? "LIVE DNS: NO RECORD + LIVE INSPECTION" : "LIVE DNS: NO RECORD";
+        } else {
+            const base = inconclusiveLabels[dnsStatus] || "LIVE DNS UNAVAILABLE";
+            provenanceLabel = f.inspection ? `${base} + LIVE INSPECTION` : base;
+        }
+    } else {
+        provenanceLabel = f.inspection ? "LIVE INSPECTION (NO DNS EVIDENCE)" : "NO ENRICHMENT";
+    }
+    const hasLiveObservation = dataSource === "LIVE PUBLIC" && (
+        hasDnsEvidence || dnsStatus === "nxdomain" || dnsStatus === "nodata"
+    );
+    const inspectionBadge = `<span class="badge ${hasLiveObservation ? "" : "mute"}" ${hasLiveObservation ? 'style="background:var(--low);color:var(--bg);"' : ""}>${provenanceLabel}</span>`;
 
     drawer.innerHTML = `
         <div class="dossier-header">
@@ -464,6 +501,27 @@ function renderDossier(f) {
                 ${inspectionBadge}
             </div>
             <div class="dossier-score">${f.score}<span style="font-size:16px; color:var(--text-mute)"> / 100</span></div>
+            <div style="font-family:var(--font-data); font-size:12px; color:var(--text-dim); margin-top:4px;">
+                Confidence: ${f.confidence_score != null ? `${f.confidence_score}/100 (${f.confidence_level || "UNKNOWN"})` : "not available"}
+                <span title="Confidence measures how well the available observations support the assessment; it is not the likelihood of abuse.">ⓘ</span>
+                · Evidence corroboration, not likelihood of abuse
+            </div>
+            ${(f.confidence_factors || []).length ? `
+                <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-top:2px;">
+                    Factors: ${f.confidence_factors.map(escapeHtml).join(" · ")}
+                </div>` : ""}
+            ${(f.confidence_missing || []).length ? `
+                <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-top:2px;">
+                    Missing: ${f.confidence_missing.map(escapeHtml).join(" · ")}
+                </div>` : ""}
+            ${f.initial_score != null && f.initial_score !== f.score ? `
+                <div style="font-family:var(--font-data); font-size:12px; color:var(--text-mute); margin-top:2px;">
+                    Initial assessment: ${f.initial_score}/100 (${f.initial_tier}) → final ${f.score}/100 (${f.tier})
+                </div>` : ""}
+            ${f.score_capped ? `
+                <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-top:2px;">
+                    Signal contributions total ${f.signal_total}; score capped at 100.
+                </div>` : ""}
             <div style="font-family:var(--font-data); font-size:13px; color:var(--accent); margin-top:6px;">
                 Name Similarity ${f.similarity_pct}% · ${f.mutation_type}
             </div>
@@ -486,18 +544,31 @@ function renderDossier(f) {
             <div id="tab-overview" class="tab-pane active">
                 <div class="section-title">Risk Signals</div>
                 ${signalsHtml}
-                <div class="section-title">Business Impact (Modeled)</div>
+                <div class="section-title">Business Impact (this finding — potential, modeled)</div>
+                <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:8px;">
+                    Potential consequences modeled from this finding's observed indicators; not a verified financial loss.
+                </div>
+                ${impact ? `
                 <div class="data-grid">
                     <div class="data-block">
-                        <div class="data-row"><span class="data-label">Harm Category</span><span>${impact.harm_category || "N/A"}</span></div>
-                        <div class="data-row"><span class="data-label">Triage Hours Saved</span><span>${impact.triage_hours || 0} hrs</span></div>
+                        <div class="data-row"><span class="data-label">Impact Level</span><span>${impact.impact_level || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">Financial Exposure</span><span>${impact.financial_exposure_level || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">Reputation Damage</span><span>${impact.reputation_damage_potential || "N/A"}</span></div>
                     </div>
                     <div class="data-block">
-                        <div class="data-row"><span class="data-label">Exposure (Modeled)</span><span>${impact.exposure_low || "N/A"} - ${impact.exposure_high || "N/A"}</span></div>
-                        <div class="data-row"><span class="data-label">Defensive Cost</span><span>${impact.defensive_cost || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">Harm Categories</span><span>${(impact.harm_categories || []).join(", ") || "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">Stakeholders</span><span>${(impact.affected_stakeholders || []).join(", ") || "N/A"}</span></div>
                     </div>
                 </div>
-                ${live ? "" : `<div class="section-title">Historical Timeline</div><div class="timeline">${timelineHtml}</div>`}
+                <div class="data-block" style="margin-top:8px;">
+                    <div class="data-row"><span class="data-label">Summary</span><span>${impact.summary || "N/A"}</span></div>
+                    <div class="data-row"><span class="data-label">Recommended</span><span>${(impact.recommended_remediation || []).join("; ") || "N/A"}</span></div>
+                </div>
+                ` : `<p style="color:var(--text-mute);">Impact assessment not calculated for this finding.</p>`}
+                ${timelineHtml ? `
+                    <div class="section-title">Observed Timeline (timestamped)</div>
+                    <div class="timeline">${timelineHtml}</div>
+                ` : `<div class="section-title">Observed Timeline</div><p style="color:var(--text-mute);">No genuine timestamped historical observations recorded.</p>`}
             </div>
 
             <div id="tab-dns" class="tab-pane">
@@ -525,8 +596,9 @@ function renderDossier(f) {
                         <div class="data-row"><span class="data-label">Fingerprint</span><span style="word-break:break-all;">${tls.fingerprint || "N/A"}</span></div>
                     </div>
                     <div class="data-block">
-                        <div class="data-row"><span class="data-label">Not Before</span><span>${tls.not_before && tls.not_before !== "N/A" ? tls.not_before.slice(0,10) : "N/A"}</span></div>
-                        <div class="data-row"><span class="data-label">Not After</span><span>${tls.not_after && tls.not_after !== "N/A" ? tls.not_after.slice(0,10) : "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">Observed At</span><span>${tls.observed_at ? escapeHtml(tls.observed_at.slice(0, 19).replace("T", " ")) : "Not recorded"}</span></div>
+                        <div class="data-row"><span class="data-label">Valid From</span><span>${tls.not_before && tls.not_before !== "N/A" ? tls.not_before.slice(0,10) : "N/A"}</span></div>
+                        <div class="data-row"><span class="data-label">Valid Until</span><span>${tls.not_after && tls.not_after !== "N/A" ? tls.not_after.slice(0,10) : "N/A"}</span></div>
                         <div class="data-row"><span class="data-label">SANs</span><span>${(tls.sans || []).join(", ") || "N/A"}</span></div>
                     </div>
                 </div>
@@ -560,7 +632,7 @@ function renderDossier(f) {
 
             <div id="tab-dna" class="tab-pane">
                 ${live ? '<p>Brand DNA and drift were not collected.</p>' : f.dna ? `
-                <div class="section-title">Brand DNA Match</div>
+                <div class="section-title">Brand DNA Match (heuristic — display only)</div>
                 <div class="data-grid">
                     <div class="data-block">
                         <div class="data-row"><span class="data-label">Impersonation Similarity</span><strong>${f.dna.similarity_pct}%</strong></div>
@@ -571,6 +643,7 @@ function renderDossier(f) {
                         <div class="data-row"><span class="data-label">Visual Match</span><span>${f.dna.visual_match ? "✅ YES" : "❌ NO"}</span></div>
                     </div>
                 </div>
+                <div class="data-row" style="margin-top:8px;"><span class="data-label">Basis</span><span>${f.dna.basis || "deterministic heuristic (not observed)"}</span></div>
                 <div style="font-family:var(--font-data); font-size:12px; color:var(--text-dim); margin-top:12px; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:2px;">
                     Matched phrases: ${(f.dna.matched_phrases || []).join(", ")}
                 </div>
@@ -599,10 +672,9 @@ function renderHistory() {
     grid.innerHTML = "";
 
     const drift = (currentData.findings || []).filter(f => f.drift);
-    const precrime = (currentData.findings || []).filter(f => f.precrime && !f.drift);
 
-    if (drift.length === 0 && precrime.length === 0) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No history or PreCrime data in this scan. Try Scan #2 (Drift Check).</div>`;
+    if (drift.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No genuine observed drift in this scan. Try Scan #2 (Drift Check) against live data.</div>`;
         return;
     }
 
@@ -617,11 +689,11 @@ function renderHistory() {
             <div class="technique-tag ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}" style="margin-bottom:12px;">
                 ${f.candidate ? titleCase(f.candidate.technique.replace("_", " ")) : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
             </div>
-            <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">Scan #1</div>
+            <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">Previous observed record</div>
             <div style="font-family:var(--font-data); font-size:13px; color:var(--text-dim); margin-bottom:12px;">
                 ${(f.drift_data && f.drift_data.before) || "N/A"}
             </div>
-            <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">Scan #2</div>
+            <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">Current observation</div>
             <div style="font-family:var(--font-data); font-size:13px; color:var(--crit);">
                 ${(f.drift_data && f.drift_data.after) || "N/A"}
             </div>
@@ -636,30 +708,6 @@ function renderHistory() {
             if (row) row.classList.add("active");
             renderDossier(f);
             renderOsintMatrixView();
-        };
-        grid.appendChild(card);
-    });
-
-    precrime.forEach(f => {
-        const card = document.createElement("div");
-        card.className = "matrix-card";
-        card.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <div class="f-domain" style="font-size:15px;">${highlightConfusables(f.domain)}</div>
-                <span class="badge" style="background:var(--watch); color:var(--bg);">PRECRIME</span>
-            </div>
-            <div class="technique-tag ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}" style="margin-bottom:12px;">
-                ${f.candidate ? titleCase(f.candidate.technique.replace("_", " ")) : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
-            </div>
-            <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">PreCrime Risk</div>
-            <div style="font-family:var(--font-data); font-size:13px; color:var(--watch);">
-                ${f.precrime}% pre-weaponization likelihood
-            </div>
-        `;
-        card.onclick = () => {
-            selectedDomain = f.domain;
-            activeOsintDomain = f.domain;
-            renderDossier(f);
         };
         grid.appendChild(card);
     });
@@ -744,23 +792,86 @@ function renderClusters() {
     currentData.clusters.forEach(c => {
         const card = document.createElement("div");
         card.className = "cluster-card";
-        const members = c.members.map(m => `
+        const members = c.members.map(m => {
+            const cls = m.membership_class || "unlinked";
+            const clsLabel = cls === "core" ? "CORE"
+                : cls === "connected" ? "CONNECTED"
+                : cls === "peripheral" ? "PERIPHERAL" : "UNLINKED";
+            const clsColor = cls === "core" ? "var(--low)"
+                : cls === "connected" ? "var(--high)" : "var(--text-mute)";
+            const membershipConf = m.membership_confidence != null ? ` ${m.membership_confidence}%` : "";
+            const via = (m.connected_to && m.connected_to.length)
+                ? ` · via ${m.connected_to.map(escapeHtml).join(", ")}` : "";
+            return `
             <div class="cluster-member">
-                <span>${highlightConfusables(m.domain)}</span>
-                <span style="color:${m.tier === "CRITICAL" ? "var(--crit)" : m.tier === "HIGH" ? "var(--high)" : "var(--text-mute)"}">${m.score}</span>
+                <span>${highlightConfusables(m.domain)}<span style="color:var(--text-mute); font-size:10px;">${via}</span></span>
+                <span style="display:flex; gap:8px; align-items:center;">
+                    <span style="color:${clsColor}; font-size:10px; letter-spacing:0.4px;">${clsLabel}${membershipConf}</span>
+                    <span style="color:${m.tier === "CRITICAL" ? "var(--crit)" : m.tier === "HIGH" ? "var(--high)" : "var(--text-mute)"}">${m.score}</span>
+                </span>
             </div>
+        `;
+        }).join("");
+        const membershipClasses = new Set(
+            c.members.map(m => m.membership_class || "unlinked"));
+        const hasWeakerMember = membershipClasses.size > 1 ||
+            membershipClasses.has("peripheral") ||
+            membershipClasses.has("unlinked");
+        const multiCore = (c.cores || []).length > 1 && Boolean(c.cohesion);
+        const confidenceLabel = multiCore ? "cross-core coherence"
+            : (hasWeakerMember ? "weakest member" : "evidence confidence");
+        const coreSourceLabel = core => core && core.source === "fixture" ? "FIXTURE"
+            : core && core.source === "live" ? "LIVE" : "UNKNOWN";
+        const firstCoreSource = c.cores && c.cores.length
+            ? coreSourceLabel(c.cores[0]) : "";
+        const coreLine = multiCore
+            ? `<div class="cluster-meta">Strongest core: ${c.core_confidence}%</div>`
+            : ((c.core_confidence != null && hasWeakerMember)
+                ? `<div class="cluster-meta">Core confidence: ${c.core_confidence}%${firstCoreSource ? ` · ${firstCoreSource}` : ""}</div>`
+                : "");
+        const coresHtml = multiCore ? `
+            <div class="cluster-caveat">Cores: ${c.cores.map(core =>
+                `Core ${core.id + 1} [${core.members.map(escapeHtml).join(", ")}] ${core.confidence}% (${coreSourceLabel(core)})`
+            ).join(" · ")}</div>` : "";
+        const ipsLine = (c.ips || []).length > 1
+            ? `<div class="cluster-meta">IPs: ${c.ips.map(escapeHtml).join(" · ")}</div>`
+            : "";
+        const bridgesHtml = multiCore ? (c.bridges || []).map((bridge, index) => {
+            const edgeText = (bridge.edges || []).map(edge =>
+                `${escapeHtml(edge.indicator)}=${escapeHtml(String(edge.value))} (+${edge.weight})`
+            ).join(" + ") || "not recorded";
+            const coreText = (bridge.from_core != null && bridge.to_core != null)
+                ? `Core ${bridge.from_core + 1} ↔ Core ${bridge.to_core + 1}`
+                : "Bridge path";
+            return `<div class="cluster-caveat">Bridge ${index + 1}: ${coreText} · ${escapeHtml(bridge.from)} → ${escapeHtml(bridge.to)} · ${edgeText} = ${bridge.strength} (${escapeHtml(String(bridge.level || ""))})</div>`;
+        }).join("") : "";
+        const evidenceText = (c.evidence || []).map(evidence => {
+            const values = (evidence.values && evidence.values.length)
+                ? evidence.values : [evidence.value];
+            return `${escapeHtml(evidence.indicator)}=${values.map(value => escapeHtml(String(value))).join(" | ")}`;
+        }).join(" · ") || "not recorded";
+        const edgeLines = (c.edges || []).map(e => `
+            <div class="cluster-caveat">Edge: ${escapeHtml(e.from)} → ${escapeHtml(e.to)} · ${escapeHtml(e.indicator)}=${escapeHtml(String(e.value))} (+${e.weight}, ${escapeHtml(String(e.strength || ""))}${e.provenance ? `, ${escapeHtml(String(e.provenance))}` : ""})</div>
         `).join("");
+        const dataLabel = c.data_source === "fixture" ? "FIXTURE DATA · "
+            : (c.data_source === "mixed" ? "MIXED DATA · " : "LIVE DATA · ");
         card.innerHTML = `
             <div class="cluster-header">
                 <div>
                     <div class="cluster-ip">${c.ip}</div>
+                    ${ipsLine}
                     <div class="cluster-meta">${c.asn} · ${c.org}</div>
                     <div class="cluster-meta">${c.country} · ${c.role}</div>
+                    ${coreLine}
                 </div>
-                <div class="cluster-conf">${c.confidence}%<br>confidence</div>
+                <div class="cluster-conf">${c.confidence}%<br>${confidenceLabel}</div>
             </div>
-            <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); text-transform:uppercase; margin-bottom:8px;">${c.members.length} domains · ${c.threats} threats</div>
+            <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); text-transform:uppercase; margin-bottom:8px;">${dataLabel}${c.relationship_level || "infrastructure co-occurrence"} · ${c.members.length} domains · ${c.threats} threats</div>
             ${members}
+            ${coresHtml}
+            ${bridgesHtml}
+            <div class="cluster-caveat">${multiCore ? "Aggregate indicators" : "Evidence"}: ${evidenceText}</div>
+            ${edgeLines}
             <div class="cluster-caveat">⚠ ${c.caveat}</div>
         `;
         container.appendChild(card);

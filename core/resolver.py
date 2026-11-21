@@ -184,6 +184,32 @@ class NoopResolver:
         return None
 
 
+def _dns_status(dns: DnsEnrichment) -> tuple[str, str | None]:
+    """Classify the DNS collection outcome without collapsing failures into NXDOMAIN."""
+    lookups = (dns.a, dns.aaaa, dns.mx, dns.ns, dns.spf, dns.dmarc)
+    if any(result.status == LookupStatus.FOUND and result.data for result in lookups):
+        observed = next((r.checked_at for r in lookups if r.checked_at), None)
+        return "resolved", observed
+
+    primary = dns.a
+    observed = primary.checked_at or next(
+        (r.checked_at for r in lookups if r.checked_at), None
+    )
+    detail = (primary.detail or "").lower()
+    if primary.status == LookupStatus.NO_RECORDS:
+        return ("nxdomain" if "nxdomain" in detail else "nodata"), observed
+    if primary.status == LookupStatus.LOOKUP_FAILED:
+        for marker in ("timeout", "servfail", "refused"):
+            if marker in detail:
+                return marker, observed
+        return "lookup_failed", observed
+    if primary.status == LookupStatus.SOURCE_UNAVAILABLE:
+        return "source_unavailable", observed
+    if primary.status == LookupStatus.NOT_COLLECTED:
+        return "not_collected", observed
+    return "unknown", observed
+
+
 def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
     dns = enrichment.dns
     registration = enrichment.rdap.data
@@ -199,6 +225,26 @@ def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
             pass
     # A null MX is a published DNS answer indicating that the host accepts no mail.
     mx = tuple(record for record in (dns.mx.data or ()) if record.split() != ["0", "."])
+    dns_status, observed_at = _dns_status(dns)
+    certificates = enrichment.certificates
+    tls_observed_at = (
+        certificates.checked_at
+        if certificates.status == LookupStatus.FOUND and certificates.data
+        else None
+    )
+    # Certificate validity dates are metadata. The collection time is the
+    # provider's checked_at; not_before is never used as an observation time.
+    tls_issuer = tls_not_before = tls_not_after = None
+    tls_sans: tuple[str, ...] = ()
+    if certificates.status == LookupStatus.FOUND and certificates.data:
+        newest = max(
+            certificates.data,
+            key=lambda c: (c.not_before or "", c.logged_at or ""),
+        )
+        tls_issuer = newest.issuer
+        tls_not_before = newest.not_before
+        tls_not_after = newest.not_after
+        tls_sans = newest.names
     facts = DnsFacts(
         a_records=dns.a.data or (),
         aaaa_records=dns.aaaa.data or (),
@@ -208,11 +254,22 @@ def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
         dmarc=next(iter(dns.dmarc.data or ()), None),
         created_days_ago=age,
         registrar=registration.registrar if registration else None,
+        tls_issuer=tls_issuer,
+        tls_sans=tls_sans,
+        tls_not_before=tls_not_before,
+        tls_not_after=tls_not_after,
         source="LIVE PUBLIC",
+        dns_status=dns_status,
+        observed_at=observed_at,
+        tls_observed_at=tls_observed_at,
     )
-    if registration or facts.is_live or facts.ns_records or facts.spf or facts.dmarc:
-        return facts
-    return None
+    if (
+        dns_status in ("not_collected", "unknown")
+        and enrichment.rdap.status == LookupStatus.NOT_COLLECTED
+        and not (registration or facts.is_live or facts.ns_records or facts.spf or facts.dmarc)
+    ):
+        return None
+    return facts
 
 
 def _enrich(registrable: str, data: dict) -> DnsFacts:
@@ -292,6 +349,8 @@ def _enrich(registrable: str, data: dict) -> DnsFacts:
         tls_not_after=not_after or "N/A",
         tls_fingerprint=data.get("tls_fingerprint") or _fingerprint(seed),
         source="OFFLINE FIXTURE",
+        dns_status="fixture",
+        observed_at=None,
     )
 
 

@@ -8,6 +8,7 @@ from urllib.parse import quote
 from .lures import lures_in
 from .models import Finding
 from .resolver import COUNTRY_INFO
+from core.analysis.confidence import _is_stale
 
 
 def _h(value: str, mod: int) -> int:
@@ -38,96 +39,94 @@ def get_brand_dna(brand: str, finding: Finding, scan_pass: int) -> dict | None:
         "visual_match": h % 4 == 0,
         "matched_phrases": phrases,
         "scan_pass": scan_pass,
+        # Display-only heuristic: never evidence of observed page content.
+        "basis": "deterministic heuristic (display only; not observed)",
+        "synthetic": True,
     }
 
 
-def get_precrime_risk(finding: Finding) -> int | None:
-    facts = finding.facts
-    if facts is not None and facts.is_live:
-        return None
-    if finding.tier not in ("WATCH", "LOW"):
-        return None
-    if finding.similarity_pct < 85:
-        return None
-    h = _h(finding.candidate.domain + "precrime", 100)
-    if h % 9 != 0:
-        return None
-    return 40 + (h % 36)
-
-
 def get_drift_status(finding: Finding, scan_pass: int) -> tuple[bool, dict | None]:
+    """Report drift only from genuine, comparable observations.
+
+    Fixture-derived or hash-generated history is never presented as observed
+    drift. A drift requires live/provenance-tagged facts, recorded past
+    observations, and a current address that differs from the recorded one.
+    """
     facts = finding.facts
     if not facts or not facts.is_live:
         return False, None
-    h = _h(finding.candidate.domain + "drift", 1000)
-    drift = (h % 11 == 0) or (scan_pass >= 2 and h % 4 == 0)
-    if not drift:
+    if facts.source != "LIVE PUBLIC":
         return False, None
-    old_ip = facts.past_ips[0][0] if facts.past_ips else f"45.{h % 200}.{(h // 3) % 250}.{(h // 7) % 250}"
-    old_mx = "no MX" if h % 2 else "10 mail." + finding.candidate.registrable
-    new_mx = ", ".join(facts.mx_records[:1]) if facts.mx_records else "no MX"
-    before = f"A {old_ip} · MX {old_mx} · TLS issuer {facts.tls_issuer or 'N/A'}"
-    after = (
-        f"A {', '.join(facts.a_records[:1]) or 'none'} · MX {new_mx} · "
-        f"TLS issuer {facts.tls_issuer or 'N/A'}"
-    )
+    if not facts.past_ips:
+        return False, None
+    previous_ip, previous_seen = facts.past_ips[0]
+    current_ips = facts.a_records or facts.aaaa_records
+    if not current_ips or previous_ip in current_ips:
+        return False, None
     return True, {
-        "before": before,
-        "after": after,
-        "first_seen": (_now() - timedelta(days=14 + h % 40)).date().isoformat(),
+        "before": f"A {previous_ip} (observed {previous_seen})",
+        "after": f"A {', '.join(current_ips[:2])} (current observation)",
+        "first_seen": str(previous_seen)[:10],
         "observed_at": _now().date().isoformat(),
+        "basis": "observed DNS history",
+        "synthetic": False,
     }
 
 
 def get_historical_timeline(finding: Finding) -> list[dict]:
+    """Return only genuine, timestamped observations.
+
+    Fixture data and hash-derived dates are never presented as history. Events
+    require a live source and an explicit observation/certificate timestamp.
+    """
     facts = finding.facts
-    now = _now()
-    h = _h(finding.candidate.domain + "timeline", 1000)
+    if not facts or facts.source != "LIVE PUBLIC":
+        return []
+
+    observed_at = facts.observed_at
     events: list[dict] = []
 
-    if facts and facts.created_days_ago is not None:
-        events.append({
-            "time": (now - timedelta(days=facts.created_days_ago)).isoformat(),
-            "kind": "registration",
-            "event": f"Domain registered via {facts.registrar or 'unknown registrar'}",
-        })
-    else:
-        events.append({
-            "time": (now - timedelta(days=30 + h % 200)).isoformat(),
-            "kind": "registration",
-            "event": "Registration record unavailable (unresolved candidate)",
-        })
-
-    if facts and facts.is_live:
-        events.append({
-            "time": (now - timedelta(days=7 + h % 25)).isoformat(),
-            "kind": "dns",
-            "event": f"A record observed at {', '.join(facts.a_records[:1]) or 'unknown'}",
-        })
-        if facts.tls_not_before and facts.tls_not_before != "N/A":
+    if observed_at:
+        if facts.a_records:
             events.append({
-                "time": facts.tls_not_before,
-                "kind": "tls",
-                "event": f"TLS issued by {facts.tls_issuer or 'unknown'}",
+                "time": observed_at,
+                "kind": "dns",
+                "event": f"A record observed at {', '.join(facts.a_records[:2])}",
+                "source": "DNS lookup",
+                "synthetic": False,
             })
         if facts.mx_records:
             events.append({
-                "time": (now - timedelta(days=3 + h % 15)).isoformat(),
+                "time": observed_at,
                 "kind": "mail",
-                "event": f"MX configured: {facts.mx_records[0]}",
+                "event": f"MX observed: {facts.mx_records[0]}",
+                "source": "DNS lookup",
+                "synthetic": False,
             })
-    else:
         events.append({
-            "time": (now - timedelta(days=2 + h % 10)).isoformat(),
-            "kind": "analysis",
-            "event": "Lexical analysis flagged candidate; no active hosting observed",
+            "time": observed_at,
+            "kind": "scan",
+            "event": "Last checked (provider observation time)",
+            "source": "scan",
+            "synthetic": False,
         })
 
-    events.append({
-        "time": _iso(now),
-        "kind": "scan",
-        "event": "Last checked — live" if (facts and facts.is_live) else "Last checked — unresolved",
-    })
+    if facts.tls_observed_at:
+        events.append({
+            "time": facts.tls_observed_at,
+            "kind": "tls",
+            "event": (
+                "TLS certificate observed"
+                + (f" (valid {facts.tls_not_before} → {facts.tls_not_after})"
+                   if facts.tls_not_before and facts.tls_not_after else "")
+            ),
+            "source": "certificate lookup",
+            "synthetic": False,
+            "observed_at": facts.tls_observed_at,
+            "valid_from": facts.tls_not_before,
+            "valid_to": facts.tls_not_after,
+        })
+
     return sorted(events, key=lambda e: e["time"])
 
 
@@ -163,20 +162,6 @@ def _news_items(brand: str, finding: Finding) -> list[dict]:
             "link": search,
         },
     ]
-    if finding.facts and finding.facts.is_live and finding.score >= 60:
-        items.insert(0, {
-            "source": "PROTEUS PreCrime",
-            "type": "precrime",
-            "sentiment": "elevated",
-            "kind": "offline",
-            "title": f"Live infrastructure on {domain} raises pre-weaponization risk",
-            "summary": (
-                "Domain resolves and shows mail/HTTP posture consistent with staged "
-                "phishing. Phishing status: Not confirmed."
-            ),
-            "date": _iso(now - timedelta(days=_h(domain + "n3", 3))),
-            "link": search,
-        })
     return items
 
 
@@ -385,7 +370,7 @@ def build_geo_data(findings: list[Finding]) -> list[dict]:
             "count": 0, "threats": 0, "asns": set(), "domains": [],
         })
         g["count"] += 1
-        if facts.is_live:
+        if f.tier in ("CRITICAL", "HIGH"):
             g["threats"] += 1
         if facts.asn:
             g["asns"].add(facts.asn)
@@ -405,65 +390,591 @@ def build_geo_data(findings: list[Finding]) -> list[dict]:
     )
 
 
-def build_campaign_clusters(findings: list[Finding]) -> list[dict]:
-    by_ip: dict[str, list[Finding]] = {}
-    for f in findings:
-        if not f.facts or not f.facts.a_records:
+_CDN_ORG_MARKERS = (
+    "cloudflare", "akamai", "fastly", "cloudfront", "amazon", "google",
+    "microsoft", "azure", "incapsula", "imperva", "stackpath", "edgecast",
+)
+_SHARED_ROLE_MARKERS = ("cdn", "cloud", "shared", "parked", "proxy")
+_PUBLIC_NS_MARKERS = (
+    "cloudflare.com", "domaincontrol.com", "registrar-servers.com",
+    "awsdns", "azure-dns", "googledomains", "nsone", "dnsimple",
+    "namecheaphosting", "hostgator", "bluehost",
+)
+
+
+def _weak_hosting(role: str | None, org: str | None) -> bool:
+    role_l = (role or "").lower()
+    org_l = (org or "").lower()
+    return any(m in role_l for m in _SHARED_ROLE_MARKERS) or any(
+        m in org_l for m in _CDN_ORG_MARKERS
+    )
+
+
+def _record_view(item) -> dict:
+    """Normalize a core Finding or a FindingSchema-like mapping for clustering."""
+    if isinstance(item, dict):
+        cand = item.get("candidate") or {}
+        facts = item.get("facts") or {}
+        return {
+            "domain": cand.get("domain") or item.get("domain") or "",
+            "tier": item.get("tier") or "LOW",
+            "score": item.get("score") or 0,
+            "a": list(facts.get("a_records") or ()),
+            "aaaa": list(facts.get("aaaa_records") or ()),
+            "ns": [str(n).lower() for n in (facts.get("ns_records") or ())],
+            "tls": facts.get("tls_fingerprint"),
+            "asn": facts.get("asn"),
+            "org": facts.get("asn_org"),
+            "country": facts.get("country"),
+            "role": facts.get("infra_role"),
+            "source": facts.get("source"),
+            "dns_status": facts.get("dns_status"),
+            "observed_at": facts.get("observed_at"),
+            "tls_observed_at": facts.get("tls_observed_at"),
+        }
+    facts = item.facts
+    return {
+        "domain": item.candidate.domain,
+        "tier": item.tier,
+        "score": item.score,
+        "a": list(facts.a_records) if facts else [],
+        "aaaa": list(facts.aaaa_records) if facts else [],
+        "ns": [str(n).lower() for n in (facts.ns_records if facts else ())],
+        "tls": facts.tls_fingerprint if facts else None,
+        "asn": facts.asn if facts else None,
+        "org": facts.asn_org if facts else None,
+        "country": facts.country if facts else None,
+        "role": facts.infra_role if facts else None,
+        "source": facts.source if facts else None,
+        "dns_status": facts.dns_status if facts else None,
+        "observed_at": facts.observed_at if facts else None,
+        "tls_observed_at": facts.tls_observed_at if facts else None,
+    }
+
+
+def _evidence_class(record: dict, kind: str) -> str:
+    """Classify one observation as current, stale, fixture, or unavailable.
+
+    Freshness reuses the existing confidence policy (7 days) rather than
+    introducing a second threshold. Missing timestamps are treated as not
+    stale, matching ``core.analysis.confidence._is_stale``.
+    """
+    source = record.get("source")
+    if source == "OFFLINE FIXTURE":
+        return "fixture"
+    if source != "LIVE PUBLIC":
+        return "unavailable"
+    if kind == "tls":
+        return "stale" if _is_stale(record.get("tls_observed_at"), 7) else "current"
+    if record.get("dns_status") != "resolved":
+        return "unavailable"
+    return "stale" if _is_stale(record.get("observed_at"), 7) else "current"
+
+
+def _pair_provenance(a: dict, b: dict, kind: str) -> str | None:
+    """Return current/fixture only when both ends share the same provenance."""
+    left = _evidence_class(a, kind)
+    right = _evidence_class(b, kind)
+    if left == right and left in ("current", "fixture"):
+        return left
+    return None
+
+
+def _pair_edges(a: dict, b: dict) -> list[dict]:
+    """Return shareable, eligible relationship evidence between two domains.
+
+    A pair only contributes indicators whose observations are current on both
+    sides, or fixture-class on both sides for deterministic demonstrations.
+    Stale, unavailable, and mixed live/fixture observations are not used for
+    current relationship strength; the underlying facts remain on the finding.
+    """
+    edges: list[dict] = []
+    dns_provenance = _pair_provenance(a, b, "dns")
+    tls_provenance = _pair_provenance(a, b, "tls")
+    weak_a = _weak_hosting(a["role"], a["org"])
+    weak_b = _weak_hosting(b["role"], b["org"])
+    shared_ips = sorted(set((*a["a"], *a["aaaa"])) & set((*b["a"], *b["aaaa"])))
+    if shared_ips and dns_provenance:
+        weight = 5 if (weak_a or weak_b) else 20
+        edges.append({
+            "indicator": "ip", "value": shared_ips[0], "weight": weight,
+            "strength": "weak_shared_hosting" if weight == 5 else "shared_address",
+            "provenance": dns_provenance,
+        })
+    shared_ns = sorted(set(a["ns"]) & set(b["ns"]))
+    if shared_ns and dns_provenance:
+        public = any(m in shared_ns[0] for m in _PUBLIC_NS_MARKERS)
+        edges.append({
+            "indicator": "nameserver", "value": shared_ns[0],
+            "weight": 8 if public else 15,
+            "strength": "public_dns_provider" if public else "shared_authoritative_ns",
+            "provenance": dns_provenance,
+        })
+    if a["tls"] and a["tls"] == b["tls"] and tls_provenance:
+        edges.append({
+            "indicator": "tls_certificate", "value": a["tls"],
+            "weight": 25, "strength": "shared_certificate",
+            "provenance": tls_provenance,
+        })
+    if a["asn"] and a["asn"] == b["asn"] and dns_provenance:
+        edges.append({
+            "indicator": "asn", "value": a["asn"], "weight": 3,
+            "strength": "shared_provider",
+            "provenance": dns_provenance,
+        })
+    return edges
+
+
+def _cluster_evidence(pair_edges: list[tuple[tuple[str, str], list[dict]]]) -> list[dict]:
+    """Deterministic representative evidence per indicator type.
+
+    The strongest weight wins; ties preserve every equally valid value and
+    strength, with the canonical value chosen lexicographically. Nothing is
+    selected merely because it was encountered first.
+    """
+    candidates: dict[str, list[dict]] = {}
+    for _pair, edge_list in pair_edges:
+        for edge in edge_list:
+            candidates.setdefault(edge["indicator"], []).append(edge)
+
+    evidence: list[dict] = []
+    for indicator, edges in candidates.items():
+        max_weight = max(edge["weight"] for edge in edges)
+        top = [edge for edge in edges if edge["weight"] == max_weight]
+        values = sorted({str(edge["value"]) for edge in top})
+        strengths = sorted({str(edge["strength"]) for edge in top})
+        provenances = sorted({str(edge.get("provenance", "")) for edge in top})
+        canonical = min(top, key=lambda edge: (
+            str(edge["value"]), str(edge["strength"])))
+        evidence.append({
+            "indicator": indicator,
+            "value": canonical["value"],
+            "values": values,
+            "weight": max_weight,
+            "strength": canonical["strength"],
+            "strengths": strengths,
+            "provenance": (
+                provenances[0] if len(provenances) == 1 else "mixed"),
+        })
+    return sorted(evidence, key=lambda edge: (
+        -edge["weight"], edge["indicator"], str(edge["value"])))
+
+
+def _pair_metrics(edge_list: list[dict]) -> tuple[int, int, str, int]:
+    """Return (total weight, independent indicator count, level, confidence)."""
+    total = sum(edge["weight"] for edge in edge_list)
+    independent = len({edge["indicator"] for edge in edge_list})
+    non_weak = any(edge["strength"] != "weak_shared_hosting" for edge in edge_list)
+    if total >= 40 and independent >= 2 and non_weak:
+        level = "strong"
+    elif total >= 20:
+        level = "moderate"
+    else:
+        level = "weak"
+    confidence = min(90, int(total * 0.9) + (5 if independent >= 2 else 0))
+    return total, independent, level, confidence
+
+
+def _max_spanning_tree(
+    names: set[str],
+    pair_edges: list[tuple[tuple[str, str], list[dict]]],
+    metrics: dict[tuple[str, str], tuple[int, int, str, int]],
+) -> list[tuple[tuple[str, str], tuple[int, int, str, int]]]:
+    """Kruskal maximum spanning tree over one connected component."""
+    parent = {name: name for name in names}
+
+    def find(node: str) -> str:
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(left: str, right: str) -> None:
+        root_left, root_right = find(left), find(right)
+        if root_left != root_right:
+            parent[root_left] = root_right
+
+    ordered = sorted(
+        pair_edges,
+        key=lambda item: (
+            -metrics[item[0]][0],
+            -metrics[item[0]][1],
+            item[0][0],
+            item[0][1],
+        ),
+    )
+    tree: list[tuple[tuple[str, str], tuple[int, int, str, int]]] = []
+    for pair, _edges in ordered:
+        if find(pair[0]) != find(pair[1]):
+            union(pair[0], pair[1])
+            tree.append((pair, metrics[pair]))
+    return tree
+
+
+def _core_subtree(
+    tree: list[tuple[tuple[str, str], tuple[int, int, str, int]]],
+    core_domains: set[str],
+) -> list[tuple[tuple[str, str], tuple[int, int, str, int]]]:
+    """Prune non-core leaves, leaving the minimal subtree that joins all cores."""
+    adjacency: dict[str, list[tuple[int, str]]] = {}
+    for index, (pair, _metrics) in enumerate(tree):
+        adjacency.setdefault(pair[0], []).append((index, pair[1]))
+        adjacency.setdefault(pair[1], []).append((index, pair[0]))
+    degree = {node: len(edges) for node, edges in adjacency.items()}
+    removed: set[int] = set()
+    queue = [
+        node for node, value in degree.items()
+        if value == 1 and node not in core_domains
+    ]
+    while queue:
+        node = queue.pop()
+        if degree.get(node, 0) != 1 or node in core_domains:
             continue
-        by_ip.setdefault(f.facts.a_records[0], []).append(f)
+        for index, other in adjacency[node]:
+            if index in removed:
+                continue
+            removed.add(index)
+            degree[other] -= 1
+            if degree[other] == 1 and other not in core_domains:
+                queue.append(other)
+            break
+        degree[node] = 0
+    return [item for index, item in enumerate(tree) if index not in removed]
+
+
+def build_campaign_clusters(findings: list) -> list[dict]:
+    """Build evidence-weighted infrastructure relationships.
+
+    A shared CDN/hosting address is treated as weak co-occurrence and cannot
+    form a high-confidence campaign by itself. A connected component can contain
+    more than one strong core when the cores are joined only by weaker
+    relationships. In that case the cluster exposes the individual cores, the
+    inter-core bridges, and a separate cross-core cohesion value; the whole
+    component is never labelled as strongly controlled merely because each
+    member belongs to some strong pair.
+
+    "confirmed campaign membership" is never inferred automatically.
+    """
+    records = [_record_view(f) for f in findings]
+    records = [r for r in records if r["domain"]]
+    if len(records) < 2:
+        return []
+
+    # Pairwise metrics and the connected components used for clustering.
+    edges_by_pair: dict[tuple[str, str], list[dict]] = {}
+    pair_metrics: dict[tuple[str, str], tuple[int, int, str, int]] = {}
+    min_edge_weight = 15
+    for i, a in enumerate(records):
+        for b in records[i + 1:]:
+            edges = _pair_edges(a, b)
+            if not edges:
+                continue
+            total, independent, pair_level, pair_confidence = _pair_metrics(edges)
+            if total < min_edge_weight:
+                continue
+            key = tuple(sorted((a["domain"], b["domain"])))
+            edges_by_pair[key] = edges
+            pair_metrics[key] = (total, independent, pair_level, pair_confidence)
+
+    parent = {r["domain"]: r["domain"] for r in records}
+
+    def find(x: str) -> str:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(x: str, y: str) -> None:
+        root_x, root_y = find(x), find(y)
+        if root_x != root_y:
+            parent[root_x] = root_y
+
+    for pair in edges_by_pair:
+        union(pair[0], pair[1])
+
+    components: dict[str, list[dict]] = {}
+    for record in records:
+        components.setdefault(find(record["domain"]), []).append(record)
+
+    # Strong cores: connected components over strong pairwise relationships.
+    # A strong pair is the same unit used for member classification: >=40 total,
+    # at least two independent indicator types, and non-weak evidence.
+    strong_parent = {r["domain"]: r["domain"] for r in records}
+
+    def strong_find(x: str) -> str:
+        while strong_parent[x] != x:
+            strong_parent[x] = strong_parent[strong_parent[x]]
+            x = strong_parent[x]
+        return x
+
+    def strong_union(x: str, y: str) -> None:
+        root_x, root_y = strong_find(x), strong_find(y)
+        if root_x != root_y:
+            strong_parent[root_x] = root_y
+
+    for pair, (_total, _independent, pair_level, _confidence) in pair_metrics.items():
+        if pair_level == "strong":
+            strong_union(pair[0], pair[1])
+
+    strong_map: dict[str, list[str]] = {}
+    for record in records:
+        strong_map.setdefault(strong_find(record["domain"]), []).append(record["domain"])
+    strong_groups = sorted(
+        (sorted(group) for group in strong_map.values() if len(group) >= 2),
+        key=lambda group: group,
+    )
+    core_of = {
+        domain: index
+        for index, group in enumerate(strong_groups)
+        for domain in group
+    }
+    source_by_domain = {record["domain"]: record["source"] for record in records}
 
     clusters: list[dict] = []
-    for ip, members in by_ip.items():
+    for members in components.values():
         if len(members) < 2:
             continue
-        sample = members[0].facts
-        threats = sum(1 for m in members if m.facts and m.facts.is_live)
+        names = {m["domain"] for m in members}
+        pair_edges = [
+            (pair, edges) for pair, edges in edges_by_pair.items()
+            if pair[0] in names and pair[1] in names
+        ]
+        if not pair_edges:
+            continue
+
+        # Deterministic representative evidence per indicator type. All tied
+        # values are retained in ``values``; ordering uses stable tie-breakers.
+        evidence = _cluster_evidence(pair_edges)
+        edges = [
+            {"from": pair[0], "to": pair[1], **edge}
+            for pair, edge_list in sorted(pair_edges)
+            for edge in edge_list
+        ]
+
+        def _common(key: str) -> str:
+            values = {m[key] for m in members if m[key]}
+            if len(values) == 1:
+                return next(iter(values))
+            return "Mixed" if values else "N/A"
+
+        # Per-member membership: a domain's strength is its best pairwise link.
+        # A weak domain that joins through one narrow relationship must not
+        # inherit the strength of an unrelated strong pair elsewhere in the
+        # component (REVIEW-4-013).
+        pairs_by_domain: dict[str, list[tuple[tuple[str, str], list[dict]]]] = {}
+        for pair, edge_list in pair_edges:
+            pairs_by_domain.setdefault(pair[0], []).append((pair, edge_list))
+            pairs_by_domain.setdefault(pair[1], []).append((pair, edge_list))
+
+        def _membership(domain: str) -> dict:
+            best = None
+            for pair, edge_list in pairs_by_domain.get(domain, []):
+                total, independent, member_level, member_confidence = _pair_metrics(edge_list)
+                key = (-total, -independent, pair[0], pair[1])
+                if best is None or key < best[0]:
+                    best = (key, pair, edge_list, total, independent,
+                            member_level, member_confidence)
+            if best is None:
+                return {
+                    "membership_level": "unlinked",
+                    "membership_class": "unlinked",
+                    "membership_confidence": 0,
+                    "membership_strength": 0,
+                    "connected_to": [],
+                    "membership_evidence": [],
+                }
+            _key, pair, edge_list, total, independent, member_level, member_confidence = best
+            other = pair[1] if pair[0] == domain else pair[0]
+            return {
+                "membership_level": member_level,
+                "membership_class": {
+                    "strong": "core",
+                    "moderate": "connected",
+                    "weak": "peripheral",
+                }[member_level],
+                "membership_confidence": member_confidence,
+                "membership_strength": total,
+                "connected_to": [other],
+                "membership_evidence": [
+                    {"from": pair[0], "to": pair[1], **edge}
+                    for edge in sorted(edge_list,
+                                       key=lambda e: (-e["weight"], e["indicator"]))
+                ],
+            }
+
+        memberships = {m["domain"]: _membership(m["domain"]) for m in members}
+        confidence = min(v["membership_confidence"] for v in memberships.values())
+
+        # Local strong cores inside this component.
+        core_ids = sorted({core_of[d] for d in names if d in core_of})
+        local_core = {global_id: local_id for local_id, global_id in enumerate(core_ids)}
+        cores: list[dict] = []
+        for global_id in core_ids:
+            group = [domain for domain in strong_groups[global_id] if domain in names]
+            core_confidence = min(
+                memberships[domain]["membership_confidence"] for domain in group)
+            sources = {source_by_domain.get(domain) for domain in group}
+            if sources == {"LIVE PUBLIC"}:
+                core_source = "live"
+            elif sources == {"OFFLINE FIXTURE"}:
+                core_source = "fixture"
+            elif sources:
+                core_source = "mixed"
+            else:
+                core_source = "unknown"
+            cores.append({
+                "id": local_core[global_id],
+                "members": group,
+                "confidence": core_confidence,
+                "level": "strong",
+                "source": core_source,
+            })
+        cores.sort(key=lambda core: core["id"])
+        core_confidence = max((core["confidence"] for core in cores), default=None)
+
+        bridges: list[dict] = []
+        cohesion: dict | None = None
+        if len(cores) >= 2:
+            core_domains = {domain for domain in names if domain in core_of}
+            tree = _max_spanning_tree(names, pair_edges, pair_metrics)
+            core_tree = _core_subtree(tree, core_domains)
+            inter_core_tree: list[
+                tuple[tuple[str, str], tuple[int, int, str, int]]
+            ] = []
+            for pair, metrics in core_tree:
+                total, independent, bridge_level, bridge_confidence = metrics
+                left_core = core_of.get(pair[0])
+                right_core = core_of.get(pair[1])
+                if (left_core is not None and right_core is not None
+                        and left_core == right_core):
+                    # Intra-core strong edge: part of a core, not a bridge.
+                    continue
+                inter_core_tree.append((pair, metrics))
+                bridges.append({
+                    "from": pair[0],
+                    "to": pair[1],
+                    "from_core": (
+                        local_core.get(left_core) if left_core is not None else None),
+                    "to_core": (
+                        local_core.get(right_core) if right_core is not None else None),
+                    "edges": [
+                        {"from": pair[0], "to": pair[1], **edge}
+                        for edge in sorted(edges_by_pair[pair],
+                                           key=lambda e: (-e["weight"], e["indicator"]))
+                    ],
+                    "strength": total,
+                    "independent_indicators": independent,
+                    "confidence": bridge_confidence,
+                    "level": bridge_level,
+                })
+            bridges.sort(key=lambda bridge: (
+                bridge["from_core"] if bridge["from_core"] is not None else -1,
+                bridge["to_core"] if bridge["to_core"] is not None else -1,
+                bridge["from"],
+                bridge["to"],
+            ))
+            if inter_core_tree:
+                _pair, (bottleneck_strength, _independent, bottleneck_level,
+                        bottleneck_confidence) = min(
+                    inter_core_tree,
+                    key=lambda item: (item[1][0], item[1][3], item[0]),
+                )
+                cohesion = {
+                    "confidence": bottleneck_confidence,
+                    "level": bottleneck_level,
+                    "method": "maximum-spanning-tree bottleneck across strong cores",
+                    "core_count": len(cores),
+                    "bridge_count": len(bridges),
+                    "bottleneck_strength": bottleneck_strength,
+                }
+                # For a multi-core component the headline confidence is the
+                # cross-core coherence, not a core's confidence and not the
+                # weakest peripheral member. Member confidence stays per member.
+                confidence = bottleneck_confidence
+                if bottleneck_level == "weak":
+                    level = "strong_cores_with_weak_links"
+                elif bottleneck_level == "moderate":
+                    level = "strong_cores_with_moderate_links"
+                else:
+                    # A strong path would have merged the cores above; keep a
+                    # defensive label if that invariant ever changes.
+                    level = "strong_evidence_of_common_control"
+            else:
+                level = "strong_cores_with_weak_links"
+        elif len(cores) == 1:
+            core_domains = set(cores[0]["members"])
+            if all(domain in core_domains for domain in names):
+                level = "strong_evidence_of_common_control"
+            else:
+                level = "strong_core_with_peripheral_members"
+        else:
+            levels = {value["membership_level"] for value in memberships.values()}
+            if levels == {"moderate"}:
+                level = "potential_operational_relationship"
+            else:
+                level = "infrastructure_cooccurrence"
+
+        pivot = evidence[0]
+        all_ips = sorted({
+            str(ip) for m in members for ip in (*m["a"], *m["aaaa"])
+        })
+        if pivot["indicator"] == "ip" and pivot["value"]:
+            headline_ip = str(pivot["value"])
+        elif all_ips:
+            # A TLS/NS pivot does not identify one IP; use the lexicographically
+            # smallest observed IP and expose the full list in ``ips``.
+            headline_ip = all_ips[0]
+        else:
+            headline_ip = "N/A"
+        severity_rank = {"CRITICAL": 3, "HIGH": 2, "WATCH": 1, "LOW": 0}
+        highest = max((m["tier"] for m in members), key=lambda t: severity_rank.get(t, 0))
+
         clusters.append({
-            "ip": ip,
-            "asn": sample.asn or "N/A",
-            "org": sample.asn_org or "N/A",
-            "country": sample.country or "N/A",
-            "role": sample.infra_role or "N/A",
+            "ip": headline_ip,
+            "ips": all_ips,
+            "asn": _common("asn"),
+            "org": _common("org"),
+            "country": _common("country"),
+            "role": _common("role"),
             "members": [
-                {"domain": m.candidate.domain, "tier": m.tier, "score": m.score}
-                for m in sorted(members, key=lambda x: -x.score)
+                {
+                    "domain": m["domain"], "tier": m["tier"], "score": m["score"],
+                    **memberships[m["domain"]],
+                }
+                for m in sorted(members, key=lambda x: (-x["score"], x["domain"]))
             ],
-            "threats": threats,
-            "confidence": min(97, 55 + 12 * len(members) + 4 * threats),
+            "threats": sum(1 for m in members if m["tier"] in ("CRITICAL", "HIGH")),
+            "highest_severity": highest,
+            "confidence": confidence,
+            "core_confidence": core_confidence,
+            "relationship_level": level,
+            "pivot": {
+                "indicator": pivot["indicator"],
+                "value": pivot["value"],
+                "values": pivot["values"],
+                "strength": pivot["strength"],
+                "strengths": pivot["strengths"],
+                "provenance": pivot["provenance"],
+            },
+            "evidence": evidence,
+            "edges": edges,
+            "cores": cores,
+            "bridges": bridges,
+            "cohesion": cohesion,
+            "data_source": (
+                "fixture"
+                if all(m["source"] == "OFFLINE FIXTURE" for m in members)
+                else ("live" if all(m["source"] == "LIVE PUBLIC" for m in members)
+                      else "mixed")
+            ),
             "caveat": (
-                "Shared hosting/CDN caveat: co-location does not prove common "
-                "ownership. Corroborate with registrar, certificate, and timing data."
+                "Evidence-weighted infrastructure relationship. Co-location on "
+                "shared hosting/CDN does not prove common ownership; a confirmed "
+                "campaign requires independent supporting evidence."
             ),
         })
 
-    if not clusters:
-        by_asn: dict[str, list[Finding]] = {}
-        for f in findings:
-            if f.facts and f.facts.asn:
-                by_asn.setdefault(f.facts.asn, []).append(f)
-        for asn, members in by_asn.items():
-            if len(members) < 3:
-                continue
-            sample = members[0].facts
-            clusters.append({
-                "ip": (sample.a_records[0] if sample and sample.a_records else "N/A"),
-                "asn": asn,
-                "org": sample.asn_org or "N/A" if sample else "N/A",
-                "country": sample.country or "N/A" if sample else "N/A",
-                "role": sample.infra_role or "N/A" if sample else "N/A",
-                "members": [
-                    {"domain": m.candidate.domain, "tier": m.tier, "score": m.score}
-                    for m in sorted(members, key=lambda x: -x.score)
-                ],
-                "threats": sum(1 for m in members if m.facts and m.facts.is_live),
-                "confidence": min(88, 40 + 8 * len(members)),
-                "caveat": (
-                    "ASN-level grouping is weaker than IP-level grouping. "
-                    "Large providers host unrelated tenants."
-                ),
-            })
-
-    return sorted(clusters, key=lambda c: (-len(c["members"]), c["ip"]))
+    return sorted(clusters, key=lambda c: (-c["confidence"], c["ip"], c["members"][0]["domain"]))
 
 
 def calculate_aggregate_impact(findings: list[Finding]) -> dict:
