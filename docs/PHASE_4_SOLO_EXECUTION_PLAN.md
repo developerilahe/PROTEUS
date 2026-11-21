@@ -123,6 +123,8 @@ A stage does not advance until its report is complete and reviewed. No stage may
 
 **Objective:** Validate the Playwright-based website inspection engine — DOM extraction, form detection, redirect analysis, screenshot capture, evidence integrity, SSRF protection, browser reliability.
 
+**Status:** **PASS WITH LIMITATIONS — CLOSED** (2026-11-21). See `docs/validation/STAGE_3_CLOSURE_REPORT.md` and `docs/validation/STAGE_3_INDEPENDENT_REVIEW.md`. The four HIGH defects were remediated under explicit operator approval; the "read-only" statements below describe the default validation scope, not the approved remediation.
+
 **Files to examine (read-only):**
 - `core/inspection/` — read-only
 - `tests/test_inspection_browser.py` — may add test cases
