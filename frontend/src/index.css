@@ -17,8 +17,8 @@ body,
   height: auto;
   overflow-x: hidden;
   overflow-y: auto;
-  background-color: #0d0d0d;
-  color: #b6b6b6;
-  font-family: 'Poppins', system-ui, sans-serif;
+  background-color: #07080A;
+  color: #f3f4f8;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
   scroll-behavior: smooth;
 }

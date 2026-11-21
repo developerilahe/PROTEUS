@@ -4,21 +4,161 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ProteusVoxelHero } from './components/ProteusVoxelHero.tsx';
+import { DemoDashboardPreview } from './components/DemoDashboardPreview.tsx';
+import { ProteusAboutUs } from './components/ProteusAboutUs.tsx';
 import { ProteusBriefing3D } from './components/ProteusBriefing3D.tsx';
+import { ProteusLandingSections } from './components/ProteusLandingSections.tsx';
+import { ProteusVoxelHero } from './components/ProteusVoxelHero.tsx';
 import {
   ProteusWorkbench,
   type ExternalBrandScanRequest,
 } from './components/ProteusWorkbench.tsx';
+import { SignInPage } from './components/SignInPage.tsx';
+import { SiteStickyHeader, type StickyHeaderRoute } from './components/SiteStickyHeader.tsx';
+import { UserProfileModal } from './components/UserProfileControl.tsx';
+import { AccountProvider, useAccount } from './lib/account-context.tsx';
+import { AuthProvider, useAuth } from './lib/auth-context.tsx';
 
-type AppRoute = '/' | '/how-it-works' | '/demo' | '/dashboard';
+type AppRoute = StickyHeaderRoute;
 
 function readPathname(): AppRoute {
   const path = window.location.pathname.toLowerCase();
   if (path === '/dashboard') return '/dashboard';
+  if (path === '/signin') return '/signin';
   if (path === '/how-it-works') return '/how-it-works';
   if (path === '/demo') return '/demo';
   return '/';
+}
+
+interface AppContentProps {
+  route: AppRoute;
+  navigateTo: (nextRoute: AppRoute) => void;
+  navigateHome: (scrollTarget?: 'workbench') => void;
+  scrollToScanner: () => void;
+  workbenchRef: React.RefObject<HTMLDivElement | null>;
+  brandRequest: ExternalBrandScanRequest | null;
+}
+
+function AppContent({
+  route,
+  navigateTo,
+  navigateHome,
+  scrollToScanner,
+  workbenchRef,
+  brandRequest,
+}: AppContentProps) {
+  const { user, loading: authLoading } = useAuth();
+  const { pendingDomainScan, queueDomainScan } = useAccount();
+
+  useEffect(() => {
+    if (route === '/signin' && !authLoading && user) {
+      navigateTo('/dashboard');
+    }
+  }, [route, authLoading, user, navigateTo]);
+
+  const handleRequestDomainScan = useCallback(
+    (domain: string) => {
+      queueDomainScan(domain);
+      if (user) {
+        navigateTo('/dashboard');
+      } else {
+        navigateTo('/signin');
+      }
+    },
+    [queueDomainScan, user, navigateTo]
+  );
+
+  const isBriefingRoute = route === '/how-it-works' || route === '/demo';
+  const showSiteHeader = route !== '/dashboard';
+
+  return (
+    <>
+      {showSiteHeader && (
+        <SiteStickyHeader
+          route={route}
+          onNavigateHome={navigateHome}
+          onNavigateRoute={navigateTo}
+          onScrollToScanner={scrollToScanner}
+        />
+      )}
+
+      <main className="w-full">
+        {route === '/' && (
+          <>
+            <ProteusVoxelHero
+              onOpenHowItWorks={() => navigateTo('/how-it-works')}
+              onScrollToScanner={scrollToScanner}
+            />
+            <DemoDashboardPreview onJumpToScanner={scrollToScanner} />
+            <div ref={workbenchRef}>
+              <ProteusWorkbench
+                mode="launch"
+                onRequestDomainScan={handleRequestDomainScan}
+                onBackTo3D={() => navigateTo('/how-it-works')}
+                externalBrandRequest={brandRequest}
+              />
+            </div>
+            <ProteusLandingSections
+              onSelectScanner={scrollToScanner}
+              onOpenHowItWorks={() => navigateTo('/how-it-works')}
+            />
+          </>
+        )}
+
+        {isBriefingRoute && (
+          <>
+            <ProteusBriefing3D />
+            <ProteusAboutUs
+              onStartScan={() => navigateHome('workbench')}
+              onBackTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              onBackHome={() => navigateTo('/')}
+            />
+          </>
+        )}
+
+        {route === '/signin' && (
+          <SignInPage
+            pendingDomain={pendingDomainScan}
+            onSuccess={() => navigateTo('/dashboard')}
+            onBackHome={() => navigateTo('/')}
+          />
+        )}
+
+        {route === '/dashboard' &&
+          (authLoading ? (
+            <div
+              className="signin-page"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#a9b2c1',
+                fontFamily: "'Poppins', 'Inter', sans-serif",
+                fontSize: '14px',
+              }}
+            >
+              Loading workspace…
+            </div>
+          ) : user ? (
+            <ProteusWorkbench
+              mode="dashboard"
+              onExitDashboard={() => navigateHome('workbench')}
+              onBackTo3D={() => navigateTo('/how-it-works')}
+              onNavigateHome={() => navigateHome()}
+              externalBrandRequest={brandRequest}
+            />
+          ) : (
+            <SignInPage
+              pendingDomain={pendingDomainScan}
+              onSuccess={() => navigateTo('/dashboard')}
+              onBackHome={() => navigateTo('/')}
+              showHeader
+            />
+          ))}
+      </main>
+      <UserProfileModal />
+    </>
+  );
 }
 
 export default function App() {
@@ -27,7 +167,6 @@ export default function App() {
   const pendingScrollTargetRef = useRef<'workbench' | null>(null);
   const [brandRequest] = useState<ExternalBrandScanRequest | null>(null);
 
-  // Sync view state when the browser Back/Forward buttons are used
   useEffect(() => {
     const onPopState = () => {
       setRoute(readPathname());
@@ -36,9 +175,8 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Scroll to top on sub-routes, or smoothly scroll back to the scanner on home return
   useEffect(() => {
-    if (route === '/dashboard' || route === '/how-it-works' || route === '/demo') {
+    if (route === '/dashboard' || route === '/signin' || route === '/how-it-works' || route === '/demo') {
       window.scrollTo(0, 0);
       return;
     }
@@ -47,7 +185,7 @@ export default function App() {
     pendingScrollTargetRef.current = null;
     window.requestAnimationFrame(() => {
       if (target === 'workbench') {
-        workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });
   }, [route]);
@@ -73,52 +211,34 @@ export default function App() {
     }
     setRoute('/');
     if (!scrollTarget) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       window.requestAnimationFrame(() => {
-        workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     }
   }, []);
 
-  const isBriefingRoute = route === '/how-it-works' || route === '/demo';
+  const scrollToScanner = useCallback(() => {
+    workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => {
+      const input = document.getElementById('brand-input') as HTMLInputElement | null;
+      input?.focus();
+    }, 350);
+  }, []);
 
   return (
-    <main className="w-full">
-      {/* Route '/': 3D Hero -> Platform Overview Band -> Domain Scanner */}
-      {route === '/' ? (
-        <>
-          <ProteusVoxelHero onOpenHowItWorks={() => navigateTo('/how-it-works')} />
-
-          {/* Platform Overview Band: Flex column with standalone large title above paragraph */}
-          <section className="proteus-intro-band" aria-label="About Proteus">
-            <div className="proteus-intro-band-inner">
-              <h2 className="proteus-intro-title">Proteus</h2>
-              <div className="proteus-intro-rule" aria-hidden="true" />
-              <p className="proteus-intro-statement">
-                A smart cybersecurity platform that protects your brand by detecting fake websites,
-                identifying online impersonation, and spotting potential phishing threats before
-                they put your business and customers at risk.
-              </p>
-            </div>
-          </section>
-        </>
-      ) : isBriefingRoute ? (
-        /* Routes '/how-it-works' & '/demo': Full-screen 3D pipeline walkthrough */
-        <ProteusBriefing3D onBackHome={() => navigateTo('/')} />
-      ) : null}
-
-      {/* Scanner Launch View on '/' or Full-Screen Dashboard on '/dashboard' */}
-      {!isBriefingRoute && (
-        <div ref={workbenchRef}>
-          <ProteusWorkbench
-            onScanStart={navigateToDashboard}
-            onExitDashboard={() => navigateHome('workbench')}
-            onBackTo3D={() => navigateTo('/how-it-works')}
-            externalBrandRequest={brandRequest}
-          />
-        </div>
-      )}
-    </main>
+    <AuthProvider>
+      <AccountProvider onNavigateToDashboard={navigateToDashboard}>
+        <AppContent
+          route={route}
+          navigateTo={navigateTo}
+          navigateHome={navigateHome}
+          scrollToScanner={scrollToScanner}
+          workbenchRef={workbenchRef}
+          brandRequest={brandRequest}
+        />
+      </AccountProvider>
+    </AuthProvider>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy, FileWarning, Share2 } from 'lucide-react';
+import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
 import type { FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
+import { DomainAiPanel } from '../DomainAiPanel.tsx';
 import {
   DomainWithConfusables,
   describeDnsFreshness,
@@ -17,6 +18,7 @@ import {
 
 export type DossierTab =
   | 'tab-overview'
+  | 'tab-ai'
   | 'tab-infra'
   | 'tab-dna'
   | 'tab-osint';
@@ -130,7 +132,7 @@ export function DossierPane({
             ? 'Checking domains and IP addresses…'
             : currentData
               ? 'No domains returned for this scan.'
-              : 'Select a domain from the list to inspect.'}
+              : 'Enter a domain above to scan, or open Saved Scans from your profile icon.'}
         </div>
       </div>
     );
@@ -226,38 +228,55 @@ export function DossierPane({
           </div>
         </div>
 
-        {isLiveThreat && currentScanId && (
-          <div className="dossier-context-row">
-            <div className="dossier-action-group">
-              <button
-                type="button"
-                className="wb-btn-sm"
-                onClick={() => onOpenTakedown(activeFinding.domain)}
-              >
-                <FileWarning size={12} aria-hidden="true" />
-                <span>Takedown Notice</span>
-              </button>
-              <button
-                type="button"
-                className="btn-inline-action"
-                onClick={() =>
-                  triggerUrlDownload(
-                    `/api/export/misp/${encodeURIComponent(activeFinding.domain)}?scan_id=${currentScanId}`
-                  )
-                }
-              >
-                <Share2 size={12} aria-hidden="true" />
-                <span>Export MISP</span>
-              </button>
-            </div>
+        <div className="dossier-context-row">
+          <span className="dossier-context-note">
+            {formatTechnique(activeFinding.candidate.technique)} ·{' '}
+            {activeFinding.similarity_pct}% similarity ·{' '}
+            {facts?.country ? `${facts.country} · ` : ''}
+            {facts?.registrar || 'Unregistered / Unknown registrar'}
+          </span>
+          <div className="dossier-action-group">
+            <button
+              type="button"
+              className="btn-inline-action"
+              onClick={() => onChangeTab('tab-ai')}
+            >
+              <Sparkles size={12} aria-hidden="true" />
+              <span>Ask Gemini AI</span>
+            </button>
+            {isLiveThreat && currentScanId && (
+              <>
+                <button
+                  type="button"
+                  className="wb-btn-sm"
+                  onClick={() => onOpenTakedown(activeFinding.domain)}
+                >
+                  <FileWarning size={12} aria-hidden="true" />
+                  <span>Takedown Notice</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-inline-action"
+                  onClick={() =>
+                    triggerUrlDownload(
+                      `/api/export/misp/${encodeURIComponent(activeFinding.domain)}?scan_id=${currentScanId}`
+                    )
+                  }
+                >
+                  <Share2 size={12} aria-hidden="true" />
+                  <span>Export MISP</span>
+                </button>
+              </>
+            )}
           </div>
-        )}
+        </div>
       </header>
 
       <div className="dossier-tabs" role="tablist" aria-label="Domain details">
         {(
           [
             ['tab-overview', 'Overview'],
+            ['tab-ai', 'AI Analyst (Gemini)'],
             ['tab-infra', 'Server & DNS'],
             ['tab-dna', 'Brand Check'],
             ['tab-osint', 'Actions & Links'],
@@ -601,8 +620,73 @@ export function DossierPane({
                 </p>
               )}
             </section>
+
+            <section>
+              <div className="section-title">Registration, DNS &amp; Certificate Snapshot</div>
+              <div className="data-grid">
+                <div className="data-block">
+                  <div className="data-row">
+                    <span className="data-label">Registrar</span>
+                    <span>{facts?.registrar || 'Unregistered / Unknown'}</span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-label">Domain Age</span>
+                    <span>{domainAgeLabel}</span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-label">Abuse Contact</span>
+                    <span>{facts?.abuse_contact || 'Unavailable'}</span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-label">Name Servers</span>
+                    <span>{facts?.ns_records?.join(', ') || 'None'}</span>
+                  </div>
+                </div>
+                <div className="data-block">
+                  <div className="data-row">
+                    <span className="data-label">Country / Region</span>
+                    <span>
+                      {facts?.country
+                        ? `${facts.region ? `${facts.region}, ` : ''}${facts.country}`
+                        : 'Not active'}
+                    </span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-label">ASN / Host</span>
+                    <span>
+                      {facts?.asn_org
+                        ? `${facts.asn_org}${facts.asn ? ` (${facts.asn})` : ''}`
+                        : 'Not active'}
+                    </span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-label">TLS Issuer</span>
+                    <span>{facts?.tls_issuer || 'None'}</span>
+                  </div>
+                  <div className="data-row">
+                    <span className="data-label">SPF / DMARC</span>
+                    <span>
+                      {facts?.spf || facts?.dmarc
+                        ? `${facts.spf ? 'SPF ' : ''}${facts.dmarc ? 'DMARC' : ''}`.trim()
+                        : 'Missing / not observed'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div className="section-title">AI Security Explanation</div>
+              <DomainAiPanel finding={activeFinding} />
+            </section>
           </section>
           </>
+        )}
+
+        {dossierTab === 'tab-ai' && (
+          <div className="dossier-stack">
+            <DomainAiPanel finding={activeFinding} />
+          </div>
         )}
 
         {dossierTab === 'tab-infra' && (

@@ -372,3 +372,83 @@ export type FindingApiDto = Omit<FindingDto, 'domain'> & { domain?: string };
 export type ScanResultsApiDto = Omit<ScanResultsDto, 'findings'> & {
   findings: FindingApiDto[];
 };
+
+export interface UserPreferencesDto {
+  live_lookup_enabled: boolean;
+  inspect_websites_enabled: boolean;
+  auto_drift_check: boolean;
+  default_takedown_channel: string;
+  allowlist_csv: string;
+  updated_at: string | null;
+}
+
+export interface SavedScanSummaryDto {
+  scan_id: string;
+  brand: string;
+  scan_pass: number;
+  findings_count: number;
+  tiers: Record<string, number>;
+  completed_at: string;
+}
+
+export interface UrlRiskEvaluationDto {
+  url: string;
+  final_url: string;
+  hostname: string;
+  registrable: string;
+  reference_brand: string | null;
+  risk_score: number;
+  severity: Tier;
+  confidence_score: number;
+  confidence_level: string;
+  confidence_factors: string[];
+  confidence_missing: string[];
+  similarity_pct: number | null;
+  signals: SignalDto[];
+  registration: {
+    registrar: string | null;
+    registration_date: string | null;
+    expiration_date: string | null;
+    created_days_ago: number | null;
+    abuse_contact: string | null;
+    statuses: string[];
+    nameservers: string[];
+  };
+  infrastructure: {
+    ips: string[];
+    mx_records: string[];
+    ns_records: string[];
+    spf: string | null;
+    dmarc: string | null;
+    asn: string | null;
+    asn_org: string | null;
+    country_code: string | null;
+    country_name: string | null;
+    region: string | null;
+    netblock: string | null;
+    infra_role: string | null;
+    rdns: string | null;
+    tls_issuer: string | null;
+    tls_subject: string | null;
+    tls_not_before: string | null;
+    tls_not_after: string | null;
+    tls_fingerprint: string | null;
+  };
+  inspection: InspectionResultDto;
+  business_impact: BusinessImpactDto;
+  evaluated_at: string;
+}
+
+export interface DomainAiExplanationDto {
+  provider: string;
+  model: string;
+  model_label: string;
+  domain: string;
+  in_scope: boolean;
+  answer: string;
+  executive_summary: string;
+  key_risk_drivers: string[];
+  infrastructure_and_registration_notes: string[];
+  recommended_next_steps: string[];
+}
+

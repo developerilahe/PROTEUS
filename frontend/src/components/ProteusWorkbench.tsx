@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
+  LogIn,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -14,7 +15,11 @@ import type {
   ScanResultsDto,
 } from '../types/proteus-api.ts';
 import { buildScanRequest, normalizeScanResults } from '../api/normalize.ts';
+import { parseAllowlistCsv, useAccount } from '../lib/account-context.tsx';
+import { useAuth } from '../lib/auth-context.tsx';
 import { FINDING_FILTERS, filterFindings, type FindingFilter } from '../lib/filter.ts';
+import { UrlRiskEvaluator } from './UrlRiskEvaluator.tsx';
+import { UserProfileButton } from './UserProfileControl.tsx';
 import { DossierPane, type DossierTab } from './workbench/DossierPane.tsx';
 import {
   DomainWithConfusables,
@@ -29,7 +34,12 @@ import {
 import { TakedownModal } from './workbench/TakedownModal.tsx';
 import { WorldThreatMap } from './workbench/WorldThreatMap.tsx';
 
-type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history';
+type MainView =
+  | 'view-triage'
+  | 'view-constellation'
+  | 'view-osint'
+  | 'view-history'
+  | 'view-url-risk';
 type MapTab = 'geo' | 'clusters' | 'matrix';
 
 const FILTER_OPTIONS = FINDING_FILTERS;
@@ -40,22 +50,28 @@ export interface ExternalBrandScanRequest {
 }
 
 interface ProteusWorkbenchProps {
+  mode?: 'launch' | 'dashboard';
+  onRequestDomainScan?: (domain: string) => void;
   onScanStart?: () => void;
   onExitDashboard?: () => void;
   onBackTo3D?: () => void;
+  onNavigateHome?: () => void;
   externalBrandRequest?: ExternalBrandScanRequest | null;
 }
 
 export function ProteusWorkbench({
+  mode,
+  onRequestDomainScan,
   onScanStart,
   onExitDashboard,
   onBackTo3D,
+  onNavigateHome,
   externalBrandRequest,
 }: ProteusWorkbenchProps) {
-  const [hasStartedScan, setHasStartedScan] = useState<boolean>(false);
+  const [hasStartedScan, setHasStartedScan] = useState<boolean>(mode === 'dashboard');
   const [brandInput, setBrandInput] = useState<string>('');
   const [scanPass, setScanPass] = useState<1 | 2>(1);
-  const [onlineEnrich, setOnlineEnrich] = useState<boolean>(false);
+  const [onlineEnrich, setOnlineEnrich] = useState<boolean>(true);
   const [inspectWebsites, setInspectWebsites] = useState<boolean>(false);
 
   const [activeView, setActiveView] = useState<MainView>('view-triage');
@@ -81,6 +97,20 @@ export function ProteusWorkbench({
   const [reportText, setReportText] = useState<string>('');
   const [copiedNote, setCopiedNote] = useState<boolean>(false);
 
+  const { user, authError, signInWithGoogle, getIdToken } = useAuth();
+  const {
+    preferences,
+    prefsLoaded,
+    refreshSavedScans,
+    pendingScanLoad,
+    clearPendingScanLoad,
+    pendingDomainScan,
+    clearPendingDomainScan,
+  } = useAccount();
+  const [pendingAuthDomain, setPendingAuthDomain] = useState<string | null>(null);
+  const [authSubmitting, setAuthSubmitting] = useState<boolean>(false);
+  const lastRestoredRef = useRef<boolean>(false);
+
   const pollTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const filterPopoverRef = useRef<HTMLDivElement | null>(null);
@@ -91,6 +121,20 @@ export function ProteusWorkbench({
       pollTimerRef.current = null;
     }
   }, []);
+
+  useEffect(() => {
+    if (!prefsLoaded) return;
+    setOnlineEnrich(preferences.live_lookup_enabled);
+    setInspectWebsites(preferences.inspect_websites_enabled);
+    setScanPass(preferences.auto_drift_check ? 2 : 1);
+    setTakedownChannel(preferences.default_takedown_channel || 'Domain Registrar');
+  }, [
+    prefsLoaded,
+    preferences.live_lookup_enabled,
+    preferences.inspect_websites_enabled,
+    preferences.auto_drift_check,
+    preferences.default_takedown_channel,
+  ]);
 
   const executeScan = useCallback(
     async (
@@ -123,12 +167,26 @@ export function ProteusWorkbench({
       });
 
       try {
+        const token = await getIdToken();
+        const authHeaders: Record<string, string> = token
+          ? { Authorization: `Bearer ${token}` }
+          : {};
+
+        const allowlist = parseAllowlistCsv(preferences.allowlist_csv);
+        const scanPayload = buildScanRequest(
+          targetBrand,
+          passValue,
+          onlineValue,
+          inspectValue
+        );
+        if (allowlist.length > 0) {
+          scanPayload.allowlist = allowlist;
+        }
+
         const res = await fetch('/api/scan', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(
-            buildScanRequest(targetBrand, passValue, onlineValue, inspectValue)
-          ),
+          headers: { 'Content-Type': 'application/json', ...authHeaders },
+          body: JSON.stringify(scanPayload),
         });
 
         if (!res.ok) {
@@ -171,7 +229,9 @@ export function ProteusWorkbench({
           }, 300);
         });
 
-        const resultsRes = await fetch(`/api/scan/${scanId}/results`);
+        const resultsRes = await fetch(`/api/scan/${scanId}/results`, {
+          headers: authHeaders,
+        });
         if (!resultsRes.ok) {
           const text = await resultsRes.text();
           throw new Error(`HTTP ${resultsRes.status} — ${text.slice(0, 200)}`);
@@ -187,6 +247,16 @@ export function ProteusWorkbench({
         setSelectedDomain(firstDomain);
         setActiveOsintDomain(firstDomain);
         setDossierTab('tab-overview');
+        if (user?.uid) {
+          try {
+            window.sessionStorage.setItem(`proteus_last_scan_${user.uid}`, scanId);
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        if (token) {
+          void refreshSavedScans();
+        }
       } catch (err) {
         if (!mountedRef.current) return;
         setProgress(null);
@@ -196,8 +266,100 @@ export function ProteusWorkbench({
         if (mountedRef.current) setScanning(false);
       }
     },
-    [clearPoll, onScanStart]
+    [clearPoll, getIdToken, onScanStart, preferences.allowlist_csv, refreshSavedScans, user?.uid]
   );
+
+  const loadSavedScan = useCallback(
+    async (scanId: string) => {
+      const token = await getIdToken();
+      if (!token) return;
+      clearPoll();
+      setHasStartedScan(true);
+      onScanStart?.();
+      setActiveView('view-triage');
+      setScanning(true);
+      setScanError(null);
+      setProgress(null);
+      try {
+        const res = await fetch(`/api/history/scans/${scanId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`HTTP ${res.status} — ${text.slice(0, 200)}`);
+        }
+        const raw = (await res.json()) as ScanResultsApiDto;
+        const normalized = normalizeScanResults(raw);
+        if (!mountedRef.current) return;
+        setBrandInput(normalized.brand);
+        setCurrentScanId(normalized.scan_id);
+        setCurrentData(normalized);
+        const firstDomain = normalized.findings[0]?.domain ?? null;
+        setSelectedDomain(firstDomain);
+        setActiveOsintDomain(firstDomain);
+        setDossierTab('tab-overview');
+      } catch (err) {
+        if (!mountedRef.current) return;
+        setScanError(err instanceof Error ? err.message : 'Failed to load saved scan');
+      } finally {
+        if (mountedRef.current) setScanning(false);
+      }
+    },
+    [clearPoll, getIdToken, onScanStart]
+  );
+
+  useEffect(() => {
+    if (!pendingScanLoad || mode === 'launch') return;
+    const targetId = pendingScanLoad.scanId;
+    lastRestoredRef.current = true;
+    clearPendingScanLoad();
+    void loadSavedScan(targetId);
+  }, [pendingScanLoad, mode, clearPendingScanLoad, loadSavedScan]);
+
+  useEffect(() => {
+    if (mode !== 'dashboard' || !user) return;
+    if (pendingDomainScan) {
+      const targetDomain = pendingDomainScan;
+      lastRestoredRef.current = true;
+      clearPendingDomainScan();
+      setBrandInput(targetDomain);
+      void executeScan(
+        targetDomain,
+        preferences.auto_drift_check ? 2 : scanPass,
+        prefsLoaded ? preferences.live_lookup_enabled : onlineEnrich,
+        prefsLoaded ? preferences.inspect_websites_enabled : inspectWebsites
+      );
+      return;
+    }
+    if (!lastRestoredRef.current && !currentData && !scanning && !pendingScanLoad) {
+      lastRestoredRef.current = true;
+      try {
+        const lastId = window.sessionStorage.getItem(`proteus_last_scan_${user.uid}`);
+        if (lastId) {
+          void loadSavedScan(lastId);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [
+    mode,
+    user,
+    pendingDomainScan,
+    clearPendingDomainScan,
+    executeScan,
+    preferences.auto_drift_check,
+    preferences.live_lookup_enabled,
+    preferences.inspect_websites_enabled,
+    prefsLoaded,
+    scanPass,
+    onlineEnrich,
+    inspectWebsites,
+    currentData,
+    scanning,
+    pendingScanLoad,
+    loadSavedScan,
+  ]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -366,19 +528,56 @@ export function ProteusWorkbench({
 
   const hasActiveFilter = activeFilter !== 'ALL' || searchQuery.trim().length > 0;
 
+  useEffect(() => {
+    if (!pendingAuthDomain) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !authSubmitting) {
+        setPendingAuthDomain(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingAuthDomain, authSubmitting]);
+
   const handleLaunchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!brandInput.trim() || scanning) return;
-    void executeScan(brandInput, scanPass, onlineEnrich, inspectWebsites);
+    const target = brandInput.trim();
+    if (!target || scanning) return;
+    if (onRequestDomainScan) {
+      onRequestDomainScan(target);
+      return;
+    }
+    if (!user) {
+      setPendingAuthDomain(target);
+      return;
+    }
+    void executeScan(target, scanPass, onlineEnrich, inspectWebsites);
   };
+
+  const handleAuthGateContinue = async () => {
+    if (!pendingAuthDomain || authSubmitting) return;
+    setAuthSubmitting(true);
+    try {
+      const signedInUser = await signInWithGoogle();
+      if (signedInUser) {
+        const domainToScan = pendingAuthDomain;
+        setPendingAuthDomain(null);
+        void executeScan(domainToScan, scanPass, onlineEnrich, inspectWebsites);
+      }
+    } finally {
+      if (mountedRef.current) setAuthSubmitting(false);
+    }
+  };
+
+  const showDashboard = mode === 'dashboard' || (mode !== 'launch' && hasStartedScan);
 
   return (
     <section
       id="proteus-workbench"
-      className={hasStartedScan ? 'is-dashboard' : 'is-launch'}
+      className={showDashboard ? 'is-dashboard' : 'is-launch'}
       aria-label="PROTEUS Domain Scanner"
     >
-      {!hasStartedScan ? (
+      {!showDashboard ? (
         /* ============================================================
            MINIMALIST CENTERED LAUNCH BLOCK (BEFORE SCAN RUNS)
            ============================================================ */
@@ -400,30 +599,6 @@ export function ProteusWorkbench({
               />
             </div>
 
-            <div
-              className="wb-launch-options"
-              style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}
-            >
-              <label className="toggle-switch" title="Query live public DNS and certificate data">
-                <input
-                  type="checkbox"
-                  id="online-toggle"
-                  checked={onlineEnrich}
-                  onChange={(e) => setOnlineEnrich(e.target.checked)}
-                />
-                <span>Live Enrich</span>
-              </label>
-              <label className="toggle-switch" title="Inspect candidate websites with the local browser service">
-                <input
-                  type="checkbox"
-                  id="inspect-toggle"
-                  checked={inspectWebsites}
-                  onChange={(e) => setInspectWebsites(e.target.checked)}
-                />
-                <span>Inspect Sites</span>
-              </label>
-            </div>
-
             <button
               type="submit"
               id="scan-btn"
@@ -439,9 +614,22 @@ export function ProteusWorkbench({
            FULL-SCREEN DASHBOARD (100vw ON SCAN)
            ============================================================ */
         <div className="wb-dashboard-screen">
-          {/* Compact Top Bar */}
+          {/* Sticky Compact Top Bar */}
           <header className="wb-dash-topbar">
             <div className="wb-dash-brand-bar">
+              {onNavigateHome && (
+                <a
+                  href="/"
+                  className="wb-dash-logo"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateHome();
+                  }}
+                  title="Return to PROTEUS Home"
+                >
+                  PROTEUS
+                </a>
+              )}
               <form
                 className="wb-dash-search-form"
                 onSubmit={(e) => {
@@ -518,6 +706,15 @@ export function ProteusWorkbench({
               >
                 Changes
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'view-url-risk'}
+                className={`nav-tab ${activeView === 'view-url-risk' ? 'active' : ''}`}
+                onClick={() => setActiveView('view-url-risk')}
+              >
+                URL Risk
+              </button>
             </nav>
 
             <div className="wb-dash-actions">
@@ -582,6 +779,8 @@ export function ProteusWorkbench({
                   <span>3D View</span>
                 </button>
               )}
+
+              <UserProfileButton compact />
             </div>
           </header>
 
@@ -1173,6 +1372,66 @@ export function ProteusWorkbench({
                 </div>
               </div>
             )}
+            {/* VIEW 5: FREE ZERO-API URL RISK CALCULATOR */}
+            {activeView === 'view-url-risk' && (
+              <UrlRiskEvaluator
+                defaultBrand={currentData?.brand || brandInput}
+                onRunBrandScan={(domain) => {
+                  setBrandInput(domain);
+                  void executeScan(domain, scanPass, onlineEnrich, inspectWebsites);
+                }}
+              />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Account Sign-In Gate after Start Scan */}
+      {pendingAuthDomain && (
+        <div
+          className="wb-auth-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wb-auth-gate-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !authSubmitting) {
+              setPendingAuthDomain(null);
+            }
+          }}
+        >
+          <div className="wb-auth-modal">
+            <div className="wb-auth-modal-head">
+              <h3 id="wb-auth-gate-title" className="wb-auth-modal-title">
+                Sign in to view results
+              </h3>
+              <button
+                type="button"
+                className="wb-auth-modal-close"
+                aria-label="Close sign-in dialog"
+                disabled={authSubmitting}
+                onClick={() => setPendingAuthDomain(null)}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="wb-auth-modal-desc">
+              Create an account or sign in with Google to run the domain scan for{' '}
+              <span className="wb-auth-modal-domain">{pendingAuthDomain}</span> and open your
+              report.
+            </p>
+
+            {authError && <div className="wb-auth-error">{authError}</div>}
+
+            <button
+              type="button"
+              className="wb-launch-submit wb-auth-modal-cta"
+              disabled={authSubmitting}
+              onClick={() => void handleAuthGateContinue()}
+            >
+              <LogIn size={15} aria-hidden="true" />
+              <span>{authSubmitting ? 'Connecting Google account…' : 'Continue with Google'}</span>
+            </button>
           </div>
         </div>
       )}

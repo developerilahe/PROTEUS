@@ -6,6 +6,7 @@ import {
 
 interface ProteusVoxelHeroProps {
   onOpenHowItWorks?: () => void;
+  onScrollToScanner?: () => void;
 }
 
 interface HeroSlide {
@@ -35,7 +36,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-export function ProteusVoxelHero({ onOpenHowItWorks }: ProteusVoxelHeroProps) {
+export function ProteusVoxelHero(_props: ProteusVoxelHeroProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<KineticTypingHandle | null>(null);
   const timeoutRef = useRef<number | null>(null);
@@ -155,21 +156,6 @@ export function ProteusVoxelHero({ onOpenHowItWorks }: ProteusVoxelHeroProps) {
       aria-label="PROTEUS Brand Intelligence Hero"
     >
       <div ref={mountRef} className="voxel-canvas" />
-
-      {onOpenHowItWorks && (
-        <div className="voxel-top-nav">
-          <a
-            href="/how-it-works"
-            className="voxel-how-link"
-            onClick={(e) => {
-              e.preventDefault();
-              onOpenHowItWorks();
-            }}
-          >
-            How It Works
-          </a>
-        </div>
-      )}
 
       {/* Minimal Bottom Slide Indicator */}
       <nav className="voxel-bottom-dock" aria-label="Intro sequence">

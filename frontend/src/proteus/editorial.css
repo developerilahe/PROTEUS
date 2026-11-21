@@ -1,11 +1,39 @@
 /* PROTEUS Hero & Intro Band Styles (#07080A, #101318, #4246ce, Poppins + Inter) */
 
-/* Full-viewport 3D kinetic typography hero */
+/* Sticky Site-Wide Header (#07080A / #1E2430) */
+.proteus-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  width: 100%;
+  background-color: rgba(7, 8, 10, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #1E2430;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+}
+
+.proteus-site-header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 13px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.proteus-site-header button:focus-visible,
+.proteus-site-header a:focus-visible {
+  outline: 2px solid #4246ce;
+  outline-offset: 2px;
+}
+
+/* Full-viewport 3D kinetic typography hero beneath sticky header */
 .voxel-hero {
   position: relative;
   width: 100%;
-  height: 100vh;
-  min-height: 600px;
+  height: calc(100vh - 61px);
+  min-height: 540px;
   background-color: #07080A;
   color: #b6b6b6;
   font-family: 'Poppins', 'Inter', system-ui, sans-serif;
@@ -20,11 +48,36 @@
   height: 100%;
 }
 
-.voxel-top-nav {
+.voxel-topbar {
   position: absolute;
-  top: 24px;
-  right: 28px;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 15;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.voxel-wordmark {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f3f4f8;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.voxel-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
 }
 
 .voxel-how-link {
@@ -34,14 +87,43 @@
   font-weight: 500;
   color: #cbd2e0;
   text-decoration: none;
-  padding: 6px 2px;
+  padding: 4px 0;
   border-bottom: 1px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color 140ms ease, border-color 140ms ease;
 }
 
 .voxel-how-link:hover {
   color: #ffffff;
   border-bottom-color: #4246ce;
+}
+
+.voxel-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.voxel-cta-btn {
+  appearance: none;
+  padding: 9px 18px;
+  background-color: #4246ce;
+  border: 1px solid #5559e0;
+  border-radius: 7px;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease;
+}
+
+.voxel-cta-btn:hover {
+  background-color: #5559e0;
 }
 
 .voxel-bottom-dock {
@@ -54,7 +136,7 @@
   align-items: center;
   padding: 9px 14px;
   background-color: rgba(16, 19, 24, 0.85);
-  border: 1px solid #1E2430;
+  border: 1px solid #222733;
   border-radius: 8px;
 }
 
@@ -85,60 +167,1309 @@
 }
 
 .voxel-hero button:focus-visible,
-.voxel-hero a:focus-visible {
+.voxel-hero a:focus-visible,
+.proteus-landing-flow button:focus-visible,
+.proteus-landing-flow a:focus-visible,
+.proteus-landing-flow input:focus-visible,
+.proteus-profile-modal button:focus-visible,
+.proteus-profile-modal input:focus-visible,
+.proteus-profile-modal select:focus-visible {
   outline: 2px solid #4246ce;
   outline-offset: 2px;
 }
 
 /* ============================================================
-   PLATFORM DESCRIPTION BAND (BETWEEN HERO & DOMAIN SCANNER)
+   EXECUTIVE LANDING SECTIONS (#07080A / #101318 / #4246ce / #3fd1cb)
    ============================================================ */
-.proteus-intro-band {
+.proteus-landing-flow {
   width: 100%;
-  background: radial-gradient(circle at 50% 45%, rgba(66, 70, 206, 0.08) 0%, #07080A 68%);
-  padding: clamp(72px, 9vw, 118px) 24px;
-  border-bottom: 1px solid #1E2430;
+  background-color: #07080A;
+  color: #f3f4f8;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
 }
 
-/* Flex column stacking the standalone Proteus title on top and paragraph below */
-.proteus-intro-band-inner {
-  max-width: 780px;
+.proteus-band {
+  width: 100%;
+  padding: clamp(68px, 7.5vw, 108px) 28px;
+  border-top: 1px solid #1E2430;
+}
+
+.proteus-overview-band {
+  background-color: #07080A;
+}
+
+.proteus-capabilities-band {
+  background-color: #090b10;
+}
+
+.proteus-pricing-band {
+  background-color: #07080A;
+}
+
+.proteus-band-inner {
+  max-width: 1180px;
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  text-align: center;
 }
 
-/* Standalone display heading (>= 36px, always > 30px) */
-.proteus-intro-title {
+.proteus-section-head {
+  max-width: 720px;
+  margin-bottom: 44px;
+}
+
+.proteus-section-kicker {
+  margin: 0 0 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b90ff;
+}
+
+.proteus-section-title {
   margin: 0;
   font-family: 'Poppins', 'Inter', system-ui, sans-serif;
-  font-size: clamp(2.25rem, 4.2vw, 3.35rem);
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: #f3f4f8;
+  text-wrap: balance;
+}
+
+/* Overview Split & Minimal SVG Architecture */
+.proteus-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 52px;
+  align-items: center;
+}
+
+.proteus-overview-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.proteus-overview-copy {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.proteus-overview-copy p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.72;
+  color: #a9b2c1;
+}
+
+.proteus-overview-copy strong {
+  color: #f3f4f8;
+  font-weight: 600;
+}
+
+.proteus-overview-metrics {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #1E2430;
+  border-radius: 10px;
+  background-color: #0b0e14;
+  overflow: hidden;
+}
+
+.proteus-metric-cell {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-right: 1px solid #1E2430;
+}
+
+.proteus-metric-cell:last-child {
+  border-right: none;
+}
+
+.proteus-metric-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: #f3f4f8;
 }
 
-/* Subtle cobalt-to-cyan accent bar separating title and body */
-.proteus-intro-rule {
-  width: 52px;
-  height: 2px;
-  background: linear-gradient(90deg, #4246ce 0%, #3fd1cb 100%);
-  border-radius: 999px;
+.proteus-metric-lbl {
+  font-size: 11.5px;
+  color: #7c8596;
 }
 
-/* Supporting overview paragraph anchored below the title */
-.proteus-intro-statement {
-  margin: 0;
-  max-width: 64ch;
+.proteus-overview-visual {
+  width: 100%;
+}
+
+.proteus-arch-frame {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid #1E2430;
+  background-color: #0b0e14;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.proteus-arch-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.proteus-svg-kicker {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  fill: #8b90ff;
+}
+
+.proteus-svg-title {
   font-family: 'Poppins', 'Inter', system-ui, sans-serif;
-  font-size: clamp(1rem, 1.55vw, 1.18rem);
-  font-weight: 400;
-  line-height: 1.78;
-  letter-spacing: -0.005em;
+  font-size: 14px;
+  font-weight: 600;
+  fill: #f3f4f8;
+}
+
+.proteus-svg-meta {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  fill: #7c8596;
+}
+
+.proteus-arch-flow {
+  stroke-dasharray: 28 36;
+  animation: proteusFlowTrace 9s linear infinite;
+}
+
+@keyframes proteusFlowTrace {
+  from {
+    stroke-dashoffset: 256;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proteus-arch-flow {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* Capabilities 2x2 Architectural Grid matching .cp-card grammar */
+.proteus-capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.proteus-cap-card {
+  position: relative;
+  background-color: #101318;
+  border: 1px solid #1E2430;
+  border-radius: 10px;
+  padding: 28px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  transition: border-color 160ms ease;
+}
+
+.proteus-cap-card:hover {
+  border-color: #2e364a;
+}
+
+.proteus-cap-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.proteus-cap-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #8b90ff;
+}
+
+.proteus-cap-module {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #7c8596;
+}
+
+.proteus-cap-title {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: #f3f4f8;
+}
+
+.proteus-cap-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
   color: #a9b2c1;
+  flex: 1;
+}
+
+.proteus-cap-detail {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid #1E2430;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  color: #8e98aa;
+}
+
+/* Commercial Licensing / Pricing Grid */
+.proteus-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.proteus-pricing-card {
+  position: relative;
+  background-color: #101318;
+  border: 1px solid #1E2430;
+  border-radius: 10px;
+  padding: 28px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  overflow: hidden;
+}
+
+.proteus-pricing-card.is-featured {
+  background-color: #151921;
+  border-color: #4246ce;
+}
+
+.proteus-pricing-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.proteus-pricing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.proteus-pricing-flag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b90ff;
+  white-space: nowrap;
+}
+
+.proteus-pricing-tag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b90ff;
+}
+
+.proteus-pricing-name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #f3f4f8;
+}
+
+.proteus-pricing-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proteus-pricing-amount {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: #ffffff;
+}
+
+.proteus-pricing-cadence {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #8e98aa;
+}
+
+.proteus-pricing-summary {
+  margin: 4px 0 0;
+  font-size: 13.8px;
+  line-height: 1.6;
+  color: #a9b2c1;
+}
+
+.proteus-pricing-features {
+  margin: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid #1E2430;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.proteus-pricing-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #cbd2e0;
+}
+
+.proteus-pricing-check {
+  color: #8b90ff;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.proteus-pricing-card.is-featured .proteus-pricing-check {
+  color: #8b90ff;
+}
+
+.proteus-pricing-cta {
+  width: 100%;
+  padding: 12px 18px;
+  background-color: #151921;
+  border: 1px solid #283040;
+  border-radius: 8px;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f3f4f8;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.proteus-pricing-cta:hover {
+  background-color: #1c222d;
+  border-color: #4246ce;
+}
+
+.proteus-pricing-cta.is-primary {
+  background-color: #4246ce;
+  border-color: #4246ce;
+  color: #ffffff;
+}
+
+.proteus-pricing-cta.is-primary:hover {
+  background-color: #5559e0;
+  border-color: #5559e0;
+}
+
+/* Institutional Inquiry Panel */
+.proteus-inquiry-panel {
+  margin-top: 22px;
+  background-color: #101318;
+  border: 1px solid #222733;
+  border-radius: 12px;
+  padding: 24px 26px;
+}
+
+.proteus-inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.proteus-inquiry-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f3f4f8;
+}
+
+.proteus-inquiry-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: #a9b2c1;
+}
+
+.proteus-inquiry-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.proteus-inquiry-fields input {
+  background-color: #151921;
+  border: 1px solid #222733;
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  color: #f3f4f8;
+}
+
+.proteus-inquiry-fields input::placeholder {
+  color: #7c8596;
+}
+
+.proteus-inquiry-submit,
+.proteus-inquiry-close {
+  padding: 11px 20px;
+  background-color: #4246ce;
+  border: 1px solid #4246ce;
+  border-radius: 8px;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.proteus-inquiry-close {
+  background-color: #151921;
+  border-color: #283040;
+}
+
+.proteus-inquiry-error {
+  font-size: 12.5px;
+  color: #FF5A5A;
+}
+
+.proteus-inquiry-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.proteus-mono-inline {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: #f3f4f8;
+}
+
+/* Compact Footer */
+.proteus-footer {
+  width: 100%;
+  border-top: 1px solid #1E2430;
+  background-color: #07080A;
+  padding: 24px 28px;
+}
+
+.proteus-footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.proteus-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #8e98aa;
+}
+
+.proteus-footer-wordmark {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f3f4f8;
+}
+
+.proteus-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.proteus-footer-links a {
+  font-size: 13px;
+  color: #a9b2c1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.proteus-footer-links a:hover {
+  color: #ffffff;
+}
+
+.proteus-footer-legal {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: #7c8596;
+}
+
+/* ============================================================
+   POST-LOGIN USER AVATAR BUTTON & PROFILE/PREFERENCES MODAL
+   ============================================================ */
+.proteus-user-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #283040;
+  background-color: #151921;
+  color: #f3f4f8;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.proteus-user-btn.is-compact {
+  width: 30px;
+  height: 30px;
+}
+
+.proteus-user-btn:hover {
+  border-color: #4246ce;
+  background-color: #1c222d;
+}
+
+.proteus-user-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.proteus-user-initials {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #f3f4f8;
+  line-height: 1;
+}
+
+.proteus-profile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(7, 8, 10, 0.78);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.proteus-profile-modal {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  background-color: #101318;
+  border: 1px solid #222733;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  color: #f3f4f8;
+}
+
+.proteus-profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #1E2430;
+}
+
+.proteus-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.proteus-profile-photo,
+.proteus-profile-initials {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #283040;
+  flex-shrink: 0;
+}
+
+.proteus-profile-photo {
+  object-fit: cover;
+}
+
+.proteus-profile-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #151921;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f3f4f8;
+}
+
+.proteus-profile-meta {
+  min-width: 0;
+}
+
+.proteus-profile-name {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #f3f4f8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proteus-profile-email {
+  margin: 2px 0 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  color: #8e98aa;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proteus-profile-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.proteus-profile-signout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  background: transparent;
+  border: 1px solid #283040;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #cbd2e0;
+  cursor: pointer;
+}
+
+.proteus-profile-signout:hover {
+  border-color: #4246ce;
+  color: #ffffff;
+  background-color: #151921;
+}
+
+.proteus-profile-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #7c8596;
+  cursor: pointer;
+}
+
+.proteus-profile-close:hover {
+  color: #f3f4f8;
+  background-color: #151921;
+  border-color: #222733;
+}
+
+.proteus-profile-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 24px;
+  border-bottom: 1px solid #1E2430;
+  background-color: #0b0d11;
+}
+
+.proteus-profile-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 12px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #7c8596;
+  cursor: pointer;
+}
+
+.proteus-profile-tab:hover {
+  color: #f3f4f8;
+}
+
+.proteus-profile-tab.is-active {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom-color: #4246ce;
+}
+
+.proteus-profile-body {
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.proteus-pref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.proteus-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  background-color: #151921;
+  border: 1px solid #222733;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.proteus-pref-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.proteus-pref-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3f4f8;
+}
+
+.proteus-pref-hint {
+  font-size: 11.8px;
+  line-height: 1.45;
+  color: #8e98aa;
+}
+
+.proteus-pref-switch {
+  appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: #232a38;
+  border: 1px solid #30394d;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.proteus-pref-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #cbd2e0;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.proteus-pref-switch:checked {
+  background-color: #4246ce;
+  border-color: #5559e0;
+}
+
+.proteus-pref-switch:checked::after {
+  transform: translateX(16px);
+  background-color: #ffffff;
+}
+
+.proteus-pref-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proteus-pref-select,
+.proteus-pref-input {
+  width: 100%;
+  background-color: #151921;
+  border: 1px solid #283040;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  color: #f3f4f8;
+}
+
+.proteus-pref-msg {
+  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.proteus-pref-msg.is-ok {
+  color: #6DD98A;
+  background-color: rgba(109, 217, 138, 0.08);
+  border: 1px solid rgba(109, 217, 138, 0.28);
+}
+
+.proteus-pref-msg.is-error {
+  color: #FF5A5A;
+  background-color: rgba(255, 90, 90, 0.08);
+  border: 1px solid rgba(255, 90, 90, 0.28);
+}
+
+.proteus-profile-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.proteus-pref-save {
+  padding: 10px 18px;
+  background-color: #4246ce;
+  border: 1px solid #4246ce;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.proteus-pref-save:hover:not(:disabled) {
+  background-color: #5559e0;
+}
+
+.proteus-pref-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.proteus-scans-empty {
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #7c8596;
+}
+
+.proteus-scans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.proteus-scan-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #151921;
+  border: 1px solid #222733;
+  border-radius: 8px;
+  padding: 6px 8px 6px 12px;
+}
+
+.proteus-scan-open {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #f3f4f8;
+  cursor: pointer;
+  text-align: left;
+}
+
+.proteus-scan-brand {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proteus-scan-meta {
+  font-size: 11.5px;
+  color: #7c8596;
+  white-space: nowrap;
+}
+
+.proteus-scan-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: #7c8596;
+  cursor: pointer;
+}
+
+.proteus-scan-del:hover {
+  color: #FF5A5A;
+  background-color: rgba(255, 90, 90, 0.1);
+}
+
+/* ============================================================
+   DEDICATED SIGN-IN PAGE (/signin) & ABOUT US (/how-it-works)
+   ============================================================ */
+.signin-page {
+  min-height: calc(100vh - 61px);
+  background-color: #07080A;
+  color: #f3f4f8;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.signin-page-header {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.signin-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  background-color: #101318;
+  border: 1px solid #222733;
+  border-radius: 8px;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #cbd2e0;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.signin-back-btn:hover:not(:disabled) {
+  border-color: #4246ce;
+  background-color: #151921;
+  color: #ffffff;
+}
+
+.signin-page-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px 64px;
+}
+
+.signin-card {
+  width: min(440px, 100%);
+  background-color: #101318;
+  border: 1px solid #1E2430;
+  border-radius: 12px;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.signin-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #f3f4f8;
+}
+
+.signin-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #a9b2c1;
+}
+
+.signin-domain-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 600;
+  color: #f3f4f8;
+}
+
+.signin-error {
+  font-size: 12.5px;
+  color: #FF5A5A;
+  background-color: rgba(255, 90, 90, 0.08);
+  border: 1px solid rgba(255, 90, 90, 0.25);
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+
+.signin-google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 20px;
+  background-color: #4246ce;
+  border: 1px solid #5559e0;
+  border-radius: 8px;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.signin-google-btn:hover:not(:disabled) {
+  background-color: #5559e0;
+}
+
+.signin-google-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* About Us Section under How It Works */
+.about-page-wrap {
+  width: 100%;
+  background-color: #07080A;
+  color: #f3f4f8;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  border-top: 1px solid #1E2430;
+}
+
+.about-section {
+  padding: clamp(64px, 7vw, 100px) 28px;
+}
+
+.about-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.about-kicker {
+  margin: 0 0 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b90ff;
+}
+
+.about-title {
+  margin: 0;
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #f3f4f8;
+}
+
+.about-narrative {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about-narrative p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #a9b2c1;
+}
+
+.about-narrative strong {
+  color: #f3f4f8;
+  font-weight: 600;
+}
+
+.about-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.about-principle-card {
+  background-color: #101318;
+  border: 1px solid #1E2430;
+  border-radius: 10px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-principle-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f3f4f8;
+}
+
+.about-principle-body {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.65;
+  color: #a9b2c1;
+}
+
+.about-cta-bar {
+  background-color: #101318;
+  border: 1px solid #1E2430;
+  border-radius: 10px;
+  padding: 26px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.about-cta-title {
+  margin: 0 0 4px;
+  font-size: 17.5px;
+  font-weight: 600;
+  color: #f3f4f8;
+}
+
+.about-cta-copy {
+  margin: 0;
+  font-size: 13.8px;
+  color: #a9b2c1;
+}
+
+.about-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.about-btn-primary,
+.about-btn-secondary {
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.about-btn-primary {
+  background-color: #4246ce;
+  border: 1px solid #5559e0;
+  color: #ffffff;
+}
+
+.about-btn-primary:hover {
+  background-color: #5559e0;
+}
+
+.about-btn-secondary {
+  background-color: #151921;
+  border: 1px solid #283040;
+  color: #cbd2e0;
+}
+
+.about-btn-secondary:hover {
+  border-color: #4246ce;
+  color: #ffffff;
+}
+
+@media (max-width: 1040px) {
+  .proteus-pricing-grid {
+    grid-template-columns: 1fr;
+  }
+  .proteus-overview-grid,
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .about-principles {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .proteus-site-header-inner,
+  .voxel-topbar {
+    padding: 12px 18px;
+    gap: 14px;
+  }
+  .voxel-nav-links {
+    display: none;
+  }
+  .proteus-capabilities-grid {
+    grid-template-columns: 1fr;
+  }
+  .proteus-overview-metrics {
+    grid-template-columns: 1fr;
+  }
+  .proteus-metric-cell {
+    border-right: none;
+    border-bottom: 1px solid #1E2430;
+  }
+  .proteus-metric-cell:last-child {
+    border-bottom: none;
+  }
+  .proteus-inquiry-fields {
+    grid-template-columns: 1fr;
+  }
 }

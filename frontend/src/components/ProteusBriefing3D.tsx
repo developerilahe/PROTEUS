@@ -171,6 +171,10 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
         </button>
       )}
 
+      <a href="#about-us" className="pb-about-jump">
+        <span>About Us</span>
+      </a>
+
       {/* Top-Center Section Title */}
       <header className="pb-header-box">
         <h1 className="pb-header-title">How It Works</h1>
