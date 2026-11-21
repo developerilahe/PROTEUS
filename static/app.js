@@ -93,6 +93,7 @@ async function runScan() {
         }
 
         currentData = await resultsRes.json();
+        normalizeFindings(currentData);
         console.log("PROTEUS scan complete:", currentData);
 
         if (progressContainer) progressContainer.classList.add("hidden");
@@ -187,6 +188,12 @@ function importanceClass(imp) {
     return "imp-low";
 }
 
+function titleCase(value) {
+    return String(value ?? "")
+        .toLowerCase()
+        .replace(/(^|\s)\S/g, ch => ch.toUpperCase());
+}
+
 function renderKPIs() {
     const bar = document.getElementById("kpi-bar");
     if (!bar || !currentData) return;
@@ -225,7 +232,7 @@ function renderTriageList() {
         filtered = filtered.filter(f =>
             f.domain.toLowerCase().includes(q) ||
             (f.candidate && f.candidate.technique || "").toLowerCase().includes(q) ||
-            (f.candidate && f.candidate.technique.replace("_", " ").title() || "").toLowerCase().includes(q)
+            (f.candidate && titleCase(f.candidate.technique.replace("_", " ")) || "").toLowerCase().includes(q)
         );
     }
 
@@ -244,7 +251,7 @@ function renderTriageList() {
             : f.status === "UNRESOLVED" ? "badge mute"
             : "badge";
 
-        const techniqueLabel = f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label;
+        const techniqueLabel = f.candidate ? titleCase(f.candidate.technique.replace("_", " ")) : f.technique_label;
         const initialImportance = f.candidate ? f.candidate.importance : f.initial_importance;
         const initialWeight = f.candidate ? f.candidate.weight : f.initial_weight;
 
@@ -282,6 +289,12 @@ function switchDossierTab(tabId) {
     const pane = document.getElementById(tabId);
     if (tab) tab.classList.add("active");
     if (pane) pane.classList.add("active");
+}
+
+function normalizeFindings(data) {
+    (data.findings || []).forEach(f => {
+        if (!f.domain && f.candidate) f.domain = f.candidate.domain;
+    });
 }
 
 function escapeHtml(value) {
@@ -455,7 +468,7 @@ function renderDossier(f) {
                 Name Similarity ${f.similarity_pct}% · ${f.mutation_type}
             </div>
             <div class="technique-banner ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}">
-                <span class="technique-name">${f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label}</span>
+                <span class="technique-name">${f.candidate ? titleCase(f.candidate.technique.replace("_", " ")) : f.technique_label}</span>
                 <span class="technique-meta">Initial importance: <strong>${f.candidate ? f.candidate.importance : f.initial_importance}</strong> · Initial heuristic weight: <strong>${f.candidate ? f.candidate.weight : f.initial_weight}/100</strong> · <em>Adjusted by context & observed evidence</em></span>
             </div>
         </div>
@@ -521,6 +534,7 @@ function renderDossier(f) {
                 <div class="data-block">
                     <div class="data-row"><span class="data-label">Source</span><span>${dataSource}</span></div>
                 </div>
+                `}
             </div>
 
             <div id="tab-network" class="tab-pane">
@@ -601,7 +615,7 @@ function renderHistory() {
                 <span class="badge drift">DRIFT DETECTED</span>
             </div>
             <div class="technique-tag ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}" style="margin-bottom:12px;">
-                ${f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
+                ${f.candidate ? titleCase(f.candidate.technique.replace("_", " ")) : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
             </div>
             <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">Scan #1</div>
             <div style="font-family:var(--font-data); font-size:13px; color:var(--text-dim); margin-bottom:12px;">
@@ -635,7 +649,7 @@ function renderHistory() {
                 <span class="badge" style="background:var(--watch); color:var(--bg);">PRECRIME</span>
             </div>
             <div class="technique-tag ${importanceClass(f.candidate ? f.candidate.importance : f.initial_importance)}" style="margin-bottom:12px;">
-                ${f.candidate ? f.candidate.technique.replace("_", " ").title() : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
+                ${f.candidate ? titleCase(f.candidate.technique.replace("_", " ")) : f.technique_label} · ${f.candidate ? f.candidate.importance : f.initial_importance} (${f.candidate ? f.candidate.weight : f.initial_weight}/100)
             </div>
             <div style="font-family:var(--font-data); font-size:11px; color:var(--text-mute); margin-bottom:6px; text-transform:uppercase;">PreCrime Risk</div>
             <div style="font-family:var(--font-data); font-size:13px; color:var(--watch);">
@@ -825,7 +839,7 @@ function renderOsintMatrixView() {
             <select id="osint-domain-select" onchange="activeOsintDomain = this.value; renderOsintMatrixView();">
                 ${selectorOptions}
             </select>
-            <span class="badge">${target.tier} · ${target.score}/100 · ${target.candidate ? target.candidate.technique.replace("_", " ").title() : target.technique_label}</span>
+            <span class="badge">${target.tier} · ${target.score}/100 · ${target.candidate ? titleCase(target.candidate.technique.replace("_", " ")) : target.technique_label}</span>
         </div>
         ${currentData.online_enrich && target.enrichment ? reputationRows(target.enrichment.reputation)
             + liveDnsRows(target.enrichment) + liveIpRows(target.enrichment.infrastructure) : `
