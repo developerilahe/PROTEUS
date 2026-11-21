@@ -1,11 +1,12 @@
 {
-  "projectId": "phrasal-quanta-q6gf7",
-  "appId": "1:835843970674:web:49629f2aff42e99b7054eb",
-  "apiKey": "AIzaSyCIK-23s-OMBX6bil4mCV6UQs4OoB2bAik",
-  "authDomain": "phrasal-quanta-q6gf7.firebaseapp.com",
-  "storageBucket": "phrasal-quanta-q6gf7.firebasestorage.app",
-  "messagingSenderId": "835843970674",
+  "projectId": "dogwood-signer-z3skh",
+  "appId": "1:425668365965:web:1ce5999677fbd75a781cc4",
+  "apiKey": "AIzaSyDw1-uiIP6Grl-CjXHR0HMUWeugNjWK1ps",
+  "authDomain": "dogwood-signer-z3skh.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-proteus-b74f8a45-29d8-4fc7-b9da-bef98c0c7e55",
+  "storageBucket": "dogwood-signer-z3skh.firebasestorage.app",
+  "messagingSenderId": "425668365965",
   "measurementId": "",
-  "oAuthClientId": "835843970674-knnjjv7b3ob85uu84j9sp2r75huun1uc.apps.googleusercontent.com",
+  "oAuthClientId": "425668365965-2div1j2764ekcnatbvf5i0b5affbf3ct.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

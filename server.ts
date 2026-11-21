@@ -1,3 +1,7 @@
+import dotenv from 'dotenv';
+dotenv.config({ override: true });
+import dns from 'node:dns';
+dns.setDefaultResultOrder('ipv4first');
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -43,6 +47,7 @@ import { evaluateUrlRisk } from './server/url-risk.ts';
 import {
   AiConfigurationError,
   AiRateLimitError,
+  askProteusAssistant,
   assertWithinAiRateLimit,
   explainDomainTelemetry,
   formatGeminiUpstreamError,
@@ -610,6 +615,61 @@ async function startServer() {
         history,
       });
       res.json(explanation);
+    } catch (error) {
+      if (error instanceof AiRateLimitError) {
+        res.status(429).json({ detail: error.message });
+        return;
+      }
+      if (error instanceof AiConfigurationError) {
+        res.status(503).json({ detail: error.message });
+        return;
+      }
+      const formatted = formatGeminiUpstreamError(error);
+      res.status(formatted.status).json({ detail: formatted.detail });
+    }
+  });
+
+  app.post('/api/ai/assistant', optionalAuth, async (req: AuthRequest, res: Response) => {
+    const clientIp =
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0]?.trim()
+        : '') ||
+      req.ip ||
+      'unknown';
+
+    const raw = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+    const message = typeof raw.message === 'string' ? raw.message.trim() : '';
+    const history = Array.isArray(raw.history)
+      ? raw.history
+          .filter(
+            (item): item is { role: 'user' | 'assistant'; text: string } =>
+              Boolean(item) &&
+              typeof item === 'object' &&
+              ((item as { role?: unknown }).role === 'user' ||
+                (item as { role?: unknown }).role === 'assistant') &&
+              typeof (item as { text?: unknown }).text === 'string'
+          )
+          .slice(-8)
+      : [];
+    const contextObj =
+      raw.context && typeof raw.context === 'object'
+        ? (raw.context as Record<string, unknown>)
+        : {};
+    const route = typeof contextObj.route === 'string' ? contextObj.route.trim() : undefined;
+
+    if (!message) {
+      res.status(422).json({ detail: 'message must be a non-empty string' });
+      return;
+    }
+
+    try {
+      assertWithinAiRateLimit(clientIp);
+      const result = await askProteusAssistant({
+        message,
+        history,
+        context: { route },
+      });
+      res.json(result);
     } catch (error) {
       if (error instanceof AiRateLimitError) {
         res.status(429).json({ detail: error.message });

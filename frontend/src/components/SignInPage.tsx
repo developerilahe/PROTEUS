@@ -15,7 +15,7 @@ export function SignInPage({
   onBackHome,
   showHeader = false,
 }: SignInPageProps) {
-  const { signInWithGoogle, authError } = useAuth();
+  const { signInWithGoogle, authError, continueAsGuest } = useAuth();
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const handleGoogleSignIn = async () => {
@@ -29,6 +29,12 @@ export function SignInPage({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleContinueAsGuest = () => {
+    if (submitting) return;
+    continueAsGuest();
+    onSuccess();
   };
 
   return (
@@ -82,6 +88,17 @@ export function SignInPage({
           >
             <LogIn size={16} aria-hidden="true" />
             <span>{submitting ? 'Connecting Google account…' : 'Sign in with Google'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="signin-guest-btn"
+            disabled={submitting}
+            onClick={handleContinueAsGuest}
+          >
+            {pendingDomain
+              ? `Continue without signing in & scan ${pendingDomain}`
+              : 'Continue without signing in'}
           </button>
         </div>
       </div>

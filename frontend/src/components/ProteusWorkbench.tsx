@@ -56,6 +56,7 @@ interface ProteusWorkbenchProps {
   onExitDashboard?: () => void;
   onBackTo3D?: () => void;
   onNavigateHome?: () => void;
+  onOpenSignIn?: () => void;
   externalBrandRequest?: ExternalBrandScanRequest | null;
 }
 
@@ -66,6 +67,7 @@ export function ProteusWorkbench({
   onExitDashboard,
   onBackTo3D,
   onNavigateHome,
+  onOpenSignIn,
   externalBrandRequest,
 }: ProteusWorkbenchProps) {
   const [hasStartedScan, setHasStartedScan] = useState<boolean>(mode === 'dashboard');
@@ -97,7 +99,8 @@ export function ProteusWorkbench({
   const [reportText, setReportText] = useState<string>('');
   const [copiedNote, setCopiedNote] = useState<boolean>(false);
 
-  const { user, authError, signInWithGoogle, getIdToken } = useAuth();
+  const { user, authError, guestSession, signInWithGoogle, continueAsGuest, getIdToken } =
+    useAuth();
   const {
     preferences,
     prefsLoaded,
@@ -317,7 +320,7 @@ export function ProteusWorkbench({
   }, [pendingScanLoad, mode, clearPendingScanLoad, loadSavedScan]);
 
   useEffect(() => {
-    if (mode !== 'dashboard' || !user) return;
+    if (mode !== 'dashboard' || (!user && !guestSession)) return;
     if (pendingDomainScan) {
       const targetDomain = pendingDomainScan;
       lastRestoredRef.current = true;
@@ -331,7 +334,7 @@ export function ProteusWorkbench({
       );
       return;
     }
-    if (!lastRestoredRef.current && !currentData && !scanning && !pendingScanLoad) {
+    if (user?.uid && !lastRestoredRef.current && !currentData && !scanning && !pendingScanLoad) {
       lastRestoredRef.current = true;
       try {
         const lastId = window.sessionStorage.getItem(`proteus_last_scan_${user.uid}`);
@@ -345,6 +348,7 @@ export function ProteusWorkbench({
   }, [
     mode,
     user,
+    guestSession,
     pendingDomainScan,
     clearPendingDomainScan,
     executeScan,
@@ -547,7 +551,7 @@ export function ProteusWorkbench({
       onRequestDomainScan(target);
       return;
     }
-    if (!user) {
+    if (!user && !guestSession) {
       setPendingAuthDomain(target);
       return;
     }
@@ -567,6 +571,14 @@ export function ProteusWorkbench({
     } finally {
       if (mountedRef.current) setAuthSubmitting(false);
     }
+  };
+
+  const handleAuthGateGuestContinue = () => {
+    if (!pendingAuthDomain || authSubmitting) return;
+    const domainToScan = pendingAuthDomain;
+    continueAsGuest();
+    setPendingAuthDomain(null);
+    void executeScan(domainToScan, scanPass, onlineEnrich, inspectWebsites);
   };
 
   const showDashboard = mode === 'dashboard' || (mode !== 'launch' && hasStartedScan);
@@ -780,7 +792,16 @@ export function ProteusWorkbench({
                 </button>
               )}
 
-              <UserProfileButton compact />
+              {user ? (
+                <UserProfileButton compact />
+              ) : (
+                onOpenSignIn && (
+                  <button type="button" className="btn-outline" onClick={onOpenSignIn}>
+                    <LogIn size={12} aria-hidden="true" />
+                    <span>Sign in</span>
+                  </button>
+                )
+              )}
             </div>
           </header>
 
@@ -1431,6 +1452,15 @@ export function ProteusWorkbench({
             >
               <LogIn size={15} aria-hidden="true" />
               <span>{authSubmitting ? 'Connecting Google account…' : 'Continue with Google'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="wb-auth-modal-secondary"
+              disabled={authSubmitting}
+              onClick={handleAuthGateGuestContinue}
+            >
+              Continue without signing in
             </button>
           </div>
         </div>

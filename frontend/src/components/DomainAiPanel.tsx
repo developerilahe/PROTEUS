@@ -94,10 +94,14 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
         { role: 'assistant' as const, text: t.response.answer },
       ]);
 
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 28000);
+
       try {
         const res = await fetch('/api/ai/explain-domain', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             domain: targetDomain,
             question: trimmedQuestion || undefined,
@@ -141,9 +145,14 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
         }
       } catch (err) {
         if (activeDomainRef.current === targetDomain) {
-          setError(err instanceof Error ? err.message : 'Unable to run AI explanation.');
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            setError('AI explanation timed out waiting for a response. Please try again.');
+          } else {
+            setError(err instanceof Error ? err.message : 'Unable to run AI explanation.');
+          }
         }
       } finally {
+        window.clearTimeout(timeoutId);
         setLoading(false);
       }
     },

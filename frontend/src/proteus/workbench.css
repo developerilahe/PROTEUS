@@ -2663,6 +2663,31 @@
   gap: 8px;
 }
 
+#proteus-workbench .wb-auth-modal-secondary {
+  width: 100%;
+  padding: 11px 16px;
+  background: #151921;
+  color: #cbd2e0;
+  border: 1px solid #283040;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+#proteus-workbench .wb-auth-modal-secondary:hover:not(:disabled) {
+  border-color: #4246ce;
+  background: #191f2a;
+  color: #ffffff;
+}
+
+#proteus-workbench .wb-auth-modal-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* ============================================================
    URL RISK & SEVERITY CALCULATOR VIEW
    ============================================================ */

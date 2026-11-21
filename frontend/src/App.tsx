@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DemoDashboardPreview } from './components/DemoDashboardPreview.tsx';
+import { FloatingAiAssistant } from './components/FloatingAiAssistant.tsx';
 import { ProteusAboutUs } from './components/ProteusAboutUs.tsx';
 import { ProteusBriefing3D } from './components/ProteusBriefing3D.tsx';
 import { ProteusLandingSections } from './components/ProteusLandingSections.tsx';
@@ -47,7 +48,7 @@ function AppContent({
   workbenchRef,
   brandRequest,
 }: AppContentProps) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, guestSession } = useAuth();
   const { pendingDomainScan, queueDomainScan } = useAccount();
 
   useEffect(() => {
@@ -59,13 +60,13 @@ function AppContent({
   const handleRequestDomainScan = useCallback(
     (domain: string) => {
       queueDomainScan(domain);
-      if (user) {
+      if (user || guestSession) {
         navigateTo('/dashboard');
       } else {
         navigateTo('/signin');
       }
     },
-    [queueDomainScan, user, navigateTo]
+    [queueDomainScan, user, guestSession, navigateTo]
   );
 
   const isBriefingRoute = route === '/how-it-works' || route === '/demo';
@@ -139,12 +140,13 @@ function AppContent({
             >
               Loading workspace…
             </div>
-          ) : user ? (
+          ) : user || guestSession ? (
             <ProteusWorkbench
               mode="dashboard"
               onExitDashboard={() => navigateHome('workbench')}
               onBackTo3D={() => navigateTo('/how-it-works')}
               onNavigateHome={() => navigateHome()}
+              onOpenSignIn={() => navigateTo('/signin')}
               externalBrandRequest={brandRequest}
             />
           ) : (
@@ -156,6 +158,7 @@ function AppContent({
             />
           ))}
       </main>
+      <FloatingAiAssistant route={route} />
       <UserProfileModal />
     </>
   );

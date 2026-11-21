@@ -1274,6 +1274,34 @@
   cursor: not-allowed;
 }
 
+.signin-guest-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 18px;
+  background-color: #151921;
+  border: 1px solid #283040;
+  border-radius: 8px;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #cbd2e0;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.signin-guest-btn:hover:not(:disabled) {
+  border-color: #4246ce;
+  background-color: #191f2a;
+  color: #ffffff;
+}
+
+.signin-guest-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* About Us Section under How It Works */
 .about-page-wrap {
   width: 100%;
