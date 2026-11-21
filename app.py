@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -304,7 +305,7 @@ def _threat_intel_from_enrichment(enrichment) -> dict[str, Any] | None:
     return None
 
 
-async def run_scan_job(scan_id: UUID):
+async def _run_scan_job(scan_id: UUID):
     job = scan_jobs[scan_id]
     req = job.request
     job.state = ScanJobState.RUNNING
@@ -330,7 +331,11 @@ async def run_scan_job(scan_id: UUID):
         job.progress_pct = int((i + 1) / len(candidates) * 100)
         job.updated_at = datetime.now(timezone.utc)
 
-        facts, enrichment = resolver.resolve(c.registrable, c.registrable)
+        # Live enrichment performs blocking DNS/HTTP work. Run it in a worker
+        # thread so status polling and the UI remain responsive during a scan.
+        facts, enrichment = await asyncio.to_thread(
+            resolver.resolve, c.registrable, c.registrable
+        )
         threat_intel = _threat_intel_from_enrichment(enrichment)
         threat_intel_by_domain[c.domain] = threat_intel
         threat_intel_by_domain.setdefault(c.registrable, threat_intel)
@@ -526,6 +531,21 @@ async def run_scan_job(scan_id: UUID):
     job.current_step = "complete"
     job.completed_at = datetime.now(timezone.utc)
     job.updated_at = job.completed_at
+
+
+async def run_scan_job(scan_id: UUID):
+    """Run a scan and always leave a terminal state if it fails unexpectedly."""
+    try:
+        await _run_scan_job(scan_id)
+    except Exception as exc:  # noqa: BLE001 - surface unexpected scan failures
+        job = scan_jobs.get(scan_id)
+        if job is not None:
+            job.state = ScanJobState.FAILED
+            job.error = f"{type(exc).__name__}: {exc}"
+            job.current_step = "failed"
+            job.updated_at = datetime.now(timezone.utc)
+            job.completed_at = job.updated_at
+        raise
 
 
 @app.post("/api/scan", response_model=ScanResponse)

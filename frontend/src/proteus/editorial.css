@@ -1,0 +1,144 @@
+/* PROTEUS Hero & Intro Band Styles (#07080A, #101318, #4246ce, Poppins + Inter) */
+
+/* Full-viewport 3D kinetic typography hero */
+.voxel-hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 600px;
+  background-color: #07080A;
+  color: #b6b6b6;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+  border-bottom: 1px solid #1E2430;
+}
+
+.voxel-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.voxel-top-nav {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 15;
+}
+
+.voxel-how-link {
+  display: inline-block;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #cbd2e0;
+  text-decoration: none;
+  padding: 6px 2px;
+  border-bottom: 1px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.voxel-how-link:hover {
+  color: #ffffff;
+  border-bottom-color: #4246ce;
+}
+
+.voxel-bottom-dock {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  padding: 9px 14px;
+  background-color: rgba(16, 19, 24, 0.85);
+  border: 1px solid #1E2430;
+  border-radius: 8px;
+}
+
+.voxel-slide-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voxel-slide-dot {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  border: none;
+  padding: 0;
+  background-color: #262d3b;
+  cursor: pointer;
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.voxel-slide-dot:hover {
+  background-color: rgba(182, 192, 210, 0.6);
+}
+
+.voxel-slide-dot.is-active {
+  width: 26px;
+  background-color: #4246ce;
+}
+
+.voxel-hero button:focus-visible,
+.voxel-hero a:focus-visible {
+  outline: 2px solid #4246ce;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   PLATFORM DESCRIPTION BAND (BETWEEN HERO & DOMAIN SCANNER)
+   ============================================================ */
+.proteus-intro-band {
+  width: 100%;
+  background: radial-gradient(circle at 50% 45%, rgba(66, 70, 206, 0.08) 0%, #07080A 68%);
+  padding: clamp(72px, 9vw, 118px) 24px;
+  border-bottom: 1px solid #1E2430;
+}
+
+/* Flex column stacking the standalone Proteus title on top and paragraph below */
+.proteus-intro-band-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+/* Standalone display heading (>= 36px, always > 30px) */
+.proteus-intro-title {
+  margin: 0;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: clamp(2.25rem, 4.2vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #f3f4f8;
+}
+
+/* Subtle cobalt-to-cyan accent bar separating title and body */
+.proteus-intro-rule {
+  width: 52px;
+  height: 2px;
+  background: linear-gradient(90deg, #4246ce 0%, #3fd1cb 100%);
+  border-radius: 999px;
+}
+
+/* Supporting overview paragraph anchored below the title */
+.proteus-intro-statement {
+  margin: 0;
+  max-width: 64ch;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  font-size: clamp(1rem, 1.55vw, 1.18rem);
+  font-weight: 400;
+  line-height: 1.78;
+  letter-spacing: -0.005em;
+  color: #a9b2c1;
+}

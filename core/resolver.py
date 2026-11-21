@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from concurrent.futures import ThreadPoolExecutor
+import time
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -11,12 +12,36 @@ from .enrichment.cache import EnrichmentCache
 from .enrichment.certificates import lookup_certificates
 from .enrichment.dns import lookup_dns
 from .enrichment.infrastructure import lookup_ip
-from .enrichment.models import DomainEnrichment, IpInfrastructure, LookupResult, LookupStatus
+from .enrichment.models import (
+    DnsEnrichment,
+    DomainEnrichment,
+    IpInfrastructure,
+    LookupResult,
+    LookupStatus,
+)
 from .enrichment.names import ascii_hostname
 from .enrichment.rdap import lookup_rdap
 from .enrichment.reputation import lookup_reputation
 from .models import DnsFacts, Resolver
 from .normalize import from_ascii, registrable_domain, to_ascii
+
+
+# Whole-scan and per-domain live lookup budgets. Each lookup helper applies its
+# own HTTP/socket timeout; these budgets ensure a stalled provider cannot hold
+# an entire scan open indefinitely. The scan remains useful when a provider is
+# slow: unfinished lookups are recorded as timed out and the scan continues with
+# whatever evidence was collected.
+LIVE_SCAN_BUDGET = 12.0
+LIVE_DOMAIN_BUDGET = 3.0
+
+
+def _timed_out_lookup(source: str) -> LookupResult:
+    return LookupResult(
+        LookupStatus.LOOKUP_FAILED,
+        source=source,
+        checked_at=datetime.now(timezone.utc).isoformat(),
+        detail="Lookup timed out",
+    )
 
 
 COUNTRY_INFO: dict[str, tuple[str, float, float]] = {
@@ -131,6 +156,7 @@ class DynamicResolver:
         self._fixture = None if self.online else FixtureResolver(fixture_path)
         self._cache = cache if cache is not None else EnrichmentCache()
         self._live_attempts = 0
+        self._live_deadline: float | None = None
 
     def lookup(self, registrable: str) -> DnsFacts | None:
         facts, _ = self.resolve(registrable, registrable)
@@ -155,28 +181,114 @@ class DynamicResolver:
             return DomainEnrichment(
                 to_ascii(domain), to_ascii(registrable), collection_note="Invalid hostname"
             )
-        if self._live_attempts >= self.LIVE_CAP:
+        if self._live_deadline is None:
+            self._live_deadline = time.monotonic() + LIVE_SCAN_BUDGET
+        remaining = self._live_deadline - time.monotonic()
+        if remaining <= 0 or self._live_attempts >= self.LIVE_CAP:
             return DomainEnrichment(hostname, base, collection_note="Scan lookup budget reached")
 
         self._live_attempts += 1
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            dns_future = pool.submit(lookup_dns, hostname, timeout=2, cache=self._cache)
-            rdap_future = pool.submit(lookup_rdap, base, cache=self._cache)
-            reputation_future = pool.submit(lookup_reputation, hostname, cache=self._cache)
-            certificate_future = pool.submit(lookup_certificates, hostname, cache=self._cache)
-            dns = dns_future.result()
-            addresses = dict.fromkeys((*(dns.a.data or ()), *(dns.aaaa.data or ())))
-            skipped = LookupResult(LookupStatus.NOT_COLLECTED, detail="IP lookup budget reached")
-            infrastructure = tuple(
-                lookup_ip(ip, timeout=3, cache=self._cache)
-                if index < self.IP_CAP else IpInfrastructure(ip, registration=skipped, ptr=skipped)
-                for index, ip in enumerate(addresses)
+        budget = max(0.1, min(LIVE_DOMAIN_BUDGET, remaining))
+        deadline = time.monotonic() + budget
+        pool = ThreadPoolExecutor(max_workers=4)
+        ip_pool = None
+        try:
+            futures = {
+                "dns": pool.submit(lookup_dns, hostname, timeout=2, cache=self._cache),
+                "rdap": pool.submit(lookup_rdap, base, cache=self._cache),
+                "reputation": pool.submit(lookup_reputation, hostname, cache=self._cache),
+                "certificates": pool.submit(lookup_certificates, hostname, cache=self._cache),
+            }
+            done, pending = wait(futures.values(), timeout=budget)
+            for future in pending:
+                future.cancel()
+
+            def settled(name: str, source: str, fallback):
+                future = futures[name]
+                if future not in done:
+                    return fallback
+                try:
+                    return future.result()
+                except Exception as exc:  # noqa: BLE001 - one provider must not kill a scan
+                    return LookupResult(
+                        LookupStatus.LOOKUP_FAILED,
+                        source=source,
+                        checked_at=datetime.now(timezone.utc).isoformat(),
+                        detail=type(exc).__name__,
+                    )
+
+            def settled_dns() -> DnsEnrichment:
+                future = futures["dns"]
+                if future not in done:
+                    return DnsEnrichment(a=_timed_out_lookup("System DNS"))
+                try:
+                    return future.result()
+                except Exception:  # noqa: BLE001 - keep the scan alive
+                    return DnsEnrichment(a=_timed_out_lookup("System DNS"))
+
+            dns = settled_dns()
+            addresses = list(
+                dict.fromkeys((*(dns.a.data or ()), *(dns.aaaa.data or ())))
             )
+            skipped = LookupResult(
+                LookupStatus.NOT_COLLECTED, detail="IP lookup budget reached"
+            )
+            infrastructure: list[IpInfrastructure] = []
+            if addresses:
+                ip_budget = deadline - time.monotonic()
+                if ip_budget > 0:
+                    ip_pool = ThreadPoolExecutor(
+                        max_workers=min(self.IP_CAP, len(addresses))
+                    )
+                    ip_futures = {
+                        ip: ip_pool.submit(
+                            lookup_ip, ip, timeout=2, cache=self._cache
+                        )
+                        for ip in addresses[: self.IP_CAP]
+                    }
+                    ip_done, ip_pending = wait(
+                        ip_futures.values(), timeout=ip_budget
+                    )
+                    for future in ip_pending:
+                        future.cancel()
+                    for ip in addresses:
+                        future = ip_futures.get(ip)
+                        if future is not None and future in ip_done:
+                            try:
+                                infrastructure.append(future.result())
+                                continue
+                            except Exception:  # noqa: BLE001 - keep the scan alive
+                                pass
+                        infrastructure.append(
+                            IpInfrastructure(ip, registration=skipped, ptr=skipped)
+                        )
+                else:
+                    infrastructure = [
+                        IpInfrastructure(ip, registration=skipped, ptr=skipped)
+                        for ip in addresses
+                    ]
+
             return DomainEnrichment(
-                hostname, base, rdap=rdap_future.result(), dns=dns,
-                reputation=reputation_future.result(), certificates=certificate_future.result(),
-                infrastructure=infrastructure,
+                hostname,
+                base,
+                rdap=settled("rdap", "RDAP", _timed_out_lookup("RDAP")),
+                dns=dns,
+                reputation=settled(
+                    "reputation", "Reputation", _timed_out_lookup("Reputation")
+                ),
+                certificates=settled(
+                    "certificates",
+                    "Certificates",
+                    _timed_out_lookup("Certificates"),
+                ),
+                infrastructure=tuple(infrastructure),
             )
+        finally:
+            # Do not wait for a provider that ignored its own timeout. Hung
+            # worker threads are left to finish, but they cannot block the scan.
+            pool.shutdown(wait=False, cancel_futures=True)
+            if ip_pool is not None:
+                ip_pool.shutdown(wait=False, cancel_futures=True)
 
 
 class NoopResolver:

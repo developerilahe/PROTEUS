@@ -1,0 +1,374 @@
+export type Tier = 'CRITICAL' | 'HIGH' | 'WATCH' | 'LOW';
+
+export type FindingStatus =
+  | 'LIVE INFRA'
+  | 'FIXTURE'
+  | 'DRIFT DETECTED'
+  | 'UNRESOLVED';
+
+export type ScanStatus = 'pending' | 'running' | 'complete' | 'failed';
+
+export interface CandidateDto {
+  domain: string;
+  ascii_form: string;
+  registrable: string;
+  family: string;
+  rule: string;
+  technique: string;
+  importance: string;
+  weight: number;
+  provenance: Record<string, string>;
+}
+
+export interface SignalDto {
+  key: string;
+  label: string;
+  points: number;
+  evidence: string;
+  provenance?: string;
+}
+
+export interface DnsFactsDto {
+  a_records: string[];
+  aaaa_records: string[];
+  mx_records: string[];
+  ns_records: string[];
+  spf: string | null;
+  dmarc: string | null;
+  created_days_ago: number | null;
+  registrar: string | null;
+  asn: string | null;
+  asn_org: string | null;
+  country: string | null;
+  region: string | null;
+  netblock: string | null;
+  infra_role: string | null;
+  rdns: string | null;
+  abuse_contact: string | null;
+  past_ips: Array<{ ip: string; seen: string }>;
+  tls_issuer: string | null;
+  tls_subject: string | null;
+  tls_sans: string[];
+  tls_not_before: string | null;
+  tls_not_after: string | null;
+  tls_fingerprint: string | null;
+  tls_observed_at: string | null;
+  source: string;
+  dns_status: string;
+  observed_at: string | null;
+}
+
+export interface OsintNewsItem {
+  source: string;
+  type: string;
+  sentiment: string;
+  kind: string;
+  title: string;
+  summary: string;
+  date: string;
+  link: string;
+}
+
+export interface OsintLinkItem {
+  source: string;
+  url: string;
+  desc: string;
+}
+
+export interface OsintMatrixSection {
+  category: string;
+  relevance: string;
+  sources: Array<{
+    name: string;
+    tag: string;
+    link: string;
+    conclusion: string;
+  }>;
+}
+
+export interface DnaDto {
+  similarity_pct: number;
+  logo_match: boolean;
+  login_form: boolean;
+  visual_match: boolean;
+  matched_phrases: string[];
+  scan_pass: number;
+  basis?: string;
+  synthetic?: boolean;
+}
+
+export interface DriftDataDto {
+  before: string;
+  after: string;
+  first_seen: string;
+  observed_at: string;
+  basis?: string;
+  synthetic?: boolean;
+}
+
+export interface TimelineEventDto {
+  time: string;
+  kind: string;
+  event: string;
+  source?: string;
+  synthetic?: boolean;
+  observed_at?: string;
+  valid_from?: string;
+  valid_to?: string;
+}
+
+export interface BusinessImpactDto {
+  impact_level: string;
+  harm_categories: string[];
+  financial_exposure_level: string;
+  reputation_damage_potential: string;
+  affected_stakeholders: string[];
+  recommended_remediation: string[];
+  summary: string;
+}
+
+export interface ScreenshotRefDto {
+  kind: string;
+  /** Opaque reference; never a filesystem path. */
+  path: string;
+  sha256: string;
+  timestamp: string;
+  width: number;
+  height: number;
+}
+
+export interface ImageDto {
+  src: string;
+  alt: string | null;
+  width: number | null;
+  height: number | null;
+  is_logo_candidate: boolean;
+}
+
+export interface FormFieldDto {
+  name: string | null;
+  type: string | null;
+  autocomplete: string | null;
+  placeholder: string | null;
+  required: boolean;
+}
+
+export interface FormEvidenceDto {
+  form_index: number;
+  action: string | null;
+  method: string | null;
+  fields: FormFieldDto[];
+  external_destination: boolean;
+  destination_domain: string | null;
+  form_type: string | null;
+}
+
+export interface RedirectHopDto {
+  from_url: string;
+  to_url: string;
+  status_code: number | null;
+  redirect_type: string;
+}
+
+export interface InspectionResultDto {
+  domain: string;
+  url: string;
+  final_url: string;
+  title: string | null;
+  visible_text: string;
+  metadata: Record<string, string>;
+  brand_mentions: string[];
+  images: ImageDto[];
+  forms: FormEvidenceDto[];
+  redirects: RedirectHopDto[];
+  screenshots: Record<string, ScreenshotRefDto>;
+  errors: string[];
+  timestamp: string;
+  inspection_duration_ms: number;
+}
+
+export interface FindingDto {
+  brand: string;
+  /**
+   * Derived client-side from candidate.domain. The current API does not emit a
+   * top-level domain field; normalization adds it without inventing a value.
+   */
+  domain: string;
+  candidate: CandidateDto;
+  facts: DnsFactsDto | null;
+  signals: SignalDto[];
+  tier: Tier;
+  score: number;
+  similarity_pct: number;
+  mutation_type: string;
+  status: FindingStatus;
+  osint: {
+    intel?: OsintNewsItem[];
+    links?: Record<string, OsintLinkItem[]>;
+    live_enrich_requested?: boolean;
+    source?: string;
+  };
+  osint_matrix: {
+    sections?: OsintMatrixSection[];
+    conclusions?: Record<string, string>;
+  };
+  timeline: TimelineEventDto[];
+  dna: DnaDto | null;
+  drift: boolean;
+  drift_data: DriftDataDto | null;
+  inspection: InspectionResultDto | null;
+  confidence_score: number | null;
+  confidence_level: string | null;
+  confidence_factors: string[];
+  confidence_missing: string[];
+  business_impact: BusinessImpactDto | null;
+  signal_total: number | null;
+  score_capped: boolean;
+  initial_score: number | null;
+  initial_tier: Tier | null;
+  initial_signals: SignalDto[] | null;
+}
+
+export interface ClusterMemberDto {
+  domain: string;
+  tier: Tier;
+  score: number;
+  membership_level?: string;
+  membership_class?: string;
+  membership_confidence?: number;
+  membership_strength?: number;
+  connected_to?: string[];
+  membership_evidence?: ClusterEdgeDto[];
+}
+
+export interface ClusterEdgeDto {
+  from?: string;
+  to?: string;
+  indicator: string;
+  value: string | number | null;
+  weight: number;
+  strength?: string;
+  provenance?: string;
+  values?: Array<string | number>;
+  strengths?: string[];
+}
+
+export interface ClusterCoreDto {
+  id: number;
+  members: string[];
+  confidence: number;
+  level: string;
+  source?: string;
+}
+
+export interface ClusterBridgeDto {
+  from: string;
+  to: string;
+  from_core: number | null;
+  to_core: number | null;
+  edges: ClusterEdgeDto[];
+  strength: number;
+  independent_indicators: number;
+  confidence: number;
+  level: string;
+}
+
+export interface ClusterCohesionDto {
+  confidence: number;
+  level: string;
+  method: string;
+  core_count: number;
+  bridge_count: number;
+  bottleneck_strength: number;
+}
+
+export interface ClusterDto {
+  ip: string;
+  ips: string[];
+  asn: string;
+  org: string;
+  country: string;
+  role: string;
+  members: ClusterMemberDto[];
+  threats: number;
+  highest_severity?: string;
+  confidence: number;
+  core_confidence: number | null;
+  relationship_level: string;
+  caveat: string;
+  pivot?: ClusterEdgeDto & { indicator: string; value: string | number | null };
+  evidence: ClusterEdgeDto[];
+  edges: ClusterEdgeDto[];
+  cores: ClusterCoreDto[];
+  bridges: ClusterBridgeDto[];
+  cohesion: ClusterCohesionDto | null;
+  data_source: string;
+}
+
+export interface GeoPointDto {
+  code: string;
+  name: string;
+  coords: [number, number];
+  count: number;
+  threats: number;
+  asns: string[];
+  domains: string[];
+}
+
+export interface ImpactDto {
+  harm_category: string;
+  triage_hours: number;
+  exposure_low: string;
+  exposure_high: string;
+  defensive_cost: string;
+  note: string;
+}
+
+export interface ScanResultsDto {
+  scan_id: string;
+  brand: string;
+  scan_pass: 1 | 2;
+  online_enrich: boolean;
+  inspect_websites: boolean;
+  generated: number;
+  tiers: Record<Tier, number>;
+  impact: ImpactDto;
+  findings: FindingDto[];
+  geo: GeoPointDto[];
+  clusters: ClusterDto[];
+  completed_at: string;
+}
+
+export interface ScanProgressDto {
+  scan_id: string;
+  status: ScanStatus;
+  progress_pct: number;
+  current_step: string;
+  domains_total: number;
+  domains_processed: number;
+  findings_so_far: number;
+  started_at?: string;
+  updated_at?: string;
+  error?: string | null;
+}
+
+export interface ScanRequestDto {
+  brand: string;
+  scan_pass: 1 | 2;
+  online_enrich: boolean;
+  inspect_websites: boolean;
+  allowlist?: string[];
+}
+
+export interface ScanResponseDto {
+  scan_id: string;
+  status: ScanStatus;
+  message: string;
+}
+
+/** API response shape: current backend has no top-level finding.domain. */
+export type FindingApiDto = Omit<FindingDto, 'domain'> & { domain?: string };
+
+export type ScanResultsApiDto = Omit<ScanResultsDto, 'findings'> & {
+  findings: FindingApiDto[];
+};

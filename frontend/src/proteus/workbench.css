@@ -1,0 +1,2383 @@
+/* PROTEUS Domain Scanner & Dashboard — Scoped under #proteus-workbench */
+
+#proteus-workbench {
+  --bg: #07080A;
+  --surface: #101318;
+  --surface-2: #151921;
+  --border: #1E2430;
+  --border-2: #283040;
+  --text: #f3f4f8;
+  --text-dim: #a9b2c1;
+  --text-mute: #7c8596;
+  --accent: #4246ce;
+  --accent-text: #8b90ff;
+  --crit: #FF5A5A;
+  --high: #FF9A3C;
+  --watch: #8b90ff;
+  --low: #6DD98A;
+
+  --font-body: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-data: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  display: block;
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  border-top: 1px solid var(--border);
+  -webkit-font-smoothing: antialiased;
+}
+
+#proteus-workbench *,
+#proteus-workbench *::before,
+#proteus-workbench *::after {
+  box-sizing: border-box;
+}
+
+#proteus-workbench button:focus-visible,
+#proteus-workbench input:focus-visible,
+#proteus-workbench select:focus-visible,
+#proteus-workbench a:focus-visible,
+#proteus-workbench [tabindex="0"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   INITIAL MINIMALIST LAUNCH STATE (FIRST-SECTION PALETTE)
+   ============================================================ */
+#proteus-workbench.is-launch {
+  min-height: 76vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 20px 88px;
+  background: radial-gradient(circle at 50% 25%, rgba(66, 70, 206, 0.14) 0%, #07080A 64%);
+  border-top: none;
+}
+
+#proteus-workbench .wb-launch-screen {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#proteus-workbench .wb-launch-card {
+  position: relative;
+  width: min(460px, 100%);
+  background: #101318;
+  border: 1px solid #1E2430;
+  border-radius: 14px;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+}
+
+#proteus-workbench .wb-launch-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(1.55rem, 2.7vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #f3f4f8;
+  text-align: center;
+}
+
+#proteus-workbench .wb-launch-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: #151921;
+  border: 1px solid #283040;
+  border-radius: 8px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#proteus-workbench .wb-launch-input-wrap:focus-within {
+  border-color: #4246ce;
+  box-shadow: 0 0 0 3px rgba(66, 70, 206, 0.26);
+}
+
+#proteus-workbench .wb-launch-icon {
+  color: var(--text-mute);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .wb-launch-input-wrap #brand-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: #f3f4f8;
+  font-family: var(--font-data);
+  font-size: 14.5px;
+  padding: 13px 0;
+  outline: none;
+}
+
+#proteus-workbench .wb-launch-input-wrap #brand-input::placeholder {
+  color: var(--text-mute);
+}
+
+#proteus-workbench .wb-range-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#proteus-workbench .wb-range-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#proteus-workbench .wb-range-bar-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #cbd2e0;
+}
+
+#proteus-workbench .wb-range-bar-count {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #8b90ff;
+}
+
+#proteus-workbench .wb-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(
+    to right,
+    #4246ce 0%,
+    #4246ce var(--range-pct, 15%),
+    #232834 var(--range-pct, 15%),
+    #232834 100%
+  );
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+#proteus-workbench .wb-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4246ce;
+  border: 2px solid #f3f4f8;
+  box-shadow: 0 2px 10px rgba(66, 70, 206, 0.55);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+#proteus-workbench .wb-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  background: #5559e0;
+}
+
+#proteus-workbench .wb-range-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4246ce;
+  border: 2px solid #f3f4f8;
+  box-shadow: 0 2px 10px rgba(66, 70, 206, 0.55);
+  cursor: pointer;
+}
+
+#proteus-workbench .wb-launch-submit {
+  width: 100%;
+  padding: 13px 20px;
+  background: #4246ce;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+#proteus-workbench .wb-launch-submit:hover:not(:disabled) {
+  background: #5559e0;
+}
+
+#proteus-workbench .wb-launch-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   FULL-SCREEN DASHBOARD (100vw)
+   ============================================================ */
+#proteus-workbench.is-dashboard {
+  width: 100%;
+  min-height: 100vh;
+  padding: 0;
+}
+
+#proteus-workbench .wb-dashboard-screen {
+  width: 100%;
+  height: 100vh;
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  animation: wbExpandIn 0.24s ease-out;
+}
+
+@keyframes wbExpandIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Compact Top Bar */
+#proteus-workbench .wb-dash-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 18px;
+  height: 54px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .wb-dash-brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#proteus-workbench .wb-dash-search-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+}
+
+#proteus-workbench .wb-dash-search-icon {
+  color: var(--text-mute);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .wb-dash-search-form #brand-input {
+  width: 170px;
+  min-width: 100px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  padding: 5px 2px;
+  outline: none;
+}
+
+#proteus-workbench .wb-dash-range-select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font-data);
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+#proteus-workbench .wb-btn-compact {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+#proteus-workbench .wb-btn-compact:hover:not(:disabled) {
+  background: #5559e0;
+}
+
+#proteus-workbench .wb-btn-compact:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#proteus-workbench .wb-btn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+#proteus-workbench .wb-btn:hover:not(:disabled) {
+  background: #5559e0;
+}
+
+#proteus-workbench .wb-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+#proteus-workbench .wb-btn-sm:hover {
+  background: #5559e0;
+}
+
+#proteus-workbench .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+#proteus-workbench .nav-links button.nav-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-mute);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 16px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#proteus-workbench .nav-links button.nav-tab:hover {
+  color: var(--text);
+}
+
+#proteus-workbench .nav-links button.nav-tab.active {
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+#proteus-workbench .wb-dash-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+  margin-right: 4px;
+}
+
+#proteus-workbench .toggle-switch input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#proteus-workbench .btn-outline,
+#proteus-workbench .btn-back-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border-2);
+  padding: 5px 10px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 5px;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#proteus-workbench .btn-outline:hover:not(:disabled),
+#proteus-workbench .btn-back-3d:hover {
+  background: var(--surface-2);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+#proteus-workbench .btn-outline:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Progress Bar */
+#proteus-workbench .scan-progress {
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .scan-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+
+#proteus-workbench .scan-progress-track {
+  width: 100%;
+  height: 3px;
+  background: var(--bg);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#proteus-workbench .scan-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+/* ============================================================
+   WORKSPACE BODY & SPLIT LAYOUT
+   ============================================================ */
+#proteus-workbench .wb-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+#proteus-workbench .view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+#proteus-workbench .view-scroll-pad {
+  padding: 28px 32px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+#proteus-workbench .view-heading {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+#proteus-workbench .view-subhead {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .split-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ============================================================
+   LEFT DOMAIN LIST + SINGLE FILTER ICON POPOVER
+   ============================================================ */
+#proteus-workbench .list-pane {
+  width: 350px;
+  min-width: 290px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#proteus-workbench .list-pane-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .list-pane-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+#proteus-workbench .list-pane-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+#proteus-workbench .list-pane-count {
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .filter-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+#proteus-workbench .filter-icon-btn:hover {
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+#proteus-workbench .filter-icon-btn.is-filtered {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: rgba(66, 70, 206, 0.16);
+}
+
+#proteus-workbench .filter-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 12px;
+  z-index: 40;
+  width: 260px;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#proteus-workbench .filter-popover-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  padding: 0 8px;
+}
+
+#proteus-workbench .filter-pop-icon {
+  color: var(--text-mute);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .filter-popover-search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-data);
+  font-size: 12px;
+  padding: 8px 24px 8px 8px;
+  outline: none;
+}
+
+#proteus-workbench .search-clear-btn {
+  position: absolute;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-mute);
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#proteus-workbench .filter-popover-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#proteus-workbench .filter-pop-opt {
+  text-align: left;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+#proteus-workbench .filter-pop-opt:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+#proteus-workbench .filter-pop-opt.active {
+  background: rgba(66, 70, 206, 0.18);
+  border-color: rgba(139, 144, 255, 0.45);
+  color: #ffffff;
+}
+
+#proteus-workbench .filter-pop-reset {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  padding: 8px 4px 2px;
+  font-size: 11.5px;
+  color: var(--accent-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+#proteus-workbench #findings-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  outline: none;
+}
+
+/* Finding Rows */
+#proteus-workbench .finding-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+#proteus-workbench .finding-row:hover {
+  background: var(--surface);
+}
+
+#proteus-workbench .finding-row.active {
+  background: var(--surface);
+  border-left-color: var(--accent);
+}
+
+#proteus-workbench .f-row-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+#proteus-workbench .f-domain {
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  word-break: break-all;
+  line-height: 1.3;
+}
+
+#proteus-workbench .f-domain .confusable,
+#proteus-workbench .dossier-domain .confusable,
+#proteus-workbench .geo-domain-name .confusable {
+  background: rgba(255, 90, 90, 0.18);
+  color: var(--crit);
+  border-radius: 2px;
+  padding: 0 2px;
+  text-decoration: underline dotted;
+}
+
+#proteus-workbench .f-subrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#proteus-workbench .f-status-inline {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+#proteus-workbench .sub-label {
+  font-family: var(--font-data);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#proteus-workbench .f-score {
+  font-family: var(--font-data);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  min-width: 30px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .finding-row.tier-LOW .f-score { color: var(--low); }
+#proteus-workbench .finding-row.tier-WATCH .f-score { color: var(--watch); }
+#proteus-workbench .finding-row.tier-HIGH .f-score { color: var(--high); }
+#proteus-workbench .finding-row.tier-CRITICAL .f-score { color: var(--crit); }
+
+#proteus-workbench .empty-state {
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--text-mute);
+  font-size: 13px;
+}
+
+/* ============================================================
+   RIGHT INSPECTOR PANE (DOSSIER)
+   ============================================================ */
+#proteus-workbench .dossier-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  min-width: 0;
+}
+
+#proteus-workbench .dossier-header {
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .dossier-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+#proteus-workbench .dossier-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+#proteus-workbench .dossier-domain-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+#proteus-workbench .dossier-domain {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  word-break: break-all;
+}
+
+#proteus-workbench .btn-copy-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.14s, border-color 0.14s;
+}
+
+#proteus-workbench .btn-copy-inline:hover {
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+#proteus-workbench .dossier-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .dossier-ip-val {
+  font-family: var(--font-data);
+  font-weight: 500;
+  color: var(--text);
+}
+
+#proteus-workbench .dossier-score-col {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .dossier-score {
+  font-family: var(--font-data);
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#proteus-workbench .dossier-score-denom {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-mute);
+  margin-left: 2px;
+}
+
+#proteus-workbench .dossier-tier-line {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+#proteus-workbench .dossier-context-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+#proteus-workbench .dossier-context-note {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .dossier-action-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#proteus-workbench .btn-inline-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border-2);
+  border-radius: 5px;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.14s, border-color 0.14s, background 0.14s;
+}
+
+#proteus-workbench .btn-inline-action:hover {
+  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+#proteus-workbench .dossier-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  padding: 0 28px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .dossier-tab {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 12px 12px;
+  color: var(--text-mute);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+#proteus-workbench .dossier-tab:hover {
+  color: var(--text);
+}
+
+#proteus-workbench .dossier-tab.active {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+#proteus-workbench .dossier-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: clip;
+  min-height: 0;
+  padding: 24px 28px 40px;
+}
+
+#proteus-workbench .dossier-content.is-story-mode {
+  background: #07080A;
+  padding: 20px 16px 48px;
+  overscroll-behavior: none;
+}
+
+/* ============================================================
+   EXACT CODEPEN-STYLE 4-CARD + 3D TABLET + SVG RIBBONS STAGE
+   ============================================================ */
+#proteus-workbench .cp-main {
+  --strokeDashoffset: 0;
+  --tabletVerticaloffset: 0px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  height: 2000px;
+  padding: 0;
+  margin-left: auto;
+  margin-right: auto;
+  overscroll-behavior: none;
+}
+
+#proteus-workbench .cp-cards {
+  display: block;
+  width: 300px;
+  position: absolute;
+  top: 0;
+  z-index: 10;
+}
+
+@media (min-width: 576px) {
+  #proteus-workbench .cp-cards {
+    transform: translateX(4vw);
+  }
+}
+
+#proteus-workbench .cp-card-wrapper {
+  display: block;
+  position: relative;
+  width: 300px;
+  height: 450px;
+  border-radius: 20px;
+  margin-top: 25px;
+  margin-bottom: 25px;
+  overflow: clip;
+}
+
+@media (min-width: 576px) {
+  #proteus-workbench .cp-card-wrapper:nth-child(odd) {
+    transform: translateX(6vw);
+  }
+}
+
+#proteus-workbench .cp-card-wrapper::before {
+  position: absolute;
+  content: " ";
+  display: block;
+  z-index: 0;
+  width: inherit;
+  height: inherit;
+  border-radius: inherit;
+  background-color: rgba(7, 8, 10, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+#proteus-workbench .cp-card-wrapper::after {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  content: " ";
+  display: block;
+  width: inherit;
+  height: 450px;
+  border-radius: 20px;
+  pointer-events: none;
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQ1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImNsMiIgZ3JhZGllbnRVbml0cz0ib2JqZWN0Qm91bmRpbmdCb3giIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjE1JSIgc3RvcC1jb2xvcj0iIzFiMWU2MyIvPjxzdG9wIG9mZnNldD0iNDUlIiBzdG9wLWNvbG9yPSIjNDI0NmNlIi8+PHN0b3Agb2Zmc2V0PSI3MiUiIHN0b3AtY29sb3I9IiMzZmQxY2IiLz48c3RvcCBvZmZzZXQ9Ijk1JSIgc3RvcC1jb2xvcj0iI2YzZjRmOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGZpbGw9InVybCgjY2wyKSIgc3Ryb2tlPSJub25lIiBkPSJNIDIwLDBDIDksMCAwLDkgMCwyMHYgNDEwYyAwLDExIDksMjAgMjAsMjBoIDEzMCAxMzBjIDExLDAgMjAsLTkgMjAsLTIwViAyMEMgMzAwLDkgMjkxLDAgMjgwLDBabSAxLDFoIDE2MWwgOTUsMmMgMTIsMSAxOSwxMCAxOSwyMEwgMjk5LDE3NXYgMjU0YyAwLDExIC05LDIwIC0yMCwyMEggMTE4bCAtOTUsLTNjIC0xMCwwIC0yMCwtOCAtMjAsLTIwTCAxLDI3NVYgMjJDIDEsMTEgMTAsMSAyMSwxWiIgLz48L3N2Zz4=');
+  filter: blur(1px) saturate(1.15) brightness(1.08);
+  opacity: 0.85;
+}
+
+#proteus-workbench .cp-card {
+  display: block;
+  width: 300px;
+  height: 450px;
+  border-radius: 20px;
+  background-color: rgba(16, 19, 24, 0.88);
+  background: radial-gradient(
+      closest-corner,
+      rgba(21, 25, 33, 0.28) 10%,
+      rgba(7, 8, 10, 0.9) 90%
+    ),
+    linear-gradient(
+      50deg,
+      rgba(66, 70, 206, 0.16) 0%,
+      transparent 28%,
+      transparent 72%,
+      rgba(63, 209, 203, 0.1) 100%
+    );
+  color: #f3f4f8;
+  position: relative;
+}
+
+#proteus-workbench .cp-card.cp-card-hero {
+  background: rgba(16, 19, 24, 0.84);
+  background: radial-gradient(
+      closest-corner,
+      rgba(27, 30, 99, 0.2) 10%,
+      rgba(7, 8, 10, 0.9) 90%
+    ),
+    linear-gradient(
+      50deg,
+      rgba(66, 70, 206, 0.2) 0%,
+      transparent 28%,
+      transparent 72%,
+      rgba(63, 209, 203, 0.12) 100%
+    );
+}
+
+#proteus-workbench .cp-card::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: block;
+  content: "";
+  width: 300px;
+  height: 450px;
+  border-radius: 20px;
+  background: linear-gradient(-45deg, #1b1e63 18%, #4246ce 48%, #3fd1cb 78%, #f3f4f8 96%);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+#proteus-workbench .cp-card-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 26px 24px;
+  text-align: left;
+}
+
+#proteus-workbench .cp-card-eyebrow {
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  background-image: linear-gradient(-45deg, #4246ce 15%, #8b90ff 55%, #3fd1cb 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+#proteus-workbench .cp-card-heading {
+  margin: 0 0 12px;
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+#proteus-workbench .cp-hero-lead {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #f3f5f8;
+}
+
+#proteus-workbench .cp-hero-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 14px;
+}
+
+#proteus-workbench .cp-fact-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+#proteus-workbench .cp-fact-k {
+  color: var(--text-mute);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .cp-fact-v {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #f3f5f8;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#proteus-workbench .cp-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#proteus-workbench .cp-plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#proteus-workbench .cp-plain-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  background: rgba(19, 20, 23, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+#proteus-workbench .cp-plain-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f3f5f8;
+  line-height: 1.35;
+}
+
+#proteus-workbench .cp-plain-sub {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--text-mute);
+  line-height: 1.35;
+}
+
+#proteus-workbench .cp-plain-empty,
+#proteus-workbench .cp-plain-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .cp-card-cta {
+  margin-top: 16px;
+}
+
+#proteus-workbench .cp-world3d {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  transform: translateY(var(--tabletVerticaloffset, 0px));
+  transition: transform 120ms ease-out;
+  z-index: 1;
+  -webkit-perspective: 1000px;
+  perspective: 1000px;
+  overflow: visible;
+  width: 90%;
+  max-width: 1100px;
+  padding-top: 24px;
+  pointer-events: none;
+}
+
+#proteus-workbench .cp-tablet {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transform-origin: 0% 50%;
+  -webkit-transform: rotateY(var(--tabletRotateY, 20deg)) rotateX(var(--tabletRotateX, 0deg));
+  transform: rotateY(var(--tabletRotateY, 20deg)) rotateX(var(--tabletRotateX, 0deg));
+  transition: transform 120ms ease-out;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 110vh;
+  padding: 40px 40px 40px 140px;
+  background-color: #101318;
+  background: linear-gradient(
+    109.61deg,
+    rgba(66, 70, 206, 0.2) 4.26%,
+    #07080A 84.84%
+  );
+  border-radius: 30px;
+  opacity: 0.3;
+}
+
+#proteus-workbench .cp-tablet::before {
+  position: absolute;
+  left: 120px;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  content: "";
+  display: block;
+  background-color: #07080A;
+  border: thin solid rgba(66, 70, 206, 0.3);
+  border-radius: 20px;
+}
+
+#proteus-workbench #cp-svgPaths {
+  position: absolute;
+  top: 75px;
+  z-index: 5;
+  width: 740px;
+  max-width: 100%;
+  overflow-x: clip;
+  height: 2000px;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+@media (min-width: 576px) {
+  #proteus-workbench #cp-svgPaths {
+    -webkit-transform: translateX(6vw);
+    transform: translateX(6vw);
+  }
+}
+
+#proteus-workbench #cp-svgPaths use {
+  fill: none;
+  stroke: url(#cp-cl1);
+  stroke-linecap: round;
+  stroke-width: var(--dot);
+  stroke-dashoffset: var(--strokeDashoffset);
+  transition: stroke-dashoffset 80ms linear;
+}
+
+#proteus-workbench #cp-svgPaths use.cp-path-01 {
+  --dot: 20px;
+  --gap: 50px;
+  stroke-dasharray: var(--dot) var(--gap) 120px var(--gap) var(--dot) var(--gap) 300px var(--gap) var(--dot) var(--gap) 150px var(--gap) var(--dot) 20000px;
+}
+
+#proteus-workbench #cp-svgPaths use.cp-path-02 {
+  --dot: 34px;
+  --gap: 60px;
+  stroke-dasharray: var(--dot) var(--gap) 120px var(--gap) var(--dot) var(--gap) 300px var(--gap) var(--dot) var(--gap) 150px var(--gap) var(--dot) 20000px;
+}
+
+#proteus-workbench #cp-svgPaths use.cp-path-03 {
+  --dot: 25px;
+  --gap: 40px;
+  stroke-dasharray: var(--dot) var(--gap) 120px var(--gap) var(--dot) var(--gap) 250px var(--gap) var(--dot) var(--gap) 150px var(--gap) var(--dot) 20000px;
+}
+
+#proteus-workbench #cp-svgPaths use.cp-path-04 {
+  --dot: 40px;
+  --gap: 70px;
+  stroke-dasharray: var(--dot) var(--gap) 100px var(--gap) var(--dot) var(--gap) 200px var(--gap) var(--dot) 20000px;
+}
+
+/* ============================================================
+   OTHER DOSSIER TABS & SHARED DATA BLOCKS
+   ============================================================ */
+#proteus-workbench .dossier-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+#proteus-workbench .section-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-mute);
+  margin: 0 0 12px 0;
+}
+
+#proteus-workbench .data-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+#proteus-workbench .data-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+#proteus-workbench .data-grid .data-block {
+  margin-bottom: 0;
+}
+
+#proteus-workbench .data-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--border);
+}
+
+#proteus-workbench .data-row:last-child {
+  border-bottom: none;
+}
+
+#proteus-workbench .data-label {
+  color: var(--text-mute);
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .dna-phrases-row {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .drift-box {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+
+#proteus-workbench .drift-step-label {
+  color: var(--text-mute);
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#proteus-workbench .drift-step-val {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .quiet-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .quiet-empty-box {
+  font-size: 13px;
+  color: var(--text-mute);
+  padding: 16px;
+  border: 1px dashed var(--border-2);
+  border-radius: 6px;
+}
+
+#proteus-workbench .response-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   WORLD THREAT MAP
+   ============================================================ */
+#proteus-workbench .map-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .map-tab {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 12px 14px;
+  color: var(--text-mute);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+#proteus-workbench .map-tab:hover {
+  color: var(--text);
+}
+
+#proteus-workbench .map-tab.active {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+#proteus-workbench .map-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}
+
+#proteus-workbench .map-pane {
+  height: 100%;
+  overflow-y: auto;
+}
+
+#proteus-workbench #map-geo {
+  padding: 20px 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#proteus-workbench .threat-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  height: 100%;
+  min-height: 0;
+}
+
+#proteus-workbench .threat-map-canvas-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+#proteus-workbench .threat-map-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #090b10;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  overflow: hidden;
+}
+
+#proteus-workbench #world-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 520px;
+  display: block;
+}
+
+#proteus-workbench .pin {
+  cursor: pointer;
+}
+
+#proteus-workbench .pin-label {
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+#proteus-workbench .geo-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+#proteus-workbench .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#proteus-workbench .legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+#proteus-workbench .legend-summary {
+  margin-left: auto;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .threat-map-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+#proteus-workbench .geo-regions-panel,
+#proteus-workbench .geo-inspector-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+#proteus-workbench .geo-regions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+#proteus-workbench .geo-section-kicker {
+  display: block;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+
+#proteus-workbench .geo-regions-head .geo-section-kicker {
+  margin-bottom: 0;
+}
+
+#proteus-workbench .geo-regions-count {
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .geo-region-list {
+  display: flex;
+  flex-direction: column;
+}
+
+#proteus-workbench .geo-region-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 6px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+#proteus-workbench .geo-region-row:hover {
+  background: var(--surface-2);
+}
+
+#proteus-workbench .geo-region-row:last-child {
+  border-bottom: none;
+}
+
+#proteus-workbench .geo-region-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#proteus-workbench .geo-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .geo-status-dot.sev-crit { background: var(--crit); }
+#proteus-workbench .geo-status-dot.sev-watch { background: var(--watch); }
+#proteus-workbench .geo-status-dot.sev-low { background: var(--low); }
+
+#proteus-workbench .geo-region-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#proteus-workbench .geo-region-name {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#proteus-workbench .geo-region-sub {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--text-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#proteus-workbench .geo-region-counts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+#proteus-workbench .geo-region-count {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+#proteus-workbench .geo-region-threat {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--crit);
+}
+
+#proteus-workbench .geo-inspector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+#proteus-workbench .geo-back-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+#proteus-workbench .geo-code-chip {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  color: var(--text-dim);
+}
+
+#proteus-workbench .geo-country-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+#proteus-workbench .geo-country-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+#proteus-workbench .geo-metric-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  margin-bottom: 2px;
+}
+
+#proteus-workbench .geo-metric-val {
+  font-family: var(--font-data);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+#proteus-workbench .geo-asn-block {
+  margin-bottom: 16px;
+}
+
+#proteus-workbench .geo-asn-text {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+#proteus-workbench .geo-domain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#proteus-workbench .geo-domain-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+#proteus-workbench .geo-domain-link:hover {
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+#proteus-workbench .geo-domain-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   CLUSTERS, TABLES, OSINT & MODALS
+   ============================================================ */
+#proteus-workbench #map-clusters {
+  padding: 24px;
+}
+
+#proteus-workbench .clusters-grid,
+#proteus-workbench .matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+#proteus-workbench .cluster-card,
+#proteus-workbench .matrix-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 18px;
+  border-radius: 6px;
+}
+
+#proteus-workbench .matrix-card {
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+#proteus-workbench .matrix-card:hover {
+  border-color: var(--accent);
+}
+
+#proteus-workbench .matrix-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#proteus-workbench .cluster-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+#proteus-workbench .cluster-ip {
+  font-family: var(--font-data);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  margin-bottom: 4px;
+}
+
+#proteus-workbench .cluster-meta {
+  font-size: 11.5px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .cluster-conf {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .cluster-member {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-data);
+  font-size: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  word-break: break-all;
+}
+
+#proteus-workbench .cluster-member-btn {
+  width: 100%;
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+#proteus-workbench .cluster-member-btn:hover {
+  color: var(--accent-text);
+}
+
+#proteus-workbench .cluster-member:last-of-type {
+  border-bottom: none;
+}
+
+#proteus-workbench .cluster-caveat {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .matrix-domain-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#proteus-workbench .matrix-domain-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+#proteus-workbench .matrix-domain-chip:hover {
+  border-color: var(--accent);
+}
+
+#proteus-workbench .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#proteus-workbench .data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-mute);
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+#proteus-workbench .data-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+#proteus-workbench .history-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+#proteus-workbench .badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-2);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+#proteus-workbench .badge.drift {
+  color: var(--watch);
+  border-color: rgba(255, 200, 87, 0.45);
+  background: rgba(255, 200, 87, 0.08);
+}
+
+#proteus-workbench .news-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+}
+
+#proteus-workbench .news-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+#proteus-workbench .news-source {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+#proteus-workbench .news-type {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .news-title {
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+#proteus-workbench .news-summary {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+#proteus-workbench .news-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .intel-link {
+  color: var(--accent-text);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#proteus-workbench .intel-link:hover {
+  text-decoration: underline;
+}
+
+#proteus-workbench .osint-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+#proteus-workbench .osint-category {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px 16px;
+  border-radius: 6px;
+}
+
+#proteus-workbench .osint-cat-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+#proteus-workbench .osint-link-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+#proteus-workbench .osint-link-item:last-child {
+  border-bottom: none;
+}
+
+#proteus-workbench .osint-link-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+#proteus-workbench .osint-source {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+#proteus-workbench .osint-desc {
+  font-size: 11.5px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .osint-selector-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+#proteus-workbench .osint-selector-row select {
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  color: var(--text);
+  padding: 8px 12px;
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  border-radius: 5px;
+}
+
+#proteus-workbench .osint-conclusions,
+#proteus-workbench .osint-section {
+  border: 1px solid var(--border);
+  padding: 18px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+#proteus-workbench .conclusion-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+#proteus-workbench .conclusion-item:last-child {
+  border-bottom: none;
+}
+
+#proteus-workbench .conclusion-key {
+  color: var(--text-mute);
+}
+
+#proteus-workbench .conclusion-val {
+  color: var(--text);
+  text-align: right;
+}
+
+#proteus-workbench .osint-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+#proteus-workbench .osint-section-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+#proteus-workbench .osint-sources {
+  display: flex;
+  flex-direction: column;
+}
+
+#proteus-workbench .osint-source-row {
+  display: grid;
+  grid-template-columns: 190px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+#proteus-workbench .osint-source-row:last-child {
+  border-bottom: none;
+}
+
+#proteus-workbench .osint-source-name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+#proteus-workbench .osint-source-conclusion {
+  color: var(--text-dim);
+}
+
+/* Modal */
+#proteus-workbench .modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+  backdrop-filter: blur(4px);
+}
+
+#proteus-workbench .modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  max-width: 860px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#proteus-workbench .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+#proteus-workbench .modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+#proteus-workbench .btn-close {
+  background: transparent;
+  color: var(--text-mute);
+  font-size: 22px;
+  padding: 4px 10px;
+  border: none;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#proteus-workbench .btn-close:hover {
+  color: var(--text);
+}
+
+#proteus-workbench .modal-body {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
+  padding: 20px 24px;
+  background: var(--bg);
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#proteus-workbench .modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* Scrollbars */
+#proteus-workbench *::-webkit-scrollbar { width: 8px; height: 8px; }
+#proteus-workbench *::-webkit-scrollbar-track { background: var(--bg); }
+#proteus-workbench *::-webkit-scrollbar-thumb {
+  background: var(--border-2);
+  border-radius: 4px;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1020px) {
+  #proteus-workbench .wb-dashboard-screen {
+    height: auto;
+    min-height: 100vh;
+  }
+  #proteus-workbench .wb-dash-topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  #proteus-workbench .split-layout {
+    flex-direction: column;
+    overflow: visible;
+  }
+  #proteus-workbench .list-pane {
+    width: 100%;
+    min-width: 0;
+    max-height: 40vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  #proteus-workbench .threat-map-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  #proteus-workbench .threat-map-sidebar {
+    max-height: 360px;
+  }
+  #proteus-workbench #map-geo {
+    overflow: visible;
+  }
+  #proteus-workbench .data-grid {
+    grid-template-columns: 1fr;
+  }
+  #proteus-workbench .osint-source-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
