@@ -780,11 +780,15 @@ def test_live_facts_populate_certificate_observation_and_validity():
 
 # --- REVIEW-4-013: weak cluster members do not inherit strong confidence ---
 
+_UNSET = object()
+
+
 def cluster_finding(domain, ip, ns=(), tls=None, asn="AS1", org="Org",
                     source="LIVE PUBLIC", dns_status="resolved",
-                    observed_at=NOW, tls_observed_at=None):
-    if tls is not None and tls_observed_at is None and source == "LIVE PUBLIC":
-        tls_observed_at = observed_at
+                    observed_at=NOW, tls_observed_at=_UNSET):
+    if tls_observed_at is _UNSET:
+        tls_observed_at = (
+            observed_at if tls is not None and source == "LIVE PUBLIC" else None)
     return Finding(
         brand=BRAND, candidate=cand(domain),
         facts=DnsFacts(
@@ -910,9 +914,10 @@ def test_dns_status_reaches_api_and_csv(status, records, source, expected):
 
 def graph_finding(domain, ips=(), ns=(), tls=None, asn="AS1", org="Org",
                   source="LIVE PUBLIC", dns_status="resolved",
-                  observed_at=NOW, tls_observed_at=None):
-    if tls is not None and tls_observed_at is None and source == "LIVE PUBLIC":
-        tls_observed_at = observed_at
+                  observed_at=NOW, tls_observed_at=_UNSET):
+    if tls_observed_at is _UNSET:
+        tls_observed_at = (
+            observed_at if tls is not None and source == "LIVE PUBLIC" else None)
     return Finding(
         brand=BRAND, candidate=cand(domain),
         facts=DnsFacts(
@@ -1053,21 +1058,23 @@ def test_cluster_bridge_reaches_api_and_json(monkeypatch):
         "a.example": DnsFacts(
             a_records=("203.0.113.10",), tls_fingerprint="AA", asn="AS1",
             asn_org="Org", country="US", infra_role="VPS Provider",
-            source="LIVE PUBLIC", dns_status="resolved"),
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=NOW, tls_observed_at=NOW),
         "b.example": DnsFacts(
             a_records=("203.0.113.10",), ns_records=("ns.bridge.example",),
             tls_fingerprint="AA", asn="AS1", asn_org="Org", country="US",
             infra_role="VPS Provider", source="LIVE PUBLIC",
-            dns_status="resolved"),
+            dns_status="resolved", observed_at=NOW, tls_observed_at=NOW),
         "c.example": DnsFacts(
             a_records=("198.51.100.20",), ns_records=("ns.bridge.example",),
             tls_fingerprint="CC", asn="AS1", asn_org="Org", country="US",
             infra_role="VPS Provider", source="LIVE PUBLIC",
-            dns_status="resolved"),
+            dns_status="resolved", observed_at=NOW, tls_observed_at=NOW),
         "d.example": DnsFacts(
             a_records=("198.51.100.20",), tls_fingerprint="CC", asn="AS1",
             asn_org="Org", country="US", infra_role="VPS Provider",
-            source="LIVE PUBLIC", dns_status="resolved"),
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=NOW, tls_observed_at=NOW),
     }
 
     class FakeResolver:
@@ -1390,6 +1397,7 @@ def test_freshness_boundary_and_equal_timestamps_are_deterministic():
     for observed, tls_observed, expected in (
         (boundary, boundary, True),
         (stale, stale, False),
+        (None, None, False),
     ):
         findings = [
             graph_finding("a.example", ["203.0.113.10"], tls="AA",
@@ -1404,3 +1412,233 @@ def test_freshness_boundary_and_equal_timestamps_are_deterministic():
         assert bool(clusters) is expected
         if expected:
             assert clusters[0]["confidence"] == 48
+
+
+# --- ACC-4-002: unknown freshness is not current --------------------------
+
+def test_fresh_timestamped_ip_and_ns_contribute_to_relationship():
+    findings = [
+        graph_finding("a.example", ["203.0.113.10"],
+                      ns=["ns.fresh.example"], asn="AS1"),
+        graph_finding("b.example", ["203.0.113.10"],
+                      ns=["ns.fresh.example"], asn="AS1"),
+    ]
+    clusters = build_campaign_clusters(findings)
+    assert len(clusters) == 1
+    cluster = clusters[0]
+    assert {edge["indicator"] for edge in cluster["edges"]} == {
+        "ip", "nameserver", "asn"}
+    assert cluster["relationship_level"] == "potential_operational_relationship"
+    assert cluster["members"][0]["membership_class"] == "connected"
+
+
+def test_missing_observed_at_cannot_create_current_strong_relationship():
+    findings = [
+        graph_finding("a.example", ["203.0.113.10"], tls="AA",
+                      observed_at=None, tls_observed_at=NOW),
+        graph_finding("b.example", ["203.0.113.10"], tls="AA",
+                      observed_at=None, tls_observed_at=NOW),
+    ]
+    cluster = build_campaign_clusters(findings)[0]
+    assert {edge["indicator"] for edge in cluster["edges"]} == {
+        "tls_certificate"}
+    assert cluster["core_confidence"] is None
+    assert cluster["relationship_level"] not in (
+        "strong_evidence_of_common_control",
+        "strong_core_with_peripheral_members",
+        "strong_cores_with_weak_links",
+        "strong_cores_with_moderate_links",
+    )
+
+
+def test_missing_tls_observed_at_cannot_make_tls_current():
+    findings = [
+        graph_finding("a.example", ["203.0.113.10"], tls="AA",
+                      ns=["ns.fresh.example"], observed_at=NOW,
+                      tls_observed_at=None),
+        graph_finding("b.example", ["203.0.113.10"], tls="AA",
+                      ns=["ns.fresh.example"], observed_at=NOW,
+                      tls_observed_at=None),
+    ]
+    cluster = build_campaign_clusters(findings)[0]
+    assert {edge["indicator"] for edge in cluster["edges"]} == {
+        "ip", "nameserver", "asn"}
+    assert all(edge["indicator"] != "tls_certificate"
+               for edge in cluster["edges"])
+    assert cluster["core_confidence"] is None
+
+
+def test_one_fresh_indicator_with_unknown_indicators_counts_only_fresh():
+    # DNS unknown; only the fresh TLS observation counts.
+    unknown_dns = [
+        graph_finding("a.example", ["203.0.113.10"], tls="AA",
+                      ns=["ns.fresh.example"], observed_at=None,
+                      tls_observed_at=NOW),
+        graph_finding("b.example", ["203.0.113.10"], tls="AA",
+                      ns=["ns.fresh.example"], observed_at=None,
+                      tls_observed_at=NOW),
+    ]
+    cluster = build_campaign_clusters(unknown_dns)[0]
+    assert {edge["indicator"] for edge in cluster["edges"]} == {
+        "tls_certificate"}
+    assert cluster["core_confidence"] is None
+
+    # TLS unknown; only the fresh DNS indicators count.
+    unknown_tls = [
+        graph_finding("c.example", ["198.51.100.20"], tls="CC",
+                      ns=["ns.fresh.example"], observed_at=NOW,
+                      tls_observed_at=None),
+        graph_finding("d.example", ["198.51.100.20"], tls="CC",
+                      ns=["ns.fresh.example"], observed_at=NOW,
+                      tls_observed_at=None),
+    ]
+    cluster = build_campaign_clusters(unknown_tls)[0]
+    assert {edge["indicator"] for edge in cluster["edges"]} == {
+        "ip", "nameserver", "asn"}
+    assert cluster["core_confidence"] is None
+
+
+def test_unknown_freshness_cannot_create_cores_or_bridges():
+    findings = [
+        graph_finding("a.example", ["203.0.113.10"], tls="AA"),
+        graph_finding("b.example", ["203.0.113.10"], tls="AA",
+                      ns=["ns.bridge.example"]),
+        # The C/D pair has no timestamps, so it cannot become a core; the
+        # B-C nameserver bridge also has an unknown-freshness end.
+        graph_finding("c.example", ["198.51.100.20"], tls="CC",
+                      ns=["ns.bridge.example"], observed_at=None,
+                      tls_observed_at=None),
+        graph_finding("d.example", ["198.51.100.20"], tls="CC",
+                      observed_at=None, tls_observed_at=None),
+    ]
+    clusters = build_campaign_clusters(findings)
+    assert len(clusters) == 1
+    cluster = clusters[0]
+    assert {member["domain"] for member in cluster["members"]} == {
+        "a.example", "b.example"}
+    assert cluster["cores"] and cluster["cores"][0]["members"] == [
+        "a.example", "b.example"]
+    assert cluster["bridges"] == []
+    assert cluster["cohesion"] is None
+
+
+def test_stale_and_unknown_freshness_are_distinguishable_in_facts():
+    stale = fresh_ts(10)
+    stale_finding = graph_finding(
+        "stale.example", ["203.0.113.10"], tls="AA",
+        observed_at=stale, tls_observed_at=stale)
+    unknown_finding = graph_finding(
+        "unknown.example", ["203.0.113.10"], tls="AA",
+        observed_at=None, tls_observed_at=None)
+    # Same indicators, but no current edge can be formed.
+    assert build_campaign_clusters([stale_finding, unknown_finding]) == []
+    assert stale_finding.facts.observed_at == stale
+    assert stale_finding.facts.tls_observed_at == stale
+    assert unknown_finding.facts.observed_at is None
+    assert unknown_finding.facts.tls_observed_at is None
+    stale_schema = app_module._to_dns_facts_schema(stale_finding.facts)
+    unknown_schema = app_module._to_dns_facts_schema(unknown_finding.facts)
+    assert stale_schema.observed_at == stale
+    assert stale_schema.tls_observed_at == stale
+    assert unknown_schema.observed_at is None
+    assert unknown_schema.tls_observed_at is None
+
+
+def test_malformed_or_naive_timestamps_are_unknown_freshness():
+    future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    for observed in ("not-a-date", "2026-11-21T05:30:00", future):
+        findings = [
+            graph_finding("a.example", ["203.0.113.10"], tls="AA",
+                          observed_at=observed, tls_observed_at=observed),
+            graph_finding("b.example", ["203.0.113.10"], tls="AA",
+                          observed_at=observed, tls_observed_at=observed),
+        ]
+        assert build_campaign_clusters(findings) == []
+        assert findings[0].facts.observed_at == observed
+
+
+def test_api_and_json_do_not_present_unknown_or_stale_as_current(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    fresh = fresh_ts(1)
+    stale = fresh_ts(10)
+    facts = {
+        "fresh-a.example": DnsFacts(
+            a_records=("203.0.113.10",), tls_fingerprint="AA", asn="AS1",
+            asn_org="Org", country="US", infra_role="VPS Provider",
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=fresh, tls_observed_at=fresh),
+        "fresh-b.example": DnsFacts(
+            a_records=("203.0.113.10",), tls_fingerprint="AA", asn="AS1",
+            asn_org="Org", country="US", infra_role="VPS Provider",
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=fresh, tls_observed_at=fresh),
+        "unknown-c.example": DnsFacts(
+            a_records=("198.51.100.20",), tls_fingerprint="CC", asn="AS1",
+            asn_org="Org", country="US", infra_role="VPS Provider",
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=None, tls_observed_at=None),
+        "unknown-d.example": DnsFacts(
+            a_records=("198.51.100.20",), tls_fingerprint="CC", asn="AS1",
+            asn_org="Org", country="US", infra_role="VPS Provider",
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=None, tls_observed_at=None),
+        "stale-e.example": DnsFacts(
+            a_records=("192.0.2.30",), tls_fingerprint="EE", asn="AS2",
+            asn_org="Org", country="US", infra_role="VPS Provider",
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=stale, tls_observed_at=stale),
+        "stale-f.example": DnsFacts(
+            a_records=("192.0.2.30",), tls_fingerprint="EE", asn="AS2",
+            asn_org="Org", country="US", infra_role="VPS Provider",
+            source="LIVE PUBLIC", dns_status="resolved",
+            observed_at=stale, tls_observed_at=stale),
+    }
+
+    class FakeResolver:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def resolve(self, domain, registrable):
+            return facts.get(domain), DomainEnrichment(domain, registrable)
+
+    monkeypatch.setattr(app_module, "DynamicResolver", FakeResolver)
+    monkeypatch.setattr(
+        app_module, "generate",
+        lambda brand, max_candidates=2000: [
+            Candidate(domain=d, ascii_form=d, registrable=d, family="keyword",
+                      rule="brand_plus_token", technique="combosquatting",
+                      importance="High", weight=70)
+            for d in facts
+        ])
+
+    client = TestClient(app_module.app, raise_server_exceptions=False)
+    scan_id, results = scan(client, {
+        "brand": BRAND, "scan_pass": 1, "online_enrich": True,
+        "inspect_websites": False})
+    assert len(results["clusters"]) == 1
+    cluster = results["clusters"][0]
+    assert {member["domain"] for member in cluster["members"]} == {
+        "fresh-a.example", "fresh-b.example"}
+
+    findings = {f["candidate"]["domain"]: f for f in results["findings"]}
+    assert findings["fresh-a.example"]["facts"]["observed_at"] == fresh
+    assert findings["fresh-a.example"]["facts"]["tls_observed_at"] == fresh
+    assert findings["unknown-c.example"]["facts"]["observed_at"] is None
+    assert findings["unknown-c.example"]["facts"]["tls_observed_at"] is None
+    assert findings["stale-e.example"]["facts"]["observed_at"] == stale
+    assert findings["stale-e.example"]["facts"]["tls_observed_at"] == stale
+    assert all("unknown-c.example" not in
+               {m["domain"] for m in c["members"]}
+               for c in results["clusters"])
+    assert all("stale-e.example" not in
+               {m["domain"] for m in c["members"]}
+               for c in results["clusters"])
+
+    export = client.get(f"/api/export/json?scan_id={scan_id}").json()
+    assert export["clusters"] == results["clusters"]
+    exported = {f["domain"]: f for f in export["findings"]}
+    assert exported["unknown-c.example"]["facts"]["observed_at"] is None
+    assert exported["unknown-c.example"]["facts"]["tls"]["observed_at"] is None
+    assert exported["stale-e.example"]["facts"]["observed_at"] == stale
+    assert exported["stale-e.example"]["facts"]["tls"]["observed_at"] == stale

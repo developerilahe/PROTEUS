@@ -452,12 +452,34 @@ def _record_view(item) -> dict:
     }
 
 
+def _freshness_class(observed_at) -> str:
+    """Classify a live timestamp as current, stale, or unknown_freshness.
+
+    Missing, malformed, or timezone-naive timestamps are unknown freshness —
+    not stale and not current. Valid timestamps use the existing 7-day
+    confidence threshold.
+    """
+    if not observed_at:
+        return "unknown_freshness"
+    try:
+        observed = datetime.fromisoformat(str(observed_at).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return "unknown_freshness"
+    if observed.tzinfo is None:
+        return "unknown_freshness"
+    now = datetime.now(timezone.utc)
+    if observed > now + timedelta(minutes=5):
+        # A collection timestamp materially in the future is not trustworthy.
+        return "unknown_freshness"
+    return "stale" if _is_stale(str(observed_at), 7) else "current"
+
+
 def _evidence_class(record: dict, kind: str) -> str:
-    """Classify one observation as current, stale, fixture, or unavailable.
+    """Classify one observation as current, stale, unknown, fixture, or unavailable.
 
     Freshness reuses the existing confidence policy (7 days) rather than
-    introducing a second threshold. Missing timestamps are treated as not
-    stale, matching ``core.analysis.confidence._is_stale``.
+    introducing a second threshold. Missing timestamps are explicitly unknown
+    freshness and cannot contribute to current relationship strength.
     """
     source = record.get("source")
     if source == "OFFLINE FIXTURE":
@@ -465,10 +487,10 @@ def _evidence_class(record: dict, kind: str) -> str:
     if source != "LIVE PUBLIC":
         return "unavailable"
     if kind == "tls":
-        return "stale" if _is_stale(record.get("tls_observed_at"), 7) else "current"
+        return _freshness_class(record.get("tls_observed_at"))
     if record.get("dns_status") != "resolved":
         return "unavailable"
-    return "stale" if _is_stale(record.get("observed_at"), 7) else "current"
+    return _freshness_class(record.get("observed_at"))
 
 
 def _pair_provenance(a: dict, b: dict, kind: str) -> str | None:
