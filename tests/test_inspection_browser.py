@@ -153,11 +153,15 @@ def test_inspect_blocks_private_ip() -> None:
 
 
 def test_inspect_allows_public_ip() -> None:
-    service = BrowserService()
-    # Public IP passes pre-flight but will fail at navigation because the
-    # browser isn't started. The important thing is it's not blocked by SSRF.
-    with pytest.raises(InspectionError):
-        asyncio.run(service.inspect("http://8.8.8.8/"))
+    """A public IP passes pre-flight SSRF policy.
+
+    Asserted directly against the policy layer so the test never opens a live
+    external connection (request interception is now functional, so
+    ``inspect()`` would actually navigate).
+    """
+    from core.inspection.network import is_destination_allowed
+
+    assert is_destination_allowed("http://8.8.8.8/") is True
 
 
 # ---------------------------------------------------------------------------

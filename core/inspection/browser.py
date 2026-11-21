@@ -105,6 +105,60 @@ _DEFAULT_NAVIGATION_TIMEOUT = 15.0
 _DEFAULT_EXTRACTION_TIMEOUT = 10.0
 
 
+def _cancel_download(download: Any) -> None:
+    """Cancel a download that a navigation attempted to trigger.
+
+    Registered as the context-level ``download`` handler so that a page
+    cannot persist files to disk during an inspection.
+    """
+    asyncio.create_task(download.cancel())
+
+
+async def _intercept_request(
+    route: Any,
+    *,
+    blocked_redirects: list[dict[str, Any]],
+    navigation_history: list[str],
+) -> None:
+    """Validate one intercepted request and resolve it explicitly.
+
+    Playwright route handlers receive a ``Route`` object; the request URL
+    lives on ``route.request.url`` (``Route`` itself has no ``url``).
+    Every intercepted request must be resolved exactly once:
+
+    * permitted destinations are continued;
+    * prohibited destinations are aborted and recorded as blocked evidence;
+    * unexpected validation failures are aborted (fail closed), so a request
+      is never released merely because validation raised.
+
+    Args:
+        route: Playwright ``Route`` for the intercepted request.
+        blocked_redirects: Shared evidence list for blocked requests.
+        navigation_history: Main-frame URL history used to attribute the
+            origin URL of a blocked request.
+    """
+    to_url = ""
+    try:
+        to_url = route.request.url
+        is_redirect_destination_allowed(to_url)
+    except NavigationBlocked:
+        blocked_redirects.append(
+            {
+                "from_url": navigation_history[-1] if navigation_history else "",
+                "to_url": to_url,
+                "redirect_type": "http",
+                "reason": "ssrf_blocked",
+            }
+        )
+        await route.abort()
+    except Exception:  # noqa: BLE001 - fail closed on unexpected errors
+        # Unknown failure (including an unreadable request URL): never
+        # release the request.
+        await route.abort()
+    else:
+        await route.continue_()
+
+
 class InspectionError(RuntimeError):
     """Raised when an inspection fails for reasons other than a blocked
     destination (e.g. navigation timeout, browser crash)."""
@@ -717,14 +771,15 @@ class BrowserService:
                 )
 
                 # Block file downloads at the context level.
-                context.on("download", lambda download: asyncio.create_task(download.cancel()))
+                context.on("download", _cancel_download)
 
                 # Track navigation history for redirect detection.
                 navigation_history: list[str] = [url]
 
                 def on_framenavigated(frame: Any) -> None:
-                    # Only track main frame navigations.
-                    if frame is not context.main_frame:
+                    # Track main-frame navigations only; a main frame has no
+                    # parent frame (BrowserContext has no ``main_frame``).
+                    if frame.parent_frame is not None:
                         return
                     new_url = frame.url
                     if new_url != navigation_history[-1]:
@@ -732,22 +787,16 @@ class BrowserService:
 
                 context.on("framenavigated", on_framenavigated)
 
-                # Request interception: block prohibited destinations at the
-                # network layer (defense-in-depth alongside URL validation).
-                async def on_request(request: Any) -> None:
-                    req_url = request.url
-                    try:
-                        is_redirect_destination_allowed(req_url)
-                    except NavigationBlocked:
-                        blocked_redirects.append(
-                            {
-                                "from_url": navigation_history[-1],
-                                "to_url": req_url,
-                                "redirect_type": "http",
-                                "reason": "ssrf_blocked",
-                            }
-                        )
-                        asyncio.create_task(request.abort())
+                # Request interception: validate and explicitly resolve every
+                # request at the network layer (defense-in-depth alongside URL
+                # validation). Permitted requests are continued; prohibited or
+                # unclassifiable ones are aborted.
+                async def on_request(route: Any) -> None:
+                    await _intercept_request(
+                        route,
+                        blocked_redirects=blocked_redirects,
+                        navigation_history=navigation_history,
+                    )
 
                 await context.route("**/*", on_request)
 
