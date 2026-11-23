@@ -6,3 +6,4 @@ venv/
 data/screenshots/
 !data/screenshots/.gitkeep
 .env
+data/dev-mail/

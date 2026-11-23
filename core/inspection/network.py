@@ -14,6 +14,8 @@ Protection provided (application layer):
 - Link-local addresses (169.254/16, fe80::/10) are blocked, which includes
   the AWS/EC2 and Azure instance metadata endpoint 169.254.169.254.
 - Reserved ranges (0.0.0.0/8, 240/4, multicast, etc.) are blocked.
+- Shared address space (100.64.0.0/10, RFC 6598) is blocked explicitly.
+- IPv4-mapped IPv6 addresses are classified by their mapped IPv4 address.
 - Hostnames are resolved and every resolved address is checked against the
   prohibited ranges.
 - Redirect destinations are validated against the same rules at request time.
@@ -44,6 +46,11 @@ _IPV6_LINK_LOCAL_PREFIX = ipaddress.IPv6Network("fe80::/10")
 # Cloud / instance metadata endpoint (AWS, GCP, Azure also use this range).
 _METADATA_NETWORK = ipaddress.IPv4Network("169.254.169.254/32")
 
+# Shared address space (RFC 6598). Not covered by ipaddress.is_private in all
+# Python versions; explicitly prohibited because it can route to carrier or
+# internal services in some environments.
+_CGNAT_NETWORK = ipaddress.IPv4Network("100.64.0.0/10")
+
 
 class NavigationBlocked(Exception):
     """Raised when a navigation destination is prohibited by SSRF policy."""
@@ -55,16 +62,33 @@ class NavigationBlocked(Exception):
 
 def _is_private_or_reserved(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     """Return True if an IP address is loopback, private, link-local,
-    reserved, multicast, or a cloud metadata endpoint."""
+    reserved, multicast, CGNAT/shared space, or a cloud metadata endpoint."""
+    # Classify IPv4-mapped IPv6 by the mapped IPv4 address so CGNAT and other
+    # IPv4-only policies apply consistently.
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        return _is_private_or_reserved(ip.ipv4_mapped)
     if ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved:
         return True
     if ip.is_multicast or ip.is_unspecified:
+        return True
+    if isinstance(ip, ipaddress.IPv4Address) and ip in _CGNAT_NETWORK:
         return True
     if isinstance(ip, ipaddress.IPv4Address) and ip in _METADATA_NETWORK:
         return True
     if isinstance(ip, ipaddress.IPv6Address) and ip in _IPV6_LINK_LOCAL_PREFIX:
         return True
     return False
+
+
+def is_prohibited_address(
+    ip: ipaddress.IPv4Address | ipaddress.IPv6Address,
+) -> bool:
+    """Public policy predicate shared by URL evaluation and inspection.
+
+    Keeping one predicate prevents divergence between "can the browser go
+    there?" and "may we echo this address back?".
+    """
+    return _is_private_or_reserved(ip)
 
 
 def _is_hostname_blocked(host: str) -> bool:
@@ -149,16 +173,17 @@ def is_destination_allowed(url: str) -> bool:
             )
         return True
 
-    # IPv6 literal in brackets (e.g. "[::1]").
-    if host.startswith("[") and host.endswith("]"):
-        inner = host[1:-1]
-        try:
-            ip = ipaddress.IPv6Address(inner)
-        except ValueError as exc:
-            raise NavigationBlocked(f"Invalid IPv6 literal: {exc}", url) from exc
-        if _is_private_or_reserved(ip):
+    # Generic literal handling. `urlsplit().hostname` strips the brackets from
+    # IPv6 literals, and IPv4-mapped IPv6 must be classified as the mapped
+    # address. This replaces the previous dead `host.startswith("[")` branch.
+    try:
+        literal = ipaddress.ip_address(host)
+    except ValueError:
+        literal = None
+    if literal is not None:
+        if _is_private_or_reserved(literal):
             raise NavigationBlocked(
-                f"Destination IP {ip} is prohibited by SSRF policy", url
+                f"Destination IP {literal} is prohibited by SSRF policy", url
             )
         return True
 

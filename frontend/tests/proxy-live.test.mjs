@@ -23,7 +23,7 @@ async function serversAreUp() {
       get(`${VITE}/`),
       get(`${FASTAPI}/api/scan/${MISSING_SCAN}/status`),
     ]);
-    return vite.status === 200 && api.status === 404;
+    return vite.status === 200 && [401, 404].includes(api.status);
   } catch {
     return false;
   }
@@ -36,7 +36,9 @@ test('dev proxy forwards /api to FastAPI instead of the SPA fallback', async (t)
   }
 
   const proxied = await get(`${VITE}/api/scan/${MISSING_SCAN}/status`);
-  assert.equal(proxied.status, 404);
+  // CP4 requires authentication before scan reads; the proxy must still return
+  // FastAPI JSON, never the SPA fallback.
+  assert.equal(proxied.status, 401);
   assert.match(proxied.contentType, /application\/json/i);
   assert.doesNotMatch(proxied.text, /<div id="root">/);
 
@@ -52,10 +54,10 @@ test('dev proxy surfaces FastAPI validation errors as JSON', async (t) => {
     return;
   }
 
-  const res = await get(`${VITE}/api/scan`, {
+  const res = await get(`${VITE}/api/auth/login`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ brand: '', scan_pass: 9 }),
+    headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1:3000' },
+    body: JSON.stringify({ email: 'x' }),
   });
   assert.equal(res.status, 422);
   assert.match(res.contentType, /application\/json/i);

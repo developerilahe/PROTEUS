@@ -14,8 +14,10 @@ from core.inspection.browser import BrowserService
 from core.inspection.models import InspectionConfig
 from core.schemas import (
     CandidateSchema, FindingSchema, InspectionResultSchema, ScanRequest,
-    ScreenshotRefSchema, Status, Tier,
+    ScanResults, ScreenshotRefSchema, Status, Tier,
 )
+from persistence import service as persistence_service
+from tenancy.db_context import set_organization_context, set_user_context
 
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
@@ -24,9 +26,47 @@ PNG = bytes.fromhex(
 
 
 @pytest.fixture(scope="module")
-def client():
-    with TestClient(app_module.app, raise_server_exceptions=False) as test_client:
-        yield test_client
+def client(_legacy_scan_tenant):
+    return app_module.app.state.cp4_shared_client
+
+
+async def _persist_scan(results: ScanResults) -> None:
+    user_id, org_id = app_module.app.state.cp4_identity
+    import uuid as _uuid
+
+    user_uuid = _uuid.UUID(user_id)
+    org_uuid = _uuid.UUID(org_id)
+    manager = app_module.app.state.db
+    async with manager.session() as db:
+        await set_user_context(db, user_uuid)
+        await set_organization_context(db, org_uuid)
+        scan = await persistence_service.create_scan(
+            db,
+            organization_id=org_uuid,
+            created_by_user_id=user_uuid,
+            request=ScanRequest(brand="acme.test", inspect_websites=True),
+        )
+        await db.commit()
+        scan_id = scan.id
+    results.scan_id = scan_id
+    async with manager.session() as db:
+        await set_organization_context(db, org_uuid)
+        claimed = await persistence_service.claim_scan(
+            db,
+            scan_id=scan_id,
+            organization_id=org_uuid,
+            worker_id="screenshot-test",
+            lease_seconds=120,
+        )
+        await db.commit()
+        assert claimed is not None
+    await persistence_service.persist_results(
+        manager,
+        scan_id=scan_id,
+        organization_id=org_uuid,
+        worker_id="screenshot-test",
+        results=results,
+    )
 
 
 @pytest.fixture
@@ -75,19 +115,14 @@ def _make_scan(reference_id: str) -> uuid.UUID:
         inspection=inspection,
     )
     scan_id = uuid.uuid4()
-    results = app_module.ScanResults(
+    results = ScanResults(
         scan_id=scan_id, brand="acme.test", scan_pass=1,
         online_enrich=False, inspect_websites=True, generated=1,
         tiers={"HIGH": 1}, impact={}, findings=[finding], geo=[], clusters=[],
         completed_at=now,
     )
-    app_module.scan_jobs[scan_id] = app_module.ScanJob(
-        scan_id=scan_id,
-        request=ScanRequest(brand="acme.test", inspect_websites=True),
-        state=app_module.ScanJobState.COMPLETE,
-        results=results,
-    )
-    return scan_id
+    app_module.app.state.cp4_shared_client.portal.call(_persist_scan, results)
+    return results.scan_id
 
 
 def test_authorized_reference_returns_screenshot(client, shot_env):
@@ -120,14 +155,14 @@ def test_unknown_reference_returns_404(client, shot_env):
     assert response.status_code == 404
 
 
-def test_cross_scan_reference_returns_403(client, shot_env):
+def test_cross_scan_reference_returns_404(client, shot_env):
     service, png_path = shot_env
     ref = "authorized-ref-004"
     service._screenshot_refs[ref] = png_path  # noqa: SLF001
     owner_scan = _make_scan(ref)
     other_scan = _make_scan("different-ref-004")
     response = client.get(f"/api/screenshot/{other_scan}/{ref}")
-    assert response.status_code == 403
+    assert response.status_code == 404
     # The owner can still retrieve it.
     assert client.get(f"/api/screenshot/{owner_scan}/{ref}").status_code == 200
 

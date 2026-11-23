@@ -1,0 +1,247 @@
+/*
+ * Demo dashboard preview shell.
+ *
+ * The interactive landing preview reuses a small set of workbench primitives
+ * (`finding-row`, `data-block`, …) that workbench.css scopes to
+ * `#proteus-workbench`. The preview is a separate element with its own id so
+ * the page never carries two elements with the same id. These rules give the
+ * preview the same visual language without duplicating the whole system.
+ */
+
+#demo-workbench-shell .finding-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  width: 100%;
+  text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+#demo-workbench-shell .finding-row:hover {
+  background: var(--surface-2);
+}
+
+#demo-workbench-shell .finding-row.active {
+  background: var(--surface);
+  border-left-color: var(--accent);
+}
+
+#demo-workbench-shell .finding-row.tier-LOW .f-score { color: var(--low); }
+#demo-workbench-shell .finding-row.tier-WATCH .f-score { color: var(--watch); }
+#demo-workbench-shell .finding-row.tier-HIGH .f-score { color: var(--high); }
+#demo-workbench-shell .finding-row.tier-CRITICAL .f-score { color: var(--crit); }
+
+#demo-workbench-shell .f-row-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+#demo-workbench-shell .f-domain {
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  word-break: break-all;
+  line-height: 1.3;
+}
+
+#demo-workbench-shell .f-score {
+  font-family: var(--font-data);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  min-width: 30px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+#demo-workbench-shell .data-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+#demo-workbench-shell .data-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--border);
+}
+
+#demo-workbench-shell .data-row:last-child {
+  border-bottom: none;
+}
+
+#demo-workbench-shell .data-label {
+  color: var(--text-mute);
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#demo-workbench-shell .section-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-mute);
+  margin: 0 0 12px;
+}
+
+#demo-workbench-shell .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#demo-workbench-shell .data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-mute);
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+#demo-workbench-shell .data-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+#demo-workbench-shell .matrix-domain-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#demo-workbench-shell .matrix-domain-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+#demo-workbench-shell .dossier-score-denom {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-mute);
+  margin-left: 2px;
+}
+
+#demo-workbench-shell [data-tone='CRITICAL'] { color: var(--crit); }
+#demo-workbench-shell [data-tone='HIGH'] { color: var(--high); }
+#demo-workbench-shell [data-tone='WATCH'] { color: var(--watch); }
+#demo-workbench-shell [data-tone='LOW'] { color: var(--low); }
+
+.demo-gap-top {
+  margin-top: 14px;
+}
+
+.demo-ip {
+  color: var(--accent-text);
+}
+
+.demo-signal-icon {
+  flex-shrink: 0;
+}
+
+.demo-preview-notice {
+  margin: 14px 0 0;
+  padding: 9px 12px;
+  border: 1px dashed var(--border-2);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-mute);
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 78ch;
+}
+
+.proteus-pricing-disclaimer {
+  margin: 12px 0 0;
+  max-width: 78ch;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-2);
+  color: var(--text-mute);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* The walkthrough is a full-bleed takeover; its About Us jump link mirrors the
+   existing back button so both controls sit on the same visual layer. */
+/* The workspace lives under the app bar; without subtracting its height the
+   dashboard would extend one bar-height past the viewport. */
+#proteus-workbench.is-dashboard .wb-dashboard-screen {
+  height: calc(100vh - var(--shell-bar-h));
+}
+
+@media (max-width: 1020px) {
+  /* workbench.css switches the dashboard to auto height at this breakpoint;
+     keep that behaviour and subtract the app bar from the minimum instead. */
+  #proteus-workbench.is-dashboard .wb-dashboard-screen {
+    height: auto;
+    min-height: calc(100vh - var(--shell-bar-h));
+  }
+}
+
+/* Keep anchored sections clear of the sticky public header. */
+#demo-dashboard,
+#overview,
+#capabilities,
+#pricing,
+#about-us,
+#proteus-workbench {
+  scroll-margin-top: 76px;
+}
+
+#proteus-briefing .pb-about-jump {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  background-color: rgba(16, 19, 24, 0.9);
+  border: 1px solid var(--pb-border);
+  border-radius: 8px;
+  font-family: var(--pb-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pb-text);
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+#proteus-briefing .pb-about-jump:hover {
+  background-color: var(--pb-surface-2);
+  border-color: var(--pb-blue);
+}

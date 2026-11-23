@@ -40,6 +40,10 @@ class InspectionOrchestrator:
     def max_inspections(self) -> int:
         return self._max_inspections
 
+    async def stop(self) -> None:
+        """Stop the dedicated browser service if it was started."""
+        await self._browser.stop()
+
     def _is_eligible(self, finding: Finding) -> bool:
         """A finding is eligible for inspection if it has live web infrastructure.
 

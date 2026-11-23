@@ -1,0 +1,136 @@
+"""Shared test setup for legacy scan API modules (CP4 auth/persistence).
+
+The pre-CP4 scan tests were written against a public in-memory API. CP4 requires
+authentication and organization context, and persists scans in PostgreSQL. For
+those legacy modules this fixture provides one authenticated, organization-scoped
+TestClient and injects default headers, preserving the original request shapes.
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi import testclient as fastapi_testclient
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import create_async_engine
+
+import app as app_module
+from auth.service import create_user
+from core.ratelimit import SlidingWindowLimiter
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_URL = os.environ.get("PROTEUS_TEST_DATABASE_URL", "").strip()
+MIGRATION_URL = os.environ.get("PROTEUS_TEST_MIGRATION_DATABASE_URL", "").strip()
+
+LEGACY_SCAN_MODULES = {
+    "test_api",
+    "test_inspection_pipeline",
+    "test_screenshot_api",
+    "test_stage4_remediation",
+    "test_url_risk_api",
+}
+
+EMAIL = "legacy-scan@example.com"
+PASSWORD = "correct horse battery staple"
+ORIGIN = "http://127.0.0.1:3000"
+
+
+def _alembic_config() -> Config:
+    config = Config(str(ROOT / "alembic.ini"))
+    config.set_main_option("script_location", str(ROOT / "migrations"))
+    config.set_main_option("prepend_sys_path", str(ROOT))
+    return config
+
+
+async def _owner_execute(sql: str) -> None:
+    engine = create_async_engine(MIGRATION_URL)
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(text(sql))
+    finally:
+        await engine.dispose()
+
+
+async def _bootstrap_user(manager) -> str:
+    async with manager.session() as db:
+        user = await create_user(db, email=EMAIL, password=PASSWORD)
+        await db.commit()
+        return str(user.id)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _legacy_scan_tenant(request):
+    module_name = request.module.__name__.rsplit(".", 1)[-1]
+    if module_name not in LEGACY_SCAN_MODULES:
+        yield
+        return
+    if not (APP_URL and MIGRATION_URL):
+        pytest.skip("legacy scan tests require PostgreSQL test URLs")
+
+    previous_db_url = os.environ.get("PROTEUS_DATABASE_URL")
+    previous_migration_url = os.environ.get("PROTEUS_MIGRATION_DATABASE_URL")
+    previous_mailer = os.environ.get("PROTEUS_MAILER")
+    os.environ["PROTEUS_DATABASE_URL"] = APP_URL
+    os.environ["PROTEUS_MIGRATION_DATABASE_URL"] = MIGRATION_URL
+    os.environ.setdefault("PROTEUS_MAILER", "unconfigured")
+    command.upgrade(_alembic_config(), "head")
+    app_module.SCAN_CREATE_LIMITER = SlidingWindowLimiter(100_000, 3600)
+    app_module.URL_RISK_LIMITER = SlidingWindowLimiter(100_000, 60)
+    asyncio.run(
+        _owner_execute(
+            "TRUNCATE url_inspections, scan_summaries, scan_clusters, "
+            "scan_findings, scans, organization_invitations, "
+            "organization_memberships, organizations, password_reset_tokens, "
+            "invitations, user_sessions, users CASCADE"
+        )
+    )
+
+    shared = TestClient(app_module.app, raise_server_exceptions=False)
+    shared.__enter__()
+    try:
+        manager = app_module.app.state.db
+        user_id = shared.portal.call(_bootstrap_user, manager)
+        login = shared.post(
+            "/api/auth/login",
+            json={"email": EMAIL, "password": PASSWORD},
+            headers={"Origin": ORIGIN},
+        )
+        assert login.status_code == 200, login.text
+        csrf = login.json()["csrf_token"]
+        organizations = shared.get("/api/organizations").json()
+        organization = next(o for o in organizations if o["kind"] == "personal")
+        shared.headers.update(
+            {
+                "Origin": ORIGIN,
+                "X-CSRF-Token": csrf,
+                "X-Organization-Id": organization["id"],
+            }
+        )
+        app_module.app.state.cp4_shared_client = shared
+        app_module.app.state.cp4_identity = (user_id, organization["id"])
+
+        original = request.module.TestClient
+        original_global = fastapi_testclient.TestClient
+        request.module.TestClient = lambda *args, **kwargs: shared
+        fastapi_testclient.TestClient = lambda *args, **kwargs: shared
+        if hasattr(request.module, "client"):
+            request.module.client = shared
+        yield
+        request.module.TestClient = original
+        fastapi_testclient.TestClient = original_global
+    finally:
+        shared.__exit__(None, None, None)
+        for name, value in (
+            ("PROTEUS_DATABASE_URL", previous_db_url),
+            ("PROTEUS_MIGRATION_DATABASE_URL", previous_migration_url),
+            ("PROTEUS_MAILER", previous_mailer),
+        ):
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value

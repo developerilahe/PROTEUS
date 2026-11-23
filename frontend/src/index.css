@@ -1,11 +1,24 @@
-@import "tailwindcss";
-@import "./proteus/editorial.css";
-@import "./proteus/styles.css";
-@import "./proteus/workbench.css";
-
-/* Keep tests and build tooling out of Tailwind's automatic content scan so
-   test strings cannot change production CSS. App sources are still scanned. */
-@source not "../tests";
+/*
+ * Import order matters:
+ *   1. reset      — element defaults (local copy of the former Tailwind preflight)
+ *   2. tokens     — design tokens every other sheet consumes
+ *   3. component  — editorial / briefing / workbench sheets
+ *   4. shell      — app shell chrome, loaded last so shell rules win ties
+ *
+ * Stage 1 (D5): this hand-written cascade is the single styling system.
+ * Tailwind was removed rather than kept as a second, competing one.
+ */
+@import './styles/reset.css';
+@import './styles/tokens.css';
+@import './styles/inline-tokens.css';
+@import './proteus/editorial.css';
+@import './proteus/styles.css';
+@import './proteus/workbench.css';
+@import './styles/landing.css';
+@import './styles/ai.css';
+@import './styles/shell.css';
+@import './styles/auth.css';
+@import './styles/organizations.css';
 
 html,
 body,
@@ -17,8 +30,8 @@ body,
   height: auto;
   overflow-x: hidden;
   overflow-y: auto;
-  background-color: #0d0d0d;
-  color: #b6b6b6;
-  font-family: 'Poppins', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text-dim);
+  font-family: var(--font-body);
   scroll-behavior: smooth;
 }

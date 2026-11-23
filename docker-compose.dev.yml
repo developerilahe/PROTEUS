@@ -1,0 +1,38 @@
+# Local development PostgreSQL for PROTEUS (CP1).
+#
+# Usage:
+#   1. Copy deploy/dev/.env.example to .env and replace the placeholders.
+#   2. docker compose -f docker-compose.dev.yml up -d
+#   3. Export PROTEUS_DATABASE_URL and PROTEUS_MIGRATION_DATABASE_URL
+#      (values in the example file) in the shell that starts FastAPI.
+#   4. alembic upgrade head
+#
+# The database is exposed on 55432 to avoid clashing with a local 5432.
+# Initialization only runs on an empty data volume. To reset, remove the
+# `proteus_pgdata` volume deliberately (this destroys local data).
+
+name: proteus-dev
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: proteus-dev-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${PROTEUS_DB_SUPERUSER_PASSWORD:?set PROTEUS_DB_SUPERUSER_PASSWORD in .env}
+      POSTGRES_DB: proteus
+      PROTEUS_DB_OWNER_PASSWORD: ${PROTEUS_DB_OWNER_PASSWORD:?set PROTEUS_DB_OWNER_PASSWORD in .env}
+      PROTEUS_DB_APP_PASSWORD: ${PROTEUS_DB_APP_PASSWORD:?set PROTEUS_DB_APP_PASSWORD in .env}
+    ports:
+      - "55432:5432"
+    volumes:
+      - proteus_pgdata:/var/lib/postgresql/data
+      - ./deploy/dev/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d proteus"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  proteus_pgdata:

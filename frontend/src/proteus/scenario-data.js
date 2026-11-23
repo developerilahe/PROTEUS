@@ -301,7 +301,7 @@ export const WALKTHROUGH_STEPS = [
     ],
     traceCard: (b) => ({
       tag: 'SUDDEN CHANGES',
-      provenance: 'WATCHING 24/7',
+      provenance: 'DETECTED ON RESCAN',
       title: b.lookalikeDomain,
       rows: [
         { k: 'Before', v: b.driftBefore },
@@ -309,7 +309,7 @@ export const WALKTHROUGH_STEPS = [
       ],
       bar: { label: 'Activity Change', valueText: 'Quiet → Active', percent: 92, tone: 'rust' },
       stats: [
-        { value: '< 1 hr', label: 'Alert Speed', tone: 'blue' },
+        { value: 'On rescan', label: 'Change Detection', tone: 'blue' },
         { value: b.exposureHigh, label: 'Est. Fraud Risk', tone: 'rust' },
       ],
     }),
@@ -327,7 +327,7 @@ export const WALKTHROUGH_STEPS = [
     ],
     camera: { position: [-0.8, 10.6, 14.0], target: [6.0, 0.9, 1.6] },
     labels: (b) => [
-      { nodeId: 'responseConsole', title: 'Action Hub', detail: 'Takedown & Team Alert', tone: 'amber' },
+      { nodeId: 'responseConsole', title: 'Action Hub', detail: 'Takedown Report Draft', tone: 'amber' },
     ],
     traceCard: (b) => ({
       tag: 'TAKE ACTION',
@@ -336,7 +336,7 @@ export const WALKTHROUGH_STEPS = [
       rows: b.osintRows,
       stats: [
         { value: '4 / 4', label: 'Proof Ready', tone: 'blue' },
-        { value: '6.5 hrs', label: 'Prep Saved', tone: 'amber' },
+        { value: 'CSV + JSON', label: 'Evidence Export', tone: 'amber' },
         { value: b.exposureHigh, label: 'Risk Avoided', tone: 'rust' },
       ],
     }),

@@ -1,15 +1,17 @@
 import asyncio
+import logging
+import os
+import time
 from dataclasses import asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from uuid import UUID
+from uuid import UUID, uuid4
 from typing import Any
-from enum import Enum
 
-from fastapi import FastAPI, Response, HTTPException, BackgroundTasks
+from fastapi import FastAPI, Response, HTTPException, BackgroundTasks, Request, Depends
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from fastapi.responses import FileResponse, JSONResponse
 
 from core.enrichment.cache import EnrichmentCache
 from core.enrichment.models import LookupStatus
@@ -49,16 +51,71 @@ from core.schemas import (
     SignalSchema,
     CandidateSchema,
     DnsFactsSchema,
-    GeoPointSchema,
-    ClusterSchema,
-    ImpactSchema,
-    TakedownChannel,
-    ExportRequest,
-    new_scan_id,
     InspectionResultSchema,
+    UrlInspectRequest,
+    UrlRiskEvaluation,
+    AiExplainRequest,
+    AiAssistantRequest,
+    DomainAiExplanation,
+    ProteusAssistantResponse,
 )
+from core.url_risk import UrlRiskError, evaluate_url_risk
+from core.ai_analyst import (
+    AiConfigurationError,
+    AiRateLimitError,
+    AiUpstreamError,
+    ask_assistant,
+    explain_domain,
+)
+from core.ratelimit import SlidingWindowLimiter
+from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
+from db.config import DatabaseSettings
+from db.engine import DatabaseManager
+from auth.routes import router as auth_router
+from auth.deps import require_csrf, require_trusted_origin
+from tenancy.routes import router as tenancy_router
+from persistence import service as persistence_service
+from persistence.config import PersistenceSettings
+from persistence.deps import (
+    get_header_tenant_context,
+    get_scan_context,
+    get_scan_context_query,
+    require_scan_creator,
+)
+from persistence.routes import router as persistence_router
+from tenancy.db_context import set_organization_context
+
+logger = logging.getLogger(__name__)
+WORKER_ID = uuid4().hex
+PERSISTENCE_SETTINGS = PersistenceSettings.from_env()
+_background_tasks: set[asyncio.Task] = set()
 
 app = FastAPI(title="PROTEUS - Threat Intel")
+app.add_middleware(BodySizeLimitMiddleware, limits=AI_BODY_LIMITS)
+app.include_router(auth_router)
+app.include_router(tenancy_router)
+app.include_router(persistence_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def sanitized_validation_error(
+    request: Request, exc: RequestValidationError
+):
+    """Return validation details without echoing submitted values.
+
+    Pydantic's default error payload includes the offending `input` value,
+    which can contain investigation content (finding telemetry, questions).
+    Only the location, message, and error type are exposed.
+    """
+    detail = [
+        {
+            "loc": list(error.get("loc", ())),
+            "msg": error.get("msg", "Invalid value"),
+            "type": error.get("type", "value_error"),
+        }
+        for error in exc.errors()
+    ]
+    return JSONResponse({"detail": detail}, status_code=422)
 
 BASE_DIR = Path(__file__).parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -81,58 +138,68 @@ async def app_lifespan(app: FastAPI):
     global browser_service, inspection_orchestrator
     browser_service = None
     inspection_orchestrator = None
-    try:
-        from core.inspection.browser import BrowserService
-        from core.inspection.models import InspectionConfig
 
-        browser_service = BrowserService(config=InspectionConfig())
-        await browser_service.start()
-        inspection_orchestrator = create_inspection_orchestrator(
-            config=InspectionConfig(),
-            max_inspections=20,
-        )
-        yield
+    # Database lifecycle: create the engine during startup (never at import).
+    # Missing configuration is allowed while features remain in-memory; an
+    # unreachable database is logged and leaves the scanner available. Malformed
+    # configuration raises and prevents startup.
+    db_manager = DatabaseManager(DatabaseSettings.from_env())
+    app.state.db = db_manager
+    try:
+        await db_manager.startup()
+        try:
+            from core.inspection.browser import BrowserService
+            from core.inspection.models import InspectionConfig
+
+            browser_service = BrowserService(config=InspectionConfig())
+            await browser_service.start()
+            inspection_orchestrator = create_inspection_orchestrator(
+                config=InspectionConfig(),
+                max_inspections=20,
+            )
+            if db_manager.available:
+                try:
+                    queued = await persistence_service.recover_on_startup(
+                        db_manager, worker_id=WORKER_ID, limit=100
+                    )
+                    for scan_id, organization_id in queued:
+                        _schedule_scan(scan_id, organization_id)
+                    await persistence_service.cleanup_url_inspections(
+                        db_manager, PERSISTENCE_SETTINGS, force=True
+                    )
+                except Exception:  # noqa: BLE001 - recovery must not block startup
+                    logger.exception("CP4 startup recovery failed")
+            yield
+        finally:
+            await _cancel_background_tasks()
+            if browser_service is not None:
+                try:
+                    await browser_service.stop()
+                except Exception:  # noqa: BLE001
+                    pass
+            if inspection_orchestrator is not None:
+                try:
+                    await inspection_orchestrator.stop()
+                except Exception:  # noqa: BLE001
+                    pass
+            browser_service = None
+            inspection_orchestrator = None
     finally:
-        if browser_service is not None:
-            try:
-                await browser_service.stop()
-            except Exception:  # noqa: BLE001
-                pass
-        browser_service = None
-        inspection_orchestrator = None
+        await db_manager.shutdown()
 
 
 app.router.lifespan_context = app_lifespan
 
 
-class ScanJobState(str, Enum):
-    PENDING = "pending"
-    RUNNING = "running"
-    COMPLETE = "complete"
-    FAILED = "failed"
+SCAN_CREATE_LIMITER = SlidingWindowLimiter(
+    int(os.environ.get("PROTEUS_SCAN_CREATE_RATE_LIMIT", "10") or "10"), 3600
+)
 
-
-class ScanJob(BaseModel):
-    scan_id: UUID
-    request: ScanRequest
-    state: ScanJobState = ScanJobState.PENDING
-    progress_pct: int = 0
-    current_step: str = "initializing"
-    domains_total: int = 0
-    domains_processed: int = 0
-    findings_so_far: int = 0
-    results: ScanResults | None = None
-    error: str | None = None
-    started_at: datetime | None = None
-    updated_at: datetime | None = None
-    completed_at: datetime | None = None
-
-
-scan_jobs: dict[UUID, ScanJob] = {}
-
-# WARNING: In-memory job store for MVP only.
-# Do NOT run with multiple workers (uvicorn --workers > 1) or behind a load balancer.
-# Scan state is lost on server restart. For production, replace with Celery + Redis.
+# The URL evaluator performs live lookups plus an optional browser inspection, so
+# it is rate-limited even though no account system exists yet.
+URL_RISK_LIMITER = SlidingWindowLimiter(
+    int(os.environ.get("PROTEUS_URL_RISK_RATE_LIMIT", "10") or "10"), 60
+)
 
 
 def _to_candidate_schema(c) -> CandidateSchema:
@@ -305,31 +372,89 @@ def _threat_intel_from_enrichment(enrichment) -> dict[str, Any] | None:
     return None
 
 
-async def _run_scan_job(scan_id: UUID):
-    job = scan_jobs[scan_id]
-    req = job.request
-    job.state = ScanJobState.RUNNING
-    job.started_at = datetime.now(timezone.utc)
-    job.updated_at = job.started_at
-    job.current_step = "generating candidates"
+async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
+    manager = app.state.db
+    async with manager.session() as claim_db:
+        await set_organization_context(claim_db, organization_id)
+        claimed = await persistence_service.claim_scan(
+            claim_db,
+            scan_id=scan_id,
+            organization_id=organization_id,
+            worker_id=worker_id,
+            lease_seconds=PERSISTENCE_SETTINGS.lease_seconds,
+        )
+        await claim_db.commit()
+    if claimed is None:
+        return
+
+    req = claimed.request
+    lease_seconds = PERSISTENCE_SETTINGS.lease_seconds
+    last_progress_at = 0.0
+    last_step = ""
+    last_pct = -1
+
+    async def progress(
+        *,
+        step: str | None = None,
+        pct: int | None = None,
+        total: int | None = None,
+        processed: int | None = None,
+        found: int | None = None,
+        force: bool = False,
+    ) -> None:
+        nonlocal last_progress_at, last_step, last_pct
+        now = time.monotonic()
+        step_changed = step is not None and step != last_step
+        if (
+            not force
+            and not step_changed
+            and now - last_progress_at
+            < PERSISTENCE_SETTINGS.progress_min_interval_seconds
+        ):
+            return
+        async with manager.session() as progress_db:
+            await set_organization_context(progress_db, organization_id)
+            applied = await persistence_service.update_progress_in_session(
+                progress_db,
+                scan_id=scan_id,
+                organization_id=organization_id,
+                worker_id=worker_id,
+                lease_seconds=lease_seconds,
+                progress_pct=pct,
+                current_step=step,
+                domains_total=total,
+                domains_processed=processed,
+                findings_so_far=found,
+            )
+            await progress_db.commit()
+        if applied:
+            last_progress_at = now
+            if step is not None:
+                last_step = step
+            if pct is not None:
+                last_pct = pct
+
+    await progress(step="starting", force=True)
+    await progress(step="generating candidates", force=True)
 
     resolver = DynamicResolver(FIXTURE, online=req.online_enrich)
     candidates = generate(req.brand, max_candidates=2000)
     allowlist = {to_ascii(name) for name in req.allowlist}
     allowlist.add(to_ascii(req.brand))
 
-    job.domains_total = len(candidates)
-    job.updated_at = datetime.now(timezone.utc)
+    await progress(
+        step="analyzing candidates", total=len(candidates), force=True
+    )
 
     findings = []
     threat_intel_by_domain: dict[str, dict[str, Any] | None] = {}
     for i, c in enumerate(candidates):
         if c.registrable.lower() in allowlist:
             continue
-        job.current_step = f"analyzing {c.registrable}"
-        job.domains_processed = i + 1
-        job.progress_pct = int((i + 1) / len(candidates) * 100)
-        job.updated_at = datetime.now(timezone.utc)
+        await progress(
+            pct=int((i + 1) / len(candidates) * 100) if candidates else 100,
+            processed=i + 1,
+        )
 
         # Live enrichment performs blocking DNS/HTTP work. Run it in a worker
         # thread so status polling and the UI remain responsive during a scan.
@@ -344,10 +469,9 @@ async def _run_scan_job(scan_id: UUID):
         )
         if finding:
             findings.append(finding)
-            job.findings_so_far = len(findings)
+            await progress(found=len(findings))
 
-    job.current_step = "enriching findings"
-    job.updated_at = datetime.now(timezone.utc)
+    await progress(step="enriching findings", force=True)
 
     ordered = sort_findings(findings)
     geo = build_geo_data(ordered)
@@ -365,17 +489,15 @@ async def _run_scan_job(scan_id: UUID):
     # Inspect websites if requested and a browser service is available.
     inspection_results: dict[str, InspectionResultSchema] = {}
     if req.inspect_websites and inspection_orchestrator is not None and ordered:
-        job.current_step = "inspecting websites"
-        job.updated_at = datetime.now(timezone.utc)
+        await progress(step="inspecting websites", force=True)
         try:
             inspection_results = await inspection_orchestrator.inspect_findings(
                 findings=ordered,
                 brand=req.brand,
             )
-        except Exception as exc:  # noqa: BLE001 - inspection failure must not kill scan
-            job.error = f"Inspection orchestration failed: {exc}"
-            job.current_step = "inspection failed"
-            job.updated_at = datetime.now(timezone.utc)
+        except Exception:  # noqa: BLE001 - inspection failure must not kill scan
+            logger.exception("Inspection orchestration failed for scan %s", scan_id)
+            await progress(step="inspection failed", force=True)
 
     # Evidence-aware final reassessment: call assess_domain() for findings
     # that were inspected, using actual InspectionResultSchema observations.
@@ -511,7 +633,7 @@ async def _run_scan_job(scan_id: UUID):
     # Rebuild clusters after reassessment so they reflect final tiers/scores.
     final_clusters = build_campaign_clusters(finding_schemas)
 
-    job.results = ScanResults(
+    results = ScanResults(
         scan_id=scan_id,
         brand=req.brand,
         scan_pass=req.scan_pass,
@@ -526,107 +648,180 @@ async def _run_scan_job(scan_id: UUID):
         completed_at=datetime.now(timezone.utc),
     )
 
-    job.state = ScanJobState.COMPLETE
-    job.progress_pct = 100
-    job.current_step = "complete"
-    job.completed_at = datetime.now(timezone.utc)
-    job.updated_at = job.completed_at
+    await progress(step="persisting results", pct=99, force=True)
+    await persistence_service.persist_results(
+        app.state.db,
+        scan_id=scan_id,
+        organization_id=organization_id,
+        worker_id=worker_id,
+        results=results,
+    )
 
 
-async def run_scan_job(scan_id: UUID):
-    """Run a scan and always leave a terminal state if it fails unexpectedly."""
+async def run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
+    """Run a scan and always leave a terminal DB state if it fails unexpectedly."""
     try:
-        await _run_scan_job(scan_id)
+        await _run_scan_job(scan_id, organization_id, worker_id)
     except Exception as exc:  # noqa: BLE001 - surface unexpected scan failures
-        job = scan_jobs.get(scan_id)
-        if job is not None:
-            job.state = ScanJobState.FAILED
-            job.error = f"{type(exc).__name__}: {exc}"
-            job.current_step = "failed"
-            job.updated_at = datetime.now(timezone.utc)
-            job.completed_at = job.updated_at
-        raise
+        logger.exception("Scan %s failed", scan_id)
+        code = (
+            "persistence_error"
+            if isinstance(exc, persistence_service.PersistenceError)
+            else "engine_error"
+        )
+        message = (
+            "Scan failed while persisting results. Please retry."
+            if code == "persistence_error"
+            else "Scan failed unexpectedly. Please retry."
+        )
+        manager = getattr(app.state, "db", None)
+        if manager is not None:
+            try:
+                await persistence_service.mark_failed(
+                    manager,
+                    scan_id=scan_id,
+                    organization_id=organization_id,
+                    worker_id=worker_id,
+                    failure_code=code,
+                    failure_message=message,
+                )
+            except Exception:  # noqa: BLE001 - preserve original failure
+                logger.exception("Could not persist failure for scan %s", scan_id)
+
+
+def _schedule_scan(scan_id: UUID, organization_id: UUID) -> None:
+    task = asyncio.create_task(
+        run_scan_job(scan_id, organization_id, WORKER_ID)
+    )
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+
+
+async def _cancel_background_tasks() -> None:
+    tasks = list(_background_tasks)
+    for task in tasks:
+        task.cancel()
+    if tasks:
+        await asyncio.gather(*tasks, return_exceptions=True)
+    _background_tasks.clear()
+
+
+def _scan_status(status: str) -> ScanStatus:
+    if status == "queued":
+        return ScanStatus.PENDING
+    if status == "running":
+        return ScanStatus.RUNNING
+    if status == "completed":
+        return ScanStatus.COMPLETE
+    return ScanStatus.FAILED
 
 
 @app.post("/api/scan", response_model=ScanResponse)
-async def start_scan(req: ScanRequest, background_tasks: BackgroundTasks):
-    scan_id = new_scan_id()
-    job = ScanJob(scan_id=scan_id, request=req)
-    scan_jobs[scan_id] = job
-    background_tasks.add_task(run_scan_job, scan_id)
+async def start_scan(
+    req: ScanRequest,
+    background_tasks: BackgroundTasks,
+    tenant=Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+):
+    require_scan_creator(tenant.role)
+    if not SCAN_CREATE_LIMITER.allow(f"user:{tenant.user.id}"):
+        raise HTTPException(
+            status_code=429, detail="Scan creation limit reached. Please wait and retry."
+        )
+    scan = await persistence_service.create_scan(
+        tenant.db,
+        organization_id=tenant.organization.id,
+        created_by_user_id=tenant.user.id,
+        request=req,
+    )
+    await tenant.db.commit()
+    background_tasks.add_task(
+        run_scan_job, scan.id, tenant.organization.id, WORKER_ID
+    )
     return ScanResponse(
-        scan_id=scan_id,
+        scan_id=scan.id,
         status=ScanStatus.PENDING,
         message="Scan started. Poll /api/scan/{scan_id}/status for progress.",
     )
 
 
 @app.get("/api/scan/{scan_id}/status", response_model=ScanProgress)
-async def get_scan_status(scan_id: UUID):
-    job = scan_jobs.get(scan_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Scan not found")
+async def get_scan_status(scan_ctx=Depends(get_scan_context)):
+    scan = scan_ctx.scan
     return ScanProgress(
-        scan_id=job.scan_id,
-        status=ScanStatus(job.state.value),
-        progress_pct=job.progress_pct,
-        current_step=job.current_step,
-        domains_total=job.domains_total,
-        domains_processed=job.domains_processed,
-        findings_so_far=job.findings_so_far,
-        started_at=job.started_at or datetime.now(timezone.utc),
-        updated_at=job.updated_at or datetime.now(timezone.utc),
-        error=job.error,
+        scan_id=scan.id,
+        status=_scan_status(scan.status),
+        progress_pct=scan.progress_pct,
+        current_step=scan.current_step,
+        domains_total=scan.domains_total,
+        domains_processed=scan.domains_processed,
+        findings_so_far=scan.findings_so_far,
+        started_at=scan.started_at or scan.created_at,
+        updated_at=scan.updated_at or scan.created_at,
+        error=scan.failure_message if scan.status in ("failed", "cancelled") else None,
     )
 
 
 @app.get("/api/scan/{scan_id}/results", response_model=ScanResults)
-async def get_scan_results(scan_id: UUID):
-    job = scan_jobs.get(scan_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Scan not found")
-    if job.state != ScanJobState.COMPLETE:
-        raise HTTPException(status_code=409, detail=f"Scan not complete (state: {job.state.value})")
-    if not job.results:
-        raise HTTPException(status_code=500, detail="Scan complete but no results")
-    return job.results
+async def get_scan_results(scan_ctx=Depends(get_scan_context)):
+    scan = scan_ctx.scan
+    if scan.status != "completed":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Scan not complete (state: {_scan_status(scan.status).value})",
+        )
+    try:
+        return await persistence_service.load_results(scan_ctx.db, scan)
+    except persistence_service.PersistenceError:
+        logger.exception("Stored results for scan %s are unreadable", scan.id)
+        raise HTTPException(
+            status_code=500, detail="Stored scan results cannot be read"
+        ) from None
+
+
+async def _completed_results(scan_ctx):
+    if scan_ctx.scan.status != "completed":
+        raise HTTPException(status_code=409, detail="Scan is not complete")
+    try:
+        return await persistence_service.load_results(scan_ctx.db, scan_ctx.scan)
+    except persistence_service.PersistenceError:
+        logger.exception("Stored results for scan %s are unreadable", scan_ctx.scan.id)
+        raise HTTPException(
+            status_code=500, detail="Stored scan results cannot be read"
+        ) from None
 
 
 @app.get("/api/export/csv")
-def get_csv(scan_id: UUID):
-    job = scan_jobs.get(scan_id)
-    if not job or not job.results:
-        return Response("No scan data available", status_code=404)
-    raw_findings = job.results.findings
+async def get_csv(scan_ctx=Depends(get_scan_context_query)):
+    results = await _completed_results(scan_ctx)
     return Response(
-        export_csv(raw_findings),
+        export_csv(results.findings),
         media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename=proteus_triage_{scan_id}.csv"},
+        headers={
+            "Content-Disposition": f"attachment; filename=proteus_triage_{scan_ctx.scan.id}.csv"
+        },
     )
 
 
 @app.get("/api/export/json")
-def get_json(scan_id: UUID):
-    job = scan_jobs.get(scan_id)
-    if not job or not job.results:
-        return Response("No scan data available", status_code=404)
+async def get_json(scan_ctx=Depends(get_scan_context_query)):
+    results = await _completed_results(scan_ctx)
     return Response(
-        export_json(job.results.findings, job.results.brand,
-                    clusters=job.results.clusters),
+        export_json(results.findings, results.brand, clusters=results.clusters),
         media_type="application/json",
-        headers={"Content-Disposition": f"attachment; filename=proteus_triage_{scan_id}.json"},
+        headers={
+            "Content-Disposition": f"attachment; filename=proteus_triage_{scan_ctx.scan.id}.json"
+        },
     )
 
 
 @app.get("/api/export/misp/{domain}")
-def get_misp(scan_id: UUID, domain: str):
-    job = scan_jobs.get(scan_id)
-    if not job or not job.results:
-        return Response("No scan data available", status_code=404)
-    for f in job.results.findings:
+async def get_misp(domain: str, scan_ctx=Depends(get_scan_context_query)):
+    results = await _completed_results(scan_ctx)
+    for f in results.findings:
         # Match by either Unicode domain or ASCII form (Punycode)
         if f.candidate.domain == domain or f.candidate.ascii_form == domain:
-            # Use the finding's candidate object directly (handles encoding)
             candidate_obj = type('obj', (object,), {
                 'domain': f.candidate.domain,
                 'ascii_form': f.candidate.ascii_form,
@@ -647,27 +842,31 @@ def get_misp(scan_id: UUID, domain: str):
             })()
             try:
                 misp = generate_misp_event(finding_obj)
-            except Exception as e:
-                import traceback
-                traceback.print_exc()
-                raise HTTPException(status_code=500, detail=str(e))
+            except Exception:  # noqa: BLE001
+                logger.exception("MISP export failed for scan %s", scan_ctx.scan.id)
+                raise HTTPException(
+                    status_code=500, detail="MISP export could not be generated"
+                ) from None
             import json as _json
-            # Use ASCII-safe filename (use ascii_form or sanitized domain)
             safe_domain = f.candidate.ascii_form.replace(".", "_")
             return Response(
                 _json.dumps(misp, indent=2),
                 media_type="application/json",
-                headers={"Content-Disposition": f"attachment; filename=proteus_misp_{safe_domain}.json"},
+                headers={
+                    "Content-Disposition": f"attachment; filename=proteus_misp_{safe_domain}.json"
+                },
             )
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
 
 
 @app.get("/api/takedown/{domain}")
-def get_takedown(scan_id: UUID, domain: str, channel: str = "Domain Registrar"):
-    job = scan_jobs.get(scan_id)
-    if not job or not job.results:
-        raise HTTPException(status_code=404, detail="Scan not found")
-    for f in job.results.findings:
+async def get_takedown(
+    domain: str,
+    channel: str = "Domain Registrar",
+    scan_ctx=Depends(get_scan_context_query),
+):
+    results = await _completed_results(scan_ctx)
+    for f in results.findings:
         if f.candidate.domain == domain:
             if not f.facts or not f.facts.is_live:
                 return {"error": "No active hosting observed. Takedown not applicable."}
@@ -685,47 +884,24 @@ def get_takedown(scan_id: UUID, domain: str, channel: str = "Domain Registrar"):
                 "misp": generate_misp_event(finding_obj),
             }
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
-    return {"error": "Domain not found in current scan"}
 
 
 @app.get("/api/screenshot/{scan_id}/{reference_id}")
-async def get_screenshot(scan_id: UUID, reference_id: str):
-    """Retrieve a stored screenshot by reference_id.
+async def get_screenshot(reference_id: str, scan_ctx=Depends(get_scan_context)):
+    """Retrieve a live-process screenshot by opaque reference.
 
-    Access is allowlisted: the reference_id must belong to a finding in the
-    specified scan job, and the resolved path must live under the configured
-    screenshot directory. Arbitrary filesystem paths cannot be requested.
+    Persistence of screenshots is deferred (CP4 design §9): the reference must
+    belong to this scan, but resolution still depends on the current process.
     """
-    job = scan_jobs.get(scan_id)
-    if not job or not job.results:
-        raise HTTPException(status_code=404, detail="Scan not found")
+    results = await _completed_results(scan_ctx)
 
-    # Allowlisted lookup: the reference must belong to this scan's findings.
-    # ``ScreenshotRefSchema`` stores the opaque reference in ``path`` (never a
-    # filesystem path), so compare against that field.
     authorized = any(
         ref.path == reference_id
-        for f in job.results.findings
+        for f in results.findings
         if f.inspection
         for _kind, ref in f.inspection.screenshots.items()
     )
-
     if not authorized:
-        # Distinguish a reference owned by another scan (403) from one that
-        # does not exist at all (404).
-        belongs_elsewhere = any(
-            ref.path == reference_id
-            for other in scan_jobs.values()
-            if other.scan_id != scan_id and other.results is not None
-            for f in other.results.findings
-            if f.inspection
-            for _kind, ref in f.inspection.screenshots.items()
-        )
-        if belongs_elsewhere:
-            raise HTTPException(
-                status_code=403,
-                detail="Screenshot not authorized for this scan",
-            )
         raise HTTPException(status_code=404, detail="Screenshot not found")
 
     if browser_service is None:
@@ -735,18 +911,189 @@ async def get_screenshot(scan_id: UUID, reference_id: str):
     if file_path is None or not file_path.exists():
         raise HTTPException(status_code=404, detail="Screenshot file not found")
 
-    # Defense in depth: ensure the resolved path is under the screenshot directory.
     screenshot_dir = Path(browser_service._config.screenshot_dir).resolve()
     try:
         file_path.resolve().relative_to(screenshot_dir)
     except ValueError:
-        raise HTTPException(status_code=403, detail="Screenshot path outside authorized directory")
+        raise HTTPException(
+            status_code=403, detail="Screenshot path outside authorized directory"
+        )
 
     return FileResponse(
         path=str(file_path),
         media_type="image/png",
         filename=f"{reference_id}.png",
     )
+
+
+def _client_key(request: Request) -> str:
+    return request.client.host if request.client is not None else "unknown"
+
+
+def _ai_http_status(upstream_status: int) -> int:
+    if upstream_status == 429:
+        return 429
+    if upstream_status == 404:
+        return 404
+    if upstream_status == 504:
+        return 504
+    if upstream_status in (400, 401, 403):
+        return 503
+    return 502
+
+
+def _ai_http_detail(upstream_status: int) -> str:
+    if upstream_status == 429:
+        return "AI provider quota or rate limit reached. Please wait a moment and retry."
+    if upstream_status == 404:
+        return "The configured AI model is unavailable for this API key."
+    if upstream_status in (400, 401, 403):
+        return "The AI service is not configured correctly. Check GEMINI_API_KEY on the server."
+    if upstream_status == 504:
+        return "The AI provider did not respond in time. Please retry."
+    return "The AI provider returned an error. Please retry."
+
+
+@app.post("/api/inspect-url", response_model=UrlRiskEvaluation)
+async def inspect_url(
+    req: UrlInspectRequest,
+    request: Request,
+    tenant=Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+):
+    """Evaluate a URL, persist the result for the active organization, return it."""
+    require_scan_creator(tenant.role)
+    if not URL_RISK_LIMITER.allow(_client_key(request)):
+        raise HTTPException(
+            status_code=429,
+            detail="URL evaluation limit reached. Please wait a moment and retry.",
+        )
+    if not URL_RISK_LIMITER.allow(f"user:{tenant.user.id}"):
+        raise HTTPException(
+            status_code=429,
+            detail="URL evaluation limit reached. Please wait a moment and retry.",
+        )
+
+    organization_id = tenant.organization.id
+    user_id = tenant.user.id
+    manager = app.state.db
+    # Do not hold a database transaction open across external network I/O.
+    await tenant.db.rollback()
+
+    try:
+        evaluation = await evaluate_url_risk(
+            req.url, req.brand, browser_service=browser_service
+        )
+    except UrlRiskError as exc:
+        try:
+            async with manager.session() as db:
+                await set_organization_context(db, organization_id)
+                await persistence_service.persist_url_failure(
+                    db,
+                    organization_id=organization_id,
+                    created_by_user_id=user_id,
+                    submitted_url=req.url,
+                    failure_code="evaluation_error",
+                    failure_message="URL evaluation could not be completed.",
+                )
+                await db.commit()
+        except Exception:  # noqa: BLE001 - preserve the 422 response
+            logger.exception("Could not persist failed URL inspection")
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    try:
+        async with manager.session() as db:
+            await set_organization_context(db, organization_id)
+            row = await persistence_service.persist_url_success(
+                db,
+                organization_id=organization_id,
+                created_by_user_id=user_id,
+                evaluation=evaluation,
+                max_bytes=PERSISTENCE_SETTINGS.url_max_bytes,
+            )
+            await db.commit()
+            evaluation.inspection_id = row.id
+    except persistence_service.PayloadTooLarge:
+        try:
+            async with manager.session() as db:
+                await set_organization_context(db, organization_id)
+                await persistence_service.persist_url_failure(
+                    db,
+                    organization_id=organization_id,
+                    created_by_user_id=user_id,
+                    submitted_url=req.url,
+                    failure_code="payload_too_large",
+                    failure_message="URL evaluation result is too large to store.",
+                )
+                await db.commit()
+        except Exception:  # noqa: BLE001
+            logger.exception("Could not persist oversized URL inspection failure")
+        raise HTTPException(
+            status_code=422,
+            detail="URL evaluation result is too large to store",
+        ) from None
+    except Exception:  # noqa: BLE001
+        logger.exception("Could not persist URL inspection")
+        raise HTTPException(
+            status_code=500, detail="URL evaluation could not be saved"
+        ) from None
+
+    try:
+        await persistence_service.cleanup_url_inspections(
+            manager, PERSISTENCE_SETTINGS
+        )
+    except Exception:  # noqa: BLE001 - retention is best-effort
+        logger.exception("URL inspection retention cleanup failed")
+    return evaluation
+
+
+@app.post("/api/ai/explain-domain", response_model=DomainAiExplanation)
+async def ai_explain_domain(req: AiExplainRequest, request: Request):
+    """Grounded explanation of one finding. AI output, not observed evidence."""
+    try:
+        return await explain_domain(
+            client_key=_client_key(request),
+            domain=req.domain,
+            finding=req.finding,
+            question=req.question,
+            history=[item.model_dump() for item in req.history],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except AiRateLimitError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except AiConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AiUpstreamError as exc:
+        raise HTTPException(
+            status_code=_ai_http_status(exc.status),
+            detail=_ai_http_detail(exc.status),
+        ) from exc
+
+
+@app.post("/api/ai/assistant", response_model=ProteusAssistantResponse)
+async def ai_assistant(req: AiAssistantRequest, request: Request):
+    """Product assistant. AI output, not observed evidence."""
+    route = req.context.route if req.context is not None else None
+    try:
+        return await ask_assistant(
+            client_key=_client_key(request),
+            message=req.message,
+            history=[item.model_dump() for item in req.history],
+            route=route,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except AiRateLimitError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except AiConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AiUpstreamError as exc:
+        raise HTTPException(
+            status_code=_ai_http_status(exc.status),
+            detail=_ai_http_detail(exc.status),
+        ) from exc
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

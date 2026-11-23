@@ -14,6 +14,10 @@ import type {
   ScanResultsDto,
 } from '../types/proteus-api.ts';
 import { buildScanRequest, normalizeScanResults } from '../api/normalize.ts';
+import { readCsrfToken } from '../api/auth.ts';
+import { useAuth } from '../app/auth/AuthProvider.tsx';
+import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
+import { Link } from '../app/router.tsx';
 import { FINDING_FILTERS, filterFindings, type FindingFilter } from '../lib/filter.ts';
 import { DossierPane, type DossierTab } from './workbench/DossierPane.tsx';
 import {
@@ -28,8 +32,9 @@ import {
 } from './workbench/shared.tsx';
 import { TakedownModal } from './workbench/TakedownModal.tsx';
 import { WorldThreatMap } from './workbench/WorldThreatMap.tsx';
+import { UrlRiskEvaluator } from './UrlRiskEvaluator.tsx';
 
-type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history';
+type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history' | 'view-url-risk';
 type MapTab = 'geo' | 'clusters' | 'matrix';
 
 const FILTER_OPTIONS = FINDING_FILTERS;
@@ -40,10 +45,11 @@ export interface ExternalBrandScanRequest {
 }
 
 interface ProteusWorkbenchProps {
-  onScanStart?: () => void;
+  onScanStart?: (scanId: string) => void;
   onExitDashboard?: () => void;
   onBackTo3D?: () => void;
   externalBrandRequest?: ExternalBrandScanRequest | null;
+  initialScanId?: string;
 }
 
 export function ProteusWorkbench({
@@ -51,8 +57,13 @@ export function ProteusWorkbench({
   onExitDashboard,
   onBackTo3D,
   externalBrandRequest,
+  initialScanId,
 }: ProteusWorkbenchProps) {
-  const [hasStartedScan, setHasStartedScan] = useState<boolean>(false);
+  const { user } = useAuth();
+  const { activeOrganization } = useOrganizations();
+  const organizationId = activeOrganization?.id ?? null;
+
+  const [hasStartedScan, setHasStartedScan] = useState<boolean>(Boolean(initialScanId));
   const [brandInput, setBrandInput] = useState<string>('');
   const [scanPass, setScanPass] = useState<1 | 2>(1);
   const [onlineEnrich, setOnlineEnrich] = useState<boolean>(false);
@@ -65,11 +76,21 @@ export function ProteusWorkbench({
   const [dossierTab, setDossierTab] = useState<DossierTab>('tab-overview');
   const [mapTab, setMapTab] = useState<MapTab>('geo');
 
-  const [scanning, setScanning] = useState<boolean>(false);
+  const [scanning, setScanning] = useState<boolean>(Boolean(initialScanId));
   const [scanError, setScanError] = useState<string | null>(null);
   const [progress, setProgress] = useState<ScanProgressDto | null>(null);
   const [currentScanId, setCurrentScanId] = useState<string | null>(null);
   const [currentData, setCurrentData] = useState<ScanResultsDto | null>(null);
+  const [scanHistory, setScanHistory] = useState<
+    Array<{
+      scan_id: string;
+      brand: string;
+      status: string;
+      created_at: string;
+      findings_count: number;
+    }>
+  >([]);
+  const previousOrganizationRef = useRef<string | null>(null);
 
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
   const [activeOsintDomain, setActiveOsintDomain] = useState<string | null>(null);
@@ -92,6 +113,57 @@ export function ProteusWorkbench({
     }
   }, []);
 
+  const apiHeaders = useCallback(
+    (json: boolean): Record<string, string> => {
+      const headers: Record<string, string> = {};
+      if (json) headers['Content-Type'] = 'application/json';
+      if (organizationId) headers['X-Organization-Id'] = organizationId;
+      const csrf = readCsrfToken();
+      if (csrf) headers['X-CSRF-Token'] = csrf;
+      return headers;
+    },
+    [organizationId]
+  );
+
+  useEffect(() => {
+    if (!user || !organizationId) {
+      setScanHistory([]);
+      return;
+    }
+    let active = true;
+    fetch('/api/scans?limit=10', {
+      headers: { 'X-Organization-Id': organizationId },
+      credentials: 'include',
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { items?: typeof scanHistory } | null) => {
+        if (active) setScanHistory(data?.items ?? []);
+      })
+      .catch(() => {
+        if (active) setScanHistory([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, organizationId]);
+
+  useEffect(() => {
+    if (previousOrganizationRef.current === organizationId) return;
+    const changed = previousOrganizationRef.current !== null;
+    previousOrganizationRef.current = organizationId;
+    if (!changed) return;
+    // Never leave another organization's scan visible after a switch.
+    clearPoll();
+    setHasStartedScan(false);
+    setScanning(false);
+    setScanError(null);
+    setProgress(null);
+    setCurrentData(null);
+    setCurrentScanId(null);
+    setSelectedDomain(null);
+    setActiveOsintDomain(null);
+  }, [organizationId, clearPoll]);
+
   const executeScan = useCallback(
     async (
       brandValue: string,
@@ -101,10 +173,15 @@ export function ProteusWorkbench({
     ) => {
       const targetBrand = brandValue.trim();
       if (!targetBrand) return;
+      if (!user || !organizationId) {
+        setScanError(
+          'Sign in and select an organization before starting a scan.'
+        );
+        return;
+      }
 
       clearPoll();
       setHasStartedScan(true);
-      onScanStart?.();
       setActiveView('view-triage');
       setFilterOpen(false);
       setScanning(true);
@@ -125,7 +202,8 @@ export function ProteusWorkbench({
       try {
         const res = await fetch('/api/scan', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: apiHeaders(true),
+          credentials: 'include',
           body: JSON.stringify(
             buildScanRequest(targetBrand, passValue, onlineValue, inspectValue)
           ),
@@ -141,10 +219,22 @@ export function ProteusWorkbench({
         const scanId = startData.scan_id;
         setCurrentScanId(scanId);
 
+        // When the host route owns the URL, hand the id over immediately and let
+        // that page's restore path load progress/results. The launching instance
+        // unmounts; continuing to poll here would duplicate work and leak a
+        // promise that can never settle.
+        if (onScanStart) {
+          onScanStart(scanId);
+          return;
+        }
+
         await new Promise<void>((resolve, reject) => {
           const pollOnce = async () => {
             try {
-              const sRes = await fetch(`/api/scan/${scanId}/status`);
+              const sRes = await fetch(`/api/scan/${scanId}/status`, {
+                headers: apiHeaders(false),
+                credentials: 'include',
+              });
               if (!sRes.ok) {
                 const text = await sRes.text();
                 throw new Error(`HTTP ${sRes.status} — ${text.slice(0, 200)}`);
@@ -171,7 +261,10 @@ export function ProteusWorkbench({
           }, 300);
         });
 
-        const resultsRes = await fetch(`/api/scan/${scanId}/results`);
+        const resultsRes = await fetch(`/api/scan/${scanId}/results`, {
+          headers: apiHeaders(false),
+          credentials: 'include',
+        });
         if (!resultsRes.ok) {
           const text = await resultsRes.text();
           throw new Error(`HTTP ${resultsRes.status} — ${text.slice(0, 200)}`);
@@ -196,7 +289,7 @@ export function ProteusWorkbench({
         if (mountedRef.current) setScanning(false);
       }
     },
-    [clearPoll, onScanStart]
+    [apiHeaders, clearPoll, onScanStart, organizationId, user]
   );
 
   useEffect(() => {
@@ -214,6 +307,106 @@ export function ProteusWorkbench({
     setBrandInput(requested);
     void executeScan(requested, scanPass, onlineEnrich, inspectWebsites);
   }, [externalBrandRequest, executeScan, scanPass, onlineEnrich, inspectWebsites]);
+
+  /**
+   * Restore a scan addressed by the URL (`/scan/{id}`).
+   *
+   * Without this, a refresh, a shared link or a server restart would show the
+   * launch form while the URL claims a scan exists. The id is the only input:
+   * the backend remains the source of truth for status and results.
+   */
+  const loadScan = useCallback(
+    async (scanId: string) => {
+      clearPoll();
+      setHasStartedScan(true);
+      setScanning(true);
+      setScanError(null);
+      setProgress({
+        scan_id: scanId,
+        status: 'pending',
+        progress_pct: 0,
+        current_step: 'Loading scan',
+        domains_total: 0,
+        domains_processed: 0,
+        findings_so_far: 0,
+      });
+
+      try {
+        const statusUrl = `/api/scan/${encodeURIComponent(scanId)}/status`;
+        const sRes = await fetch(statusUrl, {
+          headers: apiHeaders(false),
+          credentials: 'include',
+        });
+        if (!mountedRef.current) return;
+        if (sRes.status === 404) {
+          throw new Error('This scan is no longer available. Start a new scan.');
+        }
+        if (!sRes.ok) {
+          const text = await sRes.text();
+          throw new Error(`HTTP ${sRes.status} — ${text.slice(0, 200)}`);
+        }
+        let st = (await sRes.json()) as ScanProgressDto;
+
+        while (st.status === 'pending' || st.status === 'running') {
+          if (!mountedRef.current) return;
+          setProgress(st);
+          await new Promise((resolve) => window.setTimeout(resolve, 500));
+          if (!mountedRef.current) return;
+          const pRes = await fetch(statusUrl, {
+            headers: apiHeaders(false),
+            credentials: 'include',
+          });
+          if (!pRes.ok) {
+            const text = await pRes.text();
+            throw new Error(`HTTP ${pRes.status} — ${text.slice(0, 200)}`);
+          }
+          st = (await pRes.json()) as ScanProgressDto;
+        }
+
+        if (st.status === 'failed') {
+          throw new Error(st.error || 'Scan failed');
+        }
+        setProgress(st);
+
+        const resultsRes = await fetch(
+          `/api/scan/${encodeURIComponent(scanId)}/results`,
+          { headers: apiHeaders(false), credentials: 'include' }
+        );
+        if (!resultsRes.ok) {
+          const text = await resultsRes.text();
+          throw new Error(`HTTP ${resultsRes.status} — ${text.slice(0, 200)}`);
+        }
+        const results = normalizeScanResults(
+          (await resultsRes.json()) as ScanResultsApiDto
+        );
+        if (!mountedRef.current) return;
+
+        setCurrentScanId(scanId);
+        setCurrentData(results);
+        setProgress(null);
+        const firstDomain = results.findings[0]?.domain ?? null;
+        setSelectedDomain(firstDomain);
+        setActiveOsintDomain(firstDomain);
+        setDossierTab('tab-overview');
+      } catch (err) {
+        if (!mountedRef.current) return;
+        setProgress(null);
+        setScanError(
+          err instanceof Error ? err.message : 'Scan could not be loaded'
+        );
+      } finally {
+        if (mountedRef.current) setScanning(false);
+      }
+    },
+    [apiHeaders, clearPoll]
+  );
+
+  useEffect(() => {
+    if (!initialScanId) return;
+    // Only when the id in the URL changes (or on mount). State updates from
+    // loadScan must not re-trigger this.
+    void loadScan(initialScanId);
+  }, [initialScanId, loadScan]);
 
   useEffect(() => {
     if (!filterOpen) return;
@@ -260,7 +453,8 @@ export function ProteusWorkbench({
       if (!currentScanId) return;
       try {
         const res = await fetch(
-          `/api/takedown/${encodeURIComponent(domain)}?channel=${encodeURIComponent(channel)}&scan_id=${currentScanId}`
+          `/api/takedown/${encodeURIComponent(domain)}?channel=${encodeURIComponent(channel)}&scan_id=${currentScanId}`,
+          { headers: apiHeaders(false), credentials: 'include' }
         );
         const data = (await res.json()) as { report?: string; error?: string };
         if (data.error) {
@@ -274,7 +468,7 @@ export function ProteusWorkbench({
         );
       }
     },
-    [currentScanId]
+    [apiHeaders, currentScanId]
   );
 
   const openTakedown = (domain: string) => {
@@ -411,7 +605,7 @@ export function ProteusWorkbench({
                   checked={onlineEnrich}
                   onChange={(e) => setOnlineEnrich(e.target.checked)}
                 />
-                <span>Live Enrich</span>
+                <span>Live DNS</span>
               </label>
               <label className="toggle-switch" title="Inspect candidate websites with the local browser service">
                 <input
@@ -428,11 +622,39 @@ export function ProteusWorkbench({
               type="submit"
               id="scan-btn"
               className="wb-launch-submit"
-              disabled={!brandInput.trim() || scanning}
+              disabled={!brandInput.trim() || scanning || !user || !organizationId}
             >
               Start Scan
             </button>
           </form>
+
+          {(!user || !organizationId) && (
+            <p className="wb-launch-note">
+              Sign in and select an organization to run persistent scans.{' '}
+              <Link to="/login">Sign in</Link>
+            </p>
+          )}
+
+          {user && organizationId && scanHistory.length > 0 && (
+            <div className="wb-scan-history" aria-label="Recent scans">
+              <h3 className="wb-scan-history-title">
+                Recent scans · {activeOrganization?.name}
+              </h3>
+              <ul className="wb-scan-history-list">
+                {scanHistory.map((item) => (
+                  <li key={item.scan_id}>
+                    <Link to={`/scan/${encodeURIComponent(item.scan_id)}`}>
+                      <span className="wb-scan-history-brand">{item.brand}</span>
+                      <span className="wb-scan-history-meta">
+                        {item.status} · {item.findings_count} findings ·{' '}
+                        {new Date(item.created_at).toLocaleString()}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       ) : (
         /* ============================================================
@@ -518,6 +740,15 @@ export function ProteusWorkbench({
               >
                 Changes
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'view-url-risk'}
+                className={`nav-tab ${activeView === 'view-url-risk' ? 'active' : ''}`}
+                onClick={() => setActiveView('view-url-risk')}
+              >
+                URL Check
+              </button>
             </nav>
 
             <div className="wb-dash-actions">
@@ -597,14 +828,14 @@ export function ProteusWorkbench({
               <div className="scan-progress-track">
                 <div
                   id="progress-bar"
-                  className="scan-progress-fill"
-                  style={{ width: `${Math.min(100, progress.progress_pct)}%` }}
+                  className="scan-progress-fill width-100"
+                  style={{ width: `${Math.min(100, progress.progress_pct)}%` }}aria-live="polite"
                 />
               </div>
             </div>
           )}
 
-          {currentData && (
+          {currentData && activeView !== 'view-url-risk' && (
             <div
               className="wb-scan-summary"
               style={{
@@ -1172,6 +1403,17 @@ export function ProteusWorkbench({
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* VIEW 5: SINGLE-URL RISK CALCULATOR */}
+            {activeView === 'view-url-risk' && (
+              <UrlRiskEvaluator
+                defaultBrand={currentData?.brand || brandInput}
+                onRunBrandScan={(domain) => {
+                  setBrandInput(domain);
+                  void executeScan(domain, scanPass, onlineEnrich, inspectWebsites);
+                }}
+              />
             )}
           </div>
         </div>
