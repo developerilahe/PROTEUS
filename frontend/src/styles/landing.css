@@ -657,8 +657,8 @@
 }
 
 #demo-workbench-shell .demo-wb-map-wrap #map-geo {
-  padding: 24px 28px;
-  min-height: 500px;
+  padding: 0;
+  min-height: 540px;
 }
 
 #demo-workbench-shell .demo-wb-table-wrap {
@@ -674,9 +674,9 @@
   width: 100%;
   background:
     radial-gradient(
-      ellipse 52% 62% at 24% 48%,
-      rgba(56, 189, 248, 0.058) 0%,
-      rgba(129, 140, 248, 0.025) 45%,
+      ellipse 56% 62% at 50% 44%,
+      rgba(56, 189, 248, 0.085) 0%,
+      rgba(129, 140, 248, 0.028) 45%,
       rgba(7, 8, 10, 0) 74%
     ),
     #07080a;
@@ -689,11 +689,10 @@
 }
 
 .scanner-centerpiece-inner {
-  max-width: 1180px;
+  max-width: 560px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(36px, 5vw, 72px);
+  grid-template-columns: 1fr;
   align-items: center;
 }
 
@@ -707,145 +706,6 @@
   grid-template-columns: 1fr;
 }
 
-.scanner-centerpiece:has(#proteus-workbench.is-dashboard) .scanner-stage-col {
-  display: none;
-}
-
-/* Unboxed Live Permutation Preview Stage */
-.scanner-mutation-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 6px 0;
-  transition: opacity 220ms ease;
-}
-
-.scanner-mutation-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-  font-family: var(--font-data);
-  font-size: 11.5px;
-  transition: border-color 220ms ease;
-}
-
-.scanner-mutation-stage.is-focused .scanner-mutation-head {
-  border-bottom-color: rgba(56, 189, 248, 0.6);
-}
-
-.scanner-mutation-label {
-  color: #94a3b8;
-  font-size: 12px;
-  letter-spacing: 0.01em;
-}
-
-.scanner-mutation-target {
-  font-family: var(--font-data);
-  font-size: 12px;
-  font-weight: 600;
-  color: #7dd3fc;
-}
-
-.scanner-mutation-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.scanner-mutation-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 15px 6px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-  transition:
-    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 200ms ease,
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.scanner-mutation-row:hover {
-  background-color: rgba(56, 189, 248, 0.04);
-  border-bottom-color: rgba(56, 189, 248, 0.45);
-  transform: translate3d(4px, 0, 0);
-}
-
-.scanner-mutation-domain {
-  font-family: var(--font-data);
-  font-size: clamp(1rem, 1.6vw, 1.24rem);
-  font-weight: 500;
-  color: #f8fafc;
-  word-break: break-all;
-  transition: color 180ms ease;
-}
-
-.scanner-mutation-stage.has-target .scanner-mutation-row:first-child .scanner-mutation-domain {
-  color: #7dd3fc;
-}
-
-.scanner-mutation-family {
-  font-family: var(--font-data);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #7dd3fc;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.scanner-mutation-row[data-family-tone='amber'] .scanner-mutation-family {
-  color: #f59e0b;
-}
-
-.scanner-presets {
-  padding-top: 6px;
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.scanner-presets-label {
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  color: #94a3b8;
-}
-
-.scanner-preset-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.scanner-preset-link {
-  position: relative;
-  appearance: none;
-  padding: 2px 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
-  font-family: var(--font-data);
-  font-size: 12.5px;
-  color: #cbd5e1;
-  cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    color 160ms ease;
-}
-
-.scanner-preset-link:hover {
-  border-bottom-color: #38bdf8;
-  color: #7dd3fc;
-}
-
-.scanner-preset-link.is-selected {
-  border-bottom-color: #38bdf8;
-  color: #7dd3fc;
-}
-
 /* Unboxed Architectural Scanner Form (ProteusWorkbench.tsx stays untouched) */
 .proteus-scanner-band #proteus-workbench.is-launch {
   padding: 0;
@@ -854,22 +714,22 @@
 }
 
 .proteus-scanner-band #proteus-workbench.is-launch .wb-launch-screen {
-  align-items: stretch;
+  align-items: center;
   gap: 20px;
 }
 
 .proteus-scanner-band #proteus-workbench.is-launch .wb-launch-card {
   width: 100%;
   background:
-    radial-gradient(ellipse 72% 58% at 88% 8%, rgba(56, 189, 248, 0.07) 0%, rgba(11, 14, 20, 0) 68%),
+    radial-gradient(ellipse 76% 58% at 50% 0%, rgba(56, 189, 248, 0.085) 0%, rgba(11, 14, 20, 0) 68%),
     #0b0e14;
   border: 1px solid rgba(56, 189, 248, 0.18);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow:
     0 28px 68px rgba(0, 0, 0, 0.8),
-    0 0 52px rgba(56, 189, 248, 0.095),
-    inset 0 1px 0 rgba(125, 211, 252, 0.1);
-  padding: 34px 32px;
+    0 0 56px rgba(56, 189, 248, 0.11),
+    inset 0 1px 0 rgba(125, 211, 252, 0.12);
+  padding: 38px 34px;
   gap: 26px;
   transition:
     border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -877,21 +737,21 @@
 }
 
 .proteus-scanner-band #proteus-workbench.is-launch .wb-launch-card:focus-within {
-  border-color: rgba(56, 189, 248, 0.34);
+  border-color: rgba(56, 189, 248, 0.36);
   box-shadow:
     0 30px 76px rgba(0, 0, 0, 0.84),
-    0 0 64px rgba(56, 189, 248, 0.16),
-    inset 0 1px 0 rgba(125, 211, 252, 0.16);
+    0 0 68px rgba(56, 189, 248, 0.18),
+    inset 0 1px 0 rgba(125, 211, 252, 0.18);
 }
 
 .proteus-scanner-band #proteus-workbench.is-launch .wb-launch-title {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3vw, 2.45rem);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
   color: #f8fafc;
-  text-align: left;
+  text-align: center;
   text-wrap: balance;
   word-break: normal;
 }
@@ -1064,20 +924,21 @@
 .proteus-scanner-band #proteus-workbench.is-launch .wb-launch-submit {
   width: 100%;
   min-height: 50px;
-  background: linear-gradient(180deg, #0e3a5c 0%, #09263d 100%);
-  color: #f8fafc;
-  border: 1px solid rgba(56, 189, 248, 0.52);
+  background: linear-gradient(180deg, #67cdff 0%, #2ab2f8 48%, #028fe0 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(3, 55, 102, 0.38);
+  border: 1px solid rgba(186, 230, 253, 0.82);
   border-radius: 10px;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.01em;
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.62),
-    0 0 26px rgba(56, 189, 248, 0.22),
-    inset 0 1px 0 rgba(125, 211, 252, 0.16);
+    0 12px 32px rgba(14, 165, 233, 0.44),
+    0 0 38px rgba(56, 189, 248, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
   transition:
-    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 180ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -1085,12 +946,12 @@
 }
 
 .proteus-scanner-band #proteus-workbench.is-launch .wb-launch-submit:hover:not(:disabled) {
-  background: linear-gradient(180deg, #075985 0%, #0c4a6e 100%);
-  border-color: #38bdf8;
+  background: linear-gradient(180deg, #8ee0ff 0%, #4cc4ff 48%, #0ea5e9 100%);
+  border-color: #e0f2fe;
   box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.68),
-    0 0 34px rgba(56, 189, 248, 0.34),
-    inset 0 1px 0 rgba(186, 230, 253, 0.24);
+    0 16px 42px rgba(56, 189, 248, 0.58),
+    0 0 52px rgba(125, 211, 252, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
   transform: translate3d(0, -2px, 0);
 }
 
@@ -1127,9 +988,9 @@
     border-radius: 12px;
   }
   #demo-workbench-shell .demo-wb-map-wrap #map-geo {
-    min-height: 360px;
+    min-height: 0;
     height: auto;
-    padding: 18px 16px;
+    padding: 0;
   }
   .scanner-centerpiece {
     padding: 64px 20px;

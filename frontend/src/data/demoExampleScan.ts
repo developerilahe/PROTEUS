@@ -61,7 +61,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
     {
       code: 'SG',
       name: 'Singapore',
-      coords: [0.788, 0.492],
+      coords: [0.7883, 0.4925],
       count: 1,
       threats: 1,
       asns: ['AS16509 Amazon.com, Inc.'],

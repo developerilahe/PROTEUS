@@ -23,10 +23,10 @@
   /* #7e8b9f clears WCAG AA (>= 5.1:1) on --surface and --bg. */
   --text-mute: #7e8b9f;
 
-  --accent: #0c4a6e;
-  --accent-hover: #075985;
-  --accent-border: rgba(56, 189, 248, 0.52);
-  --accent-halo: rgba(56, 189, 248, 0.22);
+  --accent: #0ea5e9;
+  --accent-hover: #38bdf8;
+  --accent-border: rgba(186, 230, 253, 0.78);
+  --accent-halo: rgba(56, 189, 248, 0.45);
   --accent-text: #7dd3fc;
   --cyan: #38bdf8;
   --studio-ink: #f1f5f9;

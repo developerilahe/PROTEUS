@@ -73,6 +73,21 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
   const facts = activeFinding.facts;
   const topSignals = activeFinding.signals.slice(0, 4);
 
+  const syncDomainSelection = (domainName: string) => {
+    setSelectedDomain(domainName);
+    if (!inspectedCountry) return;
+    if (inspectedCountry.domains.includes(domainName)) return;
+    const matchFinding = findings.find((f) => f.domain === domainName);
+    const countryCode = matchFinding?.facts?.country?.toUpperCase();
+    const matchedGeo =
+      DEMO_EXAMPLE_SCAN.geo.find((g) => g.domains.includes(domainName)) ??
+      (countryCode
+        ? DEMO_EXAMPLE_SCAN.geo.find((g) => g.code.toUpperCase() === countryCode)
+        : undefined) ??
+      null;
+    setInspectedCountry(matchedGeo);
+  };
+
   const serverRows = useMemo<ServerRow[]>(() => {
     const byIp = new Map<string, ServerRow>();
     for (const f of findings) {
@@ -175,7 +190,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                       aria-selected={isActive}
                       data-tier={f.tier}
                       className={`specimen-domain-item ${isActive ? 'is-active' : ''}`}
-                      onClick={() => setSelectedDomain(f.domain)}
+                      onClick={() => syncDomainSelection(f.domain)}
                     >
                       <span className="specimen-domain-name">
                         <DomainWithConfusables domain={f.domain} />
@@ -265,7 +280,10 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                     geo={DEMO_EXAMPLE_SCAN.geo}
                     inspectedCountry={inspectedCountry}
                     onSelectCountry={setInspectedCountry}
-                    onSelectDomain={(domainName) => {
+                    onSelectDomain={(domainName) => setSelectedDomain(domainName)}
+                    findings={findings}
+                    activeDomain={selectedDomain}
+                    onOpenDossier={(domainName) => {
                       setSelectedDomain(domainName);
                       setTab('domains');
                     }}
@@ -298,7 +316,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                                   type="button"
                                   className="matrix-domain-chip"
                                   onClick={() => {
-                                    setSelectedDomain(domainName);
+                                    syncDomainSelection(domainName);
                                     setTab('domains');
                                   }}
                                 >
