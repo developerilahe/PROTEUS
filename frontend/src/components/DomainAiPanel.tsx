@@ -159,11 +159,16 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
     [finding]
   );
 
+  const isOfflineFixture =
+    finding.status === 'FIXTURE' ||
+    Boolean(finding.facts?.source?.toLowerCase().includes('fixture')) ||
+    Boolean(finding.facts?.dns_status?.toLowerCase().includes('fixture'));
+
   const quickQuestions = [
     `Why is ${finding.domain} scored ${finding.score}/100?`,
     'Explain DNS, mail records & TLS risk',
     'Assess registrar, age & server location',
-    'What takedown or remediation applies?',
+    'What evidence is missing & what should I investigate next?',
   ];
 
   const handleAskSubmit = (e: React.FormEvent) => {
@@ -183,7 +188,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
                 {currentAnalysis?.provider || 'Google Gemini'}
               </span>
               <span className="ai-model-id">
-                {currentAnalysis?.model || 'configured model'} · AI-generated
+                {currentAnalysis?.model_label || currentAnalysis?.model || 'configured model'} · AI-generated
               </span>
             </div>
           </div>
@@ -212,9 +217,12 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
       </div>
 
       <p className="ai-disclaimer">
-        AI-generated from this finding's evidence. Verify against the dossier before acting.
+        {isOfflineFixture
+          ? 'Offline fixture data — AI output illustrates analysis on sample telemetry, not a real observed attack. Verify live telemetry before acting.'
+          : "AI-generated from this finding's evidence. Verify against the dossier before acting."}
       </p>
-      <div className="ai-quick-chips" role="group" aria-label="Suggested security questions">        {quickQuestions.map((prompt) => (
+      <div className="ai-quick-chips" role="group" aria-label="Suggested security questions">
+        {quickQuestions.map((prompt) => (
           <button
             key={prompt}
             type="button"
@@ -278,7 +286,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
 
           {currentAnalysis.infrastructure_and_registration_notes.length > 0 && (
             <div className="ai-block">
-              <div className="ai-block-title">Infrastructure &amp; Registration</div>
+              <div className="ai-block-title">Infrastructure, Registration &amp; Gaps</div>
               <ul className="ai-bullet-list">
                 {currentAnalysis.infrastructure_and_registration_notes.map((item, idx) => (
                   <li key={idx}>{item}</li>
@@ -289,7 +297,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
 
           {currentAnalysis.recommended_next_steps.length > 0 && (
             <div className="ai-block">
-              <div className="ai-block-title">Recommended Actions</div>
+              <div className="ai-block-title">Recommended Next Steps</div>
               <ul className="ai-bullet-list">
                 {currentAnalysis.recommended_next_steps.map((item, idx) => (
                   <li key={idx}>{item}</li>
