@@ -8,7 +8,7 @@
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border-2);
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .org-page {

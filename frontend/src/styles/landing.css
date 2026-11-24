@@ -1,42 +1,61 @@
 /*
- * Demo dashboard preview shell.
- *
- * The interactive landing preview reuses a small set of workbench primitives
- * (`finding-row`, `data-block`, …) that workbench.css scopes to
- * `#proteus-workbench`. The preview is a separate element with its own id so
- * the page never carries two elements with the same id. These rules give the
- * preview the same visual language without duplicating the whole system.
+ * Studio architectural layout overrides for the homepage specimen & embedded
+ * domain workbench (without modifying ProteusWorkbench.tsx).
  */
 
 #demo-workbench-shell .finding-row {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 15px 18px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0;
   cursor: pointer;
-  border-left: 2px solid transparent;
   background: transparent;
   color: inherit;
   width: 100%;
   text-align: left;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#demo-workbench-shell .finding-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2.5px;
+  background: #38bdf8;
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #demo-workbench-shell .finding-row:hover {
-  background: var(--surface-2);
+  background: rgba(56, 189, 248, 0.045);
+}
+
+#demo-workbench-shell .finding-row:hover .f-domain {
+  transform: translate3d(4px, 0, 0);
 }
 
 #demo-workbench-shell .finding-row.active {
-  background: var(--surface);
-  border-left-color: var(--accent);
+  background: rgba(56, 189, 248, 0.08);
 }
 
-#demo-workbench-shell .finding-row.tier-LOW .f-score { color: var(--low); }
-#demo-workbench-shell .finding-row.tier-WATCH .f-score { color: var(--watch); }
-#demo-workbench-shell .finding-row.tier-HIGH .f-score { color: var(--high); }
-#demo-workbench-shell .finding-row.tier-CRITICAL .f-score { color: var(--crit); }
+#demo-workbench-shell .finding-row.active::before {
+  transform: scaleY(1);
+}
+
+#demo-workbench-shell .finding-row.tier-LOW .f-score { color: #34d399; }
+#demo-workbench-shell .finding-row.tier-WATCH .f-score { color: #818cf8; }
+#demo-workbench-shell .finding-row.tier-HIGH .f-score { color: #f59e0b; }
+#demo-workbench-shell .finding-row.tier-CRITICAL .f-score { color: #f87171; }
 
 #demo-workbench-shell .f-row-left {
   display: flex;
@@ -50,9 +69,10 @@
   font-family: var(--font-data);
   font-size: 13px;
   font-weight: 500;
-  color: var(--text);
+  color: var(--studio-ink);
   word-break: break-all;
   line-height: 1.3;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #demo-workbench-shell .f-score {
@@ -67,20 +87,21 @@
 }
 
 #demo-workbench-shell .data-block {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 12px 16px;
-  border-radius: 6px;
-  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 16px 18px;
+  border-radius: 0;
+  margin-bottom: 0;
 }
 
 #demo-workbench-shell .data-row {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 6px 0;
-  font-size: 12.5px;
-  border-bottom: 1px solid var(--border);
+  padding: 7px 0;
+  font-size: 12.8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 #demo-workbench-shell .data-row:last-child {
@@ -95,106 +116,1054 @@
 }
 
 #demo-workbench-shell .section-title {
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-mute);
-  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--studio-ink);
+  margin: 0 0 10px;
 }
 
 #demo-workbench-shell .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 #demo-workbench-shell .data-table th {
   text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-mute);
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #8b95a5;
   text-transform: uppercase;
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 #demo-workbench-shell .data-table td {
-  padding: 11px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-dim);
-  word-break: break-all;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #f4f6fa;
+  word-break: normal;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+
+#demo-workbench-shell .data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#demo-workbench-shell .data-table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+#demo-workbench-shell .data-table tbody tr:hover {
+  background: rgba(56, 189, 248, 0.04);
 }
 
 #demo-workbench-shell .matrix-domain-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px 14px;
 }
 
 #demo-workbench-shell .matrix-domain-chip {
   display: inline-flex;
   align-items: center;
-  padding: 4px 9px;
-  background: var(--bg);
-  border: 1px solid var(--border-2);
-  border-radius: 4px;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.36);
   font-family: var(--font-data);
-  font-size: 11.5px;
-  color: var(--text);
+  font-size: 12.5px;
+  color: #7dd3fc;
   cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+#demo-workbench-shell .matrix-domain-chip:hover {
+  color: #e0f2fe;
+  border-bottom-color: #38bdf8;
+  transform: translate3d(2px, 0, 0);
 }
 
 #demo-workbench-shell .dossier-score-denom {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-mute);
+  color: #8e98a8;
   margin-left: 2px;
 }
 
-#demo-workbench-shell [data-tone='CRITICAL'] { color: var(--crit); }
-#demo-workbench-shell [data-tone='HIGH'] { color: var(--high); }
-#demo-workbench-shell [data-tone='WATCH'] { color: var(--watch); }
-#demo-workbench-shell [data-tone='LOW'] { color: var(--low); }
+#demo-workbench-shell [data-tone='CRITICAL'] { color: #f87171; }
+#demo-workbench-shell [data-tone='HIGH'] { color: #f59e0b; }
+#demo-workbench-shell [data-tone='WATCH'] { color: #818cf8; }
+#demo-workbench-shell [data-tone='LOW'] { color: #34d399; }
 
 .demo-gap-top {
   margin-top: 14px;
 }
 
 .demo-ip {
-  color: var(--accent-text);
+  font-family: var(--font-data);
+  color: #f5f7fa;
+  white-space: nowrap;
+}
+
+.demo-region-cell {
+  font-family: var(--font-data);
+  color: #8e98a8;
+  white-space: nowrap;
 }
 
 .demo-signal-icon {
   flex-shrink: 0;
 }
 
-.demo-preview-notice {
-  margin: 14px 0 0;
-  padding: 9px 12px;
-  border: 1px dashed var(--border-2);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text-mute);
+/* Specimen — Obsidian & Electric Cyan Master-Detail Showcase */
+.demo-preview-section {
+  background:
+    radial-gradient(
+      ellipse 64% 56% at 72% 16%,
+      rgba(56, 189, 248, 0.055) 0%,
+      rgba(129, 140, 248, 0.025) 42%,
+      rgba(7, 8, 10, 0) 72%
+    ),
+    #07080a;
+  color: #f8fafc;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-body);
+  padding: clamp(72px, 8.5vw, 120px) 28px;
+}
+
+.demo-preview-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.3vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: #f8fafc;
+}
+
+.demo-preview-mono {
+  font-family: var(--font-data);
+  font-weight: 600;
+  color: #7dd3fc;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.specimen-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+}
+
+.specimen-view-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 22px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.specimen-view-btn {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 8px 2px 10px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 160ms ease;
+}
+
+.specimen-view-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.specimen-view-btn:hover {
+  color: #e2e8f0;
+}
+
+.specimen-view-btn.is-active {
+  color: #7dd3fc;
+}
+
+.specimen-view-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+/* 2-Zone Editorial Master-Detail Layout (~34% / ~66%) */
+.specimen-editorial-spread {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.34fr) minmax(0, 0.66fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.specimen-editorial-spread .confusable {
+  color: #7dd3fc;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(56, 189, 248, 0.58);
+  text-underline-offset: 3px;
+}
+
+.specimen-domain-index {
+  display: flex;
+  flex-direction: column;
+  background-color: #0b0e14;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.78),
+    0 0 46px rgba(56, 189, 248, 0.075),
+    inset 0 1px 0 rgba(125, 211, 252, 0.08);
+}
+
+.specimen-domain-item {
+  position: relative;
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+  text-align: left;
+  cursor: pointer;
+  color: #94a3b8;
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms ease;
+}
+
+.specimen-domain-item:last-child {
+  border-bottom: none;
+}
+
+.specimen-domain-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2.5px;
+  background: linear-gradient(180deg, #38bdf8 0%, #818cf8 100%);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.specimen-domain-item:hover {
+  background-color: rgba(56, 189, 248, 0.045);
+}
+
+.specimen-domain-item.is-active {
+  background-color: rgba(56, 189, 248, 0.09);
+  box-shadow: inset 32px 0 36px -28px rgba(56, 189, 248, 0.22);
+}
+
+.specimen-domain-item.is-active::before {
+  transform: scaleY(1);
+}
+
+.specimen-domain-name {
+  font-family: var(--font-data);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #cbd5e1;
+  overflow-wrap: anywhere;
+  transition:
+    color 180ms ease,
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.specimen-domain-item:hover .specimen-domain-name {
+  color: #f8fafc;
+  transform: translate3d(4px, 0, 0);
+}
+
+.specimen-domain-item.is-active .specimen-domain-name {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.specimen-domain-score {
+  font-family: var(--font-data);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #94a3b8;
+  flex-shrink: 0;
+  text-align: right;
+  transition: color 180ms ease;
+}
+
+.specimen-domain-item[data-tier='CRITICAL'] .specimen-domain-score { color: #f87171; }
+.specimen-domain-item[data-tier='HIGH'] .specimen-domain-score { color: #f59e0b; }
+.specimen-domain-item[data-tier='WATCH'] .specimen-domain-score { color: #818cf8; }
+.specimen-domain-item[data-tier='LOW'] .specimen-domain-score { color: #34d399; }
+
+.specimen-proof-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  background:
+    radial-gradient(ellipse 62% 48% at 92% 6%, rgba(56, 189, 248, 0.065) 0%, rgba(11, 14, 20, 0) 66%),
+    #0b0e14;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 12px;
+  padding: 32px 34px;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.78),
+    0 0 46px rgba(56, 189, 248, 0.075),
+    inset 0 1px 0 rgba(125, 211, 252, 0.08);
+}
+
+/* Tier 1 — Identity & Risk Header */
+.specimen-proof-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.specimen-proof-title-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.specimen-proof-domain {
+  font-family: var(--font-data);
+  font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.specimen-proof-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.specimen-proof-score-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.specimen-proof-score-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.specimen-proof-score {
+  font-family: var(--font-data);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+
+.specimen-proof-score[data-tier='CRITICAL'] {
+  color: #f87171;
+  text-shadow: 0 0 24px rgba(248, 113, 113, 0.28);
+}
+.specimen-proof-score[data-tier='HIGH'] {
+  color: #f59e0b;
+  text-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+}
+.specimen-proof-score[data-tier='WATCH'] {
+  color: #818cf8;
+  text-shadow: 0 0 22px rgba(129, 140, 248, 0.24);
+}
+.specimen-proof-score[data-tier='LOW'] {
+  color: #34d399;
+  text-shadow: 0 0 22px rgba(52, 211, 153, 0.24);
+}
+
+.specimen-proof-denom {
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #94a3b8;
+}
+
+.specimen-proof-tier {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background-color: rgba(148, 163, 184, 0.08);
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f8fafc;
+}
+
+.specimen-proof-tier[data-tier='CRITICAL'] {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.4);
+  background-color: rgba(248, 113, 113, 0.12);
+}
+
+.specimen-proof-tier[data-tier='HIGH'] {
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.4);
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+.specimen-proof-tier[data-tier='WATCH'] {
+  color: #a5b4fc;
+  border-color: rgba(129, 140, 248, 0.4);
+  background-color: rgba(129, 140, 248, 0.12);
+}
+
+.specimen-proof-tier[data-tier='LOW'] {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.4);
+  background-color: rgba(52, 211, 153, 0.12);
+}
+
+/* Tier 2 — Infrastructure Fact Strip (3 Clean Columns) */
+.specimen-proof-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.specimen-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.specimen-fact-label {
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #94a3b8;
+}
+
+.specimen-fact-value {
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #f8fafc;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
+/* Tier 3 — Top Risk Findings (Full untruncated titles + right-aligned point weights) */
+.specimen-proof-signals {
+  display: flex;
+  flex-direction: column;
+}
+
+.specimen-signals-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.specimen-signal-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+}
+
+.specimen-signal-row:first-child {
+  padding-top: 0;
+}
+
+.specimen-signal-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.specimen-signal-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #f1f5f9;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.specimen-signal-pts {
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Unified Dark Obsidian Shell for Threat Map & Servers Tabs */
+#demo-workbench-shell.demo-wb-shell {
+  margin-top: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #0b0e14;
+  color: #f8fafc;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.78),
+    0 0 46px rgba(56, 189, 248, 0.075),
+    inset 0 1px 0 rgba(125, 211, 252, 0.08);
+}
+
+#demo-workbench-shell .demo-wb-map-wrap {
+  background-color: #0b0e14;
+}
+
+#demo-workbench-shell .demo-wb-map-wrap #map-geo {
+  padding: 24px 28px;
+}
+
+#demo-workbench-shell .demo-wb-table-wrap {
+  padding: 12px 16px;
+  background-color: #0b0e14;
+  overflow-x: auto;
+}
+
+/* ============================================================
+   INTERACTIVE SCANNER CENTERPIECE (ProteusWorkbench.tsx UNTOUCHED)
+   ============================================================ */
+.proteus-scanner-band {
+  width: 100%;
+  background:
+    radial-gradient(
+      ellipse 52% 62% at 24% 48%,
+      rgba(56, 189, 248, 0.058) 0%,
+      rgba(129, 140, 248, 0.025) 45%,
+      rgba(7, 8, 10, 0) 74%
+    ),
+    #07080a;
+}
+
+.scanner-centerpiece {
+  width: 100%;
+  padding: clamp(78px, 9.5vw, 134px) 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.scanner-centerpiece-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(36px, 5vw, 72px);
+  align-items: center;
+}
+
+.scanner-centerpiece:has(#proteus-workbench.is-dashboard) {
+  padding: 0;
+  border-top: none;
+}
+
+.scanner-centerpiece:has(#proteus-workbench.is-dashboard) .scanner-centerpiece-inner {
+  max-width: none;
+  grid-template-columns: 1fr;
+}
+
+.scanner-centerpiece:has(#proteus-workbench.is-dashboard) .scanner-stage-col {
+  display: none;
+}
+
+/* Unboxed Live Permutation Preview Stage */
+.scanner-mutation-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 6px 0;
+  transition: opacity 220ms ease;
+}
+
+.scanner-mutation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  transition: border-color 220ms ease;
+}
+
+.scanner-mutation-stage.is-focused .scanner-mutation-head {
+  border-bottom-color: rgba(56, 189, 248, 0.6);
+}
+
+.scanner-mutation-label {
+  color: #94a3b8;
   font-size: 12px;
-  line-height: 1.5;
-  max-width: 78ch;
+  letter-spacing: 0.01em;
 }
 
-.proteus-pricing-disclaimer {
-  margin: 12px 0 0;
-  max-width: 78ch;
-  padding-left: 12px;
-  border-left: 2px solid var(--border-2);
-  color: var(--text-mute);
+.scanner-mutation-target {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.scanner-mutation-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.scanner-mutation-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  transition:
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms ease,
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scanner-mutation-row:hover {
+  background-color: rgba(56, 189, 248, 0.04);
+  border-bottom-color: rgba(56, 189, 248, 0.45);
+  transform: translate3d(4px, 0, 0);
+}
+
+.scanner-mutation-domain {
+  font-family: var(--font-data);
+  font-size: clamp(1rem, 1.6vw, 1.24rem);
+  font-weight: 500;
+  color: #f8fafc;
+  word-break: break-all;
+  transition: color 180ms ease;
+}
+
+.scanner-mutation-stage.has-target .scanner-mutation-row:first-child .scanner-mutation-domain {
+  color: #7dd3fc;
+}
+
+.scanner-mutation-family {
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.scanner-mutation-row[data-family-tone='amber'] .scanner-mutation-family {
+  color: #f59e0b;
+}
+
+.scanner-presets {
+  padding-top: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.scanner-presets-label {
+  font-family: var(--font-body);
   font-size: 12.5px;
-  line-height: 1.6;
+  color: #94a3b8;
 }
 
-/* The walkthrough is a full-bleed takeover; its About Us jump link mirrors the
-   existing back button so both controls sit on the same visual layer. */
+.scanner-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.scanner-preset-link {
+  position: relative;
+  appearance: none;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.scanner-preset-link:hover {
+  border-bottom-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.scanner-preset-link.is-selected {
+  border-bottom-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+/* Unboxed Architectural Scanner Form (ProteusWorkbench.tsx stays untouched) */
+.proteus-scanner-band #proteus-workbench.is-launch {
+  padding: 0;
+  border-top: none;
+  background: transparent;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-screen {
+  align-items: stretch;
+  gap: 20px;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-card {
+  width: 100%;
+  background:
+    radial-gradient(ellipse 72% 58% at 88% 8%, rgba(56, 189, 248, 0.07) 0%, rgba(11, 14, 20, 0) 68%),
+    #0b0e14;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 12px;
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.8),
+    0 0 52px rgba(56, 189, 248, 0.095),
+    inset 0 1px 0 rgba(125, 211, 252, 0.1);
+  padding: 34px 32px;
+  gap: 26px;
+  transition:
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-card:focus-within {
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow:
+    0 30px 76px rgba(0, 0, 0, 0.84),
+    0 0 64px rgba(56, 189, 248, 0.16),
+    inset 0 1px 0 rgba(125, 211, 252, 0.16);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #f8fafc;
+  text-align: left;
+  text-wrap: balance;
+  word-break: normal;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap {
+  position: relative;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(148, 163, 184, 0.24);
+  border-radius: 0;
+  padding: 4px 2px;
+  gap: 14px;
+  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1.5px;
+  height: 2px;
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap:focus-within::after {
+  transform: scaleX(1);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-icon {
+  color: #94a3b8;
+  transition: color 180ms ease;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap:focus-within .wb-launch-icon {
+  color: #38bdf8;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap #brand-input {
+  font-family: var(--font-data);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+  padding: 12px 0;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap #brand-input::placeholder {
+  color: #546075;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-range-bar-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-range-bar-count {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-range-slider {
+  background: linear-gradient(
+    to right,
+    #38bdf8 0%,
+    #38bdf8 var(--range-pct, 15%),
+    #1a2230 var(--range-pct, 15%),
+    #1a2230 100%
+  );
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-range-slider::-webkit-slider-thumb {
+  background: #38bdf8;
+  border: 2px solid #f8fafc;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.58);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-range-slider::-webkit-slider-thumb:hover {
+  background: #7dd3fc;
+  box-shadow: 0 0 22px rgba(125, 211, 252, 0.75);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-range-slider::-moz-range-thumb {
+  background: #38bdf8;
+  border: 2px solid #f8fafc;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.58);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-options {
+  justify-content: flex-start !important;
+  gap: 20px 28px !important;
+  padding: 2px 0;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .toggle-switch {
+  margin-right: 0;
+  padding: 6px 0;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #94a3b8;
+  gap: 10px;
+  transition: color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .toggle-switch:hover {
+  color: #f8fafc;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .toggle-switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background-color: #161c26;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  margin: 0;
+  flex-shrink: 0;
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .toggle-switch input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #94a3b8;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .toggle-switch input:checked {
+  background-color: #38bdf8;
+  border-color: #38bdf8;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .toggle-switch input:checked::after {
+  transform: translate3d(14px, 0, 0);
+  background-color: #06090f;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .toggle-switch:has(input:checked) {
+  color: #f8fafc;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-submit {
+  width: 100%;
+  min-height: 50px;
+  background: #f8fafc;
+  color: #06090f;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 12px 32px rgba(56, 189, 248, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.58);
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms ease;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-submit:hover:not(:disabled) {
+  background: #7dd3fc;
+  box-shadow:
+    0 16px 40px rgba(56, 189, 248, 0.32),
+    0 10px 26px rgba(0, 0, 0, 0.62);
+  transform: translate3d(0, -2px, 0);
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-note {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+  text-align: left;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-note a {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-note a:hover {
+  color: #bae6fd;
+}
+
+@media (max-width: 960px) {
+  .specimen-editorial-spread {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .specimen-proof-column {
+    padding: 24px 20px;
+  }
+  .specimen-proof-facts {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  #demo-workbench-shell.demo-wb-shell {
+    border-radius: 12px;
+  }
+  .scanner-centerpiece {
+    padding: 64px 20px;
+  }
+  .scanner-centerpiece-inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-view-btn::after,
+  .specimen-domain-item,
+  .specimen-domain-item::before,
+  .specimen-domain-name,
+  .scanner-mutation-row {
+    transition: none;
+  }
+}
+
 /* The workspace lives under the app bar; without subtracting its height the
    dashboard would extend one bar-height past the viewport. */
 #proteus-workbench.is-dashboard .wb-dashboard-screen {
@@ -202,8 +1171,6 @@
 }
 
 @media (max-width: 1020px) {
-  /* workbench.css switches the dashboard to auto height at this breakpoint;
-     keep that behaviour and subtract the app bar from the minimum instead. */
   #proteus-workbench.is-dashboard .wb-dashboard-screen {
     height: auto;
     min-height: calc(100vh - var(--shell-bar-h));

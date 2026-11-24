@@ -1,73 +1,126 @@
 /**
- * PROTEUS — 8-Module Isometric 3D Architectural Platform & Live URL Packet Router
- * Standalone Three.js Module (zero React/framework dependencies)
+ * PROTEUS — High-Performance Architectural 3D Pipeline Walkthrough
+ * Centralized O(1) spatial topology, shared geometry/MeshStandardMaterial pools,
+ * pre-sampled Float32Array curve lookup tables, throttled raycasting & DOM
+ * projection, instanced telemetry packets, and zero-GC render loop.
  */
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { BRAND_PROFILES, TECHNIQUES_17_WEIGHTS, WALKTHROUGH_STEPS } from './scenario-data.js';
+import {
+  BRAND_PROFILES,
+  CONDUIT_PATHS,
+  NODE_ANCHORS,
+  PIPELINE_EDGES,
+  STAGE_ZONES,
+  STEP_FOCAL_NODE,
+  TECHNIQUES_17_WEIGHTS,
+  WALKTHROUGH_STEPS,
+} from './scenario-data.js';
 
-// Pre-allocated scratch helpers (Zero-GC inside render loop)
+import {
+  buildCurveSampleTable,
+  clampStepIndex,
+  computeArcPacketProgress,
+  computePointerParallaxOffset,
+  createPipelineLookup,
+  dampScalar,
+  evalCurveSampleTable,
+} from './sceneMath.js';
+
+export { NODE_ANCHORS } from './scenario-data.js';
+
+// Pre-allocated scratch helpers (Zero-GC inside render/projection loops)
 const _vA = new THREE.Vector3();
 const _vB = new THREE.Vector3();
+const _vScale = new THREE.Vector3();
+const _vPrevParallax = new THREE.Vector3();
+const _vNextParallax = new THREE.Vector3();
 const _qA = new THREE.Quaternion();
+const _m4 = new THREE.Matrix4();
 const _colorA = new THREE.Color();
+const _colorB = new THREE.Color();
+const _colorWhite = new THREE.Color(0xf6f7fb);
 const _up = new THREE.Vector3(0, 1, 0);
+const _rayHits = [];
 
 const PALETTE = {
-  voidBg: 0x0d0d0d,
-  slabSurface: 0x13161c,
-  slabBevel: 0x191d25,
-  slateBody: 0x20252e,
-  slateActive: 0x2a303c,
-  slateDim: 0x151820,
-  slateRecess: 0x0f1217,
-  titaniumTrim: 0x3b4352,
-  edgeLine: 0x313846,
+  voidBg: 0x07080a,
+  slabBevel: 0x181f2b,
+  slateBody: 0x212938,
+  slateActive: 0x313d52,
+  slateDim: 0x11151d,
+  slateRecess: 0x090c11,
+  titaniumTrim: 0x6c7b95,
+  conduitMetal: 0x2c3648,
   amber: 0xe5a93c,
-  rust: 0xe05252,
+  rust: 0xe05858,
+  dropCoral: 0xe86b6b,
   watch: 0xe5a93c,
-  slateBlue: 0x5b9bd5,
+  slateBlue: 0x62a4e2,
   mutedViolet: 0x9b7ede,
-  sage: 0x5f9e7e,
-  arcDim: 0x242934,
+  sage: 0x63ad88,
+  arcDim: 0x181e29,
 };
 
 const _dimBodyColor = new THREE.Color(PALETTE.slateDim);
 const _activeBodyColor = new THREE.Color(PALETTE.slateActive);
+const _hoverHaloColor = new THREE.Color(PALETTE.slateBlue);
+const _activeHaloColor = new THREE.Color(PALETTE.amber);
+const _driftColorIdle = new THREE.Color(PALETTE.mutedViolet);
+const _driftColorActive = new THREE.Color(PALETTE.dropCoral);
 
-export const NODE_ANCHORS = {
-  brandHQ: { id: 'brandHQ', position: [-6.6, 0, -2.1], labelHeight: 3.15 },
-  permRack: { id: 'permRack', position: [-6.0, 0, 1.55], labelHeight: 2.25 },
-  actorTerminal: { id: 'actorTerminal', position: [-2.6, 0, 2.3], labelHeight: 2.05 },
-  inspectionGate: { id: 'inspectionGate', position: [-0.2, 0, 0.0], labelHeight: 3.05 },
-  infraStack: { id: 'infraStack', position: [3.0, 0, -1.9], labelHeight: 2.85 },
-  relayTower: { id: 'relayTower', position: [6.0, 0, -2.5], labelHeight: 3.35 },
-  twinVaults: { id: 'twinVaults', position: [7.1, 0, 0.7], labelHeight: 2.85 },
-  responseConsole: { id: 'responseConsole', position: [3.6, 0, 2.8], labelHeight: 2.25 },
-};
-
-function easeInOutCubic(x) {
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function createRoundedRectShape(w, d, radius) {
+  const hw = w * 0.5;
+  const hd = d * 0.5;
+  const r = Math.min(radius, hw * 0.45, hd * 0.45);
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw + r, -hd);
+  shape.lineTo(hw - r, -hd);
+  shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
+  shape.lineTo(hw, hd - r);
+  shape.quadraticCurveTo(hw, hd, hw - r, hd);
+  shape.lineTo(-hw + r, hd);
+  shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
+  shape.lineTo(-hw, -hd + r);
+  shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+  shape.closePath();
+  return shape;
 }
 
-function detectSoftwareWebGL() {
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    if (!gl) return true;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param) || '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-  } catch {
-    return true;
-  }
+// =========================================================================
+// PROCEDURAL CANVAS TEXTURES (COMPACT RESOLUTION & ZERO 404 ASSETS)
+// =========================================================================
+function createContactShadowTexture() {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const grad = ctx.createRadialGradient(
+    size / 2,
+    size / 2,
+    size * 0.08,
+    size / 2,
+    size / 2,
+    size * 0.5
+  );
+  grad.addColorStop(0, 'rgba(1, 2, 5, 0.9)');
+  grad.addColorStop(0.52, 'rgba(1, 2, 5, 0.46)');
+  grad.addColorStop(1, 'rgba(1, 2, 5, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
 }
 
-function createDotGridTexture(maxAnisotropy) {
+function createArchitecturalDeckTexture(maxAnisotropy) {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -75,16 +128,45 @@ function createDotGridTexture(maxAnisotropy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#13161C';
+  ctx.fillStyle = '#0f131b';
   ctx.fillRect(0, 0, size, size);
 
-  const step = size / 16;
-  ctx.fillStyle = 'rgba(140, 152, 178, 0.17)';
-  for (let x = 0; x < 16; x++) {
-    for (let y = 0; y < 16; y++) {
-      ctx.beginPath();
-      ctx.arc(x * step + step * 0.5, y * step + step * 0.5, 1.35, 0, Math.PI * 2);
-      ctx.fill();
+  const major = size / 8;
+  const minor = size / 32;
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 32; i++) {
+    const p = i * minor + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.095)';
+  for (let i = 0; i <= 8; i++) {
+    const p = i * major + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(180, 198, 228, 0.22)';
+  for (let gx = 0; gx <= 8; gx++) {
+    for (let gy = 0; gy <= 8; gy++) {
+      const cx = gx * major;
+      const cy = gy * major;
+      ctx.fillRect(cx - 2, cy - 0.5, 4, 1);
+      ctx.fillRect(cx - 0.5, cy - 2, 1, 4);
     }
   }
 
@@ -92,76 +174,163 @@ function createDotGridTexture(maxAnisotropy) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(10, 6);
-  tex.anisotropy = Math.min(8, maxAnisotropy || 1);
+  tex.repeat.set(6, 2.5);
+  tex.anisotropy = Math.min(4, maxAnisotropy || 1);
   tex.needsUpdate = true;
   return tex;
 }
 
-function createChamferedBox(w, d, h, bevel = 0.035) {
-  const hw = Math.max(0.02, w / 2 - bevel);
-  const hd = Math.max(0.02, d / 2 - bevel);
-  const shape = new THREE.Shape();
-  shape.moveTo(-hw, -hd);
-  shape.lineTo(hw, -hd);
-  shape.lineTo(hw, hd);
-  shape.lineTo(-hw, hd);
-  shape.closePath();
+function createBrushedRoughnessMap(maxAnisotropy) {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: Math.max(0.02, h - bevel * 2),
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: 2,
-    steps: 1,
-  });
-  geo.rotateX(-Math.PI / 2);
-  geo.computeBoundingBox();
-  if (geo.boundingBox) geo.translate(0, -geo.boundingBox.min.y, 0);
-  geo.computeVertexNormals();
-  return geo;
+  ctx.fillStyle = 'rgb(122, 122, 122)';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y++) {
+    const v = 106 + ((y * 37) % 34);
+    ctx.fillStyle = `rgb(${v}, ${v}, ${v})`;
+    ctx.fillRect(0, y, size, 1);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.anisotropy = Math.min(4, maxAnisotropy || 1);
+  tex.needsUpdate = true;
+  return tex;
 }
 
-function createRecessedFrame(outerW, outerD, innerW, innerD, h, bevel = 0.02) {
-  const hw = outerW / 2 - bevel;
-  const hd = outerD / 2 - bevel;
-  const shape = new THREE.Shape();
-  shape.moveTo(-hw, -hd);
-  shape.lineTo(hw, -hd);
-  shape.lineTo(hw, hd);
-  shape.lineTo(-hw, hd);
-  shape.closePath();
+function createWorldFloorTexture(maxAnisotropy) {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
 
-  const ihw = innerW / 2;
-  const ihd = innerD / 2;
-  const hole = new THREE.Path();
-  hole.moveTo(-ihw, -ihd);
-  hole.lineTo(-ihw, ihd);
-  hole.lineTo(ihw, ihd);
-  hole.lineTo(ihw, -ihd);
-  hole.closePath();
-  shape.holes.push(hole);
+  ctx.fillStyle = '#07080a';
+  ctx.fillRect(0, 0, size, size);
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: Math.max(0.02, h - bevel * 2),
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: 2,
-    steps: 1,
-  });
-  geo.rotateX(-Math.PI / 2);
-  geo.computeBoundingBox();
-  if (geo.boundingBox) geo.translate(0, -geo.boundingBox.min.y, 0);
-  geo.computeVertexNormals();
-  return geo;
+  ctx.strokeStyle = 'rgba(108, 125, 155, 0.065)';
+  ctx.lineWidth = 1;
+  const step = size / 8;
+  for (let i = 0; i <= 8; i++) {
+    const p = i * step + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(36, 36);
+  tex.anisotropy = Math.min(4, maxAnisotropy || 1);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createTelemetryScreenTexture(maxAnisotropy) {
+  const w = 128;
+  const h = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = '#090d14';
+  ctx.fillRect(0, 0, w, h);
+
+  const heights = [0.42, 0.78, 0.55, 0.92, 0.64, 0.85, 0.48, 0.72, 0.96, 0.52, 0.68, 0.38];
+  const barW = 6;
+  const gap = 3.5;
+  for (let i = 0; i < heights.length; i++) {
+    const ratio = heights[i];
+    const bx = 10 + i * (barW + gap);
+    const bh = Math.round(ratio * 32);
+    ctx.fillStyle = ratio > 0.82 ? '#e5a93c' : '#5b9bd5';
+    ctx.fillRect(bx, h - 11 - bh, barW, bh);
+  }
+
+  ctx.fillStyle = 'rgba(149, 155, 255, 0.55)';
+  ctx.fillRect(10, 9, 46, 2);
+  ctx.fillStyle = 'rgba(229, 169, 60, 0.7)';
+  ctx.fillRect(62, 9, 24, 2);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(4, maxAnisotropy || 1);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createSoftParticleTexture() {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, 'rgba(186, 206, 245, 0.72)');
+  grad.addColorStop(0.45, 'rgba(140, 165, 215, 0.25)');
+  grad.addColorStop(1, 'rgba(140, 165, 215, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function detectSoftwareWebGL() {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!gl) return { available: false, software: true };
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return {
+      available: true,
+      software: /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu),
+    };
+  } catch {
+    return { available: false, software: true };
+  }
+}
+
+function createNoopHandle() {
+  return {
+    setStep() {},
+    setBrandProfile() {},
+    playScrollEntrance() {},
+    dispose() {},
+  };
 }
 
 export function createProteusScene3D(mountEl, options = {}) {
   if (!mountEl) throw new Error('createProteusScene3D requires a mount element.');
 
-  const isSoftwareGl = detectSoftwareWebGL();
+  const glCaps = detectSoftwareWebGL();
+  const isSoftwareGl = glCaps.software;
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia &&
@@ -169,235 +338,542 @@ export function createProteusScene3D(mountEl, options = {}) {
 
   const callbacks = {
     onSelectNode: typeof options.onSelectNode === 'function' ? options.onSelectNode : () => {},
+    onHoverNode: typeof options.onHoverNode === 'function' ? options.onHoverNode : () => {},
+    onError: typeof options.onError === 'function' ? options.onError : null,
     onFrameProject:
       typeof options.onFrameProject === 'function' ? options.onFrameProject : () => {},
   };
 
-  let currentStepIndex = Number.isInteger(options.initialStep)
-    ? Math.max(0, Math.min(WALKTHROUGH_STEPS.length - 1, options.initialStep))
-    : 0;
+  // Precomputed O(1) spatial & pipeline routing lookup
+  const pipelineLookup = createPipelineLookup(
+    WALKTHROUGH_STEPS,
+    NODE_ANCHORS,
+    PIPELINE_EDGES,
+    STEP_FOCAL_NODE,
+    BRAND_PROFILES['example.com']
+  );
+
+  let currentStepIndex = clampStepIndex(
+    Number.isInteger(options.initialStep) ? options.initialStep : 0,
+    WALKTHROUGH_STEPS.length
+  );
+  let activeBrandKey =
+    options.initialBrand && BRAND_PROFILES[options.initialBrand]
+      ? options.initialBrand
+      : 'example.com';
   let stepElapsed = 0;
 
-  // Scene over #0A0B0D void
+  if (!glCaps.available) {
+    const err = new Error('WebGL context is unavailable in this environment.');
+    if (callbacks.onError) {
+      callbacks.onError(err);
+      return createNoopHandle();
+    }
+    throw err;
+  }
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      powerPreference: 'high-performance',
+    });
+  } catch (caught) {
+    const err =
+      caught instanceof Error
+        ? caught
+        : new Error('Unable to initialize WebGL renderer.');
+    if (callbacks.onError) {
+      callbacks.onError(err);
+      return createNoopHandle();
+    }
+    throw err;
+  }
+
+  const getCappedDpr = () =>
+    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.voidBg);
-  scene.fog = new THREE.FogExp2(PALETTE.voidBg, 0.013);
+  scene.fog = new THREE.FogExp2(PALETTE.voidBg, 0.0085);
 
-  const width = Math.max(320, mountEl.clientWidth || 1280);
-  const height = Math.max(320, mountEl.clientHeight || 720);
+  let viewportWidth = Math.max(320, mountEl.clientWidth || 1280);
+  let viewportHeight = Math.max(320, mountEl.clientHeight || 720);
 
-  // Clean 3/4 isometric perspective (~38 deg elevation)
-  const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 180);
+  const camera = new THREE.PerspectiveCamera(34, viewportWidth / viewportHeight, 0.1, 220);
   const initCam = WALKTHROUGH_STEPS[currentStepIndex].camera;
   camera.position.set(...initCam.position);
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: !isSoftwareGl,
-    powerPreference: 'high-performance',
-  });
-  renderer.setSize(width, height);
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(viewportWidth, viewportHeight);
+  renderer.setPixelRatio(getCappedDpr());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
-  renderer.shadowMap.enabled = !isSoftwareGl;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMappingExposure = 1.12;
+  // Shadow-map render pass disabled cleanly; per-node & stage contact AO textures handle grounding
+  renderer.shadowMap.enabled = false;
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.outline = 'none';
+  renderer.domElement.style.cursor = 'grab';
   mountEl.appendChild(renderer.domElement);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.42;
+  scene.environmentIntensity = 0.84;
   pmrem.dispose();
 
-  // Calibrated Studio Lighting for Dark Charcoal Assemblies
-  const hemiLight = new THREE.HemisphereLight(0x9aa8c2, 0x090b0f, 0.45);
+  // Calibrated 3-Point Studio Lighting + Dynamic Phase-Focus Light (Zero shadow-map passes)
+  const hemiLight = new THREE.HemisphereLight(0xc2d2f0, 0x07080a, 0.58);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e2, 1.45);
-  keyLight.position.set(10, 18, 12);
-  keyLight.castShadow = !isSoftwareGl;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 52;
-  const d = 17;
-  keyLight.shadow.camera.left = -d;
-  keyLight.shadow.camera.right = d;
-  keyLight.shadow.camera.top = d;
-  keyLight.shadow.camera.bottom = -d;
-  keyLight.shadow.bias = -0.0005;
-  keyLight.shadow.normalBias = 0.02;
+  const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.56);
+  keyLight.position.set(16, 28, 18);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7c98c4, 0.65);
-  rimLight.position.set(-14, 10, -11);
+  const rimLight = new THREE.DirectionalLight(0x7ea2dc, 1.05);
+  rimLight.position.set(-22, 16, -18);
   scene.add(rimLight);
+
+  const initFocusAnchor =
+    pipelineLookup.nodeById.get(pipelineLookup.stepPlans[currentStepIndex].focusNodeId) ||
+    NODE_ANCHORS.brandHQ;
+  const phaseLight = new THREE.PointLight(0x9caaff, 5.2, 20.0, 1.45);
+  phaseLight.position.set(initFocusAnchor.position[0], 5.6, initFocusAnchor.position[2]);
+  scene.add(phaseLight);
+  const targetPhaseLightPos = new THREE.Vector3(
+    initFocusAnchor.position[0],
+    5.6,
+    initFocusAnchor.position[2]
+  );
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = !isSoftwareGl;
   controls.dampingFactor = 0.08;
   controls.enableZoom = false;
-  controls.minDistance = 7;
-  controls.maxDistance = 34;
+  controls.minDistance = 16;
+  controls.maxDistance = 85;
   controls.minPolarAngle = 0.25;
-  controls.maxPolarAngle = Math.PI / 2 - 0.12;
+  controls.maxPolarAngle = Math.PI / 2 - 0.14;
   controls.target.set(...initCam.target);
   controls.update();
 
   let camTransition = false;
+  let userDragging = false;
   const targetCamPos = new THREE.Vector3(...initCam.position);
   const targetLookAt = new THREE.Vector3(...initCam.target);
   controls.addEventListener('start', () => {
     camTransition = false;
+    userDragging = true;
+    renderer.domElement.style.cursor = 'grabbing';
+  });
+  controls.addEventListener('end', () => {
+    userDragging = false;
+    renderer.domElement.style.cursor = hoveredNodeId ? 'pointer' : 'grab';
   });
 
-  // Resource tracking
-  const geos = [];
-  const mats = [];
-  const texs = [];
-  const trackG = (g) => (geos.push(g), g);
-  const trackM = (m) => (mats.push(m), m);
-  const trackT = (t) => (t && texs.push(t), t);
+  // Resource tracking & shared geometry caches for clean deduplicated disposal
+  const geoSet = new Set();
+  const matSet = new Set();
+  const texSet = new Set();
+  const instancedMeshes = [];
+  const slabCache = new Map();
+  const frameCache = new Map();
 
+  const trackG = (g) => (geoSet.add(g), g);
+  const trackM = (m) => (matSet.add(m), m);
+  const trackT = (t) => (t && texSet.add(t), t);
+  const trackI = (im) => (instancedMeshes.push(im), im);
+
+  function getSharedSlab(w, d, h, cornerRadius = 0.22, bevel = 0.045) {
+    const key = `${w}_${d}_${h}_${cornerRadius}_${bevel}`;
+    const existing = slabCache.get(key);
+    if (existing) return existing;
+
+    const innerW = Math.max(0.08, w - bevel * 2);
+    const innerD = Math.max(0.08, d - bevel * 2);
+    const shape = createRoundedRectShape(innerW, innerD, Math.max(0.04, cornerRadius - bevel));
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: Math.max(0.02, h - bevel * 2),
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 2,
+      curveSegments: 10,
+      steps: 1,
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.computeBoundingBox();
+    if (geo.boundingBox) geo.translate(0, -geo.boundingBox.min.y, 0);
+    geo.computeVertexNormals();
+    trackG(geo);
+    slabCache.set(key, geo);
+    return geo;
+  }
+
+  function getSharedRecessedFrame(
+    outerW,
+    outerD,
+    innerW,
+    innerD,
+    h,
+    cornerRadius = 0.2,
+    bevel = 0.025
+  ) {
+    const key = `${outerW}_${outerD}_${innerW}_${innerD}_${h}_${cornerRadius}_${bevel}`;
+    const existing = frameCache.get(key);
+    if (existing) return existing;
+
+    const shape = createRoundedRectShape(
+      Math.max(0.12, outerW - bevel * 2),
+      Math.max(0.12, outerD - bevel * 2),
+      Math.max(0.04, cornerRadius - bevel)
+    );
+
+    const ihw = innerW * 0.5;
+    const ihd = innerD * 0.5;
+    const ir = Math.min(cornerRadius * 0.65, ihw * 0.4, ihd * 0.4);
+    const hole = new THREE.Path();
+    hole.moveTo(-ihw + ir, -ihd);
+    hole.lineTo(-ihw, -ihd + ir);
+    hole.lineTo(-ihw, ihd - ir);
+    hole.quadraticCurveTo(-ihw, ihd, -ihw + ir, ihd);
+    hole.lineTo(ihw - ir, ihd);
+    hole.quadraticCurveTo(ihw, ihd, ihw, ihd - ir);
+    hole.lineTo(ihw, -ihd + ir);
+    hole.quadraticCurveTo(ihw, -ihd, ihw - ir, -ihd);
+    hole.closePath();
+    shape.holes.push(hole);
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: Math.max(0.02, h - bevel * 2),
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 2,
+      curveSegments: 10,
+      steps: 1,
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.computeBoundingBox();
+    if (geo.boundingBox) geo.translate(0, -geo.boundingBox.min.y, 0);
+    geo.computeVertexNormals();
+    trackG(geo);
+    frameCache.set(key, geo);
+    return geo;
+  }
+
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const deckTex = trackT(createArchitecturalDeckTexture(maxAniso));
+  const brushedRoughTex = trackT(createBrushedRoughnessMap(maxAniso));
+  const worldFloorTex = trackT(createWorldFloorTexture(maxAniso));
+  const screenTex = trackT(createTelemetryScreenTexture(maxAniso));
+  const shadowTex = trackT(createContactShadowTexture());
+  const moteTex = trackT(createSoftParticleTexture());
+
+  // Lightweight shared MeshStandardMaterial library (zero expensive clearcoat passes)
   const matSlabBevel = trackM(
     new THREE.MeshStandardMaterial({
       color: PALETTE.slabBevel,
-      roughness: 0.72,
-      metalness: 0.2,
+      roughness: 0.46,
+      roughnessMap: brushedRoughTex,
+      metalness: 0.42,
     })
   );
-  const matSlate = trackM(
+  const matSlateBase = trackM(
     new THREE.MeshStandardMaterial({
       color: PALETTE.slateBody,
-      roughness: 0.72,
-      metalness: 0.22,
+      roughness: 0.42,
+      roughnessMap: brushedRoughTex,
+      metalness: 0.4,
     })
   );
   const matRecess = trackM(
     new THREE.MeshStandardMaterial({
       color: PALETTE.slateRecess,
-      roughness: 0.86,
-      metalness: 0.12,
+      roughness: 0.84,
+      metalness: 0.16,
     })
   );
   const matTrimMetal = trackM(
     new THREE.MeshStandardMaterial({
       color: PALETTE.titaniumTrim,
-      roughness: 0.34,
-      metalness: 0.82,
+      roughness: 0.25,
+      roughnessMap: brushedRoughTex,
+      metalness: 0.86,
     })
   );
-  const matEdgeLine = trackM(
-    new THREE.LineBasicMaterial({
-      color: PALETTE.edgeLine,
+  const matConduit = trackM(
+    new THREE.MeshStandardMaterial({
+      color: PALETTE.conduitMetal,
+      roughness: 0.36,
+      metalness: 0.7,
+    })
+  );
+  const matSmokedGlass = trackM(
+    new THREE.MeshStandardMaterial({
+      color: 0x1e2c42,
+      roughness: 0.14,
+      metalness: 0.22,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.42,
+      depthWrite: false,
     })
   );
+  const matScreen = trackM(
+    new THREE.MeshStandardMaterial({
+      map: screenTex,
+      roughness: 0.22,
+      metalness: 0.12,
+      emissive: new THREE.Color(0xffffff),
+      emissiveMap: screenTex,
+      emissiveIntensity: 0.55,
+    })
+  );
+  const sharedContactShadowMat = shadowTex
+    ? trackM(
+        new THREE.MeshBasicMaterial({
+          map: shadowTex,
+          transparent: true,
+          opacity: 0.74,
+          depthWrite: false,
+        })
+      )
+    : null;
+  const sharedProxyMat = trackM(new THREE.MeshBasicMaterial({ visible: false }));
+  const sharedContactShadowPlaneGeo = trackG(new THREE.PlaneGeometry(1, 1));
 
   const makeAccentMat = (hex) =>
     trackM(
       new THREE.MeshStandardMaterial({
         color: hex,
-        roughness: 0.36,
+        roughness: 0.28,
         metalness: 0.45,
         emissive: new THREE.Color(hex),
-        emissiveIntensity: 0.18,
+        emissiveIntensity: 0.28,
       })
     );
 
   // =========================================================================
-  // FLOATING ARCHITECTURAL PLATFORM SLAB (#16181D + Dot Grid + Beveled Edge)
+  // ARCHITECTURAL STAGE + INFINITE ATMOSPHERIC FLOOR GRID + CONDUIT BUSES
   // =========================================================================
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
-  const dotTex = trackT(createDotGridTexture(maxAniso));
+  const worldFloorMat = trackM(
+    new THREE.MeshStandardMaterial({
+      map: worldFloorTex,
+      roughness: 0.94,
+      metalness: 0.04,
+    })
+  );
+  const worldFloor = new THREE.Mesh(trackG(new THREE.PlaneGeometry(180, 180)), worldFloorMat);
+  worldFloor.rotation.x = -Math.PI / 2;
+  worldFloor.position.set(0.3, -0.62, 0.2);
+  scene.add(worldFloor);
+
+  if (sharedContactShadowMat) {
+    const stageShadow = new THREE.Mesh(sharedContactShadowPlaneGeo, sharedContactShadowMat);
+    stageShadow.rotation.x = -Math.PI / 2;
+    stageShadow.scale.set(56, 28, 1);
+    stageShadow.position.set(0.3, -0.58, 0.2);
+    scene.add(stageShadow);
+  }
+
+  const lowerPlinth = new THREE.Mesh(
+    getSharedSlab(45.6, 20.0, 0.22, 1.15, 0.065),
+    matRecess
+  );
+  lowerPlinth.position.set(0.3, -0.52, 0.2);
+  scene.add(lowerPlinth);
+
+  const chassisTrimRing = new THREE.Mesh(
+    getSharedRecessedFrame(44.8, 19.3, 44.1, 18.6, 0.08, 0.98, 0.02),
+    matTrimMetal
+  );
+  chassisTrimRing.position.set(0.3, -0.32, 0.2);
+  scene.add(chassisTrimRing);
 
   const slabChassis = new THREE.Mesh(
-    trackG(createChamferedBox(18.4, 9.8, 0.34, 0.08)),
+    getSharedSlab(44.2, 18.8, 0.28, 0.92, 0.075),
     matSlabBevel
   );
-  slabChassis.position.set(0.3, -0.34, 0.25);
-  slabChassis.receiveShadow = true;
-  const slabEdges = new THREE.EdgesGeometry(slabChassis.geometry, 25);
-  trackG(slabEdges);
-  slabChassis.add(new THREE.LineSegments(slabEdges, matEdgeLine));
+  slabChassis.position.set(0.3, -0.28, 0.2);
   scene.add(slabChassis);
+
+  const slabTopShape = createRoundedRectShape(43.4, 18.0, 0.82);
+  const slabTopGeo = trackG(new THREE.ShapeGeometry(slabTopShape, 12));
+  slabTopGeo.rotateX(-Math.PI / 2);
+  const posAttr = slabTopGeo.attributes.position;
+  const uvArr = new Float32Array(posAttr.count * 2);
+  for (let i = 0; i < posAttr.count; i++) {
+    uvArr[i * 2] = (posAttr.getX(i) + 21.7) / 43.4;
+    uvArr[i * 2 + 1] = (posAttr.getZ(i) + 9.0) / 18.0;
+  }
+  slabTopGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
 
   const slabTopMat = trackM(
     new THREE.MeshStandardMaterial({
-      map: dotTex,
-      roughness: 0.88,
-      metalness: 0.08,
+      map: deckTex,
+      roughness: 0.72,
+      roughnessMap: brushedRoughTex,
+      metalness: 0.18,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
     })
   );
-  const slabTop = new THREE.Mesh(trackG(new THREE.PlaneGeometry(18.1, 9.5)), slabTopMat);
-  slabTop.rotation.x = -Math.PI / 2;
-  slabTop.position.set(0.3, 0.004, 0.25);
-  slabTop.receiveShadow = true;
+  const slabTop = new THREE.Mesh(slabTopGeo, slabTopMat);
+  slabTop.position.set(0.3, 0.004, 0.2);
   scene.add(slabTop);
 
-  // Subtle architectural trace lines etched onto slab
-  const traceMat = trackM(
-    new THREE.LineBasicMaterial({
-      color: 0x2b313d,
-      transparent: true,
-      opacity: 0.72,
-    })
-  );
-  const tracePaths = [
-    [
-      [-6.6, 0.015, -2.1],
-      [-6.0, 0.015, 1.55],
-      [-2.6, 0.015, 2.3],
-      [-0.2, 0.015, 0.0],
-    ],
-    [
-      [-0.2, 0.015, 0.0],
-      [3.0, 0.015, -1.9],
-      [6.0, 0.015, -2.5],
-    ],
-    [
-      [3.0, 0.015, -1.9],
-      [7.1, 0.015, 0.7],
-      [3.6, 0.015, 2.8],
-    ],
-  ];
-  tracePaths.forEach((pts) => {
-    const g = trackG(new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p))));
-    scene.add(new THREE.Line(g, traceMat));
-  });
+  for (let i = 0; i < STAGE_ZONES.length; i++) {
+    const zone = STAGE_ZONES[i];
+    const zoneFrame = new THREE.Mesh(
+      getSharedRecessedFrame(zone.w, zone.d, zone.w - 0.18, zone.d - 0.18, 0.025, 0.55, 0.008),
+      matConduit
+    );
+    zoneFrame.position.set(zone.x, 0.008, zone.z);
+    scene.add(zoneFrame);
+  }
+
+  for (let i = 0; i < CONDUIT_PATHS.length; i++) {
+    const pts = CONDUIT_PATHS[i];
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    const tubeGeo = trackG(new THREE.TubeGeometry(curve, 36, 0.042, 8, false));
+    const conduitMesh = new THREE.Mesh(tubeGeo, matConduit);
+    scene.add(conduitMesh);
+  }
 
   // =========================================================================
-  // NODE REGISTRY & HELPERS
+  // QUARANTINE / NXDOMAIN CONTAINMENT BAY (Directly South of Filter Gate at [0.4, 0, 5.4])
+  // =========================================================================
+  {
+    const bayX = 0.4;
+    const bayZ = 5.4;
+    if (sharedContactShadowMat) {
+      const bayShadow = new THREE.Mesh(sharedContactShadowPlaneGeo, sharedContactShadowMat);
+      bayShadow.rotation.x = -Math.PI / 2;
+      bayShadow.scale.set(3.8, 3.8, 1);
+      bayShadow.position.set(bayX, 0.008, bayZ);
+      scene.add(bayShadow);
+    }
+
+    const bayBase = new THREE.Mesh(getSharedSlab(2.35, 2.35, 0.14, 0.42, 0.03), matSlabBevel);
+    bayBase.position.set(bayX, 0, bayZ);
+    scene.add(bayBase);
+
+    const bayRim = new THREE.Mesh(
+      getSharedRecessedFrame(2.05, 2.05, 1.5, 1.5, 0.1, 0.34, 0.02),
+      matTrimMetal
+    );
+    bayRim.position.set(bayX, 0.13, bayZ);
+    scene.add(bayRim);
+
+    const bayWell = new THREE.Mesh(getSharedSlab(1.52, 1.52, 0.06, 0.24, 0.015), matRecess);
+    bayWell.position.set(bayX, 0.11, bayZ);
+    scene.add(bayWell);
+
+    // Instanced containment slats (1 draw call for all 5 louvers)
+    const louverGeo = getSharedSlab(1.24, 0.09, 0.045, 0.02, 0.008);
+    const louverInst = trackI(new THREE.InstancedMesh(louverGeo, matConduit, 5));
+    for (let s = -2; s <= 2; s++) {
+      _m4.makeTranslation(bayX, 0.17, bayZ + s * 0.25);
+      louverInst.setMatrixAt(s + 2, _m4);
+    }
+    louverInst.instanceMatrix.needsUpdate = true;
+    louverInst.computeBoundingSphere();
+    scene.add(louverInst);
+
+    const coralChannel = new THREE.Mesh(
+      getSharedRecessedFrame(1.66, 1.66, 1.54, 1.54, 0.03, 0.28, 0.008),
+      makeAccentMat(PALETTE.dropCoral)
+    );
+    coralChannel.position.set(bayX, 0.18, bayZ);
+    scene.add(coralChannel);
+  }
+
+  // Calm ambient depth motes (Single Points draw call)
+  if (moteTex) {
+    const moteCount = 96;
+    const motePositions = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      const t = i / moteCount;
+      const angle = i * 2.39996;
+      const rad = 6 + Math.sqrt(t) * 26;
+      motePositions[i * 3] = Math.cos(angle) * rad * 1.15;
+      motePositions[i * 3 + 1] = 0.6 + ((i * 19) % 100) * 0.055;
+      motePositions[i * 3 + 2] = Math.sin(angle) * rad * 0.62;
+    }
+    const moteGeo = trackG(new THREE.BufferGeometry());
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
+    const moteMat = trackM(
+      new THREE.PointsMaterial({
+        size: 0.16,
+        map: moteTex,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    scene.add(new THREE.Points(moteGeo, moteMat));
+  }
+
+  // =========================================================================
+  // NODE REGISTRY & SHARED COMPOSITE HARDWARE PART BUILDER
   // =========================================================================
   const nodes = new Map();
+  const nodeList = new Array(pipelineLookup.nodeCount);
   const hitProxies = [];
 
   const animHandles = {
     brandBeacon: null,
-    permFins: [],
-    infraRing: null,
+    permFinInstancedBody: null,
+    permFinInstancedCap: null,
+    permFinData: [],
+    permPrevAnimating: false,
     relaySweepRing: null,
     driftStackGroup: null,
     driftFlagMat: null,
+    prevDriftStep: null,
     osintBayMats: [],
+    prevExportAnimating: false,
   };
 
-  function registerNode(anchor, proxyDims) {
+  const haloRingGeo = trackG(new THREE.RingGeometry(1.72, 1.84, 48));
+
+  function registerNode(anchor, proxyDims, shadowSize = 4.4) {
     const root = new THREE.Group();
     root.position.set(anchor.position[0], 0, anchor.position[2]);
     scene.add(root);
 
+    if (sharedContactShadowMat) {
+      const contactShadow = new THREE.Mesh(sharedContactShadowPlaneGeo, sharedContactShadowMat);
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.scale.set(shadowSize, shadowSize, 1);
+      contactShadow.position.y = 0.008;
+      root.add(contactShadow);
+    }
+
+    const haloMat = trackM(
+      new THREE.MeshBasicMaterial({
+        color: PALETTE.amber,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      })
+    );
+    const haloRing = new THREE.Mesh(haloRingGeo, haloMat);
+    haloRing.rotation.x = -Math.PI / 2;
+    haloRing.position.y = 0.016;
+    root.add(haloRing);
+
     const proxy = new THREE.Mesh(
       trackG(new THREE.BoxGeometry(proxyDims[0], proxyDims[1], proxyDims[2])),
-      trackM(new THREE.MeshBasicMaterial({ visible: false }))
+      sharedProxyMat
     );
     proxy.position.y = proxyDims[1] / 2;
     proxy.layers.set(1);
@@ -407,31 +883,33 @@ export function createProteusScene3D(mountEl, options = {}) {
 
     const rec = {
       anchor,
+      nodeIndex: anchor.index,
       root,
+      haloRing,
+      haloMat,
       bodyMats: [],
       accentMats: [],
-      edgeMats: [],
       baseEmissives: new Map(),
       activeWeight: 1,
+      hoverWeight: 0,
+      prevActiveWeight: -1,
+      prevHoverWeight: -1,
+      prevHaloOpacity: -1,
+      prevHaloScale: -1,
+      prevIsHovered: false,
     };
     nodes.set(anchor.id, rec);
+    nodeList[anchor.index] = rec;
     return rec;
   }
 
   function addPart(rec, geo, mat, pos = [0, 0, 0], rot = [0, 0, 0], opts = {}, parent = null) {
-    const mesh = new THREE.Mesh(trackG(geo), mat);
+    trackG(geo);
+    const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(pos[0], pos[1], pos[2]);
     mesh.rotation.set(rot[0], rot[1], rot[2]);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
     (parent || rec.root).add(mesh);
 
-    if (opts.withEdges) {
-      const eGeo = trackG(new THREE.EdgesGeometry(geo, opts.edgeThreshold ?? 22));
-      const eMat = trackM(matEdgeLine.clone());
-      rec.edgeMats.push(eMat);
-      mesh.add(new THREE.LineSegments(eGeo, eMat));
-    }
     if (opts.isAccent) {
       if (!rec.accentMats.includes(mat)) {
         rec.accentMats.push(mat);
@@ -444,469 +922,808 @@ export function createProteusScene3D(mountEl, options = {}) {
   }
 
   // =========================================================================
-  // 1. LOOKALIKE SOURCE / CANDIDATE STATION (Outer Left, OFF Main Slab)
+  // 1. TARGET BRAND CORE (Armored Sapphire Vault Monolith + Buttress Ribs)
   // =========================================================================
   {
-    const rec = registerNode(NODE_ANCHORS.actorTerminal, [2.4, 2.1, 2.3]);
-    const bodyMat = trackM(matSlate.clone());
-    const amberMat = makeAccentMat(PALETTE.amber);
+    const rec = registerNode(NODE_ANCHORS.brandHQ, [3.0, 3.4, 2.8], 4.8);
+    const bodyMat = trackM(matSlateBase.clone());
+    const blueMat = makeAccentMat(PALETTE.slateBlue);
 
-    addPart(rec, createChamferedBox(2.4, 2.2, 0.24, 0.05), matSlabBevel, [0, -0.24, 0], [0, 0, 0], {
-      withEdges: true,
-    });
-    addPart(rec, createRecessedFrame(2.16, 1.96, 1.94, 1.74, 0.06, 0.015), amberMat, [0, 0.0, 0], [0, 0, 0], {
-      isAccent: true,
-    });
-    addPart(rec, createChamferedBox(1.35, 1.05, 0.5, 0.03), bodyMat, [0, 0.06, 0], [0, 0, 0], {
+    addPart(rec, getSharedSlab(2.74, 2.54, 0.2, 0.38, 0.04), bodyMat, [0, 0, 0], [0, 0, 0], {
       isBody: true,
-      withEdges: true,
     });
-    addPart(rec, createChamferedBox(1.2, 0.2, 0.85, 0.02), bodyMat, [0, 0.54, -0.22], [-0.14, 0, 0], {
+    addPart(rec, getSharedSlab(2.26, 2.06, 0.12, 0.3, 0.025), matTrimMetal, [0, 0.18, 0]);
+    addPart(rec, getSharedSlab(1.86, 1.66, 0.88, 0.24, 0.04), bodyMat, [0, 0.28, 0], [0, 0, 0], {
       isBody: true,
-      withEdges: true,
     });
-    addPart(rec, new THREE.BoxGeometry(1.0, 0.58, 0.04), matRecess, [0, 0.94, -0.15], [-0.14, 0, 0]);
-    addPart(rec, new THREE.BoxGeometry(0.84, 0.045, 0.05), amberMat, [0, 1.19, -0.19], [-0.14, 0, 0], {
+
+    // Instanced lower cooling louver ribs (1 draw call)
+    const louverGeo = getSharedSlab(0.08, 1.76, 0.68, 0.02, 0.01);
+    const louverInst = trackI(new THREE.InstancedMesh(louverGeo, matRecess, 5));
+    for (let i = -2; i <= 2; i++) {
+      _m4.makeTranslation(i * 0.3, 0.38, 0);
+      louverInst.setMatrixAt(i + 2, _m4);
+    }
+    louverInst.instanceMatrix.needsUpdate = true;
+    louverInst.computeBoundingSphere();
+    rec.root.add(louverInst);
+
+    const bracketShape = new THREE.Shape();
+    bracketShape.moveTo(0.0, 0.0);
+    bracketShape.lineTo(0.28, 0.0);
+    bracketShape.lineTo(0.22, 0.92);
+    bracketShape.lineTo(0.0, 0.92);
+    bracketShape.closePath();
+    const bracketGeo = trackG(
+      new THREE.ExtrudeGeometry(bracketShape, {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.018,
+        bevelSize: 0.018,
+        bevelSegments: 2,
+      })
+    );
+    bracketGeo.translate(0, 0, -0.06);
+    bracketGeo.computeVertexNormals();
+    const brackets = [
+      [0.74, 0.66, -Math.PI * 0.25],
+      [-0.74, 0.66, -Math.PI * 0.75],
+      [-0.74, -0.66, Math.PI * 0.75],
+      [0.74, -0.66, Math.PI * 0.25],
+    ];
+    for (let i = 0; i < brackets.length; i++) {
+      const [bx, bz, ry] = brackets[i];
+      addPart(rec, bracketGeo, matTrimMetal, [bx, 1.14, bz], [0, ry, 0]);
+    }
+
+    const crystalPts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.32, 0.0),
+      new THREE.Vector2(0.38, 0.32),
+      new THREE.Vector2(0.26, 0.74),
+      new THREE.Vector2(0.0, 0.84),
+    ];
+    const crystalGeo = new THREE.LatheGeometry(crystalPts, 24);
+    crystalGeo.computeVertexNormals();
+    animHandles.brandBeacon = addPart(
+      rec,
+      crystalGeo,
+      blueMat,
+      [0, 1.18, 0],
+      [0, 0, 0],
+      { isAccent: true }
+    );
+    addPart(rec, new THREE.CylinderGeometry(0.56, 0.6, 0.82, 32), matSmokedGlass, [0, 1.56, 0]);
+    addPart(rec, getSharedSlab(1.42, 1.3, 0.24, 0.22, 0.035), bodyMat, [0, 1.98, 0], [0, 0, 0], {
+      isBody: true,
+    });
+    addPart(
+      rec,
+      new THREE.TorusGeometry(0.46, 0.03, 12, 36),
+      matTrimMetal,
+      [0, 2.26, 0],
+      [Math.PI / 2, 0, 0]
+    );
+    addPart(rec, new THREE.SphereGeometry(0.18, 20, 16), blueMat, [0, 2.34, 0], [0, 0, 0], {
       isAccent: true,
     });
   }
 
   // =========================================================================
-  // 2. TARGET BRAND ANCHOR (Left-Center on Slab)
+  // 2. 17-TECHNIQUE PERMUTATION ENGINE (Synthesizer Array + Instanced Fins)
   // =========================================================================
   {
-    const rec = registerNode(NODE_ANCHORS.brandHQ, [2.4, 3.0, 2.2]);
-    const bodyMat = trackM(matSlate.clone());
-    const blueMat = makeAccentMat(PALETTE.slateBlue);
+    const rec = registerNode(NODE_ANCHORS.permRack, [3.4, 2.4, 2.9], 5.0);
+    const bodyMat = trackM(matSlateBase.clone());
+    rec.bodyMats.push(bodyMat);
 
-    addPart(rec, createChamferedBox(2.25, 2.05, 0.22, 0.03), bodyMat, [0, 0, 0], [0, 0, 0], {
+    addPart(rec, getSharedSlab(3.12, 2.58, 0.2, 0.34, 0.038), bodyMat, [0, 0, 0], [0, 0, 0], {
       isBody: true,
-      withEdges: true,
     });
-    addPart(rec, createChamferedBox(1.75, 1.55, 1.42, 0.04), bodyMat, [0, 0.22, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    for (let i = -2; i <= 2; i++) {
-      addPart(rec, new THREE.BoxGeometry(0.075, 1.2, 1.64), matRecess, [i * 0.32, 0.93, 0]);
-    }
-    addPart(rec, createChamferedBox(1.12, 1.02, 0.42, 0.03), bodyMat, [0, 1.64, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    addPart(rec, new THREE.CylinderGeometry(0.34, 0.4, 0.14, 24), matTrimMetal, [0, 2.13, 0]);
-    animHandles.brandBeacon = addPart(
+    addPart(
       rec,
-      new THREE.CylinderGeometry(0.16, 0.16, 0.22, 20),
-      blueMat,
-      [0, 2.31, 0],
+      getSharedRecessedFrame(2.86, 2.32, 2.48, 1.94, 0.1, 0.24, 0.018),
+      matTrimMetal,
+      [0, 0.18, 0]
+    );
+    addPart(rec, getSharedSlab(2.5, 1.96, 0.06, 0.16, 0.015), matRecess, [0, 0.17, 0]);
+
+    const sideCheekGeo = getSharedSlab(0.16, 2.02, 0.56, 0.06, 0.022);
+    addPart(rec, sideCheekGeo, matTrimMetal, [-1.24, 0.26, 0]);
+    addPart(rec, sideCheekGeo, matTrimMetal, [1.24, 0.26, 0]);
+    addPart(
+      rec,
+      getSharedSlab(2.44, 0.18, 0.42, 0.06, 0.02),
+      bodyMat,
+      [0, 0.26, -0.88],
+      [0, 0, 0],
+      { isBody: true }
+    );
+
+    const finCount = TECHNIQUES_17_WEIGHTS.length;
+    const finBodyGeo = trackG(new THREE.CylinderGeometry(0.095, 0.115, 1.0, 16));
+    finBodyGeo.translate(0, 0.5, 0);
+    const finBodyInst = trackI(new THREE.InstancedMesh(finBodyGeo, bodyMat, finCount));
+    rec.root.add(finBodyInst);
+
+    const finCapGeo = trackG(new THREE.SphereGeometry(0.1, 14, 12));
+    const finCapMat = trackM(
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        toneMapped: false,
+      })
+    );
+    const finCapInst = trackI(new THREE.InstancedMesh(finCapGeo, finCapMat, finCount));
+    rec.root.add(finCapInst);
+
+    animHandles.permFinInstancedBody = finBodyInst;
+    animHandles.permFinInstancedCap = finCapInst;
+
+    for (let idx = 0; idx < finCount; idx++) {
+      const weight = TECHNIQUES_17_WEIGHTS[idx];
+      const col = idx % 6;
+      const row = Math.floor(idx / 6);
+      const fx = -0.9 + col * 0.36;
+      const fz = -0.5 + row * 0.48;
+      const finH = 0.38 + (weight / 100) * 1.18;
+      const capHex = weight >= 90 ? PALETTE.rust : weight >= 65 ? PALETTE.amber : PALETTE.watch;
+
+      animHandles.permFinData.push({
+        idx,
+        fx,
+        fz,
+        finH,
+        scaleY: 1.0,
+        capColor: new THREE.Color(capHex),
+      });
+    }
+    finBodyInst.computeBoundingSphere();
+    finCapInst.computeBoundingSphere();
+  }
+
+  // =========================================================================
+  // 3. PRIORITIZED CANDIDATE QUEUE CONSOLE (Twin OLED Telemetry Blades)
+  // =========================================================================
+  {
+    const rec = registerNode(NODE_ANCHORS.actorTerminal, [2.8, 2.4, 2.6], 4.6);
+    const bodyMat = trackM(matSlateBase.clone());
+    const amberMat = makeAccentMat(PALETTE.amber);
+
+    addPart(rec, getSharedSlab(2.56, 2.28, 0.18, 0.32, 0.036), bodyMat, [0, 0, 0], [0, 0, 0], {
+      isBody: true,
+    });
+    addPart(
+      rec,
+      getSharedRecessedFrame(2.28, 2.0, 1.88, 1.6, 0.08, 0.24, 0.016),
+      amberMat,
+      [0, 0.16, 0],
+      [0, 0, 0],
+      { isAccent: true }
+    );
+    addPart(rec, getSharedSlab(1.66, 1.32, 0.44, 0.2, 0.035), bodyMat, [0, 0.18, 0], [0, 0, 0], {
+      isBody: true,
+    });
+
+    // Instanced side radiator ribs (1 draw call for all 6 ribs)
+    const ribGeo = getSharedSlab(0.14, 0.92, 0.06, 0.025, 0.01);
+    const ribInst = trackI(new THREE.InstancedMesh(ribGeo, matTrimMetal, 6));
+    let rIdx = 0;
+    for (const rx of [-0.76, 0.76]) {
+      for (let j = 0; j < 3; j++) {
+        _m4.makeTranslation(rx, 0.26 + j * 0.12, 0);
+        ribInst.setMatrixAt(rIdx++, _m4);
+      }
+    }
+    ribInst.instanceMatrix.needsUpdate = true;
+    ribInst.computeBoundingSphere();
+    rec.root.add(ribInst);
+
+    addPart(rec, getSharedSlab(1.48, 0.22, 1.0, 0.1, 0.03), matTrimMetal, [0, 0.64, -0.22], [-0.2, 0, 0]);
+    addPart(
+      rec,
+      getSharedSlab(1.3, 0.08, 0.82, 0.04, 0.015),
+      bodyMat,
+      [0, 0.72, -0.14],
+      [-0.2, 0, 0],
+      { isBody: true }
+    );
+    addPart(rec, new THREE.PlaneGeometry(1.12, 0.62), matScreen, [0, 0.98, -0.14], [-0.2, 0, 0]);
+    addPart(
+      rec,
+      getSharedSlab(0.92, 0.045, 0.05, 0.02, 0.008),
+      amberMat,
+      [0, 1.34, -0.2],
+      [-0.2, 0, 0],
+      { isAccent: true }
+    );
+  }
+
+  // =========================================================================
+  // 4. TELEMETRY FILTER GATE (Oriented Along X Signal Flow + South Reject Vane)
+  // =========================================================================
+  {
+    const rec = registerNode(NODE_ANCHORS.inspectionGate, [2.4, 3.2, 3.0], 4.8);
+    const bodyMat = trackM(matSlateBase.clone());
+    const amberMat = makeAccentMat(PALETTE.amber);
+
+    addPart(rec, getSharedSlab(2.04, 2.78, 0.2, 0.34, 0.038), bodyMat, [0, 0, 0], [0, 0, 0], {
+      isBody: true,
+    });
+    addPart(rec, getSharedSlab(1.66, 2.34, 0.08, 0.22, 0.016), matTrimMetal, [0, 0.18, 0]);
+
+    const archGroup = new THREE.Group();
+    archGroup.rotation.y = Math.PI / 2;
+    rec.root.add(archGroup);
+
+    const pierShape = new THREE.Shape();
+    pierShape.moveTo(0.0, 0.0);
+    pierShape.lineTo(0.48, 0.0);
+    pierShape.quadraticCurveTo(0.44, 1.08, 0.32, 2.02);
+    pierShape.lineTo(0.0, 2.02);
+    pierShape.closePath();
+    const pierGeo = trackG(
+      new THREE.ExtrudeGeometry(pierShape, {
+        depth: 0.78,
+        bevelEnabled: true,
+        bevelThickness: 0.035,
+        bevelSize: 0.035,
+        bevelSegments: 2,
+        curveSegments: 12,
+        steps: 1,
+      })
+    );
+    pierGeo.translate(0, 0, -0.39);
+    pierGeo.computeVertexNormals();
+
+    addPart(rec, pierGeo, bodyMat, [-1.1, 0.22, 0], [0, 0, 0], { isBody: true }, archGroup);
+    addPart(rec, pierGeo, bodyMat, [1.1, 0.22, 0], [0, Math.PI, 0], { isBody: true }, archGroup);
+
+    const scannerRibGeo = getSharedSlab(0.84, 0.08, 1.56, 0.025, 0.012);
+    addPart(rec, scannerRibGeo, amberMat, [0, 0.36, -0.78], [0, 0, 0], { isAccent: true });
+    addPart(rec, scannerRibGeo, amberMat, [0, 0.36, 0.78], [0, 0, 0], { isAccent: true });
+
+    addPart(rec, getSharedSlab(1.02, 2.48, 0.34, 0.18, 0.04), bodyMat, [0, 2.18, 0], [0, 0, 0], {
+      isBody: true,
+    });
+    addPart(
+      rec,
+      new THREE.TorusGeometry(0.36, 0.046, 12, 36),
+      matTrimMetal,
+      [0, 2.74, 0],
+      [0, Math.PI / 2, 0]
+    );
+    addPart(
+      rec,
+      new THREE.CylinderGeometry(0.22, 0.22, 0.09, 24),
+      amberMat,
+      [0, 2.74, 0],
+      [0, 0, Math.PI / 2],
+      { isAccent: true }
+    );
+
+    // South-facing diverter chute channeling NXDOMAIN traffic to Quarantine Bay [0.4, 5.4]
+    addPart(
+      rec,
+      getSharedSlab(0.68, 0.72, 0.18, 0.1, 0.02),
+      matTrimMetal,
+      [0, 0.32, 1.38],
+      [0.34, 0, 0]
+    );
+  }
+
+  // =========================================================================
+  // 5. DNS / RDAP / TLS / PAGE VERIFICATION MONOLITH (Multi-Blade Cluster)
+  // =========================================================================
+  {
+    const rec = registerNode(NODE_ANCHORS.infraStack, [2.9, 3.1, 2.9], 4.8);
+    const bodyMat = trackM(matSlateBase.clone());
+    const sageMat = makeAccentMat(PALETTE.sage);
+
+    addPart(rec, getSharedSlab(2.58, 2.58, 0.2, 0.36, 0.038), bodyMat, [0, 0, 0], [0, 0, 0], {
+      isBody: true,
+    });
+    addPart(
+      rec,
+      getSharedRecessedFrame(2.3, 2.3, 1.94, 1.94, 0.08, 0.26, 0.016),
+      matTrimMetal,
+      [0, 0.18, 0]
+    );
+
+    // Instanced corner tension rods & finials (2 draw calls for 8 parts)
+    const rodGeo = trackG(new THREE.CylinderGeometry(0.045, 0.045, 2.18, 14));
+    const finialGeo = trackG(new THREE.SphereGeometry(0.06, 12, 10));
+    const rodInst = trackI(new THREE.InstancedMesh(rodGeo, matTrimMetal, 4));
+    const finialInst = trackI(new THREE.InstancedMesh(finialGeo, matTrimMetal, 4));
+    const corners = [
+      [-0.82, -0.82],
+      [0.82, -0.82],
+      [-0.82, 0.82],
+      [0.82, 0.82],
+    ];
+    for (let i = 0; i < corners.length; i++) {
+      _m4.makeTranslation(corners[i][0], 1.25, corners[i][1]);
+      rodInst.setMatrixAt(i, _m4);
+      _m4.makeTranslation(corners[i][0], 2.36, corners[i][1]);
+      finialInst.setMatrixAt(i, _m4);
+    }
+    rodInst.instanceMatrix.needsUpdate = true;
+    finialInst.instanceMatrix.needsUpdate = true;
+    rodInst.computeBoundingSphere();
+    finialInst.computeBoundingSphere();
+    rec.root.add(rodInst);
+    rec.root.add(finialInst);
+
+    for (let i = 0; i < 5; i++) {
+      const y = 0.3 + i * 0.38;
+      const w = 1.9 - i * 0.075;
+      addPart(rec, getSharedSlab(w, w, 0.21, 0.26 - i * 0.015, 0.03), bodyMat, [0, y, 0], [0, 0, 0], {
+        isBody: true,
+      });
+      addPart(
+        rec,
+        getSharedSlab(w * 0.62, 0.055, 0.038, 0.016, 0.007),
+        sageMat,
+        [0, y + 0.088, w / 2 + 0.015],
+        [0, 0, 0],
+        { isAccent: true }
+      );
+      addPart(
+        rec,
+        getSharedSlab(0.055, w * 0.62, 0.038, 0.016, 0.007),
+        sageMat,
+        [-w / 2 - 0.015, y + 0.088, 0],
+        [0, 0, 0],
+        { isAccent: true }
+      );
+    }
+
+    addPart(
+      rec,
+      new THREE.TorusGeometry(0.48, 0.026, 12, 36),
+      matTrimMetal,
+      [0, 2.32, 0],
+      [Math.PI / 2, 0, 0]
+    );
+    addPart(
+      rec,
+      new THREE.CylinderGeometry(0.28, 0.32, 0.14, 24),
+      sageMat,
+      [0, 2.32, 0],
       [0, 0, 0],
       { isAccent: true }
     );
   }
 
   // =========================================================================
-  // 3. 17-TECHNIQUE PERMUTATION RACK (Upper/Mid-Left on Slab)
+  // 6. IP / ASN / GEO CLUSTER SPIRE (Parabolic Spire + 3 Satellite Cluster Pods)
   // =========================================================================
   {
-    const rec = registerNode(NODE_ANCHORS.permRack, [2.7, 2.2, 2.3]);
-    const bodyMat = trackM(matSlate.clone());
-    const rustMat = makeAccentMat(PALETTE.rust);
-    const amberMat = makeAccentMat(PALETTE.amber);
-    const watchMat = makeAccentMat(PALETTE.watch);
+    const rec = registerNode(NODE_ANCHORS.relayTower, [2.8, 2.8, 2.8], 5.0);
+    const bodyMat = trackM(matSlateBase.clone());
+    const opticalAmberMat = makeAccentMat(PALETTE.watch);
 
-    addPart(rec, createChamferedBox(2.6, 2.15, 0.16, 0.025), bodyMat, [0, 0, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    addPart(rec, new THREE.BoxGeometry(2.3, 0.06, 1.85), matRecess, [0, 0.14, 0]);
+    const plinthPts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(1.04, 0.0),
+      new THREE.Vector2(1.06, 0.055),
+      new THREE.Vector2(0.9, 0.125),
+      new THREE.Vector2(0.66, 0.175),
+      new THREE.Vector2(0.46, 0.185),
+      new THREE.Vector2(0.0, 0.185),
+    ];
+    const plinthGeo = new THREE.LatheGeometry(plinthPts, 32);
+    plinthGeo.computeVertexNormals();
+    addPart(rec, plinthGeo, bodyMat, [0, 0, 0], [0, 0, 0], { isBody: true });
 
-    TECHNIQUES_17_WEIGHTS.forEach((weight, idx) => {
-      const col = idx % 6;
-      const row = Math.floor(idx / 6);
-      const fx = -0.88 + col * 0.35;
-      const fz = -0.48 + row * 0.48;
-      const finH = 0.35 + (weight / 100) * 1.15;
-      const finMat = weight >= 90 ? rustMat : weight >= 65 ? amberMat : watchMat;
-
-      const finGroup = new THREE.Group();
-      finGroup.position.set(fx, 0.16, fz);
-      rec.root.add(finGroup);
-
-      addPart(rec, createChamferedBox(0.18, 0.3, finH, 0.01), bodyMat, [0, 0, 0], [0, 0, 0], {
-        isBody: true,
-        withEdges: true,
-      }, finGroup);
-      addPart(rec, new THREE.BoxGeometry(0.13, 0.1, 0.26), finMat, [0, finH - 0.06, 0], [0, 0, 0], {
-        isAccent: true,
-      }, finGroup);
-      animHandles.permFins.push({ group: finGroup, idx });
-    });
-  }
-
-  // =========================================================================
-  // 4. INSPECTION GATE (Center Portal / Archway + Status Ring)
-  // =========================================================================
-  {
-    const rec = registerNode(NODE_ANCHORS.inspectionGate, [2.3, 3.0, 1.7]);
-    const bodyMat = trackM(matSlate.clone());
-    const amberMat = makeAccentMat(PALETTE.amber);
-
-    addPart(rec, createChamferedBox(2.2, 1.45, 0.18, 0.03), bodyMat, [0, 0, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    [-0.75, 0.75].forEach((px) => {
-      addPart(rec, createChamferedBox(0.34, 0.74, 1.88, 0.025), bodyMat, [px, 0.18, 0], [0, 0, 0], {
-        isBody: true,
-        withEdges: true,
-      });
-    });
-    addPart(rec, createChamferedBox(2.0, 0.8, 0.32, 0.03), bodyMat, [0, 2.04, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    addPart(rec, new THREE.TorusGeometry(0.26, 0.042, 14, 32), matTrimMetal, [0, 2.54, 0]);
-    addPart(rec, new THREE.CylinderGeometry(0.16, 0.16, 0.07, 24), amberMat, [0, 2.54, 0], [Math.PI / 2, 0, 0], {
-      isAccent: true,
-    });
-  }
-
-  // =========================================================================
-  // 5. DNS / MAIL / TLS STACK (Center-Right)
-  // =========================================================================
-  {
-    const rec = registerNode(NODE_ANCHORS.infraStack, [2.4, 2.7, 2.4]);
-    const bodyMat = trackM(matSlate.clone());
-    const sageMat = makeAccentMat(PALETTE.sage);
-
-    addPart(rec, createChamferedBox(2.0, 2.0, 0.16, 0.025), bodyMat, [0, 0, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    [
-      [-0.72, -0.72],
-      [0.72, -0.72],
-      [-0.72, 0.72],
-      [0.72, 0.72],
-    ].forEach(([rx, rz]) => {
-      addPart(rec, new THREE.CylinderGeometry(0.035, 0.035, 1.95, 12), matTrimMetal, [rx, 1.12, rz]);
-    });
-    for (let i = 0; i < 5; i++) {
-      const y = 0.24 + i * 0.36;
-      const w = 1.66 - i * 0.05;
-      addPart(rec, createChamferedBox(w, w, 0.19, 0.02), bodyMat, [0, y, 0], [0, 0, 0], {
-        isBody: true,
-        withEdges: true,
-      });
-      addPart(rec, new THREE.BoxGeometry(w * 0.58, 0.03, 0.05), sageMat, [0, y + 0.095, w / 2 + 0.01], [0, 0, 0], {
-        isAccent: true,
-      });
-    }
-    animHandles.infraRing = addPart(
+    addPart(
       rec,
-      new THREE.TorusGeometry(1.08, 0.025, 12, 48),
+      new THREE.TorusGeometry(0.66, 0.016, 10, 36),
       matTrimMetal,
-      [0, 1.25, 0],
+      [0, 0.175, 0],
       [Math.PI / 2, 0, 0]
     );
-  }
 
-  // =========================================================================
-  // 6. IP / ASN / GEO RELAY TOWER (Back-Right)
-  // =========================================================================
-  {
-    const rec = registerNode(NODE_ANCHORS.relayTower, [2.0, 3.2, 2.0]);
-    const bodyMat = trackM(matSlate.clone());
-    const watchMat = makeAccentMat(PALETTE.watch);
+    const spirePts = [
+      [0.42, 0.18],
+      [0.34, 0.38],
+      [0.25, 0.66],
+      [0.19, 0.94],
+      [0.175, 1.2],
+      [0.195, 1.36],
+      [0.215, 1.5],
+      [0.205, 1.66],
+      [0.18, 1.86],
+      [0.145, 2.06],
+      [0.1, 2.22],
+      [0.055, 2.33],
+      [0.0, 2.38],
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+    const spireSpline = new THREE.SplineCurve(spirePts);
+    const spireGeo = new THREE.LatheGeometry(spireSpline.getPoints(22), 32);
+    spireGeo.computeVertexNormals();
+    addPart(rec, spireGeo, bodyMat, [0, 0, 0], [0, 0, 0], { isBody: true });
 
-    addPart(rec, new THREE.CylinderGeometry(0.72, 0.8, 0.2, 24), bodyMat, [0, 0.1, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    addPart(rec, new THREE.CylinderGeometry(0.17, 0.28, 2.45, 16), bodyMat, [0, 1.42, 0], [0, 0, 0], {
-      isBody: true,
-      withEdges: true,
-    });
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2;
-      addPart(
-        rec,
-        createChamferedBox(0.08, 0.52, 1.05, 0.012),
-        matTrimMetal,
-        [Math.sin(a) * 0.34, 0.2, Math.cos(a) * 0.34],
-        [0, a, 0]
-      );
-    }
-    [1.05, 1.72, 2.38].forEach((ry, idx) => {
-      addPart(rec, new THREE.CylinderGeometry(0.4 - idx * 0.06, 0.4 - idx * 0.06, 0.06, 24), matTrimMetal, [0, ry, 0]);
-    });
-    animHandles.relaySweepRing = addPart(
+    addPart(
       rec,
-      new THREE.TorusGeometry(0.46, 0.026, 12, 36),
-      watchMat,
-      [0, 1.45, 0],
-      [Math.PI / 2, 0, 0],
+      new THREE.CylinderGeometry(0.205, 0.205, 0.22, 28),
+      opticalAmberMat,
+      [0, 1.48, 0],
+      [0, 0, 0],
       { isAccent: true }
+    );
+    const bandGeo = trackG(new THREE.TorusGeometry(0.214, 0.013, 10, 32));
+    addPart(rec, bandGeo, matTrimMetal, [0, 1.36, 0], [Math.PI / 2, 0, 0]);
+    addPart(rec, bandGeo, matTrimMetal, [0, 1.6, 0], [Math.PI / 2, 0, 0]);
+
+    const finShape = new THREE.Shape();
+    finShape.moveTo(0.26, 0.16);
+    finShape.lineTo(0.74, 0.16);
+    finShape.bezierCurveTo(0.58, 0.58, 0.3, 1.06, 0.22, 1.74);
+    finShape.lineTo(0.15, 1.74);
+    finShape.quadraticCurveTo(0.2, 0.98, 0.26, 0.16);
+    finShape.closePath();
+
+    const finGeo = trackG(
+      new THREE.ExtrudeGeometry(finShape, {
+        depth: 0.034,
+        bevelEnabled: true,
+        bevelThickness: 0.013,
+        bevelSize: 0.013,
+        bevelSegments: 2,
+        curveSegments: 12,
+        steps: 1,
+      })
+    );
+    finGeo.translate(0, 0, -0.017);
+    finGeo.computeVertexNormals();
+
+    for (let i = 0; i < 3; i++) {
+      addPart(rec, finGeo, matTrimMetal, [0, 0, 0], [0, (i / 3) * Math.PI * 2, 0]);
+    }
+
+    const podBaseGeo = trackG(new THREE.CylinderGeometry(0.22, 0.26, 0.14, 18));
+    const podMastGeo = trackG(new THREE.CylinderGeometry(0.14, 0.16, 0.36, 16));
+    const podCapGeo = trackG(new THREE.SphereGeometry(0.11, 14, 12));
+    const podBaseInst = trackI(new THREE.InstancedMesh(podBaseGeo, bodyMat, 3));
+    const podMastInst = trackI(new THREE.InstancedMesh(podMastGeo, matTrimMetal, 3));
+    const podCapInst = trackI(new THREE.InstancedMesh(podCapGeo, opticalAmberMat, 3));
+
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 3;
+      const sx = Math.cos(a) * 1.18;
+      const sz = Math.sin(a) * 1.18;
+      _m4.makeTranslation(sx, 0.07, sz);
+      podBaseInst.setMatrixAt(i, _m4);
+      _m4.makeTranslation(sx, 0.32, sz);
+      podMastInst.setMatrixAt(i, _m4);
+      _m4.makeTranslation(sx, 0.54, sz);
+      podCapInst.setMatrixAt(i, _m4);
+
+      const linkCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(Math.cos(a) * 0.65, 0.14, Math.sin(a) * 0.65),
+        new THREE.Vector3(Math.cos(a) * 0.9, 0.26, Math.sin(a) * 0.9),
+        new THREE.Vector3(sx, 0.16, sz),
+      ]);
+      addPart(rec, new THREE.TubeGeometry(linkCurve, 12, 0.025, 8, false), matTrimMetal);
+    }
+    podBaseInst.instanceMatrix.needsUpdate = true;
+    podMastInst.instanceMatrix.needsUpdate = true;
+    podCapInst.instanceMatrix.needsUpdate = true;
+    podBaseInst.computeBoundingSphere();
+    podMastInst.computeBoundingSphere();
+    podCapInst.computeBoundingSphere();
+    rec.root.add(podBaseInst);
+    rec.root.add(podMastInst);
+    rec.root.add(podCapInst);
+
+    const haloAssembly = new THREE.Group();
+    haloAssembly.position.set(0, 1.48, 0);
+    rec.root.add(haloAssembly);
+    animHandles.relaySweepRing = haloAssembly;
+
+    addPart(
+      rec,
+      new THREE.TorusGeometry(0.56, 0.014, 12, 42),
+      opticalAmberMat,
+      [0, 0, 0],
+      [Math.PI / 2, 0, 0],
+      { isAccent: true },
+      haloAssembly
+    );
+    addPart(
+      rec,
+      new THREE.TorusGeometry(0.64, 0.008, 10, 42),
+      matTrimMetal,
+      [0, 0, 0],
+      [Math.PI / 2 + 0.16, 0.1, 0],
+      {},
+      haloAssembly
     );
   }
 
   // =========================================================================
-  // 7. TWIN STATE VAULTS — Baseline (Slate Blue) vs. Drift / Early Warning (Violet/Rust)
+  // 7. TWIN STATE VAULTS — Baseline vs. Drift Comparison Rig
   // =========================================================================
   {
-    const rec = registerNode(NODE_ANCHORS.twinVaults, [2.7, 2.8, 2.6]);
-    const bodyMat = trackM(matSlate.clone());
+    const rec = registerNode(NODE_ANCHORS.twinVaults, [3.0, 3.1, 2.9], 5.0);
+    const bodyMat = trackM(matSlateBase.clone());
     const baselineMat = makeAccentMat(PALETTE.slateBlue);
     const driftMat = makeAccentMat(PALETTE.mutedViolet);
     animHandles.driftFlagMat = driftMat;
 
-    addPart(rec, createChamferedBox(2.4, 2.4, 0.16, 0.03), bodyMat, [0, 0, 0], [0, 0, 0], {
+    addPart(rec, getSharedSlab(2.74, 2.74, 0.2, 0.36, 0.038), bodyMat, [0, 0, 0], [0, 0, 0], {
       isBody: true,
-      withEdges: true,
     });
+    addPart(
+      rec,
+      getSharedRecessedFrame(2.48, 2.48, 2.12, 2.12, 0.08, 0.26, 0.016),
+      matTrimMetal,
+      [0, 0.18, 0]
+    );
+
+    const rodGeo = trackG(new THREE.CylinderGeometry(0.038, 0.038, 2.08, 12));
+    const finialGeo = trackG(new THREE.SphereGeometry(0.052, 12, 10));
+    const rodInst = trackI(new THREE.InstancedMesh(rodGeo, matTrimMetal, 4));
+    const finialInst = trackI(new THREE.InstancedMesh(finialGeo, matTrimMetal, 4));
+    const corners = [
+      [-1.02, -0.58],
+      [1.02, -0.58],
+      [-1.02, 0.58],
+      [1.02, 0.58],
+    ];
+    for (let i = 0; i < corners.length; i++) {
+      _m4.makeTranslation(corners[i][0], 1.22, corners[i][1]);
+      rodInst.setMatrixAt(i, _m4);
+      _m4.makeTranslation(corners[i][0], 2.28, corners[i][1]);
+      finialInst.setMatrixAt(i, _m4);
+    }
+    rodInst.instanceMatrix.needsUpdate = true;
+    finialInst.instanceMatrix.needsUpdate = true;
+    rodInst.computeBoundingSphere();
+    finialInst.computeBoundingSphere();
+    rec.root.add(rodInst);
+    rec.root.add(finialInst);
+
+    addPart(
+      rec,
+      getSharedSlab(2.26, 0.24, 0.14, 0.08, 0.022),
+      matTrimMetal,
+      [0, 2.2, 0],
+      [0, Math.PI / 2, 0]
+    );
+    addPart(
+      rec,
+      new THREE.CylinderGeometry(0.14, 0.14, 0.2, 20),
+      driftMat,
+      [0, 2.28, 0],
+      [0, 0, 0],
+      { isAccent: true }
+    );
+
+    const tierGeo = getSharedSlab(1.86, 0.84, 0.25, 0.16, 0.028);
+    const barGeo = getSharedSlab(1.36, 0.055, 0.04, 0.015, 0.008);
+
     for (let b = 0; b < 4; b++) {
-      const y = 0.24 + b * 0.4;
-      addPart(rec, createChamferedBox(1.8, 0.82, 0.25, 0.02), bodyMat, [0, y, -0.56], [0, 0, 0], {
-        isBody: true,
-        withEdges: true,
-      });
-      addPart(rec, new THREE.BoxGeometry(1.36, 0.04, 0.05), baselineMat, [0, y + 0.125, -0.13], [0, 0, 0], {
-        isAccent: true,
-      });
+      const y = 0.28 + b * 0.4;
+      addPart(rec, tierGeo, bodyMat, [0, y, -0.58], [0, 0, 0], { isBody: true });
+      addPart(rec, barGeo, baselineMat, [0, y + 0.11, -0.14], [0, 0, 0], { isAccent: true });
     }
 
     const driftGroup = new THREE.Group();
-    driftGroup.position.set(0, 0.24, 0.56);
+    driftGroup.position.set(0, 0.28, 0.58);
     rec.root.add(driftGroup);
     animHandles.driftStackGroup = driftGroup;
 
     for (let b = 0; b < 4; b++) {
       const y = b * 0.4;
-      addPart(rec, createChamferedBox(1.8, 0.82, 0.25, 0.02), bodyMat, [0, y, 0], [0, 0, 0], {
-        isBody: true,
-        withEdges: true,
-      }, driftGroup);
-      addPart(rec, new THREE.BoxGeometry(1.36, 0.04, 0.05), driftMat, [0, y + 0.125, 0.42], [0, 0, 0], {
-        isAccent: true,
-      }, driftGroup);
+      addPart(rec, tierGeo, bodyMat, [0, y, 0], [0, 0, 0], { isBody: true }, driftGroup);
+      addPart(rec, barGeo, driftMat, [0, y + 0.11, 0.43], [0, 0, 0], { isAccent: true }, driftGroup);
     }
   }
 
   // =========================================================================
-  // 8. OSINT & RESPONSE HUB (Front-Right on Slab)
+  // 8. EXPORTS & TAKEDOWN RESPONSE HUB (4 Beveled Output Cartridges)
   // =========================================================================
   {
-    const rec = registerNode(NODE_ANCHORS.responseConsole, [2.5, 2.1, 2.1]);
-    const bodyMat = trackM(matSlate.clone());
+    const rec = registerNode(NODE_ANCHORS.responseConsole, [2.9, 2.3, 2.5], 4.8);
+    const bodyMat = trackM(matSlateBase.clone());
 
-    addPart(rec, createChamferedBox(2.35, 1.9, 0.16, 0.025), bodyMat, [0, 0, 0], [0, 0, 0], {
+    addPart(rec, getSharedSlab(2.74, 2.26, 0.2, 0.34, 0.036), bodyMat, [0, 0, 0], [0, 0, 0], {
       isBody: true,
-      withEdges: true,
     });
-    addPart(rec, createChamferedBox(2.0, 1.55, 1.05, 0.03), bodyMat, [0, 0.16, 0], [0, 0, 0], {
+    addPart(rec, getSharedSlab(2.38, 1.9, 0.08, 0.24, 0.018), matTrimMetal, [0, 0.18, 0]);
+    addPart(rec, getSharedSlab(2.14, 1.66, 1.06, 0.22, 0.038), bodyMat, [0, 0.24, 0], [0, 0, 0], {
       isBody: true,
-      withEdges: true,
     });
-    // 4 recessed OSINT intake bays on top deck
-    [
-      [-0.48, -0.36],
-      [0.48, -0.36],
-      [-0.48, 0.36],
-      [0.48, 0.36],
-    ].forEach(([bx, bz], idx) => {
-      addPart(rec, createRecessedFrame(0.76, 0.58, 0.54, 0.38, 0.14, 0.015), matTrimMetal, [bx, 1.21, bz]);
+
+    const bayFrameGeo = getSharedRecessedFrame(0.8, 0.62, 0.56, 0.4, 0.14, 0.1, 0.018);
+    const cartridgeGeo = getSharedSlab(0.48, 0.32, 0.16, 0.06, 0.018);
+    const bayLedGeo = getSharedSlab(0.42, 0.055, 0.045, 0.015, 0.008);
+    const bays = [
+      [-0.5, -0.38],
+      [0.5, -0.38],
+      [-0.5, 0.38],
+      [0.5, 0.38],
+    ];
+    for (let idx = 0; idx < bays.length; idx++) {
+      const [bx, bz] = bays[idx];
+      addPart(rec, bayFrameGeo, matTrimMetal, [bx, 1.3, bz]);
+      addPart(rec, cartridgeGeo, bodyMat, [bx, 1.34, bz], [0, 0, 0], { isBody: true });
       const bayMat = makeAccentMat(idx < 2 ? PALETTE.sage : PALETTE.amber);
-      addPart(rec, new THREE.BoxGeometry(0.46, 0.05, 0.06), bayMat, [bx, 1.36, bz + 0.26], [0, 0, 0], {
-        isAccent: true,
-      });
+      addPart(rec, bayLedGeo, bayMat, [bx, 1.5, bz + 0.14], [0, 0, 0], { isAccent: true });
       animHandles.osintBayMats.push(bayMat);
-    });
-    // Dual Takedown & MISP output ports on front face
+    }
+
+    const portGeo = getSharedSlab(0.64, 0.08, 0.12, 0.03, 0.012);
     const amberPort = makeAccentMat(PALETTE.amber);
     const sagePort = makeAccentMat(PALETTE.sage);
-    addPart(rec, new THREE.BoxGeometry(0.62, 0.12, 0.08), sagePort, [-0.48, 0.72, 0.78], [0, 0, 0], {
-      isAccent: true,
-    });
-    addPart(rec, new THREE.BoxGeometry(0.62, 0.12, 0.08), amberPort, [0.48, 0.72, 0.78], [0, 0, 0], {
-      isAccent: true,
-    });
+    addPart(rec, portGeo, sagePort, [-0.5, 0.72, 0.82], [0, 0, 0], { isAccent: true });
+    addPart(rec, portGeo, amberPort, [0.5, 0.72, 0.82], [0, 0, 0], { isAccent: true });
   }
 
   // =========================================================================
-  // DIRECTIONAL ARCS WITH ORIENTED ARROWHEADS & SEQUENTIAL PACKETS
+  // PRE-SAMPLED DIRECTIONAL ARCS & INSTANCED BATCHES (ZERO RUNTIME CURVE EVAL)
   // =========================================================================
-  const ARC_SPECS = [
-    {
-      id: 'arc-brand-rack',
-      color: PALETTE.amber,
-      pts: [
-        [-6.6, 1.15, -2.1],
-        [-6.55, 1.9, -0.25],
-        [-6.0, 1.0, 1.55],
-      ],
-    },
-    {
-      id: 'arc-rack-actor',
-      color: PALETTE.amber,
-      pts: [
-        [-6.0, 1.0, 1.55],
-        [-4.3, 1.85, 2.05],
-        [-2.6, 0.95, 2.3],
-      ],
-    },
-    {
-      id: 'arc-actor-gate-pass',
-      color: PALETTE.amber,
-      pts: [
-        [-2.6, 0.95, 2.3],
-        [-1.5, 2.05, 1.25],
-        [-0.2, 1.15, 0.0],
-      ],
-    },
-    {
-      id: 'arc-actor-gate-drop',
-      color: PALETTE.rust,
-      pts: [
-        [-2.4, 0.65, 2.3],
-        [-1.9, 1.05, 1.45],
-        [-1.15, 0.42, 0.65],
-      ],
-    },
-    {
-      id: 'arc-gate-infra',
-      color: PALETTE.amber,
-      pts: [
-        [-0.2, 1.15, 0.0],
-        [1.4, 2.1, -1.0],
-        [3.0, 1.15, -1.9],
-      ],
-    },
-    {
-      id: 'arc-infra-relay',
-      color: PALETTE.watch,
-      pts: [
-        [3.0, 1.25, -1.9],
-        [4.5, 2.15, -2.25],
-        [6.0, 1.35, -2.5],
-      ],
-    },
-    {
-      id: 'arc-infra-vault-base',
-      color: PALETTE.slateBlue,
-      pts: [
-        [3.0, 1.05, -1.9],
-        [5.05, 1.85, -0.8],
-        [7.1, 1.05, 0.15],
-      ],
-    },
-    {
-      id: 'arc-infra-vault-drift',
-      color: PALETTE.rust,
-      pts: [
-        [3.0, 1.25, -1.9],
-        [5.05, 2.15, -0.35],
-        [7.1, 1.25, 1.25],
-      ],
-    },
-    {
-      id: 'arc-vault-response',
-      color: PALETTE.amber,
-      pts: [
-        [7.1, 1.1, 0.85],
-        [5.55, 1.95, 2.05],
-        [3.6, 1.1, 2.8],
-      ],
-    },
-  ];
+  const DOTS_PER_ARC = 28;
+  const totalDots = PIPELINE_EDGES.length * DOTS_PER_ARC;
+  const totalArcs = PIPELINE_EDGES.length;
 
-  const arcs = new Map();
-  const dotSphereGeo = trackG(new THREE.SphereGeometry(0.036, 8, 8));
-  const arrowHeadGeo = trackG(new THREE.ConeGeometry(0.11, 0.30, 12));
-  const pulseGeo = trackG(new THREE.ConeGeometry(0.095, 0.25, 10));
+  const dotSphereGeo = trackG(new THREE.SphereGeometry(0.04, 10, 8));
+  const dotBatchMat = trackM(
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.9,
+      toneMapped: false,
+    })
+  );
+  const allDotsInstanced = trackI(new THREE.InstancedMesh(dotSphereGeo, dotBatchMat, totalDots));
+  allDotsInstanced.frustumCulled = false;
+  scene.add(allDotsInstanced);
 
-  ARC_SPECS.forEach((spec) => {
+  const arrowHeadGeo = trackG(new THREE.ConeGeometry(0.125, 0.34, 14));
+  const arrowBatchMat = trackM(
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.95,
+      toneMapped: false,
+    })
+  );
+  const allArrowsInstanced = trackI(new THREE.InstancedMesh(arrowHeadGeo, arrowBatchMat, totalArcs));
+  allArrowsInstanced.frustumCulled = false;
+  scene.add(allArrowsInstanced);
+
+  const pulseGeo = trackG(new THREE.ConeGeometry(0.11, 0.3, 14));
+  const pulseBatchMat = trackM(
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      toneMapped: false,
+    })
+  );
+  const allPulsesInstanced = trackI(new THREE.InstancedMesh(pulseGeo, pulseBatchMat, totalArcs));
+  allPulsesInstanced.frustumCulled = false;
+  scene.add(allPulsesInstanced);
+
+  const arcList = new Array(totalArcs);
+  const dotSampleTmp = new THREE.Vector3();
+
+  for (let arcIdx = 0; arcIdx < totalArcs; arcIdx++) {
+    const spec = PIPELINE_EDGES[arcIdx];
     const curve = new THREE.CatmullRomCurve3(spec.pts.map((p) => new THREE.Vector3(...p)));
-    const dotCount = 24;
-    const dotMat = trackM(
-      new THREE.MeshStandardMaterial({
-        color: spec.color,
-        roughness: 0.35,
-        metalness: 0.3,
-        emissive: new THREE.Color(spec.color),
-        emissiveIntensity: 0.22,
-        transparent: true,
-        opacity: 0.82,
-      })
+    const curveTable = buildCurveSampleTable(
+      (u, out) => {
+        curve.getPointAt(u, dotSampleTmp);
+        out.x = dotSampleTmp.x;
+        out.y = dotSampleTmp.y;
+        out.z = dotSampleTmp.z;
+      },
+      (u, out) => {
+        curve.getTangentAt(u, dotSampleTmp);
+        out.x = dotSampleTmp.x;
+        out.y = dotSampleTmp.y;
+        out.z = dotSampleTmp.z;
+      },
+      64
     );
-    const instancedDots = new THREE.InstancedMesh(dotSphereGeo, dotMat, dotCount);
-    instancedDots.frustumCulled = false;
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < dotCount; i++) {
-      // Stop dots cleanly just behind the terminal arrowhead at 0.90
-      const u = (i / (dotCount - 1)) * 0.88;
-      curve.getPointAt(u, _vA);
-      dummy.position.copy(_vA);
-      dummy.updateMatrix();
-      instancedDots.setMatrixAt(i, dummy.matrix);
+
+    const dotPoints = new Array(DOTS_PER_ARC);
+    const dotU = new Float32Array(DOTS_PER_ARC);
+
+    for (let i = 0; i < DOTS_PER_ARC; i++) {
+      const u = (i / (DOTS_PER_ARC - 1)) * 0.9;
+      const pt = new THREE.Vector3();
+      evalCurveSampleTable(curveTable, u, pt);
+      dotPoints[i] = pt;
+      dotU[i] = u;
+
+      const instIdx = arcIdx * DOTS_PER_ARC + i;
+      _m4.makeTranslation(pt.x, pt.y, pt.z);
+      allDotsInstanced.setMatrixAt(instIdx, _m4);
+      _colorA.setHex(spec.color);
+      allDotsInstanced.setColorAt(instIdx, _colorA);
     }
-    instancedDots.instanceMatrix.needsUpdate = true;
-    scene.add(instancedDots);
 
-    // Fixed terminal directional arrowhead oriented strictly along forward tangent
-    const arrowMat = trackM(
-      new THREE.MeshStandardMaterial({
-        color: spec.color,
-        roughness: 0.3,
-        metalness: 0.4,
-        emissive: new THREE.Color(spec.color),
-        emissiveIntensity: 0.28,
-        transparent: true,
-        opacity: 0.92,
-      })
-    );
-    const arrowHead = new THREE.Mesh(arrowHeadGeo, arrowMat);
-    curve.getPointAt(0.91, _vA);
-    curve.getTangentAt(0.91, _vB).normalize();
-    arrowHead.position.copy(_vA);
-    arrowHead.quaternion.setFromUnitVectors(_up, _vB);
-    scene.add(arrowHead);
+    evalCurveSampleTable(curveTable, 0.93, _vA, _vB);
+    _qA.setFromUnitVectors(_up, _vB);
+    _vScale.set(1, 1, 1);
+    _m4.compose(_vA, _qA, _vScale);
+    allArrowsInstanced.setMatrixAt(arcIdx, _m4);
+    _colorA.setHex(spec.color);
+    allArrowsInstanced.setColorAt(arcIdx, _colorA);
 
-    const pulseMat = trackM(
-      new THREE.MeshStandardMaterial({
-        color: 0xeceee7,
-        roughness: 0.22,
-        metalness: 0.3,
-        emissive: new THREE.Color(spec.color),
-        emissiveIntensity: 0.55,
-      })
-    );
-    const pulseMesh = new THREE.Mesh(pulseGeo, pulseMat);
-    pulseMesh.visible = false;
-    scene.add(pulseMesh);
+    _vScale.set(0, 0, 0);
+    _m4.compose(_vA, _qA, _vScale);
+    allPulsesInstanced.setMatrixAt(arcIdx, _m4);
+    allPulsesInstanced.setColorAt(arcIdx, _colorWhite);
 
-    arcs.set(spec.id, {
+    arcList[arcIdx] = {
       id: spec.id,
-      curve,
-      instancedDots,
-      dotMat,
-      arrowHead,
-      arrowMat,
-      pulseMesh,
+      arcIdx,
+      curveTable,
+      dotPoints,
+      dotU,
       baseColor: new THREE.Color(spec.color),
       dimColor: new THREE.Color(PALETTE.arcDim),
       activeWeight: 1,
+      prevWeight: -1,
+      prevWaveQuant: -999,
       packetT: 0.5,
       packetVisible: false,
-    });
-  });
+      prevPulseT: -1,
+      prevPulseScale: -1,
+      prevPulseVis: false,
+      prevPulseColorSet: false,
+    };
+  }
+
+  allDotsInstanced.instanceMatrix.needsUpdate = true;
+  if (allDotsInstanced.instanceColor) allDotsInstanced.instanceColor.needsUpdate = true;
+  allArrowsInstanced.instanceMatrix.needsUpdate = true;
+  if (allArrowsInstanced.instanceColor) allArrowsInstanced.instanceColor.needsUpdate = true;
+  allPulsesInstanced.instanceMatrix.needsUpdate = true;
+  if (allPulsesInstanced.instanceColor) allPulsesInstanced.instanceColor.needsUpdate = true;
 
   // =========================================================================
-  // STEP CONTROL & LAYER-1 CLICK
+  // PRE-ALLOCATED PROJECTION BUFFERS (ZERO-ALLOC IN TICK)
   // =========================================================================
+  const projectedNodeCoords = {};
+  const lastEmittedNodeCoords = {};
+  for (let i = 0; i < nodeList.length; i++) {
+    const id = nodeList[i].anchor.id;
+    projectedNodeCoords[id] = { x: 0, y: 0, visible: false };
+    lastEmittedNodeCoords[id] = { x: -1, y: -1, visible: false };
+  }
+
+  const projectedPacketCoords = {};
+  const lastEmittedPacketCoords = {};
+  for (let i = 0; i < arcList.length; i++) {
+    const id = arcList[i].id;
+    projectedPacketCoords[id] = { x: 0, y: 0, visible: false };
+    lastEmittedPacketCoords[id] = { x: -1, y: -1, visible: false };
+  }
+
+  let projectionDirty = true;
+
+  function applyStepTarget() {
+    const plan = pipelineLookup.stepPlans[currentStepIndex];
+    const focalAnchor =
+      pipelineLookup.nodeList[plan.focusNodeIndex] || NODE_ANCHORS.brandHQ;
+    targetPhaseLightPos.set(focalAnchor.position[0], 5.6, focalAnchor.position[2]);
+    projectionDirty = true;
+  }
+
+  applyStepTarget();
+
+  // =========================================================================
+  // STEP CONTROL, SCENARIO SWITCHING, THROTTLED RAYCAST & PROJECTION
+  // =========================================================================
+  let hoveredNodeId = null;
+
   function setStep(index, focusCamera = true) {
-    currentStepIndex = Math.max(0, Math.min(WALKTHROUGH_STEPS.length - 1, index));
+    currentStepIndex = clampStepIndex(index, WALKTHROUGH_STEPS.length);
     stepElapsed = 0;
+    applyStepTarget();
     if (focusCamera) {
       const s = WALKTHROUGH_STEPS[currentStepIndex];
       targetCamPos.set(...s.camera.position);
@@ -916,51 +1733,131 @@ export function createProteusScene3D(mountEl, options = {}) {
     requestRender();
   }
 
+  function setBrandProfile(brandKey) {
+    if (BRAND_PROFILES[brandKey]) {
+      activeBrandKey = brandKey;
+      projectionDirty = true;
+      requestRender();
+    }
+  }
+
   function playScrollEntrance(stepIdx = currentStepIndex) {
-    currentStepIndex = Math.max(0, Math.min(WALKTHROUGH_STEPS.length - 1, stepIdx));
+    currentStepIndex = clampStepIndex(stepIdx, WALKTHROUGH_STEPS.length);
     stepElapsed = 0;
+    applyStepTarget();
     const s = WALKTHROUGH_STEPS[currentStepIndex];
-    camera.position.set(s.camera.position[0] - 4.5, s.camera.position[1] + 5.5, s.camera.position[2] + 6.5);
-    controls.target.set(0, 0, 0);
+    camera.position.set(
+      s.camera.position[0] - 6.0,
+      s.camera.position[1] + 6.5,
+      s.camera.position[2] + 9.0
+    );
+    controls.target.set(0, 0.5, 0);
     controls.update();
     targetCamPos.set(...s.camera.position);
     targetLookAt.set(...s.camera.target);
     camTransition = true;
-    clock.getDelta();
+    lastFrameMs = performance.now();
     requestRender();
   }
 
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(1);
   const pointer = new THREE.Vector2();
-  let downXY = { x: 0, y: 0 };
+  const pointerNdcTarget = { x: 0, y: 0 };
+  const pointerParallaxCurrent = { x: 0, y: 0 };
+  const downXY = { x: 0, y: 0 };
+  let lastHoverCastMs = 0;
+  let cachedCanvasRect = renderer.domElement.getBoundingClientRect();
+  let rectDirty = false;
+
+  function readCanvasRect() {
+    if (rectDirty || cachedCanvasRect.width <= 0 || cachedCanvasRect.height <= 0) {
+      cachedCanvasRect = renderer.domElement.getBoundingClientRect();
+      rectDirty = false;
+    }
+    return cachedCanvasRect;
+  }
+
+  function invalidateCanvasRect() {
+    rectDirty = true;
+  }
+
+  function setHoveredNode(nextId) {
+    if (hoveredNodeId === nextId) return;
+    hoveredNodeId = nextId;
+    if (!userDragging) {
+      renderer.domElement.style.cursor = nextId ? 'pointer' : 'grab';
+    }
+    callbacks.onHoverNode(nextId);
+    requestRender();
+  }
 
   function onPointerDown(e) {
-    downXY = { x: e.clientX, y: e.clientY };
+    downXY.x = e.clientX;
+    downXY.y = e.clientY;
   }
+
+  function onPointerMove(e) {
+    const now = performance.now();
+    if (now - lastHoverCastMs < 33) return;
+    lastHoverCastMs = now;
+
+    const rect = readCanvasRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    pointerNdcTarget.x = ndcX;
+    pointerNdcTarget.y = ndcY;
+
+    if (userDragging) return;
+    pointer.set(ndcX, ndcY);
+    raycaster.setFromCamera(pointer, camera);
+    _rayHits.length = 0;
+    raycaster.intersectObjects(hitProxies, false, _rayHits);
+    const nextNodeId = _rayHits.length > 0 ? _rayHits[0].object.userData.nodeId || null : null;
+    setHoveredNode(nextNodeId);
+    if (!prefersReducedMotion) requestRender();
+  }
+
+  function onPointerLeave() {
+    pointerNdcTarget.x = 0;
+    pointerNdcTarget.y = 0;
+    setHoveredNode(null);
+  }
+
   function onPointerUp(e) {
     if (Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y) > 6) return;
-    const rect = renderer.domElement.getBoundingClientRect();
+    const rect = readCanvasRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(hitProxies, false);
-    if (hits.length > 0) {
-      const nodeId = hits[0].object.userData.nodeId;
+    _rayHits.length = 0;
+    raycaster.intersectObjects(hitProxies, false, _rayHits);
+    if (_rayHits.length > 0) {
+      const nodeId = _rayHits[0].object.userData.nodeId;
       if (nodeId) callbacks.onSelectNode(nodeId);
     }
   }
+
   renderer.domElement.addEventListener('pointerdown', onPointerDown);
+  renderer.domElement.addEventListener('pointermove', onPointerMove, { passive: true });
+  renderer.domElement.addEventListener('pointerleave', onPointerLeave);
   renderer.domElement.addEventListener('pointerup', onPointerUp);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('scroll', invalidateCanvasRect, { passive: true });
+  }
 
   // =========================================================================
-  // RENDER LOOP & PROJECTION (NODE LABELS + TRAVELING URL PACKETS)
+  // RENDER LOOP & THROTTLED PROJECTION (ZERO-ALLOC IN TICK)
   // =========================================================================
   let disposed = false;
   let frameId = 0;
   let loopQueued = false;
   let isVisible = true;
-  const clock = new THREE.Clock();
+  let isPageHidden = typeof document !== 'undefined' ? document.hidden : false;
+  let lastFrameMs = performance.now();
+  let lastProjectMs = 0;
 
   function afterDraw(cb) {
     if (disposed) return;
@@ -983,63 +1880,127 @@ export function createProteusScene3D(mountEl, options = {}) {
     }
   }
 
-  function projectOverlayCoords() {
-    const stepDef = WALKTHROUGH_STEPS[currentStepIndex];
-    const rect = renderer.domElement.getBoundingClientRect();
-    const nodeCoords = {};
-    const packetCoords = {};
+  function projectOverlayCoords(nowMs) {
+    if (!projectionDirty && nowMs - lastProjectMs < 33) return;
+    lastProjectMs = nowMs;
 
-    stepDef.activeNodes.forEach((nodeId) => {
-      const rec = nodes.get(nodeId);
-      if (!rec) return;
+    const plan = pipelineLookup.stepPlans[currentStepIndex];
+    let anyChanged = projectionDirty;
+
+    for (let i = 0; i < nodeList.length; i++) {
+      const rec = nodeList[i];
+      const id = rec.anchor.id;
+      const slot = projectedNodeCoords[id];
+      const prev = lastEmittedNodeCoords[id];
+
+      if (plan.activeNodeMask[i] === 0) {
+        slot.visible = false;
+        if (prev.visible) {
+          prev.visible = false;
+          anyChanged = true;
+        }
+        continue;
+      }
+
       _vA.set(
         rec.anchor.position[0],
         rec.root.position.y + rec.anchor.labelHeight,
         rec.anchor.position[2]
       );
       _vA.project(camera);
-      const x = Math.round(((_vA.x + 1) * 0.5) * rect.width);
-      const y = Math.round(((-_vA.y + 1) * 0.5) * rect.height);
+      const x = Math.round(((_vA.x + 1) * 0.5) * viewportWidth);
+      const y = Math.round(((-_vA.y + 1) * 0.5) * viewportHeight);
+      const inTopLeftCopyZone = x < 480 && y < 250;
       const visible =
-        _vA.z > -1 && _vA.z < 1 && x > -40 && x < rect.width + 40 && y > -20 && y < rect.height + 20;
-      nodeCoords[nodeId] = { x, y, visible };
-    });
+        _vA.z > -1 &&
+        _vA.z < 1 &&
+        !inTopLeftCopyZone &&
+        x > 96 &&
+        x < viewportWidth - 96 &&
+        y > 148 &&
+        y < viewportHeight - 138;
 
-    stepDef.activeArcs.forEach((arcId) => {
-      const arc = arcs.get(arcId);
-      if (!arc || !arc.packetVisible) {
-        packetCoords[arcId] = { x: 0, y: 0, visible: false };
-        return;
+      slot.x = x;
+      slot.y = y;
+      slot.visible = visible;
+
+      if (
+        prev.visible !== visible ||
+        (visible && (Math.abs(prev.x - x) >= 1 || Math.abs(prev.y - y) >= 1))
+      ) {
+        prev.x = x;
+        prev.y = y;
+        prev.visible = visible;
+        anyChanged = true;
       }
-      arc.curve.getPointAt(arc.packetT, _vA);
+    }
+
+    for (let i = 0; i < arcList.length; i++) {
+      const arc = arcList[i];
+      const id = arc.id;
+      const slot = projectedPacketCoords[id];
+      const prev = lastEmittedPacketCoords[id];
+
+      if (plan.activeEdgeMask[i] === 0 || !arc.packetVisible) {
+        slot.visible = false;
+        if (prev.visible) {
+          prev.visible = false;
+          anyChanged = true;
+        }
+        continue;
+      }
+
+      evalCurveSampleTable(arc.curveTable, arc.packetT, _vA);
       _vA.y += 0.28;
       _vA.project(camera);
-      const x = Math.round(((_vA.x + 1) * 0.5) * rect.width);
-      const y = Math.round(((-_vA.y + 1) * 0.5) * rect.height);
+      const x = Math.round(((_vA.x + 1) * 0.5) * viewportWidth);
+      const y = Math.round(((-_vA.y + 1) * 0.5) * viewportHeight);
       const visible =
-        _vA.z > -1 && _vA.z < 1 && x > 40 && x < rect.width - 40 && y > 65 && y < rect.height - 70;
-      packetCoords[arcId] = { x, y, visible };
-    });
+        _vA.z > -1 &&
+        _vA.z < 1 &&
+        x > 64 &&
+        x < viewportWidth - 64 &&
+        y > 128 &&
+        y < viewportHeight - 124;
 
-    callbacks.onFrameProject(nodeCoords, packetCoords);
+      slot.x = x;
+      slot.y = y;
+      slot.visible = visible;
+
+      if (
+        prev.visible !== visible ||
+        (visible && (Math.abs(prev.x - x) >= 1 || Math.abs(prev.y - y) >= 1))
+      ) {
+        prev.x = x;
+        prev.y = y;
+        prev.visible = visible;
+        anyChanged = true;
+      }
+    }
+
+    projectionDirty = false;
+    if (anyChanged) {
+      callbacks.onFrameProject(projectedNodeCoords, projectedPacketCoords);
+    }
   }
 
   function stepScene(delta) {
     stepElapsed += delta;
-    const stepDef = WALKTHROUGH_STEPS[currentStepIndex];
-    const activeNodes = new Set(stepDef.activeNodes);
-    const activeArcs = new Set(stepDef.activeArcs);
-    const packetDefs = stepDef.routePackets(BRAND_PROFILES['example.com']);
-    const packetDefByArc = new Map(packetDefs.map((p) => [p.arcId, p]));
+    const plan = pipelineLookup.stepPlans[currentStepIndex];
+
+    _vPrevParallax.set(pointerParallaxCurrent.x, pointerParallaxCurrent.y, 0);
+    if (!userDragging) {
+      camera.position.sub(_vPrevParallax);
+    }
 
     if (camTransition) {
-      const k = 5.5;
-      camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamPos.x, k, delta);
-      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamPos.y, k, delta);
-      camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamPos.z, k, delta);
-      controls.target.x = THREE.MathUtils.damp(controls.target.x, targetLookAt.x, k, delta);
-      controls.target.y = THREE.MathUtils.damp(controls.target.y, targetLookAt.y, k, delta);
-      controls.target.z = THREE.MathUtils.damp(controls.target.z, targetLookAt.z, k, delta);
+      const k = 4.8;
+      camera.position.x = dampScalar(camera.position.x, targetCamPos.x, k, delta);
+      camera.position.y = dampScalar(camera.position.y, targetCamPos.y, k, delta);
+      camera.position.z = dampScalar(camera.position.z, targetCamPos.z, k, delta);
+      controls.target.x = dampScalar(controls.target.x, targetLookAt.x, k, delta);
+      controls.target.y = dampScalar(controls.target.y, targetLookAt.y, k, delta);
+      controls.target.z = dampScalar(controls.target.z, targetLookAt.z, k, delta);
       if (
         camera.position.distanceToSquared(targetCamPos) < 0.002 &&
         controls.target.distanceToSquared(targetLookAt) < 0.002
@@ -1049,162 +2010,340 @@ export function createProteusScene3D(mountEl, options = {}) {
     }
     controls.update();
 
-    nodes.forEach((rec) => {
-      const isActive = activeNodes.has(rec.anchor.id);
-      const targetW = isActive ? 1.0 : 0.16;
-      rec.activeWeight = THREE.MathUtils.damp(rec.activeWeight, targetW, 7.0, delta);
+    if (Math.abs(phaseLight.position.x - targetPhaseLightPos.x) > 0.002) {
+      phaseLight.position.x = dampScalar(phaseLight.position.x, targetPhaseLightPos.x, 5.2, delta);
+    }
+    if (Math.abs(phaseLight.position.z - targetPhaseLightPos.z) > 0.002) {
+      phaseLight.position.z = dampScalar(phaseLight.position.z, targetPhaseLightPos.z, 5.2, delta);
+    }
 
-      rec.bodyMats.forEach((m) => {
-        m.color.copy(_dimBodyColor).lerp(_activeBodyColor, rec.activeWeight);
-      });
-      rec.edgeMats.forEach((em) => {
-        em.opacity = THREE.MathUtils.lerp(0.24, 0.92, rec.activeWeight);
-      });
-      rec.accentMats.forEach((am) => {
-        const base = rec.baseEmissives.get(am) ?? 0.18;
-        am.emissiveIntensity = base * THREE.MathUtils.lerp(0.1, 1.55, rec.activeWeight);
-      });
-    });
-
-    // Step-driven hardware animations
-    if (animHandles.brandBeacon && !prefersReducedMotion && activeNodes.has('brandHQ')) {
-      animHandles.brandBeacon.rotation.y += delta * 0.4;
-    }
-    animHandles.permFins.forEach((fin) => {
-      let targetScaleY = 1.0;
-      if (currentStepIndex === 1 && !prefersReducedMotion) {
-        targetScaleY = Math.max(0.2, Math.min(1.0, (stepElapsed - fin.idx * 0.05) * 2.2));
-      }
-      fin.group.scale.y = THREE.MathUtils.damp(fin.group.scale.y, targetScaleY, 8.0, delta);
-    });
-    if (animHandles.infraRing && !prefersReducedMotion && activeNodes.has('infraStack')) {
-      animHandles.infraRing.rotation.z += delta * 0.25;
-    }
-    if (animHandles.relaySweepRing && activeNodes.has('relayTower')) {
-      const targetRingY = prefersReducedMotion
-        ? 1.45
-        : 1.45 + Math.sin(stepElapsed * 1.8) * 0.68;
-      animHandles.relaySweepRing.position.y = THREE.MathUtils.damp(
-        animHandles.relaySweepRing.position.y,
-        targetRingY,
-        6.0,
-        delta
-      );
-    }
-    if (animHandles.driftStackGroup && animHandles.driftFlagMat) {
-      const isDriftStep = currentStepIndex === 5;
-      const targetY = isDriftStep ? 0.52 : 0.24;
-      animHandles.driftStackGroup.position.y = THREE.MathUtils.damp(
-        animHandles.driftStackGroup.position.y,
-        targetY,
-        4.5,
-        delta
-      );
-      _colorA.setHex(isDriftStep ? PALETTE.rust : PALETTE.mutedViolet);
-      animHandles.driftFlagMat.color.lerp(_colorA, Math.min(1, delta * 5));
-      animHandles.driftFlagMat.emissive.lerp(_colorA, Math.min(1, delta * 5));
-    }
-    animHandles.osintBayMats.forEach((bMat, idx) => {
-      if (currentStepIndex === 6 && !prefersReducedMotion) {
-        const phase = (stepElapsed * 1.4) % 4;
-        bMat.emissiveIntensity = Math.abs(phase - idx) < 0.85 ? 0.58 : 0.16;
-      }
-    });
-
-    // Sequential forward pipeline & non-looping drop timing
-    const pipelineArcs = stepDef.activeArcs.filter(
-      (id) => packetDefByArc.get(id)?.kind !== 'drop'
+    const desiredParallax = computePointerParallaxOffset(
+      userDragging ? 0 : pointerNdcTarget.x,
+      userDragging ? 0 : pointerNdcTarget.y,
+      { maxX: 0.36, maxY: 0.18, reducedMotion: prefersReducedMotion }
     );
-    const legDuration = 1.65;
-    const dwellDuration = 1.55;
-    const totalCycle = Math.max(legDuration, pipelineArcs.length * legDuration + dwellDuration);
-    const cycleTime = prefersReducedMotion
-      ? pipelineArcs.length * legDuration
-      : stepElapsed % totalCycle;
+    pointerParallaxCurrent.x = dampScalar(pointerParallaxCurrent.x, desiredParallax.x, 6.0, delta);
+    pointerParallaxCurrent.y = dampScalar(pointerParallaxCurrent.y, desiredParallax.y, 6.0, delta);
+    if (!userDragging) {
+      _vNextParallax.set(pointerParallaxCurrent.x, pointerParallaxCurrent.y, 0);
+      camera.position.add(_vNextParallax);
+    }
 
-    arcs.forEach((arc) => {
-      const isActive = activeArcs.has(arc.id);
-      const targetW = isActive ? 1.0 : 0.08;
-      arc.activeWeight = THREE.MathUtils.damp(arc.activeWeight, targetW, 7.0, delta);
+    const focusNodeIdx = plan.focusNodeIndex;
 
-      arc.dotMat.opacity = THREE.MathUtils.lerp(0.11, 0.9, arc.activeWeight);
-      arc.dotMat.color.copy(arc.dimColor).lerp(arc.baseColor, arc.activeWeight);
-      arc.dotMat.emissiveIntensity = isActive ? 0.35 : 0.01;
+    // O(1) array-indexed node active/hover transitions (skip untouched nodes when settled)
+    for (let i = 0; i < nodeList.length; i++) {
+      const rec = nodeList[i];
+      const isActive = plan.activeNodeMask[i] === 1;
+      const isPrimaryFocus = i === focusNodeIdx;
+      const isHovered = hoveredNodeId === rec.anchor.id;
+      const targetW = isHovered ? 1.0 : isPrimaryFocus ? 1.0 : isActive ? 0.85 : 0.11;
 
-      arc.arrowMat.opacity = THREE.MathUtils.lerp(0.14, 0.95, arc.activeWeight);
-      arc.arrowMat.color.copy(arc.dimColor).lerp(arc.baseColor, arc.activeWeight);
-      arc.arrowMat.emissiveIntensity = isActive ? 0.42 : 0.01;
+      rec.activeWeight = dampScalar(rec.activeWeight, targetW, 6.5, delta);
+      rec.hoverWeight = dampScalar(rec.hoverWeight, isHovered ? 1.0 : 0.0, 10.0, delta);
 
-      if (!isActive) {
-        arc.pulseMesh.visible = false;
-        arc.packetVisible = false;
-        return;
-      }
+      const weightChanged =
+        Math.abs(rec.activeWeight - rec.prevActiveWeight) > 0.0008 ||
+        Math.abs(rec.hoverWeight - rec.prevHoverWeight) > 0.0008 ||
+        rec.prevIsHovered !== isHovered;
 
-      const pktDef = packetDefByArc.get(arc.id);
-      if (pktDef?.kind === 'drop') {
-        // One-way forward transit to the gate drop stop; never re-emits from origin
-        const dropProgress = prefersReducedMotion ? 1 : Math.min(1, stepElapsed / 1.3);
-        const t = 0.08 + 0.78 * easeInOutCubic(dropProgress);
-        arc.packetT = t;
-        arc.packetVisible = true;
-        arc.pulseMesh.visible = !prefersReducedMotion && dropProgress < 1;
-      } else {
-        const legIdx = pipelineArcs.indexOf(arc.id);
-        const legStart = legIdx * legDuration;
-        const legEnd = (legIdx + 1) * legDuration;
-        const nextArcId = pipelineArcs[legIdx + 1];
-        const nextIsHandoff = nextArcId && packetDefByArc.get(nextArcId)?.kind === 'handoff';
+      if (!weightChanged) continue;
 
-        if (cycleTime < legStart) {
-          // Waiting upstream; keep hidden so packets never bunch at origin
-          arc.packetT = 0.08;
-          arc.packetVisible = false;
-          arc.pulseMesh.visible = false;
-        } else if (cycleTime < legEnd) {
-          // Actively gliding forward from source to target
-          const u = (cycleTime - legStart) / legDuration;
-          arc.packetT = 0.08 + 0.78 * easeInOutCubic(u);
-          arc.packetVisible = true;
-          arc.pulseMesh.visible = !prefersReducedMotion;
-        } else {
-          // Arrived cleanly at target; hand off if next leg continues same domain
-          arc.packetT = 0.84;
-          arc.packetVisible = !nextIsHandoff;
-          arc.pulseMesh.visible = false;
+      rec.prevActiveWeight = rec.activeWeight;
+      rec.prevHoverWeight = rec.hoverWeight;
+      rec.prevIsHovered = isHovered;
+
+      const scaleFactor = 1.0 + rec.hoverWeight * 0.032;
+      rec.root.scale.set(scaleFactor, scaleFactor, scaleFactor);
+
+      if (rec.haloRing && rec.haloMat) {
+        const activeOpacity = isPrimaryFocus ? 0.65 : isActive ? 0.32 : 0.0;
+        const ringHighlight = Math.max(activeOpacity, rec.hoverWeight * 0.9);
+        rec.haloMat.opacity = dampScalar(rec.haloMat.opacity, ringHighlight, 7.5, delta);
+        _colorA.copy(isHovered ? _hoverHaloColor : _activeHaloColor);
+        rec.haloMat.color.lerp(_colorA, Math.min(1, delta * 8));
+        const haloScale = isHovered ? 1.09 : isPrimaryFocus ? 1.04 : isActive ? 0.96 : 0.84;
+        if (Math.abs(haloScale - rec.prevHaloScale) > 0.001) {
+          rec.haloRing.scale.set(haloScale, haloScale, 1);
+          rec.prevHaloScale = haloScale;
         }
       }
 
-      if (arc.pulseMesh.visible) {
-        arc.curve.getPointAt(arc.packetT, _vA);
-        arc.curve.getTangentAt(arc.packetT, _vB).normalize();
-        arc.pulseMesh.position.copy(_vA);
-        _qA.setFromUnitVectors(_up, _vB);
-        arc.pulseMesh.quaternion.copy(_qA);
+      for (let b = 0; b < rec.bodyMats.length; b++) {
+        rec.bodyMats[b].color.copy(_dimBodyColor).lerp(_activeBodyColor, rec.activeWeight);
       }
-    });
+      for (let a = 0; a < rec.accentMats.length; a++) {
+        const am = rec.accentMats[a];
+        const base = rec.baseEmissives.get(am) ?? 0.25;
+        const boost = isHovered ? 2.1 : isPrimaryFocus ? 1.85 : 1.35;
+        am.emissiveIntensity = base * THREE.MathUtils.lerp(0.08, boost, rec.activeWeight);
+      }
+    }
+
+    if (animHandles.brandBeacon && !prefersReducedMotion && plan.activeNodeMask[0] === 1) {
+      animHandles.brandBeacon.rotation.y += delta * 0.35;
+    }
+
+    // Batched 17 permutation fins update (dirty-checked)
+    if (animHandles.permFinInstancedBody && animHandles.permFinInstancedCap) {
+      const permNode = nodeList[1];
+      const permWeight = permNode ? permNode.activeWeight : 1;
+      let finMatrixDirty = false;
+      let finColorDirty = Math.abs(permWeight - 1) > 0.002 || animHandles.permPrevAnimating;
+
+      const fins = animHandles.permFinData;
+      for (let i = 0; i < fins.length; i++) {
+        const fin = fins[i];
+        let targetScaleY = 1.0;
+        if (currentStepIndex === 1 && !prefersReducedMotion) {
+          targetScaleY = Math.max(0.2, Math.min(1.0, (stepElapsed - fin.idx * 0.05) * 2.2));
+        }
+        const nextScaleY = dampScalar(fin.scaleY, targetScaleY, 8.0, delta);
+        if (Math.abs(nextScaleY - fin.scaleY) > 0.0008 || animHandles.permPrevAnimating) {
+          fin.scaleY = nextScaleY;
+          finMatrixDirty = true;
+        }
+        if (finMatrixDirty || stepElapsed < 0.05) {
+          const h = fin.finH * fin.scaleY;
+          _vA.set(fin.fx, 0.16, fin.fz);
+          _qA.identity();
+          _vScale.set(1, h, 1);
+          _m4.compose(_vA, _qA, _vScale);
+          animHandles.permFinInstancedBody.setMatrixAt(fin.idx, _m4);
+
+          _vA.set(fin.fx, 0.16 + h + 0.02, fin.fz);
+          _vScale.set(1, 1, 1);
+          _m4.compose(_vA, _qA, _vScale);
+          animHandles.permFinInstancedCap.setMatrixAt(fin.idx, _m4);
+          finMatrixDirty = true;
+        }
+        if (finColorDirty || stepElapsed < 0.05) {
+          _colorA.copy(_dimBodyColor).lerp(fin.capColor, permWeight);
+          animHandles.permFinInstancedCap.setColorAt(fin.idx, _colorA);
+          finColorDirty = true;
+        }
+      }
+      if (finMatrixDirty) {
+        animHandles.permFinInstancedBody.instanceMatrix.needsUpdate = true;
+        animHandles.permFinInstancedCap.instanceMatrix.needsUpdate = true;
+      }
+      if (finColorDirty && animHandles.permFinInstancedCap.instanceColor) {
+        animHandles.permFinInstancedCap.instanceColor.needsUpdate = true;
+      }
+      animHandles.permPrevAnimating = finMatrixDirty;
+    }
+
+    if (animHandles.relaySweepRing && plan.activeNodeMask[5] === 1 && !prefersReducedMotion) {
+      animHandles.relaySweepRing.rotation.y += delta * 0.16;
+    }
+
+    if (animHandles.driftStackGroup && animHandles.driftFlagMat) {
+      const isDriftStep = currentStepIndex === 5;
+      const targetY = isDriftStep ? 0.58 : 0.28;
+      if (
+        Math.abs(animHandles.driftStackGroup.position.y - targetY) > 0.001 ||
+        animHandles.prevDriftStep !== isDriftStep
+      ) {
+        animHandles.driftStackGroup.position.y = dampScalar(
+          animHandles.driftStackGroup.position.y,
+          targetY,
+          4.8,
+          delta
+        );
+        const targetColor = isDriftStep ? _driftColorActive : _driftColorIdle;
+        animHandles.driftFlagMat.color.lerp(targetColor, Math.min(1, delta * 5));
+        animHandles.driftFlagMat.emissive.lerp(targetColor, Math.min(1, delta * 5));
+        if (Math.abs(animHandles.driftStackGroup.position.y - targetY) <= 0.001) {
+          animHandles.prevDriftStep = isDriftStep;
+        }
+      }
+    }
+
+    const isExportActive = currentStepIndex === 6 && !prefersReducedMotion;
+    if (isExportActive || animHandles.prevExportAnimating) {
+      for (let i = 0; i < animHandles.osintBayMats.length; i++) {
+        if (isExportActive) {
+          const phase = (stepElapsed * 1.4) % 4;
+          animHandles.osintBayMats[i].emissiveIntensity = Math.abs(phase - i) < 0.85 ? 0.68 : 0.18;
+        } else {
+          animHandles.osintBayMats[i].emissiveIntensity = 0.28;
+        }
+      }
+      animHandles.prevExportAnimating = isExportActive;
+    }
+
+    // Instanced directional dots, arrows, and moving signal pulses (Zero curve sampling)
+    const legDuration = 1.65;
+    const dwellDuration = 1.55;
+    const totalCycle = Math.max(legDuration, plan.pipelineEdgeCount * legDuration + dwellDuration);
+    const cycleTime = prefersReducedMotion
+      ? plan.pipelineEdgeCount * legDuration
+      : stepElapsed % totalCycle;
+
+    let dotsMatrixDirty = false;
+    let dotsColorDirty = false;
+    let arrowsColorDirty = false;
+    let pulsesMatrixDirty = false;
+    let pulsesColorDirty = false;
+
+    for (let i = 0; i < arcList.length; i++) {
+      const arc = arcList[i];
+      const isActive = plan.activeEdgeMask[i] === 1;
+      const targetW = isActive ? 1.0 : 0.06;
+      arc.activeWeight = dampScalar(arc.activeWeight, targetW, 7.0, delta);
+
+      const weightChanged = Math.abs(arc.activeWeight - arc.prevWeight) > 0.002;
+      if (weightChanged) {
+        arc.prevWeight = arc.activeWeight;
+        _colorA.copy(arc.dimColor).lerp(arc.baseColor, arc.activeWeight);
+        allArrowsInstanced.setColorAt(arc.arcIdx, _colorA);
+        arrowsColorDirty = true;
+      }
+
+      const kindCode = plan.edgeKind[i]; // 0 = flow, 1 = handoff, 2 = drop
+      const isDropArc = kindCode === 2;
+      const wavePos =
+        !isActive || prefersReducedMotion
+          ? -1
+          : isDropArc
+            ? Math.min(1, stepElapsed / 1.35) * 0.9
+            : ((stepElapsed * 0.72) % 1.0) * 0.9;
+      const waveQuant = Math.round(wavePos * 120);
+      const waveMoved = waveQuant !== arc.prevWaveQuant;
+
+      if (weightChanged || (isActive && waveMoved)) {
+        arc.prevWaveQuant = waveQuant;
+        for (let dIdx = 0; dIdx < DOTS_PER_ARC; dIdx++) {
+          const instIdx = arc.arcIdx * DOTS_PER_ARC + dIdx;
+          const pt = arc.dotPoints[dIdx];
+          const u = arc.dotU[dIdx];
+
+          let s = isActive ? 1.0 : 0.74;
+          _colorA.copy(arc.dimColor).lerp(arc.baseColor, arc.activeWeight);
+
+          if (isActive && !prefersReducedMotion && wavePos >= 0) {
+            const dist = Math.abs(u - wavePos);
+            if (dist < 0.14) {
+              const boost = 1 - dist / 0.14;
+              s = 1.0 + boost * 0.45;
+              _colorA.lerp(_colorWhite, boost * 0.5);
+            }
+          }
+
+          allDotsInstanced.setColorAt(instIdx, _colorA);
+          dotsColorDirty = true;
+
+          _qA.identity();
+          _vScale.set(s, s, s);
+          _m4.compose(pt, _qA, _vScale);
+          allDotsInstanced.setMatrixAt(instIdx, _m4);
+          dotsMatrixDirty = true;
+        }
+      }
+
+      if (!isActive) {
+        arc.packetVisible = false;
+        if (arc.prevPulseVis) {
+          arc.prevPulseVis = false;
+          arc.prevPulseT = -1;
+          arc.prevPulseScale = 0;
+          _vScale.set(0, 0, 0);
+          _vA.set(0, -10, 0);
+          _qA.identity();
+          _m4.compose(_vA, _qA, _vScale);
+          allPulsesInstanced.setMatrixAt(arc.arcIdx, _m4);
+          pulsesMatrixDirty = true;
+        }
+        continue;
+      }
+
+      const legIdx = plan.edgeLegIndex[i];
+      const nextIsHandoff = plan.edgeNextIsHandoff[i] === 1;
+
+      const progress = computeArcPacketProgress({
+        kind: isDropArc ? 'drop' : 'flow',
+        legIdx: Math.max(0, legIdx),
+        legDuration,
+        cycleTime,
+        stepElapsed,
+        nextIsHandoff,
+        reducedMotion: prefersReducedMotion,
+      });
+
+      arc.packetT = progress.t;
+      arc.packetVisible = progress.packetVisible;
+
+      if (progress.pulseVisible && progress.scale > 0.01) {
+        if (
+          !arc.prevPulseVis ||
+          Math.abs(progress.t - arc.prevPulseT) > 0.0005 ||
+          Math.abs(progress.scale - arc.prevPulseScale) > 0.001
+        ) {
+          arc.prevPulseVis = true;
+          arc.prevPulseT = progress.t;
+          arc.prevPulseScale = progress.scale;
+
+          evalCurveSampleTable(arc.curveTable, arc.packetT, _vA, _vB);
+          _qA.setFromUnitVectors(_up, _vB);
+          _vScale.set(progress.scale, progress.scale, progress.scale);
+          _m4.compose(_vA, _qA, _vScale);
+          allPulsesInstanced.setMatrixAt(arc.arcIdx, _m4);
+          pulsesMatrixDirty = true;
+
+          if (!arc.prevPulseColorSet) {
+            _colorB.copy(arc.baseColor).lerp(_colorWhite, isDropArc ? 0.2 : 0.65);
+            allPulsesInstanced.setColorAt(arc.arcIdx, _colorB);
+            arc.prevPulseColorSet = true;
+            pulsesColorDirty = true;
+          }
+        }
+      } else if (arc.prevPulseVis) {
+        arc.prevPulseVis = false;
+        arc.prevPulseT = -1;
+        arc.prevPulseScale = 0;
+        _vScale.set(0, 0, 0);
+        _vA.set(0, -10, 0);
+        _qA.identity();
+        _m4.compose(_vA, _qA, _vScale);
+        allPulsesInstanced.setMatrixAt(arc.arcIdx, _m4);
+        pulsesMatrixDirty = true;
+      }
+    }
+
+    if (dotsMatrixDirty) allDotsInstanced.instanceMatrix.needsUpdate = true;
+    if (dotsColorDirty && allDotsInstanced.instanceColor) allDotsInstanced.instanceColor.needsUpdate = true;
+    if (arrowsColorDirty && allArrowsInstanced.instanceColor) allArrowsInstanced.instanceColor.needsUpdate = true;
+    if (pulsesMatrixDirty) allPulsesInstanced.instanceMatrix.needsUpdate = true;
+    if (pulsesColorDirty && allPulsesInstanced.instanceColor) allPulsesInstanced.instanceColor.needsUpdate = true;
+  }
+
+  function pauseLoop() {
+    cancelAnimationFrame(frameId);
+    clearTimeout(frameId);
+    loopQueued = false;
   }
 
   function requestRender() {
-    if (disposed || loopQueued) return;
+    if (disposed || loopQueued || isPageHidden || !isVisible) return;
     loopQueued = true;
     frameId = requestAnimationFrame(tick);
   }
 
   function tick() {
     loopQueued = false;
-    if (disposed) return;
-    const delta = Math.min(0.033, clock.getDelta());
-    stepScene(delta);
-    if (isVisible) {
-      renderer.render(scene, camera);
-      projectOverlayCoords();
-    }
+    if (disposed || isPageHidden || !isVisible) return;
+    const now = performance.now();
+    const delta = Math.min(0.033, Math.max(0.001, (now - lastFrameMs) / 1000));
+    lastFrameMs = now;
 
-    if (isVisible && (!prefersReducedMotion || camTransition)) {
+    stepScene(delta);
+    renderer.render(scene, camera);
+    projectOverlayCoords(now);
+
+    if (isVisible && !isPageHidden && (!prefersReducedMotion || camTransition)) {
       if (isSoftwareGl) {
         afterDraw(() => {
-          if (!disposed) requestRender();
+          if (!disposed && isVisible && !isPageHidden) requestRender();
         });
       } else {
         requestRender();
@@ -1215,16 +2354,32 @@ export function createProteusScene3D(mountEl, options = {}) {
   if (!isSoftwareGl) renderer.compile(scene, camera);
   stepScene(0.016);
   renderer.render(scene, camera);
-  projectOverlayCoords();
-  if (!prefersReducedMotion) requestRender();
+  projectOverlayCoords(performance.now());
+  if (!prefersReducedMotion && !isPageHidden && isVisible) requestRender();
+
+  function onVisibilityChange() {
+    isPageHidden = typeof document !== 'undefined' ? document.hidden : false;
+    if (isPageHidden) {
+      pauseLoop();
+    } else if (isVisible) {
+      lastFrameMs = performance.now();
+      requestRender();
+    }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
 
   const resizeObserver = new ResizeObserver((entries) => {
     for (const entry of entries) {
-      const w = Math.max(320, Math.floor(entry.contentRect.width));
-      const h = Math.max(320, Math.floor(entry.contentRect.height));
-      camera.aspect = w / h;
+      viewportWidth = Math.max(320, Math.floor(entry.contentRect.width));
+      viewportHeight = Math.max(320, Math.floor(entry.contentRect.height));
+      camera.aspect = viewportWidth / viewportHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setPixelRatio(getCappedDpr());
+      renderer.setSize(viewportWidth, viewportHeight);
+      invalidateCanvasRect();
+      projectionDirty = true;
       requestRender();
     }
   });
@@ -1232,8 +2387,11 @@ export function createProteusScene3D(mountEl, options = {}) {
 
   const intersectionObserver = new IntersectionObserver((entries) => {
     isVisible = entries[0]?.isIntersecting ?? true;
-    if (isVisible) {
-      clock.getDelta();
+    if (!isVisible) {
+      pauseLoop();
+    } else if (!isPageHidden) {
+      lastFrameMs = performance.now();
+      projectionDirty = true;
       requestRender();
     }
   });
@@ -1241,10 +2399,11 @@ export function createProteusScene3D(mountEl, options = {}) {
 
   function onContextLost(e) {
     e.preventDefault();
-    cancelAnimationFrame(frameId);
-    clearTimeout(frameId);
+    pauseLoop();
   }
   function onContextRestored() {
+    lastFrameMs = performance.now();
+    projectionDirty = true;
     requestRender();
   }
   renderer.domElement.addEventListener('webglcontextlost', onContextLost);
@@ -1252,21 +2411,34 @@ export function createProteusScene3D(mountEl, options = {}) {
 
   return {
     setStep,
+    setBrandProfile,
     playScrollEntrance,
     dispose() {
       disposed = true;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+      pauseLoop();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', invalidateCanvasRect);
+      }
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
-      geos.forEach((g) => g.dispose());
-      mats.forEach((m) => m.dispose());
-      texs.forEach((t) => t.dispose());
+      for (let i = 0; i < instancedMeshes.length; i++) {
+        instancedMeshes[i].dispose?.();
+      }
+      geoSet.forEach((g) => g.dispose());
+      matSet.forEach((m) => m.dispose());
+      texSet.forEach((t) => t.dispose());
+      slabCache.clear();
+      frameCache.clear();
       envTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mountEl) {

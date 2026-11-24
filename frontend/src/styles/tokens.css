@@ -12,12 +12,13 @@
 :root {
   /* ---- Colour palette ------------------------------------------------ */
   --bg: #07080a;
+  --bg-elevated: #0b0d12;
   --surface: #101318;
   --surface-2: #151921;
   --border: #1e2430;
   --border-2: #283040;
 
-  --text: #f3f4f8;
+  --text: #f1f2ee;
   --text-dim: #a9b2c1;
   /* #7c8596 measures 5.01:1 on --surface and 5.39:1 on --bg, so it clears
      WCAG AA for normal text. Keep it; do not "improve" it without re-measuring. */
@@ -26,6 +27,13 @@
   --accent: #4246ce;
   --accent-hover: #5559e0;
   --accent-text: #8b90ff;
+  --cyan: #3fd1cb;
+  --studio-ink: #efece5;
+  --studio-stone: #efece5;
+  --studio-stone-2: #e5e1d7;
+  --studio-obsidian: #090a0d;
+  --studio-signal: #d4f847;
+  --studio-hairline: rgba(239, 236, 229, 0.1);
 
   /* Severity ramp. Always pair with a text label — colour alone is not a
      sufficient signal for tier or risk. */
@@ -38,8 +46,10 @@
   --focus: #8b90ff;
 
   /* ---- Typography ---------------------------------------------------- */
+  --font-display:
+    'Syne', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body:
-    'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-data:
     'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -52,7 +62,7 @@
   --fs-2xl: 34px;
   --fs-3xl: 48px;
 
-  --lh-tight: 1.2;
+  --lh-tight: 1.15;
   --lh-base: 1.5;
   --lh-relaxed: 1.7;
 

@@ -52,23 +52,11 @@ SUFFIX_TOKENS: tuple[str, ...] = (
     "-support", "-billing", "-help", "-portal", "-auth",
 )
 
-
 COMBO_TOKENS: tuple[str, ...] = (
-    # English
     "security", "verification", "support", "billing", "payment",
     "login", "account", "wallet", "recovery", "portal", "help",
     "auth", "safe", "trust",
-
-    # Azerbaijani (ASCII transliterations)
-    "tesdiq",     # verification
-    "odenis",     # payment
-    "giris",      # login
-
-    # Russian (Latin transliterations)
-    "proverka",   # verification
-    "oplata",     # payment
 )
-
 
 SERVICE_TOKENS: tuple[str, ...] = (
     "verification", "security", "support", "billing", "recovery",

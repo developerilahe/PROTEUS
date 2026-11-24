@@ -1,20 +1,63 @@
-import { useState } from 'react';
-import { ArrowDown, Globe, ShieldAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowDown } from 'lucide-react';
 import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
-import type { GeoPointDto } from '../types/proteus-api.ts';
-import {
-  DomainWithConfusables,
-  formatRiskLevel,
-  formatStatusLabel,
-  formatTechnique,
-  getPrimaryIp,
-} from './workbench/shared.tsx';
+import type { FindingDto, GeoPointDto } from '../types/proteus-api.ts';
+import { DomainWithConfusables, getPrimaryIp } from './workbench/shared.tsx';
 import { WorldThreatMap } from './workbench/WorldThreatMap.tsx';
+import { Reveal } from './Reveal.tsx';
 
 type DemoTab = 'domains' | 'map' | 'servers';
 
 interface DemoDashboardPreviewProps {
   onJumpToScanner: () => void;
+}
+
+interface ServerRow {
+  ip: string;
+  providerAsn: string;
+  region: string;
+  domains: string[];
+}
+
+function conciseOrg(org: string): string {
+  return org
+    .replace(/\bNetherlands B\.V\.?/i, 'NL')
+    .replace(/\bOnline GmbH/i, '')
+    .replace(/\bConnected Cloud/i, '')
+    .replace(/\bAmazon\.com,\s*Inc\.?/i, 'Amazon AWS')
+    .replace(/,\s*(Inc|LLC|Ltd)\.?/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function formatIpAndAsn(finding: FindingDto): string {
+  const facts = finding.facts;
+  const ip = getPrimaryIp(finding);
+  if (!facts || ip === '—') return 'Unresolved (NXDOMAIN)';
+  if (!facts.asn_org) return ip;
+  const org = conciseOrg(facts.asn_org);
+  return `${ip} · ${org}${facts.asn ? ` ${facts.asn}` : ''}`;
+}
+
+function conciseTls(issuer: string): string {
+  if (/Let's Encrypt\s*\(([^)]+)\)/i.test(issuer)) {
+    return issuer.replace(/Let's Encrypt\s*\(([^)]+)\)/i, "Let's Encrypt $1");
+  }
+  if (/Google Trust Services\s*\(([^)]+)\)/i.test(issuer)) {
+    return issuer.replace(/Google Trust Services\s*\(([^)]+)\)/i, 'Google Trust $1');
+  }
+  if (/ZeroSSL/i.test(issuer)) return 'ZeroSSL RSA';
+  if (/Sectigo/i.test(issuer)) return 'Sectigo RSA';
+  if (/Amazon RSA 2048/i.test(issuer)) return 'Amazon RSA 2048';
+  return issuer;
+}
+
+function formatTlsAndMail(finding: FindingDto): string {
+  const facts = finding.facts;
+  if (!facts) return 'No certificate · No MX';
+  const tls = facts.tls_issuer ? conciseTls(facts.tls_issuer) : 'No TLS';
+  const mx = facts.mx_records && facts.mx_records.length > 0 ? 'MX Active' : 'No MX';
+  return `${tls} · ${mx}`;
 }
 
 export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewProps) {
@@ -28,85 +71,100 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
   const activeFinding =
     findings.find((f) => f.domain === selectedDomain) ?? findings[0];
   const facts = activeFinding.facts;
-  const impact = activeFinding.business_impact;
+  const topSignals = activeFinding.signals.slice(0, 4);
+
+  const serverRows = useMemo<ServerRow[]>(() => {
+    const byIp = new Map<string, ServerRow>();
+    for (const f of findings) {
+      const ip = getPrimaryIp(f);
+      if (ip === '—' || !f.facts) continue;
+      const existing = byIp.get(ip);
+      if (existing) {
+        if (!existing.domains.includes(f.domain)) {
+          existing.domains.push(f.domain);
+        }
+      } else {
+        const org = f.facts.asn_org ? conciseOrg(f.facts.asn_org) : 'Unattributed';
+        const asn = f.facts.asn ? ` / ${f.facts.asn}` : '';
+        byIp.set(ip, {
+          ip,
+          providerAsn: `${org}${asn}`,
+          region: f.facts.region
+            ? `${f.facts.country ?? '—'} · ${f.facts.region}`
+            : f.facts.country ?? '—',
+          domains: [f.domain],
+        });
+      }
+    }
+    return Array.from(byIp.values());
+  }, [findings]);
 
   return (
     <section
       id="demo-dashboard"
       className="demo-preview-section"
-      aria-label="Example.com Demo Dashboard"
+      aria-label="Example.com Demo Specimen"
     >
       <div className="demo-preview-inner">
-        <div className="demo-preview-intro">
-          <div>
-            <p className="demo-preview-kicker">Interactive Workspace Preview</p>
-            <h2 className="demo-preview-heading">
-              Inspect how PROTEUS maps lookalikes and server locations for{' '}
-              <span className="demo-preview-mono">example.com</span>
-            </h2>
-            <p className="demo-preview-notice">
-              Illustrative example: this preview uses static, fixture-style data.
-              It is not a live scan and must not be treated as observed
-              intelligence.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="demo-preview-cta"
-            onClick={onJumpToScanner}
-          >
-            <span>Scan Your Own Domain</span>
-            <ArrowDown size={14} aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Scoped under #proteus-workbench style rules via className="demo-wb-shell" */}
-        <div id="demo-workbench-shell" className="demo-wb-shell">
-          <div className="demo-wb-topbar">
-            <div className="demo-wb-target">
-              <Globe size={14} aria-hidden="true" />
-              <span className="demo-wb-target-label">Target:</span>
-              <strong className="demo-wb-target-domain">example.com</strong>
-              <span className="demo-wb-target-meta">
-                · {findings.length} lookalikes · {DEMO_EXAMPLE_SCAN.geo.length} countries
-              </span>
+        <Reveal>
+          <div className="demo-preview-intro">
+            <div className="demo-preview-head-copy">
+              <h2 className="demo-preview-heading">
+                Inspect <span className="demo-preview-mono">example.com</span> lookalikes
+              </h2>
             </div>
 
-            <div className="demo-wb-tabs" role="tablist" aria-label="Demo dashboard views">
+            <div className="specimen-head-actions">
+              <div className="specimen-view-switch" role="tablist" aria-label="Specimen views">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'domains'}
+                  className={`specimen-view-btn ${tab === 'domains' ? 'is-active' : ''}`}
+                  onClick={() => setTab('domains')}
+                >
+                  Candidates
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'map'}
+                  className={`specimen-view-btn ${tab === 'map' ? 'is-active' : ''}`}
+                  onClick={() => setTab('map')}
+                >
+                  Threat Map
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'servers'}
+                  className={`specimen-view-btn ${tab === 'servers' ? 'is-active' : ''}`}
+                  onClick={() => setTab('servers')}
+                >
+                  Servers
+                </button>
+              </div>
+
               <button
                 type="button"
-                role="tab"
-                aria-selected={tab === 'domains'}
-                className={`demo-wb-tab ${tab === 'domains' ? 'active' : ''}`}
-                onClick={() => setTab('domains')}
+                className="studio-btn-ghost"
+                onClick={onJumpToScanner}
               >
-                Domains ({findings.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'map'}
-                className={`demo-wb-tab ${tab === 'map' ? 'active' : ''}`}
-                onClick={() => setTab('map')}
-              >
-                Locations &amp; Threat Map ({DEMO_EXAMPLE_SCAN.geo.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'servers'}
-                className={`demo-wb-tab ${tab === 'servers' ? 'active' : ''}`}
-                onClick={() => setTab('servers')}
-              >
-                Server Table ({DEMO_EXAMPLE_SCAN.clusters.length})
+                <span>Scan Your Domain</span>
+                <ArrowDown size={14} className="studio-btn-icon" aria-hidden="true" />
               </button>
             </div>
           </div>
+        </Reveal>
 
-          {tab === 'domains' && (
-            <div className="demo-wb-split">
-              <div className="demo-wb-list" role="listbox" aria-label="Demo lookalike domains">
+        <Reveal delayMs={70} direction="scale">
+          {tab === 'domains' ? (
+            <div className="specimen-editorial-spread">
+              <div
+                className="specimen-domain-index"
+                role="listbox"
+                aria-label="Sample lookalike domains"
+              >
                 {findings.map((f) => {
                   const isActive = f.domain === activeFinding.domain;
                   return (
@@ -115,257 +173,149 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                       type="button"
                       role="option"
                       aria-selected={isActive}
-                      className={`finding-row tier-${f.tier} ${isActive ? 'active' : ''} demo-wb-row-btn`}
+                      data-tier={f.tier}
+                      className={`specimen-domain-item ${isActive ? 'is-active' : ''}`}
                       onClick={() => setSelectedDomain(f.domain)}
                     >
-                      <div className="f-row-left">
-                        <span className="f-domain">
-                          <DomainWithConfusables domain={f.domain} />
-                        </span>
-                        <span className="demo-wb-row-sub">
-                          {f.facts?.country ? `${f.facts.country} · ` : ''}
-                          {f.facts?.asn_org || formatStatusLabel(f.status)}
-                        </span>
-                      </div>
-                      <span className="f-score">{f.score}</span>
+                      <span className="specimen-domain-name">
+                        <DomainWithConfusables domain={f.domain} />
+                      </span>
+                      <span className="specimen-domain-score">{f.score}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="demo-wb-dossier">
-                <div className="demo-dossier-head">
-                  <div>
-                    <div className="demo-dossier-domain">
+              <div className="specimen-proof-column">
+                {/* Tier 1: Identity & Risk Header */}
+                <div className="specimen-proof-head">
+                  <div className="specimen-proof-title-col">
+                    <div className="specimen-proof-domain">
                       <DomainWithConfusables domain={activeFinding.domain} />
                     </div>
-                    <div className="demo-dossier-sub">
-                      {formatTechnique(activeFinding.candidate.technique)} ·{' '}
-                      {activeFinding.similarity_pct}% similarity ·{' '}
-                      {formatStatusLabel(activeFinding.status)}
-                      {facts?.country
-                        ? ` · ${facts.region ? `${facts.region}, ` : ''}${facts.country}`
-                        : ''}
+                    <div className="specimen-proof-meta">
+                      <span>
+                        {activeFinding.mutation_type}
+                        {facts?.country ? ` · ${facts.country}` : ''}
+                      </span>
                     </div>
                   </div>
-                  <div className="demo-dossier-score-col">
-                    <div className="demo-dossier-score" data-tone={activeFinding.tier}>
-                      {activeFinding.score}
-                      <span className="dossier-score-denom">/100</span>
+
+                  <div className="specimen-proof-score-col">
+                    <div className="specimen-proof-score-line">
+                      <span
+                        className="specimen-proof-score"
+                        data-tier={activeFinding.tier}
+                      >
+                        {activeFinding.score}
+                      </span>
+                      <span className="specimen-proof-denom">/ 100</span>
                     </div>
-                    <div className="demo-dossier-tier" data-tone={activeFinding.tier}>
-                      {formatRiskLevel(activeFinding.score, activeFinding.status)}
-                    </div>
+                    <span
+                      className="specimen-proof-tier"
+                      data-tier={activeFinding.tier}
+                    >
+                      {activeFinding.tier}
+                    </span>
                   </div>
                 </div>
 
-                <div className="demo-dossier-grid">
-                  <div className="data-block">
-                    <div className="section-title">Registration &amp; Ownership</div>
-                    <div className="data-row">
-                      <span className="data-label">Registrar</span>
-                      <span>{facts?.registrar || 'Unregistered / NXDOMAIN'}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Domain Age</span>
-                      <span>
-                        {facts?.created_days_ago != null
-                          ? `${facts.created_days_ago} days`
-                          : 'Unknown'}
-                      </span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Abuse Contact</span>
-                      <span>{facts?.abuse_contact || 'Unavailable'}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Name Servers</span>
-                      <span>{facts?.ns_records?.join(', ') || 'None'}</span>
-                    </div>
+                {/* Tier 2: Infrastructure Fact Strip (3 Clean Columns) */}
+                <div className="specimen-proof-facts">
+                  <div className="specimen-fact">
+                    <span className="specimen-fact-label">IP &amp; ASN</span>
+                    <span className="specimen-fact-value">
+                      {formatIpAndAsn(activeFinding)}
+                    </span>
                   </div>
-
-                  <div className="data-block">
-                    <div className="section-title">Location &amp; Hosting Server</div>
-                    <div className="data-row">
-                      <span className="data-label">IP Address</span>
-                      <span>{getPrimaryIp(activeFinding)}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Location</span>
-                      <span>
-                        {facts?.country
-                          ? `${facts.region ? `${facts.region}, ` : ''}${facts.country}`
-                          : 'Not active'}
-                      </span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Hosting / ASN</span>
-                      <span>
-                        {facts?.asn_org
-                          ? `${facts.asn_org}${facts.asn ? ` (${facts.asn})` : ''}`
-                          : 'Not active'}
-                      </span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Netblock / rDNS</span>
-                      <span>
-                        {facts?.netblock || facts?.rdns
-                          ? `${facts.netblock || 'Unknown'}${facts.rdns ? ` · ${facts.rdns}` : ''}`
-                          : 'Unavailable'}
-                      </span>
-                    </div>
+                  <div className="specimen-fact">
+                    <span className="specimen-fact-label">TLS &amp; Mail</span>
+                    <span className="specimen-fact-value">
+                      {formatTlsAndMail(activeFinding)}
+                    </span>
                   </div>
-
-                  <div className="data-block">
-                    <div className="section-title">DNS &amp; Mail Configuration</div>
-                    <div className="data-row">
-                      <span className="data-label">DNS Status</span>
-                      <span>{facts?.dns_status || 'Unknown'}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Mail Servers (MX)</span>
-                      <span>{facts?.mx_records?.join(', ') || 'None'}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">SPF / DMARC</span>
-                      <span>
-                        {facts?.spf || facts?.dmarc
-                          ? `${facts.spf ? 'SPF ' : ''}${facts.dmarc ? 'DMARC' : ''}`.trim()
-                          : 'Missing / Not configured'}
-                      </span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">TLS Issuer</span>
-                      <span>{facts?.tls_issuer || 'None'}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">TLS Validity</span>
-                      <span>
-                        {facts?.tls_not_before && facts?.tls_not_after
-                          ? `${facts.tls_not_before.slice(0, 10)} → ${facts.tls_not_after.slice(0, 10)}`
-                          : 'No certificate'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="data-block">
-                    <div className="section-title">Confidence &amp; Business Impact</div>
-                    <div className="data-row">
-                      <span className="data-label">Evidence Confidence</span>
-                      <span>
-                        {activeFinding.confidence_score != null
-                          ? `${activeFinding.confidence_score}/100 (${activeFinding.confidence_level || 'UNKNOWN'})`
-                          : 'Not scored'}
-                      </span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Impact Level</span>
-                      <span>{impact?.impact_level || 'Low'}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Financial Exposure</span>
-                      <span>{impact?.financial_exposure_level || 'Minimal'}</span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Harm Categories</span>
-                      <span>
-                        {impact?.harm_categories?.length
-                          ? impact.harm_categories.join(', ')
-                          : 'Brand typo'}
-                      </span>
-                    </div>
-                    <div className="data-row">
-                      <span className="data-label">Recommended Action</span>
-                      <span>
-                        {impact?.recommended_remediation?.[0] || 'Continue passive monitoring'}
-                      </span>
-                    </div>
+                  <div className="specimen-fact">
+                    <span className="specimen-fact-label">Domain Age</span>
+                    <span className="specimen-fact-value">
+                      {facts?.created_days_ago != null
+                        ? `${facts.created_days_ago} Days`
+                        : 'Unregistered'}
+                    </span>
                   </div>
                 </div>
 
-                <div className="data-block demo-gap-top">
-                  <div className="section-title">Observed Risk Signals</div>
-                  {activeFinding.signals.map((sig) => (
-                    <div key={sig.key} className="demo-signal-item">
-                      <div className="demo-signal-left">
-                        <ShieldAlert
-                          size={13}
-                          className="demo-signal-icon"
-                          data-tone={activeFinding.tier}
-                          aria-hidden="true"
-                        />
-                        <div>
-                          <div className="demo-signal-label">{sig.label}</div>
-                          <div className="demo-signal-evidence">{sig.evidence}</div>
-                        </div>
+                {/* Tier 3: Top Risk Findings */}
+                <div className="specimen-proof-signals">
+                  <div className="specimen-signals-list">
+                    {topSignals.map((sig) => (
+                      <div key={sig.key} className="specimen-signal-row">
+                        <span className="specimen-signal-label">{sig.label}</span>
+                        <span className="specimen-signal-pts">+{sig.points}</span>
                       </div>
-                      <span className="demo-signal-pts">+{sig.points}</span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
-          )}
+          ) : (
+            <div id="demo-workbench-shell" className="demo-wb-shell">
+              {tab === 'map' && (
+                <div className="demo-wb-map-wrap">
+                  <WorldThreatMap
+                    geo={DEMO_EXAMPLE_SCAN.geo}
+                    inspectedCountry={inspectedCountry}
+                    onSelectCountry={setInspectedCountry}
+                    onSelectDomain={(domainName) => {
+                      setSelectedDomain(domainName);
+                      setTab('domains');
+                    }}
+                  />
+                </div>
+              )}
 
-          {tab === 'map' && (
-            <div className="demo-wb-map-wrap">
-              <WorldThreatMap
-                geo={DEMO_EXAMPLE_SCAN.geo}
-                inspectedCountry={inspectedCountry}
-                onSelectCountry={setInspectedCountry}
-                onSelectDomain={(domainName) => {
-                  setSelectedDomain(domainName);
-                  setTab('domains');
-                }}
-              />
+              {tab === 'servers' && (
+                <div className="demo-wb-table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>IP</th>
+                        <th>Provider / ASN</th>
+                        <th>Region</th>
+                        <th>Linked Lookalikes</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {serverRows.map((row) => (
+                        <tr key={row.ip}>
+                          <td className="demo-ip">{row.ip}</td>
+                          <td>{row.providerAsn}</td>
+                          <td className="demo-region-cell">{row.region}</td>
+                          <td>
+                            <div className="matrix-domain-links">
+                              {row.domains.map((domainName) => (
+                                <button
+                                  key={domainName}
+                                  type="button"
+                                  className="matrix-domain-chip"
+                                  onClick={() => {
+                                    setSelectedDomain(domainName);
+                                    setTab('domains');
+                                  }}
+                                >
+                                  {domainName}
+                                </button>
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
-
-          {tab === 'servers' && (
-            <div className="demo-wb-table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>IP Address</th>
-                    <th>Hosting Provider</th>
-                    <th>Country</th>
-                    <th>Role</th>
-                    <th>Mapped Domains</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {DEMO_EXAMPLE_SCAN.clusters.map((c) => (
-                    <tr key={c.ip + c.asn}>
-                      <td className="demo-ip">{c.ip}</td>
-                      <td>
-                        {c.org} ({c.asn})
-                      </td>
-                      <td>{c.country}</td>
-                      <td>{c.role}</td>
-                      <td>
-                        <div className="matrix-domain-links">
-                          {c.members.map((m) => (
-                            <button
-                              key={m.domain}
-                              type="button"
-                              className="matrix-domain-chip"
-                              onClick={() => {
-                                setSelectedDomain(m.domain);
-                                setTab('domains');
-                              }}
-                            >
-                              {m.domain}
-                            </button>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

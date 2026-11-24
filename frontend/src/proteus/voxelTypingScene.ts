@@ -4,17 +4,17 @@ import * as THREE from 'three';
 const _vA = new THREE.Vector3();
 
 const PALETTE = {
-  bg: 0x0d0d0d,
-  face: 0xf3f4f8,
-  subFace: 0xb6c0d2,
-  extrudeTop: 0x4246ce,
-  extrudeBottom: 0x1b1e63,
-  cursor: 0x3fd1cb,
+  bg: 0x07080a,
+  face: 0xf8fafc,
+  subFace: 0x94a3b8,
+  extrudeTop: 0x38bdf8,
+  extrudeBottom: 0x172044,
+  cursor: 0x38bdf8,
 };
 
-const FONT_SPEC_BOLD = '700 172px "Poppins", "Inter", system-ui, sans-serif';
-const FONT_SPEC_SUB = '500 172px "Poppins", "Inter", system-ui, sans-serif';
-const SUBLINE_SCALE = 0.38;
+const FONT_SPEC_BOLD = '800 172px "Syne", "Manrope", system-ui, sans-serif';
+const FONT_SPEC_SUB = '500 172px "Manrope", system-ui, sans-serif';
+const SUBLINE_SCALE = 0.36;
 const WORLD_PER_PX = 1 / 26;
 const EXTRUDE_LAYERS = 6;
 const EXTRUDE_STEP_Z = 0.15;
@@ -175,19 +175,35 @@ export interface KineticTypingHandle {
   dispose: () => void;
 }
 
+export interface KineticSceneOptions {
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
+}
+
 export function createVoxelTypingScene(
   mountEl: HTMLElement,
-  initialText = ''
-): KineticTypingHandle {
+  initialText = '',
+  options: KineticSceneOptions = {}
+): KineticTypingHandle | null {
   const isSoftwareGl = detectSoftwareWebGL();
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    return null;
+  }
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.bg);
-  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.006);
+  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.0065);
 
   let viewportW = Math.max(320, mountEl.clientWidth || 1280);
   let viewportH = Math.max(320, mountEl.clientHeight || 720);
@@ -195,12 +211,8 @@ export function createVoxelTypingScene(
   const camera = new THREE.PerspectiveCamera(38, viewportW / viewportH, 0.1, 350);
   camera.position.set(0, 0, 56);
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: !isSoftwareGl,
-    powerPreference: 'high-performance',
-  });
   renderer.setSize(viewportW, viewportH);
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -212,28 +224,34 @@ export function createVoxelTypingScene(
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const sharedPlaneGeo = new THREE.PlaneGeometry(1, 1);
 
-  // Subtle architectural floor plane + grid for spatial grounding
-  const gridHelper = new THREE.GridHelper(220, 44, 0x2f2b28, 0x181615);
-  gridHelper.position.set(0, -14.5, -10);
-  scene.add(gridHelper);
-
-  // Minimal deep-field indigo accent horizon line
-  const lineGeo = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(-90, -14.48, -10),
-    new THREE.Vector3(90, -14.48, -10),
-  ]);
-  const lineMat = new THREE.LineBasicMaterial({
-    color: PALETTE.extrudeTop,
+  // Subtle ambient spatial telemetry field (pre-allocated buffer, zero GC)
+  const particleCount = isSoftwareGl ? 64 : 140;
+  const particlePositions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    const t = i / particleCount;
+    const angle = i * 2.3999632;
+    const radius = 14 + (i % 19) * 2.4;
+    particlePositions[i * 3] = Math.cos(angle) * radius * 1.45;
+    particlePositions[i * 3 + 1] = ((t * 17) % 1 - 0.5) * 24;
+    particlePositions[i * 3 + 2] = -6 - (i % 11) * 2.6;
+  }
+  const particleGeo = new THREE.BufferGeometry();
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+  const particleMat = new THREE.PointsMaterial({
+    color: 0x7dd3fc,
+    size: 0.22,
     transparent: true,
-    opacity: 0.35,
+    opacity: 0.38,
+    sizeAttenuation: true,
   });
-  const horizonLine = new THREE.Line(lineGeo, lineMat);
-  scene.add(horizonLine);
+  const signalField = new THREE.Points(particleGeo, particleMat);
+  scene.add(signalField);
 
   const textGroup = new THREE.Group();
+  textGroup.position.z = -14;
   scene.add(textGroup);
 
-  // Sleek #3FD1CB 3D Vertical Cursor Bar
+  // Sleek #D4F847 3D Vertical Cursor Bar
   const cursorGeo = new THREE.BoxGeometry(0.32, 5.4, 0.85);
   const cursorMat = new THREE.MeshBasicMaterial({
     color: PALETTE.cursor,
@@ -251,7 +269,7 @@ export function createVoxelTypingScene(
 
   let targetCamX = 0;
   let targetCamY = 0;
-  let targetGroupZ = 0;
+  let targetGroupZ = -14;
   let cursorTargetX = 0;
   let cursorTargetY = 0;
   let cursorTargetScale = 1;
@@ -296,7 +314,7 @@ export function createVoxelTypingScene(
       prevChar,
       ch,
       fontSpec,
-      isSubLine ? 0.52 : 0
+      isSubLine ? 0.52 : -0.18
     );
     const kernedAdvance = rawAdvance * baseScale;
 
@@ -398,11 +416,13 @@ export function createVoxelTypingScene(
     }
 
     const isProteusLockup = activeText.startsWith('PROTEUS');
-    const lineHeight = 7.4;
+    const lineHeight = 6.8;
     const totalLines = lines.length;
     const startY = isProteusLockup
-      ? 2.8
-      : ((totalLines - 1) * lineHeight) * 0.5 + 0.8;
+      ? totalLines > 1
+        ? 2.1
+        : 0
+      : ((totalLines - 1) * lineHeight) * 0.5;
 
     let maxLineWidth = isProteusLockup ? 28 : 0;
 
@@ -442,16 +462,23 @@ export function createVoxelTypingScene(
 
     if (activeActors.length === 0) {
       cursorTargetX = 0;
-      cursorTargetY = isProteusLockup ? 2.8 : 0.8;
+      cursorTargetY = 0;
       cursorTargetScale = 1;
     }
 
-    // Fit camera distance cleanly to the widest line across desktop & mobile
+    // Fit camera distance so display typography sits comfortably inside ~44%-48% width with generous side margins
     const aspect = Math.max(0.5, viewportW / Math.max(1, viewportH));
     const fovRad = THREE.MathUtils.degToRad(camera.fov * 0.5);
-    const desiredSpan = Math.max(24, maxLineWidth + 10);
-    const neededDist = (desiredSpan * 0.52) / Math.max(0.24, Math.tan(fovRad) * aspect);
-    targetGroupZ = Math.min(6, 56 - Math.max(52, neededDist));
+    const targetWidthFill = viewportW < 640 ? 0.76 : 0.46;
+    const targetHeightFill = totalLines > 1 ? 0.32 : 0.21;
+    const desiredSpan = Math.max(28, maxLineWidth);
+    const desiredHeight = totalLines > 1 ? 14.5 : 7.5;
+    const horizDist =
+      desiredSpan / (2 * targetWidthFill * Math.tan(fovRad) * aspect);
+    const vertDist =
+      desiredHeight / (2 * targetHeightFill * Math.tan(fovRad));
+    const neededDist = Math.max(74, horizDist, vertDist);
+    targetGroupZ = Math.min(-16, 56 - neededDist);
   }
 
   function retireActor(actor: LetterActor) {
@@ -574,43 +601,66 @@ export function createVoxelTypingScene(
   mountEl.addEventListener('pointerleave', onPointerLeave);
 
   let disposed = false;
+  let contextLost = false;
   let frameId = 0;
   let isVisible = true;
   let elapsedTotal = 0;
   const clock = new THREE.Clock();
 
+  function handleContextLost(e: Event) {
+    e.preventDefault();
+    contextLost = true;
+    cancelAnimationFrame(frameId);
+    clearTimeout(frameId);
+    options.onContextLost?.();
+  }
+
+  function handleContextRestored() {
+    contextLost = false;
+    options.onContextRestored?.();
+    if (!disposed && isVisible) {
+      clock.getDelta();
+      tick();
+    }
+  }
+
+  renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+  renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
+
   function afterDraw(cb: () => void) {
-    if (disposed) return;
+    if (disposed || contextLost) return;
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
     if (sync && gl.flush) {
       gl.flush();
       const poll = () => {
-        if (disposed) return;
+        if (disposed || contextLost) return;
         const status = gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (status === gl.UNSIGNALED) frameId = window.setTimeout(poll, 4);
+        if (status === gl.UNSIGNALED) frameId = window.setTimeout(poll, 5);
         else {
           gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 16);
+          frameId = window.setTimeout(cb, 65);
         }
       };
-      frameId = window.setTimeout(poll, 4);
+      frameId = window.setTimeout(poll, 5);
     } else {
-      frameId = window.setTimeout(cb, 20);
+      frameId = window.setTimeout(cb, 65);
     }
   }
 
   function tick() {
-    if (disposed) return;
+    if (disposed || contextLost) return;
     const dt = Math.min(0.033, clock.getDelta());
     elapsedTotal += dt;
 
-    // Subtle pointer camera parallax revealing cobalt 3D letter extrusion
+    // Subtle pointer camera parallax revealing sculpted 3D letter extrusion
     camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 5.5, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 5.5, dt);
     _vA.set(0, 0, 0);
     camera.lookAt(_vA);
 
+    signalField.rotation.y = Math.sin(elapsedTotal * 0.08) * 0.08;
+    signalField.position.x = -camera.position.x * 0.18;
     textGroup.position.z = THREE.MathUtils.damp(textGroup.position.z, targetGroupZ, 6.2, dt);
 
     // Update active glyphs
@@ -674,7 +724,7 @@ export function createVoxelTypingScene(
     );
     cursorMesh.visible = Math.floor(elapsedTotal * 2.2) % 2 === 0;
 
-    if (isVisible) {
+    if (isVisible && !isDocHidden) {
       renderer.render(scene, camera);
       if (isSoftwareGl) {
         afterDraw(() => {
@@ -700,7 +750,7 @@ export function createVoxelTypingScene(
 
   const intersectionObserver = new IntersectionObserver((entries) => {
     const nextVisible = entries[0]?.isIntersecting ?? true;
-    const wasPaused = !isVisible && nextVisible;
+    const wasPaused = (!isVisible || isDocHidden) && nextVisible && !document.hidden;
     isVisible = nextVisible;
     if (wasPaused && !disposed) {
       clock.getDelta();
@@ -708,6 +758,21 @@ export function createVoxelTypingScene(
     }
   });
   intersectionObserver.observe(mountEl);
+
+  let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
+  function onVisibilityChange() {
+    isDocHidden = document.hidden;
+    if (isDocHidden) {
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+    } else if (!disposed && !contextLost && isVisible) {
+      clock.getDelta();
+      tick();
+    }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
 
   // Pre-warm glyph textures for marketing headline characters to eliminate mid-animation hitches
   for (const ch of 'PROTEUSDECPIONHAS. ') {
@@ -718,7 +783,9 @@ export function createVoxelTypingScene(
   }
 
   if (!isSoftwareGl) renderer.compile(scene, camera);
-  tick();
+  if (!isDocHidden) {
+    tick();
+  }
 
   return {
     setText,
@@ -729,8 +796,13 @@ export function createVoxelTypingScene(
       clearTimeout(frameId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       mountEl.removeEventListener('pointermove', onPointerMove);
       mountEl.removeEventListener('pointerleave', onPointerLeave);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
 
       for (const a of activeActors) {
         a.frontMat?.dispose();
@@ -748,8 +820,8 @@ export function createVoxelTypingScene(
       sharedPlaneGeo.dispose();
       cursorGeo.dispose();
       cursorMat.dispose();
-      lineGeo.dispose();
-      lineMat.dispose();
+      particleGeo.dispose();
+      particleMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mountEl) {
         mountEl.removeChild(renderer.domElement);

@@ -1,19 +1,79 @@
-// Development-only integration probe. Not part of `node --test tests`.
+// Development integration probe. Not part of `npm test`.
 //
-// Requires the real FastAPI backend on 127.0.0.1:8000 and the Vite dev server
-// on 127.0.0.1:3000. Run with: npm run test:integration
+// Requires the real FastAPI backend on 127.0.0.1:8000 (with PostgreSQL running)
+// and the Vite dev server on 127.0.0.1:3000. Run with:
+//   npm --prefix frontend run test:integration
 //
-// The scan uses the offline fixture path (online_enrich=false,
-// inspect_websites=false) so results are repeatable and do not depend on
-// public domains. A live SCAN with website inspection is intentionally not
-// triggered here because it would contact external hosts and create
-// screenshots; the screenshot route is tested for a missing reference.
+// Always verifies SPA serving, proxy routing, and CP2-CP4 unauthenticated JSON
+// rejection. When PROTEUS_TEST_EMAIL and PROTEUS_TEST_PASSWORD are set, logs in
+// via /api/auth/login and exercises an offline-fixture scan end-to-end
+// (online_enrich=false, inspect_websites=false) without touching external hosts.
 import assert from 'node:assert/strict';
 
-const BASE = 'http://127.0.0.1:3000';
+const BASE = (process.env.PROTEUS_FRONTEND_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+const TEST_EMAIL = process.env.PROTEUS_TEST_EMAIL || '';
+const TEST_PASSWORD = process.env.PROTEUS_TEST_PASSWORD || '';
+const TEST_ORG_ID = process.env.PROTEUS_ORGANIZATION_ID || '';
 
-async function req(path, init) {
-  const res = await fetch(BASE + path, init);
+class CookieJar {
+  constructor() {
+    this.cookies = new Map();
+  }
+
+  absorb(res) {
+    const setCookies =
+      typeof res.headers.getSetCookie === 'function'
+        ? res.headers.getSetCookie()
+        : res.headers.get('set-cookie')
+          ? [res.headers.get('set-cookie')]
+          : [];
+    for (const raw of setCookies) {
+      if (!raw) continue;
+      const [pair] = raw.split(';');
+      const idx = pair.indexOf('=');
+      if (idx <= 0) continue;
+      const name = pair.slice(0, idx).trim();
+      const val = pair.slice(idx + 1).trim();
+      if (val) {
+        this.cookies.set(name, val);
+      } else {
+        this.cookies.delete(name);
+      }
+    }
+  }
+
+  header() {
+    return Array.from(this.cookies.entries())
+      .map(([k, v]) => `${k}=${v}`)
+      .join('; ');
+  }
+
+  csrfToken() {
+    const raw =
+      this.cookies.get('proteus_csrf') || this.cookies.get('__Host-proteus_csrf') || '';
+    return raw ? decodeURIComponent(raw) : '';
+  }
+}
+
+const jar = new CookieJar();
+
+async function req(path, init = {}) {
+  const headers = new Headers(init.headers || {});
+  const cookieHeader = jar.header();
+  if (cookieHeader && !headers.has('cookie')) {
+    headers.set('cookie', cookieHeader);
+  }
+  const method = (init.method || 'GET').toUpperCase();
+  if (method !== 'GET' && !headers.has('origin')) {
+    headers.set('origin', BASE);
+  }
+  const csrf = jar.csrfToken();
+  if (method !== 'GET' && csrf && !headers.has('x-csrf-token')) {
+    headers.set('x-csrf-token', csrf);
+  }
+
+  const res = await fetch(BASE + path, { ...init, headers });
+  jar.absorb(res);
   const text = await res.text();
   return { res, text, ct: res.headers.get('content-type') || '' };
 }
@@ -22,7 +82,7 @@ function isJson(ct) {
   return /application\/json/i.test(ct);
 }
 
-const report = { checks: [], scanId: null };
+const report = { checks: [], scanId: null, organizationId: null, authenticatedMode: false };
 
 function record(name, detail) {
   report.checks.push({ name, ...detail });
@@ -39,20 +99,95 @@ function record(name, detail) {
   record('vite serves React entry document', { status: res.status, contentType: ct });
 }
 
-// 2. Unknown API route must hit FastAPI, not the SPA fallback
+// 2. Non-API routes use Vite SPA fallback
 {
-  const { res, text, ct } = await req('/api/scan/00000000-0000-0000-0000-000000000000/status');
-  assert.equal(res.status, 404);
-  assert.ok(isJson(ct), `expected JSON, got ${ct}`);
-  assert.doesNotMatch(text, /<div id="root">/);
-  record('unknown API path proxied to FastAPI (JSON 404)', { status: res.status, contentType: ct });
+  const { res, text, ct } = await req('/workbench');
+  assert.equal(res.status, 200);
+  assert.match(ct, /text\/html/i);
+  assert.match(text, /<div id="root"><\/div>/);
+  record('SPA fallback serves index.html for /workbench', { status: res.status });
 }
 
-// 3. Scan creation through the proxy
+// 3. Unauthenticated API calls must reach FastAPI as JSON 401 (never SPA HTML)
+{
+  const { res, text, ct } = await req('/api/scan/00000000-0000-0000-0000-000000000000/status');
+  assert.equal(res.status, 401);
+  assert.ok(isJson(ct), `expected JSON, got ${ct}`);
+  assert.doesNotMatch(text, /<div id="root">/);
+  record('unauthenticated scan status rejected as JSON 401', { status: res.status, contentType: ct });
+}
+
 {
   const { res, text, ct } = await req('/api/scan', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      brand: 'acmecorp.com',
+      scan_pass: 1,
+      online_enrich: false,
+      inspect_websites: false,
+    }),
+  });
+  assert.equal(res.status, 401);
+  assert.ok(isJson(ct), `expected JSON, got ${ct}`);
+  assert.doesNotMatch(text, /<div id="root">/);
+  record('unauthenticated POST /api/scan rejected as JSON 401', { status: res.status });
+}
+
+if (!TEST_EMAIL || !TEST_PASSWORD) {
+  console.log(
+    'SKIP authenticated scan/export integration checks :: Set PROTEUS_TEST_EMAIL and PROTEUS_TEST_PASSWORD to run authenticated fixture scan checks.'
+  );
+  console.log(JSON.stringify({ summary: report }, null, 2));
+  process.exit(0);
+}
+
+report.authenticatedMode = true;
+
+// 4. Authenticate via /api/auth/login
+{
+  const { res, text, ct } = await req('/api/auth/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: TEST_EMAIL, password: TEST_PASSWORD }),
+  });
+  assert.equal(res.status, 200, `Login failed (${res.status}): ${text}`);
+  assert.ok(isJson(ct));
+  assert.ok(jar.cookies.has('proteus_session') || jar.cookies.has('__Host-proteus_session'));
+  assert.ok(jar.csrfToken(), 'expected CSRF cookie after login');
+  record('authenticated via /api/auth/login', { status: res.status });
+}
+
+// 5. Select active organization
+{
+  const { res, text, ct } = await req('/api/organizations');
+  assert.equal(res.status, 200, text);
+  assert.ok(isJson(ct));
+  const orgs = JSON.parse(text);
+  assert.ok(Array.isArray(orgs) && orgs.length > 0, 'expected at least one active organization');
+  const chosen = TEST_ORG_ID ? orgs.find((o) => o.id === TEST_ORG_ID) : orgs[0];
+  assert.ok(chosen, `organization ${TEST_ORG_ID} not found`);
+  report.organizationId = chosen.id;
+  record('loaded active organization', { organizationId: chosen.id, role: chosen.role });
+}
+
+// 6. Unknown scan ID as authenticated user returns JSON 404
+{
+  const { res, text, ct } = await req('/api/scan/00000000-0000-0000-0000-000000000000/status');
+  assert.equal(res.status, 404, text);
+  assert.ok(isJson(ct));
+  assert.doesNotMatch(text, /<div id="root">/);
+  record('unknown scan status returns JSON 404', { status: res.status });
+}
+
+// 7. Fixture scan creation through the proxy
+{
+  const { res, text, ct } = await req('/api/scan', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-organization-id': report.organizationId,
+    },
     body: JSON.stringify({
       brand: 'acmecorp.com',
       scan_pass: 1,
@@ -66,10 +201,10 @@ function record(name, detail) {
   assert.ok(body.scan_id);
   assert.ok(['pending', 'running'].includes(body.status));
   report.scanId = body.scan_id;
-  record('scan creation reaches /api/scan', { status: res.status, scanStatus: body.status });
+  record('fixture scan created via /api/scan', { status: res.status, scanStatus: body.status });
 }
 
-// 4. Status polling through the proxy
+// 8. Status polling through the proxy
 {
   let last;
   for (let i = 0; i < 240; i++) {
@@ -84,14 +219,13 @@ function record(name, detail) {
   assert.equal(typeof last.progress_pct, 'number');
   assert.ok(last.domains_total > 0);
   assert.ok(last.domains_processed <= last.domains_total);
-  record('scan status polling reaches /api/scan/{id}/status', {
+  record('scan status polling completed', {
     finalStatus: last.status,
     progress: `${last.domains_processed}/${last.domains_total}`,
-    steps: last.current_step,
   });
 }
 
-// 5. Results retrieval through the proxy
+// 9. Results retrieval through the proxy
 let results;
 {
   const { res, text, ct } = await req(`/api/scan/${report.scanId}/results`);
@@ -99,12 +233,10 @@ let results;
   assert.ok(isJson(ct));
   results = JSON.parse(text);
   assert.equal(results.scan_id, report.scanId);
-  assert.ok(Array.isArray(results.findings));
-  assert.ok(results.findings.length > 0);
+  assert.ok(Array.isArray(results.findings) && results.findings.length > 0);
   assert.ok(results.findings.every((f) => f.candidate && f.candidate.domain));
   assert.ok('impact' in results && 'clusters' in results);
-  record('results retrieval reaches /api/scan/{id}/results', {
-    status: res.status,
+  record('results retrieved from /api/scan/{id}/results', {
     findings: results.findings.length,
     clusters: results.clusters.length,
     tiers: results.tiers,
@@ -113,7 +245,7 @@ let results;
 
 const domain = results.findings[0].candidate.domain;
 
-// 6. CSV export through the proxy
+// 10. CSV / JSON / MISP / Takedown exports through the proxy
 {
   const { res, text, ct } = await req(`/api/export/csv?scan_id=${report.scanId}`);
   assert.equal(res.status, 200, text);
@@ -121,10 +253,9 @@ const domain = results.findings[0].candidate.domain;
   const header = text.split(/\r?\n/)[0];
   assert.match(header, /domain/);
   assert.match(header, /confidence_score/);
-  record('CSV export reaches /api/export/csv', { status: res.status, columns: header.split(',').length });
+  record('CSV export succeeded', { columns: header.split(',').length });
 }
 
-// 7. JSON export through the proxy
 {
   const { res, text, ct } = await req(`/api/export/json?scan_id=${report.scanId}`);
   assert.equal(res.status, 200, text);
@@ -132,13 +263,9 @@ const domain = results.findings[0].candidate.domain;
   const body = JSON.parse(text);
   assert.ok(Array.isArray(body.findings));
   assert.ok(Array.isArray(body.clusters));
-  record('JSON export reaches /api/export/json', {
-    status: res.status,
-    findings: body.findings.length,
-  });
+  record('JSON export succeeded', { findings: body.findings.length });
 }
 
-// 8. MISP export through the proxy
 {
   const { res, text, ct } = await req(
     `/api/export/misp/${encodeURIComponent(domain)}?scan_id=${report.scanId}`
@@ -147,58 +274,43 @@ const domain = results.findings[0].candidate.domain;
   assert.ok(isJson(ct));
   const body = JSON.parse(text);
   assert.ok(body.Event || body.event || body.Attribute || body.attributes);
-  record('MISP export reaches /api/export/misp/{domain}', { status: res.status });
+  record('MISP export succeeded', { status: res.status });
 }
 
-// 9. Takedown endpoint through the proxy. FastAPI may reject a non-eligible
-// finding; the requirement is that the request reaches FastAPI and surfaces a
-// structured error rather than Vite HTML or fabricated success.
 {
   const { res, text, ct } = await req(
     `/api/takedown/${encodeURIComponent(domain)}?channel=${encodeURIComponent('Domain Registrar')}&scan_id=${report.scanId}`
   );
   assert.ok([200, 400, 404, 409, 422].includes(res.status), text);
-  assert.ok(isJson(ct), `expected JSON, got ${ct}`);
+  assert.ok(isJson(ct));
   assert.doesNotMatch(text, /<div id="root">/);
-  record('takedown reaches /api/takedown/{domain} and surfaces API status', {
-    status: res.status,
-    body: text.slice(0, 160),
-  });
+  record('takedown endpoint returned structured API JSON', { status: res.status });
 }
 
-// 10. Screenshot route through the proxy (no valid ref in offline scan)
+// 11. Screenshot 404 & scan validation error checks
 {
   const { res, text, ct } = await req(
     `/api/screenshot/${report.scanId}/opaque-reference-that-does-not-exist`
   );
   assert.equal(res.status, 404);
-  assert.ok(isJson(ct), `expected JSON, got ${ct}`);
+  assert.ok(isJson(ct));
   assert.doesNotMatch(text, /<div id="root">/);
-  record('screenshot path reaches /api/screenshot/{scan_id}/{reference_id}', {
-    status: res.status,
-  });
+  record('missing screenshot ref returns JSON 404', { status: res.status });
 }
 
-// 11. Input validation errors are surfaced from FastAPI, not masked
 {
   const { res, text, ct } = await req('/api/scan', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      'x-organization-id': report.organizationId,
+    },
     body: JSON.stringify({ brand: '', scan_pass: 9 }),
   });
   assert.ok([400, 422].includes(res.status), text);
   assert.ok(isJson(ct));
   assert.doesNotMatch(text, /<div id="root">/);
-  record('API validation errors surface as JSON', { status: res.status });
-}
-
-// 12. Non-API routes still use Vite SPA fallback
-{
-  const { res, text, ct } = await req('/workbench');
-  assert.equal(res.status, 200);
-  assert.match(ct, /text\/html/i);
-  assert.match(text, /<div id="root"><\/div>/);
-  record('SPA fallback still serves index.html for non-API routes', { status: res.status });
+  record('input validation error returns JSON 4xx', { status: res.status });
 }
 
 console.log(JSON.stringify({ summary: report }, null, 2));

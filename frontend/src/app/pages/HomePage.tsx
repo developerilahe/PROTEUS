@@ -1,6 +1,6 @@
 /**
- * Public home route: 3D hero, interactive example dashboard, scanner, then the
- * capability/packaging sections.
+ * Public home route: kinetic 3D hero, interactive specimen,
+ * scanner workbench, and minimal editorial architecture/licensing index.
  *
  * A scan started here navigates to `/scan/{id}` once the backend returns an
  * id, so the workspace is addressable, refreshable and shareable.
@@ -11,7 +11,14 @@ import { ProteusVoxelHero } from '../../components/ProteusVoxelHero.tsx';
 import { DemoDashboardPreview } from '../../components/DemoDashboardPreview.tsx';
 import { ProteusLandingSections } from '../../components/ProteusLandingSections.tsx';
 import { ProteusWorkbench } from '../../components/ProteusWorkbench.tsx';
+import { ScannerCenterpiece } from '../../components/ScannerCenterpiece.tsx';
 import { navigate } from '../router.tsx';
+
+function scrollToSpecimen(): void {
+  document
+    .getElementById('demo-dashboard')
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 function scrollToScanner(): void {
   document
@@ -25,22 +32,24 @@ function scrollToScanner(): void {
 
 export function HomePage(): ReactNode {
   return (
-    <>
-      <h1 className="sr-only">PROTEUS — brand impersonation and phishing detection</h1>
-
-      <ProteusVoxelHero />
+    <div className="proteus-home-canvas">
+      <ProteusVoxelHero onScrollToSpecimen={scrollToSpecimen} />
 
       <DemoDashboardPreview onJumpToScanner={scrollToScanner} />
 
-      <ProteusWorkbench
-        onScanStart={(scanId) => navigate(`/scan/${encodeURIComponent(scanId)}`)}
-        onBackTo3D={() => navigate('/how-it-works')}
-      />
+      <div className="proteus-scanner-band">
+        <ScannerCenterpiece>
+          <ProteusWorkbench
+            onScanStart={(scanId) => navigate(`/scan/${encodeURIComponent(scanId)}`)}
+            onBackTo3D={() => navigate('/how-it-works')}
+          />
+        </ScannerCenterpiece>
+      </div>
 
       <ProteusLandingSections
         onSelectScanner={scrollToScanner}
         onOpenHowItWorks={() => navigate('/how-it-works')}
       />
-    </>
+    </div>
   );
 }

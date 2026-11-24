@@ -21,9 +21,13 @@ async function serversAreUp() {
   try {
     const [vite, api] = await Promise.all([
       get(`${VITE}/`),
-      get(`${FASTAPI}/api/scan/${MISSING_SCAN}/status`),
+      get(`${FASTAPI}/openapi.json`),
     ]);
-    return vite.status === 200 && [401, 404].includes(api.status);
+    return (
+      vite.status === 200 &&
+      api.status === 200 &&
+      /PROTEUS/i.test(api.text)
+    );
   } catch {
     return false;
   }
