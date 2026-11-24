@@ -136,13 +136,52 @@ interface RectBox {
   y2: number;
 }
 
-function boxesOverlap(a: RectBox, b: RectBox, pad = 12): boolean {
+function boxesOverlap(a: RectBox, b: RectBox, pad = 14): boolean {
   return !(
     a.x2 + pad < b.x1 ||
     a.x1 - pad > b.x2 ||
     a.y2 + pad < b.y1 ||
     a.y1 - pad > b.y2
   );
+}
+
+function segmentIntersectsBox(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  box: RectBox,
+  pad = 4
+): boolean {
+  const minX = box.x1 - pad;
+  const maxX = box.x2 + pad;
+  const minY = box.y1 - pad;
+  const maxY = box.y2 + pad;
+  let t0 = 0;
+  let t1 = 1;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const checks: [number, number][] = [
+    [-dx, x1 - minX],
+    [dx, maxX - x1],
+    [-dy, y1 - minY],
+    [dy, maxY - y1],
+  ];
+  for (const [p, q] of checks) {
+    if (Math.abs(p) < 1e-6) {
+      if (q < 0) return false;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return t0 <= t1;
 }
 
 function computeLabelBox(
@@ -177,8 +216,10 @@ interface LabelCandidate {
 
 const RADIAL_CANDIDATES: LabelCandidate[] = (() => {
   const list: LabelCandidate[] = [];
-  const radii = [24, 46, 70, 96];
-  const anglesDeg = [-90, -145, -35, 180, 0, 145, 35, 90, -115, -65, 115, 65];
+  const radii = [26, 48, 74, 102, 130];
+  const anglesDeg = [
+    -90, -145, -35, 180, 0, 145, 35, 90, -115, -65, 115, 65, -165, -15, 165, 15,
+  ];
   for (const rad of radii) {
     for (const deg of anglesDeg) {
       const th = (deg * Math.PI) / 180;
@@ -293,15 +334,15 @@ export function WorldThreatMap({
       y2: p.y + p.r + 6,
     }));
 
-    return rawPins.map((pin) => {
+    return rawPins.map((pin, pinIdx) => {
       const labelText = `${pin.geo.code} · ${pin.geo.count}`;
-      const labelW = Math.max(52, labelText.length * 7.6);
+      const labelW = Math.max(58, labelText.length * 7.8 + 8);
 
       // Detect nearby cluster centroid so crowded pins fan cleanly outward
       const neighbors = rawPins.filter(
         (other) =>
           other.geo.code !== pin.geo.code &&
-          Math.hypot(other.x - pin.x, other.y - pin.y) < 88
+          Math.hypot(other.x - pin.x, other.y - pin.y) < 110
       );
 
       let outX = 0;
@@ -325,21 +366,23 @@ export function WorldThreatMap({
 
       // Rank candidates: prefer closer labels unless crowded, then align outward from cluster
       const rankedCandidates = [...RADIAL_CANDIDATES].sort((a, b) => {
-        const aMinDist = neighbors.length > 0 && a.dist < 36 ? 1 : 0;
-        const bMinDist = neighbors.length > 0 && b.dist < 36 ? 1 : 0;
+        const aMinDist = neighbors.length > 0 && a.dist < 42 ? 1 : 0;
+        const bMinDist = neighbors.length > 0 && b.dist < 42 ? 1 : 0;
         if (aMinDist !== bMinDist) return aMinDist - bMinDist;
 
         const aAlign = a.ux * outX + a.uy * outY;
         const bAlign = b.ux * outX + b.uy * outY;
-        const aCost = a.dist - aAlign * (neighbors.length > 0 ? 44 : 8);
-        const bCost = b.dist - bAlign * (neighbors.length > 0 ? 44 : 8);
+        const aCost = a.dist - aAlign * (neighbors.length > 0 ? 48 : 8);
+        const bCost = b.dist - bAlign * (neighbors.length > 0 ? 48 : 8);
         return aCost - bCost;
       });
 
+      const fallbackAnchor: 'start' | 'middle' | 'end' =
+        outX > 0.35 ? 'start' : outX < -0.35 ? 'end' : 'middle';
       let chosen: PlacedLabel = {
-        lx: pin.x + Math.round(outX * 56),
-        ly: pin.y + Math.round(outY * 56),
-        anchor: outX > 0.35 ? 'start' : outX < -0.35 ? 'end' : 'middle',
+        lx: Math.max(24, Math.min(SVG_WIDTH - 24 - labelW, pin.x + Math.round(outX * 68))),
+        ly: Math.max(24, Math.min(SVG_HEIGHT - 20, pin.y + Math.round(outY * 68))),
+        anchor: fallbackAnchor,
         needsLeader: true,
       };
       let chosenBox = computeLabelBox(chosen.lx, chosen.ly, chosen.anchor, labelW);
@@ -350,25 +393,33 @@ export function WorldThreatMap({
         const box = computeLabelBox(lx, ly, cand.anchor, labelW);
 
         if (
-          box.x1 < 18 ||
-          box.x2 > SVG_WIDTH - 18 ||
-          box.y1 < 16 ||
-          box.y2 > SVG_HEIGHT - 16
+          box.x1 < 22 ||
+          box.x2 > SVG_WIDTH - 22 ||
+          box.y1 < 18 ||
+          box.y2 > SVG_HEIGHT - 18
         ) {
           continue;
         }
 
-        const collides = placedBoxes.some((existing) => boxesOverlap(box, existing, 12));
-        if (!collides) {
-          chosen = {
-            lx,
-            ly,
-            anchor: cand.anchor,
-            needsLeader: cand.dist > 28 || neighbors.length > 0,
-          };
-          chosenBox = box;
-          break;
-        }
+        const collides = placedBoxes.some((existing) => boxesOverlap(box, existing, 14));
+        if (collides) continue;
+
+        const leaderX =
+          cand.anchor === 'start' ? lx - 4 : cand.anchor === 'end' ? lx + 4 : lx;
+        const crossesOther = placedBoxes.some(
+          (existing, idx) =>
+            idx !== pinIdx && segmentIntersectsBox(pin.x, pin.y, leaderX, ly - 4, existing, 5)
+        );
+        if (crossesOther) continue;
+
+        chosen = {
+          lx,
+          ly,
+          anchor: cand.anchor,
+          needsLeader: cand.dist > 28 || neighbors.length > 0,
+        };
+        chosenBox = box;
+        break;
       }
 
       placedBoxes.push(chosenBox);

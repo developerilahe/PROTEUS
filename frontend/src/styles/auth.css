@@ -19,6 +19,7 @@
 
 .auth-title {
   margin: 0 0 8px;
+  font-family: var(--font-display);
   font-size: var(--fs-xl);
   line-height: var(--lh-tight);
   color: var(--text);
@@ -66,15 +67,18 @@
   font: inherit;
   font-size: var(--fs-base);
   font-weight: 600;
-  color: #fff;
+  color: #f8fafc;
   cursor: pointer;
   background: var(--accent);
-  border: 1px solid transparent;
+  border: 1px solid var(--accent-border);
   border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-halo);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .auth-submit:hover:not(:disabled) {
   background: var(--accent-hover);
+  border-color: var(--cyan);
 }
 
 .auth-submit:disabled {

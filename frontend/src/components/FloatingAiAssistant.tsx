@@ -43,9 +43,9 @@ function GeminiSparkleIcon({ size = 20 }: { size?: number }) {
           y2="22"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#a5a9ff" />
-          <stop offset="55%" stopColor="#5559e0" />
-          <stop offset="100%" stopColor="#3fd1cb" />
+          <stop offset="0%" stopColor="#e0f2fe" />
+          <stop offset="55%" stopColor="#38bdf8" />
+          <stop offset="100%" stopColor="#0284c7" />
         </linearGradient>
       </defs>
     </svg>
@@ -283,8 +283,7 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
             {messages.length === 0 ? (
               <div className="proteus-ai-fab-welcome">
                 <p className="proteus-ai-fab-welcome-text">
-                  Ask anything about PROTEUS scans, lookalike domain detection, risk scoring,
-                  DNS/RDAP/TLS telemetry, or general security questions.
+                  Ask about PROTEUS scans, lookalike detection, risk scoring, or DNS and TLS telemetry.
                 </p>
                 <div className="proteus-ai-fab-starters">
                   {STARTER_QUESTIONS.map((q) => (

@@ -38,24 +38,12 @@ export function ProteusAboutUs({
 
             <div className="about-narrative">
               <p>
-                We built <strong>PROTEUS</strong> to solve a straightforward operational problem:
-                security and fraud teams often discover lookalike domains only after phishing
-                campaigns have already reached customers. Standard domain permutation tools generate
-                long lists of theoretical typos, leaving analysts to manually check which domains
-                are actually registered, hosted, or collecting credentials.
+                <strong>PROTEUS</strong> surfaces active lookalike domains before phishing campaigns
+                reach customers—combining permutation discovery with DNS, RDAP, and TLS inspection.
               </p>
               <p>
-                PROTEUS automates that investigative workflow from end to end. Starting from a
-                single brand domain, the platform can check live DNS resolution, pull
-                RDAP registrar and age records, read certificate-transparency records, map hosting servers by
-                country and autonomous system, and draft evidence packets for registrar or
-                hosting abuse takedowns. Live lookups are opt-in and time-bounded; without them
-                the scan runs against the offline fixture.
-              </p>
-              <p>
-                Our focus is clarity and reliability. Every risk score on the platform can be
-                audited down to the exact technical signal that produced it—helping banks, fintech
-                companies, telecoms, and digital businesses act quickly with confidence.
+                Live lookups are opt-in and time-bounded; offline scans run deterministically
+                against the local fixture with every score tied directly to inspectable evidence.
               </p>
             </div>
           </div>

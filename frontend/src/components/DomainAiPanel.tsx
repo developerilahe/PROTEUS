@@ -48,9 +48,9 @@ function GeminiBrandMark() {
           y2="22"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#8b90ff" />
-          <stop offset="55%" stopColor="#4246ce" />
-          <stop offset="100%" stopColor="#3fd1cb" />
+          <stop offset="0%" stopColor="#7dd3fc" />
+          <stop offset="55%" stopColor="#38bdf8" />
+          <stop offset="100%" stopColor="#0284c7" />
         </linearGradient>
       </defs>
     </svg>

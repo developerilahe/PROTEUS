@@ -97,9 +97,7 @@ export function UrlRiskEvaluator({
           <div>
             <h3 className="view-heading">URL Risk &amp; Severity Calculator</h3>
             <p className="view-subhead">
-              Evaluate any website URL using live public DNS, RDAP registration, TLS
-              certificate-transparency data when available, IP registration location, redirect tracking, and HTML form
-              inspection. Deterministic scoring, no paid API fees.
+              Inspect any URL against DNS, RDAP registration, TLS, redirect, and form signals.
             </p>
           </div>
         </div>

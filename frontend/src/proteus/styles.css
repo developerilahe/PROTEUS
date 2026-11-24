@@ -7,22 +7,24 @@
 
 #proteus-briefing {
   --pb-void: #07080a;
-  --pb-surface: rgba(12, 15, 22, 0.92);
-  --pb-surface-2: rgba(20, 25, 35, 0.96);
-  --pb-hairline: rgba(255, 255, 255, 0.08);
-  --pb-hairline-hi: rgba(255, 255, 255, 0.16);
-  --pb-blue: #4f54e8;
-  --pb-blue-hi: #6065f5;
-  --pb-blue-text: #959bff;
-  --pb-amber: #e2a846;
-  --pb-sage: #67ad89;
-  --pb-crit: #ff7070;
-  --pb-text: #f3f5f9;
-  --pb-text-dim: #9ba7bb;
-  --pb-text-muted: #717d92;
+  --pb-surface: rgba(11, 14, 20, 0.94);
+  --pb-surface-2: rgba(19, 25, 36, 0.96);
+  --pb-hairline: rgba(148, 163, 184, 0.14);
+  --pb-hairline-hi: rgba(148, 163, 184, 0.28);
+  --pb-blue: #0c4a6e;
+  --pb-blue-hi: #075985;
+  --pb-blue-border: rgba(56, 189, 248, 0.52);
+  --pb-blue-text: #7dd3fc;
+  --pb-amber: #f59e0b;
+  --pb-sage: #34d399;
+  --pb-crit: #f87171;
+  --pb-text: #f1f5f9;
+  --pb-text-dim: #a9b5c7;
+  --pb-text-muted: #7e8b9f;
 
-  --pb-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --pb-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --pb-display: var(--font-display);
+  --pb-sans: var(--font-body);
+  --pb-mono: var(--font-data);
 
   position: relative;
   width: 100%;
@@ -128,8 +130,8 @@
 }
 
 #proteus-briefing .pb-fallback-node.is-active {
-  border-color: var(--pb-blue);
-  background-color: rgba(79, 84, 232, 0.14);
+  border-color: var(--pb-blue-border);
+  background-color: rgba(56, 189, 248, 0.1);
   color: var(--pb-text);
 }
 
@@ -282,11 +284,11 @@
 
 #proteus-briefing .pb-title {
   margin: 0;
-  font-family: var(--pb-sans);
+  font-family: var(--pb-display);
   font-size: clamp(24px, 2.25vw, 31px);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.16;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.025em;
   color: var(--pb-text);
   text-wrap: balance;
 }
@@ -438,8 +440,9 @@
 
 #proteus-briefing .pb-trace-title {
   margin: 0 0 18px;
+  font-family: var(--pb-display);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--pb-text);
@@ -657,11 +660,10 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 8px;
-  max-width: min(960px, 90vw);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  max-width: min(960px, 92vw);
+  text-align: center;
 }
 
 #proteus-briefing .pb-hover-inline-code {
@@ -682,8 +684,6 @@
 #proteus-briefing .pb-hover-inline-desc {
   font-size: 12px;
   color: var(--pb-text-dim);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* Unified Compact Floating Control Dock */
@@ -735,8 +735,8 @@
 
 #proteus-briefing .pb-step-btn.is-active {
   padding: 0 13px;
-  background-color: rgba(79, 84, 232, 0.18);
-  border-color: rgba(149, 155, 255, 0.34);
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.42);
   color: var(--pb-text);
 }
 
@@ -822,15 +822,17 @@
 
 #proteus-briefing .pb-ctrl-btn.is-primary {
   background-color: var(--pb-blue);
-  border-color: var(--pb-blue);
-  color: #ffffff;
+  border-color: var(--pb-blue-border);
+  color: #f8fafc;
   font-weight: 600;
   padding: 0 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 18px rgba(56, 189, 248, 0.22);
 }
 
 #proteus-briefing .pb-ctrl-btn.is-primary:hover:not(:disabled) {
   background-color: var(--pb-blue-hi);
-  border-color: var(--pb-blue-hi);
+  border-color: #38bdf8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.32);
 }
 
 #proteus-briefing button:focus-visible,

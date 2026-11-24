@@ -1,24 +1,6 @@
 /* PROTEUS Domain Scanner & Dashboard — Scoped under #proteus-workbench */
 
 #proteus-workbench {
-  --bg: #07080A;
-  --surface: #101318;
-  --surface-2: #151921;
-  --border: #1E2430;
-  --border-2: #283040;
-  --text: #f3f4f8;
-  --text-dim: #a9b2c1;
-  --text-mute: #7c8596;
-  --accent: #4246ce;
-  --accent-text: #8b90ff;
-  --crit: #FF5A5A;
-  --high: #FF9A3C;
-  --watch: #8b90ff;
-  --low: #6DD98A;
-
-  --font-body: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-data: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
   display: block;
   width: 100%;
   background: var(--bg);
@@ -41,7 +23,7 @@
 #proteus-workbench select:focus-visible,
 #proteus-workbench a:focus-visible,
 #proteus-workbench [tabindex="0"]:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -54,8 +36,8 @@
   align-items: center;
   justify-content: center;
   padding: 76px 20px 88px;
-  background: #07080A;
-  border-top: 1px solid #1E2430;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
 }
 
 #proteus-workbench .wb-launch-screen {
@@ -70,22 +52,25 @@
 #proteus-workbench .wb-launch-card {
   position: relative;
   width: min(460px, 100%);
-  background: #101318;
-  border: 1px solid #222733;
+  background: var(--surface);
+  border: 1px solid rgba(56, 189, 248, 0.16);
   border-radius: 12px;
   padding: 36px 32px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-shadow:
+    0 24px 58px rgba(0, 0, 0, 0.72),
+    0 0 38px rgba(56, 189, 248, 0.06);
 }
 
 #proteus-workbench .wb-launch-title {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: clamp(1.55rem, 2.7vw, 1.9rem);
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #f3f4f8;
+  color: var(--text);
   text-align: center;
 }
 
@@ -94,15 +79,15 @@
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  background: #151921;
-  border: 1px solid #283040;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
   border-radius: 8px;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 #proteus-workbench .wb-launch-input-wrap:focus-within {
-  border-color: #4246ce;
-  box-shadow: 0 0 0 3px rgba(66, 70, 206, 0.26);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
 }
 
 #proteus-workbench .wb-launch-icon {
@@ -115,7 +100,7 @@
   min-width: 0;
   background: transparent;
   border: none;
-  color: #f3f4f8;
+  color: var(--text);
   font-family: var(--font-data);
   font-size: 14.5px;
   padding: 13px 0;
@@ -142,7 +127,7 @@
 #proteus-workbench .wb-range-bar-label {
   font-size: 12.5px;
   font-weight: 500;
-  color: #cbd2e0;
+  color: var(--text-dim);
 }
 
 #proteus-workbench .wb-range-bar-count {
@@ -150,7 +135,7 @@
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #8b90ff;
+  color: var(--accent-text);
 }
 
 #proteus-workbench .wb-range-slider {
@@ -160,10 +145,10 @@
   height: 6px;
   background: linear-gradient(
     to right,
-    #4246ce 0%,
-    #4246ce var(--range-pct, 15%),
-    #232834 var(--range-pct, 15%),
-    #232834 100%
+    #38bdf8 0%,
+    #38bdf8 var(--range-pct, 15%),
+    #1b2332 var(--range-pct, 15%),
+    #1b2332 100%
   );
   border-radius: 999px;
   outline: none;
@@ -176,44 +161,52 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #4246ce;
-  border: 2px solid #f3f4f8;
-  box-shadow: 0 2px 10px rgba(66, 70, 206, 0.55);
+  background: #38bdf8;
+  border: 2px solid #f8fafc;
+  box-shadow: 0 2px 12px rgba(56, 189, 248, 0.5);
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease;
+  transition: transform 0.14s ease, background-color 0.14s ease;
 }
 
 #proteus-workbench .wb-range-slider::-webkit-slider-thumb:hover {
   transform: scale(1.08);
-  background: #5559e0;
+  background: #7dd3fc;
 }
 
 #proteus-workbench .wb-range-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #4246ce;
-  border: 2px solid #f3f4f8;
-  box-shadow: 0 2px 10px rgba(66, 70, 206, 0.55);
+  background: #38bdf8;
+  border: 2px solid #f8fafc;
+  box-shadow: 0 2px 12px rgba(56, 189, 248, 0.5);
   cursor: pointer;
 }
 
 #proteus-workbench .wb-launch-submit {
   width: 100%;
   padding: 13px 20px;
-  background: #4246ce;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
+  background: linear-gradient(180deg, #0e3a5c 0%, #09263d 100%);
+  color: #f8fafc;
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
   font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease, opacity 0.15s ease;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.52),
+    0 0 22px var(--accent-halo),
+    inset 0 1px 0 rgba(125, 211, 252, 0.16);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
 #proteus-workbench .wb-launch-submit:hover:not(:disabled) {
-  background: #5559e0;
+  background: linear-gradient(180deg, #075985 0%, #0c4a6e 100%);
+  border-color: var(--cyan);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(56, 189, 248, 0.3);
 }
 
 #proteus-workbench .wb-launch-submit:disabled {
@@ -276,11 +269,11 @@
 }
 
 #proteus-workbench .wb-dash-logo {
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: 14.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #f3f4f8;
+  color: var(--text);
   text-decoration: none;
   padding-right: 12px;
   border-right: 1px solid var(--border-2);
@@ -290,7 +283,7 @@
 }
 
 #proteus-workbench .wb-dash-logo:hover {
-  color: #8b90ff;
+  color: var(--accent-text);
 }
 
 #proteus-workbench .wb-dash-search-form {
@@ -334,20 +327,21 @@
 
 #proteus-workbench .wb-btn-compact {
   background: var(--accent);
-  color: #ffffff;
-  border: none;
+  color: #f8fafc;
+  border: 1px solid var(--accent-border);
   padding: 6px 12px;
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 #proteus-workbench .wb-btn-compact:hover:not(:disabled) {
-  background: #5559e0;
+  background: var(--accent-hover);
+  border-color: var(--cyan);
 }
 
 #proteus-workbench .wb-btn-compact:disabled {
@@ -356,21 +350,23 @@
 }
 
 #proteus-workbench .wb-btn {
-  background: var(--accent);
-  color: #ffffff;
-  border: none;
+  background: linear-gradient(180deg, #0e3a5c 0%, #09263d 100%);
+  color: #f8fafc;
+  border: 1px solid var(--accent-border);
   padding: 10px 18px;
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 7px;
   white-space: nowrap;
-  transition: background 0.15s ease, opacity 0.15s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 18px var(--accent-halo);
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 #proteus-workbench .wb-btn:hover:not(:disabled) {
-  background: #5559e0;
+  background: linear-gradient(180deg, #075985 0%, #0c4a6e 100%);
+  border-color: var(--cyan);
 }
 
 #proteus-workbench .wb-btn-sm {
@@ -379,18 +375,19 @@
   gap: 6px;
   padding: 7px 12px;
   background: var(--accent);
-  color: #ffffff;
-  border: none;
-  border-radius: 5px;
+  color: #f8fafc;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 #proteus-workbench .wb-btn-sm:hover {
-  background: #5559e0;
+  background: var(--accent-hover);
+  border-color: var(--cyan);
 }
 
 #proteus-workbench .nav-links {
@@ -420,7 +417,7 @@
 #proteus-workbench .nav-links button.nav-tab.active {
   color: #ffffff;
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--accent);
+  box-shadow: inset 0 -2px 0 var(--cyan);
 }
 
 #proteus-workbench .wb-dash-actions {
@@ -442,7 +439,7 @@
 }
 
 #proteus-workbench .toggle-switch input {
-  accent-color: var(--accent);
+  accent-color: var(--cyan);
   cursor: pointer;
 }
 
@@ -468,7 +465,7 @@
 #proteus-workbench .btn-back-3d:hover {
   background: var(--surface-2);
   color: #ffffff;
-  border-color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 #proteus-workbench .btn-outline:disabled {
@@ -505,7 +502,7 @@
 
 #proteus-workbench .scan-progress-fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--cyan);
   transition: width 180ms ease;
 }
 
@@ -536,6 +533,7 @@
 
 #proteus-workbench .view-heading {
   margin: 0 0 6px;
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 700;
   color: var(--text);
@@ -617,13 +615,13 @@
 
 #proteus-workbench .filter-icon-btn:hover {
   color: #ffffff;
-  border-color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 #proteus-workbench .filter-icon-btn.is-filtered {
-  border-color: var(--accent);
+  border-color: var(--accent-border);
   color: var(--accent-text);
-  background: rgba(66, 70, 206, 0.16);
+  background: rgba(56, 189, 248, 0.14);
 }
 
 #proteus-workbench .filter-popover {
@@ -707,8 +705,8 @@
 }
 
 #proteus-workbench .filter-pop-opt.active {
-  background: rgba(66, 70, 206, 0.18);
-  border-color: rgba(139, 144, 255, 0.45);
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
   color: #ffffff;
 }
 
@@ -739,23 +737,22 @@
   padding: 13px 16px;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
-  border-left: 2px solid transparent;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
 }
 
 #proteus-workbench .finding-row:hover {
-  background: var(--surface);
+  background: rgba(56, 189, 248, 0.04);
 }
 
 #proteus-workbench .finding-row.active {
-  background: var(--surface);
-  border-left-color: var(--accent);
+  background: rgba(56, 189, 248, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
 }
 
 #proteus-workbench .f-row-left {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
   flex: 1;
 }
@@ -765,14 +762,14 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--text);
-  word-break: break-all;
-  line-height: 1.3;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 #proteus-workbench .f-domain .confusable,
 #proteus-workbench .dossier-domain .confusable,
 #proteus-workbench .geo-domain-name .confusable {
-  background: rgba(255, 90, 90, 0.18);
+  background: rgba(248, 113, 113, 0.18);
   color: var(--crit);
   border-radius: 2px;
   padding: 0 2px;
@@ -782,12 +779,14 @@
 #proteus-workbench .f-subrow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   font-size: 11.5px;
+  line-height: 1.35;
   color: var(--text-mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 #proteus-workbench .f-status-inline {
@@ -798,8 +797,9 @@
 #proteus-workbench .sub-label {
   font-family: var(--font-data);
   font-size: 11px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 #proteus-workbench .f-score {
@@ -891,7 +891,7 @@
 
 #proteus-workbench .btn-copy-inline:hover {
   color: #ffffff;
-  border-color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 #proteus-workbench .dossier-meta {
@@ -976,7 +976,7 @@
 
 #proteus-workbench .btn-inline-action:hover {
   color: #ffffff;
-  border-color: var(--accent);
+  border-color: var(--accent-border);
   background: var(--surface);
 }
 
@@ -1011,7 +1011,7 @@
 #proteus-workbench .dossier-tab.active {
   color: #ffffff;
   font-weight: 600;
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--cyan);
 }
 
 #proteus-workbench .dossier-content {
@@ -1050,7 +1050,7 @@
 
 #proteus-workbench .cp-cards {
   display: block;
-  width: 300px;
+  width: min(340px, calc(100vw - 48px));
   position: absolute;
   top: 0;
   z-index: 10;
@@ -1065,12 +1065,15 @@
 #proteus-workbench .cp-card-wrapper {
   display: block;
   position: relative;
-  width: 300px;
-  height: 450px;
+  width: 100%;
+  min-height: 450px;
   border-radius: 20px;
   margin-top: 25px;
   margin-bottom: 25px;
   overflow: clip;
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.72),
+    0 0 38px rgba(56, 189, 248, 0.08);
 }
 
 @media (min-width: 576px) {
@@ -1081,81 +1084,71 @@
 
 #proteus-workbench .cp-card-wrapper::before {
   position: absolute;
+  inset: 0;
   content: " ";
   display: block;
   z-index: 0;
-  width: inherit;
-  height: inherit;
   border-radius: inherit;
-  background-color: rgba(7, 8, 10, 0.42);
+  background-color: rgba(7, 8, 10, 0.54);
   backdrop-filter: blur(8px);
 }
 
 #proteus-workbench .cp-card-wrapper::after {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
   z-index: 0;
   content: " ";
   display: block;
-  width: inherit;
-  height: 450px;
-  border-radius: 20px;
+  border-radius: inherit;
   pointer-events: none;
-  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQ1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImNsMiIgZ3JhZGllbnRVbml0cz0ib2JqZWN0Qm91bmRpbmdCb3giIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjE1JSIgc3RvcC1jb2xvcj0iIzFiMWU2MyIvPjxzdG9wIG9mZnNldD0iNDUlIiBzdG9wLWNvbG9yPSIjNDI0NmNlIi8+PHN0b3Agb2Zmc2V0PSI3MiUiIHN0b3AtY29sb3I9IiMzZmQxY2IiLz48c3RvcCBvZmZzZXQ9Ijk1JSIgc3RvcC1jb2xvcj0iI2YzZjRmOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGZpbGw9InVybCgjY2wyKSIgc3Ryb2tlPSJub25lIiBkPSJNIDIwLDBDIDksMCAwLDkgMCwyMHYgNDEwYyAwLDExIDksMjAgMjAsMjBoIDEzMCAxMzBjIDExLDAgMjAsLTkgMjAsLTIwViAyMEMgMzAwLDkgMjkxLDAgMjgwLDBabSAxLDFoIDE2MWwgOTUsMmMgMTIsMSAxOSwxMCAxOSwyMEwgMjk5LDE3NXYgMjU0YyAwLDExIC05LDIwIC0yMCwyMEggMTE4bCAtOTUsLTNjIC0xMCwwIC0yMCwtOCAtMjAsLTIwTCAxLDI3NVYgMjJDIDEsMTEgMTAsMSAyMSwxWiIgLz48L3N2Zz4=');
-  filter: blur(1px) saturate(1.15) brightness(1.08);
-  opacity: 0.85;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14);
 }
 
 #proteus-workbench .cp-card {
-  display: block;
-  width: 300px;
-  height: 450px;
+  display: flex;
+  width: 100%;
+  min-height: 450px;
   border-radius: 20px;
-  background-color: rgba(16, 19, 24, 0.88);
   background: radial-gradient(
       closest-corner,
-      rgba(21, 25, 33, 0.28) 10%,
-      rgba(7, 8, 10, 0.9) 90%
+      rgba(21, 26, 35, 0.34) 10%,
+      rgba(7, 8, 10, 0.92) 90%
     ),
     linear-gradient(
       50deg,
-      rgba(66, 70, 206, 0.16) 0%,
-      transparent 28%,
+      rgba(12, 74, 110, 0.22) 0%,
+      transparent 30%,
       transparent 72%,
-      rgba(63, 209, 203, 0.1) 100%
+      rgba(56, 189, 248, 0.12) 100%
     );
-  color: #f3f4f8;
+  color: var(--text);
   position: relative;
 }
 
 #proteus-workbench .cp-card.cp-card-hero {
-  background: rgba(16, 19, 24, 0.84);
   background: radial-gradient(
       closest-corner,
-      rgba(27, 30, 99, 0.2) 10%,
-      rgba(7, 8, 10, 0.9) 90%
+      rgba(12, 74, 110, 0.26) 10%,
+      rgba(7, 8, 10, 0.92) 90%
     ),
     linear-gradient(
       50deg,
-      rgba(66, 70, 206, 0.2) 0%,
-      transparent 28%,
+      rgba(12, 74, 110, 0.26) 0%,
+      transparent 30%,
       transparent 72%,
-      rgba(63, 209, 203, 0.12) 100%
+      rgba(56, 189, 248, 0.14) 100%
     );
 }
 
 #proteus-workbench .cp-card::before {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
   z-index: 0;
   display: block;
   content: "";
-  width: 300px;
-  height: 450px;
   border-radius: 20px;
-  background: linear-gradient(-45deg, #1b1e63 18%, #4246ce 48%, #3fd1cb 78%, #f3f4f8 96%);
+  background: linear-gradient(-45deg, #0c4a6e 18%, #0284c7 48%, #38bdf8 78%, #e0f2fe 96%);
   opacity: 0.08;
   pointer-events: none;
 }
@@ -1167,7 +1160,7 @@
   flex-direction: column;
   justify-content: space-between;
   width: 100%;
-  height: 100%;
+  min-height: 450px;
   padding: 26px 24px;
   text-align: left;
 }
@@ -1179,7 +1172,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 10px;
-  background-image: linear-gradient(-45deg, #4246ce 15%, #8b90ff 55%, #3fd1cb 95%);
+  background-image: linear-gradient(-45deg, #38bdf8 15%, #7dd3fc 55%, #e0f2fe 95%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1188,21 +1181,22 @@
 
 #proteus-workbench .cp-card-heading {
   margin: 0 0 12px;
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: #ffffff;
+  overflow-wrap: anywhere;
 }
 
 #proteus-workbench .cp-hero-lead {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.45;
-  color: #f3f5f8;
+  color: var(--text);
 }
 
 #proteus-workbench .cp-hero-facts {
@@ -1217,7 +1211,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   font-size: 12.5px;
 }
 
@@ -1232,11 +1226,13 @@
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: #f3f5f8;
+  color: var(--text);
   text-align: right;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 #proteus-workbench .cp-card-body {
@@ -1322,8 +1318,8 @@
   background-color: #101318;
   background: linear-gradient(
     109.61deg,
-    rgba(66, 70, 206, 0.2) 4.26%,
-    #07080A 84.84%
+    rgba(56, 189, 248, 0.16) 4.26%,
+    #07080a 84.84%
   );
   border-radius: 30px;
   opacity: 0.3;
@@ -1337,8 +1333,8 @@
   bottom: 20px;
   content: "";
   display: block;
-  background-color: #07080A;
-  border: thin solid rgba(66, 70, 206, 0.3);
+  background-color: #07080a;
+  border: thin solid rgba(56, 189, 248, 0.28);
   border-radius: 20px;
 }
 
@@ -1534,7 +1530,7 @@
 #proteus-workbench .map-tab.active {
   color: #ffffff;
   font-weight: 600;
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--cyan);
 }
 
 #proteus-workbench .map-content {
@@ -1616,7 +1612,7 @@
 #demo-workbench-shell .geo-focus-btn {
   appearance: none;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 999px;
   padding: 6px 14px;
   font-family: var(--font-body);
@@ -1627,6 +1623,7 @@
   white-space: nowrap;
   transition:
     background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms ease,
     color 160ms ease,
     box-shadow 160ms ease;
 }
@@ -1638,8 +1635,9 @@
 
 #proteus-workbench .geo-focus-btn.is-active,
 #demo-workbench-shell .geo-focus-btn.is-active {
-  background-color: #f8fafc;
-  color: #06090f;
+  background: linear-gradient(180deg, #0e3a5c 0%, #09263d 100%);
+  border-color: rgba(56, 189, 248, 0.52);
+  color: #f8fafc;
   box-shadow: 0 4px 16px rgba(56, 189, 248, 0.24);
 }
 
@@ -1835,7 +1833,7 @@
 #proteus-workbench .geo-region-list,
 #demo-workbench-shell .geo-region-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
 }
 
@@ -1919,9 +1917,9 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   color: #f8fafc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 #proteus-workbench .geo-region-sub,
@@ -1929,9 +1927,9 @@
   font-family: var(--font-data);
   font-size: 11px;
   color: #94a3b8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 #proteus-workbench .geo-region-counts,
@@ -2102,9 +2100,9 @@
 
 #proteus-workbench .geo-domain-name,
 #demo-workbench-shell .geo-domain-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 /* ============================================================
@@ -2135,7 +2133,7 @@
 }
 
 #proteus-workbench .matrix-card:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 #proteus-workbench .matrix-card-top {
@@ -2234,7 +2232,7 @@
 }
 
 #proteus-workbench .matrix-domain-chip:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-border);
 }
 
 #proteus-workbench .data-table {
@@ -2530,9 +2528,10 @@
 
 #proteus-workbench .modal-header h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 18px;
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 #proteus-workbench .btn-close {
@@ -2668,15 +2667,15 @@
 }
 
 #proteus-workbench .wb-auth-btn:hover {
-  border-color: var(--accent);
-  background: rgba(66, 70, 206, 0.16);
+  border-color: var(--accent-border);
+  background: rgba(56, 189, 248, 0.12);
 }
 
 #proteus-workbench .wb-auth-error {
   font-size: 12px;
   color: var(--crit);
-  background: rgba(255, 90, 90, 0.08);
-  border: 1px solid rgba(255, 90, 90, 0.25);
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.25);
   border-radius: 6px;
   padding: 7px 10px;
 }
@@ -2756,9 +2755,9 @@
   font-family: var(--font-data);
   font-size: 12.5px;
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 #proteus-workbench .wb-saved-meta {
@@ -2784,7 +2783,7 @@
 
 #proteus-workbench .wb-saved-del:hover {
   color: var(--crit);
-  background: rgba(255, 90, 90, 0.1);
+  background: rgba(248, 113, 113, 0.1);
 }
 
 #proteus-workbench .wb-saved-popover-wrap {
@@ -2839,9 +2838,10 @@
 
 #proteus-workbench .wb-auth-modal-title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 18px;
-  font-weight: 600;
-  color: #f3f4f8;
+  font-weight: 700;
+  color: var(--text);
 }
 
 #proteus-workbench .wb-auth-modal-close {
@@ -2858,21 +2858,21 @@
 }
 
 #proteus-workbench .wb-auth-modal-close:hover {
-  color: #f3f4f8;
-  border-color: #222733;
-  background: #151921;
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface-2);
 }
 
 #proteus-workbench .wb-auth-modal-desc {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.6;
-  color: #a9b2c1;
+  color: var(--text-dim);
 }
 
 #proteus-workbench .wb-auth-modal-domain {
   font-family: var(--font-data);
-  color: #f3f4f8;
+  color: var(--text);
 }
 
 #proteus-workbench .wb-auth-modal-cta {
@@ -2885,9 +2885,9 @@
 #proteus-workbench .wb-auth-modal-secondary {
   width: 100%;
   padding: 11px 16px;
-  background: #151921;
-  color: #cbd2e0;
-  border: 1px solid #283040;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  border: 1px solid var(--border-2);
   border-radius: 8px;
   font-family: var(--font-body);
   font-size: 13px;
@@ -2897,8 +2897,8 @@
 }
 
 #proteus-workbench .wb-auth-modal-secondary:hover:not(:disabled) {
-  border-color: #4246ce;
-  background: #191f2a;
+  border-color: var(--accent-border);
+  background: #182232;
   color: #ffffff;
 }
 
@@ -2947,7 +2947,7 @@
 }
 
 #proteus-workbench .url-risk-field:focus-within {
-  border-color: var(--accent);
+  border-color: var(--cyan);
 }
 
 #proteus-workbench .url-risk-icon {
@@ -3121,312 +3121,11 @@
 }
 
 /* ============================================================
-   HOME PAGE EXAMPLE.COM DEMO DASHBOARD PREVIEW
-   ============================================================ */
-.demo-preview-section {
-  width: 100%;
-  background-color: #07080A;
-  color: #f3f4f8;
-  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
-  padding: clamp(64px, 7vw, 96px) 28px;
-  border-top: 1px solid #1E2430;
-}
-
-.demo-preview-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.demo-preview-intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.demo-preview-kicker {
-  margin: 0 0 8px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #8b90ff;
-}
-
-.demo-preview-heading {
-  margin: 0;
-  font-size: clamp(1.5rem, 2.7vw, 2.05rem);
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-  color: #f3f4f8;
-  max-width: 720px;
-}
-
-.demo-preview-mono {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  color: #8b90ff;
-}
-
-.demo-preview-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  background-color: #4246ce;
-  border: 1px solid #5559e0;
-  border-radius: 8px;
-  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: #ffffff;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 150ms ease;
-}
-
-.demo-preview-cta:hover {
-  background-color: #5559e0;
-}
-
-#demo-workbench-shell.demo-wb-shell {
-  border: 1px solid #1E2430;
-  border-radius: 12px;
-  background-color: #0b0e14;
-  overflow: hidden;
-}
-
-#demo-workbench-shell .demo-wb-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 0 20px;
-  min-height: 52px;
-  background-color: #101318;
-  border-bottom: 1px solid #1E2430;
-}
-
-#demo-workbench-shell .demo-wb-target {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #a9b2c1;
-}
-
-#demo-workbench-shell .demo-wb-target-domain {
-  font-family: var(--font-data);
-  color: #f3f4f8;
-  font-weight: 600;
-}
-
-#demo-workbench-shell .demo-wb-target-meta {
-  font-family: var(--font-data);
-  font-size: 11.5px;
-  color: #7c8596;
-}
-
-#demo-workbench-shell .demo-wb-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  overflow-x: auto;
-}
-
-#demo-workbench-shell .demo-wb-tab {
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 14px 12px;
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-mute);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 140ms ease, border-color 140ms ease;
-}
-
-#demo-workbench-shell .demo-wb-tab:hover {
-  color: var(--text);
-}
-
-#demo-workbench-shell .demo-wb-tab.active {
-  color: #ffffff;
-  font-weight: 600;
-  border-bottom-color: var(--accent);
-}
-
-#demo-workbench-shell .demo-wb-split {
-  display: grid;
-  grid-template-columns: 330px minmax(0, 1fr);
-  min-height: 460px;
-}
-
-#demo-workbench-shell .demo-wb-list {
-  border-right: 1px solid #1E2430;
-  background-color: #07080A;
-  max-height: 620px;
-  overflow-y: auto;
-}
-
-#demo-workbench-shell .demo-wb-row-btn {
-  width: 100%;
-  background: transparent;
-  border-top: none;
-  border-right: none;
-  text-align: left;
-}
-
-#demo-workbench-shell .demo-wb-row-sub {
-  font-family: var(--font-data);
-  font-size: 11px;
-  color: var(--text-mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#demo-workbench-shell .demo-wb-dossier {
-  padding: 22px 24px;
-  background-color: #07080A;
-  overflow-y: auto;
-  max-height: 620px;
-}
-
-#demo-workbench-shell .demo-dossier-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid #1E2430;
-}
-
-#demo-workbench-shell .demo-dossier-domain {
-  font-family: var(--font-data);
-  font-size: 19px;
-  font-weight: 600;
-  color: #f3f4f8;
-  word-break: break-all;
-}
-
-#demo-workbench-shell .demo-dossier-sub {
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: #a9b2c1;
-}
-
-#demo-workbench-shell .demo-dossier-score-col {
-  text-align: right;
-  flex-shrink: 0;
-}
-
-#demo-workbench-shell .demo-dossier-score {
-  font-family: var(--font-data);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-#demo-workbench-shell .demo-dossier-tier {
-  margin-top: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-#demo-workbench-shell .demo-dossier-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-#demo-workbench-shell .demo-signal-item {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid #1E2430;
-}
-
-#demo-workbench-shell .demo-signal-item:last-child {
-  border-bottom: none;
-}
-
-#demo-workbench-shell .demo-signal-left {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  min-width: 0;
-}
-
-#demo-workbench-shell .demo-signal-label {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #f3f4f8;
-}
-
-#demo-workbench-shell .demo-signal-evidence {
-  margin-top: 2px;
-  font-family: var(--font-data);
-  font-size: 11.5px;
-  color: #8e98aa;
-}
-
-#demo-workbench-shell .demo-signal-pts {
-  font-family: var(--font-data);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #8b90ff;
-  flex-shrink: 0;
-}
-
-#demo-workbench-shell .demo-wb-map-wrap {
-  background-color: #0b0e14;
-}
-
-#demo-workbench-shell .demo-wb-map-wrap #map-geo {
-  min-height: 500px;
-}
-
-#demo-workbench-shell .demo-wb-table-wrap {
-  padding: 20px 24px;
-  background-color: #0b0e14;
-  overflow-x: auto;
-}
-
-@media (max-width: 960px) {
-  #demo-workbench-shell .demo-wb-split {
-    grid-template-columns: 1fr;
-  }
-  #demo-workbench-shell .demo-wb-list {
-    border-right: none;
-    border-bottom: 1px solid #1E2430;
-    max-height: 260px;
-  }
-  #demo-workbench-shell .demo-dossier-grid {
-    grid-template-columns: 1fr;
-  }
-  #demo-workbench-shell .demo-wb-map-wrap #map-geo {
-    height: auto;
-  }
-}
-
-/* ============================================================
    AI SECURITY ANALYST PANEL (GOOGLE GEMINI · GEMINI-4-HYDROGEN)
    ============================================================ */
 #proteus-workbench .ai-analyst-panel {
-  background-color: #101318;
-  border: 1px solid #1E2430;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 18px;
   display: flex;
@@ -3472,14 +3171,14 @@
 #proteus-workbench .ai-provider-name {
   font-size: 13px;
   font-weight: 600;
-  color: #f3f4f8;
+  color: var(--text);
   line-height: 1.2;
 }
 
 #proteus-workbench .ai-model-id {
   font-family: var(--font-data);
   font-size: 11px;
-  color: #8b90ff;
+  color: var(--accent-text);
   line-height: 1.2;
 }
 
@@ -3488,30 +3187,32 @@
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
-  background-color: #151921;
-  border: 1px solid #283040;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-2);
   border-radius: 5px;
   font-family: var(--font-data);
   font-size: 10.5px;
-  color: #a9b2c1;
+  color: var(--text-dim);
 }
 
 #proteus-workbench .ai-analyze-btn {
   padding: 8px 14px;
-  background-color: #4246ce;
-  border: 1px solid #5559e0;
-  border-radius: 7px;
+  background: linear-gradient(180deg, #0e3a5c 0%, #09263d 100%);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
   font-family: var(--font-body);
   font-size: 12.5px;
   font-weight: 600;
-  color: #ffffff;
+  color: #f8fafc;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 150ms ease, opacity 150ms ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 0 16px var(--accent-halo);
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
 }
 
 #proteus-workbench .ai-analyze-btn:hover:not(:disabled) {
-  background-color: #5559e0;
+  background: linear-gradient(180deg, #075985 0%, #0c4a6e 100%);
+  border-color: var(--cyan);
 }
 
 #proteus-workbench .ai-analyze-btn:disabled {
@@ -3527,21 +3228,21 @@
 
 #proteus-workbench .ai-chip-btn {
   padding: 5px 10px;
-  background-color: #151921;
-  border: 1px solid #222733;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-family: var(--font-body);
   font-size: 11.5px;
-  color: #cbd2e0;
+  color: var(--text-dim);
   cursor: pointer;
   text-align: left;
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 
 #proteus-workbench .ai-chip-btn:hover:not(:disabled) {
-  border-color: #4246ce;
+  border-color: var(--accent-border);
   color: #ffffff;
-  background-color: #1b202b;
+  background-color: #182232;
 }
 
 #proteus-workbench .ai-chip-btn:disabled {
@@ -3558,23 +3259,23 @@
 #proteus-workbench .ai-ask-input {
   flex: 1;
   min-width: 0;
-  background-color: #07080A;
-  border: 1px solid #283040;
+  background-color: var(--bg);
+  border: 1px solid var(--border-2);
   border-radius: 7px;
   padding: 9px 12px;
   font-family: var(--font-body);
   font-size: 12.5px;
-  color: #f3f4f8;
+  color: var(--text);
   outline: none;
   transition: border-color 140ms ease;
 }
 
 #proteus-workbench .ai-ask-input:focus {
-  border-color: #4246ce;
+  border-color: var(--cyan);
 }
 
 #proteus-workbench .ai-ask-input::placeholder {
-  color: #7c8596;
+  color: var(--text-mute);
 }
 
 #proteus-workbench .ai-ask-submit {
@@ -3582,21 +3283,21 @@
   align-items: center;
   gap: 6px;
   padding: 9px 14px;
-  background-color: #151921;
-  border: 1px solid #283040;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-2);
   border-radius: 7px;
   font-family: var(--font-body);
   font-size: 12.5px;
   font-weight: 600;
-  color: #f3f4f8;
+  color: var(--text);
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 #proteus-workbench .ai-ask-submit:hover:not(:disabled) {
-  border-color: #4246ce;
-  background-color: #4246ce;
+  border-color: var(--cyan);
+  background-color: var(--accent);
   color: #ffffff;
 }
 
@@ -3607,16 +3308,16 @@
 
 #proteus-workbench .ai-error-box {
   font-size: 12px;
-  color: #FF5A5A;
-  background-color: rgba(255, 90, 90, 0.08);
-  border: 1px solid rgba(255, 90, 90, 0.25);
+  color: var(--crit);
+  background-color: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.25);
   border-radius: 6px;
   padding: 9px 12px;
 }
 
 #proteus-workbench .ai-result-card {
-  background-color: #07080A;
-  border: 1px solid #1E2430;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
   display: flex;
@@ -3630,7 +3331,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #8b90ff;
+  color: var(--accent-text);
   margin-bottom: 5px;
 }
 
@@ -3638,7 +3339,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.62;
-  color: #cbd2e0;
+  color: var(--text-dim);
 }
 
 #proteus-workbench .ai-bullet-list {
@@ -3649,7 +3350,7 @@
   gap: 5px;
   font-size: 12.5px;
   line-height: 1.55;
-  color: #a9b2c1;
+  color: var(--text-dim);
 }
 
 #proteus-workbench .ai-qa-thread {
@@ -3659,8 +3360,8 @@
 }
 
 #proteus-workbench .ai-qa-item {
-  background-color: #07080A;
-  border: 1px solid #1E2430;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px 14px;
   display: flex;
@@ -3669,20 +3370,20 @@
 }
 
 #proteus-workbench .ai-qa-item.is-refused {
-  border-color: rgba(255, 154, 60, 0.45);
+  border-color: rgba(245, 158, 11, 0.45);
 }
 
 #proteus-workbench .ai-qa-q {
   font-size: 12.5px;
   font-weight: 600;
-  color: #f3f4f8;
+  color: var(--text);
 }
 
 #proteus-workbench .ai-qa-a p {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.6;
-  color: #cbd2e0;
+  color: var(--text-dim);
 }
 
 #proteus-workbench .ai-refusal-tag {
@@ -3692,12 +3393,12 @@
   margin-bottom: 6px;
   padding: 2px 7px;
   border-radius: 4px;
-  background-color: rgba(255, 154, 60, 0.12);
-  border: 1px solid rgba(255, 154, 60, 0.35);
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
   font-family: var(--font-data);
   font-size: 10.5px;
   font-weight: 600;
-  color: #FF9A3C;
+  color: var(--high);
 }
 
 /* CP4 persistent scan history (launch view) and URL check history. */
@@ -3706,11 +3407,11 @@
   max-width: 520px;
   text-align: center;
   font-size: 13px;
-  color: var(--text-mute, #7c8596);
+  color: var(--text-mute, #7e8b9f);
 }
 
 .wb-launch-note a {
-  color: var(--accent-text, #8b90ff);
+  color: var(--accent-text, #7dd3fc);
 }
 
 .wb-scan-history {

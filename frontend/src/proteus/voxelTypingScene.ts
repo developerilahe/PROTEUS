@@ -8,7 +8,7 @@ const PALETTE = {
   face: 0xf8fafc,
   subFace: 0x94a3b8,
   extrudeTop: 0x38bdf8,
-  extrudeBottom: 0x172044,
+  extrudeBottom: 0x0f172a,
   cursor: 0x38bdf8,
 };
 
@@ -251,7 +251,7 @@ export function createVoxelTypingScene(
   textGroup.position.z = -14;
   scene.add(textGroup);
 
-  // Sleek #D4F847 3D Vertical Cursor Bar
+  // Sleek sky-cyan (#38BDF8) 3D Vertical Cursor Bar
   const cursorGeo = new THREE.BoxGeometry(0.32, 5.4, 0.85);
   const cursorMat = new THREE.MeshBasicMaterial({
     color: PALETTE.cursor,
@@ -343,7 +343,7 @@ export function createVoxelTypingScene(
     const extrudeMats: THREE.MeshBasicMaterial[] = [];
     const layerCount = isSubLine ? 3 : EXTRUDE_LAYERS;
 
-    // Cobalt #4246ce -> #1b1e63 3D Z-extrusion stack behind Poppins glyph
+    // Sky-cyan #38bdf8 -> deep slate #0f172a 3D Z-extrusion stack
     for (let i = layerCount; i >= 1; i--) {
       const ratio = i / layerCount;
       const col = extrudeColorTop.clone().lerp(extrudeColorBottom, ratio);
@@ -583,11 +583,18 @@ export function createVoxelTypingScene(
     setText(initialText);
   }
 
+  let cachedRect: DOMRect | null = null;
+  function invalidateRect() {
+    cachedRect = null;
+  }
+
   function onPointerMove(e: PointerEvent) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    if (!cachedRect) {
+      cachedRect = renderer.domElement.getBoundingClientRect();
+    }
+    if (!cachedRect.width || !cachedRect.height) return;
+    const nx = (e.clientX - cachedRect.left) / cachedRect.width - 0.5;
+    const ny = (e.clientY - cachedRect.top) / cachedRect.height - 0.5;
     targetCamX = nx * 6.5;
     targetCamY = -ny * 3.8;
   }
@@ -599,6 +606,9 @@ export function createVoxelTypingScene(
 
   mountEl.addEventListener('pointermove', onPointerMove);
   mountEl.addEventListener('pointerleave', onPointerLeave);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+  }
 
   let disposed = false;
   let contextLost = false;
@@ -737,6 +747,7 @@ export function createVoxelTypingScene(
   }
 
   const resizeObserver = new ResizeObserver((entries) => {
+    invalidateRect();
     for (const entry of entries) {
       viewportW = Math.max(320, Math.floor(entry.contentRect.width));
       viewportH = Math.max(320, Math.floor(entry.contentRect.height));
@@ -798,6 +809,9 @@ export function createVoxelTypingScene(
       intersectionObserver.disconnect();
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', invalidateRect);
       }
       mountEl.removeEventListener('pointermove', onPointerMove);
       mountEl.removeEventListener('pointerleave', onPointerLeave);

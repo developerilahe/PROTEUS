@@ -78,9 +78,16 @@ export function DossierPane({
     }
   }, [dossierTab, syncStageVars]);
 
+  const stageRectRef = useRef<DOMRect | null>(null);
+
+  const handleStagePointerEnter = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    stageRectRef.current = e.currentTarget.getBoundingClientRect();
+  }, []);
+
   const handleStagePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
+      const rect = stageRectRef.current ?? e.currentTarget.getBoundingClientRect();
+      stageRectRef.current = rect;
       if (!rect.width || !rect.height) return;
       const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
@@ -91,6 +98,7 @@ export function DossierPane({
   );
 
   const handleStagePointerLeave = useCallback(() => {
+    stageRectRef.current = null;
     pointerStateRef.current = { nx: 0, ny: 0 };
     scheduleStageSync();
   }, [scheduleStageSync]);
@@ -230,7 +238,7 @@ export function DossierPane({
 
         <div className="dossier-context-row">
           <span className="dossier-context-note">
-            AI explanations are generated from this finding&apos;s evidence.
+            Evidence-grounded explanation
           </span>
           <div className="dossier-action-group">
             <button
@@ -299,6 +307,7 @@ export function DossierPane({
         ref={contentRef}
         className={`dossier-content ${dossierTab === 'tab-overview' ? 'is-story-mode' : ''}`}
         onScroll={scheduleStageSync}
+        onPointerEnter={handleStagePointerEnter}
         onPointerMove={handleStagePointerMove}
         onPointerLeave={handleStagePointerLeave}
       >
@@ -332,10 +341,10 @@ export function DossierPane({
             >
               <defs>
                 <linearGradient id="cp-cl1" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="15%" stopColor="#1b1e63" />
-                  <stop offset="45%" stopColor="#4246ce" />
-                  <stop offset="75%" stopColor="#3fd1cb" />
-                  <stop offset="100%" stopColor="#f3f4f8" />
+                  <stop offset="15%" stopColor="#0c4a6e" />
+                  <stop offset="48%" stopColor="#0284c7" />
+                  <stop offset="78%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#e0f2fe" />
                 </linearGradient>
                 <path
                   id="cp-linePath01"
