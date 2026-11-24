@@ -75,9 +75,12 @@ def _legacy_scan_tenant(request):
     previous_db_url = os.environ.get("PROTEUS_DATABASE_URL")
     previous_migration_url = os.environ.get("PROTEUS_MIGRATION_DATABASE_URL")
     previous_mailer = os.environ.get("PROTEUS_MAILER")
+    previous_sslmode = os.environ.get("PROTEUS_DB_SSLMODE")
     os.environ["PROTEUS_DATABASE_URL"] = APP_URL
     os.environ["PROTEUS_MIGRATION_DATABASE_URL"] = MIGRATION_URL
     os.environ.setdefault("PROTEUS_MAILER", "unconfigured")
+    # Local disposable PG containers run with ssl=off; .env may set verify-full for Neon.
+    os.environ["PROTEUS_DB_SSLMODE"] = os.environ.get("PROTEUS_TEST_DB_SSLMODE", "disable")
     command.upgrade(_alembic_config(), "head")
     app_module.SCAN_CREATE_LIMITER = SlidingWindowLimiter(100_000, 3600)
     app_module.URL_RISK_LIMITER = SlidingWindowLimiter(100_000, 60)
@@ -129,6 +132,7 @@ def _legacy_scan_tenant(request):
             ("PROTEUS_DATABASE_URL", previous_db_url),
             ("PROTEUS_MIGRATION_DATABASE_URL", previous_migration_url),
             ("PROTEUS_MAILER", previous_mailer),
+            ("PROTEUS_DB_SSLMODE", previous_sslmode),
         ):
             if value is None:
                 os.environ.pop(name, None)

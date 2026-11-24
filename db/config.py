@@ -6,6 +6,7 @@ stored in this file, and no connection is opened at import time.
 from __future__ import annotations
 
 import os
+import ssl
 from dataclasses import dataclass
 
 from sqlalchemy.engine import make_url
@@ -58,6 +59,34 @@ def _env_float(name: str, default: float, *, minimum: float = 0.1) -> float:
     return value
 
 
+_SSL_QUERY_KEYS = ("ssl", "sslmode")
+# libpq-only params not accepted by asyncpg.connect(); strip from URL.
+_ASYNCPG_UNSUPPORTED_QUERY_KEYS = ("channel_binding", "gssencmode")
+
+
+def _normalize_sslmode(raw: str | None) -> str | None:
+    value = (raw or "").strip().lower()
+    if not value:
+        return None
+    aliases = {
+        "1": "require",
+        "true": "require",
+        "on": "require",
+        "yes": "require",
+        "0": "disable",
+        "false": "disable",
+        "off": "disable",
+        "no": "disable",
+    }
+    value = aliases.get(value, value)
+    allowed = {"disable", "require", "verify-ca", "verify-full"}
+    if value not in allowed:
+        raise DatabaseConfigurationError(
+            "database SSL mode must be one of disable, require, verify-ca, verify-full"
+        )
+    return value
+
+
 @dataclass(frozen=True)
 class DatabaseSettings:
     url: str
@@ -66,6 +95,7 @@ class DatabaseSettings:
     max_overflow: int = 5
     pool_timeout: float = 10.0
     connect_timeout: float = 5.0
+    sslmode: str | None = None
 
     @classmethod
     def from_url(
@@ -77,6 +107,7 @@ class DatabaseSettings:
         max_overflow: int = 5,
         pool_timeout: float = 10.0,
         connect_timeout: float = 5.0,
+        sslmode: str | None = None,
     ) -> "DatabaseSettings":
         raw_url = (raw_url or "").strip()
         if not raw_url:
@@ -99,13 +130,26 @@ class DatabaseSettings:
             raise DatabaseConfigurationError("max_overflow must be >= 0")
         if pool_timeout <= 0 or connect_timeout <= 0:
             raise DatabaseConfigurationError("database timeouts must be positive")
+
+        query = dict(url.query)
+        url_ssl = None
+        for key in _SSL_QUERY_KEYS:
+            if key in query:
+                candidate = query.pop(key)
+                if candidate is not None and str(candidate).strip():
+                    url_ssl = str(candidate)
+        for key in _ASYNCPG_UNSUPPORTED_QUERY_KEYS:
+            query.pop(key, None)
+        resolved_ssl = _normalize_sslmode(sslmode or url_ssl)
+        normalized_url = url.set(query=query).render_as_string(hide_password=False)
         return cls(
-            url=raw_url,
+            url=normalized_url,
             echo=echo,
             pool_size=pool_size,
             max_overflow=max_overflow,
             pool_timeout=pool_timeout,
             connect_timeout=connect_timeout,
+            sslmode=resolved_ssl,
         )
 
     @classmethod
@@ -129,7 +173,24 @@ class DatabaseSettings:
             max_overflow=_env_int("PROTEUS_DB_MAX_OVERFLOW", 5, minimum=0),
             pool_timeout=_env_float("PROTEUS_DB_POOL_TIMEOUT", 10.0),
             connect_timeout=_env_float("PROTEUS_DB_CONNECT_TIMEOUT", 5.0),
+            sslmode=os.environ.get("PROTEUS_DB_SSLMODE"),
         )
+
+    def sqlalchemy_connect_args(self) -> dict[str, object]:
+        args: dict[str, object] = {"timeout": self.connect_timeout}
+        mode = self.sslmode
+        if not mode or mode == "disable":
+            return args
+        context = ssl.create_default_context()
+        if mode == "verify-ca":
+            # Verify certificate chain but do not require hostname match.
+            context.check_hostname = False
+        else:
+            # require/verify-full: keep certificate verification enabled.
+            # Hostname verification remains enabled by default.
+            context.check_hostname = True
+        args["ssl"] = context
+        return args
 
     @property
     def masked_url(self) -> str:

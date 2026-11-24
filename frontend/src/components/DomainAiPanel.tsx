@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Lock, Send, ShieldCheck } from 'lucide-react';
+import { readCsrfToken } from '../api/auth.ts';
+import { useAuth } from '../app/auth/AuthProvider.tsx';
+import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import type {
   DomainAiExplanationDto,
   FindingDto,
@@ -58,11 +61,16 @@ function GeminiBrandMark() {
 }
 
 export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) {
+  const { user } = useAuth();
+  const { activeOrganization } = useOrganizations();
+  const organizationId = activeOrganization?.id;
+  const cacheKey = `${user?.id}:${organizationId}:${finding.domain}`;
   const [questionInput, setQuestionInput] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [, setStoreTick] = useState<number>(0);
-  const activeDomainRef = useRef<string>(finding.domain);
+  const activeDomainRef = useRef<string>(cacheKey);
+  activeDomainRef.current = cacheKey;
 
   useEffect(() => {
     const onUpdate = () => setStoreTick((t) => t + 1);
@@ -73,22 +81,27 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
   }, []);
 
   useEffect(() => {
-    activeDomainRef.current = finding.domain;
     setError(null);
     setQuestionInput('');
-  }, [finding.domain]);
+    setLoading(false);
+  }, [cacheKey]);
 
-  const currentAnalysis = analysisCache.get(finding.domain) ?? null;
-  const currentTurns = turnsCache.get(finding.domain) ?? [];
+  const currentAnalysis = analysisCache.get(cacheKey) ?? null;
+  const currentTurns = turnsCache.get(cacheKey) ?? [];
 
   const runAiQuery = useCallback(
     async (customQuestion?: string) => {
+      if (!user || !organizationId) {
+        setError('Sign in and select an organization to use AI.');
+        return;
+      }
       const targetDomain = finding.domain;
+      const targetKey = cacheKey;
       const trimmedQuestion = customQuestion?.trim() ?? '';
       setLoading(true);
       setError(null);
 
-      const priorTurns = turnsCache.get(targetDomain) ?? [];
+      const priorTurns = turnsCache.get(targetKey) ?? [];
       const historyPayload = priorTurns.flatMap((t) => [
         { role: 'user' as const, text: t.question },
         { role: 'assistant' as const, text: t.response.answer },
@@ -98,9 +111,16 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
       const timeoutId = window.setTimeout(() => controller.abort(), 28000);
 
       try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          'X-Organization-Id': organizationId,
+        };
+        const csrf = readCsrfToken();
+        if (csrf) headers['X-CSRF-Token'] = csrf;
         const res = await fetch('/api/ai/explain-domain', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
+          credentials: 'include',
           signal: controller.signal,
           body: JSON.stringify({
             domain: targetDomain,
@@ -111,6 +131,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
         });
 
         const rawText = await res.text();
+        if (activeDomainRef.current !== targetKey) return;
         let data: Partial<DomainAiExplanationDto> & { detail?: string; error?: string } = {};
         try {
           data = JSON.parse(rawText);
@@ -128,23 +149,23 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
 
         if (trimmedQuestion) {
           const updatedTurns = [
-            ...(turnsCache.get(targetDomain) ?? []).slice(-4),
+            ...(turnsCache.get(targetKey) ?? []).slice(-4),
             { question: trimmedQuestion, response: parsed },
           ];
-          turnsCache.set(targetDomain, updatedTurns);
-          if (parsed.in_scope && !analysisCache.has(targetDomain)) {
-            analysisCache.set(targetDomain, parsed);
+          turnsCache.set(targetKey, updatedTurns);
+          if (parsed.in_scope && !analysisCache.has(targetKey)) {
+            analysisCache.set(targetKey, parsed);
           }
           notifyCacheListeners();
-          if (activeDomainRef.current === targetDomain) {
+          if (activeDomainRef.current === targetKey) {
             setQuestionInput('');
           }
         } else {
-          analysisCache.set(targetDomain, parsed);
+          analysisCache.set(targetKey, parsed);
           notifyCacheListeners();
         }
       } catch (err) {
-        if (activeDomainRef.current === targetDomain) {
+        if (activeDomainRef.current === targetKey) {
           if (err instanceof DOMException && err.name === 'AbortError') {
             setError('AI explanation timed out waiting for a response. Please try again.');
           } else {
@@ -153,10 +174,10 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
         }
       } finally {
         window.clearTimeout(timeoutId);
-        setLoading(false);
+        if (activeDomainRef.current === targetKey) setLoading(false);
       }
     },
-    [finding]
+    [finding, user, organizationId, cacheKey]
   );
 
   const quickQuestions = [

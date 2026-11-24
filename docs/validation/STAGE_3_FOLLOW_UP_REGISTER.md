@@ -4,6 +4,8 @@
 **Source:** `docs/validation/STAGE_3_WEBSITE_INSPECTION_VALIDATION_REPORT.md`, `docs/validation/STAGE_3_REMEDIATION_REPORT.md`, `docs/validation/STAGE_3_INDEPENDENT_REVIEW.md`
 **Status:** open backlog. None of these items is fixed or closed by the Stage 3 closure. They must be scheduled as separate approved work.
 
+**Related registers:** Neon development migration limitations are tracked separately in [NEON_MIGRATION_FOLLOW_UP_REGISTER.md](NEON_MIGRATION_FOLLOW_UP_REGISTER.md) (C-001..C-007, OPEN). This Stage 3 register remains unchanged.
+
 | ID | Title | Severity | Status |
 |---|---|---|---|
 | FUP-3-001 | Blocked redirect reason lost in API schema | MEDIUM | OPEN |
@@ -16,6 +18,7 @@
 | FUP-3-008 | Sensitive information visible in screenshots | PRIVACY LIMITATION | OPEN |
 | FUP-3-009 | Frontend evidence presentation | PRODUCT LIMITATION | OPEN |
 | FUP-3-010 | Stale local server | OPERATIONAL | OPEN |
+| FUP-QA-001 (FCR-002) | Full-suite browser cleanup instability | LOW / TEST STABILITY | OPEN — must be resolved before final product acceptance |
 
 ---
 
@@ -92,3 +95,14 @@
 - **Finding:** The local uvicorn server on port 8000 was launched before the Stage 3 remediation (no `--reload`) and may still serve pre-remediation code.
 - **Required action:** Restart the server before any further manual validation. Documented here; not performed during closure.
 - **Acceptance:** Operator restarts the server from the current tree and verifies the remediation is loaded.
+
+## FUP-QA-001 (FCR-002) — Full-suite browser cleanup instability
+
+- **Severity / impact:** LOW / TEST STABILITY. Does not block CP5.1 closure; blocks final product acceptance if unresolved. Reproducible full-suite failure reduces confidence in CI green status.
+- **Affected test:** `tests/test_inspection_remediation_lifecycle.py::test_shutdown_leaves_no_orphan_browser_processes`
+- **Reproduction evidence:** CP5.1 Final Independent Closure Review (2026-11-23, disposable PG16 `proteus-cp51-test:55433`, same env): full-suite run 1 => 497 passed, 1 failed, 1 skipped, 2 warnings, 8 subtests (`cp51_full1.out`); full-suite run 2 => 497 passed, 1 failed, 1 skipped, 2 warnings, 8 subtests (`cp51_full2.out`). Same failure both runs: `AssertionError: orphan browser processes: {...}` at `tests/test_inspection_remediation_lifecycle.py:253` after `BrowserService.stop()` + 10s wait. Isolated reruns of this test (as part of 7-test set) passed twice; 6 CP5.1 tests previously co-failing in an earlier full suite passed in both controlled runs and isolation.
+- **Current investigation status:** Reproducible in full-suite context; exact root cause unconfirmed. Not attributed to CP5.1. Not proven environmental-only.
+- **Subsequent evidence:** After the authorized CP5.1 4→5 recovery correction, `pytest -q` again failed only this test: **498 passed, 1 failed, 1 skipped, 2 warnings, 8 subtests passed**, 111.39 s. CP5.1 separately passed 22 tests and CP1–CP4 PostgreSQL regressions passed 17. See [formal closure report](CP5_1_FORMAL_CLOSURE_REPORT.md). The owner accepts this as a non-CP5.1 closure limitation, not a resolved defect or proof of an environmental root cause.
+- **Recommended remediation:** Investigate Playwright/Chromium descendant-process cleanup on Windows under full-suite load; add deterministic teardown/diagnostics; consider bounded process-tree kill in test/service teardown only if safe and scoped. Do not disable/skip/quarantine without owner-approved CI policy.
+- **Owner / responsible workstream:** Test infrastructure / inspection-runtime maintainers (owner to assign).
+- **Required closure checkpoint:** Before final product acceptance (and before declaring full-suite CI stable). Not a CP5.1 blocker.

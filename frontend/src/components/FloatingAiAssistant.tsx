@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { RotateCcw, Send, ShieldCheck, X } from 'lucide-react';
+import { readCsrfToken } from '../api/auth.ts';
+import { useAuth } from '../app/auth/AuthProvider.tsx';
+import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 
 interface ChatMessage {
   id: string;
@@ -108,6 +111,12 @@ function FormattedReply({ text }: { text: string }) {
 }
 
 export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
+  const { user } = useAuth();
+  const { activeOrganization } = useOrganizations();
+  const organizationId = activeOrganization?.id;
+  const scopeKey = `${user?.id}:${organizationId}`;
+  const scopeRef = useRef(scopeKey);
+  scopeRef.current = scopeKey;
   const [open, setOpen] = useState<boolean>(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState<string>('');
@@ -117,6 +126,14 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMessages([]);
+    setInput('');
+    setError(null);
+    setLoading(false);
+    setModelLabel('AI assistant');
+  }, [scopeKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -147,6 +164,10 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
     async (rawText: string) => {
       const text = rawText.trim();
       if (!text || loading) return;
+      if (!user || !organizationId) {
+        setError('Sign in and select an organization to use AI.');
+        return;
+      }
 
       const userMsg: ChatMessage = {
         id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -167,9 +188,16 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
       const timeoutId = window.setTimeout(() => controller.abort(), 28000);
 
       try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          'X-Organization-Id': organizationId,
+        };
+        const csrf = readCsrfToken();
+        if (csrf) headers['X-CSRF-Token'] = csrf;
         const res = await fetch('/api/ai/assistant', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
+          credentials: 'include',
           signal: controller.signal,
           body: JSON.stringify({
             message: text,
@@ -179,6 +207,7 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
         });
 
         const rawBody = await res.text();
+        if (scopeRef.current !== scopeKey) return;
         let data: {
           reply?: string;
           in_scope?: boolean;
@@ -215,6 +244,7 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
         };
         setMessages((prev) => [...prev, assistantMsg]);
       } catch (err) {
+        if (scopeRef.current !== scopeKey) return;
         if (err instanceof DOMException && err.name === 'AbortError') {
           setError('PROTEUS AI timed out waiting for a response. Please try again.');
         } else {
@@ -222,10 +252,10 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
         }
       } finally {
         window.clearTimeout(timeoutId);
-        setLoading(false);
+        if (scopeRef.current === scopeKey) setLoading(false);
       }
     },
-    [loading, messages, route]
+    [loading, messages, route, user, organizationId, scopeKey]
   );
 
   const handleSubmit = (e: React.FormEvent) => {

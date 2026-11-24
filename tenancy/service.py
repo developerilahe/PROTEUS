@@ -12,8 +12,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.tokens import generate_token, hash_token, normalize_email
+from core.ai_quota_config import QuotaSettings
 from db.models import (
+    AiPlanTemplate,
     Organization,
+    OrganizationAiQuota,
     OrganizationInvitation,
     OrganizationMembership,
     User,
@@ -45,6 +48,40 @@ def generate_slug(name: str) -> str:
     return f"{base}-{secrets.token_hex(2)}"
 
 
+DEFAULT_FREE_QUOTA = {
+    "plan_code": "free",
+    "daily_requests": 100,
+    "monthly_requests": 1000,
+    "user_daily_requests": 25,
+    "monthly_tokens": 2_000_000,
+    "monthly_cost_micros": 10_000_000,
+}
+
+
+async def _initialize_org_quota(db: AsyncSession, organization_id: uuid.UUID) -> None:
+    """CP5.1 §7.1.1: atomic default quota row in the same org-creation tx.
+
+    Caller must have set org context and flushed an active owner/admin membership
+    so the RLS INSERT policy authorizes the row. Idempotent by organization_id PK.
+    """
+    template = await db.get(AiPlanTemplate, "free")
+    values = dict(DEFAULT_FREE_QUOTA)
+    if template is not None:
+        if not template.enabled or not isinstance(template.limits, dict):
+            raise ValueError("Invalid free quota template")
+        for key in DEFAULT_FREE_QUOTA.keys() - {"plan_code"}:
+            value = template.limits.get(key)
+            maximum = 2147483647 if key.endswith("requests") else 9223372036854775807
+            if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= maximum:
+                raise ValueError("Invalid free quota template")
+            values[key] = value
+    quota = OrganizationAiQuota(organization_id=organization_id, **values)
+    if not QuotaSettings.from_env().permits(quota):
+        raise ValueError("Quota template exceeds configured hard maxima")
+    db.add(quota)
+    await db.flush()
+
+
 async def create_personal_workspace(db: AsyncSession, user: User) -> Organization:
     """Must run in the same transaction that creates the user."""
     await set_user_context(db, user.id)
@@ -74,6 +111,7 @@ async def create_personal_workspace(db: AsyncSession, user: User) -> Organizatio
         )
     )
     await db.flush()
+    await _initialize_org_quota(db, organization.id)
     await set_organization_context(db, None)
     return organization
 
@@ -110,6 +148,7 @@ async def create_shared_organization(
         )
     )
     await db.flush()
+    await _initialize_org_quota(db, organization.id)
     return organization
 
 

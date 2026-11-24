@@ -15,19 +15,27 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import re
+import time
 import urllib.error
 import urllib.request
-from typing import Any
+from datetime import datetime, timezone
+from typing import Any, TYPE_CHECKING
 
+from core.ai_config import AiSettings
+from core.ai_provider import ProviderReply, ProviderUsage
 from core.ratelimit import SlidingWindowLimiter
+
+if TYPE_CHECKING:
+    from persistence.ai_usage import UsageLedger
 
 AI_PROVIDER = "Google Gemini"
 DEFAULT_MODEL = "gemini-4-hydrogen"
 DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite"
-DEFAULT_TIMEOUT_SECONDS = 30
 DEFAULT_RATE_LIMIT = 12
+logger = logging.getLogger(__name__)
 
 SCOPE_REFUSAL = (
     "I am scoped strictly to PROTEUS domain security analysis. I can explain this "
@@ -67,9 +75,15 @@ class AiRateLimitError(RuntimeError):
 
 
 class AiUpstreamError(RuntimeError):
-    def __init__(self, status: int, message: str) -> None:
+    def __init__(
+        self, status: int, message: str, *, uncertain: bool = False,
+        category: str = "provider_http", usage: ProviderUsage | None = None,
+    ) -> None:
         super().__init__(message)
         self.status = status
+        self.uncertain = uncertain
+        self.category = category
+        self.usage = usage
 
 
 def _env(name: str, default: str) -> str:
@@ -293,12 +307,9 @@ def _generate_once(
     prompt: str,
     *,
     json_mode: bool,
-) -> str:
+) -> ProviderReply:
     key = _api_key()
-    timeout = int(
-        os.environ.get("PROTEUS_AI_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS)
-        or DEFAULT_TIMEOUT_SECONDS
-    )
+    timeout = AiSettings.from_env().attempt_timeout_seconds
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model}:generateContent"
@@ -330,48 +341,111 @@ def _generate_once(
         detail = exc.read().decode("utf-8", "replace")[:400]
         raise AiUpstreamError(exc.code, detail) from exc
     except urllib.error.URLError as exc:
-        raise AiUpstreamError(502, f"provider unreachable: {exc.reason}") from exc
-    except TimeoutError as exc:
-        raise AiUpstreamError(504, "provider timed out") from exc
+        raise AiUpstreamError(502, "provider connection lost", uncertain=True) from exc
+    except (TimeoutError, OSError) as exc:
+        raise AiUpstreamError(504, "provider timed out", uncertain=True) from exc
 
     try:
         data = json.loads(body)
     except json.JSONDecodeError as exc:
-        raise AiUpstreamError(502, "provider returned non-JSON") from exc
+        raise AiUpstreamError(502, "provider returned non-JSON", category="malformed_response") from exc
 
+    if not isinstance(data, dict):
+        raise AiUpstreamError(502, "provider returned invalid data", category="malformed_response")
+    usage = ProviderUsage.from_gemini(data)
     candidates = data.get("candidates") or []
-    if not candidates:
-        raise AiUpstreamError(502, "provider returned no candidates")
-    parts = (candidates[0].get("content") or {}).get("parts") or []
+    if not isinstance(candidates, list) or not candidates or not isinstance(candidates[0], dict):
+        raise AiUpstreamError(502, "provider returned no candidates", category="malformed_response", usage=usage)
+    content = candidates[0].get("content")
+    parts = content.get("parts") if isinstance(content, dict) else None
+    if not isinstance(parts, list):
+        raise AiUpstreamError(502, "provider returned invalid parts", category="malformed_response", usage=usage)
     text = "".join(
-        part.get("text", "") for part in parts if isinstance(part, dict)
+        part["text"] for part in parts
+        if isinstance(part, dict) and isinstance(part.get("text"), str)
     ).strip()
     if not text:
-        raise AiUpstreamError(502, "provider returned an empty response")
-    return text
+        raise AiUpstreamError(502, "provider returned an empty response", category="malformed_response", usage=usage)
+    return ProviderReply(text, usage)
 
 
 async def _generate(
-    system_instruction: str, prompt: str, *, json_mode: bool
+    system_instruction: str, prompt: str, *, json_mode: bool,
+    ledger: UsageLedger | None = None,
 ) -> tuple[str, str, str]:
+    settings = AiSettings.from_env()
+    try:
+        _api_key()
+    except AiConfigurationError:
+        if ledger is not None:
+            await ledger.pre_provider("not_configured")
+        raise
     primary = _env("PROTEUS_AI_MODEL", DEFAULT_MODEL)
     fallback = _env("PROTEUS_AI_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL)
-
-    try:
-        text = await asyncio.to_thread(
-            _generate_once, primary, system_instruction, prompt, json_mode=json_mode
-        )
-        return text, primary, _model_label(primary)
-    except AiUpstreamError as exc:
-        model_unavailable = exc.status == 404 or (
-            exc.status == 400 and "model" in str(exc).lower()
-        )
-        if not model_unavailable or fallback == primary:
+    models = [primary]
+    if settings.max_attempts > 1 and fallback != primary:
+        models.append(fallback)
+    deadline = time.monotonic() + settings.logical_deadline_seconds
+    for index, model in enumerate(models):
+        attempt = await ledger.start_attempt(AI_PROVIDER, model) if ledger is not None else None
+        try:
+            # Cancelling the wait does not prove a worker-thread request stopped.
+            # Its late result is ignored and never authorizes another invocation.
+            async with asyncio.timeout(min(
+                settings.attempt_timeout_seconds, max(0, deadline - time.monotonic())
+            )):
+                reply = await asyncio.to_thread(
+                    _generate_once, model, system_instruction, prompt, json_mode=json_mode
+                )
+            if attempt is not None:
+                # Record observed completion before fallback/finalization work.
+                attempt.completed_at = attempt.completed_at or datetime.now(timezone.utc)
+                attempt.usage = reply.usage
+            if json_mode:
+                try:
+                    parsed = json.loads(_strip_code_fence(reply.text))
+                    if not isinstance(parsed, dict):
+                        raise ValueError("not an object")
+                except (ValueError, TypeError) as exc:
+                    raise AiUpstreamError(
+                        502, "provider returned malformed JSON", category="malformed_response"
+                    ) from exc
+        except TimeoutError as exc:
+            if ledger is not None:
+                logger.warning("ai_outcome_unknown request_id=%s", ledger.request_id)
+            raise AiUpstreamError(504, "provider outcome unknown", uncertain=True) from exc
+        except asyncio.CancelledError:
+            if ledger is not None:
+                logger.warning("ai_execution_interrupted request_id=%s", ledger.request_id)
             raise
-        text = await asyncio.to_thread(
-            _generate_once, fallback, system_instruction, prompt, json_mode=json_mode
-        )
-        return text, fallback, _model_label(fallback)
+        except AiUpstreamError as exc:
+            if exc.uncertain:
+                # State 2 is retained until maintenance's deadline + grace.
+                # A transport interruption is not durable proof of failure.
+                if ledger is not None:
+                    logger.warning("ai_outcome_unknown request_id=%s", ledger.request_id)
+                raise
+            model_unavailable = exc.status == 404 or (
+                exc.status == 400 and "model" in str(exc).lower()
+            )
+            if attempt is not None:
+                if exc.usage is not None:
+                    attempt.usage = exc.usage
+                attempt.status = "unavailable" if model_unavailable else "failed"
+                attempt.failure_category = exc.category
+                attempt.completed_at = attempt.completed_at or datetime.now(timezone.utc)
+            if model_unavailable and index + 1 < len(models) and time.monotonic() < deadline:
+                continue
+            if ledger is not None:
+                await ledger.finalize(False, exc.category)
+            raise
+        else:
+            if attempt is not None:
+                attempt.status = "succeeded"
+            if ledger is not None:
+                await ledger.finalize(True)
+            return reply.text, model, _model_label(model)
+    raise AiUpstreamError(503, "provider unavailable")
 
 
 def _strip_code_fence(text: str) -> str:
@@ -389,6 +463,7 @@ async def explain_domain(
     finding: dict[str, Any],
     question: str | None,
     history: list[dict[str, str]],
+    ledger: UsageLedger | None = None,
 ) -> dict[str, Any]:
     if not _limiter.allow(client_key):
         raise AiRateLimitError("AI request limit reached. Please wait a moment and retry.")
@@ -400,7 +475,11 @@ async def explain_domain(
     if len(clean_question) > 600:
         raise ValueError("Question must be 600 characters or fewer.")
 
+    if ledger is not None:
+        await ledger.admit()
     if _INJECTION_RE.search(clean_question):
+        if ledger is not None:
+            await ledger.pre_provider("refused_input")
         return {
             "provider": AI_PROVIDER,
             "model": _env("PROTEUS_AI_MODEL", DEFAULT_MODEL),
@@ -449,7 +528,7 @@ async def explain_domain(
     )
 
     text, model_id, model_label = await _generate(
-        _EXPLAIN_SYSTEM, prompt, json_mode=True
+        _EXPLAIN_SYSTEM, prompt, json_mode=True, ledger=ledger
     )
     try:
         parsed = json.loads(_strip_code_fence(text))
@@ -496,6 +575,7 @@ async def ask_assistant(
     message: str,
     history: list[dict[str, str]],
     route: str | None,
+    ledger: UsageLedger | None = None,
 ) -> dict[str, Any]:
     if not _limiter.allow(client_key):
         raise AiRateLimitError("AI request limit reached. Please wait a moment and retry.")
@@ -503,7 +583,11 @@ async def ask_assistant(
     clean_message = _truncate(message, 1000)
     if not clean_message:
         raise ValueError("message must be a non-empty string")
+    if ledger is not None:
+        await ledger.admit()
     if _INJECTION_RE.search(clean_message):
+        if ledger is not None:
+            await ledger.pre_provider("refused_input")
         return {
             "provider": AI_PROVIDER,
             "model": _env("PROTEUS_AI_MODEL", DEFAULT_MODEL),
@@ -539,7 +623,7 @@ async def ask_assistant(
     )
 
     text, model_id, model_label = await _generate(
-        _ASSISTANT_SYSTEM, prompt, json_mode=False
+        _ASSISTANT_SYSTEM, prompt, json_mode=False, ledger=ledger
     )
     cleaned = text.strip()
     if not cleaned:

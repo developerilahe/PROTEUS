@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from db.base import Base
 from db import models  # noqa: F401 - register identity tables with metadata
-from db.config import MIGRATION_DATABASE_URL_ENV
+from db.config import MIGRATION_DATABASE_URL_ENV, DatabaseSettings
 
 config = context.config
 if config.config_file_name is not None:
@@ -24,7 +24,7 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
-def _migration_url() -> str:
+def _migration_settings() -> DatabaseSettings:
     url = os.environ.get(MIGRATION_DATABASE_URL_ENV, "").strip()
     if not url:
         raise RuntimeError(
@@ -34,12 +34,13 @@ def _migration_url() -> str:
         raise RuntimeError(
             f"{MIGRATION_DATABASE_URL_ENV} must use the postgresql+asyncpg driver"
         )
-    return url
+    return DatabaseSettings.from_url(url)
 
 
 def run_migrations_offline() -> None:
+    settings = _migration_settings()
     context.configure(
-        url=_migration_url(),
+        url=settings.url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -62,7 +63,12 @@ def _do_run_migrations(connection) -> None:
 
 
 async def run_migrations_online() -> None:
-    engine = create_async_engine(_migration_url(), poolclass=pool.NullPool)
+    settings = _migration_settings()
+    engine = create_async_engine(
+        settings.url,
+        poolclass=pool.NullPool,
+        connect_args=settings.sqlalchemy_connect_args(),
+    )
     try:
         async with engine.connect() as connection:
             await connection.run_sync(_do_run_migrations)

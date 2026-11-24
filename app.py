@@ -2,6 +2,14 @@ import asyncio
 import logging
 import os
 import time
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(override=False)
+except Exception:
+    # Optional in some environments; explicit env vars always take precedence.
+    pass
 from dataclasses import asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -69,6 +77,10 @@ from core.ai_analyst import (
 )
 from core.ratelimit import SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
+from core.ai_config import AiSettings
+from core.ai_quota_config import QuotaSettings
+from persistence.ai_deps import get_ai_ledger
+from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
 from auth.routes import router as auth_router
@@ -136,6 +148,8 @@ from contextlib import asynccontextmanager
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
     global browser_service, inspection_orchestrator
+    AiSettings.from_env()
+    QuotaSettings.from_env()
     browser_service = None
     inspection_orchestrator = None
 
@@ -1049,7 +1063,10 @@ async def inspect_url(
 
 
 @app.post("/api/ai/explain-domain", response_model=DomainAiExplanation)
-async def ai_explain_domain(req: AiExplainRequest, request: Request):
+async def ai_explain_domain(
+    req: AiExplainRequest, request: Request,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+):
     """Grounded explanation of one finding. AI output, not observed evidence."""
     try:
         return await explain_domain(
@@ -1058,7 +1075,14 @@ async def ai_explain_domain(req: AiExplainRequest, request: Request):
             finding=req.finding,
             question=req.question,
             history=[item.model_dump() for item in req.history],
+            ledger=ledger,
         )
+    except IdempotencyConflict as exc:
+        raise HTTPException(status_code=409, detail=exc.detail) from None
+    except QuotaExceeded as exc:
+        raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
+    except AccountingError:
+        raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AiRateLimitError as exc:
@@ -1073,7 +1097,10 @@ async def ai_explain_domain(req: AiExplainRequest, request: Request):
 
 
 @app.post("/api/ai/assistant", response_model=ProteusAssistantResponse)
-async def ai_assistant(req: AiAssistantRequest, request: Request):
+async def ai_assistant(
+    req: AiAssistantRequest, request: Request,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+):
     """Product assistant. AI output, not observed evidence."""
     route = req.context.route if req.context is not None else None
     try:
@@ -1082,7 +1109,14 @@ async def ai_assistant(req: AiAssistantRequest, request: Request):
             message=req.message,
             history=[item.model_dump() for item in req.history],
             route=route,
+            ledger=ledger,
         )
+    except IdempotencyConflict as exc:
+        raise HTTPException(status_code=409, detail=exc.detail) from None
+    except QuotaExceeded as exc:
+        raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
+    except AccountingError:
+        raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AiRateLimitError as exc:

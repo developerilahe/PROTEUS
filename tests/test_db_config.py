@@ -75,3 +75,48 @@ def test_invalid_tuning_values_are_rejected(monkeypatch, name: str, value: str) 
     monkeypatch.setenv(name, value)
     with pytest.raises(DatabaseConfigurationError):
         DatabaseSettings.from_env()
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ("require", "require"),
+        ("verify-ca", "verify-ca"),
+        ("verify-full", "verify-full"),
+        ("true", "require"),
+        ("1", "require"),
+        ("disable", "disable"),
+        ("0", "disable"),
+    ],
+)
+def test_sslmode_normalized(monkeypatch, raw, expected) -> None:
+    monkeypatch.setenv("PROTEUS_DATABASE_URL", VALID)
+    monkeypatch.setenv("PROTEUS_DB_SSLMODE", raw)
+    settings = DatabaseSettings.from_env()
+    assert settings is not None
+    assert settings.sslmode == expected
+
+
+def test_sslmode_from_url_query_is_stripped(monkeypatch) -> None:
+    monkeypatch.delenv("PROTEUS_DB_SSLMODE", raising=False)
+    settings = DatabaseSettings.from_url(
+        "postgresql+asyncpg://proteus_app:secret@127.0.0.1:55432/proteus?sslmode=require"
+    )
+    assert settings.sslmode == "require"
+    assert "sslmode" not in settings.url
+    assert "secret" not in settings.masked_url
+
+
+def test_ssl_connect_args_verify_full(monkeypatch) -> None:
+    monkeypatch.delenv("PROTEUS_DB_SSLMODE", raising=False)
+    settings = DatabaseSettings.from_url(VALID, sslmode="verify-full")
+    args = settings.sqlalchemy_connect_args()
+    assert args["timeout"] == settings.connect_timeout
+    assert hasattr(args["ssl"], "verify_mode")
+
+
+def test_invalid_sslmode_rejected(monkeypatch) -> None:
+    monkeypatch.setenv("PROTEUS_DATABASE_URL", VALID)
+    monkeypatch.setenv("PROTEUS_DB_SSLMODE", "prefer")
+    with pytest.raises(DatabaseConfigurationError):
+        DatabaseSettings.from_env()

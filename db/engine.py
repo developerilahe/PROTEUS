@@ -52,7 +52,7 @@ class DatabaseManager:
                 pool_timeout=self.settings.pool_timeout,
                 pool_pre_ping=True,
                 pool_recycle=1800,
-                connect_args={"timeout": self.settings.connect_timeout},
+                connect_args=self.settings.sqlalchemy_connect_args(),
             )
             self._session_factory = async_sessionmaker(
                 self.engine, expire_on_commit=False

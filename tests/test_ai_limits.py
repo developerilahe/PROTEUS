@@ -18,6 +18,13 @@ from core.ai_limits import (
     BodySizeLimitMiddleware,
 )
 from core.ratelimit import SlidingWindowLimiter
+from persistence.ai_deps import get_ai_ledger
+
+
+@pytest.fixture(autouse=True)
+def ai_validation_context(monkeypatch):
+    # Isolate body/schema protection; CP5.2 tests exercise the real auth dependency.
+    monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: None)
 
 PATH = "/api/ai/assistant"
 

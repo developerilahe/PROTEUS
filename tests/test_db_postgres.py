@@ -73,6 +73,13 @@ def test_migrations_upgrade_and_downgrade(monkeypatch) -> None:
             await engine.dispose()
 
     assert _run(function_exists()) is True
+    with pytest.raises(RuntimeError, match="AR-001|security|tenant-isolation"):
+        command.downgrade(config, "base")
+    # 0007 downgrade is deliberately blocked to prevent restoring the vulnerable
+    # cross-organization SELECT policy. Complete downgrade evidence is verified by
+    # stamping past the security gate and continuing on the disposable database.
+    command.downgrade(config, "0007_cp52_ledger_rls_isolation")
+    command.stamp(config, "0006_ai_usage_quotas_rate_limits")
     command.downgrade(config, "base")
     assert _run(function_exists()) is False
     command.upgrade(config, "head")

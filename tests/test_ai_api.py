@@ -10,6 +10,14 @@ from fastapi.testclient import TestClient
 import app as app_module
 import core.ai_analyst as ai
 from core.ratelimit import SlidingWindowLimiter
+from core.ai_provider import ProviderReply
+from persistence.ai_deps import get_ai_ledger
+
+
+@pytest.fixture(autouse=True)
+def ai_unit_context(monkeypatch):
+    # Payload/error unit tests; real auth/RLS/accounting is exercised in CP5.2.
+    monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: None)
 
 FINDING = {
     "brand": "example.com",
@@ -75,7 +83,7 @@ def test_prompt_is_grounded_and_injection_is_refused_without_provider(monkeypatc
         captured["model"] = model
         captured["system"] = system
         captured["prompt"] = prompt
-        return EXPLAIN_JSON
+        return ProviderReply(EXPLAIN_JSON)
 
     monkeypatch.setattr(ai, "_generate_once", fake_generate)
 
@@ -115,7 +123,7 @@ def test_prompt_is_grounded_and_injection_is_refused_without_provider(monkeypatc
 
 def test_assistant_reply_and_injection_refusal(monkeypatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(ai, "_generate_once", lambda *a, **k: "Grounded reply")
+    monkeypatch.setattr(ai, "_generate_once", lambda *a, **k: ProviderReply("Grounded reply"))
 
     ok = run(
         ai.ask_assistant(
@@ -150,7 +158,7 @@ def test_model_fallback_on_unavailable_primary(monkeypatch) -> None:
         calls.append(model)
         if model == "primary-model":
             raise ai.AiUpstreamError(404, "model not found")
-        return EXPLAIN_JSON
+        return ProviderReply(EXPLAIN_JSON)
 
     monkeypatch.setattr(ai, "_generate_once", fake_generate)
     result = run(
@@ -169,7 +177,7 @@ def test_model_fallback_on_unavailable_primary(monkeypatch) -> None:
 
 def test_local_rate_limit(monkeypatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(ai, "_generate_once", lambda *a, **k: "ok")
+    monkeypatch.setattr(ai, "_generate_once", lambda *a, **k: ProviderReply("ok"))
     monkeypatch.setattr(ai, "_limiter", SlidingWindowLimiter(1, 60))
 
     run(ai.ask_assistant(client_key="1.2.3.4", message="first", history=[], route=None))

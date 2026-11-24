@@ -1,0 +1,2 @@
+# Compatibility shim; canonical dependencies live in deploy/requirements.txt
+-r deploy/requirements.txt
