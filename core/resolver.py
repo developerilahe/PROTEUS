@@ -223,8 +223,15 @@ class DynamicResolver:
                     return DnsEnrichment(a=_timed_out_lookup("System DNS"))
                 try:
                     return future.result()
-                except Exception:  # noqa: BLE001 - keep the scan alive
-                    return DnsEnrichment(a=_timed_out_lookup("System DNS"))
+                except Exception as exc:  # noqa: BLE001 - keep the scan alive
+                    return DnsEnrichment(
+                        a=LookupResult(
+                            status=LookupStatus.LOOKUP_FAILED,
+                            source="System DNS",
+                            checked_at=datetime.now(timezone.utc).isoformat(),
+                            detail=type(exc).__name__,
+                        )
+                    )
 
             dns = settled_dns()
             addresses = list(
@@ -257,11 +264,40 @@ class DynamicResolver:
                             try:
                                 infrastructure.append(future.result())
                                 continue
-                            except Exception:  # noqa: BLE001 - keep the scan alive
-                                pass
-                        infrastructure.append(
-                            IpInfrastructure(ip, registration=skipped, ptr=skipped)
-                        )
+                            except Exception as exc:  # noqa: BLE001 - keep the scan alive
+                                failed = LookupResult(
+                                    status=LookupStatus.LOOKUP_FAILED,
+                                    source="IP infrastructure",
+                                    checked_at=datetime.now(timezone.utc).isoformat(),
+                                    detail=type(exc).__name__,
+                                )
+                                infrastructure.append(
+                                    IpInfrastructure(
+                                        ip,
+                                        registration=failed,
+                                        ptr=failed,
+                                    )
+                                )
+                                continue
+
+                        if future is not None and not future.cancelled():
+                            timed_out = _timed_out_lookup("IP infrastructure")
+                            infrastructure.append(
+                                IpInfrastructure(
+                                    ip,
+                                    registration=timed_out,
+                                    ptr=timed_out,
+                                )
+                            )
+                        else:
+                            infrastructure.append(
+                                IpInfrastructure(
+                                    ip,
+                                    registration=skipped,
+                                    ptr=skipped,
+                                )
+                            )
+
                 else:
                     infrastructure = [
                         IpInfrastructure(ip, registration=skipped, ptr=skipped)
@@ -311,7 +347,10 @@ def _dns_status(dns: DnsEnrichment) -> tuple[str, str | None]:
     if primary.status == LookupStatus.NO_RECORDS:
         return ("nxdomain" if "nxdomain" in detail else "nodata"), observed
     if primary.status == LookupStatus.LOOKUP_FAILED:
-        for marker in ("timeout", "servfail", "refused"):
+        if "timeout" in detail or "timed out" in detail:
+            return "timeout", observed
+
+        for marker in ("servfail", "refused"):
             if marker in detail:
                 return marker, observed
         return "lookup_failed", observed
