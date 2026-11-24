@@ -6,7 +6,7 @@ import { DomainWithConfusables, getPrimaryIp } from './workbench/shared.tsx';
 import { WorldThreatMap } from './workbench/WorldThreatMap.tsx';
 import { Reveal } from './Reveal.tsx';
 
-type DemoTab = 'domains' | 'map' | 'servers';
+type DemoTab = 'map' | 'domains' | 'servers';
 
 interface DemoDashboardPreviewProps {
   onJumpToScanner: () => void;
@@ -19,6 +19,27 @@ interface ServerRow {
   domains: string[];
 }
 
+const CONCISE_SIGNAL_LABELS: Record<string, string> = {
+  credential_form: 'Credential login form',
+  newly_registered_30d: 'Recent domain registration',
+  digit_lure_combo: 'Digit substitution + login lure',
+  mx_without_dmarc: 'MX active without DMARC',
+  homoglyph_visual: 'Visual homoglyph match',
+  mail_spf_active: 'Outbound mail SPF configured',
+  tls_issued: 'Active TLS certificate',
+  infra_drift: 'DNS & TLS staging drift',
+  brand_embedded: 'Brand + verification lure',
+  young_domain_30d: 'New domain (< 30 days)',
+  brand_portal_lure: 'Portal prefix + TLD swap',
+  active_mail_host: 'Origin VPS mail exchange',
+  young_domain_60d: 'Recent registration (< 60 days)',
+  support_lure: 'Support impersonation lure',
+  cloud_ec2_hosting: 'Active cloud HTTPS host',
+  billing_lure: 'Billing impersonation lure',
+  shared_edge_overlap: 'Shared edge & NS cluster',
+  typo_distance_1: 'Single-character typo match',
+};
+
 function conciseOrg(org: string): string {
   return org
     .replace(/\bNetherlands B\.V\.?/i, 'NL')
@@ -30,16 +51,17 @@ function conciseOrg(org: string): string {
     .trim();
 }
 
-function formatIpAndAsn(finding: FindingDto): string {
-  const facts = finding.facts;
-  const ip = getPrimaryIp(finding);
-  if (!facts || ip === '—') return 'Unresolved (NXDOMAIN)';
-  if (!facts.asn_org) return ip;
-  const org = conciseOrg(facts.asn_org);
-  return `${ip} · ${org}${facts.asn ? ` ${facts.asn}` : ''}`;
+function conciseRegistrar(registrar: string | null | undefined): string {
+  if (!registrar) return 'No RDAP record';
+  return registrar
+    .replace(/\s*operations,\s*UAB/i, '')
+    .replace(/\s*Domains Inc\.?/i, '')
+    .replace(/,\s*(Inc|LLC|Ltd)\.?/gi, '')
+    .trim();
 }
 
-function conciseTls(issuer: string): string {
+function conciseTls(issuer: string | null | undefined): string {
+  if (!issuer) return 'No TLS';
   if (/Let's Encrypt\s*\(([^)]+)\)/i.test(issuer)) {
     return issuer.replace(/Let's Encrypt\s*\(([^)]+)\)/i, "Let's Encrypt $1");
   }
@@ -52,16 +74,27 @@ function conciseTls(issuer: string): string {
   return issuer;
 }
 
-function formatTlsAndMail(finding: FindingDto): string {
-  const facts = finding.facts;
-  if (!facts) return 'No certificate · No MX';
-  const tls = facts.tls_issuer ? conciseTls(facts.tls_issuer) : 'No TLS';
-  const mx = facts.mx_records && facts.mx_records.length > 0 ? 'MX Active' : 'No MX';
-  return `${tls} · ${mx}`;
+function conciseVectorTag(mutationType: string): string {
+  if (mutationType === 'Typosquat + Lure') return 'Digit + Lure';
+  if (mutationType === 'Prefix + TLD Swap') return 'Prefix + TLD';
+  if (mutationType === 'Character Repetition') return 'Char Repeat';
+  return mutationType;
+}
+
+function conciseSignalTitle(key: string, fallback: string): string {
+  if (CONCISE_SIGNAL_LABELS[key]) return CONCISE_SIGNAL_LABELS[key];
+  return fallback.length > 44 ? `${fallback.slice(0, 41)}…` : fallback;
+}
+
+function formatExposureHeading(tier: FindingDto['tier']): string {
+  if (tier === 'CRITICAL') return 'CRITICAL EXPOSURE';
+  if (tier === 'HIGH') return 'HIGH EXPOSURE';
+  if (tier === 'WATCH') return 'ACTIVE WATCH';
+  return 'BASELINE CANDIDATE';
 }
 
 export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewProps) {
-  const [tab, setTab] = useState<DemoTab>('domains');
+  const [tab, setTab] = useState<DemoTab>('map');
   const [selectedDomain, setSelectedDomain] = useState<string>(
     DEMO_EXAMPLE_SCAN.findings[0].domain
   );
@@ -72,6 +105,13 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
     findings.find((f) => f.domain === selectedDomain) ?? findings[0];
   const facts = activeFinding.facts;
   const topSignals = activeFinding.signals.slice(0, 4);
+
+  const primaryIp = getPrimaryIp(activeFinding);
+  const hasMail = Boolean(facts?.mx_records && facts.mx_records.length > 0);
+  const networkSub =
+    facts && primaryIp !== '—'
+      ? `${facts.asn ? `${facts.asn} ` : ''}${facts.asn_org ? conciseOrg(facts.asn_org) : ''}`.trim()
+      : 'NXDOMAIN';
 
   const syncDomainSelection = (domainName: string) => {
     setSelectedDomain(domainName);
@@ -134,20 +174,20 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={tab === 'domains'}
-                  className={`specimen-view-btn ${tab === 'domains' ? 'is-active' : ''}`}
-                  onClick={() => setTab('domains')}
-                >
-                  Candidates
-                </button>
-                <button
-                  type="button"
-                  role="tab"
                   aria-selected={tab === 'map'}
                   className={`specimen-view-btn ${tab === 'map' ? 'is-active' : ''}`}
                   onClick={() => setTab('map')}
                 >
                   Threat Map
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === 'domains'}
+                  className={`specimen-view-btn ${tab === 'domains' ? 'is-active' : ''}`}
+                  onClick={() => setTab('domains')}
+                >
+                  Candidates
                 </button>
                 <button
                   type="button"
@@ -175,96 +215,135 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
         <Reveal delayMs={70} direction="scale">
           {tab === 'domains' ? (
             <div className="specimen-editorial-spread">
-              <div
-                className="specimen-domain-index"
-                role="listbox"
-                aria-label="Sample lookalike domains"
-              >
-                {findings.map((f) => {
-                  const isActive = f.domain === activeFinding.domain;
-                  return (
-                    <button
-                      key={f.domain}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      data-tier={f.tier}
-                      className={`specimen-domain-item ${isActive ? 'is-active' : ''}`}
-                      onClick={() => syncDomainSelection(f.domain)}
-                    >
-                      <span className="specimen-domain-name">
-                        <DomainWithConfusables domain={f.domain} />
-                      </span>
-                      <span className="specimen-domain-score">{f.score}</span>
-                    </button>
-                  );
-                })}
+              {/* Left Unboxed Candidate Selector Rail */}
+              <div className="specimen-candidate-rail">
+                <div className="specimen-rail-head">
+                  <span className="specimen-rail-title">CANDIDATE INDEX</span>
+                  <span className="specimen-rail-count">
+                    {String(findings.length).padStart(2, '0')}
+                  </span>
+                </div>
+
+                <div
+                  className="specimen-domain-list"
+                  role="listbox"
+                  aria-label="Sample lookalike domains"
+                >
+                  {findings.map((f, index) => {
+                    const isActive = f.domain === activeFinding.domain;
+                    return (
+                      <button
+                        key={f.domain}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        className={`specimen-domain-item ${isActive ? 'is-active' : ''}`}
+                        onClick={() => syncDomainSelection(f.domain)}
+                      >
+                        <span className="specimen-domain-index-num">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="specimen-domain-name">
+                          <DomainWithConfusables domain={f.domain} />
+                        </span>
+                        <span className="specimen-domain-vector">
+                          {conciseVectorTag(f.mutation_type)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="specimen-proof-column">
-                {/* Tier 1: Identity & Risk Header */}
-                <div className="specimen-proof-head">
-                  <div className="specimen-proof-title-col">
-                    <div className="specimen-proof-domain">
+              {/* Right Borderless Editorial Detail Stage */}
+              <div className="specimen-detail-stage">
+                <div className="specimen-stage-head">
+                  <div className="specimen-stage-identity">
+                    <span
+                      className="specimen-stage-eyebrow"
+                      data-emphasis={
+                        activeFinding.tier === 'CRITICAL' || activeFinding.tier === 'HIGH'
+                          ? 'amber'
+                          : 'cyan'
+                      }
+                    >
+                      {formatExposureHeading(activeFinding.tier)}
+                    </span>
+                    <div className="specimen-stage-domain">
                       <DomainWithConfusables domain={activeFinding.domain} />
                     </div>
-                    <div className="specimen-proof-meta">
-                      <span>
-                        {activeFinding.mutation_type}
-                        {facts?.country ? ` · ${facts.country}` : ''}
+                    <div className="specimen-stage-attrs">
+                      <span className="specimen-stage-attr">
+                        <span className="specimen-stage-attr-k">Vector</span>
+                        <span className="specimen-stage-attr-v">{activeFinding.mutation_type}</span>
+                      </span>
+                      <span className="specimen-stage-attr">
+                        <span className="specimen-stage-attr-k">Region</span>
+                        <span className="specimen-stage-attr-v">
+                          {facts?.country ?? 'Unresolved'}
+                        </span>
                       </span>
                     </div>
                   </div>
 
-                  <div className="specimen-proof-score-col">
-                    <div className="specimen-proof-score-line">
+                  <div className="specimen-stage-score-col">
+                    <span className="specimen-stage-score-label">RISK SCORE</span>
+                    <div className="specimen-stage-score-line">
                       <span
-                        className="specimen-proof-score"
-                        data-tier={activeFinding.tier}
+                        className="specimen-stage-score"
+                        data-emphasis={
+                          activeFinding.tier === 'CRITICAL' || activeFinding.tier === 'HIGH'
+                            ? 'amber'
+                            : 'cyan'
+                        }
                       >
                         {activeFinding.score}
                       </span>
-                      <span className="specimen-proof-denom">/ 100</span>
+                      <span className="specimen-stage-denom">/ 100</span>
                     </div>
-                    <span
-                      className="specimen-proof-tier"
-                      data-tier={activeFinding.tier}
-                    >
-                      {activeFinding.tier}
-                    </span>
                   </div>
                 </div>
 
-                {/* Tier 2: Infrastructure Fact Strip (3 Clean Columns) */}
-                <div className="specimen-proof-facts">
-                  <div className="specimen-fact">
-                    <span className="specimen-fact-label">IP &amp; ASN</span>
+                {/* Unboxed Hairline Telemetry Strip */}
+                <div className="specimen-telemetry-grid">
+                  <div className="specimen-telemetry-col">
+                    <span className="specimen-fact-label">Network</span>
                     <span className="specimen-fact-value">
-                      {formatIpAndAsn(activeFinding)}
+                      {primaryIp === '—' ? 'Unresolved' : primaryIp}
+                    </span>
+                    <span className="specimen-fact-sub">{networkSub}</span>
+                  </div>
+                  <div className="specimen-telemetry-col">
+                    <span className="specimen-fact-label">Certificate &amp; Mail</span>
+                    <span className="specimen-fact-value">
+                      {conciseTls(facts?.tls_issuer)}
+                    </span>
+                    <span className="specimen-fact-sub">
+                      {hasMail ? 'MX Active' : 'No MX record'}
                     </span>
                   </div>
-                  <div className="specimen-fact">
-                    <span className="specimen-fact-label">TLS &amp; Mail</span>
-                    <span className="specimen-fact-value">
-                      {formatTlsAndMail(activeFinding)}
-                    </span>
-                  </div>
-                  <div className="specimen-fact">
-                    <span className="specimen-fact-label">Domain Age</span>
+                  <div className="specimen-telemetry-col">
+                    <span className="specimen-fact-label">Registration</span>
                     <span className="specimen-fact-value">
                       {facts?.created_days_ago != null
                         ? `${facts.created_days_ago} Days`
                         : 'Unregistered'}
                     </span>
+                    <span className="specimen-fact-sub">
+                      {conciseRegistrar(facts?.registrar)}
+                    </span>
                   </div>
                 </div>
 
-                {/* Tier 3: Top Risk Findings */}
-                <div className="specimen-proof-signals">
+                {/* Concise Hairline Signal Ledger */}
+                <div className="specimen-signal-ledger">
+                  <div className="specimen-ledger-title">OBSERVED TELEMETRY SIGNALS</div>
                   <div className="specimen-signals-list">
                     {topSignals.map((sig) => (
                       <div key={sig.key} className="specimen-signal-row">
-                        <span className="specimen-signal-label">{sig.label}</span>
+                        <span className="specimen-signal-label">
+                          {conciseSignalTitle(sig.key, sig.label)}
+                        </span>
                         <span className="specimen-signal-pts">+{sig.points}</span>
                       </div>
                     ))}

@@ -92,6 +92,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  font-family: var(--font-display);
   font-size: var(--fs-md);
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -110,6 +111,7 @@
 }
 
 .brand-sub {
+  font-family: var(--font-data);
   font-size: var(--fs-xs);
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -210,6 +212,7 @@
 }
 
 .app-bar-context {
+  font-family: var(--font-data);
   font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -327,8 +330,10 @@
 .page-404-title {
   font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
   margin: 0 0 var(--sp-3);
   line-height: var(--lh-tight);
 }
@@ -409,9 +414,12 @@
 }
 
 .error-title {
+  font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 700;
-  color: var(--text);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
   margin: 0 0 var(--sp-3);
   line-height: var(--lh-tight);
 }
@@ -493,9 +501,12 @@
 }
 
 .state-title {
+  font-family: var(--font-display);
   font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--text);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
   margin: 0;
 }
 

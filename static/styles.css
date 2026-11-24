@@ -746,9 +746,14 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 #map-geo { padding: 24px; }
 
-#world-svg {
+.world-map-stage {
+    position: relative;
     width: 100%;
     max-width: 1400px;
+}
+
+#world-svg {
+    width: 100%;
     height: auto;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -756,18 +761,114 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     display: block;
 }
 
-.pin { cursor: pointer; transition: opacity 0.15s; }
-.pin:hover { opacity: 0.75; }
+.pin {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.15s;
+}
+.pin:hover,
+.pin:focus-visible {
+    opacity: 0.92;
+}
+.pin:hover circle,
+.pin:focus-visible circle {
+    stroke-width: 3.5;
+}
 
-.pin-crit { fill: var(--crit); stroke: rgba(255, 90, 90, 0.3); stroke-width: 2; }
-.pin-watch { fill: var(--watch); stroke: rgba(255, 200, 87, 0.3); stroke-width: 2; }
-.pin-low { fill: var(--low); stroke: rgba(109, 217, 138, 0.3); stroke-width: 2; }
+.pin-crit { fill: var(--crit); stroke: rgba(255, 90, 90, 0.35); stroke-width: 2; }
+.pin-watch { fill: var(--watch); stroke: rgba(255, 200, 87, 0.35); stroke-width: 2; }
+.pin-low { fill: var(--low); stroke: rgba(109, 217, 138, 0.35); stroke-width: 2; }
 
 .pin-label {
     font-family: var(--font-data);
     font-size: 10px;
     fill: var(--text-dim);
     pointer-events: none;
+}
+
+.geo-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    min-width: 220px;
+    max-width: 290px;
+    padding: 10px 12px;
+    background: rgba(20, 24, 27, 0.96);
+    border: 1px solid var(--border-2);
+    border-radius: 2px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    font-family: var(--font-data);
+    font-size: 11px;
+    color: var(--text);
+}
+
+.geo-tooltip.visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.geo-tooltip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+
+.geo-tooltip-country {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.geo-tooltip-tier {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.geo-tooltip-tier.is-crit { color: var(--crit); }
+.geo-tooltip-tier.is-watch { color: var(--watch); }
+.geo-tooltip-tier.is-low { color: var(--low); }
+
+.geo-tooltip-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+}
+
+.geo-tooltip-stat strong {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.geo-tooltip-meta {
+    color: var(--text-mute);
+    font-size: 10px;
+    line-height: 1.45;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.geo-tooltip-hint {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .geo-legend {

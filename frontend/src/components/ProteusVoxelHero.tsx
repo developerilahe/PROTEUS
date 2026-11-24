@@ -179,12 +179,19 @@ export function ProteusVoxelHero({
           </div>
         )}
 
+        <div className="voxel-hero-eyebrow" aria-hidden="true">
+          <span className="voxel-eyebrow-rule" />
+          <span className="voxel-eyebrow-text">BRAND IMPERSONATION INTELLIGENCE</span>
+          <span className="voxel-eyebrow-rule" />
+        </div>
+
         <button
           type="button"
           className="voxel-scroll-cue"
           onClick={onScrollToSpecimen}
           aria-label="Scroll to interactive specimen"
         >
+          <span className="voxel-scroll-label">SCROLL</span>
           <span className="voxel-scroll-line" aria-hidden="true" />
           <ArrowDown size={14} className="voxel-scroll-icon" aria-hidden="true" />
         </button>

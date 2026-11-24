@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { geoContains, geoEquirectangular, geoGraticule10, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Geometry } from 'geojson';
@@ -129,6 +128,32 @@ const _raycaster = new THREE.Raycaster();
 const _markerRaycaster = new THREE.Raycaster();
 _markerRaycaster.layers.set(1);
 
+const ARC_LUT_STEPS = 48;
+const ARC_MAX_LINKS = 12;
+const POINTS_PER_PULSE = 3; // 1 lead signal point + 2 subtle trailing tail points
+
+function createPulsePointTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const half = size * 0.5;
+  const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+  grad.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
+  grad.addColorStop(0.28, 'rgba(224, 242, 254, 0.92)');
+  grad.addColorStop(0.62, 'rgba(56, 189, 248, 0.34)');
+  grad.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function coordsToLonLat(coords: [number, number]): [number, number] {
   const lon = coords[0] * 360 - 180;
   const lat = 90 - coords[1] * 180;
@@ -238,7 +263,7 @@ export function createThreatGlobe(
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.02;
   renderer.setPixelRatio(
     isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
   );
@@ -250,10 +275,6 @@ export function createThreatGlobe(
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(39, width / height, 0.1, 40);
   lonLatToVector3(OVERVIEW_LON, OVERVIEW_LAT, OVERVIEW_DISTANCE, camera.position);
@@ -270,16 +291,23 @@ export function createThreatGlobe(
   controls.minPolarAngle = 0.25;
   controls.maxPolarAngle = Math.PI - 0.25;
 
-  // 3-point lighting rig (warm key + cool hemisphere + sky-cyan grazing rim)
-  const hemiLight = new THREE.HemisphereLight(0x88d4fc, 0x05080f, 0.95);
+  // Calm, balanced obsidian studio lighting (zero concentrated blue spotlight or specular hotspot)
+  const ambientLight = new THREE.AmbientLight(0xe2e8f0, 0.64);
+  scene.add(ambientLight);
+
+  const hemiLight = new THREE.HemisphereLight(0xd1d5db, 0x05070b, 0.36);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff1de, 2.05);
-  keyLight.position.set(4.6, 3.4, 4.0);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, 0.78);
+  keyLight.position.set(5.2, 4.0, 4.6);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.55);
-  rimLight.position.set(-4.4, -1.5, -3.8);
+  const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.46);
+  fillLight.position.set(-4.8, 1.4, 3.2);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0x64748b, 0.28);
+  rimLight.position.set(-3.6, -1.8, -4.8);
   scene.add(rimLight);
 
   // World Atlas 50m topology (crisp coastlines including Singapore, Hong Kong, etc.)
@@ -291,7 +319,7 @@ export function createThreatGlobe(
     (f) => String(f.id ?? '') !== '010'
   );
 
-  // 1) Cohesive dark-obsidian Earth albedo map (zero colored country fills, zero yellow dots)
+  // 1) Cohesive dark-obsidian Earth albedo map (zero colored country fills, zero spotlight tints)
   const texCanvas = document.createElement('canvas');
   texCanvas.width = TEX_WIDTH;
   texCanvas.height = TEX_HEIGHT;
@@ -299,9 +327,9 @@ export function createThreatGlobe(
 
   if (texCtx) {
     const oceanGrad = texCtx.createLinearGradient(0, 0, 0, TEX_HEIGHT);
-    oceanGrad.addColorStop(0, '#04070d');
-    oceanGrad.addColorStop(0.5, '#070d18');
-    oceanGrad.addColorStop(1, '#04070d');
+    oceanGrad.addColorStop(0, '#07090e');
+    oceanGrad.addColorStop(0.5, '#0a0e16');
+    oceanGrad.addColorStop(1, '#07090e');
     texCtx.fillStyle = oceanGrad;
     texCtx.fillRect(0, 0, TEX_WIDTH, TEX_HEIGHT);
 
@@ -319,10 +347,10 @@ export function createThreatGlobe(
     for (const feat of countryFeatures) {
       texCtx.beginPath();
       albedoPath(feat as GeoJSON.Feature<Geometry, CountryFeatureProps>);
-      texCtx.fillStyle = '#121926';
+      texCtx.fillStyle = '#151c28';
       texCtx.fill();
-      texCtx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-      texCtx.lineWidth = 0.65;
+      texCtx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+      texCtx.lineWidth = 0.7;
       texCtx.stroke();
     }
     albedoPath.context(null);
@@ -332,7 +360,7 @@ export function createThreatGlobe(
   globeTexture.colorSpace = THREE.SRGBColorSpace;
   globeTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-  // 2) Landmass elevation bumpMap + ocean specular sheen roughnessMap (procedural, zero 404)
+  // 2) Landmass elevation bumpMap + full-matte ocean roughnessMap (zero specular orb)
   const bumpCanvas = document.createElement('canvas');
   bumpCanvas.width = MAP_WIDTH;
   bumpCanvas.height = MAP_HEIGHT;
@@ -348,11 +376,11 @@ export function createThreatGlobe(
       .scale(MAP_WIDTH / (2 * Math.PI))
       .translate([MAP_WIDTH / 2, MAP_HEIGHT / 2]);
 
-    // Ocean base: flat zero elevation, fine specular sheen (low roughness value)
+    // Ocean base: flat zero elevation, full matte finish so directional lights never form a bright dot
     bumpCtx.fillStyle = '#080808';
     bumpCtx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
 
-    roughCtx.fillStyle = '#565656';
+    roughCtx.fillStyle = '#ffffff';
     roughCtx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
 
     // Landmass continental shelf & matte roughness
@@ -371,7 +399,7 @@ export function createThreatGlobe(
 
       roughCtx.beginPath();
       roughPath(geom);
-      roughCtx.fillStyle = '#dedede';
+      roughCtx.fillStyle = '#f2f2f2';
       roughCtx.fill();
     }
 
@@ -411,22 +439,19 @@ export function createThreatGlobe(
   scene.add(globeRoot);
 
   const sphereGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 72, 54);
-  const sphereMat = new THREE.MeshPhysicalMaterial({
+  const sphereMat = new THREE.MeshStandardMaterial({
     map: globeTexture,
     bumpMap: bumpTexture,
-    bumpScale: 0.02,
+    bumpScale: 0.014,
     roughnessMap: roughTexture,
-    roughness: 0.94,
-    metalness: 0.12,
-    clearcoat: 0.16,
-    clearcoatRoughness: 0.42,
-    envMapIntensity: 0.72,
+    roughness: 0.99,
+    metalness: 0.0,
   });
   const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
   globeRoot.add(sphereMesh);
 
-  // Delicate sky-cyan Fresnel atmospheric limb glow
-  const atmoGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.048, 48, 36);
+  // Subtle horizon edge rim only (zero interior halo)
+  const atmoGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.036, 48, 36);
   const atmoMat = new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 vNormal;
@@ -444,8 +469,8 @@ export function createThreatGlobe(
       void main() {
         vec3 viewDir = normalize(vViewPos);
         float rim = clamp(0.62 - dot(vNormal, -viewDir), 0.0, 1.0);
-        float glow = pow(rim, 3.6) * 0.34;
-        gl_FragColor = vec4(0.22, 0.74, 0.97, glow);
+        float glow = pow(rim, 4.6) * 0.14;
+        gl_FragColor = vec4(0.32, 0.72, 0.94, glow);
       }
     `,
     side: THREE.BackSide,
@@ -516,8 +541,39 @@ export function createThreatGlobe(
   const pulseGeo = new THREE.RingGeometry(0.0095, 0.0112, 32);
   const needleGeo = new THREE.CylinderGeometry(0.00075, 0.00095, 1, 8);
   const coreGeo = new THREE.SphereGeometry(0.0046, 14, 10);
+  const pulsePointTexture = createPulsePointTexture();
+  const pulsePointMat = new THREE.PointsMaterial({
+    size: 0.044,
+    map: pulsePointTexture ?? undefined,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.96,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
 
-  const arcResources: Array<{ geo: THREE.BufferGeometry; mat: THREE.Material }> = [];
+  interface ArcRecord {
+    geo: THREE.BufferGeometry;
+    mat: THREE.LineBasicMaterial;
+    endpoints: [string, string];
+    lut: Float32Array;
+    isEscalated: boolean;
+  }
+
+  interface ArcPulseTrack {
+    arcIndex: number;
+    phase: number;
+    speed: number;
+    reverse: boolean;
+  }
+
+  const arcRecords: ArcRecord[] = [];
+  const arcPulseTracks: ArcPulseTrack[] = [];
+  let arcPulsePoints: THREE.Points | null = null;
+  let arcPulseGeo: THREE.BufferGeometry | null = null;
+  let arcPulsePosAttr: THREE.BufferAttribute | null = null;
+  let arcPulseColorAttr: THREE.BufferAttribute | null = null;
 
   function clearMarkersAndArcs() {
     for (const rec of markerRecords) {
@@ -530,11 +586,23 @@ export function createThreatGlobe(
     markerRecords = [];
     hitMeshes = [];
 
-    for (const arc of arcResources) {
+    if (arcPulsePoints) {
+      arcsGroup.remove(arcPulsePoints);
+      arcPulsePoints = null;
+    }
+    if (arcPulseGeo) {
+      arcPulseGeo.dispose();
+      arcPulseGeo = null;
+    }
+    arcPulsePosAttr = null;
+    arcPulseColorAttr = null;
+    arcPulseTracks.length = 0;
+
+    for (const arc of arcRecords) {
       arc.geo.dispose();
       arc.mat.dispose();
     }
-    arcResources.length = 0;
+    arcRecords.length = 0;
     while (arcsGroup.children.length > 0) {
       arcsGroup.remove(arcsGroup.children[0]);
     }
@@ -636,20 +704,58 @@ export function createThreatGlobe(
       });
     });
 
-    // Crisp razor-thin geodesic trajectory arcs from primary hub to active targets
+    // Multi-hop geodesic telemetry relay arcs + pre-sampled spline LUTs
     const activeNodes = sorted.filter((g) => g.threats > 0);
-    if (activeNodes.length >= 2) {
-      const hub = activeNodes[0];
-      const [hLon, hLat] = coordsToLonLat(hub.coords);
-      lonLatToVector3(hLon, hLat, GLOBE_RADIUS + 0.004, _vA);
+    const relayNodes: GeoPointDto[] = [...activeNodes];
+    if (relayNodes.length < 4) {
+      for (const candidate of sorted) {
+        if (relayNodes.length >= 6) break;
+        if (!relayNodes.some((n) => n.code === candidate.code)) {
+          relayNodes.push(candidate);
+        }
+      }
+    }
 
-      for (let i = 1; i < Math.min(activeNodes.length, 8); i++) {
-        const target = activeNodes[i];
-        const [tLon, tLat] = coordsToLonLat(target.coords);
-        lonLatToVector3(tLon, tLat, GLOBE_RADIUS + 0.004, _vB);
+    if (relayNodes.length >= 2) {
+      const seenPairs = new Set<string>();
+      const linkPairs: Array<[GeoPointDto, GeoPointDto]> = [];
+
+      const pushLink = (src: GeoPointDto, dst: GeoPointDto) => {
+        if (linkPairs.length >= ARC_MAX_LINKS || src.code === dst.code) return;
+        const key = src.code < dst.code ? `${src.code}|${dst.code}` : `${dst.code}|${src.code}`;
+        if (seenPairs.has(key)) return;
+        seenPairs.add(key);
+        linkPairs.push([src, dst]);
+      };
+
+      // Primary hub -> satellite nodes
+      const hub = relayNodes[0];
+      for (let i = 1; i < Math.min(relayNodes.length, 7); i++) {
+        pushLink(hub, relayNodes[i]);
+      }
+
+      // Cross-regional relay paths so packets transmit visibly between nodes
+      for (let i = 1; i < Math.min(relayNodes.length - 1, 6); i++) {
+        pushLink(relayNodes[i], relayNodes[i + 1]);
+      }
+      if (relayNodes.length >= 4) {
+        pushLink(relayNodes[1], relayNodes[3]);
+      }
+      if (relayNodes.length >= 5) {
+        pushLink(relayNodes[2], relayNodes[4]);
+      }
+
+      for (let idx = 0; idx < linkPairs.length; idx++) {
+        const [src, dst] = linkPairs[idx];
+        const [sLon, sLat] = coordsToLonLat(src.coords);
+        const [dLon, dLat] = coordsToLonLat(dst.coords);
+        lonLatToVector3(sLon, sLat, GLOBE_RADIUS + 0.004, _vA);
+        lonLatToVector3(dLon, dLat, GLOBE_RADIUS + 0.004, _vB);
 
         const chord = _vA.distanceTo(_vB);
-        const arcLift = Math.min(0.36, Math.max(0.11, chord * 0.23));
+        if (chord < 0.04) continue;
+
+        const arcLift = Math.min(0.4, Math.max(0.1, chord * 0.24));
         _vMid
           .copy(_vA)
           .add(_vB)
@@ -662,21 +768,161 @@ export function createThreatGlobe(
           _vMid.clone(),
           _vB.clone()
         );
-        const tubeGeo = new THREE.TubeGeometry(curve, 44, 0.0014, 6, false);
-        const tubeMat = new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
+        const lut = new Float32Array((ARC_LUT_STEPS + 1) * 3);
+        for (let s = 0; s <= ARC_LUT_STEPS; s++) {
+          curve.getPoint(s / ARC_LUT_STEPS, _vDir);
+          const offset = s * 3;
+          lut[offset] = _vDir.x;
+          lut[offset + 1] = _vDir.y;
+          lut[offset + 2] = _vDir.z;
+        }
+
+        const isEscalated =
+          (src.threats > 0 && dst.threats > 0 && src.threats + dst.threats >= 3) ||
+          src.threats >= 3 ||
+          dst.threats >= 3;
+
+        const lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.BufferAttribute(lut, 3));
+        const lineMat = new THREE.LineBasicMaterial({
+          color: isEscalated ? 0x60a5fa : 0x38bdf8,
           transparent: true,
-          opacity: 0.24,
+          opacity: 0.34,
           depthWrite: false,
         });
-        const arcMesh = new THREE.Mesh(tubeGeo, tubeMat);
-        arcMesh.userData.endpoints = [hub.code, target.code];
-        arcsGroup.add(arcMesh);
-        arcResources.push({ geo: tubeGeo, mat: tubeMat });
+        const arcLine = new THREE.Line(lineGeo, lineMat);
+        arcLine.userData.endpoints = [src.code, dst.code];
+        arcsGroup.add(arcLine);
+
+        const arcIndex = arcRecords.length;
+        arcRecords.push({
+          geo: lineGeo,
+          mat: lineMat,
+          endpoints: [src.code, dst.code],
+          lut,
+          isEscalated,
+        });
+
+        // Staggered outbound + return signal pulse streams per connection line
+        const baseSpeed = 0.24 + ((idx * 17) % 5) * 0.032;
+        arcPulseTracks.push(
+          {
+            arcIndex,
+            phase: (idx * 0.19) % 1,
+            speed: baseSpeed,
+            reverse: false,
+          },
+          {
+            arcIndex,
+            phase: (idx * 0.19 + 0.5) % 1,
+            speed: baseSpeed,
+            reverse: false,
+          },
+          {
+            arcIndex,
+            phase: (idx * 0.31 + 0.24) % 1,
+            speed: baseSpeed * 0.88,
+            reverse: true,
+          }
+        );
+      }
+
+      if (arcPulseTracks.length > 0) {
+        const totalPoints = arcPulseTracks.length * POINTS_PER_PULSE;
+        const posBuffer = new Float32Array(totalPoints * 3);
+        const colBuffer = new Float32Array(totalPoints * 3);
+        arcPulseGeo = new THREE.BufferGeometry();
+        arcPulsePosAttr = new THREE.BufferAttribute(posBuffer, 3);
+        arcPulsePosAttr.setUsage(THREE.DynamicDrawUsage);
+        arcPulseColorAttr = new THREE.BufferAttribute(colBuffer, 3);
+        arcPulseColorAttr.setUsage(THREE.DynamicDrawUsage);
+        arcPulseGeo.setAttribute('position', arcPulsePosAttr);
+        arcPulseGeo.setAttribute('color', arcPulseColorAttr);
+
+        arcPulsePoints = new THREE.Points(arcPulseGeo, pulsePointMat);
+        arcPulsePoints.frustumCulled = false;
+        arcsGroup.add(arcPulsePoints);
       }
     }
 
     syncMarkerStyles();
+  }
+
+  function updateArcPulses(elapsed: number) {
+    if (!arcPulsePoints || !arcPulsePosAttr || !arcPulseColorAttr || arcPulseTracks.length === 0) {
+      return;
+    }
+    const hasFilter = Boolean(selectedCode || hoveredCode);
+
+    for (let i = 0; i < arcPulseTracks.length; i++) {
+      const track = arcPulseTracks[i];
+      const arc = arcRecords[track.arcIndex];
+      if (!arc) continue;
+
+      const endpoints = arc.endpoints;
+      const isFocused =
+        Boolean(selectedCode && (endpoints[0] === selectedCode || endpoints[1] === selectedCode)) ||
+        Boolean(hoveredCode && (endpoints[0] === hoveredCode || endpoints[1] === hoveredCode));
+
+      const rawPhase = reducedMotion
+        ? (0.28 + (i % 3) * 0.24) % 1
+        : (elapsed * track.speed + track.phase) % 1;
+
+      let baseR = 0.49;
+      let baseG = 0.83;
+      let baseB = 0.99;
+      if (isFocused) {
+        if (arc.isEscalated) {
+          baseR = 0.99;
+          baseG = 0.78;
+          baseB = 0.24;
+        } else {
+          baseR = 0.78;
+          baseG = 0.94;
+          baseB = 1.0;
+        }
+      } else if (arc.isEscalated && !track.reverse) {
+        baseR = 0.96;
+        baseG = 0.62;
+        baseB = 0.14;
+      } else if (track.reverse) {
+        baseR = 0.22;
+        baseG = 0.74;
+        baseB = 0.97;
+      }
+
+      const focusMul = isFocused ? 1.15 : hasFilter ? 0.35 : 0.92;
+      const lut = arc.lut;
+
+      for (let tIdx = 0; tIdx < POINTS_PER_PULSE; tIdx++) {
+        const ptIndex = i * POINTS_PER_PULSE + tIdx;
+        const trailRaw = rawPhase - tIdx * 0.022;
+        const samplePhase = trailRaw < 0 ? trailRaw + 1 : trailRaw;
+        const u = track.reverse ? 1 - samplePhase : samplePhase;
+
+        const scaled = u * ARC_LUT_STEPS;
+        const idx0 = Math.min(ARC_LUT_STEPS - 1, Math.max(0, Math.floor(scaled)));
+        const idx1 = idx0 + 1;
+        const frac = scaled - idx0;
+
+        const o0 = idx0 * 3;
+        const o1 = idx1 * 3;
+        const x = lut[o0] + (lut[o1] - lut[o0]) * frac;
+        const y = lut[o0 + 1] + (lut[o1 + 1] - lut[o0 + 1]) * frac;
+        const z = lut[o0 + 2] + (lut[o1 + 2] - lut[o0 + 2]) * frac;
+
+        arcPulsePosAttr.setXYZ(ptIndex, x, y, z);
+
+        const edgeFade = Math.sin(samplePhase * Math.PI);
+        const envelope = 0.2 + 0.8 * Math.pow(Math.max(0, edgeFade), 0.7);
+        const trailFalloff = tIdx === 0 ? 1.0 : tIdx === 1 ? 0.62 : 0.32;
+        const bright = envelope * focusMul * trailFalloff;
+        arcPulseColorAttr.setXYZ(ptIndex, baseR * bright, baseG * bright, baseB * bright);
+      }
+    }
+
+    arcPulsePosAttr.needsUpdate = true;
+    arcPulseColorAttr.needsUpdate = true;
   }
 
   function syncMarkerStyles() {
@@ -709,16 +955,19 @@ export function createThreatGlobe(
       }
     }
 
-    for (const child of arcsGroup.children) {
-      const mesh = child as THREE.Mesh;
-      const mat = mesh.material as THREE.MeshBasicMaterial;
-      const endpoints = mesh.userData.endpoints as [string, string] | undefined;
+    const hasFilter = Boolean(selectedCode || hoveredCode);
+    for (const arc of arcRecords) {
+      const endpoints = arc.endpoints;
       const focused =
-        Boolean(selectedCode && endpoints && endpoints.includes(selectedCode)) ||
-        Boolean(hoveredCode && endpoints && endpoints.includes(hoveredCode));
-      mat.color.setHex(focused ? 0x7dd3fc : 0x38bdf8);
-      mat.opacity = focused ? 0.56 : 0.22;
+        Boolean(selectedCode && (endpoints[0] === selectedCode || endpoints[1] === selectedCode)) ||
+        Boolean(hoveredCode && (endpoints[0] === hoveredCode || endpoints[1] === hoveredCode));
+      arc.mat.color.setHex(
+        focused ? (arc.isEscalated ? 0xfbbf24 : 0x7dd3fc) : arc.isEscalated ? 0x60a5fa : 0x38bdf8
+      );
+      arc.mat.opacity = focused ? 0.68 : hasFilter ? 0.14 : 0.32;
     }
+
+    updateArcPulses(pulseElapsed);
   }
 
   // Camera flight, idle rotation & node pulse state
@@ -994,6 +1243,8 @@ export function createThreatGlobe(
           rec.pulseMat.opacity = 0;
         }
       }
+
+      updateArcPulses(pulseElapsed);
     }
 
     if (isFlying) {
@@ -1051,6 +1302,7 @@ export function createThreatGlobe(
   }
 
   function hasActivePulseNodes(): boolean {
+    if (arcPulseTracks.length > 0) return true;
     if (markerRecords.length === 0) return false;
     for (let i = 0; i < markerRecords.length; i++) {
       const rec = markerRecords[i];
@@ -1244,6 +1496,8 @@ export function createThreatGlobe(
       pulseGeo.dispose();
       needleGeo.dispose();
       coreGeo.dispose();
+      pulsePointMat.dispose();
+      pulsePointTexture?.dispose();
 
       sphereGeo.dispose();
       sphereMat.dispose();
@@ -1256,7 +1510,6 @@ export function createThreatGlobe(
       ring1Mat.dispose();
       starGeo.dispose();
       starMat.dispose();
-      envTex.dispose();
 
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

@@ -224,28 +224,166 @@ export function createVoxelTypingScene(
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const sharedPlaneGeo = new THREE.PlaneGeometry(1, 1);
 
-  // Subtle ambient spatial telemetry field (pre-allocated buffer, zero GC)
-  const particleCount = isSoftwareGl ? 64 : 140;
-  const particlePositions = new Float32Array(particleCount * 3);
-  for (let i = 0; i < particleCount; i++) {
-    const t = i / particleCount;
-    const angle = i * 2.3999632;
-    const radius = 14 + (i % 19) * 2.4;
-    particlePositions[i * 3] = Math.cos(angle) * radius * 1.45;
-    particlePositions[i * 3 + 1] = ((t * 17) % 1 - 0.5) * 24;
-    particlePositions[i * 3 + 2] = -6 - (i % 11) * 2.6;
+  const createGlowDotTexture = (): THREE.CanvasTexture | null => {
+    const size = 48;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    const h = size * 0.5;
+    const grad = ctx.createRadialGradient(h, h, 0, h, h, h);
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.38, 'rgba(125, 211, 252, 0.72)');
+    grad.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  };
+  const glowTex = createGlowDotTexture();
+
+  // ============================================================
+  // 3D TELEMETRY-WAVE & HORIZON TOPOLOGY BACKDROP (ZERO-GC)
+  // ============================================================
+  const backdropGroup = new THREE.Group();
+  scene.add(backdropGroup);
+
+  const WAVE_COLS = isSoftwareGl ? 32 : 52;
+  const WAVE_ROWS = isSoftwareGl ? 10 : 16;
+  const waveVertexCount = WAVE_COLS * WAVE_ROWS;
+  const wavePositions = new Float32Array(waveVertexCount * 3);
+  const waveColors = new Float32Array(waveVertexCount * 3);
+  const waveBaseXZ = new Float32Array(waveVertexCount * 2);
+
+  for (let r = 0; r < WAVE_ROWS; r++) {
+    const rz = r / (WAVE_ROWS - 1);
+    const zPos = -18 - rz * 46;
+    for (let c = 0; c < WAVE_COLS; c++) {
+      const idx = r * WAVE_COLS + c;
+      const rx = c / (WAVE_COLS - 1) - 0.5;
+      const xPos = rx * 108;
+      waveBaseXZ[idx * 2] = xPos;
+      waveBaseXZ[idx * 2 + 1] = zPos;
+      wavePositions[idx * 3] = xPos;
+      wavePositions[idx * 3 + 1] = -12;
+      wavePositions[idx * 3 + 2] = zPos;
+      waveColors[idx * 3] = 0.08;
+      waveColors[idx * 3 + 1] = 0.25;
+      waveColors[idx * 3 + 2] = 0.42;
+    }
   }
-  const particleGeo = new THREE.BufferGeometry();
-  particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-  const particleMat = new THREE.PointsMaterial({
-    color: 0x7dd3fc,
-    size: 0.22,
+
+  const waveGeo = new THREE.BufferGeometry();
+  const wavePosAttr = new THREE.BufferAttribute(wavePositions, 3);
+  wavePosAttr.setUsage(THREE.DynamicDrawUsage);
+  const waveColAttr = new THREE.BufferAttribute(waveColors, 3);
+  waveColAttr.setUsage(THREE.DynamicDrawUsage);
+  waveGeo.setAttribute('position', wavePosAttr);
+  waveGeo.setAttribute('color', waveColAttr);
+
+  // Horizontal telemetry stream indices sharing the exact wave vertex buffer
+  const lineIndices = new Uint16Array(WAVE_ROWS * (WAVE_COLS - 1) * 2);
+  let lPtr = 0;
+  for (let r = 0; r < WAVE_ROWS; r++) {
+    const rowStart = r * WAVE_COLS;
+    for (let c = 0; c < WAVE_COLS - 1; c++) {
+      lineIndices[lPtr++] = rowStart + c;
+      lineIndices[lPtr++] = rowStart + c + 1;
+    }
+  }
+  const waveLineGeo = new THREE.BufferGeometry();
+  waveLineGeo.setAttribute('position', wavePosAttr);
+  waveLineGeo.setAttribute('color', waveColAttr);
+  waveLineGeo.setIndex(new THREE.BufferAttribute(lineIndices, 1));
+
+  const waveLineMat = new THREE.LineBasicMaterial({
+    vertexColors: true,
     transparent: true,
-    opacity: 0.38,
+    opacity: prefersReducedMotion ? 0.26 : 0,
+    depthWrite: false,
+  });
+  const waveLines = new THREE.LineSegments(waveLineGeo, waveLineMat);
+  backdropGroup.add(waveLines);
+
+  const wavePointMat = new THREE.PointsMaterial({
+    size: 0.42,
+    map: glowTex ?? undefined,
+    vertexColors: true,
+    transparent: true,
+    opacity: prefersReducedMotion ? 0.72 : 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
     sizeAttenuation: true,
   });
-  const signalField = new THREE.Points(particleGeo, particleMat);
-  scene.add(signalField);
+  const wavePoints = new THREE.Points(waveGeo, wavePointMat);
+  backdropGroup.add(wavePoints);
+
+  // Architectural meridian horizon arcs framing the central 3D wordmark
+  const arcGeos: THREE.BufferGeometry[] = [];
+  const arcMats: THREE.LineBasicMaterial[] = [];
+  const arcMeshes: THREE.Line[] = [];
+  const arcSpecs = [
+    { radius: 34, y: -2.2, z: -34, tiltX: 1.24, tiltZ: -0.09, color: 0x38bdf8, targetOp: 0.19 },
+    { radius: 44, y: -3.5, z: -40, tiltX: 1.32, tiltZ: 0.08, color: 0x818cf8, targetOp: 0.13 },
+  ];
+  const arcSteps = isSoftwareGl ? 64 : 112;
+  for (let i = 0; i < arcSpecs.length; i++) {
+    const spec = arcSpecs[i];
+    const verts = new Float32Array((arcSteps + 1) * 3);
+    for (let s = 0; s <= arcSteps; s++) {
+      const a = -Math.PI * 0.46 + (s / arcSteps) * Math.PI * 0.92;
+      verts[s * 3] = Math.sin(a) * spec.radius;
+      verts[s * 3 + 1] = Math.cos(a) * spec.radius * 0.34;
+      verts[s * 3 + 2] = Math.cos(a) * spec.radius * 0.55;
+    }
+    const aGeo = new THREE.BufferGeometry();
+    aGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+    const aMat = new THREE.LineBasicMaterial({
+      color: spec.color,
+      transparent: true,
+      opacity: prefersReducedMotion ? spec.targetOp : 0,
+      depthWrite: false,
+    });
+    const aLine = new THREE.Line(aGeo, aMat);
+    aLine.position.set(0, spec.y, spec.z);
+    aLine.rotation.x = spec.tiltX;
+    aLine.rotation.z = spec.tiltZ;
+    backdropGroup.add(aLine);
+    arcGeos.push(aGeo);
+    arcMats.push(aMat);
+    arcMeshes.push(aLine);
+  }
+
+  const updateTelemetryWave = (t: number) => {
+    for (let r = 0; r < WAVE_ROWS; r++) {
+      const depthNorm = r / (WAVE_ROWS - 1);
+      const depthFade = 1 - depthNorm * 0.62;
+      for (let c = 0; c < WAVE_COLS; c++) {
+        const idx = r * WAVE_COLS + c;
+        const x = waveBaseXZ[idx * 2];
+        const z = waveBaseXZ[idx * 2 + 1];
+        const edgeFade = 1 - Math.pow(Math.abs(c / (WAVE_COLS - 1) - 0.5) * 2, 2.2) * 0.68;
+
+        const w1 = Math.sin(x * 0.082 + t * 0.85) * 1.45;
+        const w2 = Math.cos(z * 0.11 - t * 0.62 + x * 0.03) * 0.95;
+        const crest = (w1 + w2) * 0.5 + 1.2; // ~0..2.4
+        const normCrest = Math.max(0, Math.min(1, crest / 2.4));
+
+        wavePositions[idx * 3 + 1] = -12.6 + depthNorm * 4.4 + (w1 + w2) * 0.88;
+
+        const intensity = (0.28 + normCrest * 0.72) * depthFade * edgeFade;
+        waveColors[idx * 3] = (0.06 + normCrest * 0.18) * intensity;
+        waveColors[idx * 3 + 1] = (0.26 + normCrest * 0.52) * intensity;
+        waveColors[idx * 3 + 2] = (0.52 + normCrest * 0.48) * intensity;
+      }
+    }
+    wavePosAttr.needsUpdate = true;
+    waveColAttr.needsUpdate = true;
+  };
+  updateTelemetryWave(0);
 
   const textGroup = new THREE.Group();
   textGroup.position.z = -14;
@@ -669,8 +807,25 @@ export function createVoxelTypingScene(
     _vA.set(0, 0, 0);
     camera.lookAt(_vA);
 
-    signalField.rotation.y = Math.sin(elapsedTotal * 0.08) * 0.08;
-    signalField.position.x = -camera.position.x * 0.18;
+    // Deliberate backdrop entrance + flowing 3D telemetry wave
+    const entranceT = prefersReducedMotion ? 1 : Math.min(1, elapsedTotal / 1.35);
+    const entranceEase = 1 - Math.pow(1 - entranceT, 3);
+    backdropGroup.position.z = (1 - entranceEase) * -8;
+    backdropGroup.position.x = -camera.position.x * 0.18;
+    backdropGroup.rotation.y = camera.position.x * 0.008;
+
+    waveLineMat.opacity = 0.26 * entranceEase;
+    wavePointMat.opacity = 0.72 * entranceEase;
+    for (let i = 0; i < arcMats.length; i++) {
+      arcMats[i].opacity = arcSpecs[i].targetOp * entranceEase;
+      arcMeshes[i].rotation.z =
+        arcSpecs[i].tiltZ +
+        (prefersReducedMotion ? 0 : Math.sin(elapsedTotal * 0.18 + i) * 0.035);
+    }
+
+    if (!prefersReducedMotion) {
+      updateTelemetryWave(elapsedTotal);
+    }
     textGroup.position.z = THREE.MathUtils.damp(textGroup.position.z, targetGroupZ, 6.2, dt);
 
     // Update active glyphs
@@ -834,8 +989,13 @@ export function createVoxelTypingScene(
       sharedPlaneGeo.dispose();
       cursorGeo.dispose();
       cursorMat.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
+      waveGeo.dispose();
+      waveLineGeo.dispose();
+      waveLineMat.dispose();
+      wavePointMat.dispose();
+      for (const g of arcGeos) g.dispose();
+      for (const m of arcMats) m.dispose();
+      glowTex?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mountEl) {
         mountEl.removeChild(renderer.domElement);

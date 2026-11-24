@@ -80,15 +80,18 @@
             </div>
             <div class="map-content">
                 <div id="map-geo" class="map-pane active">
-                    <svg id="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
-                        <defs>
-                            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-                                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#2A2F29" stroke-width="0.5"/>
-                            </pattern>
-                        </defs>
-                        <rect width="1000" height="500" fill="url(#grid)"/>
-                        <g id="country-pins"></g>
-                    </svg>
+                    <div class="world-map-stage" id="world-map-stage">
+                        <svg id="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                                    <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#2A2F29" stroke-width="0.5"/>
+                                </pattern>
+                            </defs>
+                            <rect width="1000" height="500" fill="url(#grid)"/>
+                            <g id="country-pins"></g>
+                        </svg>
+                        <div id="geo-tooltip" class="geo-tooltip" role="tooltip" aria-hidden="true"></div>
+                    </div>
                     <div id="geo-legend" class="geo-legend"></div>
                     <div id="geo-inspector" class="geo-inspector"></div>
                 </div>

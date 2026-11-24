@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
 import type { FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
 import { DomainAiPanel } from '../DomainAiPanel.tsx';
+import { RiskTrendChart } from './RiskTrendChart.tsx';
 import {
   DomainWithConfusables,
   describeDnsFreshness,
@@ -528,6 +529,12 @@ export function DossierPane({
           </div>
 
           <section className="dossier-stack" style={{ marginTop: 24 }}>
+            <RiskTrendChart
+              activeFinding={activeFinding}
+              currentData={currentData}
+              currentScanId={currentScanId}
+            />
+
             <section>
               <div className="section-title">Confidence &amp; Evidence Support</div>
               {activeFinding.confidence_score != null ? (

@@ -361,6 +361,10 @@ export function WorldThreatMap({
                   <span className="hud-beacon-dot is-active" aria-hidden="true" />
                   <span>Active</span>
                 </span>
+                <span className="hud-legend-item">
+                  <span className="hud-relay-line" aria-hidden="true" />
+                  <span>Relay</span>
+                </span>
               </div>
               <div className="hud-subtle-hint">Drag to orbit · Select beacon</div>
             </div>

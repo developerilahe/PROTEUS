@@ -12,6 +12,7 @@ import { DemoDashboardPreview } from '../../components/DemoDashboardPreview.tsx'
 import { ProteusLandingSections } from '../../components/ProteusLandingSections.tsx';
 import { ProteusWorkbench } from '../../components/ProteusWorkbench.tsx';
 import { ScannerCenterpiece } from '../../components/ScannerCenterpiece.tsx';
+import { ScrollDepthStage } from '../../components/ScrollDepthStage.tsx';
 import { navigate } from '../router.tsx';
 
 function scrollToSpecimen(): void {
@@ -33,6 +34,8 @@ function scrollToScanner(): void {
 export function HomePage(): ReactNode {
   return (
     <div className="proteus-home-canvas">
+      <ScrollDepthStage />
+
       <ProteusVoxelHero onScrollToSpecimen={scrollToSpecimen} />
 
       <DemoDashboardPreview onJumpToScanner={scrollToScanner} />

@@ -67,10 +67,11 @@
 #proteus-workbench .wb-launch-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.7vw, 1.9rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--text);
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f8fafc;
   text-align: center;
 }
 
@@ -186,29 +187,29 @@
 #proteus-workbench .wb-launch-submit {
   width: 100%;
   padding: 13px 20px;
-  background: linear-gradient(180deg, #67cdff 0%, #2ab2f8 48%, #028fe0 100%);
+  background: linear-gradient(180deg, #219af5 0%, #027fe0 52%, #025ea8 100%);
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(3, 55, 102, 0.38);
-  border: 1px solid rgba(186, 230, 253, 0.82);
+  text-shadow: 0 1px 2px rgba(2, 32, 68, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.72);
   border-radius: 10px;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   box-shadow:
-    0 12px 32px rgba(14, 165, 233, 0.44),
-    0 0 38px rgba(56, 189, 248, 0.54),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+    0 10px 28px rgba(2, 108, 196, 0.48),
+    0 0 28px rgba(14, 165, 233, 0.36),
+    inset 0 1px 0 rgba(125, 211, 252, 0.34);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
 }
 
 #proteus-workbench .wb-launch-submit:hover:not(:disabled) {
-  background: linear-gradient(180deg, #8ee0ff 0%, #4cc4ff 48%, #0ea5e9 100%);
-  border-color: #e0f2fe;
+  background: linear-gradient(180deg, #33abff 0%, #098ef2 52%, #026bc2 100%);
+  border-color: rgba(125, 211, 252, 0.9);
   box-shadow:
-    0 16px 42px rgba(56, 189, 248, 0.58),
-    0 0 52px rgba(125, 211, 252, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    0 14px 36px rgba(2, 132, 199, 0.56),
+    0 0 38px rgba(56, 189, 248, 0.5),
+    inset 0 1px 0 rgba(186, 230, 253, 0.42);
   transform: translate3d(0, -1px, 0);
 }
 
@@ -273,9 +274,9 @@
 
 #proteus-workbench .wb-dash-logo {
   font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   color: var(--text);
   text-decoration: none;
   padding-right: 12px;
@@ -353,10 +354,10 @@
 }
 
 #proteus-workbench .wb-btn {
-  background: linear-gradient(180deg, #67cdff 0%, #2ab2f8 48%, #028fe0 100%);
+  background: linear-gradient(180deg, #219af5 0%, #027fe0 52%, #025ea8 100%);
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(3, 55, 102, 0.35);
-  border: 1px solid rgba(186, 230, 253, 0.8);
+  text-shadow: 0 1px 2px rgba(2, 32, 68, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.72);
   padding: 10px 18px;
   font-family: var(--font-body);
   font-size: 13px;
@@ -365,19 +366,19 @@
   border-radius: 7px;
   white-space: nowrap;
   box-shadow:
-    0 8px 24px rgba(14, 165, 233, 0.38),
-    0 0 28px rgba(56, 189, 248, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.58);
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    0 8px 22px rgba(2, 108, 196, 0.44),
+    0 0 24px rgba(14, 165, 233, 0.34),
+    inset 0 1px 0 rgba(125, 211, 252, 0.32);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
 
 #proteus-workbench .wb-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #8ee0ff 0%, #4cc4ff 48%, #0ea5e9 100%);
-  border-color: #e0f2fe;
+  background: linear-gradient(180deg, #33abff 0%, #098ef2 52%, #026bc2 100%);
+  border-color: rgba(125, 211, 252, 0.9);
   box-shadow:
-    0 12px 30px rgba(56, 189, 248, 0.5),
-    0 0 38px rgba(125, 211, 252, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    0 12px 28px rgba(2, 132, 199, 0.54),
+    0 0 32px rgba(56, 189, 248, 0.46),
+    inset 0 1px 0 rgba(186, 230, 253, 0.4);
 }
 
 #proteus-workbench .wb-btn-sm {
@@ -546,9 +547,10 @@
   margin: 0 0 6px;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
 #proteus-workbench .view-subhead {
@@ -597,9 +599,12 @@
 }
 
 #proteus-workbench .list-pane-title {
+  font-family: var(--font-display);
   font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
 }
 
 #proteus-workbench .list-pane-count {
@@ -1193,12 +1198,17 @@
 #proteus-workbench .cp-card-heading {
   margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: 800;
   line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: #ffffff;
+  letter-spacing: 0.03em;
+  color: #f8fafc;
   overflow-wrap: anywhere;
+}
+
+#proteus-workbench .cp-card:not(.cp-card-hero) .cp-card-heading {
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
 }
 
 #proteus-workbench .cp-hero-lead {
@@ -1411,11 +1421,12 @@
 }
 
 #proteus-workbench .section-title {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-mute);
+  letter-spacing: 0.085em;
+  color: #f8fafc;
   margin: 0 0 12px 0;
 }
 
@@ -1571,7 +1582,7 @@
   width: 100%;
   min-height: 560px;
   background:
-    radial-gradient(ellipse 66% 64% at 50% 50%, rgba(56, 189, 248, 0.08) 0%, rgba(7, 8, 10, 0) 70%),
+    radial-gradient(ellipse 68% 66% at 50% 50%, rgba(148, 163, 184, 0.025) 0%, rgba(7, 8, 10, 0) 72%),
     #07080a;
   overflow: hidden;
   --hud-tl-x: 0px;
@@ -1657,14 +1668,16 @@
   gap: 8px;
   padding: 28px;
   text-align: center;
-  background: radial-gradient(circle at 50% 45%, #111a2b 0%, #07080a 72%);
+  background: radial-gradient(circle at 50% 45%, #0b0e14 0%, #07080a 72%);
 }
 
 #proteus-workbench .geo-fallback-title,
 #demo-workbench-shell .geo-fallback-title {
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
   color: #f8fafc;
 }
 
@@ -1955,9 +1968,10 @@
 #proteus-workbench .hud-display-title,
 #demo-workbench-shell .hud-display-title {
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: #f8fafc;
 }
 
@@ -1972,9 +1986,9 @@
 #proteus-workbench .hud-domain-display,
 #demo-workbench-shell .hud-domain-display {
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   line-height: 1.2;
   color: #f8fafc;
   overflow-wrap: anywhere;
@@ -2081,6 +2095,14 @@
 #proteus-workbench .hud-beacon-dot.is-active,
 #demo-workbench-shell .hud-beacon-dot.is-active {
   background: #38bdf8;
+}
+
+#proteus-workbench .hud-relay-line,
+#demo-workbench-shell .hud-relay-line {
+  width: 14px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.38) 0%, #7dd3fc 100%);
+  border-radius: 1px;
 }
 
 #proteus-workbench .hud-subtle-hint,
@@ -2372,10 +2394,12 @@
 }
 
 #proteus-workbench .news-title {
-  font-size: 14px;
-  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  color: #f8fafc;
   margin-bottom: 6px;
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 #proteus-workbench .news-summary {
@@ -2517,9 +2541,12 @@
 }
 
 #proteus-workbench .osint-section-title {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
 }
 
 #proteus-workbench .osint-sources {
@@ -2586,9 +2613,11 @@
 #proteus-workbench .modal-header h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 18px;
-  color: var(--text);
-  font-weight: 700;
+  font-size: 16.5px;
+  color: #f8fafc;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
 #proteus-workbench .btn-close {
@@ -2920,9 +2949,11 @@
 #proteus-workbench .wb-auth-modal-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
 }
 
 #proteus-workbench .wb-auth-modal-close {
@@ -3278,26 +3309,26 @@
 
 #proteus-workbench .ai-analyze-btn {
   padding: 8px 14px;
-  background: linear-gradient(180deg, #67cdff 0%, #2ab2f8 48%, #028fe0 100%);
-  border: 1px solid rgba(186, 230, 253, 0.8);
+  background: linear-gradient(180deg, #219af5 0%, #027fe0 52%, #025ea8 100%);
+  border: 1px solid rgba(56, 189, 248, 0.72);
   border-radius: 8px;
   font-family: var(--font-body);
   font-size: 12.5px;
   font-weight: 600;
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(3, 55, 102, 0.35);
+  text-shadow: 0 1px 2px rgba(2, 32, 68, 0.42);
   cursor: pointer;
   white-space: nowrap;
   box-shadow:
-    0 8px 22px rgba(14, 165, 233, 0.36),
-    0 0 26px rgba(56, 189, 248, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.56);
-  transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+    0 8px 22px rgba(2, 108, 196, 0.42),
+    0 0 22px rgba(14, 165, 233, 0.32),
+    inset 0 1px 0 rgba(125, 211, 252, 0.32);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
 }
 
 #proteus-workbench .ai-analyze-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #8ee0ff 0%, #4cc4ff 48%, #0ea5e9 100%);
-  border-color: #e0f2fe;
+  background: linear-gradient(180deg, #33abff 0%, #098ef2 52%, #026bc2 100%);
+  border-color: rgba(125, 211, 252, 0.9);
 }
 
 #proteus-workbench .ai-analyze-btn:disabled {
@@ -3510,10 +3541,12 @@
 
 .wb-scan-history-title {
   margin: 0 0 10px;
-  font-size: 12px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-mute, #7c8596);
+  color: #f8fafc;
 }
 
 .wb-scan-history-list {
@@ -3551,4 +3584,210 @@
 .wb-scan-history-meta {
   white-space: nowrap;
   color: var(--text-mute, #7c8596);
+}
+
+/* ============================================================
+   RISK SCORE HISTORY CHART (RECHARTS · DARK OBSIDIAN CANVAS)
+   ============================================================ */
+#proteus-workbench .risk-trend-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#proteus-workbench .risk-trend-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#proteus-workbench .risk-trend-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#proteus-workbench .risk-trend-title {
+  margin-bottom: 0;
+}
+
+#proteus-workbench .risk-trend-sub {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .risk-trend-legend-col {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+#proteus-workbench .risk-trend-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+#proteus-workbench .risk-trend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .risk-trend-dot.is-cyan {
+  background-color: #38bdf8;
+}
+
+#proteus-workbench .risk-trend-dot.is-amber {
+  background-color: #f59e0b;
+}
+
+#proteus-workbench .risk-trend-marker-swatch {
+  display: inline-block;
+  width: 2px;
+  height: 11px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+#proteus-workbench .risk-trend-marker-swatch.is-critical {
+  background-color: #f87171;
+}
+
+#proteus-workbench .risk-trend-marker-swatch.is-high {
+  background-color: #f59e0b;
+}
+
+#proteus-workbench .risk-trend-delta {
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#proteus-workbench .risk-trend-delta.is-up {
+  color: var(--crit);
+}
+
+#proteus-workbench .risk-trend-delta.is-down {
+  color: var(--low);
+}
+
+#proteus-workbench .risk-trend-delta.is-neutral {
+  color: var(--accent-text);
+}
+
+#proteus-workbench .risk-trend-canvas {
+  width: 100%;
+  min-height: 198px;
+  padding: 10px 10px 6px 4px;
+  background-color: #07080a;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#proteus-workbench .risk-trend-tooltip {
+  min-width: 215px;
+  padding: 10px 12px;
+  background-color: #0b0e14;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 8px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#proteus-workbench .risk-trend-tooltip-time {
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  color: #f8fafc;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#proteus-workbench .risk-trend-tooltip-spike {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  border-left: 2px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+#proteus-workbench .risk-trend-tooltip-spike.is-critical {
+  border-left-color: #f87171;
+  background: rgba(248, 113, 113, 0.1);
+  color: #fca5a5;
+}
+
+#proteus-workbench .risk-trend-tooltip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#proteus-workbench .risk-trend-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 11.5px;
+}
+
+#proteus-workbench .risk-trend-tooltip-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #94a3b8;
+}
+
+#proteus-workbench .risk-trend-tooltip-v {
+  font-family: var(--font-data);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#proteus-workbench .risk-trend-tooltip-v.is-cyan {
+  color: #7dd3fc;
+}
+
+#proteus-workbench .risk-trend-tooltip-v.is-amber {
+  color: #fbbf24;
+}
+
+#proteus-workbench .risk-trend-tooltip-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  color: #7e8b9f;
+}
+
+#proteus-workbench .risk-trend-footnote {
+  font-size: 12px;
 }

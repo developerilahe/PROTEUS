@@ -733,8 +733,15 @@ function renderMap() {
 function renderGeoMap() {
     if (!currentData || !currentData.geo) return;
     const pinsGroup = document.getElementById("country-pins");
+    const svgEl = document.getElementById("world-svg");
+    const stageEl = document.getElementById("world-map-stage");
+    const tooltipEl = document.getElementById("geo-tooltip");
     if (!pinsGroup) return;
     pinsGroup.innerHTML = "";
+    if (tooltipEl) {
+        tooltipEl.classList.remove("visible");
+        tooltipEl.setAttribute("aria-hidden", "true");
+    }
 
     const legend = document.getElementById("geo-legend");
     if (legend) {
@@ -747,36 +754,135 @@ function renderGeoMap() {
     }
 
     const W = 1000, H = 500;
+
+    const hideGeoTooltip = () => {
+        if (!tooltipEl) return;
+        tooltipEl.classList.remove("visible");
+        tooltipEl.setAttribute("aria-hidden", "true");
+    };
+
+    const positionGeoTooltip = (clientX, clientY, svgX, svgY) => {
+        if (!tooltipEl || !stageEl || !svgEl) return;
+        const stageRect = stageEl.getBoundingClientRect();
+        const svgRect = svgEl.getBoundingClientRect();
+        if (!stageRect.width || !stageRect.height) return;
+
+        let anchorX;
+        let anchorY;
+        if (typeof clientX === "number" && typeof clientY === "number") {
+            anchorX = clientX - stageRect.left;
+            anchorY = clientY - stageRect.top;
+        } else {
+            anchorX = (svgRect.left - stageRect.left) + (svgX / W) * svgRect.width;
+            anchorY = (svgRect.top - stageRect.top) + (svgY / H) * svgRect.height;
+        }
+
+        const tipW = tooltipEl.offsetWidth || 240;
+        const tipH = tooltipEl.offsetHeight || 110;
+        const pad = 10;
+        const offset = 14;
+
+        let left = anchorX + offset;
+        if (left + tipW + pad > stageRect.width) {
+            left = anchorX - tipW - offset;
+        }
+        left = Math.max(pad, Math.min(stageRect.width - tipW - pad, left));
+
+        let top = anchorY - tipH - offset;
+        if (top < pad) {
+            top = anchorY + offset;
+        }
+        top = Math.max(pad, Math.min(stageRect.height - tipH - pad, top));
+
+        tooltipEl.style.left = `${Math.round(left)}px`;
+        tooltipEl.style.top = `${Math.round(top)}px`;
+    };
+
+    const showGeoTooltip = (g, svgX, svgY, event) => {
+        if (!tooltipEl) return;
+        const threatMeta = g.threats > 3
+            ? { label: "Critical Cluster", cls: "is-crit" }
+            : g.threats > 0
+                ? { label: "Watch / High", cls: "is-watch" }
+                : { label: "Low / Baseline", cls: "is-low" };
+
+        const asnList = (g.asns || []).slice(0, 2).map(escapeHtml).join(", ");
+        const sampleDomains = (g.domains || []).slice(0, 2).map(escapeHtml).join(", ");
+        const extraDomains = (g.domains || []).length > 2 ? ` +${g.domains.length - 2} more` : "";
+        const siteLabel = g.count === 1 ? "site" : "sites";
+        const threatWord = g.threats === 1 ? "active threat" : "active threats";
+
+        tooltipEl.innerHTML = `
+            <div class="geo-tooltip-head">
+                <span class="geo-tooltip-country">${escapeHtml(g.name)} (${escapeHtml(g.code)})</span>
+                <span class="geo-tooltip-tier ${threatMeta.cls}">${threatMeta.label}</span>
+            </div>
+            <div class="geo-tooltip-stats">
+                <span class="geo-tooltip-stat"><strong>${g.count}</strong> ${siteLabel}</span>
+                <span class="geo-tooltip-stat"><strong>${g.threats}</strong> ${threatWord}</span>
+            </div>
+            ${asnList ? `<div class="geo-tooltip-meta">ASN: ${asnList}</div>` : ""}
+            ${sampleDomains ? `<div class="geo-tooltip-meta">Hosts: ${sampleDomains}${extraDomains}</div>` : ""}
+            <div class="geo-tooltip-hint">Click pin for full dossier</div>
+        `;
+        tooltipEl.classList.add("visible");
+        tooltipEl.setAttribute("aria-hidden", "false");
+
+        const hasCoords = event && typeof event.clientX === "number" && typeof event.clientY === "number";
+        positionGeoTooltip(hasCoords ? event.clientX : null, hasCoords ? event.clientY : null, svgX, svgY);
+    };
+
+    if (svgEl) {
+        svgEl.onmouseleave = hideGeoTooltip;
+    }
+
     currentData.geo.forEach(g => {
         const x = g.coords[0] * W;
         const y = g.coords[1] * H;
         const r = Math.max(6, Math.min(28, 6 + g.count * 1.5));
         const color = g.threats > 0 ? (g.threats > 3 ? "pin-crit" : "pin-watch") : "pin-low";
+        const threatLabel = g.threats > 3 ? "Critical threat cluster" : (g.threats > 0 ? "Watch or high threat" : "Low baseline");
 
         const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
         gEl.setAttribute("class", "pin");
+        gEl.setAttribute("tabindex", "0");
+        gEl.setAttribute("role", "button");
+        gEl.setAttribute("aria-label", `${g.name} (${g.code}): ${g.count} sites, ${g.threats} threats, ${threatLabel}`);
         gEl.innerHTML = `
             <circle cx="${x}" cy="${y}" r="${r}" class="${color}" opacity="0.85"/>
-            <text x="${x}" y="${y - r - 6}" text-anchor="middle" class="pin-label">${g.code} · ${g.count}</text>
-            <title>${g.name} · ${g.count} domains · ${g.threats} threats</title>
+            <text x="${x}" y="${y - r - 6}" text-anchor="middle" class="pin-label">${escapeHtml(g.code)} · ${g.count}</text>
         `;
-        gEl.onclick = () => {
+
+        const inspectCountry = () => {
             const box = document.getElementById("geo-inspector");
             if (!box) return;
             box.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <strong style="font-family:var(--font-display); font-size:16px;">${g.name} (${g.code})</strong>
+                    <strong style="font-family:var(--font-display); font-size:16px;">${escapeHtml(g.name)} (${escapeHtml(g.code)})</strong>
                     <span class="badge">${g.count} domains · ${g.threats} threats</span>
                 </div>
                 <div style="font-family:var(--font-data); font-size:12px; color:var(--text-mute); margin-bottom:8px;">
-                    ASNs: ${g.asns.join(", ") || "N/A"}
+                    ASNs: ${(g.asns || []).map(escapeHtml).join(", ") || "N/A"}
                 </div>
                 <div style="font-family:var(--font-data); font-size:12px; line-height:1.7;">
-                    ${g.domains.map(d => `<div>${highlightConfusables(d)}</div>`).join("")}
+                    ${(g.domains || []).map(d => `<div>${highlightConfusables(escapeHtml(d))}</div>`).join("")}
                 </div>
             `;
             box.classList.add("visible");
         };
+
+        gEl.addEventListener("mouseenter", (e) => showGeoTooltip(g, x, y, e));
+        gEl.addEventListener("mousemove", (e) => positionGeoTooltip(e.clientX, e.clientY, x, y));
+        gEl.addEventListener("mouseleave", hideGeoTooltip);
+        gEl.addEventListener("focus", () => showGeoTooltip(g, x, y, null));
+        gEl.addEventListener("blur", hideGeoTooltip);
+        gEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                inspectCountry();
+            }
+        });
+        gEl.onclick = inspectCountry;
         pinsGroup.appendChild(gEl);
     });
 }

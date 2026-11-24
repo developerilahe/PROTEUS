@@ -112,7 +112,7 @@ export function ProteusLandingSections({
               <h2 className="proteus-section-title">Evidence Architecture</h2>
               <button
                 type="button"
-                className="studio-btn-ghost"
+                className="studio-btn-obsidian"
                 onClick={onOpenHowItWorks}
               >
                 <span>Open 3D Walkthrough</span>
@@ -161,7 +161,7 @@ export function ProteusLandingSections({
                 <h3 className="proteus-arch-stage-title">{currentStage.title}</h3>
                 <button
                   type="button"
-                  className="studio-btn-ghost"
+                  className="studio-btn-telemetry"
                   onClick={onOpenHowItWorks}
                 >
                   <span>Inspect Stage</span>
@@ -188,7 +188,7 @@ export function ProteusLandingSections({
                 </h2>
                 <button
                   type="button"
-                  className="studio-btn-ghost"
+                  className="studio-btn-amber"
                   onClick={onSelectScanner}
                 >
                   <span>Test a domain</span>
@@ -246,7 +246,7 @@ export function ProteusLandingSections({
                   <div className="proteus-license-action">
                     <button
                       type="button"
-                      className={tier.featured ? 'studio-btn-primary' : 'studio-btn-ghost'}
+                      className={tier.featured ? 'studio-btn-primary' : 'studio-btn-obsidian'}
                       onClick={
                         tier.id === 'consortium' ? onOpenHowItWorks : onSelectScanner
                       }
@@ -281,7 +281,7 @@ export function ProteusLandingSections({
                 </button>
                 <button
                   type="button"
-                  className="studio-btn-ghost"
+                  className="studio-btn-obsidian"
                   onClick={onOpenHowItWorks}
                 >
                   <span>Launch 3D Walkthrough</span>
