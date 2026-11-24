@@ -1,35 +1,102 @@
-"""Unicode confusables and the skeleton() visual-folding function."""
+
+"""Unicode confusables and visual skeleton generation."""
+
 from __future__ import annotations
 
 import unicodedata
 
 from .normalize import from_ascii_label, normalize
 
+
+# Single-character visual confusables.
+# These mappings are heuristic and are not a complete UTS #39 table.
 CONFUSABLES: dict[str, str] = {
-    "\u0430": "a", "\u0432": "b", "\u0435": "e", "\u0451": "e", "\u043a": "k", "\u043c": "m",
-    "\u043d": "h", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0442": "t", "\u0443": "y",
-    "\u0445": "x", "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u0501": "d", "\u0261": "g",
-    "\u04bb": "h", "\u04cf": "l", "\u051b": "q", "\u051d": "w", "\u0475": "v", "\u044c": "b",
-    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H",
-    "\u041e": "O", "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0423": "Y", "\u0425": "X",
-    "\u0406": "I", "\u0408": "J", "\u0405": "S",
-    "\u03b1": "a", "\u03b2": "b", "\u03b3": "y", "\u03b5": "e", "\u03b7": "n", "\u03b9": "i",
-    "\u03ba": "k", "\u03bd": "v", "\u03bf": "o", "\u03c1": "p", "\u03c4": "t", "\u03c5": "u",
-    "\u03c7": "x", "\u03b6": "z", "\u03bc": "u",
-    "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0397": "H", "\u0399": "I", "\u039a": "K",
-    "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",
-    "\u0396": "Z",
-    "\u00e0": "a", "\u00e1": "a", "\u00e2": "a", "\u00e3": "a", "\u00e4": "a", "\u00e5": "a",
-    "\u0101": "a",
-    "\u00e8": "e", "\u00e9": "e", "\u00ea": "e", "\u00eb": "e", "\u0113": "e",
-    "\u00ec": "i", "\u00ed": "i", "\u00ee": "i", "\u00ef": "i", "\u012b": "i",
-    "\u00f2": "o", "\u00f3": "o", "\u00f4": "o", "\u00f5": "o", "\u00f6": "o", "\u00f8": "o",
-    "\u014d": "o",
-    "\u00f9": "u", "\u00fa": "u", "\u00fb": "u", "\u00fc": "u", "\u016b": "u",
-    "\u00f1": "n", "\u00e7": "c", "\u00fd": "y", "\u00ff": "y",
-    "0": "o", "1": "l", "5": "s", "8": "b", "3": "e",
+    # Cyrillic lowercase
+    "а": "a",
+    "в": "b",
+    "е": "e",
+    "ё": "e",
+    "к": "k",
+    "м": "m",
+    "н": "h",
+    "о": "o",
+    "р": "p",
+    "с": "c",
+    "т": "t",
+    "у": "y",
+    "х": "x",
+    "і": "i",
+    "ј": "j",
+    "ѕ": "s",
+    "ӏ": "l",
+    "һ": "h",
+    "Ӏ": "l",
+    "ԁ": "d",
+    "ԛ": "q",
+    "ԝ": "w",
+    "ѵ": "v",
+    "ь": "b",
+
+    # Cyrillic uppercase
+    "А": "a",
+    "В": "b",
+    "Е": "e",
+    "К": "k",
+    "М": "m",
+    "Н": "h",
+    "О": "o",
+    "Р": "p",
+    "С": "c",
+    "Т": "t",
+    "У": "y",
+    "Х": "x",
+    "І": "i",
+    "Ј": "j",
+    "Ѕ": "s",
+
+    # Greek lowercase
+    "α": "a",
+    "β": "b",
+    "ε": "e",
+    "η": "n",
+    "ι": "i",
+    "κ": "k",
+    "ν": "v",
+    "ο": "o",
+    "ρ": "p",
+    "τ": "t",
+    "υ": "u",
+    "χ": "x",
+    "ζ": "z",
+    "μ": "u",
+
+    # Greek uppercase
+    "Α": "a",
+    "Β": "b",
+    "Ε": "e",
+    "Η": "h",
+    "Ι": "i",
+    "Κ": "k",
+    "Ν": "n",
+    "Ο": "o",
+    "Ρ": "p",
+    "Τ": "t",
+    "Υ": "y",
+    "Χ": "x",
+    "Ζ": "z",
+
+    # Common digit substitutions
+    "0": "o",
+    "1": "l",
+    "3": "e",
+    "5": "s",
+    "8": "b",
 }
 
+
+# Multi-character visual substitutions.
+# These are more aggressive and can create false positives.
+# Keep them separate from strict single-character homoglyph mapping.
 ASCII_MULTI: tuple[tuple[str, str], ...] = (
     ("rn", "m"),
     ("vv", "w"),
@@ -39,21 +106,67 @@ ASCII_MULTI: tuple[tuple[str, str], ...] = (
 )
 
 
-def skeleton(domain: str) -> str:
+def _fold_latin_accents(value: str) -> str:
+    """Remove combining marks from decomposable accented characters."""
+    decomposed = unicodedata.normalize("NFKD", value)
+
+    return "".join(
+        ch for ch in decomposed
+        if not unicodedata.combining(ch)
+    )
+
+
+def _skeleton_label(label: str, aggressive: bool = False) -> str:
+    """Generate a visual skeleton for one domain label."""
+    folded = "".join(
+        CONFUSABLES.get(ch, ch)
+        for ch in label
+    )
+
+    folded = unicodedata.normalize("NFKC", folded)
+    folded = _fold_latin_accents(folded)
+    folded = folded.casefold()
+
+    # Optional multi-character visual folding.
+    # Use only when deliberately searching for broader lookalikes.
+    if aggressive:
+        for source, replacement in ASCII_MULTI:
+            folded = folded.replace(source, replacement)
+
+    return folded
+
+
+def skeleton(domain: str, aggressive: bool = True) -> str:
+    """
+    Generate a visual skeleton for a domain.
+
+    Unicode and Punycode versions of the same domain should
+    produce equivalent skeletons.
+
+    aggressive=False:
+        Uses single-character confusable mappings.
+
+    aggressive=True:
+        Also applies multi-character substitutions such as rn -> m.
+    """
     domain = normalize(domain)
+
     if not domain:
         return domain
-    out_labels = []
+
+    output_labels = []
+
     for label in domain.split("."):
         if not label:
             continue
-        out_labels.append(_skeleton_label(from_ascii_label(label)))
-    return ".".join(out_labels)
 
+        decoded_label = from_ascii_label(label)
 
-def _skeleton_label(label: str) -> str:
-    folded = "".join(CONFUSABLES.get(ch, ch) for ch in label)
-    folded = unicodedata.normalize("NFKC", folded)
-    for src, dst in ASCII_MULTI:
-        folded = folded.replace(src, dst)
-    return folded.lower()
+        output_labels.append(
+            _skeleton_label(
+                decoded_label,
+                aggressive=aggressive,
+            )
+        )
+
+    return ".".join(output_labels)

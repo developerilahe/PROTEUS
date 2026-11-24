@@ -1,6 +1,8 @@
 """Deterministic generation of all 17 impersonation techniques."""
 from __future__ import annotations
 
+from .discovery.deduplication import deduplicate_candidates
+from .discovery.similarity import rank_candidates
 from .lures import LURE_WORDS, RISKY_TLDS, TYPO_TLDS
 from .models import Candidate
 from .normalize import normalize, registrable_domain, to_ascii
@@ -52,11 +54,12 @@ SUFFIX_TOKENS: tuple[str, ...] = (
     "-support", "-billing", "-help", "-portal", "-auth",
 )
 
-COMBO_TOKENS: tuple[str, ...] = (
+COMBO_TOKENS: tuple[str, ...] = tuple(dict.fromkeys((
     "security", "verification", "support", "billing", "payment",
     "login", "account", "wallet", "recovery", "portal", "help",
     "auth", "safe", "trust",
-)
+    *LURE_WORDS,
+)))
 
 SERVICE_TOKENS: tuple[str, ...] = (
     "verification", "security", "support", "billing", "recovery",
@@ -76,8 +79,17 @@ SUBDOMAIN_PARENTS: tuple[str, ...] = (
 )
 
 
+
 def _emit(domain: str, technique: str, rule: str, **prov: str) -> Candidate:
     meta = TECHNIQUES[technique]
+
+    provenance = {
+        "source": "permutation",
+        "technique": technique,
+        "rule": rule,
+        **{k: str(v) for k, v in prov.items()},
+    }
+
     return Candidate(
         domain=domain,
         ascii_form=to_ascii(domain),
@@ -87,8 +99,9 @@ def _emit(domain: str, technique: str, rule: str, **prov: str) -> Candidate:
         technique=technique,
         importance=meta["importance"],
         weight=meta["weight"],
-        provenance=tuple(sorted((k, str(v)) for k, v in prov.items())),
+        provenance=tuple(sorted(provenance.items())),
     )
+
 
 
 def _base_brand(brand: str) -> tuple[str, str]:
@@ -279,12 +292,10 @@ def _gen_abbreviation(label: str, tld: str) -> list[Candidate]:
         out.append(_emit(
             _join(first + rest[1:], tld),
             "brand_abbreviation", "drop_inner_letter",
-            index="1",
         ))
     out.append(_emit(
         _join(first + rest[-2:], tld),
         "brand_abbreviation", "first_plus_last_two",
-        index="last_two",
     ))
     for tok in ("login", "secure", "verify"):
         out.append(_emit(
@@ -366,13 +377,36 @@ _GENERATORS = (
 )
 
 
-def generate(brand: str, max_candidates: int = 2000) -> list[Candidate]:
+
+def generate(
+    brand: str,
+    max_candidates: int = 2000,
+    *,
+    rank_by_similarity: bool = False,
+) -> list[Candidate]:
+    """Generate unique impersonation candidates using all 17 techniques.
+
+    By default, preserve the original weight-first ordering.
+    Set rank_by_similarity=True to sort by lexical similarity first,
+    then by existing weight and ASCII domain for stable ties.
+
+    Ranking is done *before* max_candidates is applied so the
+    highest-ranked matches are not lost to early truncation.
+    """
     label, tld = _base_brand(brand)
-    seen: dict[str, Candidate] = {}
-    for gen in _GENERATORS:
-        for c in gen(label, tld):
-            if c.ascii_form and c.ascii_form not in seen:
-                seen[c.ascii_form] = c
-            if len(seen) >= max_candidates:
-                return list(seen.values())
-    return list(seen.values())
+
+    if not label or max_candidates <= 0:
+        return []
+
+    candidates: list[Candidate] = []
+    for generator in _GENERATORS:
+        candidates.extend(generator(label, tld))
+
+    candidates = deduplicate_candidates(candidates)
+
+    if rank_by_similarity:
+        candidates = rank_candidates(candidates, brand)
+    else:
+        candidates.sort(key=lambda candidate: (-candidate.weight, candidate.ascii_form))
+
+    return candidates[:max_candidates]
