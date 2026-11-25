@@ -74,6 +74,8 @@ from core.ai_analyst import (
     AiUpstreamError,
     ask_assistant,
     explain_domain,
+    trusted_provenance,
+    unverified_provenance,
 )
 from core.ratelimit import SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
@@ -92,6 +94,7 @@ from persistence.deps import (
     get_header_tenant_context,
     get_scan_context,
     get_scan_context_query,
+    load_authorized_scan,
     require_scan_creator,
 )
 from persistence.routes import router as persistence_router
@@ -1067,15 +1070,62 @@ async def ai_explain_domain(
     req: AiExplainRequest, request: Request,
     ledger: UsageLedger = Depends(get_ai_ledger),
 ):
-    """Grounded explanation of one finding. AI output, not observed evidence."""
+    """Grounded explanation of one finding. AI output, not observed evidence.
+
+    A scan_id is a lookup selector: provenance is derived only from authorized
+    persisted scan state. Without it, provenance is explicitly unverified.
+    """
+    finding = req.finding
+    provenance = unverified_provenance()
+    if req.scan_id is not None:
+        tenant = getattr(ledger, "tenant", None)
+        if tenant is None:
+            raise HTTPException(status_code=503, detail="Database is unavailable")
+        scan_ctx = await load_authorized_scan(
+            db=tenant.db, auth=tenant.auth, scan_id=req.scan_id
+        )
+        if scan_ctx.scan.status != "completed":
+            raise HTTPException(status_code=409, detail="Scan is not complete")
+        try:
+            results = await persistence_service.load_results(tenant.db, scan_ctx.scan)
+        except persistence_service.PersistenceError:
+            raise HTTPException(
+                status_code=500, detail="Stored scan results cannot be read"
+            ) from None
+        matches = [
+            item for item in results.findings
+            if item.candidate.domain == req.domain or item.candidate.ascii_form == req.domain
+        ]
+        if not matches:
+            raise HTTPException(status_code=404, detail="Finding not found")
+        persisted = matches[0]
+        finding = persisted.model_dump(mode="json")
+        inspection = finding.get("inspection") or {}
+        inspection_ok = (
+            True if not scan_ctx.scan.inspect_websites
+            else bool(inspection.get("final_url") or inspection.get("title"))
+            and not inspection.get("errors")
+        )
+        provenance = trusted_provenance(
+            scan_status=scan_ctx.scan.status,
+            online_enrich=scan_ctx.scan.online_enrich,
+            finding_status=getattr(persisted.status, "value", persisted.status),
+            synthetic=bool(
+                (finding.get("dna") or {}).get("synthetic")
+                or (finding.get("drift_data") or {}).get("synthetic")
+            ),
+            inspection_ok=inspection_ok,
+            observed_at=(finding.get("facts") or {}).get("observed_at"),
+        )
     try:
         return await explain_domain(
             client_key=_client_key(request),
             domain=req.domain,
-            finding=req.finding,
+            finding=finding,
             question=req.question,
             history=[item.model_dump() for item in req.history],
             ledger=ledger,
+            trusted_provenance=provenance,
         )
     except IdempotencyConflict as exc:
         raise HTTPException(status_code=409, detail=exc.detail) from None

@@ -107,6 +107,16 @@ async def get_scan_context_query(
     return await _load_scan_context(db=db, auth=auth, scan_id=scan_id)
 
 
+async def load_authorized_scan(
+    *, db: AsyncSession, auth: AuthContext, scan_id: uuid.UUID
+) -> ScanContext:
+    """Resolve a scan through the same tenancy/authorization path as scan routes.
+
+    The scan_id is a lookup selector only; provenance comes from persisted state.
+    """
+    return await _load_scan_context(db=db, auth=auth, scan_id=scan_id)
+
+
 async def _load_scan_context(
     *, db: AsyncSession, auth: AuthContext, scan_id: uuid.UUID
 ) -> ScanContext:

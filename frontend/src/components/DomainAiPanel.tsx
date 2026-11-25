@@ -3,6 +3,7 @@ import { Lock, Send, ShieldCheck } from 'lucide-react';
 import { readCsrfToken } from '../api/auth.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
+import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
 import type {
   DomainAiExplanationDto,
   FindingDto,
@@ -11,6 +12,8 @@ import type {
 interface DomainAiPanelProps {
   finding: FindingDto;
   compact?: boolean;
+  // Server-side lookup selector only; provenance is derived by the backend.
+  scanId?: string | null;
 }
 
 interface QaTurn {
@@ -60,27 +63,40 @@ function GeminiBrandMark() {
   );
 }
 
-export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) {
+export function DomainAiPanel({ finding, compact = false, scanId = null }: DomainAiPanelProps) {
   const { user } = useAuth();
   const { activeOrganization } = useOrganizations();
   const organizationId = activeOrganization?.id;
-  const cacheKey = `${user?.id}:${organizationId}:${finding.domain}`;
+  const cacheKey = aiCacheKey({
+    userId: user?.id,
+    organizationId,
+    domain: finding.domain,
+    scanId,
+  });
   const [questionInput, setQuestionInput] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [, setStoreTick] = useState<number>(0);
   const activeDomainRef = useRef<string>(cacheKey);
   activeDomainRef.current = cacheKey;
+  // Increment on every identity change so in-flight responses from a prior
+  // scan can never write to, or render over, the newly selected scan.
+  const requestSeqRef = useRef<number>(0);
+  const activeRequestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const onUpdate = () => setStoreTick((t) => t + 1);
     cacheListeners.add(onUpdate);
     return () => {
       cacheListeners.delete(onUpdate);
+      activeRequestRef.current?.abort();
     };
   }, []);
 
   useEffect(() => {
+    requestSeqRef.current += 1;
+    activeRequestRef.current?.abort();
+    activeRequestRef.current = null;
     setError(null);
     setQuestionInput('');
     setLoading(false);
@@ -97,6 +113,10 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
       }
       const targetDomain = finding.domain;
       const targetKey = cacheKey;
+      const requestSeq = ++requestSeqRef.current;
+      const isStillCurrent = () =>
+        isCurrentRequest(requestSeqRef.current, requestSeq) &&
+        activeDomainRef.current === targetKey;
       const trimmedQuestion = customQuestion?.trim() ?? '';
       setLoading(true);
       setError(null);
@@ -108,6 +128,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
       ]);
 
       const controller = new AbortController();
+      activeRequestRef.current = controller;
       const timeoutId = window.setTimeout(() => controller.abort(), 28000);
 
       try {
@@ -127,11 +148,12 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
             question: trimmedQuestion || undefined,
             finding,
             history: historyPayload,
+            scan_id: scanId || undefined,
           }),
         });
 
         const rawText = await res.text();
-        if (activeDomainRef.current !== targetKey) return;
+        if (!isStillCurrent()) return;
         let data: Partial<DomainAiExplanationDto> & { detail?: string; error?: string } = {};
         try {
           data = JSON.parse(rawText);
@@ -157,7 +179,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
             analysisCache.set(targetKey, parsed);
           }
           notifyCacheListeners();
-          if (activeDomainRef.current === targetKey) {
+          if (isStillCurrent()) {
             setQuestionInput('');
           }
         } else {
@@ -165,7 +187,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
           notifyCacheListeners();
         }
       } catch (err) {
-        if (activeDomainRef.current === targetKey) {
+        if (isStillCurrent()) {
           if (err instanceof DOMException && err.name === 'AbortError') {
             setError('AI explanation timed out waiting for a response. Please try again.');
           } else {
@@ -174,18 +196,34 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
         }
       } finally {
         window.clearTimeout(timeoutId);
-        if (activeDomainRef.current === targetKey) setLoading(false);
+        if (activeRequestRef.current === controller) activeRequestRef.current = null;
+        if (isStillCurrent()) setLoading(false);
       }
     },
-    [finding, user, organizationId, cacheKey]
+    [finding, user, organizationId, cacheKey, scanId]
   );
 
   const quickQuestions = [
     `Why is ${finding.domain} scored ${finding.score}/100?`,
     'Explain DNS, mail records & TLS risk',
-    'Assess registrar, age & server location',
-    'What takedown or remediation applies?',
+    'What evidence is missing and what should I verify next?',
+    'Which findings are observed versus inferred?',
   ];
+
+  // Trust only the backend-provided provenance classification; frontend
+  // assumptions about scan status must never claim live evidence.
+  const evidenceContext = currentAnalysis?.evidence_context;
+  const isFixtureAnalysis =
+    evidenceContext?.is_offline_fixture === true ||
+    evidenceContext?.data_origin === 'offline_fixture' ||
+    evidenceContext?.has_synthetic_display_data === true;
+  const isUnverifiedAnalysis =
+    currentAnalysis != null &&
+    !isFixtureAnalysis &&
+    (evidenceContext?.verified === false ||
+      evidenceContext?.data_origin === 'unverified' ||
+      evidenceContext?.data_origin === 'unresolved' ||
+      evidenceContext?.data_origin === 'partial_or_unspecified');
 
   const handleAskSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,7 +242,7 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
                 {currentAnalysis?.provider || 'Google Gemini'}
               </span>
               <span className="ai-model-id">
-                {currentAnalysis?.model || 'configured model'} · AI-generated
+                {currentAnalysis?.model_label || 'AI model'} · AI-generated
               </span>
             </div>
           </div>
@@ -232,8 +270,12 @@ export function DomainAiPanel({ finding, compact = false }: DomainAiPanelProps) 
         </button>
       </div>
 
-      <p className="ai-disclaimer">
-        AI-generated from this finding's evidence. Verify against the dossier before acting.
+      <p className="ai-disclaimer" role="status" aria-live="polite">
+        {isFixtureAnalysis
+          ? 'Offline fixture or synthetic sample telemetry — this AI output illustrates analysis, not a real observed attack. Verify live telemetry before acting.'
+          : isUnverifiedAnalysis
+            ? 'Unverified evidence — provenance could not be confirmed from an authorized scan. Treat this AI output as analysis only, not verified live telemetry.'
+            : "AI-generated from this finding's evidence. Verify against the dossier before acting."}
       </p>
       <div className="ai-quick-chips" role="group" aria-label="Suggested security questions">        {quickQuestions.map((prompt) => (
           <button
