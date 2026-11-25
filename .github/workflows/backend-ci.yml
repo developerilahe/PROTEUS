@@ -14,7 +14,10 @@ permissions:
 jobs:
   backend-tests:
     name: Backend Tests
-    runs-on: ubuntu-latest
+    # Chromium is launched with chromium_sandbox=True; Ubuntu 23.10+ AppArmor
+    # restricts unprivileged user namespaces and breaks the sandbox. Pin the
+    # last pre-restriction hosted image until a hardened runner is available.
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
 
     env:
@@ -143,6 +146,9 @@ jobs:
 
       - name: Validate Alembic migrations
         run: python -m alembic upgrade head
+
+      - name: Verify Chromium sandbox
+        run: python scripts/ci/verify_chromium_sandbox.py
 
       - name: Run backend test suite
         run: python -m pytest -p no:cacheprovider -q
