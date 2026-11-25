@@ -46,7 +46,7 @@ playwright install chromium        # Required for live website inspection; Linux
 python scripts/check_neon.py             # read-only: TLS, role, Alembic revision
 ```
 
-Do not run `alembic upgrade` against the shared development database; the revision is already current and schema changes require owner approval. Legacy `PROTEUS_DATABASE_URL` / `PROTEUS_MIGRATION_DATABASE_URL` names are still accepted, but a conflicting canonical and legacy value is rejected. See `.env.example` for the required Neon variables and GitHub Actions secret names.
+Do not run `alembic upgrade` against the shared development database; the revision is already current and schema changes require owner approval. The existing shared environment uses the legacy `PROTEUS_DATABASE_URL`; it is fully supported. New setups may use canonical `DATABASE_URL`. If both are set, values must match — conflicting canonical and legacy values are rejected. See `.env.example` for the required Neon variables and GitHub Actions secret names.
 
 ### 3. Invite First User & Start FastAPI (`:8000`)
 

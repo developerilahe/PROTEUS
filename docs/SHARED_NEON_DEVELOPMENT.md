@@ -52,6 +52,8 @@ PROTEUS_RATE_LIMIT_SECRET=<shared development value from the owner>
 
 `DATABASE_URL` must be a Neon `postgresql+asyncpg://` URL with TLS. There is no localhost fallback and no SQLite fallback. Do not commit `.env`; it is ignored by Git.
 
+**Existing shared `.env`:** the owner's current environment uses the legacy name `PROTEUS_DATABASE_URL` instead of `DATABASE_URL`. That remains fully supported — keep it as-is. If you add `DATABASE_URL`, copy the identical URL; the application rejects conflicting values. New clones should prefer `DATABASE_URL`.
+
 ## 4. Verify connectivity (read-only)
 
 ```bash
@@ -96,6 +98,7 @@ Vite proxies `/api/*` to FastAPI on port 8000. Open <http://127.0.0.1:3000/> and
 | `DATABASE_URL configuration error` | Missing or malformed URL | Set the canonical `DATABASE_URL`; use `postgresql+asyncpg://` |
 | `Neon connections require TLS` | No `sslmode` / `PROTEUS_DB_SSLMODE` | Set `PROTEUS_DB_SSLMODE=verify-full` |
 | `does not target Neon` | Localhost or non-Neon host | Use the owner-supplied development URL |
+| `both set with different values` | `DATABASE_URL` and `PROTEUS_DATABASE_URL` disagree | Keep only one, or copy the identical URL into both |
 | Connection timeout | Network/VPN or Neon compute suspended | Retry; check network access to Neon |
 | `role is privileged` | Wrong URL/role | Request the restricted `proteus_app` development URL |
 | Database routes return 503 | App started without configuration | Re-run `python scripts/check_neon.py`, then restart FastAPI |
