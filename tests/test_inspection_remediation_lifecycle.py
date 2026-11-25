@@ -285,7 +285,9 @@ async def test_shutdown_leaves_no_orphan_browser_processes(server, tmp_path):
     assert browser_pids
     await service.stop()
 
-    deadline = time.monotonic() + 10
+    # GitHub-hosted runners have shown browser processes in S state beyond 10s
+    # after stop(); wait on actual process state for a longer bounded period.
+    deadline = time.monotonic() + 30
     remaining = _alive(browser_pids)
     while remaining and time.monotonic() < deadline:
         await asyncio.sleep(0.25)
