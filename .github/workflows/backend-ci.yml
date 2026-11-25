@@ -1,0 +1,154 @@
+name: Backend CI
+
+# Safe PR event only: untrusted fork code never receives write tokens or secrets.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend Tests
+    # Chromium is launched with chromium_sandbox=True; Ubuntu 23.10+ AppArmor
+    # restricts unprivileged user namespaces and breaks the sandbox. Pin the
+    # last pre-restriction hosted image until a hardened runner is available.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      GEMINI_API_KEY: test-key
+      PROTEUS_MAILER: unconfigured
+      PROTEUS_TEST_DB_SSLMODE: disable
+      PROTEUS_DB_SSLMODE: disable
+      PROTEUS_DATABASE_URL: postgresql+asyncpg://proteus_app:ci-app-password@127.0.0.1:55433/proteus
+      PROTEUS_MIGRATION_DATABASE_URL: postgresql+asyncpg://proteus_owner:ci-owner-password@127.0.0.1:55433/proteus
+      PROTEUS_TEST_DATABASE_URL: postgresql+asyncpg://proteus_app:ci-app-password@127.0.0.1:55433/proteus
+      PROTEUS_TEST_MIGRATION_DATABASE_URL: postgresql+asyncpg://proteus_owner:ci-owner-password@127.0.0.1:55433/proteus
+      PROTEUS_TEST_MAINT_DATABASE_URL: postgresql+asyncpg://proteus_maint:ci-maint-password@127.0.0.1:55433/proteus
+      PROTEUS_TEST_OPERATOR_DATABASE_URL: postgresql+asyncpg://proteus_operator:ci-operator-password@127.0.0.1:55433/proteus
+      PROTEUS_TEST_SUPERUSER_DATABASE_URL: postgresql+asyncpg://postgres:ci-superuser-password@127.0.0.1:55433/proteus
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-superuser-password
+          POSTGRES_DB: proteus
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d proteus"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Install Chromium for browser tests
+        run: python -m playwright install --with-deps chromium
+
+      # Repository init scripts carry CRLF line endings; mounting them into a
+      # Linux service container breaks their shebangs. Stream them through tr
+      # on the runner instead, executing the exact repository scripts.
+      - name: Bootstrap disposable CI roles
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 55433
+          PGPASSWORD: ci-superuser-password
+          POSTGRES_USER: postgres
+          POSTGRES_DB: proteus
+          PROTEUS_DB_OWNER_PASSWORD: ci-owner-password
+          PROTEUS_DB_APP_PASSWORD: ci-app-password
+          PROTEUS_DB_MAINT_PASSWORD: ci-maint-password
+          PROTEUS_DB_OPERATOR_PASSWORD: ci-operator-password
+        run: |
+          set -eu
+          for script in deploy/dev/init/01_roles.sh deploy/dev/init/02_cp5_roles.sh; do
+            tr -d '\r' < "$script" | sh -s
+          done
+
+      - name: Fail closed on unsafe database configuration
+        run: |
+          python - <<'PY'
+          import os
+          from sqlalchemy.engine import make_url
+
+          forbidden = [
+              name for name, value in os.environ.items()
+              if name.startswith("NEON_") and value.strip()
+          ]
+          if forbidden:
+              raise SystemExit(f"unsafe external database configuration: {sorted(forbidden)}")
+
+          required = (
+              "PROTEUS_DATABASE_URL",
+              "PROTEUS_MIGRATION_DATABASE_URL",
+              "PROTEUS_TEST_DATABASE_URL",
+              "PROTEUS_TEST_MIGRATION_DATABASE_URL",
+              "PROTEUS_TEST_MAINT_DATABASE_URL",
+              "PROTEUS_TEST_OPERATOR_DATABASE_URL",
+              "PROTEUS_TEST_SUPERUSER_DATABASE_URL",
+          )
+          for name in required:
+              url = make_url(os.environ[name])
+              host = url.host or ""
+              if host not in {"127.0.0.1", "localhost"}:
+                  raise SystemExit(f"{name} does not target the disposable CI database: host={host!r}")
+              if url.database != "proteus":
+                  raise SystemExit(f"{name} does not target proteus: {url.database!r}")
+              if url.port in {5432, 55432}:
+                  raise SystemExit(f"{name} targets a non-disposable port: {url.port!r}")
+          print("CI database guard: PASS (local disposable PostgreSQL only)")
+          PY
+
+      - name: Wait for PostgreSQL readiness
+        run: |
+          python - <<'PY'
+          import asyncio, os
+          from sqlalchemy import text
+          from sqlalchemy.ext.asyncio import create_async_engine
+
+          async def main():
+              engine = create_async_engine(os.environ["PROTEUS_TEST_SUPERUSER_DATABASE_URL"])
+              try:
+                  async with engine.connect() as conn:
+                      value = await conn.execute(text("select 1"))
+                      assert value.scalar_one() == 1
+              finally:
+                  await engine.dispose()
+
+          asyncio.run(main())
+          print("PostgreSQL readiness: PASS")
+          PY
+
+      - name: Validate Alembic migrations
+        run: python -m alembic upgrade head
+
+      - name: Verify Chromium sandbox
+        run: python scripts/ci/verify_chromium_sandbox.py
+
+      - name: Run backend test suite
+        run: python -m pytest -p no:cacheprovider -q
