@@ -48,6 +48,27 @@ def _neon_test_isolation_guard():
     """
     flag = os.environ.get("PROTEUS_REQUIRE_NEON_TEST_DB", "").strip().lower()
     if flag not in {"1", "true", "yes", "on"}:
+        # A developer with shared Neon configured must never point test URLs at
+        # that database by accident. CI uses a disposable local endpoint and is
+        # unaffected by this check.
+        unsafe = []
+        for name in (
+            "PROTEUS_TEST_DATABASE_URL",
+            "PROTEUS_TEST_MIGRATION_DATABASE_URL",
+            "PROTEUS_TEST_MAINT_DATABASE_URL",
+            "PROTEUS_TEST_OPERATOR_DATABASE_URL",
+            "PROTEUS_TEST_SUPERUSER_DATABASE_URL",
+        ):
+            raw = os.environ.get(name, "").strip()
+            if raw and (make_url(raw).host or "").lower().endswith(".neon.tech"):
+                unsafe.append(name)
+        if unsafe:
+            pytest.exit(
+                "Refusing to run tests against Neon test URLs without "
+                "PROTEUS_REQUIRE_NEON_TEST_DB=1 and a verified isolated branch: "
+                + ", ".join(unsafe),
+                returncode=2,
+            )
         return
 
     expected_host = os.environ.get("PROTEUS_TEST_NEON_HOST", "").strip().lower()

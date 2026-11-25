@@ -1,6 +1,6 @@
 # PROTEUS — Enterprise Brand Abuse & Lookalike Domain Intelligence Engine
 
-PROTEUS identifies, scores, enriches, clusters, and investigates lookalike and brand-abuse domains using a **FastAPI + PostgreSQL 16** backend and a **React 19 + Vite + TypeScript + Three.js** frontend.
+PROTEUS identifies, scores, enriches, clusters, and investigates lookalike and brand-abuse domains using a **FastAPI + shared Neon PostgreSQL** backend and a **React 19 + Vite + TypeScript + Three.js** frontend.
 
 By default, scans run in **offline fixture mode** (`online_enrich: false`, `inspect_websites: false`) for deterministic testing and demonstrations without external network requests. Enabling **Live Enrich** collects public DNS, RDAP registration, certificate transparency, IP/ASN infrastructure, and optional threat-intelligence reputation data. Enabling **Website Inspection** launches headless Playwright Chromium to capture page evidence and screenshots.
 
@@ -12,7 +12,7 @@ By default, scans run in **offline fixture mode** (`online_enrich: false`, `insp
 | --- | --- | --- |
 | **Python** | `3.11+` | FastAPI backend, Alembic migrations, enrichment/inspection engine |
 | **Node.js & npm** | `22.x+` / `npm 10+` | Frontend toolchain, Vite dev server, `node --test` suites |
-| **PostgreSQL** | `16` (Docker Compose provided) | Multi-tenant persistence, sessions, audit trails, row-level security |
+| **Neon PostgreSQL** | Shared development branch (TLS `verify-full`) | Multi-tenant persistence, sessions, audit trails, row-level security |
 | **Playwright Chromium** | `playwright>=1.50` (`playwright install chromium`) | Headless browser inspection & screenshots when `inspect_websites` is enabled |
 
 Optional server-side API keys (never exposed to the browser):
@@ -23,21 +23,19 @@ Optional server-side API keys (never exposed to the browser):
 
 ## Quick Start (Local Development)
 
-### 1. Start PostgreSQL & Apply Migrations
+### 1. Configure Shared Neon Development Access
 
 ```bash
 cp .env.example .env
-# Populate database passwords and URLs in .env:
-#   PROTEUS_DB_SUPERUSER_PASSWORD, PROTEUS_DB_OWNER_PASSWORD, PROTEUS_DB_APP_PASSWORD
-#   PROTEUS_DATABASE_URL=postgresql+asyncpg://proteus_app:<app_pw>@127.0.0.1:55432/proteus
-#   PROTEUS_MIGRATION_DATABASE_URL=postgresql+asyncpg://proteus_owner:<owner_pw>@127.0.0.1:55432/proteus
-
-docker compose -f docker-compose.dev.yml up -d
+# Ask the owner for the development URL and set in .env:
+#   DATABASE_URL=<shared Neon application URL>
+#   PROTEUS_DB_SSLMODE=verify-full
+#   PROTEUS_MAILER=unconfigured
 ```
 
-See `deploy/dev/README.md` for role separation details (`proteus_app` vs. `proteus_owner`).
+No Docker, local PostgreSQL or database initialization is needed. Full teammate instructions: [`docs/SHARED_NEON_DEVELOPMENT.md`](docs/SHARED_NEON_DEVELOPMENT.md).
 
-### 2. Set Up Backend Environment & Run Migrations
+### 2. Set Up Backend Environment & Verify Neon
 
 ```bash
 python3 -m venv .venv
@@ -45,12 +43,10 @@ source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.
 pip install -r requirements.txt
 playwright install chromium        # Required for live website inspection; Linux: add --with-deps
 
-# Export DATABASE_URL (runtime role) and MIGRATION_DATABASE_URL (migration role)
-# from your Neon project. Neon hosts require TLS; no local PostgreSQL is needed.
-python -m alembic upgrade head
+python scripts/check_neon.py             # read-only: TLS, role, Alembic revision
 ```
 
-Legacy `PROTEUS_DATABASE_URL` / `PROTEUS_MIGRATION_DATABASE_URL` names are still accepted, but a conflicting canonical and legacy value is rejected. See `.env.example` for the required Neon variables and GitHub Actions secret names.
+Do not run `alembic upgrade` against the shared development database; the revision is already current and schema changes require owner approval. Legacy `PROTEUS_DATABASE_URL` / `PROTEUS_MIGRATION_DATABASE_URL` names are still accepted, but a conflicting canonical and legacy value is rejected. See `.env.example` for the required Neon variables and GitHub Actions secret names.
 
 ### 3. Invite First User & Start FastAPI (`:8000`)
 
@@ -88,7 +84,7 @@ npm --prefix frontend test         # Contract, Vite proxy config, org/persistenc
 npm --prefix frontend run build    # Production Vite bundle -> frontend/dist/
 ```
 
-For live end-to-end Vite -> FastAPI proxy verification (requires both `:3000` and `:8000` running, plus PostgreSQL):
+For live end-to-end Vite -> FastAPI proxy verification (requires both `:3000` and `:8000` running, plus the shared Neon database):
 
 ```bash
 PROTEUS_TEST_EMAIL="analyst@example.com" \
@@ -102,6 +98,8 @@ npm --prefix frontend run test:integration
 pytest
 ```
 
+Database integration tests only run when explicitly configured with an isolated `PROTEUS_TEST_*` environment. Never point them at the shared Neon development database; the test guard fails closed. See `docs/SHARED_NEON_DEVELOPMENT.md`.
+
 ---
 
 ## Live Enrichment Notes
@@ -112,6 +110,7 @@ Enable **Live Enrich** in the Workbench or send `"online_enrich": true` to `POST
 
 ## Additional Documentation
 
+- **Shared Neon Development Guide**: [`docs/SHARED_NEON_DEVELOPMENT.md`](docs/SHARED_NEON_DEVELOPMENT.md)
 - **Repeatable Demo & Pre-Event Checklist**: [`docs/DEMO_AND_TESTING_RUNBOOK.md`](docs/DEMO_AND_TESTING_RUNBOOK.md)
 - **Frontend Architecture & Proxy Details**: [`frontend/README.md`](frontend/README.md)
-- **Local PostgreSQL Role Model**: [`deploy/dev/README.md`](deploy/dev/README.md)
+- **Legacy Local PostgreSQL Role Model (diagnostics only)**: [`deploy/dev/README.md`](deploy/dev/README.md)

@@ -208,8 +208,8 @@ The test parent must contain synthetic data only and must never be production, s
 
 Run through this checklist 15–30 minutes before a live demonstration:
 
-- [ ] **Versions verified**: Python `3.11+`, Node `22+`, PostgreSQL `16` healthy (`docker compose -f docker-compose.dev.yml ps`).
-- [ ] **Migrations current**: `python -m alembic upgrade head` exits cleanly with no pending revisions.
+- [ ] **Versions verified**: Python `3.11+`, Node `22+`, shared Neon development database reachable (`python scripts/check_neon.py`).
+- [ ] **Migrations current**: `python scripts/check_neon.py` reports `0009_cp54_idempotency`; do not run Alembic against shared development without owner approval.
 - [ ] **Frontend static checks green**: `npm --prefix frontend run lint && npm --prefix frontend test && npm --prefix frontend run build` all pass with exit code `0`.
 - [ ] **Backend listening on `:8000` & proxy on `:3000`**: `curl -i http://127.0.0.1:3000/api/auth/me` returns `401` JSON (not `502` or SPA HTML).
 - [ ] **Demo login works**: Signing in at `/login` loads user profile and active organization in the header switcher.

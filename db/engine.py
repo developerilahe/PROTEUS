@@ -41,7 +41,10 @@ class DatabaseManager:
 
     async def startup(self) -> None:
         if self.settings is None:
-            logger.info("Database not configured; scanner remains available")
+            logger.error(
+                "DATABASE_URL is not configured. Set the shared Neon development "
+                "connection URL; database-backed routes remain unavailable."
+            )
             return
         try:
             self.engine = create_async_engine(
