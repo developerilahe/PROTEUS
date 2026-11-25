@@ -25,8 +25,13 @@ import {
   type AuthUser,
   type InvitationAcceptInput,
 } from '../../api/auth.ts';
+import { clearAllScanState } from '../scanContext.ts';
+import {
+  resetUnauthorizedCoalescing,
+  subscribeUnauthorized,
+} from './sessionEvents.ts';
 
-type AuthStatus = 'loading' | 'ready';
+type AuthStatus = 'loading' | 'ready' | 'expired';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -60,7 +65,20 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
     };
   }, []);
 
+  useEffect(
+    () =>
+      subscribeUnauthorized(() => {
+        // A protected request returned 401: the session is gone. Clear every
+        // organization-scoped convenience value so no private data flashes.
+        clearAllScanState();
+        setUser(null);
+        setStatus('expired');
+      }),
+    []
+  );
+
   const apply = useCallback((result: AuthResponse) => {
+    resetUnauthorizedCoalescing();
     setUser(result.user);
     setStatus('ready');
   }, []);
@@ -86,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
       // An already-expired session still signs the user out locally.
       if (!(error instanceof AuthApiError && error.status === 401)) throw error;
     }
+    clearAllScanState();
     setUser(null);
   }, []);
 

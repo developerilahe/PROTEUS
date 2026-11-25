@@ -13,10 +13,19 @@ import type {
   ScanResultsApiDto,
   ScanResultsDto,
 } from '../types/proteus-api.ts';
+import { apiFetch } from '../api/client.ts';
 import { buildScanRequest, normalizeScanResults } from '../api/normalize.ts';
 import { readCsrfToken } from '../api/auth.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
+import {
+  clearOrganizationScanState,
+  loadLaunchPrefs,
+  loadScanContext,
+  saveLaunchPrefs,
+  saveScanContext,
+  setLastScanId,
+} from '../app/scanContext.ts';
 import { Link } from '../app/router.tsx';
 import { FINDING_FILTERS, filterFindings, type FindingFilter } from '../lib/filter.ts';
 import { DossierPane, type DossierTab } from './workbench/DossierPane.tsx';
@@ -34,7 +43,7 @@ import { TakedownModal } from './workbench/TakedownModal.tsx';
 import { WorldThreatMap } from './workbench/WorldThreatMap.tsx';
 import { UrlRiskEvaluator } from './UrlRiskEvaluator.tsx';
 
-type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history' | 'view-url-risk';
+export type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history' | 'view-url-risk';
 type MapTab = 'geo' | 'clusters' | 'matrix';
 
 const FILTER_OPTIONS = FINDING_FILTERS;
@@ -50,6 +59,11 @@ interface ProteusWorkbenchProps {
   onBackTo3D?: () => void;
   externalBrandRequest?: ExternalBrandScanRequest | null;
   initialScanId?: string;
+  /** Controlled URL state (CP6.1 F-2); omitted on public launch pages. */
+  view?: MainView;
+  filter?: FindingFilter;
+  onViewChange?: (view: MainView) => void;
+  onFilterChange?: (filter: FindingFilter) => void;
 }
 
 export function ProteusWorkbench({
@@ -58,6 +72,10 @@ export function ProteusWorkbench({
   onBackTo3D,
   externalBrandRequest,
   initialScanId,
+  view: controlledView,
+  filter: controlledFilter,
+  onViewChange,
+  onFilterChange,
 }: ProteusWorkbenchProps) {
   const { user } = useAuth();
   const { activeOrganization } = useOrganizations();
@@ -69,8 +87,24 @@ export function ProteusWorkbench({
   const [onlineEnrich, setOnlineEnrich] = useState<boolean>(false);
   const [inspectWebsites, setInspectWebsites] = useState<boolean>(false);
 
-  const [activeView, setActiveView] = useState<MainView>('view-triage');
-  const [activeFilter, setActiveFilter] = useState<FindingFilter>('ALL');
+  const [internalView, setInternalView] = useState<MainView>('view-triage');
+  const [internalFilter, setInternalFilter] = useState<FindingFilter>('ALL');
+  const activeView = controlledView ?? internalView;
+  const activeFilter = controlledFilter ?? internalFilter;
+  const setActiveView = useCallback(
+    (next: MainView) => {
+      if (controlledView === undefined) setInternalView(next);
+      onViewChange?.(next);
+    },
+    [controlledView, onViewChange]
+  );
+  const setActiveFilter = useCallback(
+    (next: FindingFilter) => {
+      if (controlledFilter === undefined) setInternalFilter(next);
+      onFilterChange?.(next);
+    },
+    [controlledFilter, onFilterChange]
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
   const [dossierTab, setDossierTab] = useState<DossierTab>('tab-overview');
@@ -91,6 +125,7 @@ export function ProteusWorkbench({
     }>
   >([]);
   const previousOrganizationRef = useRef<string | null>(null);
+  const prefsLoadedFor = useRef<string | null>(null);
 
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
   const [activeOsintDomain, setActiveOsintDomain] = useState<string | null>(null);
@@ -131,7 +166,7 @@ export function ProteusWorkbench({
       return;
     }
     let active = true;
-    fetch('/api/scans?limit=10', {
+    apiFetch('/api/scans?limit=10', {
       headers: { 'X-Organization-Id': organizationId },
       credentials: 'include',
     })
@@ -149,10 +184,13 @@ export function ProteusWorkbench({
 
   useEffect(() => {
     if (previousOrganizationRef.current === organizationId) return;
-    const changed = previousOrganizationRef.current !== null;
+    const previous = previousOrganizationRef.current;
+    const changed = previous !== null;
     previousOrganizationRef.current = organizationId;
     if (!changed) return;
-    // Never leave another organization's scan visible after a switch.
+    // Never leave another organization's scan or cached context visible.
+    if (previous) clearOrganizationScanState(previous);
+    prefsLoadedFor.current = null;
     clearPoll();
     setHasStartedScan(false);
     setScanning(false);
@@ -163,6 +201,19 @@ export function ProteusWorkbench({
     setSelectedDomain(null);
     setActiveOsintDomain(null);
   }, [organizationId, clearPoll]);
+
+  // F-3: restore launch preferences for the active organization only.
+  useEffect(() => {
+    if (!organizationId || initialScanId) return;
+    if (prefsLoadedFor.current === organizationId) return;
+    prefsLoadedFor.current = organizationId;
+    const prefs = loadLaunchPrefs(organizationId);
+    if (!prefs) return;
+    setBrandInput(prefs.brand);
+    setScanPass(prefs.pass);
+    setOnlineEnrich(prefs.online);
+    setInspectWebsites(prefs.inspect);
+  }, [organizationId, initialScanId]);
 
   const executeScan = useCallback(
     async (
@@ -200,7 +251,7 @@ export function ProteusWorkbench({
       });
 
       try {
-        const res = await fetch('/api/scan', {
+        const res = await apiFetch('/api/scan', {
           method: 'POST',
           headers: apiHeaders(true),
           credentials: 'include',
@@ -218,6 +269,17 @@ export function ProteusWorkbench({
         if (!mountedRef.current) return;
         const scanId = startData.scan_id;
         setCurrentScanId(scanId);
+        // F-3: record only identifiers/preferences here. Results remain
+        // server-authoritative and are re-fetched on every restore.
+        setLastScanId(scanId, organizationId);
+        saveLaunchPrefs(
+          { brand: targetBrand, pass: passValue, online: onlineValue, inspect: inspectValue },
+          organizationId
+        );
+        saveScanContext(
+          { scanId, query: '', domain: null, osintDomain: null },
+          organizationId
+        );
 
         // When the host route owns the URL, hand the id over immediately and let
         // that page's restore path load progress/results. The launching instance
@@ -231,7 +293,7 @@ export function ProteusWorkbench({
         await new Promise<void>((resolve, reject) => {
           const pollOnce = async () => {
             try {
-              const sRes = await fetch(`/api/scan/${scanId}/status`, {
+              const sRes = await apiFetch(`/api/scan/${scanId}/status`, {
                 headers: apiHeaders(false),
                 credentials: 'include',
               });
@@ -261,7 +323,7 @@ export function ProteusWorkbench({
           }, 300);
         });
 
-        const resultsRes = await fetch(`/api/scan/${scanId}/results`, {
+        const resultsRes = await apiFetch(`/api/scan/${scanId}/results`, {
           headers: apiHeaders(false),
           credentials: 'include',
         });
@@ -333,7 +395,7 @@ export function ProteusWorkbench({
 
       try {
         const statusUrl = `/api/scan/${encodeURIComponent(scanId)}/status`;
-        const sRes = await fetch(statusUrl, {
+        const sRes = await apiFetch(statusUrl, {
           headers: apiHeaders(false),
           credentials: 'include',
         });
@@ -352,7 +414,7 @@ export function ProteusWorkbench({
           setProgress(st);
           await new Promise((resolve) => window.setTimeout(resolve, 500));
           if (!mountedRef.current) return;
-          const pRes = await fetch(statusUrl, {
+          const pRes = await apiFetch(statusUrl, {
             headers: apiHeaders(false),
             credentials: 'include',
           });
@@ -368,7 +430,7 @@ export function ProteusWorkbench({
         }
         setProgress(st);
 
-        const resultsRes = await fetch(
+        const resultsRes = await apiFetch(
           `/api/scan/${encodeURIComponent(scanId)}/results`,
           { headers: apiHeaders(false), credentials: 'include' }
         );
@@ -384,10 +446,29 @@ export function ProteusWorkbench({
         setCurrentScanId(scanId);
         setCurrentData(results);
         setProgress(null);
+        const stored = loadScanContext(scanId, organizationId);
+        if (stored) setSearchQuery(stored.query);
+        const domains = new Set(results.findings.map((f) => f.domain));
         const firstDomain = results.findings[0]?.domain ?? null;
-        setSelectedDomain(firstDomain);
-        setActiveOsintDomain(firstDomain);
+        const restoredDomain =
+          stored?.domain && domains.has(stored.domain) ? stored.domain : firstDomain;
+        const restoredOsintDomain =
+          stored?.osintDomain && domains.has(stored.osintDomain)
+            ? stored.osintDomain
+            : restoredDomain;
+        setSelectedDomain(restoredDomain);
+        setActiveOsintDomain(restoredOsintDomain);
         setDossierTab('tab-overview');
+        setLastScanId(scanId, organizationId);
+        saveScanContext(
+          {
+            scanId,
+            query: stored?.query ?? '',
+            domain: restoredDomain,
+            osintDomain: restoredOsintDomain,
+          },
+          organizationId
+        );
       } catch (err) {
         if (!mountedRef.current) return;
         setProgress(null);
@@ -398,7 +479,7 @@ export function ProteusWorkbench({
         if (mountedRef.current) setScanning(false);
       }
     },
-    [apiHeaders, clearPoll]
+    [apiHeaders, clearPoll, organizationId]
   );
 
   useEffect(() => {
@@ -452,7 +533,7 @@ export function ProteusWorkbench({
     async (domain: string, channel: string) => {
       if (!currentScanId) return;
       try {
-        const res = await fetch(
+        const res = await apiFetch(
           `/api/takedown/${encodeURIComponent(domain)}?channel=${encodeURIComponent(channel)}&scan_id=${currentScanId}`,
           { headers: apiHeaders(false), credentials: 'include' }
         );

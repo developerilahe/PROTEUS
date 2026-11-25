@@ -144,6 +144,11 @@
   border-color: var(--accent);
 }
 
+/* Session bootstrap: reserve space without revealing private chrome. */
+.auth-loading {
+  min-height: 60vh;
+}
+
 @media (max-width: 640px) {
   .auth-account-email {
     display: none;

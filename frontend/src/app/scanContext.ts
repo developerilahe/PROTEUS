@@ -6,6 +6,10 @@
  * they live here (sessionStorage, per tab) while only non-sensitive UI state
  * (view, filter, tabs) is mirrored into the URL by the router.
  *
+ * CP6.1: keys are organization-scoped. Stored values are convenience only —
+ * never proof of authorization. Every scan read is re-authorized by the server
+ * with the active organization header and session cookie.
+ *
  * Everything is best-effort: storage can be unavailable (private mode,
  * disabled cookies) and must never break scanning.
  */
@@ -28,6 +32,11 @@ const LAST_SCAN_KEY = 'proteus:last-scan-id';
 const LAUNCH_PREFS_KEY = 'proteus:launch-prefs';
 const contextKey = (scanId: string) => `proteus:scan-context:${scanId}`;
 
+/** Organization-scoped storage keys prevent cross-workspace restoration. */
+function scoped(key: string, organizationId?: string | null): string {
+  return organizationId ? `${key}:org:${organizationId}` : key;
+}
+
 function read(key: string): string | null {
   try {
     return window.sessionStorage.getItem(key);
@@ -44,21 +53,40 @@ function write(key: string, value: string): void {
   }
 }
 
+function remove(key: string): void {
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    // Storage unavailable — nothing to clear.
+  }
+}
+
+function keys(): string[] {
+  try {
+    return Object.keys(window.sessionStorage);
+  } catch {
+    return [];
+  }
+}
+
 /* ------------------------------ last scan id ----------------------------- */
 
-export function getLastScanId(): string | null {
-  const id = read(LAST_SCAN_KEY);
+export function getLastScanId(organizationId?: string | null): string | null {
+  const id = read(scoped(LAST_SCAN_KEY, organizationId));
   return id && id.trim() ? id.trim() : null;
 }
 
-export function setLastScanId(scanId: string): void {
-  write(LAST_SCAN_KEY, scanId);
+export function setLastScanId(scanId: string, organizationId?: string | null): void {
+  write(scoped(LAST_SCAN_KEY, organizationId), scanId);
 }
 
 /* ----------------------------- scan context ------------------------------ */
 
-export function loadScanContext(scanId: string): ScanContext | null {
-  const raw = read(contextKey(scanId));
+export function loadScanContext(
+  scanId: string,
+  organizationId?: string | null
+): ScanContext | null {
+  const raw = read(scoped(contextKey(scanId), organizationId));
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<ScanContext>;
@@ -74,14 +102,17 @@ export function loadScanContext(scanId: string): ScanContext | null {
   }
 }
 
-export function saveScanContext(context: ScanContext): void {
-  write(contextKey(context.scanId), JSON.stringify(context));
+export function saveScanContext(
+  context: ScanContext,
+  organizationId?: string | null
+): void {
+  write(scoped(contextKey(context.scanId), organizationId), JSON.stringify(context));
 }
 
 /* ----------------------------- launch prefs ------------------------------ */
 
-export function loadLaunchPrefs(): LaunchPrefs | null {
-  const raw = read(LAUNCH_PREFS_KEY);
+export function loadLaunchPrefs(organizationId?: string | null): LaunchPrefs | null {
+  const raw = read(scoped(LAUNCH_PREFS_KEY, organizationId));
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<LaunchPrefs>;
@@ -97,6 +128,28 @@ export function loadLaunchPrefs(): LaunchPrefs | null {
   }
 }
 
-export function saveLaunchPrefs(prefs: LaunchPrefs): void {
-  write(LAUNCH_PREFS_KEY, JSON.stringify(prefs));
+export function saveLaunchPrefs(
+  prefs: LaunchPrefs,
+  organizationId?: string | null
+): void {
+  write(scoped(LAUNCH_PREFS_KEY, organizationId), JSON.stringify(prefs));
+}
+
+/* ------------------------------- clearing -------------------------------- */
+
+export function clearOrganizationScanState(organizationId?: string | null): void {
+  if (!organizationId) return;
+  remove(scoped(LAST_SCAN_KEY, organizationId));
+  remove(scoped(LAUNCH_PREFS_KEY, organizationId));
+  for (const key of keys()) {
+    if (key.startsWith(`${contextKey('')}:org:${organizationId}`)) remove(key);
+  }
+}
+
+export function clearAllScanState(): void {
+  remove(LAST_SCAN_KEY);
+  remove(LAUNCH_PREFS_KEY);
+  for (const key of keys()) {
+    if (key.startsWith('proteus:scan-context:')) remove(key);
+  }
 }

@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { apiFetch } from '../../api/client.ts';
 import { normalizeScanResults } from '../../api/normalize.ts';
 import { useAuth } from '../../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../../app/organizations/OrganizationProvider.tsx';
@@ -304,7 +305,7 @@ export function RiskTrendChart({
       if (!orgId) return;
       setLoading(true);
       try {
-        const listRes = await fetch('/api/scans?limit=24&offset=0', {
+        const listRes = await apiFetch('/api/scans?limit=24&offset=0', {
           headers: {
             Accept: 'application/json',
             'X-Organization-Id': orgId,
@@ -350,7 +351,7 @@ export function RiskTrendChart({
 
           pendingFetches.push(
             (async () => {
-              const res = await fetch(
+              const res = await apiFetch(
                 `/api/scan/${encodeURIComponent(item.scan_id)}/results`,
                 {
                   headers: {

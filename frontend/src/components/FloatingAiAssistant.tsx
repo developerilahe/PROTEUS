@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { RotateCcw, Send, ShieldCheck, X } from 'lucide-react';
 import { readCsrfToken } from '../api/auth.ts';
+import { apiFetch } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 
@@ -194,7 +195,7 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
         };
         const csrf = readCsrfToken();
         if (csrf) headers['X-CSRF-Token'] = csrf;
-        const res = await fetch('/api/ai/assistant', {
+        const res = await apiFetch('/api/ai/assistant', {
           method: 'POST',
           headers,
           credentials: 'include',

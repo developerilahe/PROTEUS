@@ -6,6 +6,7 @@
  */
 
 import { AuthApiError, readCsrfToken } from './auth.ts';
+import { apiFetch } from './client.ts';
 import type { OrganizationRole } from '../lib/organization.ts';
 
 export interface Organization {
@@ -56,7 +57,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     const csrf = readCsrfToken();
     if (csrf) headers.set('X-CSRF-Token', csrf);
   }
-  const response = await fetch(path, {
+  const response = await apiFetch(path, {
     method,
     headers,
     credentials: 'include',

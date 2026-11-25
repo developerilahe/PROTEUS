@@ -163,11 +163,13 @@ export function useRoute(): RouteMatch {
  */
 export function useQueryParam(
   key: string,
-  defaultValue: string
+  defaultValue: string,
+  options: { history?: 'push' | 'replace' } = {}
 ): [string, (next: string) => void] {
   const { pathname, search } = useLocation();
   const params = new URLSearchParams(search);
   const value = params.get(key) ?? defaultValue;
+  const mode = options.history ?? 'replace';
 
   const setValue = useCallback(
     (next: string) => {
@@ -179,14 +181,17 @@ export function useQueryParam(
       else current.set(key, next);
 
       const query = current.toString();
-      window.history.replaceState(
-        window.history.state ?? {},
-        '',
-        `${window.location.pathname}${query ? `?${query}` : ''}`
-      );
+      const target = `${window.location.pathname}${query ? `?${query}` : ''}`;
+      if (mode === 'push') {
+        // Scan view/filter changes are navigations: Back must restore them.
+        window.history.pushState({ __scrollY: window.scrollY }, '', target);
+        pendingScroll = null;
+      } else {
+        window.history.replaceState(window.history.state ?? {}, '', target);
+      }
       emit();
     },
-    [key, defaultValue, pathname, search]
+    [key, defaultValue, pathname, search, mode]
   );
 
   return [value, setValue];

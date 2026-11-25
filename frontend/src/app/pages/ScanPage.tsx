@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Globe } from 'lucide-react';
+import { apiFetch } from '../../api/client.ts';
 import { normalizeScanResults } from '../../api/normalize.ts';
 import { D3ThreatMap } from '../../components/D3ThreatMap.tsx';
 import { ProteusWorkbench } from '../../components/ProteusWorkbench.tsx';
@@ -20,12 +21,30 @@ import type {
 } from '../../types/proteus-api.ts';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
 import { AppLayout } from '../layouts/AppLayout.tsx';
-import { navigate } from '../router.tsx';
+import { navigate, useQueryParam } from '../router.tsx';
+import {
+  DEFAULT_SCAN_FILTER,
+  DEFAULT_SCAN_VIEW,
+  normalizeScanFilter,
+  normalizeScanView,
+} from '../scanViewState.ts';
+import { clearOrganizationScanState, setLastScanId } from '../scanContext.ts';
 
 export function ScanPage({ scanId }: { scanId: string }): ReactNode {
   const { activeOrganization } = useOrganizations();
   const initialOrganization = useRef<string | null>(activeOrganization?.id ?? null);
   const organizationId = activeOrganization?.id ?? null;
+
+  // F-2: view/filter are URL state. Invalid values fall back safely; changes
+  // push history so Back/Forward restores the previous view and filter.
+  const [viewParam, setViewParam] = useQueryParam('view', DEFAULT_SCAN_VIEW, {
+    history: 'push',
+  });
+  const [filterParam, setFilterParam] = useQueryParam('filter', DEFAULT_SCAN_FILTER, {
+    history: 'push',
+  });
+  const view = normalizeScanView(viewParam);
+  const filter = normalizeScanFilter(filterParam);
 
   const [mapExpanded, setMapExpanded] = useState<boolean>(true);
   const [scanResults, setScanResults] = useState<ScanResultsDto | null>(() =>
@@ -40,8 +59,9 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
       return;
     }
     if (current && current !== initialOrganization.current) {
-      // A scan belongs to one organization. Leave the workspace rather than
-      // showing the previous organization's data under a new selection.
+      // A scan belongs to one organization. Clear its cached convenience state
+      // and leave the workspace rather than showing stale cross-tenant data.
+      if (initialOrganization.current) clearOrganizationScanState(initialOrganization.current);
       navigate('/', { replace: true });
     }
   }, [activeOrganization?.id]);
@@ -63,11 +83,16 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
 
     const loadResults = async () => {
       try {
-        const statusRes = await fetch(
+        const statusRes = await apiFetch(
           `/api/scan/${encodeURIComponent(scanId)}/status`,
           { headers, credentials: 'include' }
         );
         if (cancelled) return;
+        if (statusRes.status === 403 || statusRes.status === 404) {
+          setScanResults(null);
+          setMapStatus('This scan is not available in the selected workspace.');
+          return;
+        }
         if (!statusRes.ok) {
           setMapStatus('Geographic telemetry unavailable until scan results load.');
           return;
@@ -90,11 +115,16 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
           return;
         }
 
-        const resultsRes = await fetch(
+        const resultsRes = await apiFetch(
           `/api/scan/${encodeURIComponent(scanId)}/results`,
           { headers, credentials: 'include' }
         );
         if (cancelled) return;
+        if (resultsRes.status === 403 || resultsRes.status === 404) {
+          setScanResults(null);
+          setMapStatus('This scan is not available in the selected workspace.');
+          return;
+        }
         if (!resultsRes.ok) {
           setMapStatus('Could not load geographic findings for this scan.');
           return;
@@ -105,6 +135,7 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
         if (!cancelled) {
           setScanResults(normalized);
           setMapStatus(null);
+          setLastScanId(scanId, organizationId);
         }
       } catch {
         if (!cancelled) {
@@ -166,6 +197,10 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
 
       <ProteusWorkbench
         initialScanId={scanId}
+        view={view}
+        filter={filter}
+        onViewChange={setViewParam}
+        onFilterChange={setFilterParam}
         onScanStart={(nextId) =>
           navigate(`/scan/${encodeURIComponent(nextId)}`, { replace: true })
         }

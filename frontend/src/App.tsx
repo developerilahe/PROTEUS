@@ -7,7 +7,9 @@ import { ErrorBoundary } from './app/ErrorBoundary.tsx';
 import { AuthProvider } from './app/auth/AuthProvider.tsx';
 import { OrganizationProvider } from './app/organizations/OrganizationProvider.tsx';
 import { PublicLayout } from './app/layouts/PublicLayout.tsx';
+import { ProtectedRoute } from './app/auth/ProtectedRoute.tsx';
 import { BriefingPage } from './app/pages/BriefingPage.tsx';
+import { DashboardRedirect } from './app/pages/DashboardRedirect.tsx';
 import { HomePage } from './app/pages/HomePage.tsx';
 import { LoginPage } from './app/pages/LoginPage.tsx';
 import { NotFoundPage } from './app/pages/NotFoundPage.tsx';
@@ -23,7 +25,6 @@ import {
   useScrollRestoration,
   type RouteMatch,
 } from './app/router.tsx';
-import { getLastScanId } from './app/scanContext.ts';
 import { FloatingAiAssistant } from './components/FloatingAiAssistant.tsx';
 
 /**
@@ -49,14 +50,18 @@ function renderRoute(match: RouteMatch): React.ReactNode {
       return <BriefingPage />;
     case 'demo':
       return <Redirect to="/how-it-works" />;
-    case 'dashboard': {
-      const lastScanId = getLastScanId();
+    case 'dashboard':
       return (
-        <Redirect to={lastScanId ? `/scan/${encodeURIComponent(lastScanId)}` : '/'} />
+        <ProtectedRoute>
+          <DashboardRedirect />
+        </ProtectedRoute>
       );
-    }
     case 'scan':
-      return <ScanPage scanId={match.scanId} />;
+      return (
+        <ProtectedRoute>
+          <ScanPage scanId={match.scanId} />
+        </ProtectedRoute>
+      );
     case 'login':
       return (
         <PublicLayout variant="other" showFooter={false}>
@@ -77,9 +82,11 @@ function renderRoute(match: RouteMatch): React.ReactNode {
       );
     case 'organizations':
       return (
-        <PublicLayout variant="other" showFooter={false}>
-          <OrganizationsPage />
-        </PublicLayout>
+        <ProtectedRoute>
+          <PublicLayout variant="other" showFooter={false}>
+            <OrganizationsPage />
+          </PublicLayout>
+        </ProtectedRoute>
       );
     case 'not-found':
       return (

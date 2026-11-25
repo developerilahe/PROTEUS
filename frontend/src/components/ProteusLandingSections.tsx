@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react';
+import { apiFetch } from '../api/client.ts';
 import { buildScanRequest } from '../api/normalize.ts';
 import { navigate } from '../app/router.tsx';
 import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
@@ -585,7 +586,7 @@ export function ProteusLandingSections({
 
     let fallbackNote = 'Preview telemetry active · Local simulated dossier';
     try {
-      const res = await fetch('/api/scan', {
+      const res = await apiFetch('/api/scan', {
         method: 'POST',
         headers,
         credentials: 'include',

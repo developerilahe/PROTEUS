@@ -4,6 +4,7 @@
  * Session and CSRF state live in cookies set by FastAPI. This module never
  * stores tokens in JavaScript state or browser storage.
  */
+import { apiFetch } from './client.ts';
 
 export interface AuthUser {
   id: string;
@@ -61,7 +62,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     if (csrf) headers.set('X-CSRF-Token', csrf);
   }
 
-  const response = await fetch(path, {
+  const response = await apiFetch(path, {
     method,
     headers,
     credentials: 'include',

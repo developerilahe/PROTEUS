@@ -2,11 +2,13 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { AuthApiError } from '../../api/auth.ts';
-import { Link, navigate } from '../router.tsx';
+import { Link, navigate, useLocation } from '../router.tsx';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { safeReturnPath } from '../scanViewState.ts';
 
 export function LoginPage(): ReactNode {
   const { signIn } = useAuth();
+  const { search } = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +20,8 @@ export function LoginPage(): ReactNode {
     setSubmitting(true);
     try {
       await signIn(email.trim(), password);
-      navigate('/');
+      const requested = safeReturnPath(new URLSearchParams(search).get('next'));
+      navigate(requested && requested !== '/login' ? requested : '/', { replace: true });
     } catch (caught) {
       if (caught instanceof AuthApiError) {
         setError(

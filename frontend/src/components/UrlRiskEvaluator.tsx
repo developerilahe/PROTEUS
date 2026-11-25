@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Globe, Link2, ShieldAlert } from 'lucide-react';
 import type { UrlRiskEvaluationDto } from '../types/proteus-api.ts';
 import { readCsrfToken } from '../api/auth.ts';
+import { apiFetch } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 
@@ -32,7 +33,7 @@ export function UrlRiskEvaluator({
       return;
     }
     let active = true;
-    fetch('/api/url-inspections?limit=5', {
+    apiFetch('/api/url-inspections?limit=5', {
       headers: { 'X-Organization-Id': organizationId },
       credentials: 'include',
     })
@@ -67,7 +68,7 @@ export function UrlRiskEvaluator({
       };
       const csrf = readCsrfToken();
       if (csrf) headers['X-CSRF-Token'] = csrf;
-      const res = await fetch('/api/inspect-url', {
+      const res = await apiFetch('/api/inspect-url', {
         method: 'POST',
         headers,
         credentials: 'include',

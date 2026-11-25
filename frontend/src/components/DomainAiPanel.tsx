@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Lock, Send, ShieldCheck } from 'lucide-react';
 import { readCsrfToken } from '../api/auth.ts';
+import { apiFetch } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
@@ -138,7 +139,7 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
         };
         const csrf = readCsrfToken();
         if (csrf) headers['X-CSRF-Token'] = csrf;
-        const res = await fetch('/api/ai/explain-domain', {
+        const res = await apiFetch('/api/ai/explain-domain', {
           method: 'POST',
           headers,
           credentials: 'include',

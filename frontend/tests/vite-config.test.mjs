@@ -67,8 +67,10 @@ test('every API path used by the frontend is covered by the /api proxy prefix', 
   }
 
   // Any literal absolute path in a fetch() call must be an /api path.
-  const fetched = [...sources.matchAll(/fetch\(\s*[`'"](\/[^`'"]*)/g)].map((m) => m[1]);
-  assert.ok(fetched.length > 0, 'expected at least one fetch call');
+  const fetched = [...sources.matchAll(/(?:apiFetch|fetch)\(\s*[`'"](\/[^`'"]*)/g)].map(
+    (m) => m[1]
+  );
+  assert.ok(fetched.length > 0, 'expected at least one API call');
   for (const path of fetched) {
     assert.ok(path.startsWith('/api/'), `fetch(${path}) would bypass the API proxy`);
   }
