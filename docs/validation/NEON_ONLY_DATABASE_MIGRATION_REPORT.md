@@ -101,4 +101,20 @@ Owner actions, in order:
 
 ---
 
-**Confirmation:** no Neon writes, no data deletion/import, no branch/PR/settings change, no force-push, and no CP6 work. Local `main` is ahead of remote by the implementation and report commits; remote `main` is unchanged.
+## 18. Development runtime activation — 2026-11-25
+
+Using the owner's existing Neon development connection (restricted `proteus_app` role, PostgreSQL 18.7, TLS `verify-full`, canonical `DATABASE_URL`):
+
+- FastAPI started successfully on `:8000` with no Docker PostgreSQL started. The uvicorn process established a direct connection to the Neon endpoint; no local-PG endpoint was used.
+- Startup logs contained no database errors. `/` returned 200; `/api/auth/me`, `/api/organizations` and `/api/scans` returned 401, confirming authentication/authorization dependencies initialize against the configured app.
+- Read-only checks: Alembic `0009_cp54_idempotency`, 22 visible public tables, role `proteus_app` with `superuser=false`, `bypassrls=false`. Aggregate counts (no row data read): users 2, user_sessions 2, organizations 0, scans 0, AI usage/idempotency 0. No rows were created, changed or deleted.
+- RLS probe: with no tenant context and with an unknown tenant GUC, `organizations`, `scans` and `ai_usage_events` all returned 0 rows to the app role. `organizations` and `ai_usage_events` show RLS + FORCE RLS; `scans` shows RLS; `users` has no RLS (identity table, unchanged by this task).
+- `/health` is not implemented and correctly returned 404; root/static UI and the OpenAPI route were served normally.
+- No migration-owner URL is configured in the runtime environment, so no Alembic migration was executed against Neon; the read-only revision check is authoritative.
+- Frontend checks unchanged: 67 passed / 2 skipped, lint 0, build 0.
+
+CI gating: the schema-only branch attempt remains blocked (HTTP 412, legacy web-access role), and GitHub still has no required secrets/variables. To avoid publishing an unusable backend CI workflow, `.github/workflows/backend-ci.yml` was restored to the previously validated disposable-PostgreSQL workflow in a new local commit; the Neon workflow remains preserved in local commit history. This keeps automatic CI safe and green while development runtime is Neon-backed. CI isolation is therefore still **pending**, and full Neon-only migration is not claimed complete.
+
+---
+
+**Confirmation:** no Neon writes, no data deletion/import, no branch/PR/settings change, no force-push, and no CP6 work. Local `main` is ahead of remote by the implementation, report and CI-gating commits; remote `main` is unchanged.

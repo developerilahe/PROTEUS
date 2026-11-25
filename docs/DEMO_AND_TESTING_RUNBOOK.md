@@ -193,7 +193,7 @@ pytest
 
 ### GitHub Actions Neon test branch lifecycle
 
-Backend CI no longer starts Docker PostgreSQL. For each run it creates a schema-only, expiring `ci-*` branch from a dedicated empty test parent, runs Alembic and the full suite, then deletes that exact branch in an `always()` cleanup step. Fork pull requests are rejected before any Neon credential is used.
+Neon-backed CI is prepared but **not active** until the isolated parent and GitHub secrets below are provisioned. Until then, the published backend workflow remains the previously validated disposable local PostgreSQL service; development runtime itself is Neon-backed and does not require Docker. When activated, each run will create a schema-only, expiring `ci-*` branch from a dedicated empty test parent, run Alembic and the full suite, then delete that exact branch in an `always()` cleanup step. Fork pull requests will be rejected before any Neon credential is used.
 
 Owner setup (GitHub repository, never in this repository's files):
 
