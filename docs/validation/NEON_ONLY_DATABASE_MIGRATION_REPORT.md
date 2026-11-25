@@ -68,7 +68,7 @@ Implementation: `4df343d2bc464d45289289846076805698f4ff63` — `infra: prepare P
 
 ## 15. Final remote main SHA
 
-`183ab979cfb4df97d9318ab4aac9bf60774ebdef` — unchanged. **No push was performed.**
+`b51db474135f210db4781c54d378a878168b16d2` — normal fast-forward push from `183ab979`; local and remote `main` match. GitHub backend CI run `45666858017` (check `139391222010`) and frontend CI run `45666857917` (check `139391221056`) both completed with **success**.
 
 ## 16. Remaining setup requirements / blockers
 
@@ -113,8 +113,8 @@ Using the owner's existing Neon development connection (restricted `proteus_app`
 - No migration-owner URL is configured in the runtime environment, so no Alembic migration was executed against Neon; the read-only revision check is authoritative.
 - Frontend checks unchanged: 67 passed / 2 skipped, lint 0, build 0.
 
-CI gating: the schema-only branch attempt remains blocked (HTTP 412, legacy web-access role), and GitHub still has no required secrets/variables. To avoid publishing an unusable backend CI workflow, `.github/workflows/backend-ci.yml` was restored to the previously validated disposable-PostgreSQL workflow in a new local commit; the Neon workflow remains preserved in local commit history. This keeps automatic CI safe and green while development runtime is Neon-backed. CI isolation is therefore still **pending**, and full Neon-only migration is not claimed complete.
+CI gating: the schema-only branch attempt remains blocked (HTTP 412, legacy web-access role), and GitHub still has no required secrets/variables. To avoid publishing an unusable backend CI workflow, `.github/workflows/backend-ci.yml` was restored to the previously validated disposable-PostgreSQL workflow; the Neon workflow remains preserved in local commit history. Both published workflows passed on `b51db474` (backend run `45666858017`, frontend run `45666857917`). CI isolation is therefore still **pending**, and full Neon-only migration is not claimed complete.
 
 ---
 
-**Confirmation:** no Neon writes, no data deletion/import, no branch/PR/settings change, no force-push, and no CP6 work. Local `main` is ahead of remote by the implementation, report and CI-gating commits; remote `main` is unchanged.
+**Confirmation:** no Neon writes, no data deletion/import, no branch/PR/settings change, no force-push, and no CP6 work. Local and remote `main` are synchronized at `b51db474`; no local-only changes remain.
