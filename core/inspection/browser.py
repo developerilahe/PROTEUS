@@ -186,6 +186,36 @@ def _meta_refresh_target(html: bytes, base_url: str) -> str | None:
     return None
 
 
+async def _meta_refresh_target_from_response(
+    response: Any, context: BrowserContext
+) -> str | None:
+    """Return a meta-refresh target from the inspected document.
+
+    A zero-delay meta refresh can navigate the page before Playwright releases
+    the original response body, making ``Response.body()`` fail with
+    ``No resource with given identifier found``. In that case re-read the same
+    already-validated document with a non-following API request. Never invent a
+    target and never follow redirects in the fallback request.
+    """
+    try:
+        body = await asyncio.wait_for(response.body(), timeout=2.0)
+    except Exception:  # noqa: BLE001 - body may be released after navigation
+        try:
+            is_destination_allowed(response.url)
+            fallback = await asyncio.wait_for(
+                context.request.get(
+                    response.url, max_redirects=0, timeout=2000
+                ),
+                timeout=2.0,
+            )
+            if fallback.status >= 400:
+                return None
+            body = await asyncio.wait_for(fallback.body(), timeout=2.0)
+        except Exception:  # noqa: BLE001 - absent evidence is not fabricated
+            return None
+    return _meta_refresh_target(body, response.url)
+
+
 class InspectionError(RuntimeError):
     """Raised when an inspection fails for reasons other than a blocked
     destination (e.g. navigation timeout, browser crash)."""
@@ -982,13 +1012,9 @@ class BrowserService:
                     except (TypeError, ValueError):
                         small_enough = True
                     if small_enough:
-                        try:
-                            body = await asyncio.wait_for(
-                                main_response.body(), timeout=2.0
-                            )
-                            meta_target = _meta_refresh_target(body, main_response.url)
-                        except Exception:  # noqa: BLE001
-                            meta_target = None
+                        meta_target = await _meta_refresh_target_from_response(
+                            main_response, context
+                        )
                         if meta_target and meta_target != main_response.url:
                             redirect_hops.append(
                                 {
