@@ -10,7 +10,7 @@ This runbook provides a repeatable procedure for setting up, testing, and demons
 | --- | --- | --- |
 | **Python** | `3.11+` | Virtual environment (`.venv`) with `requirements.txt` installed |
 | **Node.js** | `22.x+` | Includes `node --test` runner; verified with `npm 10+` / `bun 1.4+` |
-| **PostgreSQL** | `16` (`docker-compose.dev.yml`) | Exposed on `127.0.0.1:55432` to avoid port `5432` conflicts |
+| **Neon PostgreSQL** | Project connection strings (TLS required) | All supported dev/test/CI environments use Neon; `docker-compose.dev.yml` is legacy diagnostics only |
 | **Playwright Chromium** | `playwright>=1.50` | Required only when **Website Inspection** (`inspect_websites: true`) is enabled |
 | **Optional Intel Keys** | `VIRUSTOTAL_API_KEY`, `URLHAUS_AUTH_KEY`, `GEMINI_API_KEY` | Needed only for live reputation lookups or AI analyst summaries |
 
@@ -30,29 +30,37 @@ If Playwright Chromium is unavailable or fails to launch, **fixture scans (`insp
 
 ## 2. Repeatable Startup Sequence (Database -> Backend -> Frontend)
 
-### Step A — Start PostgreSQL 16 & Run Migrations
+### Step A — Connect to Neon & Run Migrations (supported workflow)
 
-1. Ensure `.env` exists at repository root (based on `.env.example`) with passwords and database URLs configured:
-   - `PROTEUS_DB_SUPERUSER_PASSWORD`
-   - `PROTEUS_DB_OWNER_PASSWORD`
-   - `PROTEUS_DB_APP_PASSWORD`
-   - `PROTEUS_DATABASE_URL=postgresql+asyncpg://proteus_app:<app_pw>@127.0.0.1:55432/proteus`
-   - `PROTEUS_MIGRATION_DATABASE_URL=postgresql+asyncpg://proteus_owner:<owner_pw>@127.0.0.1:55432/proteus`
-2. Start the database and wait until healthy:
+No local PostgreSQL server or Docker database service is required.
 
-```bash
-docker compose -f docker-compose.dev.yml up -d
-docker compose -f docker-compose.dev.yml ps
-```
-
-3. Apply database schema migrations using the owner URL:
+1. Create a Neon development branch/endpoint and the restricted `proteus_*` roles per `docs/deployment/NEON_REMOTE_MIGRATION_RUNBOOK.md`. Never use a production or shared development endpoint for automated tests.
+2. Configure the repository-root `.env` from `.env.example` using the canonical names:
+   - `DATABASE_URL` — application role, preferably the Neon pooled endpoint.
+   - `MIGRATION_DATABASE_URL` — migration owner, direct endpoint.
+   - `PROTEUS_DB_SSLMODE=verify-full` (Neon hosts require TLS).
+   Legacy `PROTEUS_DATABASE_URL` / `PROTEUS_MIGRATION_DATABASE_URL` remain supported, but conflicting values are rejected.
+3. Verify connectivity and apply migrations to the intended Neon branch:
 
 ```bash
 source .venv/bin/activate
-export PROTEUS_DATABASE_URL="postgresql+asyncpg://proteus_app:<app_pw>@127.0.0.1:55432/proteus"
-export PROTEUS_MIGRATION_DATABASE_URL="postgresql+asyncpg://proteus_owner:<owner_pw>@127.0.0.1:55432/proteus"
+python - <<'PY'
+import asyncio, os
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import create_async_engine
+async def main():
+    engine = create_async_engine(os.environ["DATABASE_URL"])
+    try:
+        async with engine.connect() as conn:
+            print((await conn.execute(text("select version()"))).scalar_one())
+    finally:
+        await engine.dispose()
+asyncio.run(main())
+PY
 python -m alembic upgrade head
 ```
+
+Back up the target Neon branch before migrating; do not reapply a revision that is already current. `docker-compose.dev.yml` is retained only as a legacy local diagnostic aid and is not part of the supported workflow.
 
 ### Step B — Provision a Demo Account (First-Time Setup)
 
@@ -168,7 +176,7 @@ npm --prefix frontend run build   # Verify clean production bundle
 
 ### Live Proxy Integration Probe (Fixture Mode)
 
-Requires PostgreSQL, FastAPI on `:8000`, Vite on `:3000`, and an existing demo user:
+Requires a Neon development database, FastAPI on `:8000`, Vite on `:3000`, and an existing demo user:
 
 ```bash
 PROTEUS_TEST_EMAIL="demo@example.com" \
@@ -182,6 +190,17 @@ npm --prefix frontend run test:integration
 source .venv/bin/activate
 pytest
 ```
+
+### GitHub Actions Neon test branch lifecycle
+
+Backend CI no longer starts Docker PostgreSQL. For each run it creates a schema-only, expiring `ci-*` branch from a dedicated empty test parent, runs Alembic and the full suite, then deletes that exact branch in an `always()` cleanup step. Fork pull requests are rejected before any Neon credential is used.
+
+Owner setup (GitHub repository, never in this repository's files):
+
+- Variables: `NEON_PROJECT_ID`, `NEON_TEST_PARENT_BRANCH`, `NEON_TEST_DATABASE`, `NEON_TEST_ROLE`, `NEON_TEST_ADMIN_ROLE`.
+- Secrets: `NEON_CI_API_KEY` (branch management), `NEON_TEST_APP_PASSWORD`, `NEON_TEST_OWNER_PASSWORD`, `NEON_TEST_MAINT_PASSWORD`, `NEON_TEST_OPERATOR_PASSWORD`, `NEON_TEST_ADMIN_PASSWORD`.
+
+The test parent must contain synthetic data only and must never be production, staging, development or the default branch. The suite fails closed unless `PROTEUS_REQUIRE_NEON_TEST_DB=1` and the branch identity, host and TLS checks pass. Back up any populated Neon target before schema changes; never copy production data into CI.
 
 ---
 

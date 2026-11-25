@@ -45,9 +45,12 @@ source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.
 pip install -r requirements.txt
 playwright install chromium        # Required for live website inspection; Linux: add --with-deps
 
-# Export PROTEUS_DATABASE_URL and PROTEUS_MIGRATION_DATABASE_URL, then migrate:
+# Export DATABASE_URL (runtime role) and MIGRATION_DATABASE_URL (migration role)
+# from your Neon project. Neon hosts require TLS; no local PostgreSQL is needed.
 python -m alembic upgrade head
 ```
+
+Legacy `PROTEUS_DATABASE_URL` / `PROTEUS_MIGRATION_DATABASE_URL` names are still accepted, but a conflicting canonical and legacy value is rejected. See `.env.example` for the required Neon variables and GitHub Actions secret names.
 
 ### 3. Invite First User & Start FastAPI (`:8000`)
 

@@ -1,4 +1,6 @@
+# LEGACY DIAGNOSTIC ONLY — not part of the supported Neon-only workflow.
 # Local development PostgreSQL for PROTEUS (CP1).
+# Do not use for supported development, automated testing or CI.
 #
 # Usage:
 #   1. Copy deploy/dev/.env.example to .env and replace the placeholders.

@@ -17,6 +17,7 @@ from alembic.config import Config
 from fastapi import testclient as fastapi_testclient
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 os.environ.setdefault("PROTEUS_RATE_LIMIT_SECRET", "test-rate-limit-secret")
@@ -36,6 +37,61 @@ class AllowAllRateLimiter:
 ROOT = Path(__file__).resolve().parents[1]
 APP_URL = os.environ.get("PROTEUS_TEST_DATABASE_URL", "").strip()
 MIGRATION_URL = os.environ.get("PROTEUS_TEST_MIGRATION_DATABASE_URL", "").strip()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _neon_test_isolation_guard():
+    """Fail before any fixture writes unless the test target is an authorized Neon CI branch.
+
+    Enabled explicitly with PROTEUS_REQUIRE_NEON_TEST_DB=1. Local disposable
+    databases used for development diagnostics do not set this flag.
+    """
+    flag = os.environ.get("PROTEUS_REQUIRE_NEON_TEST_DB", "").strip().lower()
+    if flag not in {"1", "true", "yes", "on"}:
+        return
+
+    expected_host = os.environ.get("PROTEUS_TEST_NEON_HOST", "").strip().lower()
+    branch_id = os.environ.get("PROTEUS_TEST_NEON_BRANCH_ID", "").strip()
+    branch_name = os.environ.get("PROTEUS_TEST_NEON_BRANCH_NAME", "").strip()
+    protected = {
+        item.strip().lower()
+        for item in os.environ.get(
+            "PROTEUS_NEON_PROTECTED_BRANCHES", "main,production,staging,development,dev"
+        ).split(",")
+        if item.strip()
+    }
+    problems = []
+    if not branch_id:
+        problems.append("missing PROTEUS_TEST_NEON_BRANCH_ID")
+    if not branch_name:
+        problems.append("missing PROTEUS_TEST_NEON_BRANCH_NAME")
+    elif branch_name.lower() in protected or not branch_name.lower().startswith("ci-"):
+        problems.append("test branch is not an ephemeral ci-* branch")
+
+    checked = (
+        ("PROTEUS_TEST_DATABASE_URL", APP_URL),
+        ("PROTEUS_TEST_MIGRATION_DATABASE_URL", MIGRATION_URL),
+        ("PROTEUS_TEST_MAINT_DATABASE_URL", os.environ.get("PROTEUS_TEST_MAINT_DATABASE_URL", "")),
+        ("PROTEUS_TEST_OPERATOR_DATABASE_URL", os.environ.get("PROTEUS_TEST_OPERATOR_DATABASE_URL", "")),
+        ("PROTEUS_TEST_SUPERUSER_DATABASE_URL", os.environ.get("PROTEUS_TEST_SUPERUSER_DATABASE_URL", "")),
+    )
+    for name, raw in checked:
+        if not raw.strip():
+            problems.append(f"{name} is not set")
+            continue
+        url = make_url(raw.strip())
+        host = (url.host or "").lower()
+        if not host.endswith(".neon.tech"):
+            problems.append(f"{name} is not a Neon endpoint")
+        elif expected_host and host != expected_host:
+            problems.append(f"{name} host does not match PROTEUS_TEST_NEON_HOST")
+        mode = str(url.query.get("sslmode") or url.query.get("ssl") or "").lower()
+        if mode not in {"require", "verify-ca", "verify-full"}:
+            problems.append(f"{name} does not require TLS")
+
+    if problems:
+        pytest.exit("Neon test isolation guard failed: " + "; ".join(problems), returncode=2)
+
 
 LEGACY_SCAN_MODULES = {
     "test_api",

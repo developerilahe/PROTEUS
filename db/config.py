@@ -15,6 +15,15 @@ from sqlalchemy.exc import ArgumentError
 APP_DATABASE_URL_ENV = "PROTEUS_DATABASE_URL"
 MIGRATION_DATABASE_URL_ENV = "PROTEUS_MIGRATION_DATABASE_URL"
 
+# Canonical Neon-era names. Legacy PROTEUS_* names remain supported so existing
+# deployments and tests keep working; conflicting values fail closed.
+CANONICAL_ALIASES = {
+    APP_DATABASE_URL_ENV: "DATABASE_URL",
+    MIGRATION_DATABASE_URL_ENV: "MIGRATION_DATABASE_URL",
+}
+NEON_HOST_SUFFIX = ".neon.tech"
+SECURE_SSL_MODES = frozenset({"require", "verify-ca", "verify-full"})
+
 REQUIRED_DRIVER = "postgresql+asyncpg"
 
 
@@ -62,6 +71,18 @@ def _env_float(name: str, default: float, *, minimum: float = 0.1) -> float:
 _SSL_QUERY_KEYS = ("ssl", "sslmode")
 # libpq-only params not accepted by asyncpg.connect(); strip from URL.
 _ASYNCPG_UNSUPPORTED_QUERY_KEYS = ("channel_binding", "gssencmode")
+
+
+def _resolve_url(variable: str) -> str:
+    """Read a database URL from its canonical name or legacy PROTEUS_* name."""
+    canonical = CANONICAL_ALIASES.get(variable)
+    canonical_value = os.environ.get(canonical, "").strip() if canonical else ""
+    legacy_value = os.environ.get(variable, "").strip()
+    if canonical_value and legacy_value and canonical_value != legacy_value:
+        raise DatabaseConfigurationError(
+            f"{canonical} and {variable} are both set with different values"
+        )
+    return canonical_value or legacy_value
 
 
 def _normalize_sslmode(raw: str | None) -> str | None:
@@ -120,6 +141,20 @@ class DatabaseSettings:
             raise DatabaseConfigurationError(
                 f"database URL must use the {REQUIRED_DRIVER} driver"
             )
+        query = dict(url.query)
+        url_ssl = None
+        for key in _SSL_QUERY_KEYS:
+            if key in query:
+                candidate = query.pop(key)
+                if candidate is not None and str(candidate).strip():
+                    url_ssl = str(candidate)
+        resolved_ssl = _normalize_sslmode(sslmode or url_ssl)
+        host = (url.host or "").lower()
+        if host.endswith(NEON_HOST_SUFFIX) and resolved_ssl not in SECURE_SSL_MODES:
+            raise DatabaseConfigurationError(
+                "Neon database connections require TLS; set sslmode to require, "
+                "verify-ca or verify-full"
+            )
         if not url.database:
             raise DatabaseConfigurationError("database URL must name a database")
         if not url.host:
@@ -131,16 +166,8 @@ class DatabaseSettings:
         if pool_timeout <= 0 or connect_timeout <= 0:
             raise DatabaseConfigurationError("database timeouts must be positive")
 
-        query = dict(url.query)
-        url_ssl = None
-        for key in _SSL_QUERY_KEYS:
-            if key in query:
-                candidate = query.pop(key)
-                if candidate is not None and str(candidate).strip():
-                    url_ssl = str(candidate)
         for key in _ASYNCPG_UNSUPPORTED_QUERY_KEYS:
             query.pop(key, None)
-        resolved_ssl = _normalize_sslmode(sslmode or url_ssl)
         normalized_url = url.set(query=query).render_as_string(hide_password=False)
         return cls(
             url=normalized_url,
@@ -159,7 +186,7 @@ class DatabaseSettings:
         variable: str = APP_DATABASE_URL_ENV,
         required: bool = False,
     ) -> "DatabaseSettings | None":
-        raw = os.environ.get(variable, "").strip()
+        raw = _resolve_url(variable)
         if not raw:
             if required:
                 raise DatabaseConfigurationError(

@@ -1,6 +1,8 @@
 name: Backend CI
 
-# Safe PR event only: untrusted fork code never receives write tokens or secrets.
+# Neon-only backend CI. Requires owner-provisioned GitHub secrets/variables
+# documented in .env.example and the Neon-only setup section of the runbook.
+# Fork pull requests are rejected before any Neon credential is used.
 on:
   pull_request:
     branches: [main]
@@ -14,9 +16,7 @@ permissions:
 jobs:
   backend-tests:
     name: Backend Tests
-    # Chromium is launched with chromium_sandbox=True; Ubuntu 23.10+ AppArmor
-    # restricts unprivileged user namespaces and breaks the sandbox. Pin the
-    # last pre-restriction hosted image until a hardened runner is available.
+    # Chromium sandbox requires an image that permits unprivileged user namespaces.
     runs-on: ubuntu-22.04
     timeout-minutes: 30
 
@@ -24,32 +24,18 @@ jobs:
       PYTHONDONTWRITEBYTECODE: "1"
       GEMINI_API_KEY: test-key
       PROTEUS_MAILER: unconfigured
-      PROTEUS_TEST_DB_SSLMODE: disable
-      PROTEUS_DB_SSLMODE: disable
-      PROTEUS_DATABASE_URL: postgresql+asyncpg://proteus_app:ci-app-password@127.0.0.1:55433/proteus
-      PROTEUS_MIGRATION_DATABASE_URL: postgresql+asyncpg://proteus_owner:ci-owner-password@127.0.0.1:55433/proteus
-      PROTEUS_TEST_DATABASE_URL: postgresql+asyncpg://proteus_app:ci-app-password@127.0.0.1:55433/proteus
-      PROTEUS_TEST_MIGRATION_DATABASE_URL: postgresql+asyncpg://proteus_owner:ci-owner-password@127.0.0.1:55433/proteus
-      PROTEUS_TEST_MAINT_DATABASE_URL: postgresql+asyncpg://proteus_maint:ci-maint-password@127.0.0.1:55433/proteus
-      PROTEUS_TEST_OPERATOR_DATABASE_URL: postgresql+asyncpg://proteus_operator:ci-operator-password@127.0.0.1:55433/proteus
-      PROTEUS_TEST_SUPERUSER_DATABASE_URL: postgresql+asyncpg://postgres:ci-superuser-password@127.0.0.1:55433/proteus
-
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci-superuser-password
-          POSTGRES_DB: proteus
-        ports:
-          - 55433:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d proteus"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 15
+      PROTEUS_DB_SSLMODE: verify-full
+      PROTEUS_TEST_DB_SSLMODE: verify-full
+      PROTEUS_REQUIRE_NEON_TEST_DB: "1"
+      NEON_BRANCH_NAME: ci-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
+      - name: Reject untrusted fork pull requests
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Neon-backed backend CI is unavailable to forked pull requests; use an owner-approved trusted run."
+          exit 1
+
       - name: Check out repository
         uses: actions/checkout@v4
 
@@ -59,9 +45,6 @@ jobs:
           python-version: "3.14"
           cache: pip
 
-      - name: Install PostgreSQL client
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
-
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
@@ -70,78 +53,139 @@ jobs:
       - name: Install Chromium for browser tests
         run: python -m playwright install --with-deps chromium
 
-      # Repository init scripts carry CRLF line endings; mounting them into a
-      # Linux service container breaks their shebangs. Stream them through tr
-      # on the runner instead, executing the exact repository scripts.
-      - name: Bootstrap disposable CI roles
+      - name: Verify Neon secrets and test-parent configuration
         env:
-          PGHOST: 127.0.0.1
-          PGPORT: 55433
-          PGPASSWORD: ci-superuser-password
-          POSTGRES_USER: postgres
-          POSTGRES_DB: proteus
-          PROTEUS_DB_OWNER_PASSWORD: ci-owner-password
-          PROTEUS_DB_APP_PASSWORD: ci-app-password
-          PROTEUS_DB_MAINT_PASSWORD: ci-maint-password
-          PROTEUS_DB_OPERATOR_PASSWORD: ci-operator-password
+          CHECK_NEON_CI_API_KEY: ${{ secrets.NEON_CI_API_KEY }}
+          CHECK_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          CHECK_PARENT_BRANCH: ${{ vars.NEON_TEST_PARENT_BRANCH }}
+          CHECK_DATABASE: ${{ vars.NEON_TEST_DATABASE }}
+          CHECK_ROLE: ${{ vars.NEON_TEST_ROLE }}
+          CHECK_ADMIN_ROLE: ${{ vars.NEON_TEST_ADMIN_ROLE }}
+          CHECK_APP_PASSWORD: ${{ secrets.NEON_TEST_APP_PASSWORD }}
+          CHECK_OWNER_PASSWORD: ${{ secrets.NEON_TEST_OWNER_PASSWORD }}
+          CHECK_MAINT_PASSWORD: ${{ secrets.NEON_TEST_MAINT_PASSWORD }}
+          CHECK_OPERATOR_PASSWORD: ${{ secrets.NEON_TEST_OPERATOR_PASSWORD }}
+          CHECK_ADMIN_PASSWORD: ${{ secrets.NEON_TEST_ADMIN_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os
+          required = (
+              "CHECK_NEON_CI_API_KEY", "CHECK_PROJECT_ID", "CHECK_PARENT_BRANCH",
+              "CHECK_DATABASE", "CHECK_ROLE", "CHECK_ADMIN_ROLE",
+              "CHECK_APP_PASSWORD", "CHECK_OWNER_PASSWORD", "CHECK_MAINT_PASSWORD",
+              "CHECK_OPERATOR_PASSWORD", "CHECK_ADMIN_PASSWORD",
+          )
+          missing = [name for name in required if not os.environ.get(name, "").strip()]
+          if missing:
+              raise SystemExit("missing Neon CI configuration: " + ", ".join(missing))
+          parent = os.environ["CHECK_PARENT_BRANCH"].strip().lower()
+          if parent in {"main", "production", "prod", "staging", "development", "dev"}:
+              raise SystemExit("NEON_TEST_PARENT_BRANCH must be a dedicated empty test parent")
+          print("Neon CI configuration: PASS")
+          PY
+
+      - name: Set ephemeral branch expiry
+        run: echo "NEON_EXPIRES_AT=$(date -u --date '+2 hours' +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+
+      - name: Create isolated Neon test branch
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_CI_API_KEY }}
+          parent_branch: ${{ vars.NEON_TEST_PARENT_BRANCH }}
+          branch_name: ${{ env.NEON_BRANCH_NAME }}
+          database: ${{ vars.NEON_TEST_DATABASE }}
+          role: ${{ vars.NEON_TEST_ROLE }}
+          branch_type: schema-only
+          expires_at: ${{ env.NEON_EXPIRES_AT }}
+          ssl: verify-full
+
+      - name: Verify the ephemeral branch identity
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_CI_API_KEY }}
+          BRANCH_ID: ${{ steps.neon.outputs.branch_id }}
+          BRANCH_NAME: ${{ env.NEON_BRANCH_NAME }}
+          PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          CREATED: ${{ steps.neon.outputs.created }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          branch_id = os.environ["BRANCH_ID"].strip()
+          expected_name = os.environ["BRANCH_NAME"].strip()
+          if os.environ.get("CREATED", "true") != "true":
+              raise SystemExit("Neon branch was reused instead of created; refusing to run tests")
+          request = urllib.request.Request(
+              f"https://console.neon.tech/api/v2/projects/{os.environ['PROJECT_ID']}/branches/{branch_id}",
+              headers={"Authorization": f"Bearer {os.environ['NEON_API_KEY']}", "Accept": "application/json"},
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              branch = json.load(response)["branch"]
+          if branch.get("id") != branch_id or branch.get("name") != expected_name:
+              raise SystemExit("Neon branch identity does not match the CI branch")
+          if branch.get("is_default"):
+              raise SystemExit("Neon test branch is the default branch; refusing to run tests")
+          print("Neon ephemeral branch identity: PASS")
+          PY
+
+      - name: Export Neon test database URLs
+        env:
+          HOST: ${{ steps.neon.outputs.db_host }}
+          DB: ${{ vars.NEON_TEST_DATABASE }}
+          APP_ROLE: ${{ vars.NEON_TEST_ROLE }}
+          ADMIN_ROLE: ${{ vars.NEON_TEST_ADMIN_ROLE }}
+          APP_PW: ${{ secrets.NEON_TEST_APP_PASSWORD }}
+          OWNER_PW: ${{ secrets.NEON_TEST_OWNER_PASSWORD }}
+          MAINT_PW: ${{ secrets.NEON_TEST_MAINT_PASSWORD }}
+          OPERATOR_PW: ${{ secrets.NEON_TEST_OPERATOR_PASSWORD }}
+          ADMIN_PW: ${{ secrets.NEON_TEST_ADMIN_PASSWORD }}
+          BRANCH_ID: ${{ steps.neon.outputs.branch_id }}
+          BRANCH_NAME: ${{ env.NEON_BRANCH_NAME }}
         run: |
           set -eu
-          for script in deploy/dev/init/01_roles.sh deploy/dev/init/02_cp5_roles.sh; do
-            tr -d '\r' < "$script" | sh -s
-          done
+          : "${HOST:?missing Neon host}"
+          : "${DB:?missing Neon database}"
+          case "$HOST" in *.neon.tech) ;; *) echo "refusing non-Neon host" >&2; exit 1 ;; esac
+          url() { printf 'postgresql+asyncpg://%s:%s@%s/%s?sslmode=verify-full' "$1" "$2" "$HOST" "$DB"; }
+          {
+            echo "PROTEUS_DATABASE_URL=$(url "$APP_ROLE" "$APP_PW")"
+            echo "PROTEUS_MIGRATION_DATABASE_URL=$(url proteus_owner "$OWNER_PW")"
+            echo "PROTEUS_TEST_DATABASE_URL=$(url "$APP_ROLE" "$APP_PW")"
+            echo "PROTEUS_TEST_MIGRATION_DATABASE_URL=$(url proteus_owner "$OWNER_PW")"
+            echo "PROTEUS_TEST_MAINT_DATABASE_URL=$(url proteus_maint "$MAINT_PW")"
+            echo "PROTEUS_TEST_OPERATOR_DATABASE_URL=$(url proteus_operator "$OPERATOR_PW")"
+            echo "PROTEUS_TEST_SUPERUSER_DATABASE_URL=$(url "$ADMIN_ROLE" "$ADMIN_PW")"
+            echo "PROTEUS_TEST_NEON_HOST=$HOST"
+            echo "PROTEUS_TEST_NEON_BRANCH_ID=$BRANCH_ID"
+            echo "PROTEUS_TEST_NEON_BRANCH_NAME=$BRANCH_NAME"
+          } >> "$GITHUB_ENV"
 
       - name: Fail closed on unsafe database configuration
+        env:
+          EXPECTED_HOST: ${{ steps.neon.outputs.db_host }}
+          EXPECTED_DB: ${{ vars.NEON_TEST_DATABASE }}
         run: |
           python - <<'PY'
           import os
           from sqlalchemy.engine import make_url
-
-          forbidden = [
-              name for name, value in os.environ.items()
-              if name.startswith("NEON_") and value.strip()
-          ]
-          if forbidden:
-              raise SystemExit(f"unsafe external database configuration: {sorted(forbidden)}")
-
-          required = (
-              "PROTEUS_DATABASE_URL",
-              "PROTEUS_MIGRATION_DATABASE_URL",
-              "PROTEUS_TEST_DATABASE_URL",
-              "PROTEUS_TEST_MIGRATION_DATABASE_URL",
-              "PROTEUS_TEST_MAINT_DATABASE_URL",
-              "PROTEUS_TEST_OPERATOR_DATABASE_URL",
+          names = (
+              "PROTEUS_DATABASE_URL", "PROTEUS_MIGRATION_DATABASE_URL",
+              "PROTEUS_TEST_DATABASE_URL", "PROTEUS_TEST_MIGRATION_DATABASE_URL",
+              "PROTEUS_TEST_MAINT_DATABASE_URL", "PROTEUS_TEST_OPERATOR_DATABASE_URL",
               "PROTEUS_TEST_SUPERUSER_DATABASE_URL",
           )
-          for name in required:
+          expected_host = os.environ["EXPECTED_HOST"].strip().lower()
+          expected_db = os.environ["EXPECTED_DB"].strip()
+          for name in names:
               url = make_url(os.environ[name])
-              host = url.host or ""
-              if host not in {"127.0.0.1", "localhost"}:
-                  raise SystemExit(f"{name} does not target the disposable CI database: host={host!r}")
-              if url.database != "proteus":
-                  raise SystemExit(f"{name} does not target proteus: {url.database!r}")
-              if url.port in {5432, 55432}:
-                  raise SystemExit(f"{name} targets a non-disposable port: {url.port!r}")
-          print("CI database guard: PASS (local disposable PostgreSQL only)")
-          PY
-
-      - name: Wait for PostgreSQL readiness
-        run: |
-          python - <<'PY'
-          import asyncio, os
-          from sqlalchemy import text
-          from sqlalchemy.ext.asyncio import create_async_engine
-
-          async def main():
-              engine = create_async_engine(os.environ["PROTEUS_TEST_SUPERUSER_DATABASE_URL"])
-              try:
-                  async with engine.connect() as conn:
-                      value = await conn.execute(text("select 1"))
-                      assert value.scalar_one() == 1
-              finally:
-                  await engine.dispose()
-
-          asyncio.run(main())
-          print("PostgreSQL readiness: PASS")
+              host = (url.host or "").lower()
+              if host != expected_host or not host.endswith(".neon.tech"):
+                  raise SystemExit(f"{name} does not target the ephemeral Neon branch")
+              if url.database != expected_db:
+                  raise SystemExit(f"{name} does not target the expected database")
+              if str(url.query.get("sslmode") or "").lower() not in {"require", "verify-ca", "verify-full"}:
+                  raise SystemExit(f"{name} does not require TLS")
+          print("CI database guard: PASS (isolated Neon branch only)")
           PY
 
       - name: Validate Alembic migrations
@@ -152,3 +196,18 @@ jobs:
 
       - name: Run backend test suite
         run: python -m pytest -p no:cacheprovider -q
+
+      - name: Delete ephemeral Neon test branch
+        id: cleanup
+        if: ${{ always() && steps.neon.outputs.branch_id != '' && steps.neon.outputs.created == 'true' }}
+        continue-on-error: true
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: ${{ steps.neon.outputs.branch_id }}
+          api_key: ${{ secrets.NEON_CI_API_KEY }}
+
+      - name: Report orphaned Neon branch if cleanup failed
+        if: ${{ always() && steps.cleanup.outcome == 'failure' }}
+        run: |
+          echo "::warning::Neon CI branch cleanup failed; branch '${{ steps.neon.outputs.branch_id }}' requires owner cleanup. No credentials are printed."
