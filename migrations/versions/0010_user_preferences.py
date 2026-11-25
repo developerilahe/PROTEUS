@@ -76,6 +76,9 @@ def upgrade() -> None:
         """
     )
     op.execute("GRANT SELECT, INSERT, UPDATE ON public.user_preferences TO proteus_app")
+    # Default privileges grant DELETE on new tables; preferences have no delete
+    # path, so remove it explicitly to keep runtime privileges minimal.
+    op.execute("REVOKE DELETE ON public.user_preferences FROM proteus_app")
 
 
 def downgrade() -> None:
