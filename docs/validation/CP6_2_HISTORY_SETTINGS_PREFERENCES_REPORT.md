@@ -46,7 +46,7 @@ Migration 0010 is implemented and validated on an isolated database only. Shared
 
 ## GitHub CI / final SHA
 
-Recorded after publication.
+Implementation commit `86301c0ab0409d8bf4f5a1741ca03327caabf392`. GitHub backend CI run `45687627515` (check `139464310674`) and frontend CI run `45687627517` (check `139464309850`) both completed with **success**. The documentation commit recording these identifiers is the current tip of local and remote `main`.
 
 ## Remaining CP6.3 limitations
 
