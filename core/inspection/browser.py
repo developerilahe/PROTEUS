@@ -31,8 +31,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import re
+import signal
+import sys
 import time
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,6 +71,48 @@ from core.schemas import (
     RedirectHopSchema,
     ScreenshotRefSchema,
 )
+
+def _proc_state(pid: int) -> str | None:
+    try:
+        stat = (Path("/proc") / str(pid) / "stat").read_text(encoding="utf-8")
+        return stat.rsplit(")", 1)[1].split()[0]
+    except (OSError, IndexError):
+        return None
+
+
+def _chrome_descendants(root_pid: int) -> set[int]:
+    """Return Chrome process PIDs descended from root_pid (Linux only)."""
+    if not sys.platform.startswith("linux"):
+        return set()
+    parents: dict[int, int] = {}
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        try:
+            stat = (entry / "stat").read_text(encoding="utf-8")
+            parents[pid] = int(stat.rsplit(")", 1)[1].split()[1])
+        except (OSError, IndexError, ValueError):
+            continue
+    children: dict[int, list[int]] = defaultdict(list)
+    for pid, parent in parents.items():
+        children[parent].append(pid)
+    descendants: set[int] = set()
+    stack = [root_pid]
+    while stack:
+        for child in children.get(stack.pop(), []):
+            descendants.add(child)
+            stack.append(child)
+    found: set[int] = set()
+    for pid in descendants:
+        try:
+            cmd = (Path("/proc") / str(pid) / "cmdline").read_bytes()
+        except OSError:
+            continue
+        if b"chrome" in cmd.lower():
+            found.add(pid)
+    return found
+
 
 _CHROMIUM_LAUNCH_ARGS: tuple[str, ...] = (
     # Sandboxing remains enabled; we never pass --no-sandbox.
@@ -237,11 +283,48 @@ class BrowserService:
         self._lock = asyncio.Lock()
         self._semaphore = asyncio.Semaphore(self._config.max_concurrent_inspections)
         self._started = False
+        self._browser_pids: set[int] = set()
         self._screenshot_refs: dict[str, Path] = {}
 
     @property
     def is_started(self) -> bool:
         return self._started and self._browser is not None
+
+    async def _terminate_browser_processes(self) -> None:
+        """Reap Chromium children that Playwright did not stop.
+
+        Only PIDs captured at launch and still identifiable as Chrome
+        descendants are signalled. SIGTERM is given a bounded grace period,
+        then SIGKILL. This is a cleanup guarantee, not a silent fallback.
+        """
+        if not self._browser_pids or not sys.platform.startswith("linux"):
+            self._browser_pids.clear()
+            return
+
+        def live() -> list[int]:
+            still_chrome = _chrome_descendants(os.getpid())
+            return [
+                pid for pid in self._browser_pids
+                if pid in still_chrome
+                and Path(f"/proc/{pid}").exists()
+                and _proc_state(pid) not in {"Z", "X", "x"}
+            ]
+
+        for _ in range(20):
+            if not live():
+                break
+            await asyncio.sleep(0.25)
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            remaining = live()
+            if not remaining:
+                break
+            for pid in remaining:
+                try:
+                    os.kill(pid, sig)
+                except (ProcessLookupError, PermissionError):
+                    pass
+            await asyncio.sleep(0.5)
+        self._browser_pids.clear()
 
     async def start(self) -> None:
         """Launch Chromium with sandboxing enabled.
@@ -260,6 +343,7 @@ class BrowserService:
                 # sandbox explicitly so hostile pages stay contained.
                 chromium_sandbox=True,
             )
+            self._browser_pids = _chrome_descendants(os.getpid())
             self._started = True
         except Exception as exc:  # noqa: BLE001 - surface as domain error
             await self._close_browser_only()
@@ -280,6 +364,7 @@ class BrowserService:
                 except Exception:  # noqa: BLE001 - best effort during shutdown
                     pass
                 self._playwright = None
+            await self._terminate_browser_processes()
             self._started = False
 
     async def _close_browser_only(self) -> None:
@@ -295,6 +380,7 @@ class BrowserService:
             except Exception:  # noqa: BLE001
                 pass
             self._playwright = None
+        await self._terminate_browser_processes()
 
     async def _ensure_started(self) -> None:
         if not self._started or self._browser is None:

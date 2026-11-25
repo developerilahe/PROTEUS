@@ -642,7 +642,7 @@ export function DossierPane({
 
         {dossierTab === 'tab-ai' && (
           <div className="dossier-stack">
-            <DomainAiPanel finding={activeFinding} />
+            <DomainAiPanel finding={activeFinding} scanId={currentScanId} />
           </div>
         )}
 
