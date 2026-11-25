@@ -290,6 +290,16 @@ async def test_shutdown_leaves_no_orphan_browser_processes(server, tmp_path):
     while remaining and time.monotonic() < deadline:
         await asyncio.sleep(0.25)
         remaining = _alive(browser_pids)
-    assert not remaining, f"orphan browser processes: {remaining}"
+    states = {}
+    for pid in remaining:
+        if os.name == "nt":
+            states[pid] = "windows"
+            continue
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+            states[pid] = stat.rsplit(")", 1)[1].split()[0]
+        except (OSError, IndexError):
+            states[pid] = "unknown"
+    assert not remaining, f"orphan browser processes: {remaining} states={states}"
     assert service._browser is None
     assert service._playwright is None
