@@ -33,7 +33,7 @@ Backend preference tests 4 passed on isolated DB; full backend suite earlier 933
 
 ## GitHub CI / final SHA
 
-Recorded after publication.
+Published commit `ed63a9e04856ce18ad99c8d9c28c33bf2bcc877c` contained the migration privilege tightening and this report. GitHub backend CI run `45693078457` (check `139483321636`) and frontend CI run `45693078225` (check `139483321522`) both completed with **success**. The documentation commit recording these identifiers is the current tip of local and remote `main`.
 
 ## Limitations / next checkpoint
 
