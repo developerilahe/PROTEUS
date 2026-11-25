@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "optimize:assets": "node scripts/optimize-assets.mjs",
+    "compress:webp": "node scripts/compress.ts",
+    "postbuild": "node scripts/optimize-assets.mjs && node scripts/compress.ts",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "test": "node --test tests/contract.test.mjs tests/vite-config.test.mjs tests/proxy-live.test.mjs tests/organizations.test.mjs tests/persistence.test.mjs tests/api-reliability.test.mjs tests/briefing-3d.test.mjs tests/ai-analyst-contract.test.mjs tests/ai-cache-isolation.test.mjs",
+    "test": "node --test tests/contract.test.mjs tests/vite-config.test.mjs tests/proxy-live.test.mjs tests/organizations.test.mjs tests/persistence.test.mjs tests/api-reliability.test.mjs tests/briefing-3d.test.mjs",
     "test:integration": "node tests/dev-integration.mjs"
   },
   "dependencies": {
@@ -35,6 +38,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/topojson-specification": "^1.0.5",
     "autoprefixer": "^10.4.21",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"
   }

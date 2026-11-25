@@ -7,8 +7,17 @@
  * back on the launch form.
  */
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ChevronDown, ChevronUp, Globe } from 'lucide-react';
+import { normalizeScanResults } from '../../api/normalize.ts';
+import { D3ThreatMap } from '../../components/D3ThreatMap.tsx';
 import { ProteusWorkbench } from '../../components/ProteusWorkbench.tsx';
+import { DEMO_EXAMPLE_SCAN } from '../../data/demoExampleScan.ts';
+import type {
+  ScanProgressDto,
+  ScanResultsApiDto,
+  ScanResultsDto,
+} from '../../types/proteus-api.ts';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
 import { AppLayout } from '../layouts/AppLayout.tsx';
 import { navigate } from '../router.tsx';
@@ -16,6 +25,13 @@ import { navigate } from '../router.tsx';
 export function ScanPage({ scanId }: { scanId: string }): ReactNode {
   const { activeOrganization } = useOrganizations();
   const initialOrganization = useRef<string | null>(activeOrganization?.id ?? null);
+  const organizationId = activeOrganization?.id ?? null;
+
+  const [mapExpanded, setMapExpanded] = useState<boolean>(true);
+  const [scanResults, setScanResults] = useState<ScanResultsDto | null>(() =>
+    scanId === 'demo-example-com' ? DEMO_EXAMPLE_SCAN : null
+  );
+  const [mapStatus, setMapStatus] = useState<string | null>(null);
 
   useEffect(() => {
     const current = activeOrganization?.id ?? null;
@@ -30,8 +46,124 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
     }
   }, [activeOrganization?.id]);
 
+  useEffect(() => {
+    if (scanId === 'demo-example-com') {
+      setScanResults(DEMO_EXAMPLE_SCAN);
+      setMapStatus(null);
+      return;
+    }
+
+    let cancelled = false;
+    let pollTimer: number | null = null;
+    setScanResults(null);
+    setMapStatus('Loading geographic threat distribution…');
+
+    const headers: Record<string, string> = {};
+    if (organizationId) headers['X-Organization-Id'] = organizationId;
+
+    const loadResults = async () => {
+      try {
+        const statusRes = await fetch(
+          `/api/scan/${encodeURIComponent(scanId)}/status`,
+          { headers, credentials: 'include' }
+        );
+        if (cancelled) return;
+        if (!statusRes.ok) {
+          setMapStatus('Geographic telemetry unavailable until scan results load.');
+          return;
+        }
+        const statusPayload = (await statusRes.json()) as ScanProgressDto;
+        if (cancelled) return;
+
+        if (statusPayload.status === 'pending' || statusPayload.status === 'running') {
+          setMapStatus(
+            `Scan in progress (${statusPayload.progress_pct}%) — mapping infrastructure…`
+          );
+          pollTimer = window.setTimeout(() => {
+            if (!cancelled) void loadResults();
+          }, 900);
+          return;
+        }
+
+        if (statusPayload.status === 'failed') {
+          setMapStatus(statusPayload.error || 'Scan failed before mapping locations.');
+          return;
+        }
+
+        const resultsRes = await fetch(
+          `/api/scan/${encodeURIComponent(scanId)}/results`,
+          { headers, credentials: 'include' }
+        );
+        if (cancelled) return;
+        if (!resultsRes.ok) {
+          setMapStatus('Could not load geographic findings for this scan.');
+          return;
+        }
+        const normalized = normalizeScanResults(
+          (await resultsRes.json()) as ScanResultsApiDto
+        );
+        if (!cancelled) {
+          setScanResults(normalized);
+          setMapStatus(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setMapStatus('Geographic threat map waiting on API connection.');
+        }
+      }
+    };
+
+    void loadResults();
+
+    return () => {
+      cancelled = true;
+      if (pollTimer !== null) {
+        window.clearTimeout(pollTimer);
+      }
+    };
+  }, [scanId, organizationId]);
+
+  const geoPoints = scanResults?.geo ?? [];
+  const totalMappedDomains = geoPoints.reduce((sum, g) => sum + g.count, 0);
+
   return (
-    <AppLayout context="Scan workspace">
+    <AppLayout context={scanResults?.brand ? `Scan · ${scanResults.brand}` : 'Scan workspace'}>
+      <section className="scan-threat-map-panel" aria-label="Geographic Threat Map">
+        <div className="scan-threat-map-bar">
+          <div className="scan-threat-map-heading">
+            <span className="scan-threat-map-kicker">
+              <Globe size={12} aria-hidden="true" />
+              Threat Map
+            </span>
+            <span className="scan-threat-map-summary">
+              {geoPoints.length} {geoPoints.length === 1 ? 'country' : 'countries'} ·{' '}
+              {totalMappedDomains} mapped {totalMappedDomains === 1 ? 'domain' : 'domains'}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="scan-threat-map-toggle"
+            aria-expanded={mapExpanded}
+            onClick={() => setMapExpanded((prev) => !prev)}
+          >
+            <span>{mapExpanded ? 'Hide Threat Map' : 'Show Threat Map'}</span>
+            {mapExpanded ? (
+              <ChevronUp size={14} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={14} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {mapExpanded && (
+          <D3ThreatMap
+            geo={geoPoints}
+            findings={scanResults?.findings ?? []}
+            statusMessage={mapStatus}
+          />
+        )}
+      </section>
+
       <ProteusWorkbench
         initialScanId={scanId}
         onScanStart={(nextId) =>

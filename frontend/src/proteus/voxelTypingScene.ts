@@ -1,48 +1,72 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { createThreeDisposalService } from '../hooks/useThreeDisposal.ts';
 
 // Pre-allocated scratch helpers (zero-GC in animation loop)
 const _vA = new THREE.Vector3();
+const _cExtrude = new THREE.Color();
+const _raycaster = new THREE.Raycaster();
+_raycaster.layers.set(1);
+const _pointerNdc = new THREE.Vector2();
+const _hoverHits: THREE.Intersection[] = [];
 
 const PALETTE = {
   bg: 0x07080a,
   face: 0xf8fafc,
-  subFace: 0x94a3b8,
+  subFace: 0xa5b4fc,
   extrudeTop: 0x38bdf8,
-  extrudeBottom: 0x0f172a,
+  extrudeMid: 0x151921,
+  extrudeBottom: 0x07080a,
   cursor: 0x38bdf8,
+  obsidian: 0x0b0f17,
+  titanium: 0x182132,
+  collar: 0x223047,
+  halo: 0x818cf8,
 };
 
 const FONT_SPEC_BOLD = '800 172px "Syne", "Manrope", system-ui, sans-serif';
 const FONT_SPEC_SUB = '500 172px "Manrope", system-ui, sans-serif';
 const SUBLINE_SCALE = 0.36;
 const WORLD_PER_PX = 1 / 26;
-const EXTRUDE_LAYERS = 6;
-const EXTRUDE_STEP_Z = 0.15;
+const EXTRUDE_LAYERS = 4;
+const EXTRUDE_STEP_Z = 0.24;
 
-function detectSoftwareWebGL(): boolean {
+interface WebGLCaps {
+  available: boolean;
+  software: boolean;
+}
+
+function detectWebGLCaps(): WebGLCaps {
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    if (!gl) return true;
+    if (!gl) return { available: false, software: true };
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param) || '');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    return {
+      available: true,
+      software: /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu),
+    };
   } catch {
-    return true;
+    return { available: false, software: true };
   }
 }
 
 /**
- * Restrained architectural ease-out with tiny 2.5% micro-settle.
+ * Restrained architectural spring-settle curve with tactile overshoot.
  */
 function smoothSettle(t: number): number {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
   const inv = 1 - t;
   const base = 1 - inv * inv * inv;
-  const settle = Math.sin(t * Math.PI) * 0.028 * inv;
+  const settle = Math.sin(t * Math.PI * 1.15) * 0.042 * inv;
   return base + settle;
 }
 
@@ -158,20 +182,36 @@ interface LetterActor {
   baseScale: number;
   group: THREE.Group | null;
   frontMat: THREE.MeshBasicMaterial | null;
-  extrudeMats: THREE.MeshBasicMaterial[];
+  extrudeMats: THREE.MeshPhysicalMaterial[];
   advance: number;
   targetX: number;
   targetY: number;
   progress: number;
+  springOffsetZ: number;
+  springVelZ: number;
+  hoverOffsetZ: number;
+  hoverVelZ: number;
+  hoverScale: number;
+  hoverScaleVel: number;
+  hoverTiltX: number;
+  hoverTiltY: number;
+  hoverGlow: number;
   exiting: boolean;
   isNewline: boolean;
   tiltX: number;
   tiltY: number;
 }
 
+interface WaveImpulse {
+  x: number;
+  startTime: number;
+  strength: number;
+}
+
 export interface KineticTypingHandle {
   setText: (text: string) => void;
   refreshFont: () => void;
+  setScrollProgress: (progress: number) => void;
   dispose: () => void;
 }
 
@@ -185,7 +225,10 @@ export function createVoxelTypingScene(
   initialText = '',
   options: KineticSceneOptions = {}
 ): KineticTypingHandle | null {
-  const isSoftwareGl = detectSoftwareWebGL();
+  const glCaps = detectWebGLCaps();
+  if (!glCaps.available) return null;
+  const isSoftwareGl = glCaps.software;
+
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia &&
@@ -201,25 +244,88 @@ export function createVoxelTypingScene(
     return null;
   }
 
+  const disposal = createThreeDisposalService();
+  const getCappedDpr = () =>
+    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.bg);
-  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.0065);
+  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.0044);
 
   let viewportW = Math.max(320, mountEl.clientWidth || 1280);
   let viewportH = Math.max(320, mountEl.clientHeight || 720);
 
   const camera = new THREE.PerspectiveCamera(38, viewportW / viewportH, 0.1, 350);
-  camera.position.set(0, 0, 56);
+  camera.position.set(0, 0.6, 56);
 
   renderer.setSize(viewportW, viewportH);
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(getCappedDpr());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.08;
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
   mountEl.appendChild(renderer.domElement);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.72;
+  pmrem.dispose();
+
+  // Studio 3-point + reactive architectural rim lighting
+  const hemiLight = new THREE.HemisphereLight(0xb8d0f2, 0x05070a, 0.45);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xeef6ff, 1.55);
+  keyLight.position.set(18, 26, 28);
+  scene.add(keyLight);
+
+  const cyanRimLight = new THREE.PointLight(0x38bdf8, 11.5, 115, 1.25);
+  cyanRimLight.position.set(12, 8, -12);
+  scene.add(cyanRimLight);
+
+  const indigoRimLight = new THREE.PointLight(0x818cf8, 7.2, 115, 1.35);
+  indigoRimLight.position.set(-22, -4, -18);
+  scene.add(indigoRimLight);
+
+  // Selective bloom EffectComposer (hardware GL only, restrained HDR threshold)
+  let composer: EffectComposer | null = null;
+  let renderPass: RenderPass | null = null;
+  let bloomPass: UnrealBloomPass | null = null;
+  let outputPass: OutputPass | null = null;
+
+  if (!isSoftwareGl) {
+    try {
+      composer = new EffectComposer(renderer);
+      composer.setPixelRatio(getCappedDpr());
+      composer.setSize(viewportW, viewportH);
+      renderPass = new RenderPass(scene, camera);
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(
+          Math.max(160, Math.floor(viewportW * 0.5)),
+          Math.max(160, Math.floor(viewportH * 0.5))
+        ),
+        0.38,
+        0.36,
+        0.86
+      );
+      outputPass = new OutputPass();
+      composer.addPass(renderPass);
+      composer.addPass(bloomPass);
+      composer.addPass(outputPass);
+    } catch {
+      composer?.dispose();
+      bloomPass?.dispose();
+      renderPass?.dispose();
+      outputPass?.dispose();
+      composer = null;
+      renderPass = null;
+      bloomPass = null;
+      outputPass = null;
+    }
+  }
 
   const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const sharedPlaneGeo = new THREE.PlaneGeometry(1, 1);
@@ -246,13 +352,50 @@ export function createVoxelTypingScene(
   const glowTex = createGlowDotTexture();
 
   // ============================================================
-  // 3D TELEMETRY-WAVE & HORIZON TOPOLOGY BACKDROP (ZERO-GC)
+  // 3D GROUNDED OBSIDIAN STAGE & TELEMETRY-WAVE MESH (UNOBSTRUCTED HERO)
   // ============================================================
   const backdropGroup = new THREE.Group();
   scene.add(backdropGroup);
 
-  const WAVE_COLS = isSoftwareGl ? 32 : 52;
-  const WAVE_ROWS = isSoftwareGl ? 10 : 16;
+  // Low-profile grounded dark-obsidian horizon deck seated strictly in the floor plane
+  const stageDeckGeo = new THREE.CylinderGeometry(42, 46, 0.85, 48);
+  const stageDeckMat = new THREE.MeshPhysicalMaterial({
+    color: PALETTE.obsidian,
+    roughness: 0.44,
+    metalness: 0.72,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.22,
+  });
+  const stageDeck = new THREE.Mesh(stageDeckGeo, stageDeckMat);
+  stageDeck.position.set(0, -13.8, -38);
+  backdropGroup.add(stageDeck);
+
+  const stageRimGeo = new THREE.TorusGeometry(42.2, 0.06, 6, 64);
+  const stageRimMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: prefersReducedMotion ? 0.34 : 0,
+    depthWrite: false,
+  });
+  const stageRim = new THREE.Mesh(stageRimGeo, stageRimMat);
+  stageRim.rotation.x = Math.PI * 0.5;
+  stageRim.position.set(0, -13.34, -38);
+  backdropGroup.add(stageRim);
+
+  const stageOuterGeo = new THREE.TorusGeometry(54, 0.04, 6, 64);
+  const stageOuterMat = new THREE.MeshBasicMaterial({
+    color: 0x818cf8,
+    transparent: true,
+    opacity: prefersReducedMotion ? 0.18 : 0,
+    depthWrite: false,
+  });
+  const stageOuterRing = new THREE.Mesh(stageOuterGeo, stageOuterMat);
+  stageOuterRing.rotation.x = Math.PI * 0.5;
+  stageOuterRing.position.set(0, -13.55, -42);
+  backdropGroup.add(stageOuterRing);
+
+  const WAVE_COLS = isSoftwareGl ? 28 : 42;
+  const WAVE_ROWS = isSoftwareGl ? 10 : 14;
   const waveVertexCount = WAVE_COLS * WAVE_ROWS;
   const wavePositions = new Float32Array(waveVertexCount * 3);
   const waveColors = new Float32Array(waveVertexCount * 3);
@@ -260,19 +403,19 @@ export function createVoxelTypingScene(
 
   for (let r = 0; r < WAVE_ROWS; r++) {
     const rz = r / (WAVE_ROWS - 1);
-    const zPos = -18 - rz * 46;
+    const zPos = -14 - rz * 58;
     for (let c = 0; c < WAVE_COLS; c++) {
       const idx = r * WAVE_COLS + c;
       const rx = c / (WAVE_COLS - 1) - 0.5;
-      const xPos = rx * 108;
+      const xPos = rx * 136;
       waveBaseXZ[idx * 2] = xPos;
       waveBaseXZ[idx * 2 + 1] = zPos;
       wavePositions[idx * 3] = xPos;
-      wavePositions[idx * 3 + 1] = -12;
+      wavePositions[idx * 3 + 1] = -11.4;
       wavePositions[idx * 3 + 2] = zPos;
-      waveColors[idx * 3] = 0.08;
-      waveColors[idx * 3 + 1] = 0.25;
-      waveColors[idx * 3 + 2] = 0.42;
+      waveColors[idx * 3] = 0.12;
+      waveColors[idx * 3 + 1] = 0.42;
+      waveColors[idx * 3 + 2] = 0.68;
     }
   }
 
@@ -284,14 +427,23 @@ export function createVoxelTypingScene(
   waveGeo.setAttribute('position', wavePosAttr);
   waveGeo.setAttribute('color', waveColAttr);
 
-  // Horizontal telemetry stream indices sharing the exact wave vertex buffer
-  const lineIndices = new Uint16Array(WAVE_ROWS * (WAVE_COLS - 1) * 2);
+  const rowSegCount = WAVE_ROWS * (WAVE_COLS - 1);
+  const colSegCount = (WAVE_ROWS - 1) * WAVE_COLS;
+  const lineIndices = new Uint16Array((rowSegCount + colSegCount) * 2);
   let lPtr = 0;
   for (let r = 0; r < WAVE_ROWS; r++) {
     const rowStart = r * WAVE_COLS;
     for (let c = 0; c < WAVE_COLS - 1; c++) {
       lineIndices[lPtr++] = rowStart + c;
       lineIndices[lPtr++] = rowStart + c + 1;
+    }
+  }
+  for (let r = 0; r < WAVE_ROWS - 1; r++) {
+    const rowStart = r * WAVE_COLS;
+    const nextRowStart = (r + 1) * WAVE_COLS;
+    for (let c = 0; c < WAVE_COLS; c++) {
+      lineIndices[lPtr++] = rowStart + c;
+      lineIndices[lPtr++] = nextRowStart + c;
     }
   }
   const waveLineGeo = new THREE.BufferGeometry();
@@ -302,18 +454,18 @@ export function createVoxelTypingScene(
   const waveLineMat = new THREE.LineBasicMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: prefersReducedMotion ? 0.26 : 0,
+    opacity: prefersReducedMotion ? 0.42 : 0,
     depthWrite: false,
   });
   const waveLines = new THREE.LineSegments(waveLineGeo, waveLineMat);
   backdropGroup.add(waveLines);
 
   const wavePointMat = new THREE.PointsMaterial({
-    size: 0.42,
+    size: 0.58,
     map: glowTex ?? undefined,
     vertexColors: true,
     transparent: true,
-    opacity: prefersReducedMotion ? 0.72 : 0,
+    opacity: prefersReducedMotion ? 0.9 : 0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     sizeAttenuation: true,
@@ -321,63 +473,61 @@ export function createVoxelTypingScene(
   const wavePoints = new THREE.Points(waveGeo, wavePointMat);
   backdropGroup.add(wavePoints);
 
-  // Architectural meridian horizon arcs framing the central 3D wordmark
-  const arcGeos: THREE.BufferGeometry[] = [];
-  const arcMats: THREE.LineBasicMaterial[] = [];
-  const arcMeshes: THREE.Line[] = [];
-  const arcSpecs = [
-    { radius: 34, y: -2.2, z: -34, tiltX: 1.24, tiltZ: -0.09, color: 0x38bdf8, targetOp: 0.19 },
-    { radius: 44, y: -3.5, z: -40, tiltX: 1.32, tiltZ: 0.08, color: 0x818cf8, targetOp: 0.13 },
-  ];
-  const arcSteps = isSoftwareGl ? 64 : 112;
-  for (let i = 0; i < arcSpecs.length; i++) {
-    const spec = arcSpecs[i];
-    const verts = new Float32Array((arcSteps + 1) * 3);
-    for (let s = 0; s <= arcSteps; s++) {
-      const a = -Math.PI * 0.46 + (s / arcSteps) * Math.PI * 0.92;
-      verts[s * 3] = Math.sin(a) * spec.radius;
-      verts[s * 3 + 1] = Math.cos(a) * spec.radius * 0.34;
-      verts[s * 3 + 2] = Math.cos(a) * spec.radius * 0.55;
-    }
-    const aGeo = new THREE.BufferGeometry();
-    aGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
-    const aMat = new THREE.LineBasicMaterial({
-      color: spec.color,
-      transparent: true,
-      opacity: prefersReducedMotion ? spec.targetOp : 0,
-      depthWrite: false,
-    });
-    const aLine = new THREE.Line(aGeo, aMat);
-    aLine.position.set(0, spec.y, spec.z);
-    aLine.rotation.x = spec.tiltX;
-    aLine.rotation.z = spec.tiltZ;
-    backdropGroup.add(aLine);
-    arcGeos.push(aGeo);
-    arcMats.push(aMat);
-    arcMeshes.push(aLine);
+  let hoveredActorId: number | null = null;
+
+  // Pre-allocated zero-GC ring buffer of keystroke / glyph arrival impulses into telemetry wave
+  const MAX_WAVE_IMPULSES = 6;
+  const waveImpulses: WaveImpulse[] = Array.from({ length: MAX_WAVE_IMPULSES }, () => ({
+    x: 0,
+    startTime: -999,
+    strength: 0,
+  }));
+  let waveImpulseCursor = 0;
+  let elapsedTotal = 0;
+
+  function emitWaveImpulse(x: number, strength = 1.0) {
+    if (prefersReducedMotion) return;
+    const slot = waveImpulses[waveImpulseCursor];
+    slot.x = x;
+    slot.startTime = elapsedTotal;
+    slot.strength = strength;
+    waveImpulseCursor = (waveImpulseCursor + 1) % MAX_WAVE_IMPULSES;
   }
 
   const updateTelemetryWave = (t: number) => {
     for (let r = 0; r < WAVE_ROWS; r++) {
       const depthNorm = r / (WAVE_ROWS - 1);
-      const depthFade = 1 - depthNorm * 0.62;
+      const depthFade = 1 - depthNorm * 0.48;
       for (let c = 0; c < WAVE_COLS; c++) {
         const idx = r * WAVE_COLS + c;
         const x = waveBaseXZ[idx * 2];
         const z = waveBaseXZ[idx * 2 + 1];
-        const edgeFade = 1 - Math.pow(Math.abs(c / (WAVE_COLS - 1) - 0.5) * 2, 2.2) * 0.68;
+        const edgeFade = 1 - Math.pow(Math.abs(c / (WAVE_COLS - 1) - 0.5) * 2, 2.4) * 0.62;
 
-        const w1 = Math.sin(x * 0.082 + t * 0.85) * 1.45;
-        const w2 = Math.cos(z * 0.11 - t * 0.62 + x * 0.03) * 0.95;
-        const crest = (w1 + w2) * 0.5 + 1.2; // ~0..2.4
-        const normCrest = Math.max(0, Math.min(1, crest / 2.4));
+        const w1 = Math.sin(x * 0.075 + t * 0.85) * 1.55;
+        const w2 = Math.cos(z * 0.1 - t * 0.62 + x * 0.03) * 1.05;
 
-        wavePositions[idx * 3 + 1] = -12.6 + depthNorm * 4.4 + (w1 + w2) * 0.88;
+        let impulseLift = 0;
+        for (let k = 0; k < MAX_WAVE_IMPULSES; k++) {
+          const imp = waveImpulses[k];
+          const age = t - imp.startTime;
+          if (age < 0 || age > 1.8 || imp.strength <= 0) continue;
+          const radius = age * 28;
+          const dist = Math.abs(Math.hypot((x - imp.x) * 0.72, z + 26) - radius);
+          const env = Math.exp(-age * 1.85) * Math.exp(-(dist * dist) / 22);
+          impulseLift += Math.cos(dist * 0.55) * env * imp.strength * 1.95;
+        }
 
-        const intensity = (0.28 + normCrest * 0.72) * depthFade * edgeFade;
-        waveColors[idx * 3] = (0.06 + normCrest * 0.18) * intensity;
-        waveColors[idx * 3 + 1] = (0.26 + normCrest * 0.52) * intensity;
-        waveColors[idx * 3 + 2] = (0.52 + normCrest * 0.48) * intensity;
+        const crest = (w1 + w2) * 0.5 + 1.3 + Math.max(0, impulseLift) * 0.65;
+        const normCrest = Math.max(0, Math.min(1, crest / 2.6));
+
+        wavePositions[idx * 3 + 1] =
+          -11.2 + depthNorm * 5.8 + (w1 + w2) * 1.05 + impulseLift;
+
+        const intensity = (0.42 + normCrest * 0.72) * depthFade * edgeFade;
+        waveColors[idx * 3] = (0.12 + normCrest * 0.28) * intensity;
+        waveColors[idx * 3 + 1] = (0.46 + normCrest * 0.48) * intensity;
+        waveColors[idx * 3 + 2] = (0.78 + normCrest * 0.22) * intensity;
       }
     }
     wavePosAttr.needsUpdate = true;
@@ -389,15 +539,22 @@ export function createVoxelTypingScene(
   textGroup.position.z = -14;
   scene.add(textGroup);
 
-  // Sleek sky-cyan (#38BDF8) 3D Vertical Cursor Bar
-  const cursorGeo = new THREE.BoxGeometry(0.32, 5.4, 0.85);
-  const cursorMat = new THREE.MeshBasicMaterial({
+  // Sleek low-profile horizontal baseline cursor accent (no vertical bars cutting across text)
+  const cursorGeo = new THREE.BoxGeometry(1.55, 0.16, 0.55);
+  const cursorMat = new THREE.MeshPhysicalMaterial({
     color: PALETTE.cursor,
+    emissive: new THREE.Color(PALETTE.cursor),
+    emissiveIntensity: 1.35,
+    roughness: 0.16,
+    metalness: 0.45,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12,
     transparent: true,
     opacity: 0.92,
+    toneMapped: false,
   });
   const cursorMesh = new THREE.Mesh(cursorGeo, cursorMat);
-  cursorMesh.position.set(0, 0, 0.25);
+  cursorMesh.position.set(0, -2.4, 0.2);
   textGroup.add(cursorMesh);
 
   let nextActorId = 1;
@@ -406,13 +563,17 @@ export function createVoxelTypingScene(
   const exitingActors: LetterActor[] = [];
 
   let targetCamX = 0;
-  let targetCamY = 0;
+  let targetCamY = 0.6;
+  let targetTiltX = 0;
+  let targetTiltY = 0;
   let targetGroupZ = -14;
+  let scrollProgress = 0;
   let cursorTargetX = 0;
   let cursorTargetY = 0;
   let cursorTargetScale = 1;
 
   const extrudeColorTop = new THREE.Color(PALETTE.extrudeTop);
+  const extrudeColorMid = new THREE.Color(PALETTE.extrudeMid);
   const extrudeColorBottom = new THREE.Color(PALETTE.extrudeBottom);
 
   function buildLetterActor(
@@ -439,6 +600,15 @@ export function createVoxelTypingScene(
         targetX: 0,
         targetY: 0,
         progress: 1,
+        springOffsetZ: 0,
+        springVelZ: 0,
+        hoverOffsetZ: 0,
+        hoverVelZ: 0,
+        hoverScale: 1,
+        hoverScaleVel: 0,
+        hoverTiltX: 0,
+        hoverTiltY: 0,
+        hoverGlow: 0,
         exiting: false,
         isNewline: true,
         tiltX: 0,
@@ -470,6 +640,15 @@ export function createVoxelTypingScene(
         targetX: 0,
         targetY: 0,
         progress: 1,
+        springOffsetZ: 0,
+        springVelZ: 0,
+        hoverOffsetZ: 0,
+        hoverVelZ: 0,
+        hoverScale: 1,
+        hoverScaleVel: 0,
+        hoverTiltX: 0,
+        hoverTiltY: 0,
+        hoverGlow: 0,
         exiting: false,
         isNewline: false,
         tiltX: 0,
@@ -478,19 +657,30 @@ export function createVoxelTypingScene(
     }
 
     const group = new THREE.Group();
-    const extrudeMats: THREE.MeshBasicMaterial[] = [];
+    const extrudeMats: THREE.MeshPhysicalMaterial[] = [];
     const layerCount = isSubLine ? 3 : EXTRUDE_LAYERS;
 
-    // Sky-cyan #38bdf8 -> deep slate #0f172a 3D Z-extrusion stack
+    // Tactile dark-obsidian & cyan metallic MeshPhysicalMaterial Z-extrusion stack
     for (let i = layerCount; i >= 1; i--) {
       const ratio = i / layerCount;
-      const col = extrudeColorTop.clone().lerp(extrudeColorBottom, ratio);
-      const eMat = new THREE.MeshBasicMaterial({
+      if (ratio < 0.35) {
+        _cExtrude.copy(extrudeColorTop).lerp(extrudeColorMid, ratio / 0.35);
+      } else {
+        _cExtrude.copy(extrudeColorMid).lerp(extrudeColorBottom, (ratio - 0.35) / 0.65);
+      }
+
+      const eMat = new THREE.MeshPhysicalMaterial({
         map: asset.texture,
-        color: col,
+        color: _cExtrude,
+        roughness: 0.28 + ratio * 0.14,
+        metalness: 0.68,
+        clearcoat: 0.62,
+        clearcoatRoughness: 0.18,
+        emissive: i === 1 ? extrudeColorTop : extrudeColorBottom,
+        emissiveIntensity: i === 1 ? 0.24 : 0.04,
         alphaTest: 0.36,
         transparent: false,
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
       });
       const eMesh = new THREE.Mesh(sharedPlaneGeo, eMat);
       eMesh.scale.set(asset.planeW, asset.planeH, 1);
@@ -499,7 +689,7 @@ export function createVoxelTypingScene(
       extrudeMats.push(eMat);
     }
 
-    // Razor-sharp front glyph face
+    // Crisp luminous front glyph face for razor-sharp readability & spring hover raycasting
     const frontMat = new THREE.MeshBasicMaterial({
       map: asset.texture,
       color: isSubLine ? PALETTE.subFace : PALETTE.face,
@@ -510,8 +700,10 @@ export function createVoxelTypingScene(
     });
     const frontMesh = new THREE.Mesh(sharedPlaneGeo, frontMat);
     frontMesh.scale.set(asset.planeW, asset.planeH, 1);
-    frontMesh.position.z = 0.02;
-    frontMesh.renderOrder = 2;
+    frontMesh.position.z = 0.025;
+    frontMesh.renderOrder = 4;
+    frontMesh.userData.actorId = id;
+    frontMesh.layers.enable(1);
     group.add(frontMesh);
 
     if (!prefersReducedMotion) {
@@ -535,15 +727,23 @@ export function createVoxelTypingScene(
       targetX: 0,
       targetY: 0,
       progress: prefersReducedMotion ? 1 : 0,
+      springOffsetZ: prefersReducedMotion ? 0 : 1.4,
+      springVelZ: prefersReducedMotion ? 0 : -5.5,
+      hoverOffsetZ: 0,
+      hoverVelZ: 0,
+      hoverScale: 1,
+      hoverScaleVel: 0,
+      hoverTiltX: 0,
+      hoverTiltY: 0,
+      hoverGlow: 0,
       exiting: false,
       isNewline: false,
-      tiltX: -0.14,
+      tiltX: -0.15,
       tiltY: 0.28,
     };
   }
 
   function layoutActors() {
-    // Split into lines so each line is horizontally centered
     const lines: LetterActor[][] = [[]];
     for (const actor of activeActors) {
       if (actor.isNewline) {
@@ -592,19 +792,18 @@ export function createVoxelTypingScene(
       }
 
       if (li === totalLines - 1) {
-        cursorTargetX = cursorX + 0.55 * lineScale;
-        cursorTargetY = lineY - (1 - lineScale) * 0.35;
+        cursorTargetX = cursorX + 0.85 * lineScale;
+        cursorTargetY = lineY - 2.35 * lineScale;
         cursorTargetScale = lineScale;
       }
     }
 
     if (activeActors.length === 0) {
       cursorTargetX = 0;
-      cursorTargetY = 0;
+      cursorTargetY = -2.35;
       cursorTargetScale = 1;
     }
 
-    // Fit camera distance so display typography sits comfortably inside ~44%-48% width with generous side margins
     const aspect = Math.max(0.5, viewportW / Math.max(1, viewportH));
     const fovRad = THREE.MathUtils.degToRad(camera.fov * 0.5);
     const targetWidthFill = viewportW < 640 ? 0.76 : 0.46;
@@ -617,6 +816,10 @@ export function createVoxelTypingScene(
       desiredHeight / (2 * targetHeightFill * Math.tan(fovRad));
     const neededDist = Math.max(74, horizDist, vertDist);
     targetGroupZ = Math.min(-16, 56 - neededDist);
+  }
+
+  function setScrollProgress(progress: number) {
+    scrollProgress = Math.max(0, Math.min(1, progress));
   }
 
   function retireActor(actor: LetterActor) {
@@ -634,6 +837,7 @@ export function createVoxelTypingScene(
     const oldActors = activeActors;
     const newActors: LetterActor[] = [];
     const maxLen = Math.max(oldActors.length, next.length);
+    let spawnedAny = false;
 
     let prevChar: string | null = null;
     let lineIndex = 0;
@@ -653,6 +857,7 @@ export function createVoxelTypingScene(
         if (nextCh !== undefined) {
           newActors.push(buildLetterActor(nextCh, prevChar, lineIndex, isSubLine));
           prevChar = nextCh;
+          spawnedAny = true;
         }
       }
       if (nextCh === '\n') {
@@ -664,6 +869,10 @@ export function createVoxelTypingScene(
     activeActors = newActors;
     activeText = next;
     layoutActors();
+
+    if (spawnedAny) {
+      emitWaveImpulse(cursorTargetX, 0.95);
+    }
   }
 
   function refreshFont() {
@@ -691,6 +900,8 @@ export function createVoxelTypingScene(
         const isSubLine = isProteusLockup && lineIndex > 0;
         const actor = buildLetterActor(ch, prevChar, lineIndex, isSubLine);
         actor.progress = 1;
+        actor.springOffsetZ = 0;
+        actor.springVelZ = 0;
         if (actor.group && actor.frontMat) {
           actor.group.position.z = 0;
           actor.group.scale.setScalar(actor.baseScale);
@@ -719,11 +930,56 @@ export function createVoxelTypingScene(
 
   if (initialText) {
     setText(initialText);
+    for (const a of activeActors) {
+      a.progress = 1;
+      a.springOffsetZ = 0;
+      a.springVelZ = 0;
+      if (a.group && a.frontMat) {
+        a.group.position.set(a.targetX, a.targetY, 0);
+        a.group.rotation.set(0, 0, 0);
+        a.group.scale.setScalar(a.baseScale);
+        a.frontMat.opacity = 1;
+      }
+    }
   }
 
   let cachedRect: DOMRect | null = null;
   function invalidateRect() {
     cachedRect = null;
+  }
+
+  let pointerNormX = 0;
+  let pointerNormY = 0;
+  let lastRaycastAt = 0;
+
+  function updateVoxelHover(now: number) {
+    if (prefersReducedMotion || now - lastRaycastAt < 28) return;
+    lastRaycastAt = now;
+
+    _raycaster.setFromCamera(_pointerNdc, camera);
+    _hoverHits.length = 0;
+    _raycaster.intersectObjects(textGroup.children, true, _hoverHits);
+
+    let nextActorId: number | null = null;
+
+    for (let i = 0; i < _hoverHits.length; i++) {
+      const ud = _hoverHits[i].object.userData;
+      if (typeof ud.actorId === 'number') {
+        nextActorId = ud.actorId;
+        break;
+      }
+    }
+
+    if (nextActorId !== hoveredActorId && nextActorId !== null) {
+      for (let i = 0; i < activeActors.length; i++) {
+        if (activeActors[i].id === nextActorId) {
+          emitWaveImpulse(activeActors[i].targetX, 0.36);
+          break;
+        }
+      }
+    }
+
+    hoveredActorId = nextActorId;
   }
 
   function onPointerMove(e: PointerEvent) {
@@ -733,17 +989,32 @@ export function createVoxelTypingScene(
     if (!cachedRect.width || !cachedRect.height) return;
     const nx = (e.clientX - cachedRect.left) / cachedRect.width - 0.5;
     const ny = (e.clientY - cachedRect.top) / cachedRect.height - 0.5;
-    targetCamX = nx * 6.5;
-    targetCamY = -ny * 3.8;
+    pointerNormX = nx * 2;
+    pointerNormY = ny * 2;
+
+    if (!prefersReducedMotion) {
+      targetCamX = nx * 8.2;
+      targetCamY = 0.6 - ny * 4.6;
+      targetTiltY = nx * 0.088;
+      targetTiltX = ny * 0.056;
+    }
+
+    _pointerNdc.set(nx * 2, -ny * 2);
+    updateVoxelHover(performance.now());
   }
 
   function onPointerLeave() {
+    pointerNormX = 0;
+    pointerNormY = 0;
+    hoveredActorId = null;
     targetCamX = 0;
-    targetCamY = 0;
+    targetCamY = 0.6;
+    targetTiltX = 0;
+    targetTiltY = 0;
   }
 
-  mountEl.addEventListener('pointermove', onPointerMove);
-  mountEl.addEventListener('pointerleave', onPointerLeave);
+  mountEl.addEventListener('pointermove', onPointerMove, { passive: true });
+  mountEl.addEventListener('pointerleave', onPointerLeave, { passive: true });
   if (typeof window !== 'undefined') {
     window.addEventListener('scroll', invalidateRect, { passive: true });
   }
@@ -752,37 +1023,53 @@ export function createVoxelTypingScene(
   let contextLost = false;
   let frameId = 0;
   let isVisible = true;
-  let elapsedTotal = 0;
-  const clock = new THREE.Clock();
+  const timer = new THREE.Timer();
+  if (typeof document !== 'undefined') {
+    timer.connect(document);
+  }
+
+  function cancelScheduledLoop() {
+    if (frameId) {
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      frameId = 0;
+    }
+  }
+
+  function startLoop() {
+    if (disposed || contextLost || isDocHidden || !isVisible || frameId) return;
+    timer.reset();
+    frameId = requestAnimationFrame(tick);
+  }
 
   function handleContextLost(e: Event) {
     e.preventDefault();
     contextLost = true;
-    cancelAnimationFrame(frameId);
-    clearTimeout(frameId);
+    cancelScheduledLoop();
     options.onContextLost?.();
   }
 
   function handleContextRestored() {
     contextLost = false;
     options.onContextRestored?.();
-    if (!disposed && isVisible) {
-      clock.getDelta();
-      tick();
-    }
+    startLoop();
   }
 
   renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
   renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
   function afterDraw(cb: () => void) {
-    if (disposed || contextLost) return;
+    if (disposed || contextLost || isDocHidden || !isVisible) return;
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
     if (sync && gl.flush) {
       gl.flush();
       const poll = () => {
-        if (disposed || contextLost) return;
+        if (disposed || contextLost || isDocHidden || !isVisible) {
+          gl.deleteSync(sync);
+          frameId = 0;
+          return;
+        }
         const status = gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (status === gl.UNSIGNALED) frameId = window.setTimeout(poll, 5);
         else {
@@ -796,58 +1083,148 @@ export function createVoxelTypingScene(
     }
   }
 
-  function tick() {
-    if (disposed || contextLost) return;
-    const dt = Math.min(0.033, clock.getDelta());
+  function tick(timestamp?: number) {
+    frameId = 0;
+    if (disposed || contextLost || isDocHidden || !isVisible) return;
+    timer.update(timestamp);
+    const dt = Math.min(0.033, Math.max(0.001, timer.getDelta()));
     elapsedTotal += dt;
 
-    // Subtle pointer camera parallax revealing sculpted 3D letter extrusion
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 5.5, dt);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 5.5, dt);
+    // Critically damped pointer camera parallax revealing sculpted obsidian extrusions
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 5.2, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 5.2, dt);
     _vA.set(0, 0, 0);
     camera.lookAt(_vA);
 
-    // Deliberate backdrop entrance + flowing 3D telemetry wave
+    textGroup.rotation.x = THREE.MathUtils.damp(textGroup.rotation.x, targetTiltX, 6.0, dt);
+    textGroup.rotation.y = THREE.MathUtils.damp(textGroup.rotation.y, targetTiltY, 6.0, dt);
+
+    // Reactive rim lighting follows typing cursor & pointer parallax
+    cyanRimLight.position.x = THREE.MathUtils.damp(
+      cyanRimLight.position.x,
+      cursorTargetX * 0.65 + targetCamX * 1.4,
+      6.5,
+      dt
+    );
+    cyanRimLight.position.y = THREE.MathUtils.damp(
+      cyanRimLight.position.y,
+      cursorTargetY + 7.5 - targetCamY * 0.9,
+      6.5,
+      dt
+    );
+    indigoRimLight.position.x = THREE.MathUtils.damp(
+      indigoRimLight.position.x,
+      -18 - targetCamX * 1.1,
+      4.5,
+      dt
+    );
+
+    // Deliberate backdrop entrance + flowing 3D telemetry wave + subtle parallax
     const entranceT = prefersReducedMotion ? 1 : Math.min(1, elapsedTotal / 1.35);
     const entranceEase = 1 - Math.pow(1 - entranceT, 3);
-    backdropGroup.position.z = (1 - entranceEase) * -8;
+    backdropGroup.position.z = (1 - entranceEase) * -8 - scrollProgress * 6.0;
     backdropGroup.position.x = -camera.position.x * 0.18;
+    backdropGroup.position.y = -camera.position.y * 0.12 - scrollProgress * 2.4;
     backdropGroup.rotation.y = camera.position.x * 0.008;
 
-    waveLineMat.opacity = 0.26 * entranceEase;
-    wavePointMat.opacity = 0.72 * entranceEase;
-    for (let i = 0; i < arcMats.length; i++) {
-      arcMats[i].opacity = arcSpecs[i].targetOp * entranceEase;
-      arcMeshes[i].rotation.z =
-        arcSpecs[i].tiltZ +
-        (prefersReducedMotion ? 0 : Math.sin(elapsedTotal * 0.18 + i) * 0.035);
-    }
+    waveLineMat.opacity = 0.42 * entranceEase;
+    wavePointMat.opacity = 0.9 * entranceEase;
+    stageRimMat.opacity = 0.34 * entranceEase;
+    stageOuterMat.opacity = 0.18 * entranceEase;
 
     if (!prefersReducedMotion) {
       updateTelemetryWave(elapsedTotal);
     }
     textGroup.position.z = THREE.MathUtils.damp(textGroup.position.z, targetGroupZ, 6.2, dt);
 
-    // Update active glyphs
-    for (const actor of activeActors) {
+    // Find hovered index once so adjacent glyphs get a sympathetic spring ripple
+    let hoveredIndex = -1;
+    if (hoveredActorId !== null) {
+      for (let i = 0; i < activeActors.length; i++) {
+        if (activeActors[i].id === hoveredActorId) {
+          hoveredIndex = i;
+          break;
+        }
+      }
+    }
+
+    // Update active glyphs with entrance spring + tactile hover spring kinematics
+    for (let i = 0; i < activeActors.length; i++) {
+      const actor = activeActors[i];
       if (!actor.group) continue;
       actor.group.position.x = THREE.MathUtils.damp(actor.group.position.x, actor.targetX, 15, dt);
       actor.group.position.y = THREE.MathUtils.damp(actor.group.position.y, actor.targetY, 15, dt);
 
+      const isDirectHover = i === hoveredIndex;
+      const distFromHovered = hoveredIndex === -1 ? 99 : Math.abs(i - hoveredIndex);
+      const hoverFactor = isDirectHover ? 1.0 : distFromHovered === 1 ? 0.42 : 0.0;
+
+      // Second-order spring-damped hover kinematics (stiffness=260, damping=18)
+      const targetHoverZ = prefersReducedMotion ? 0 : hoverFactor * 1.95;
+      const hoverAccelZ = 260 * (targetHoverZ - actor.hoverOffsetZ) - 18 * actor.hoverVelZ;
+      actor.hoverVelZ += hoverAccelZ * dt;
+      actor.hoverOffsetZ += actor.hoverVelZ * dt;
+
+      const targetHoverScale = prefersReducedMotion ? 1 : 1 + hoverFactor * 0.085;
+      const scaleAccel = 280 * (targetHoverScale - actor.hoverScale) - 19 * actor.hoverScaleVel;
+      actor.hoverScaleVel += scaleAccel * dt;
+      actor.hoverScale += actor.hoverScaleVel * dt;
+
+      actor.hoverTiltX = THREE.MathUtils.damp(
+        actor.hoverTiltX,
+        isDirectHover ? pointerNormY * 0.12 : 0,
+        12,
+        dt
+      );
+      actor.hoverTiltY = THREE.MathUtils.damp(
+        actor.hoverTiltY,
+        isDirectHover ? pointerNormX * 0.16 : 0,
+        12,
+        dt
+      );
+      actor.hoverGlow = THREE.MathUtils.damp(actor.hoverGlow, hoverFactor, 12, dt);
+
+      const frontExtrudeMat = actor.extrudeMats[actor.extrudeMats.length - 1];
+      if (frontExtrudeMat) {
+        frontExtrudeMat.emissiveIntensity = 0.24 + actor.hoverGlow * 0.44;
+      }
+
       if (actor.progress < 1) {
         actor.progress = Math.min(1, actor.progress + dt * 2.9);
         const eased = smoothSettle(actor.progress);
-        actor.group.position.z = (1 - eased) * 24;
-        actor.group.rotation.x = (1 - eased) * actor.tiltX;
-        actor.group.rotation.y = (1 - eased) * actor.tiltY;
-        actor.group.scale.setScalar(actor.baseScale * (0.86 + eased * 0.14));
+
+        // Secondary spring impulse oscillation in Z
+        const stiffness = 120;
+        const damping = 14;
+        const accelZ = -stiffness * actor.springOffsetZ - damping * actor.springVelZ;
+        actor.springVelZ += accelZ * dt;
+        actor.springOffsetZ += actor.springVelZ * dt;
+
+        actor.group.position.z =
+          (1 - eased) * 24 + actor.springOffsetZ * 0.45 + actor.hoverOffsetZ;
+        actor.group.rotation.x = (1 - eased) * actor.tiltX + actor.hoverTiltX;
+        actor.group.rotation.y = (1 - eased) * actor.tiltY + actor.hoverTiltY;
+        actor.group.scale.setScalar(
+          actor.baseScale * (0.86 + eased * 0.14) * actor.hoverScale
+        );
         if (actor.frontMat) {
           actor.frontMat.opacity = Math.min(1, actor.progress * 2.1);
         }
       } else {
-        actor.group.position.z = 0;
-        actor.group.rotation.set(0, 0, 0);
-        actor.group.scale.setScalar(actor.baseScale);
+        actor.group.position.z = actor.hoverOffsetZ;
+        actor.group.rotation.x = THREE.MathUtils.damp(
+          actor.group.rotation.x,
+          actor.hoverTiltX,
+          14,
+          dt
+        );
+        actor.group.rotation.y = THREE.MathUtils.damp(
+          actor.group.rotation.y,
+          actor.hoverTiltY,
+          14,
+          dt
+        );
+        actor.group.scale.setScalar(actor.baseScale * actor.hoverScale);
         if (actor.frontMat) actor.frontMat.opacity = 1;
       }
     }
@@ -877,23 +1254,28 @@ export function createVoxelTypingScene(
       }
     }
 
-    // Smooth cursor tracking & crisp blink
+    // Smooth baseline cursor tracking & crisp blink (no vertical bars overlapping text)
     cursorMesh.position.x = THREE.MathUtils.damp(cursorMesh.position.x, cursorTargetX, 18, dt);
     cursorMesh.position.y = THREE.MathUtils.damp(cursorMesh.position.y, cursorTargetY, 18, dt);
-    cursorMesh.scale.y = THREE.MathUtils.damp(cursorMesh.scale.y, cursorTargetScale, 18, dt);
     cursorMesh.scale.x = THREE.MathUtils.damp(
       cursorMesh.scale.x,
-      cursorTargetScale < 1 ? 0.65 : 1,
+      cursorTargetScale < 1 ? 0.58 : 1,
       18,
       dt
     );
     cursorMesh.visible = Math.floor(elapsedTotal * 2.2) % 2 === 0;
 
-    if (isVisible && !isDocHidden) {
-      renderer.render(scene, camera);
+    if (isVisible && !isDocHidden && !disposed && !contextLost) {
+      if (composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
       if (isSoftwareGl) {
         afterDraw(() => {
-          if (!disposed) tick();
+          if (!disposed && isVisible && !isDocHidden && !contextLost) {
+            frameId = requestAnimationFrame(tick);
+          }
         });
       } else {
         frameId = requestAnimationFrame(tick);
@@ -908,40 +1290,52 @@ export function createVoxelTypingScene(
       viewportH = Math.max(320, Math.floor(entry.contentRect.height));
       camera.aspect = viewportW / viewportH;
       camera.updateProjectionMatrix();
+      const dpr = getCappedDpr();
+      renderer.setPixelRatio(dpr);
       renderer.setSize(viewportW, viewportH);
+      if (composer) {
+        composer.setPixelRatio(dpr);
+        composer.setSize(viewportW, viewportH);
+        bloomPass?.resolution.set(
+          Math.max(160, Math.floor(viewportW * 0.5)),
+          Math.max(160, Math.floor(viewportH * 0.5))
+        );
+      }
       layoutActors();
     }
   });
   resizeObserver.observe(mountEl);
 
-  const intersectionObserver = new IntersectionObserver((entries) => {
-    const nextVisible = entries[0]?.isIntersecting ?? true;
-    const wasPaused = (!isVisible || isDocHidden) && nextVisible && !document.hidden;
-    isVisible = nextVisible;
-    if (wasPaused && !disposed) {
-      clock.getDelta();
-      tick();
-    }
-  });
+  const intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      const nextVisible = entries[0]?.isIntersecting ?? true;
+      if (nextVisible === isVisible) return;
+      isVisible = nextVisible;
+      if (!isVisible) {
+        cancelScheduledLoop();
+      } else {
+        startLoop();
+      }
+    },
+    { threshold: 0.02 }
+  );
   intersectionObserver.observe(mountEl);
 
   let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
   function onVisibilityChange() {
     isDocHidden = document.hidden;
     if (isDocHidden) {
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
-    } else if (!disposed && !contextLost && isVisible) {
-      clock.getDelta();
-      tick();
+      cancelScheduledLoop();
+    } else {
+      startLoop();
     }
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', onVisibilityChange);
   }
 
-  // Pre-warm glyph textures for marketing headline characters to eliminate mid-animation hitches
-  for (const ch of 'PROTEUSDECPIONHAS. ') {
+  // Pre-warm glyph textures for headline characters
+  for (const ch of 'PROTEUSDECPIONHASAT. ') {
     createGlyphAsset(ch, maxAnisotropy, 'bold');
   }
   for (const ch of 'by entropy.') {
@@ -949,17 +1343,27 @@ export function createVoxelTypingScene(
   }
 
   if (!isSoftwareGl) renderer.compile(scene, camera);
-  if (!isDocHidden) {
-    tick();
-  }
+  disposal.registerSceneTarget({
+    scene,
+    renderer,
+    composer,
+    passes: [renderPass, bloomPass, outputPass],
+    textures: [glowTex, envTex],
+    geometries: [sharedPlaneGeo, cursorGeo, waveGeo, waveLineGeo, stageDeckGeo, stageRimGeo, stageOuterGeo],
+    materials: [cursorMat, waveLineMat, wavePointMat, stageDeckMat, stageRimMat, stageOuterMat],
+    mountEl,
+  });
+  startLoop();
 
   return {
     setText,
     refreshFont,
+    setScrollProgress,
     dispose() {
       disposed = true;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+      cancelScheduledLoop();
+      timer.disconnect();
+      timer.dispose();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       if (typeof document !== 'undefined') {
@@ -981,25 +1385,15 @@ export function createVoxelTypingScene(
         a.frontMat?.dispose();
         for (const m of a.extrudeMats) m.dispose();
       }
+      activeActors = [];
+      exitingActors.length = 0;
+
       for (const asset of glyphAssetCache.values()) {
         asset.texture?.dispose();
       }
       glyphAssetCache.clear();
 
-      sharedPlaneGeo.dispose();
-      cursorGeo.dispose();
-      cursorMat.dispose();
-      waveGeo.dispose();
-      waveLineGeo.dispose();
-      waveLineMat.dispose();
-      wavePointMat.dispose();
-      for (const g of arcGeos) g.dispose();
-      for (const m of arcMats) m.dispose();
-      glowTex?.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === mountEl) {
-        mountEl.removeChild(renderer.domElement);
-      }
+      disposal.disposeAll();
     },
   };
 }

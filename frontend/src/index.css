@@ -19,6 +19,7 @@
 @import './styles/shell.css';
 @import './styles/auth.css';
 @import './styles/organizations.css';
+@import './styles/d3-threat-map.css';
 
 html,
 body,

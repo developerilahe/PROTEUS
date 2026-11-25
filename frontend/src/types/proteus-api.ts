@@ -434,16 +434,6 @@ export interface AiHistoryItemDto {
   text: string;
 }
 
-export interface AiEvidenceContextDto {
-  data_origin: string;
-  is_offline_fixture: boolean;
-  observed_at: string | null;
-  has_website_inspection: boolean;
-  has_synthetic_display_data: boolean;
-  missing_evidence: string[];
-  verified: boolean;
-}
-
 export interface DomainAiExplanationDto {
   provider: string;
   model: string;
@@ -455,7 +445,6 @@ export interface DomainAiExplanationDto {
   key_risk_drivers: string[];
   infrastructure_and_registration_notes: string[];
   recommended_next_steps: string[];
-  evidence_context?: AiEvidenceContextDto;
 }
 
 export interface ProteusAssistantResponseDto {

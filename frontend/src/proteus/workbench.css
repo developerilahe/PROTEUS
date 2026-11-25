@@ -1571,7 +1571,7 @@
 #proteus-workbench #map-geo,
 #demo-workbench-shell #map-geo {
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   flex-direction: column;
 }
@@ -1580,9 +1580,9 @@
 #demo-workbench-shell .geo-globe-shell {
   position: relative;
   width: 100%;
-  min-height: 560px;
+  min-height: 580px;
   background:
-    radial-gradient(ellipse 68% 66% at 50% 50%, rgba(148, 163, 184, 0.025) 0%, rgba(7, 8, 10, 0) 72%),
+    radial-gradient(ellipse 68% 66% at 50% 50%, rgba(56, 189, 248, 0.035) 0%, rgba(7, 8, 10, 0) 72%),
     #07080a;
   overflow: hidden;
   --hud-tl-x: 0px;
@@ -1595,60 +1595,30 @@
   --hud-br-y: 0px;
 }
 
-/* Subtle natural spatial offsets per selected target */
+/* Keep safe inward HUD offsets so telemetry never clips or crowds the globe sphere */
 #proteus-workbench .geo-globe-shell[data-variant='1'],
-#demo-workbench-shell .geo-globe-shell[data-variant='1'] {
-  --hud-tl-x: 10px;
-  --hud-tl-y: 6px;
-  --hud-tr-x: -12px;
-  --hud-tr-y: 12px;
-  --hud-bl-x: 14px;
-  --hud-bl-y: -8px;
-  --hud-br-x: -8px;
-  --hud-br-y: -14px;
-}
-
+#demo-workbench-shell .geo-globe-shell[data-variant='1'],
 #proteus-workbench .geo-globe-shell[data-variant='2'],
-#demo-workbench-shell .geo-globe-shell[data-variant='2'] {
-  --hud-tl-x: -6px;
-  --hud-tl-y: 14px;
-  --hud-tr-x: -16px;
-  --hud-tr-y: -4px;
-  --hud-bl-x: 8px;
-  --hud-bl-y: -14px;
-  --hud-br-x: -14px;
-  --hud-br-y: -6px;
-}
-
+#demo-workbench-shell .geo-globe-shell[data-variant='2'],
 #proteus-workbench .geo-globe-shell[data-variant='3'],
-#demo-workbench-shell .geo-globe-shell[data-variant='3'] {
-  --hud-tl-x: 14px;
-  --hud-tl-y: -4px;
-  --hud-tr-x: -6px;
-  --hud-tr-y: 16px;
-  --hud-bl-x: 18px;
-  --hud-bl-y: -4px;
-  --hud-br-x: -12px;
-  --hud-br-y: -10px;
-}
-
+#demo-workbench-shell .geo-globe-shell[data-variant='3'],
 #proteus-workbench .geo-globe-shell[data-variant='4'],
 #demo-workbench-shell .geo-globe-shell[data-variant='4'] {
-  --hud-tl-x: 4px;
-  --hud-tl-y: 12px;
-  --hud-tr-x: -10px;
-  --hud-tr-y: 4px;
-  --hud-bl-x: 6px;
-  --hud-bl-y: -10px;
-  --hud-br-x: -16px;
-  --hud-br-y: -12px;
+  --hud-tl-x: 0px;
+  --hud-tl-y: 0px;
+  --hud-tr-x: 0px;
+  --hud-tr-y: 0px;
+  --hud-bl-x: 0px;
+  --hud-bl-y: 0px;
+  --hud-br-x: 0px;
+  --hud-br-y: 0px;
 }
 
 #proteus-workbench .geo-globe-canvas-wrap,
 #demo-workbench-shell .geo-globe-canvas-wrap {
   position: relative;
   width: 100%;
-  height: 560px;
+  height: 580px;
 }
 
 #proteus-workbench .geo-globe-mount,
@@ -1735,11 +1705,15 @@
 
 #proteus-workbench .hud-tl,
 #demo-workbench-shell .hud-tl {
-  top: 26px;
-  left: 28px;
-  width: min(268px, 32%);
-  max-height: 280px;
+  top: 22px;
+  left: 24px;
+  width: clamp(232px, 28%, 296px);
+  max-height: calc(100% - 92px);
   overflow-y: auto;
+  padding: 12px 14px;
+  background: linear-gradient(155deg, rgba(7, 8, 10, 0.88) 0%, rgba(11, 14, 20, 0.72) 100%);
+  border-top: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 6px;
   --hud-x: var(--hud-tl-x);
   --hud-y: var(--hud-tl-y);
   animation-delay: 0ms;
@@ -1747,19 +1721,32 @@
 
 #proteus-workbench .hud-tr,
 #demo-workbench-shell .hud-tr {
-  top: 26px;
-  right: 28px;
-  width: min(320px, 34%);
+  top: 22px;
+  right: 24px;
+  width: clamp(276px, 34%, 368px);
+  max-height: calc(100% - 68px);
+  overflow-y: auto;
   --hud-x: var(--hud-tr-x);
   --hud-y: var(--hud-tr-y);
   animation-delay: 40ms;
 }
 
+#proteus-workbench .hud-tr.hud-telemetry-callout,
+#demo-workbench-shell .hud-tr.hud-telemetry-callout {
+  padding: 16px 18px;
+  gap: 12px;
+  background: linear-gradient(155deg, rgba(7, 8, 10, 0.92) 0%, rgba(11, 14, 20, 0.82) 100%);
+  border-top: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 6px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+}
+
 #proteus-workbench .hud-bl,
 #demo-workbench-shell .hud-bl {
-  bottom: 26px;
-  left: 28px;
-  width: min(280px, 32%);
+  bottom: 20px;
+  left: 24px;
+  width: auto;
+  max-width: min(320px, 42%);
   pointer-events: none;
   --hud-x: var(--hud-bl-x);
   --hud-y: var(--hud-bl-y);
@@ -1768,9 +1755,9 @@
 
 #proteus-workbench .hud-br,
 #demo-workbench-shell .hud-br {
-  bottom: 26px;
-  right: 28px;
-  width: min(240px, 30%);
+  bottom: 20px;
+  right: 24px;
+  width: min(260px, 32%);
   pointer-events: none;
   --hud-x: var(--hud-br-x);
   --hud-y: var(--hud-br-y);
@@ -1855,6 +1842,57 @@
 #proteus-workbench .hud-reset-link:hover,
 #demo-workbench-shell .hud-reset-link:hover {
   color: #e0f2fe;
+}
+
+#proteus-workbench .hud-region-switcher,
+#demo-workbench-shell .hud-region-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 2px 0 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#proteus-workbench .hud-region-switch-btn,
+#demo-workbench-shell .hud-region-switch-btn {
+  appearance: none;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+#proteus-workbench .hud-region-switch-btn:hover,
+#demo-workbench-shell .hud-region-switch-btn:hover {
+  color: #e2e8f0;
+}
+
+#proteus-workbench .hud-region-switch-btn.is-active,
+#demo-workbench-shell .hud-region-switch-btn.is-active {
+  color: #7dd3fc;
+  border-bottom-color: #38bdf8;
+}
+
+#proteus-workbench .hud-region-switch-btn:focus-visible,
+#demo-workbench-shell .hud-region-switch-btn:focus-visible,
+#proteus-workbench .hud-line-btn:focus-visible,
+#demo-workbench-shell .hud-line-btn:focus-visible,
+#proteus-workbench .hud-reset-link:focus-visible,
+#demo-workbench-shell .hud-reset-link:focus-visible,
+#proteus-workbench .hud-dossier-link:focus-visible,
+#demo-workbench-shell .hud-dossier-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.72);
 }
 
 #proteus-workbench .hud-line-list,
@@ -2062,7 +2100,152 @@
   border-bottom-color: #bae6fd;
 }
 
-/* Bottom-Left: 3-Line Infrastructure Spec & Overview Beacon Key */
+/* Unified Sharp Telemetry Callout (Full IP, ASN, TLS, Risk & Tags) */
+#proteus-workbench .hud-callout-head,
+#demo-workbench-shell .hud-callout-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+#proteus-workbench .hud-callout-identity,
+#demo-workbench-shell .hud-callout-identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#proteus-workbench .hud-callout-kicker,
+#demo-workbench-shell .hud-callout-kicker {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+#proteus-workbench .hud-callout-specs,
+#demo-workbench-shell .hud-callout-specs {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#proteus-workbench .hud-callout-spec-row,
+#demo-workbench-shell .hud-callout-spec-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+
+#proteus-workbench .hud-callout-spec-row dt,
+#demo-workbench-shell .hud-callout-spec-row dt {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+#proteus-workbench .hud-callout-spec-row dd,
+#demo-workbench-shell .hud-callout-spec-row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.38;
+}
+
+#proteus-workbench .hud-callout-tags,
+#demo-workbench-shell .hud-callout-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+#proteus-workbench .hud-callout-actions,
+#demo-workbench-shell .hud-callout-actions {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+/* Tier Pins & Compact Borderless Geographic Legend */
+@keyframes pinPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+#proteus-workbench .hud-tier-pin,
+#demo-workbench-shell .hud-tier-pin {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+#proteus-workbench .hud-tier-pin.is-critical,
+#demo-workbench-shell .hud-tier-pin.is-critical {
+  background: #f87171;
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.7);
+}
+
+#proteus-workbench .hud-tier-pin.is-watch,
+#demo-workbench-shell .hud-tier-pin.is-watch {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+}
+
+#proteus-workbench .hud-tier-pin.is-low,
+#demo-workbench-shell .hud-tier-pin.is-low {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+}
+
+#proteus-workbench .hud-line-btn:hover .hud-tier-pin,
+#proteus-workbench .hud-line-btn:focus-visible .hud-tier-pin,
+#demo-workbench-shell .hud-line-btn:hover .hud-tier-pin,
+#demo-workbench-shell .hud-line-btn:focus-visible .hud-tier-pin {
+  transform: scale(1.3);
+  animation: pinPulse 1.6s ease-in-out infinite;
+}
+
+#proteus-workbench .geo-legend,
+#demo-workbench-shell .geo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 6px 12px;
+  background: rgba(7, 8, 10, 0.76);
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #cbd5e1;
+}
+
+#proteus-workbench .geo-legend-item,
+#demo-workbench-shell .geo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 #proteus-workbench .hud-legend-line,
 #demo-workbench-shell .hud-legend-line {
   display: flex;
@@ -2082,14 +2265,28 @@
 
 #proteus-workbench .hud-beacon-dot,
 #demo-workbench-shell .hud-beacon-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 #proteus-workbench .hud-beacon-dot.is-crit,
 #demo-workbench-shell .hud-beacon-dot.is-crit {
   background: #f87171;
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.65);
+}
+
+#proteus-workbench .hud-beacon-dot.is-watch,
+#demo-workbench-shell .hud-beacon-dot.is-watch {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+}
+
+#proteus-workbench .hud-beacon-dot.is-low,
+#demo-workbench-shell .hud-beacon-dot.is-low {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
 }
 
 #proteus-workbench .hud-beacon-dot.is-active,
@@ -2124,7 +2321,7 @@
 #proteus-workbench .hud-spec-primary,
 #demo-workbench-shell .hud-spec-primary {
   font-family: var(--font-data);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #f8fafc;
@@ -2145,7 +2342,7 @@
   color: #7dd3fc;
 }
 
-/* Bottom-Right: Concise 2-Word Signal Tags */
+/* Signal Tags inside Callout */
 #proteus-workbench .hud-signal-tags,
 #demo-workbench-shell .hud-signal-tags {
   display: flex;
@@ -2158,11 +2355,27 @@
 
 #proteus-workbench .hud-signal-tag,
 #demo-workbench-shell .hud-signal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: rgba(56, 189, 248, 0.08);
+  border-radius: 4px;
   font-family: var(--font-data);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: #e2e8f0;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
+}
+
+#proteus-workbench .hud-signal-tag::before,
+#demo-workbench-shell .hud-signal-tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #f59e0b;
+  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2710,6 +2923,7 @@
   #demo-workbench-shell .hud-zone {
     position: static;
     width: auto;
+    max-width: none;
     max-height: none;
     margin: 0 18px;
     --hud-x: 0px;

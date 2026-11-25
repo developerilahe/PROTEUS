@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -18,6 +18,8 @@ import {
   WALKTHROUGH_STEPS,
 } from '../proteus/scenario-data.js';
 import type { BrandProfileKey } from '../proteus/scenario-data.d.ts';
+import { useThreeDisposal } from '../hooks/useThreeDisposal.ts';
+import { useFocusTracking } from '../app/hooks/useFocusTracking.ts';
 
 interface ProteusBriefing3DProps {
   onBackHome?: () => void;
@@ -37,13 +39,25 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
   const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const committedCoordsRef = useRef<Record<string, ProjectedCoord>>({});
   const latestCoordsRef = useRef<Record<string, ProjectedCoord>>({});
+  const scenarioRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const stepRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const detailsBtnRef = useRef<HTMLButtonElement | null>(null);
+  const disposal = useThreeDisposal();
 
   const [brandKey, setBrandKey] = useState<BrandProfileKey>('example.com');
   const [stepIndex, setStepIndex] = useState<number>(1);
   const [autoplay, setAutoplay] = useState<boolean>(true);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [traceExpanded, setTraceExpanded] = useState<boolean>(false);
+  const traceExpandedRef = useRef<boolean>(false);
+  traceExpandedRef.current = traceExpanded;
   const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
+  const [commandFocusActive, setCommandFocusActive] = useState<boolean>(false);
+
+  const { focusedControlId } = useFocusTracking({
+    scopeRef: sectionRef,
+    activeClassName: 'is-focused',
+  });
 
   const brand = BRAND_PROFILES[brandKey];
   const step = WALKTHROUGH_STEPS[stepIndex];
@@ -123,9 +137,10 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
       setWebglUnavailable(true);
     }
     engineRef.current = engine;
+    const unregisterEngine = disposal.registerHandle(engine);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      const activeEl = document.activeElement;
+      const activeEl = document.activeElement as HTMLElement | null;
       const activeTag = activeEl?.tagName;
       if (
         activeTag === 'INPUT' ||
@@ -133,6 +148,15 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
         activeTag === 'SELECT' ||
         activeEl?.getAttribute('role') === 'listbox'
       ) {
+        return;
+      }
+      if (e.key === 'Escape' && traceExpandedRef.current) {
+        e.preventDefault();
+        setTraceExpanded(false);
+        window.requestAnimationFrame(() => detailsBtnRef.current?.focus());
+        return;
+      }
+      if (activeEl?.closest('.pb-scenario-tabs') || activeEl?.closest('.pb-step-rail')) {
         return;
       }
       if (e.key === 'ArrowRight') {
@@ -184,17 +208,17 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
     return () => {
       observer?.disconnect();
       window.removeEventListener('keydown', onKeyDown);
-      engine?.dispose();
+      unregisterEngine();
       engineRef.current = null;
     };
-  }, [syncProjectedPositions]);
+  }, [syncProjectedPositions, disposal]);
 
   useEffect(() => {
     syncProjectedPositions(true);
   }, [stepIndex, brandKey, syncProjectedPositions]);
 
   useEffect(() => {
-    if (!autoplay) return;
+    if (!autoplay || commandFocusActive) return;
     const timer = window.setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       setStepIndex((prev) => {
@@ -204,7 +228,7 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
       });
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [autoplay]);
+  }, [autoplay, commandFocusActive]);
 
   const goToStep = (idx: number) => {
     setAutoplay(false);
@@ -216,6 +240,40 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
   const selectBrand = (nextKey: BrandProfileKey) => {
     setBrandKey(nextKey);
     engineRef.current?.setBrandProfile(nextKey);
+  };
+
+  const handleCommandStripFocus = () => {
+    setCommandFocusActive(true);
+  };
+
+  const handleCommandStripBlur = (e: FocusEvent<HTMLElement>) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && e.currentTarget.contains(next)) return;
+    setCommandFocusActive(false);
+  };
+
+  const handleScenarioKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % SCENARIO_KEYS.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + SCENARIO_KEYS.length) % SCENARIO_KEYS.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = SCENARIO_KEYS.length - 1;
+    if (nextIdx === null) return;
+    e.preventDefault();
+    selectBrand(SCENARIO_KEYS[nextIdx]);
+    scenarioRefs.current[nextIdx]?.focus();
+  };
+
+  const handleStepKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = Math.min(WALKTHROUGH_STEPS.length - 1, idx + 1);
+    else if (e.key === 'ArrowLeft') nextIdx = Math.max(0, idx - 1);
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = WALKTHROUGH_STEPS.length - 1;
+    if (nextIdx === null) return;
+    e.preventDefault();
+    goToStep(nextIdx);
+    stepRefs.current[nextIdx]?.focus();
   };
 
   return (
@@ -259,12 +317,17 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
       )}
 
       {/* Clean Single-Row Top Bar: Brand / Phase Counter — Understated Domain Tabs + Nav */}
-      <header className="pb-topbar">
+      <header
+        className="pb-topbar"
+        onFocusCapture={handleCommandStripFocus}
+        onBlurCapture={handleCommandStripBlur}
+      >
         <div className="pb-topbar-left">
           {onBackHome && (
             <button
               type="button"
-              className="pb-nav-link"
+              data-focus-id="topbar-home"
+              className={`pb-nav-link${focusedControlId === 'topbar-home' ? ' is-focused' : ''}`}
               onClick={onBackHome}
             >
               <ArrowLeft size={14} aria-hidden="true" />
@@ -280,20 +343,34 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
 
         <div className="pb-topbar-right">
           <nav className="pb-scenario-tabs" aria-label="Scenario domain">
-            {SCENARIO_KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => selectBrand(key)}
-                className={`pb-scenario-tab${brandKey === key ? ' is-active' : ''}`}
-                aria-pressed={brandKey === key}
-              >
-                {key}
-              </button>
-            ))}
+            {SCENARIO_KEYS.map((key, idx) => {
+              const focusId = `scenario-${key}`;
+              return (
+                <button
+                  key={key}
+                  ref={(el) => {
+                    scenarioRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  data-focus-id={focusId}
+                  onClick={() => selectBrand(key)}
+                  onKeyDown={(e) => handleScenarioKeyDown(e, idx)}
+                  className={`pb-scenario-tab${brandKey === key ? ' is-active' : ''}${
+                    focusedControlId === focusId ? ' is-focused' : ''
+                  }`}
+                  aria-pressed={brandKey === key}
+                >
+                  {key}
+                </button>
+              );
+            })}
           </nav>
           <span className="pb-nav-divider" aria-hidden="true" />
-          <a href="#about-us" className="pb-nav-link">
+          <a
+            href="#about-us"
+            data-focus-id="topbar-about"
+            className={`pb-nav-link${focusedControlId === 'topbar-about' ? ' is-focused' : ''}`}
+          >
             <span>About Us</span>
           </a>
         </div>
@@ -339,7 +416,10 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
             <button
               type="button"
               className="pb-trace-close"
-              onClick={() => setTraceExpanded(false)}
+              onClick={() => {
+                setTraceExpanded(false);
+                window.requestAnimationFrame(() => detailsBtnRef.current?.focus());
+              }}
               aria-label="Close stage details"
             >
               <X size={14} aria-hidden="true" />
@@ -430,16 +510,29 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
           )}
         </div>
 
-        <nav className="pb-dock" aria-label="Walkthrough controls">
-          <div className="pb-step-rail" role="group" aria-label="Slide progress">
+        <nav
+          className={`pb-dock${commandFocusActive ? ' is-focus-within' : ''}`}
+          aria-label="Walkthrough command strip"
+          onFocusCapture={handleCommandStripFocus}
+          onBlurCapture={handleCommandStripBlur}
+        >
+          <div className="pb-step-rail" role="group" aria-label="Pipeline stages">
             {WALKTHROUGH_STEPS.map((s, idx) => {
               const isActive = stepIndex === idx;
+              const focusId = `step-${s.id}`;
               return (
                 <button
                   key={s.id}
+                  ref={(el) => {
+                    stepRefs.current[idx] = el;
+                  }}
                   type="button"
+                  data-focus-id={focusId}
                   onClick={() => goToStep(idx)}
-                  className={`pb-step-btn${isActive ? ' is-active' : ''}`}
+                  onKeyDown={(e) => handleStepKeyDown(e, idx)}
+                  className={`pb-step-btn${isActive ? ' is-active' : ''}${
+                    focusedControlId === focusId ? ' is-focused' : ''
+                  }`}
                   aria-label={`${s.index} ${s.shortLabel}: ${s.headline}`}
                   aria-current={isActive ? 'step' : undefined}
                   title={`${s.index} · ${s.shortLabel}`}
@@ -455,9 +548,13 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
 
           <div className="pb-actions-group">
             <button
+              ref={detailsBtnRef}
               type="button"
+              data-focus-id="ctrl-details"
               onClick={() => setTraceExpanded((v) => !v)}
-              className={`pb-ctrl-btn${traceExpanded ? ' is-active' : ''}`}
+              className={`pb-ctrl-btn${traceExpanded ? ' is-active' : ''}${
+                focusedControlId === 'ctrl-details' ? ' is-focused' : ''
+              }`}
               aria-expanded={traceExpanded}
             >
               {traceExpanded ? (
@@ -470,8 +567,12 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
 
             <button
               type="button"
+              data-focus-id="ctrl-autoplay"
               onClick={() => setAutoplay((v) => !v)}
-              className={`pb-ctrl-btn${autoplay ? ' is-active' : ''}`}
+              className={`pb-ctrl-btn${autoplay ? ' is-active' : ''}${
+                focusedControlId === 'ctrl-autoplay' ? ' is-focused' : ''
+              }`}
+              aria-pressed={autoplay}
             >
               {autoplay ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
               <span>{autoplay ? 'Pause' : 'Autoplay'}</span>
@@ -481,19 +582,23 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
 
             <button
               type="button"
-              className="pb-ctrl-icon-btn"
+              data-focus-id="ctrl-prev"
+              className={`pb-ctrl-icon-btn${focusedControlId === 'ctrl-prev' ? ' is-focused' : ''}`}
               disabled={stepIndex === 0}
               onClick={() => goToStep(stepIndex - 1)}
-              aria-label="Previous"
+              aria-label="Previous step"
             >
               <ChevronLeft size={15} aria-hidden="true" />
             </button>
 
             <button
               type="button"
+              data-focus-id="ctrl-next"
               disabled={stepIndex === WALKTHROUGH_STEPS.length - 1}
               onClick={() => goToStep(stepIndex + 1)}
-              className="pb-ctrl-btn is-primary"
+              className={`pb-ctrl-btn is-primary${
+                focusedControlId === 'ctrl-next' ? ' is-focused' : ''
+              }`}
             >
               <span>Next</span>
               <ChevronRight size={14} aria-hidden="true" />

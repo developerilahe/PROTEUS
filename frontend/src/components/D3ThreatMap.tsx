@@ -1,0 +1,400 @@
+import { useMemo, useRef, useState } from 'react';
+import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import type { FeatureCollection, Geometry } from 'geojson';
+import type { GeometryCollection, Topology } from 'topojson-specification';
+import worldAtlas from 'world-atlas/countries-110m.json';
+import type { FindingDto, GeoPointDto } from '../types/proteus-api.ts';
+import { DomainWithConfusables } from './workbench/shared.tsx';
+
+interface D3ThreatMapProps {
+  geo: GeoPointDto[];
+  findings?: FindingDto[];
+  statusMessage?: string | null;
+}
+
+interface TooltipState {
+  country: GeoPointDto;
+  left: number;
+  top: number;
+}
+
+const MAP_WIDTH = 1000;
+const MAP_HEIGHT = 500;
+
+const ISO2_TO_NUMERIC: Record<string, string> = {
+  AE: '784', AR: '032', AT: '040', AU: '036', AZ: '031', BE: '056', BG: '100',
+  BR: '076', BY: '112', CA: '124', CH: '756', CL: '152', CN: '156', CO: '170',
+  CZ: '203', DE: '276', DK: '208', EE: '233', EG: '818', ES: '724', FI: '246',
+  FR: '250', GB: '826', GE: '268', GR: '300', HK: '344', HR: '191', HU: '348',
+  ID: '360', IE: '372', IL: '376', IN: '356', IR: '364', IS: '352', IT: '380',
+  JP: '392', KR: '410', KZ: '398', LT: '440', LU: '442', LV: '428', MA: '504',
+  MD: '498', MX: '484', MY: '458', NG: '566', NL: '528', NO: '578', NZ: '554',
+  PA: '591', PH: '608', PK: '586', PL: '616', PT: '620', QA: '634', RO: '642',
+  RS: '688', RU: '643', SA: '682', SC: '690', SE: '752', SG: '702', SK: '703',
+  TH: '764', TR: '792', TW: '158', UA: '804', US: '840', UZ: '860', VN: '704',
+  ZA: '710',
+};
+
+function coordsToLonLat(coords: [number, number]): [number, number] {
+  const lon = coords[0] * 360 - 180;
+  const lat = 90 - coords[1] * 180;
+  return [lon, lat];
+}
+
+function getTierMeta(threats: number): { label: string; pinClass: string; tipClass: string } {
+  if (threats > 3) {
+    return { label: 'Critical Cluster', pinClass: 'pin-crit', tipClass: 'is-crit' };
+  }
+  if (threats > 0) {
+    return { label: 'Watch / High', pinClass: 'pin-watch', tipClass: 'is-watch' };
+  }
+  return { label: 'Low / Baseline', pinClass: 'pin-low', tipClass: 'is-low' };
+}
+
+export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3ThreatMapProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [inspectedCountry, setInspectedCountry] = useState<GeoPointDto | null>(null);
+
+  const { projection, spherePath, graticulePath, countryFeatures } = useMemo(() => {
+    const topology = worldAtlas as unknown as Topology<{
+      countries: GeometryCollection;
+    }>;
+    const countries = feature(
+      topology,
+      topology.objects.countries
+    ) as unknown as FeatureCollection<Geometry>;
+
+    const proj = geoNaturalEarth1().fitExtent(
+      [
+        [18, 18],
+        [MAP_WIDTH - 18, MAP_HEIGHT - 18],
+      ],
+      countries
+    );
+    const pathGen = geoPath(proj);
+
+    return {
+      projection: proj,
+      spherePath: pathGen({ type: 'Sphere' }) ?? '',
+      graticulePath: pathGen(geoGraticule10()) ?? '',
+      countryFeatures: countries.features.map((feat, idx) => ({
+        id: feat.id != null ? String(feat.id) : `c-${idx}`,
+        d: pathGen(feat) ?? '',
+      })),
+    };
+  }, []);
+
+  const activeNumericIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const g of geo) {
+      const numeric = ISO2_TO_NUMERIC[g.code.toUpperCase()];
+      if (numeric) ids.add(numeric);
+    }
+    return ids;
+  }, [geo]);
+
+  const projectedPins = useMemo(() => {
+    return geo
+      .map((g) => {
+        const pt = projection(coordsToLonLat(g.coords));
+        const x = pt ? pt[0] : g.coords[0] * MAP_WIDTH;
+        const y = pt ? pt[1] : g.coords[1] * MAP_HEIGHT;
+        const r = Math.max(6, Math.min(28, 6 + g.count * 1.5));
+        const tier = getTierMeta(g.threats);
+        return { geo: g, x, y, r, tier };
+      })
+      .sort((a, b) => a.geo.count - b.geo.count);
+  }, [geo, projection]);
+
+  const relayArcs = useMemo(() => {
+    if (projectedPins.length < 2) return [];
+    const primary = projectedPins[projectedPins.length - 1];
+    const arcs: string[] = [];
+    for (let i = 0; i < projectedPins.length - 1; i++) {
+      const target = projectedPins[i];
+      const mx = (primary.x + target.x) * 0.5;
+      const dist = Math.hypot(target.x - primary.x, target.y - primary.y);
+      const my = (primary.y + target.y) * 0.5 - Math.min(84, dist * 0.22);
+      arcs.push(`M ${primary.x.toFixed(1)} ${primary.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${target.x.toFixed(1)} ${target.y.toFixed(1)}`);
+    }
+    return arcs;
+  }, [projectedPins]);
+
+  const findingByDomain = useMemo(() => {
+    const map = new Map<string, FindingDto>();
+    for (const f of findings) {
+      map.set(f.domain, f);
+    }
+    return map;
+  }, [findings]);
+
+  const totalDomains = useMemo(
+    () => geo.reduce((sum, g) => sum + g.count, 0),
+    [geo]
+  );
+  const totalThreats = useMemo(
+    () => geo.reduce((sum, g) => sum + g.threats, 0),
+    [geo]
+  );
+
+  const computeTooltipPosition = (
+    clientX: number | null,
+    clientY: number | null,
+    svgX: number,
+    svgY: number
+  ) => {
+    const stageEl = stageRef.current;
+    const svgEl = svgRef.current;
+    if (!stageEl || !svgEl) return { left: 16, top: 16 };
+
+    const stageRect = stageEl.getBoundingClientRect();
+    const svgRect = svgEl.getBoundingClientRect();
+    if (!stageRect.width || !stageRect.height) return { left: 16, top: 16 };
+
+    let anchorX: number;
+    let anchorY: number;
+    if (clientX !== null && clientY !== null) {
+      anchorX = clientX - stageRect.left;
+      anchorY = clientY - stageRect.top;
+    } else {
+      anchorX = svgRect.left - stageRect.left + (svgX / MAP_WIDTH) * svgRect.width;
+      anchorY = svgRect.top - stageRect.top + (svgY / MAP_HEIGHT) * svgRect.height;
+    }
+
+    const tipW = tooltipRef.current?.offsetWidth || 240;
+    const tipH = tooltipRef.current?.offsetHeight || 116;
+    const pad = 10;
+    const offset = 14;
+
+    let left = anchorX + offset;
+    if (left + tipW + pad > stageRect.width) {
+      left = anchorX - tipW - offset;
+    }
+    left = Math.max(pad, Math.min(stageRect.width - tipW - pad, left));
+
+    let top = anchorY - tipH - offset;
+    if (top < pad) {
+      top = anchorY + offset;
+    }
+    top = Math.max(pad, Math.min(stageRect.height - tipH - pad, top));
+
+    return { left: Math.round(left), top: Math.round(top) };
+  };
+
+  const showTooltip = (
+    country: GeoPointDto,
+    svgX: number,
+    svgY: number,
+    clientX: number | null,
+    clientY: number | null
+  ) => {
+    const pos = computeTooltipPosition(clientX, clientY, svgX, svgY);
+    setTooltip({ country, left: pos.left, top: pos.top });
+  };
+
+  const hideTooltip = () => setTooltip(null);
+
+  const activeTier = tooltip ? getTierMeta(tooltip.country.threats) : null;
+
+  return (
+    <div className="d3-threat-map-wrap">
+      <div ref={stageRef} className="d3-world-map-stage">
+        <svg
+          ref={svgRef}
+          className="d3-world-svg"
+          viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label="D3 geographic distribution of detected lookalike domains"
+          onMouseLeave={hideTooltip}
+        >
+          <path d={spherePath} className="d3-map-sphere" />
+          <path d={graticulePath} className="d3-map-graticule" />
+
+          <g>
+            {countryFeatures.map((c) => (
+              <path
+                key={c.id}
+                d={c.d}
+                className={`d3-map-country${activeNumericIds.has(c.id) ? ' is-active' : ''}`}
+              />
+            ))}
+          </g>
+
+          <g>
+            {relayArcs.map((d, idx) => (
+              <path key={idx} d={d} className="d3-map-arc" />
+            ))}
+          </g>
+
+          <g id="country-pins">
+            {projectedPins.map(({ geo: g, x, y, r, tier }) => {
+              const isSelected = inspectedCountry?.code === g.code;
+              const threatWord =
+                g.threats > 3
+                  ? 'Critical threat cluster'
+                  : g.threats > 0
+                    ? 'Watch or high threat'
+                    : 'Low baseline';
+              return (
+                <g
+                  key={g.code}
+                  className={`d3-pin${isSelected ? ' is-selected' : ''}`}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`${g.name} (${g.code}): ${g.count} sites, ${g.threats} threats, ${threatWord}`}
+                  onMouseEnter={(e) => showTooltip(g, x, y, e.clientX, e.clientY)}
+                  onMouseMove={(e) => showTooltip(g, x, y, e.clientX, e.clientY)}
+                  onMouseLeave={hideTooltip}
+                  onFocus={() => showTooltip(g, x, y, null, null)}
+                  onBlur={hideTooltip}
+                  onClick={() => setInspectedCountry(g)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setInspectedCountry(g);
+                    }
+                  }}
+                >
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={r + 5}
+                    className={`d3-pin-halo ${tier.pinClass}`}
+                  />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={r}
+                    className={`d3-pin-circle ${tier.pinClass}`}
+                    opacity={0.88}
+                  />
+                  <text x={x} y={y - r - 6} textAnchor="middle" className="d3-pin-label">
+                    {g.code} · {g.count}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+
+        {geo.length === 0 && (
+          <div className="d3-geo-empty-overlay">
+            {statusMessage ?? 'No geographic IP attributions resolved for this scan yet.'}
+          </div>
+        )}
+
+        <div
+          ref={tooltipRef}
+          className={`d3-geo-tooltip${tooltip ? ' visible' : ''}`}
+          style={tooltip ? { left: `${tooltip.left}px`, top: `${tooltip.top}px` } : undefined}
+          role="tooltip"
+          aria-hidden={!tooltip}
+        >
+          {tooltip && activeTier && (
+            <>
+              <div className="d3-geo-tooltip-head">
+                <span className="d3-geo-tooltip-country">
+                  {tooltip.country.name} ({tooltip.country.code})
+                </span>
+                <span className={`d3-geo-tooltip-tier ${activeTier.tipClass}`}>
+                  {activeTier.label}
+                </span>
+              </div>
+              <div className="d3-geo-tooltip-stats">
+                <span className="d3-geo-tooltip-stat">
+                  <strong>{tooltip.country.count}</strong>{' '}
+                  {tooltip.country.count === 1 ? 'site' : 'sites'}
+                </span>
+                <span className="d3-geo-tooltip-stat">
+                  <strong>{tooltip.country.threats}</strong>{' '}
+                  {tooltip.country.threats === 1 ? 'active threat' : 'active threats'}
+                </span>
+              </div>
+              {tooltip.country.asns.length > 0 && (
+                <div className="d3-geo-tooltip-meta">
+                  ASN: {tooltip.country.asns.slice(0, 2).join(', ')}
+                </div>
+              )}
+              {tooltip.country.domains.length > 0 && (
+                <div className="d3-geo-tooltip-meta">
+                  Hosts: {tooltip.country.domains.slice(0, 2).join(', ')}
+                  {tooltip.country.domains.length > 2
+                    ? ` +${tooltip.country.domains.length - 2} more`
+                    : ''}
+                </div>
+              )}
+              <div className="d3-geo-tooltip-hint">Click pin for full dossier</div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="d3-geo-legend">
+        <div className="d3-legend-item">
+          <div className="d3-legend-dot is-crit" />
+          <span>Critical threat cluster</span>
+        </div>
+        <div className="d3-legend-item">
+          <div className="d3-legend-dot is-watch" />
+          <span>Watch / High</span>
+        </div>
+        <div className="d3-legend-item">
+          <div className="d3-legend-dot is-low" />
+          <span>Low / Baseline</span>
+        </div>
+        <div className="d3-legend-summary">
+          {geo.length} {geo.length === 1 ? 'country' : 'countries'} · {totalDomains} domains ·{' '}
+          {totalThreats} active threats
+        </div>
+      </div>
+
+      {inspectedCountry && (
+        <div className="d3-geo-inspector" role="region" aria-label="Selected country threat details">
+          <div className="d3-geo-inspector-head">
+            <strong className="d3-geo-inspector-title">
+              {inspectedCountry.name} ({inspectedCountry.code})
+            </strong>
+            <div className="d3-geo-inspector-meta">
+              <span className="d3-geo-inspector-badge">
+                {inspectedCountry.count} domains · {inspectedCountry.threats} threats
+              </span>
+              <button
+                type="button"
+                className="d3-geo-inspector-close"
+                onClick={() => setInspectedCountry(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+          <div className="d3-geo-inspector-asns">
+            ASNs: {inspectedCountry.asns.length > 0 ? inspectedCountry.asns.join(', ') : 'N/A'}
+          </div>
+          <div className="d3-geo-inspector-domains">
+            {inspectedCountry.domains.map((domainName) => {
+              const finding = findingByDomain.get(domainName);
+              return (
+                <div key={domainName} className="d3-geo-domain-item">
+                  <span>
+                    <DomainWithConfusables domain={domainName} />
+                  </span>
+                  {finding && (
+                    <span className={`d3-geo-domain-score tier-${finding.tier}`}>
+                      {finding.score}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

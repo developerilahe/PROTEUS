@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { createThreeDisposalService } from '../hooks/useThreeDisposal.ts';
 
 export interface ScrollDepthHandle {
   setScrollState: (progress: number, visibility: number) => void;
   setPointerNormalized: (nx: number, ny: number) => void;
+  setSuppressed: (suppressed: boolean) => void;
   dispose: () => void;
 }
 
@@ -50,6 +52,43 @@ const INSTANCE_SPECS: readonly InstanceSpec[] = [
   },
 ];
 
+interface FrontSpec {
+  baseX: number;
+  startY: number;
+  yTravel: number;
+  z: number;
+  scale: number;
+  phase: number;
+  rotX: number;
+  rotY: number;
+  rotZ: number;
+}
+
+const FRONT_SPECS: readonly FrontSpec[] = [
+  {
+    baseX: 5.0,
+    startY: -2.4,
+    yTravel: 5.2,
+    z: 1.1,
+    scale: 1.05,
+    phase: 0.7,
+    rotX: 0.16,
+    rotY: -0.22,
+    rotZ: 0.1,
+  },
+  {
+    baseX: -5.1,
+    startY: 2.3,
+    yTravel: -4.9,
+    z: 1.4,
+    scale: 0.92,
+    phase: 2.4,
+    rotX: -0.14,
+    rotY: 0.19,
+    rotZ: -0.09,
+  },
+];
+
 function detectSoftwareWebGL(): boolean {
   try {
     const c = document.createElement('canvas');
@@ -66,7 +105,8 @@ function detectSoftwareWebGL(): boolean {
 }
 
 export function createScrollDepthStage(
-  backContainer: HTMLElement
+  backContainer: HTMLElement,
+  frontContainer?: HTMLElement | null
 ): ScrollDepthHandle | null {
   const swGl = detectSoftwareWebGL();
   const maxDpr = swGl ? 1 : 1.5;
@@ -132,9 +172,84 @@ export function createScrollDepthStage(
   instancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(instancedMesh);
 
-  // ============================================================
-  // STATE INITIALIZATION (BEFORE RESIZE) & RESOURCE-SAFE LOOP
-  // ============================================================
+  // Selective, low-opacity foreground depth pass along viewport outer margins (skips when swGl)
+  let frontRenderer: THREE.WebGLRenderer | null = null;
+  let frontScene: THREE.Scene | null = null;
+  let frontCamera: THREE.PerspectiveCamera | null = null;
+  let frontEdgeGeo: THREE.EdgesGeometry | null = null;
+  let frontWireMat: THREE.LineBasicMaterial | null = null;
+  let frontCoreMat: THREE.MeshStandardMaterial | null = null;
+  const frontPrisms: THREE.Group[] = [];
+
+  if (frontContainer && !swGl) {
+    try {
+      frontRenderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+        stencil: false,
+        depth: true,
+      });
+      frontRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+      frontRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      frontRenderer.setClearColor(0x000000, 0);
+
+      const fCanvas = frontRenderer.domElement;
+      fCanvas.style.width = '100%';
+      fCanvas.style.height = '100%';
+      fCanvas.style.display = 'block';
+      fCanvas.setAttribute('aria-hidden', 'true');
+      frontContainer.appendChild(fCanvas);
+
+      frontScene = new THREE.Scene();
+      frontCamera = new THREE.PerspectiveCamera(40, 1, 0.5, 40);
+      frontCamera.position.set(0, 0, 8);
+
+      const fAmbient = new THREE.AmbientLight(0x94a3b8, 0.45);
+      const fRim = new THREE.DirectionalLight(0x38bdf8, 1.35);
+      fRim.position.set(5, 4, 6);
+      frontScene.add(fAmbient, fRim);
+
+      frontEdgeGeo = new THREE.EdgesGeometry(geometry, 12);
+      frontWireMat = new THREE.LineBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+      });
+      frontCoreMat = new THREE.MeshStandardMaterial({
+        color: 0x0b1526,
+        roughness: 0.24,
+        metalness: 0.84,
+        transparent: true,
+        opacity: 0.16,
+        flatShading: true,
+        depthWrite: false,
+      });
+
+      for (let i = 0; i < FRONT_SPECS.length; i++) {
+        const g = new THREE.Group();
+        const solid = new THREE.Mesh(geometry, frontCoreMat);
+        const wire = new THREE.LineSegments(frontEdgeGeo, frontWireMat);
+        g.add(solid, wire);
+        frontScene.add(g);
+        frontPrisms.push(g);
+      }
+    } catch {
+      frontRenderer?.dispose();
+      frontRenderer = null;
+      frontScene = null;
+      frontCamera = null;
+      frontEdgeGeo?.dispose();
+      frontEdgeGeo = null;
+      frontWireMat?.dispose();
+      frontWireMat = null;
+      frontCoreMat?.dispose();
+      frontCoreMat = null;
+      frontPrisms.length = 0;
+    }
+  }
+
   let reducedMotion =
     typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -145,6 +260,8 @@ export function createScrollDepthStage(
       : null;
 
   let docHidden = typeof document !== 'undefined' ? document.hidden : false;
+  let isStageIntersecting = true;
+  let suppressed = false;
   let targetScroll = 0;
   let currentScroll = 0;
   let targetVis = 0;
@@ -176,6 +293,13 @@ export function createScrollDepthStage(
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
+
+    if (frontRenderer && frontCamera) {
+      frontCamera.aspect = aspect;
+      frontCamera.updateProjectionMatrix();
+      frontRenderer.setPixelRatio(dpr);
+      frontRenderer.setSize(width, height, false);
+    }
   };
   resize();
 
@@ -187,25 +311,33 @@ export function createScrollDepthStage(
     window.addEventListener('resize', resize);
   }
 
+  const effectiveTargetVis = () => (suppressed ? 0 : targetVis);
+
   const renderFrame = (dt: number) => {
     if (disposed) return;
+
+    const goalVis = effectiveTargetVis();
 
     if (!reducedMotion) {
       elapsed += dt;
       currentScroll = THREE.MathUtils.damp(currentScroll, targetScroll, 5.8, dt);
-      currentVis = THREE.MathUtils.damp(currentVis, targetVis, 7.0, dt);
+      currentVis = THREE.MathUtils.damp(currentVis, goalVis, 7.0, dt);
       currentNx = THREE.MathUtils.damp(currentNx, targetNx, 3.8, dt);
       currentNy = THREE.MathUtils.damp(currentNy, targetNy, 3.8, dt);
     } else {
       currentScroll = targetScroll;
-      currentVis = targetVis;
+      currentVis = goalVis;
       currentNx = 0;
       currentNy = 0;
     }
 
-    const op = Math.round(currentVis * 1000) / 1000;
-    if (Math.abs(op - lastAppliedOp) >= 0.002) {
-      backContainer.style.opacity = op.toFixed(3);
+    const op = currentVis <= 0.002 ? 0 : Math.round(currentVis * 1000) / 1000;
+    if (Math.abs(op - lastAppliedOp) >= 0.002 || (op === 0 && lastAppliedOp !== 0)) {
+      const opStr = op.toFixed(3);
+      backContainer.style.opacity = opStr;
+      if (frontContainer) {
+        frontContainer.style.opacity = opStr;
+      }
       lastAppliedOp = op;
     }
 
@@ -248,11 +380,51 @@ export function createScrollDepthStage(
     instancedMesh.instanceMatrix.needsUpdate = true;
 
     renderer.render(scene, camera);
+
+    // Render subtle foreground outer-margin geometric pass in the same RAF frame
+    if (frontRenderer && frontScene && frontCamera && frontPrisms.length > 0 && width >= 640) {
+      frontCamera.position.set(currentNx * 0.65, -currentNy * 0.45, 8);
+      frontCamera.lookAt(0, 0, 0);
+
+      for (let i = 0; i < FRONT_SPECS.length; i++) {
+        const spec = FRONT_SPECS[i];
+        const prism = frontPrisms[i];
+        if (!prism) continue;
+
+        const swayX = reducedMotion ? 0 : Math.sin(elapsed * 0.28 + spec.phase) * 0.24;
+        const swayY = reducedMotion ? 0 : Math.cos(elapsed * 0.22 + spec.phase) * 0.18;
+        const fx =
+          spec.baseX * aspectFactor +
+          swayX +
+          (i === 0 ? -currentScroll * 0.9 : currentScroll * 0.85);
+        const fy = spec.startY + currentScroll * spec.yTravel + swayY;
+
+        prism.position.set(fx, fy, spec.z);
+        prism.rotation.set(
+          spec.phase + elapsed * spec.rotX + currentScroll * 2.1 + currentNy * 0.24,
+          spec.phase + elapsed * spec.rotY + currentScroll * 2.4 + currentNx * 0.28,
+          elapsed * spec.rotZ
+        );
+        prism.scale.setScalar(spec.scale * responsiveScale);
+      }
+
+      frontRenderer.render(frontScene, frontCamera);
+    }
   };
 
   renderFrame(0);
 
-  const shouldRun = () => !disposed && !docHidden && !reducedMotion;
+  const hasActiveMotion = () => {
+    const goalVis = effectiveTargetVis();
+    return goalVis > 0.002 || currentVis > 0.002;
+  };
+
+  const shouldRun = () =>
+    !disposed &&
+    !docHidden &&
+    !reducedMotion &&
+    isStageIntersecting &&
+    hasActiveMotion();
 
   const stopLoop = () => {
     if (rafId) {
@@ -262,14 +434,17 @@ export function createScrollDepthStage(
   };
 
   const tick = (now: number) => {
+    rafId = 0;
     if (!shouldRun()) {
-      rafId = 0;
+      renderFrame(0);
       return;
     }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
     lastTime = now;
     renderFrame(dt);
-    rafId = window.requestAnimationFrame(tick);
+    if (shouldRun()) {
+      rafId = window.requestAnimationFrame(tick);
+    }
   };
 
   const startLoop = () => {
@@ -277,6 +452,22 @@ export function createScrollDepthStage(
     lastTime = performance.now();
     rafId = window.requestAnimationFrame(tick);
   };
+
+  let intersectionObserver: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isStageIntersecting = entries[0]?.isIntersecting ?? true;
+        if (!isStageIntersecting) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObserver.observe(backContainer);
+  }
 
   const onMotionChange = (e: MediaQueryListEvent) => {
     reducedMotion = e.matches;
@@ -299,23 +490,43 @@ export function createScrollDepthStage(
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
-  startLoop();
-
   return {
     setScrollState(progress: number, visibility: number) {
       targetScroll = Math.max(0, Math.min(1, progress));
       targetVis = Math.max(0, Math.min(1, visibility));
       if (reducedMotion && !disposed && !docHidden) {
         renderFrame(0);
+      } else if (shouldRun()) {
+        startLoop();
       }
     },
     setPointerNormalized(nx: number, ny: number) {
       targetNx = Math.max(-1, Math.min(1, nx));
       targetNy = Math.max(-1, Math.min(1, ny));
     },
+    setSuppressed(nextSuppressed: boolean) {
+      if (suppressed === nextSuppressed) return;
+      suppressed = nextSuppressed;
+      if (suppressed) {
+        currentVis = 0;
+        if (lastAppliedOp !== 0) {
+          backContainer.style.opacity = '0.000';
+          if (frontContainer) {
+            frontContainer.style.opacity = '0.000';
+          }
+          lastAppliedOp = 0;
+        }
+        stopLoop();
+      } else if (reducedMotion && !disposed && !docHidden) {
+        renderFrame(0);
+      } else {
+        startLoop();
+      }
+    },
     dispose() {
       disposed = true;
       stopLoop();
+      intersectionObserver?.disconnect();
       motionMq?.removeEventListener('change', onMotionChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       if (resizeObserver) {
@@ -324,15 +535,27 @@ export function createScrollDepthStage(
         window.removeEventListener('resize', resize);
       }
 
-      geometry.dispose();
-      material.dispose();
-      instancedMesh.dispose();
-      renderer.dispose();
-      const gl = renderer.getContext();
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
-      if (canvas.parentElement === backContainer) {
-        backContainer.removeChild(canvas);
+      const disposal = createThreeDisposalService();
+      disposal.registerSceneTarget({
+        scene,
+        renderer,
+        geometries: [geometry],
+        materials: [material],
+        mountEl: backContainer,
+        loseContextOnDispose: true,
+      });
+      if (frontRenderer && frontScene) {
+        disposal.registerSceneTarget({
+          scene: frontScene,
+          renderer: frontRenderer,
+          geometries: frontEdgeGeo ? [frontEdgeGeo] : [],
+          materials: [frontWireMat, frontCoreMat],
+          mountEl: frontContainer ?? undefined,
+          loseContextOnDispose: true,
+        });
       }
+      instancedMesh.dispose();
+      disposal.disposeAll();
     },
   };
 }

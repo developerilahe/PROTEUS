@@ -764,13 +764,26 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .pin {
     cursor: pointer;
     outline: none;
-    transition: opacity 0.15s;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+        opacity 0.15s ease,
+        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.pin:hover,
+.pin:hover {
+    opacity: 0.96;
+    transform: scale(1.16);
+}
+:where(svg, .world-map-stage) .pin:focus-visible,
 .pin:focus-visible {
-    opacity: 0.92;
+    opacity: 1;
+    transform: scale(1.16);
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.72));
 }
 .pin:hover circle,
+:where(svg, .world-map-stage) .pin:focus-visible circle,
 .pin:focus-visible circle {
     stroke-width: 3.5;
 }

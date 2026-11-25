@@ -1,13 +1,20 @@
 /**
- * PROTEUS — High-Performance Architectural 3D Pipeline Walkthrough
- * Centralized O(1) spatial topology, shared geometry/MeshStandardMaterial pools,
- * pre-sampled Float32Array curve lookup tables, throttled raycasting & DOM
- * projection, instanced telemetry packets, and zero-GC render loop.
+ * PROTEUS — Studio-Grade Architectural 3D Pipeline Walkthrough
+ * Critically damped camera choreography (THREE.MathUtils.damp), pointer parallax,
+ * FogExp2 depth falloff, MeshPhysicalMaterial dark-obsidian chassis,
+ * restrained selective UnrealBloomPass post-processing, CatmullRomCurve3/TubeGeometry
+ * conduits, high-speed instanced signal streams with gate dispersion, and
+ * Raycaster node + connected-pathway interaction.
  */
 
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { createThreeDisposalService } from '../hooks/useThreeDisposal.ts';
 import {
   BRAND_PROFILES,
   CONDUIT_PATHS,
@@ -23,7 +30,6 @@ import {
   buildCurveSampleTable,
   clampStepIndex,
   computeArcPacketProgress,
-  computePointerParallaxOffset,
   createPipelineLookup,
   dampScalar,
   evalCurveSampleTable,
@@ -34,6 +40,8 @@ export { NODE_ANCHORS } from './scenario-data.js';
 // Pre-allocated scratch helpers (Zero-GC inside render/projection loops)
 const _vA = new THREE.Vector3();
 const _vB = new THREE.Vector3();
+const _vPerpA = new THREE.Vector3();
+const _vPerpB = new THREE.Vector3();
 const _vScale = new THREE.Vector3();
 const _vPrevParallax = new THREE.Vector3();
 const _vNextParallax = new THREE.Vector3();
@@ -41,27 +49,32 @@ const _qA = new THREE.Quaternion();
 const _m4 = new THREE.Matrix4();
 const _colorA = new THREE.Color();
 const _colorB = new THREE.Color();
+const _colorHdr = new THREE.Color();
 const _colorWhite = new THREE.Color(0xf6f7fb);
 const _up = new THREE.Vector3(0, 1, 0);
+const _altUp = new THREE.Vector3(1, 0, 0);
 const _rayHits = [];
 
 const PALETTE = {
   voidBg: 0x07080a,
-  slabBevel: 0x181f2b,
-  slateBody: 0x212938,
-  slateActive: 0x313d52,
-  slateDim: 0x11151d,
-  slateRecess: 0x090c11,
-  titaniumTrim: 0x6c7b95,
-  conduitMetal: 0x2c3648,
-  amber: 0xe5a93c,
+  slabBevel: 0x0e1118,
+  slateBody: 0x151921,
+  slateActive: 0x1f2735,
+  slateDim: 0x0b0e14,
+  slateRecess: 0x07080a,
+  titaniumTrim: 0x5c6b84,
+  conduitMetal: 0x1a212e,
+  monolithDark: 0x0b0e13,
+  amber: 0xf59e0b,
   rust: 0xe05858,
-  dropCoral: 0xe86b6b,
-  watch: 0xe5a93c,
-  slateBlue: 0x62a4e2,
-  mutedViolet: 0x9b7ede,
-  sage: 0x63ad88,
-  arcDim: 0x181e29,
+  dropCoral: 0xf87171,
+  dropDim: 0x33242b,
+  watch: 0xf59e0b,
+  slateBlue: 0x38bdf8,
+  mutedViolet: 0x818cf8,
+  sage: 0x34d399,
+  arcDim: 0x151a24,
+  tubeDim: 0x161c28,
 };
 
 const _dimBodyColor = new THREE.Color(PALETTE.slateDim);
@@ -70,6 +83,7 @@ const _hoverHaloColor = new THREE.Color(PALETTE.slateBlue);
 const _activeHaloColor = new THREE.Color(PALETTE.amber);
 const _driftColorIdle = new THREE.Color(PALETTE.mutedViolet);
 const _driftColorActive = new THREE.Color(PALETTE.dropCoral);
+const _dropDimColor = new THREE.Color(PALETTE.dropDim);
 
 function createRoundedRectShape(w, d, radius) {
   const hw = w * 0.5;
@@ -108,8 +122,8 @@ function createContactShadowTexture() {
     size / 2,
     size * 0.5
   );
-  grad.addColorStop(0, 'rgba(1, 2, 5, 0.9)');
-  grad.addColorStop(0.52, 'rgba(1, 2, 5, 0.46)');
+  grad.addColorStop(0, 'rgba(1, 2, 5, 0.92)');
+  grad.addColorStop(0.52, 'rgba(1, 2, 5, 0.48)');
   grad.addColorStop(1, 'rgba(1, 2, 5, 0.0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
@@ -128,12 +142,12 @@ function createArchitecturalDeckTexture(maxAnisotropy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#0f131b';
+  ctx.fillStyle = '#0c1017';
   ctx.fillRect(0, 0, size, size);
 
   const major = size / 8;
   const minor = size / 32;
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.042)';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 32; i++) {
     const p = i * minor + 0.5;
@@ -188,11 +202,11 @@ function createBrushedRoughnessMap(maxAnisotropy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = 'rgb(122, 122, 122)';
+  ctx.fillStyle = 'rgb(112, 112, 112)';
   ctx.fillRect(0, 0, size, size);
 
   for (let y = 0; y < size; y++) {
-    const v = 106 + ((y * 37) % 34);
+    const v = 96 + ((y * 37) % 32);
     ctx.fillStyle = `rgb(${v}, ${v}, ${v})`;
     ctx.fillRect(0, y, size, 1);
   }
@@ -252,7 +266,7 @@ function createTelemetryScreenTexture(maxAnisotropy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#090d14';
+  ctx.fillStyle = '#080c12';
   ctx.fillRect(0, 0, w, h);
 
   const heights = [0.42, 0.78, 0.55, 0.92, 0.64, 0.85, 0.48, 0.72, 0.96, 0.52, 0.68, 0.38];
@@ -266,9 +280,9 @@ function createTelemetryScreenTexture(maxAnisotropy) {
     ctx.fillRect(bx, h - 11 - bh, barW, bh);
   }
 
-  ctx.fillStyle = 'rgba(149, 155, 255, 0.55)';
+  ctx.fillStyle = 'rgba(149, 155, 255, 0.6)';
   ctx.fillRect(10, 9, 46, 2);
-  ctx.fillStyle = 'rgba(229, 169, 60, 0.7)';
+  ctx.fillStyle = 'rgba(229, 169, 60, 0.78)';
   ctx.fillRect(62, 9, 24, 2);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -391,11 +405,11 @@ export function createProteusScene3D(mountEl, options = {}) {
   }
 
   const getCappedDpr = () =>
-    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.voidBg);
-  scene.fog = new THREE.FogExp2(PALETTE.voidBg, 0.0085);
+  scene.fog = new THREE.FogExp2(PALETTE.voidBg, 0.0092);
 
   let viewportWidth = Math.max(320, mountEl.clientWidth || 1280);
   let viewportHeight = Math.max(320, mountEl.clientHeight || 720);
@@ -408,8 +422,8 @@ export function createProteusScene3D(mountEl, options = {}) {
   renderer.setPixelRatio(getCappedDpr());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  // Shadow-map render pass disabled cleanly; per-node & stage contact AO textures handle grounding
+  renderer.toneMappingExposure = 1.08;
+  // Shadow-map pass omitted cleanly; per-node & stage contact AO textures ground geometry
   renderer.shadowMap.enabled = false;
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%';
@@ -421,25 +435,29 @@ export function createProteusScene3D(mountEl, options = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.84;
+  scene.environmentIntensity = 0.78;
   pmrem.dispose();
 
-  // Calibrated 3-Point Studio Lighting + Dynamic Phase-Focus Light (Zero shadow-map passes)
-  const hemiLight = new THREE.HemisphereLight(0xc2d2f0, 0x07080a, 0.58);
+  // Calibrated Studio Rim & Key Lighting + Dynamic Phase & Hover Focus Lights
+  const hemiLight = new THREE.HemisphereLight(0xb8cae8, 0x07080a, 0.48);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.56);
+  const keyLight = new THREE.DirectionalLight(0xfff4e6, 1.52);
   keyLight.position.set(16, 28, 18);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7ea2dc, 1.05);
-  rimLight.position.set(-22, 16, -18);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.32);
+  rimLight.position.set(-24, 15, -20);
   scene.add(rimLight);
+
+  const archEdgeRim = new THREE.DirectionalLight(0x2563eb, 0.92);
+  archEdgeRim.position.set(22, 11, -22);
+  scene.add(archEdgeRim);
 
   const initFocusAnchor =
     pipelineLookup.nodeById.get(pipelineLookup.stepPlans[currentStepIndex].focusNodeId) ||
     NODE_ANCHORS.brandHQ;
-  const phaseLight = new THREE.PointLight(0x9caaff, 5.2, 20.0, 1.45);
+  const phaseLight = new THREE.PointLight(0x38bdf8, 5.6, 22.0, 1.45);
   phaseLight.position.set(initFocusAnchor.position[0], 5.6, initFocusAnchor.position[2]);
   scene.add(phaseLight);
   const targetPhaseLightPos = new THREE.Vector3(
@@ -447,6 +465,46 @@ export function createProteusScene3D(mountEl, options = {}) {
     5.6,
     initFocusAnchor.position[2]
   );
+
+  // Restrained selective bloom composer (hardware GL only, strictly above threshold)
+  let composer = null;
+  let renderPass = null;
+  let bloomPass = null;
+  let outputPass = null;
+  if (!isSoftwareGl && !prefersReducedMotion) {
+    try {
+      composer = new EffectComposer(renderer);
+      composer.setPixelRatio(getCappedDpr());
+      composer.setSize(viewportWidth, viewportHeight);
+      renderPass = new RenderPass(scene, camera);
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(
+          Math.max(160, Math.floor(viewportWidth * 0.5)),
+          Math.max(160, Math.floor(viewportHeight * 0.5))
+        ),
+        0.38,
+        0.36,
+        0.88
+      );
+      outputPass = new OutputPass();
+      composer.addPass(renderPass);
+      composer.addPass(bloomPass);
+      composer.addPass(outputPass);
+    } catch {
+      composer = null;
+      renderPass = null;
+      bloomPass = null;
+      outputPass = null;
+    }
+  }
+
+  function renderFrame() {
+    if (composer) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
+  }
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = !isSoftwareGl;
@@ -499,8 +557,8 @@ export function createProteusScene3D(mountEl, options = {}) {
       bevelEnabled: true,
       bevelThickness: bevel,
       bevelSize: bevel,
-      bevelSegments: 2,
-      curveSegments: 10,
+      bevelSegments: 1,
+      curveSegments: 6,
       steps: 1,
     });
     geo.rotateX(-Math.PI / 2);
@@ -551,8 +609,8 @@ export function createProteusScene3D(mountEl, options = {}) {
       bevelEnabled: true,
       bevelThickness: bevel,
       bevelSize: bevel,
-      bevelSegments: 2,
-      curveSegments: 10,
+      bevelSegments: 1,
+      curveSegments: 6,
       steps: 1,
     });
     geo.rotateX(-Math.PI / 2);
@@ -572,63 +630,80 @@ export function createProteusScene3D(mountEl, options = {}) {
   const shadowTex = trackT(createContactShadowTexture());
   const moteTex = trackT(createSoftParticleTexture());
 
-  // Lightweight shared MeshStandardMaterial library (zero expensive clearcoat passes)
+  // Tactile Dark-Obsidian MeshPhysicalMaterial library (#07080A - #151921)
   const matSlabBevel = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       color: PALETTE.slabBevel,
-      roughness: 0.46,
+      roughness: 0.34,
       roughnessMap: brushedRoughTex,
-      metalness: 0.42,
+      metalness: 0.58,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.18,
+      reflectivity: 0.85,
     })
   );
   const matSlateBase = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       color: PALETTE.slateBody,
-      roughness: 0.42,
+      roughness: 0.28,
       roughnessMap: brushedRoughTex,
-      metalness: 0.4,
+      metalness: 0.54,
+      clearcoat: 0.78,
+      clearcoatRoughness: 0.16,
+      reflectivity: 0.88,
     })
   );
   const matRecess = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       color: PALETTE.slateRecess,
-      roughness: 0.84,
-      metalness: 0.16,
+      roughness: 0.72,
+      metalness: 0.24,
+      clearcoat: 0.24,
+      clearcoatRoughness: 0.36,
     })
   );
   const matTrimMetal = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       color: PALETTE.titaniumTrim,
-      roughness: 0.25,
+      roughness: 0.21,
       roughnessMap: brushedRoughTex,
-      metalness: 0.86,
+      metalness: 0.88,
+      clearcoat: 0.84,
+      clearcoatRoughness: 0.12,
+      reflectivity: 0.92,
     })
   );
   const matConduit = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       color: PALETTE.conduitMetal,
-      roughness: 0.36,
-      metalness: 0.7,
+      roughness: 0.3,
+      metalness: 0.74,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.18,
     })
   );
   const matSmokedGlass = trackM(
-    new THREE.MeshStandardMaterial({
-      color: 0x1e2c42,
-      roughness: 0.14,
-      metalness: 0.22,
+    new THREE.MeshPhysicalMaterial({
+      color: 0x162235,
+      roughness: 0.08,
+      metalness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.46,
       depthWrite: false,
     })
   );
   const matScreen = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       map: screenTex,
-      roughness: 0.22,
-      metalness: 0.12,
+      roughness: 0.18,
+      metalness: 0.14,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08,
       emissive: new THREE.Color(0xffffff),
       emissiveMap: screenTex,
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.72,
     })
   );
   const sharedContactShadowMat = shadowTex
@@ -636,7 +711,7 @@ export function createProteusScene3D(mountEl, options = {}) {
         new THREE.MeshBasicMaterial({
           map: shadowTex,
           transparent: true,
-          opacity: 0.74,
+          opacity: 0.76,
           depthWrite: false,
         })
       )
@@ -646,29 +721,74 @@ export function createProteusScene3D(mountEl, options = {}) {
 
   const makeAccentMat = (hex) =>
     trackM(
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: hex,
-        roughness: 0.28,
-        metalness: 0.45,
+        roughness: 0.22,
+        metalness: 0.4,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.12,
         emissive: new THREE.Color(hex),
-        emissiveIntensity: 0.28,
+        emissiveIntensity: 0.42,
       })
     );
 
   // =========================================================================
-  // ARCHITECTURAL STAGE + INFINITE ATMOSPHERIC FLOOR GRID + CONDUIT BUSES
+  // ARCHITECTURAL STAGE + DEPTH MONOLITHS + FLOOR GRID + CONDUIT BUSES
   // =========================================================================
   const worldFloorMat = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       map: worldFloorTex,
-      roughness: 0.94,
-      metalness: 0.04,
+      roughness: 0.88,
+      metalness: 0.08,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.45,
     })
   );
   const worldFloor = new THREE.Mesh(trackG(new THREE.PlaneGeometry(180, 180)), worldFloorMat);
   worldFloor.rotation.x = -Math.PI / 2;
   worldFloor.position.set(0.3, -0.62, 0.2);
   scene.add(worldFloor);
+
+  // Low-profile grounded obsidian horizon markers for subtle spatial depth (no vertical slab bars)
+  {
+    const horizonSpecs = [
+      [-28, -17.5, 2.4, 0.14],
+      [-15, -20.5, 3.0, 0.14],
+      [0, -21.5, 3.4, 0.16],
+      [15, -20.0, 2.8, 0.14],
+      [28, -17.0, 2.4, 0.14],
+    ];
+    const horizonDiscMat = trackM(
+      new THREE.MeshPhysicalMaterial({
+        color: PALETTE.monolithDark,
+        roughness: 0.42,
+        metalness: 0.68,
+        clearcoat: 0.54,
+        clearcoatRoughness: 0.24,
+      })
+    );
+    for (let i = 0; i < horizonSpecs.length; i++) {
+      const [hx, hz, hRad, hHeight] = horizonSpecs[i];
+      const padGeo = trackG(new THREE.CylinderGeometry(hRad * 0.92, hRad, hHeight, 18));
+      const pad = new THREE.Mesh(padGeo, horizonDiscMat);
+      pad.position.set(hx, -0.58, hz);
+      scene.add(pad);
+    }
+
+    const horizonRimGeo = trackG(new THREE.TorusGeometry(27, 0.032, 6, 64));
+    const horizonRimMat = trackM(
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.2,
+        depthWrite: false,
+      })
+    );
+    const horizonRim = new THREE.Mesh(horizonRimGeo, horizonRimMat);
+    horizonRim.rotation.x = Math.PI * 0.5;
+    horizonRim.position.set(0.3, -0.56, 0.2);
+    scene.add(horizonRim);
+  }
 
   if (sharedContactShadowMat) {
     const stageShadow = new THREE.Mesh(sharedContactShadowPlaneGeo, sharedContactShadowMat);
@@ -700,7 +820,7 @@ export function createProteusScene3D(mountEl, options = {}) {
   scene.add(slabChassis);
 
   const slabTopShape = createRoundedRectShape(43.4, 18.0, 0.82);
-  const slabTopGeo = trackG(new THREE.ShapeGeometry(slabTopShape, 12));
+  const slabTopGeo = trackG(new THREE.ShapeGeometry(slabTopShape, 6));
   slabTopGeo.rotateX(-Math.PI / 2);
   const posAttr = slabTopGeo.attributes.position;
   const uvArr = new Float32Array(posAttr.count * 2);
@@ -711,11 +831,13 @@ export function createProteusScene3D(mountEl, options = {}) {
   slabTopGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
 
   const slabTopMat = trackM(
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       map: deckTex,
-      roughness: 0.72,
+      roughness: 0.56,
       roughnessMap: brushedRoughTex,
-      metalness: 0.18,
+      metalness: 0.26,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.28,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -738,7 +860,7 @@ export function createProteusScene3D(mountEl, options = {}) {
   for (let i = 0; i < CONDUIT_PATHS.length; i++) {
     const pts = CONDUIT_PATHS[i];
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-    const tubeGeo = trackG(new THREE.TubeGeometry(curve, 36, 0.042, 8, false));
+    const tubeGeo = trackG(new THREE.TubeGeometry(curve, 24, 0.042, 6, false));
     const conduitMesh = new THREE.Mesh(tubeGeo, matConduit);
     scene.add(conduitMesh);
   }
@@ -807,10 +929,10 @@ export function createProteusScene3D(mountEl, options = {}) {
     moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
     const moteMat = trackM(
       new THREE.PointsMaterial({
-        size: 0.16,
+        size: 0.15,
         map: moteTex,
         transparent: true,
-        opacity: 0.34,
+        opacity: 0.28,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       })
@@ -839,7 +961,7 @@ export function createProteusScene3D(mountEl, options = {}) {
     prevExportAnimating: false,
   };
 
-  const haloRingGeo = trackG(new THREE.RingGeometry(1.72, 1.84, 48));
+  const haloRingGeo = trackG(new THREE.RingGeometry(1.72, 1.84, 32));
 
   function registerNode(anchor, proxyDims, shadowSize = 4.4) {
     const root = new THREE.Group();
@@ -1562,18 +1684,20 @@ export function createProteusScene3D(mountEl, options = {}) {
   }
 
   // =========================================================================
-  // PRE-SAMPLED DIRECTIONAL ARCS & INSTANCED BATCHES (ZERO RUNTIME CURVE EVAL)
+  // 3D CATMULL-ROM TUBE PATHWAYS & HIGH-SPEED INSTANCED SIGNAL PACKETS
   // =========================================================================
   const DOTS_PER_ARC = 28;
-  const totalDots = PIPELINE_EDGES.length * DOTS_PER_ARC;
+  const STREAM_PACKETS_PER_ARC = 3;
   const totalArcs = PIPELINE_EDGES.length;
+  const totalDots = totalArcs * DOTS_PER_ARC;
+  const totalStreamPackets = totalArcs * STREAM_PACKETS_PER_ARC;
 
-  const dotSphereGeo = trackG(new THREE.SphereGeometry(0.04, 10, 8));
+  const dotSphereGeo = trackG(new THREE.SphereGeometry(0.036, 10, 8));
   const dotBatchMat = trackM(
     new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.88,
       toneMapped: false,
     })
   );
@@ -1581,12 +1705,12 @@ export function createProteusScene3D(mountEl, options = {}) {
   allDotsInstanced.frustumCulled = false;
   scene.add(allDotsInstanced);
 
-  const arrowHeadGeo = trackG(new THREE.ConeGeometry(0.125, 0.34, 14));
+  const arrowHeadGeo = trackG(new THREE.ConeGeometry(0.118, 0.32, 14));
   const arrowBatchMat = trackM(
     new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.94,
       toneMapped: false,
     })
   );
@@ -1594,7 +1718,7 @@ export function createProteusScene3D(mountEl, options = {}) {
   allArrowsInstanced.frustumCulled = false;
   scene.add(allArrowsInstanced);
 
-  const pulseGeo = trackG(new THREE.ConeGeometry(0.11, 0.3, 14));
+  const pulseGeo = trackG(new THREE.ConeGeometry(0.105, 0.28, 14));
   const pulseBatchMat = trackM(
     new THREE.MeshBasicMaterial({
       color: 0xffffff,
@@ -1604,6 +1728,20 @@ export function createProteusScene3D(mountEl, options = {}) {
   const allPulsesInstanced = trackI(new THREE.InstancedMesh(pulseGeo, pulseBatchMat, totalArcs));
   allPulsesInstanced.frustumCulled = false;
   scene.add(allPulsesInstanced);
+
+  // High-speed streamlined telemetry packets flowing continuously along curves
+  const streamPacketGeo = trackG(new THREE.CylinderGeometry(0.032, 0.056, 0.24, 10));
+  const streamPacketMat = trackM(
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      toneMapped: false,
+    })
+  );
+  const allStreamPacketsInstanced = trackI(
+    new THREE.InstancedMesh(streamPacketGeo, streamPacketMat, totalStreamPackets)
+  );
+  allStreamPacketsInstanced.frustumCulled = false;
+  scene.add(allStreamPacketsInstanced);
 
   const arcList = new Array(totalArcs);
   const dotSampleTmp = new THREE.Vector3();
@@ -1626,6 +1764,24 @@ export function createProteusScene3D(mountEl, options = {}) {
       },
       64
     );
+
+    // Physical dark-obsidian spline conduit + translucent emissive signal sheath
+    const outerTubeGeo = trackG(new THREE.TubeGeometry(curve, 36, 0.028, 6, false));
+    const outerTubeMesh = new THREE.Mesh(outerTubeGeo, matConduit);
+    scene.add(outerTubeMesh);
+
+    const glowTubeGeo = trackG(new THREE.TubeGeometry(curve, 36, 0.052, 8, false));
+    const glowTubeMat = trackM(
+      new THREE.MeshBasicMaterial({
+        color: PALETTE.tubeDim,
+        transparent: true,
+        opacity: 0.09,
+        depthWrite: false,
+        toneMapped: false,
+      })
+    );
+    const glowTubeMesh = new THREE.Mesh(glowTubeGeo, glowTubeMat);
+    scene.add(glowTubeMesh);
 
     const dotPoints = new Array(DOTS_PER_ARC);
     const dotU = new Float32Array(DOTS_PER_ARC);
@@ -1657,14 +1813,24 @@ export function createProteusScene3D(mountEl, options = {}) {
     allPulsesInstanced.setMatrixAt(arcIdx, _m4);
     allPulsesInstanced.setColorAt(arcIdx, _colorWhite);
 
+    for (let s = 0; s < STREAM_PACKETS_PER_ARC; s++) {
+      const sIdx = arcIdx * STREAM_PACKETS_PER_ARC + s;
+      allStreamPacketsInstanced.setMatrixAt(sIdx, _m4);
+      allStreamPacketsInstanced.setColorAt(sIdx, _colorWhite);
+    }
+
     arcList[arcIdx] = {
       id: spec.id,
+      from: spec.from,
+      to: spec.to,
       arcIdx,
       curveTable,
+      glowTubeMat,
       dotPoints,
       dotU,
       baseColor: new THREE.Color(spec.color),
       dimColor: new THREE.Color(PALETTE.arcDim),
+      tubeDimColor: new THREE.Color(PALETTE.tubeDim),
       activeWeight: 1,
       prevWeight: -1,
       prevWaveQuant: -999,
@@ -1674,6 +1840,7 @@ export function createProteusScene3D(mountEl, options = {}) {
       prevPulseScale: -1,
       prevPulseVis: false,
       prevPulseColorSet: false,
+      streamActive: false,
     };
   }
 
@@ -1683,6 +1850,10 @@ export function createProteusScene3D(mountEl, options = {}) {
   if (allArrowsInstanced.instanceColor) allArrowsInstanced.instanceColor.needsUpdate = true;
   allPulsesInstanced.instanceMatrix.needsUpdate = true;
   if (allPulsesInstanced.instanceColor) allPulsesInstanced.instanceColor.needsUpdate = true;
+  allStreamPacketsInstanced.instanceMatrix.needsUpdate = true;
+  if (allStreamPacketsInstanced.instanceColor) {
+    allStreamPacketsInstanced.instanceColor.needsUpdate = true;
+  }
 
   // =========================================================================
   // PRE-ALLOCATED PROJECTION BUFFERS (ZERO-ALLOC IN TICK)
@@ -1756,7 +1927,7 @@ export function createProteusScene3D(mountEl, options = {}) {
     targetCamPos.set(...s.camera.position);
     targetLookAt.set(...s.camera.target);
     camTransition = true;
-    lastFrameMs = performance.now();
+    timer.reset();
     requestRender();
   }
 
@@ -1856,7 +2027,10 @@ export function createProteusScene3D(mountEl, options = {}) {
   let loopQueued = false;
   let isVisible = true;
   let isPageHidden = typeof document !== 'undefined' ? document.hidden : false;
-  let lastFrameMs = performance.now();
+  const timer = new THREE.Timer();
+  if (typeof document !== 'undefined') {
+    timer.connect(document);
+  }
   let lastProjectMs = 0;
 
   function afterDraw(cb) {
@@ -1993,14 +2167,15 @@ export function createProteusScene3D(mountEl, options = {}) {
       camera.position.sub(_vPrevParallax);
     }
 
+    // Critically damped camera transitions via THREE.MathUtils.damp
     if (camTransition) {
       const k = 4.8;
-      camera.position.x = dampScalar(camera.position.x, targetCamPos.x, k, delta);
-      camera.position.y = dampScalar(camera.position.y, targetCamPos.y, k, delta);
-      camera.position.z = dampScalar(camera.position.z, targetCamPos.z, k, delta);
-      controls.target.x = dampScalar(controls.target.x, targetLookAt.x, k, delta);
-      controls.target.y = dampScalar(controls.target.y, targetLookAt.y, k, delta);
-      controls.target.z = dampScalar(controls.target.z, targetLookAt.z, k, delta);
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamPos.x, k, delta);
+      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamPos.y, k, delta);
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamPos.z, k, delta);
+      controls.target.x = THREE.MathUtils.damp(controls.target.x, targetLookAt.x, k, delta);
+      controls.target.y = THREE.MathUtils.damp(controls.target.y, targetLookAt.y, k, delta);
+      controls.target.z = THREE.MathUtils.damp(controls.target.z, targetLookAt.z, k, delta);
       if (
         camera.position.distanceToSquared(targetCamPos) < 0.002 &&
         controls.target.distanceToSquared(targetLookAt) < 0.002
@@ -2010,20 +2185,33 @@ export function createProteusScene3D(mountEl, options = {}) {
     }
     controls.update();
 
-    if (Math.abs(phaseLight.position.x - targetPhaseLightPos.x) > 0.002) {
-      phaseLight.position.x = dampScalar(phaseLight.position.x, targetPhaseLightPos.x, 5.2, delta);
+    const hoveredAnchor = hoveredNodeId ? nodes.get(hoveredNodeId)?.anchor : null;
+    const lightTargetX = hoveredAnchor ? hoveredAnchor.position[0] : targetPhaseLightPos.x;
+    const lightTargetZ = hoveredAnchor ? hoveredAnchor.position[2] : targetPhaseLightPos.z;
+    if (Math.abs(phaseLight.position.x - lightTargetX) > 0.002) {
+      phaseLight.position.x = THREE.MathUtils.damp(phaseLight.position.x, lightTargetX, 5.6, delta);
     }
-    if (Math.abs(phaseLight.position.z - targetPhaseLightPos.z) > 0.002) {
-      phaseLight.position.z = dampScalar(phaseLight.position.z, targetPhaseLightPos.z, 5.2, delta);
+    if (Math.abs(phaseLight.position.z - lightTargetZ) > 0.002) {
+      phaseLight.position.z = THREE.MathUtils.damp(phaseLight.position.z, lightTargetZ, 5.6, delta);
     }
 
-    const desiredParallax = computePointerParallaxOffset(
-      userDragging ? 0 : pointerNdcTarget.x,
-      userDragging ? 0 : pointerNdcTarget.y,
-      { maxX: 0.36, maxY: 0.18, reducedMotion: prefersReducedMotion }
+    const parallaxBlocked = prefersReducedMotion || userDragging;
+    const clampedNdcX = pointerNdcTarget.x < -1 ? -1 : pointerNdcTarget.x > 1 ? 1 : pointerNdcTarget.x;
+    const clampedNdcY = pointerNdcTarget.y < -1 ? -1 : pointerNdcTarget.y > 1 ? 1 : pointerNdcTarget.y;
+    const desiredParallaxX = parallaxBlocked ? 0 : clampedNdcX * 0.42;
+    const desiredParallaxY = parallaxBlocked ? 0 : clampedNdcY * 0.22;
+    pointerParallaxCurrent.x = THREE.MathUtils.damp(
+      pointerParallaxCurrent.x,
+      desiredParallaxX,
+      5.8,
+      delta
     );
-    pointerParallaxCurrent.x = dampScalar(pointerParallaxCurrent.x, desiredParallax.x, 6.0, delta);
-    pointerParallaxCurrent.y = dampScalar(pointerParallaxCurrent.y, desiredParallax.y, 6.0, delta);
+    pointerParallaxCurrent.y = THREE.MathUtils.damp(
+      pointerParallaxCurrent.y,
+      desiredParallaxY,
+      5.8,
+      delta
+    );
     if (!userDragging) {
       _vNextParallax.set(pointerParallaxCurrent.x, pointerParallaxCurrent.y, 0);
       camera.position.add(_vNextParallax);
@@ -2031,13 +2219,13 @@ export function createProteusScene3D(mountEl, options = {}) {
 
     const focusNodeIdx = plan.focusNodeIndex;
 
-    // O(1) array-indexed node active/hover transitions (skip untouched nodes when settled)
+    // O(1) array-indexed node active/hover transitions + selective HDR emissive boost
     for (let i = 0; i < nodeList.length; i++) {
       const rec = nodeList[i];
       const isActive = plan.activeNodeMask[i] === 1;
       const isPrimaryFocus = i === focusNodeIdx;
       const isHovered = hoveredNodeId === rec.anchor.id;
-      const targetW = isHovered ? 1.0 : isPrimaryFocus ? 1.0 : isActive ? 0.85 : 0.11;
+      const targetW = isHovered ? 1.0 : isPrimaryFocus ? 1.0 : isActive ? 0.85 : 0.12;
 
       rec.activeWeight = dampScalar(rec.activeWeight, targetW, 6.5, delta);
       rec.hoverWeight = dampScalar(rec.hoverWeight, isHovered ? 1.0 : 0.0, 10.0, delta);
@@ -2053,16 +2241,16 @@ export function createProteusScene3D(mountEl, options = {}) {
       rec.prevHoverWeight = rec.hoverWeight;
       rec.prevIsHovered = isHovered;
 
-      const scaleFactor = 1.0 + rec.hoverWeight * 0.032;
+      const scaleFactor = 1.0 + rec.hoverWeight * 0.036;
       rec.root.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
       if (rec.haloRing && rec.haloMat) {
-        const activeOpacity = isPrimaryFocus ? 0.65 : isActive ? 0.32 : 0.0;
-        const ringHighlight = Math.max(activeOpacity, rec.hoverWeight * 0.9);
+        const activeOpacity = isPrimaryFocus ? 0.68 : isActive ? 0.34 : 0.0;
+        const ringHighlight = Math.max(activeOpacity, rec.hoverWeight * 0.92);
         rec.haloMat.opacity = dampScalar(rec.haloMat.opacity, ringHighlight, 7.5, delta);
         _colorA.copy(isHovered ? _hoverHaloColor : _activeHaloColor);
         rec.haloMat.color.lerp(_colorA, Math.min(1, delta * 8));
-        const haloScale = isHovered ? 1.09 : isPrimaryFocus ? 1.04 : isActive ? 0.96 : 0.84;
+        const haloScale = isHovered ? 1.1 : isPrimaryFocus ? 1.04 : isActive ? 0.96 : 0.84;
         if (Math.abs(haloScale - rec.prevHaloScale) > 0.001) {
           rec.haloRing.scale.set(haloScale, haloScale, 1);
           rec.prevHaloScale = haloScale;
@@ -2074,8 +2262,8 @@ export function createProteusScene3D(mountEl, options = {}) {
       }
       for (let a = 0; a < rec.accentMats.length; a++) {
         const am = rec.accentMats[a];
-        const base = rec.baseEmissives.get(am) ?? 0.25;
-        const boost = isHovered ? 2.1 : isPrimaryFocus ? 1.85 : 1.35;
+        const base = rec.baseEmissives.get(am) ?? 0.42;
+        const boost = isHovered ? 3.2 : isPrimaryFocus ? 2.65 : 1.75;
         am.emissiveIntensity = base * THREE.MathUtils.lerp(0.08, boost, rec.activeWeight);
       }
     }
@@ -2119,6 +2307,9 @@ export function createProteusScene3D(mountEl, options = {}) {
         }
         if (finColorDirty || stepElapsed < 0.05) {
           _colorA.copy(_dimBodyColor).lerp(fin.capColor, permWeight);
+          if (permWeight > 0.5) {
+            _colorA.multiplyScalar(1.0 + (permWeight - 0.5) * 0.7);
+          }
           animHandles.permFinInstancedCap.setColorAt(fin.idx, _colorA);
           finColorDirty = true;
         }
@@ -2134,7 +2325,7 @@ export function createProteusScene3D(mountEl, options = {}) {
     }
 
     if (animHandles.relaySweepRing && plan.activeNodeMask[5] === 1 && !prefersReducedMotion) {
-      animHandles.relaySweepRing.rotation.y += delta * 0.16;
+      animHandles.relaySweepRing.rotation.y += delta * 0.18;
     }
 
     if (animHandles.driftStackGroup && animHandles.driftFlagMat) {
@@ -2164,15 +2355,15 @@ export function createProteusScene3D(mountEl, options = {}) {
       for (let i = 0; i < animHandles.osintBayMats.length; i++) {
         if (isExportActive) {
           const phase = (stepElapsed * 1.4) % 4;
-          animHandles.osintBayMats[i].emissiveIntensity = Math.abs(phase - i) < 0.85 ? 0.68 : 0.18;
+          animHandles.osintBayMats[i].emissiveIntensity = Math.abs(phase - i) < 0.85 ? 1.25 : 0.28;
         } else {
-          animHandles.osintBayMats[i].emissiveIntensity = 0.28;
+          animHandles.osintBayMats[i].emissiveIntensity = 0.42;
         }
       }
       animHandles.prevExportAnimating = isExportActive;
     }
 
-    // Instanced directional dots, arrows, and moving signal pulses (Zero curve sampling)
+    // 3D CatmullRom TubeGeometry pathways, directional dots, arrows & high-speed packet streams
     const legDuration = 1.65;
     const dwellDuration = 1.55;
     const totalCycle = Math.max(legDuration, plan.pipelineEdgeCount * legDuration + dwellDuration);
@@ -2185,12 +2376,25 @@ export function createProteusScene3D(mountEl, options = {}) {
     let arrowsColorDirty = false;
     let pulsesMatrixDirty = false;
     let pulsesColorDirty = false;
+    let streamMatrixDirty = false;
+    let streamColorDirty = false;
 
     for (let i = 0; i < arcList.length; i++) {
       const arc = arcList[i];
-      const isActive = plan.activeEdgeMask[i] === 1;
-      const targetW = isActive ? 1.0 : 0.06;
-      arc.activeWeight = dampScalar(arc.activeWeight, targetW, 7.0, delta);
+      const isStepActive = plan.activeEdgeMask[i] === 1;
+      const isHoverConnected =
+        hoveredNodeId !== null && (arc.from === hoveredNodeId || arc.to === hoveredNodeId);
+      const isHighlighted = isStepActive || isHoverConnected;
+
+      const targetW = isHoverConnected ? 1.0 : isStepActive ? 0.92 : 0.06;
+      arc.activeWeight = dampScalar(arc.activeWeight, targetW, 7.2, delta);
+
+      // Update TubeGeometry glowing pathway sheath smoothly
+      const targetTubeOpacity = isHoverConnected ? 0.56 : isStepActive ? 0.34 : 0.07;
+      arc.glowTubeMat.opacity = dampScalar(arc.glowTubeMat.opacity, targetTubeOpacity, 7.5, delta);
+      _colorA.copy(arc.tubeDimColor).lerp(arc.baseColor, arc.activeWeight);
+      if (isHoverConnected) _colorA.lerp(_colorWhite, 0.28);
+      arc.glowTubeMat.color.copy(_colorA);
 
       const weightChanged = Math.abs(arc.activeWeight - arc.prevWeight) > 0.002;
       if (weightChanged) {
@@ -2201,32 +2405,35 @@ export function createProteusScene3D(mountEl, options = {}) {
       }
 
       const kindCode = plan.edgeKind[i]; // 0 = flow, 1 = handoff, 2 = drop
-      const isDropArc = kindCode === 2;
+      const isDropArc = kindCode === 2 || arc.id === 'arc-actor-gate-drop';
       const wavePos =
-        !isActive || prefersReducedMotion
+        !isHighlighted || prefersReducedMotion
           ? -1
           : isDropArc
-            ? Math.min(1, stepElapsed / 1.35) * 0.9
-            : ((stepElapsed * 0.72) % 1.0) * 0.9;
+            ? Math.min(1, (stepElapsed * 0.85) % 1.0) * 0.9
+            : ((stepElapsed * 0.88) % 1.0) * 0.9;
       const waveQuant = Math.round(wavePos * 120);
       const waveMoved = waveQuant !== arc.prevWaveQuant;
 
-      if (weightChanged || (isActive && waveMoved)) {
+      if (weightChanged || (isHighlighted && waveMoved)) {
         arc.prevWaveQuant = waveQuant;
         for (let dIdx = 0; dIdx < DOTS_PER_ARC; dIdx++) {
           const instIdx = arc.arcIdx * DOTS_PER_ARC + dIdx;
           const pt = arc.dotPoints[dIdx];
           const u = arc.dotU[dIdx];
 
-          let s = isActive ? 1.0 : 0.74;
+          let s = isHighlighted ? 1.0 : 0.7;
           _colorA.copy(arc.dimColor).lerp(arc.baseColor, arc.activeWeight);
 
-          if (isActive && !prefersReducedMotion && wavePos >= 0) {
+          if (isHighlighted && !prefersReducedMotion && wavePos >= 0) {
             const dist = Math.abs(u - wavePos);
-            if (dist < 0.14) {
-              const boost = 1 - dist / 0.14;
-              s = 1.0 + boost * 0.45;
-              _colorA.lerp(_colorWhite, boost * 0.5);
+            if (dist < 0.15) {
+              const boost = 1 - dist / 0.15;
+              s = 1.0 + boost * 0.5;
+              _colorA.lerp(_colorWhite, boost * 0.55);
+              if (isHoverConnected || isStepActive) {
+                _colorA.multiplyScalar(1.0 + boost * 0.65);
+              }
             }
           }
 
@@ -2241,7 +2448,59 @@ export function createProteusScene3D(mountEl, options = {}) {
         }
       }
 
-      if (!isActive) {
+      // Continuous high-speed stream packets along CatmullRom pathways
+      if (isHighlighted && !prefersReducedMotion) {
+        arc.streamActive = true;
+        const speed = isDropArc ? 0.58 : isHoverConnected ? 0.95 : 0.78;
+        for (let sIdx = 0; sIdx < STREAM_PACKETS_PER_ARC; sIdx++) {
+          const globalIdx = arc.arcIdx * STREAM_PACKETS_PER_ARC + sIdx;
+          const u = 0.06 + (((stepElapsed * speed + sIdx / STREAM_PACKETS_PER_ARC) % 1.0) * 0.88);
+          evalCurveSampleTable(arc.curveTable, u, _vA, _vB);
+          _qA.setFromUnitVectors(_up, _vB);
+
+          let pktScale = isHoverConnected ? 1.18 : 1.0;
+          if (isDropArc) {
+            // Disperse & dim benign/NXDOMAIN noise past the telemetry gate
+            const disperse = Math.max(0, (u - 0.34) / 0.66);
+            if (disperse > 0) {
+              const refVec = Math.abs(_vB.y) < 0.9 ? _up : _altUp;
+              _vPerpA.crossVectors(_vB, refVec).normalize();
+              _vPerpB.crossVectors(_vB, _vPerpA).normalize();
+              const angle = sIdx * 2.094 + u * 8.0;
+              const rad = disperse * 0.38;
+              _vA.addScaledVector(_vPerpA, Math.cos(angle) * rad);
+              _vA.addScaledVector(_vPerpB, Math.sin(angle) * rad * 0.65);
+            }
+            pktScale *= 1.0 - disperse * 0.72;
+            _colorHdr.copy(arc.baseColor).lerp(_dropDimColor, disperse * 0.85);
+            _colorHdr.multiplyScalar(Math.max(0.22, 1.35 - disperse * 1.1));
+          } else {
+            const envelope = Math.sin(clamp01((u - 0.06) / 0.88) * Math.PI);
+            pktScale *= 0.72 + envelope * 0.52;
+            _colorHdr.copy(arc.baseColor).lerp(_colorWhite, 0.58);
+            _colorHdr.multiplyScalar(isHoverConnected ? 1.9 : 1.55);
+          }
+
+          _vScale.set(pktScale, pktScale, pktScale);
+          _m4.compose(_vA, _qA, _vScale);
+          allStreamPacketsInstanced.setMatrixAt(globalIdx, _m4);
+          allStreamPacketsInstanced.setColorAt(globalIdx, _colorHdr);
+        }
+        streamMatrixDirty = true;
+        streamColorDirty = true;
+      } else if (arc.streamActive) {
+        arc.streamActive = false;
+        _vScale.set(0, 0, 0);
+        _vA.set(0, -10, 0);
+        _qA.identity();
+        _m4.compose(_vA, _qA, _vScale);
+        for (let sIdx = 0; sIdx < STREAM_PACKETS_PER_ARC; sIdx++) {
+          allStreamPacketsInstanced.setMatrixAt(arc.arcIdx * STREAM_PACKETS_PER_ARC + sIdx, _m4);
+        }
+        streamMatrixDirty = true;
+      }
+
+      if (!isStepActive) {
         arc.packetVisible = false;
         if (arc.prevPulseVis) {
           arc.prevPulseVis = false;
@@ -2292,6 +2551,7 @@ export function createProteusScene3D(mountEl, options = {}) {
 
           if (!arc.prevPulseColorSet) {
             _colorB.copy(arc.baseColor).lerp(_colorWhite, isDropArc ? 0.2 : 0.65);
+            if (!isDropArc) _colorB.multiplyScalar(1.45);
             allPulsesInstanced.setColorAt(arc.arcIdx, _colorB);
             arc.prevPulseColorSet = true;
             pulsesColorDirty = true;
@@ -2315,6 +2575,14 @@ export function createProteusScene3D(mountEl, options = {}) {
     if (arrowsColorDirty && allArrowsInstanced.instanceColor) allArrowsInstanced.instanceColor.needsUpdate = true;
     if (pulsesMatrixDirty) allPulsesInstanced.instanceMatrix.needsUpdate = true;
     if (pulsesColorDirty && allPulsesInstanced.instanceColor) allPulsesInstanced.instanceColor.needsUpdate = true;
+    if (streamMatrixDirty) allStreamPacketsInstanced.instanceMatrix.needsUpdate = true;
+    if (streamColorDirty && allStreamPacketsInstanced.instanceColor) {
+      allStreamPacketsInstanced.instanceColor.needsUpdate = true;
+    }
+  }
+
+  function clamp01(v) {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
   }
 
   function pauseLoop() {
@@ -2329,16 +2597,16 @@ export function createProteusScene3D(mountEl, options = {}) {
     frameId = requestAnimationFrame(tick);
   }
 
-  function tick() {
+  function tick(timestamp) {
     loopQueued = false;
     if (disposed || isPageHidden || !isVisible) return;
-    const now = performance.now();
-    const delta = Math.min(0.033, Math.max(0.001, (now - lastFrameMs) / 1000));
-    lastFrameMs = now;
+    timer.update(timestamp);
+    const delta = Math.min(0.033, Math.max(0.001, timer.getDelta()));
+    const elapsedMs = timer.getElapsed() * 1000;
 
     stepScene(delta);
-    renderer.render(scene, camera);
-    projectOverlayCoords(now);
+    renderFrame();
+    projectOverlayCoords(elapsedMs);
 
     if (isVisible && !isPageHidden && (!prefersReducedMotion || camTransition)) {
       if (isSoftwareGl) {
@@ -2352,9 +2620,10 @@ export function createProteusScene3D(mountEl, options = {}) {
   }
 
   if (!isSoftwareGl) renderer.compile(scene, camera);
+  timer.reset();
   stepScene(0.016);
-  renderer.render(scene, camera);
-  projectOverlayCoords(performance.now());
+  renderFrame();
+  projectOverlayCoords(0);
   if (!prefersReducedMotion && !isPageHidden && isVisible) requestRender();
 
   function onVisibilityChange() {
@@ -2362,7 +2631,7 @@ export function createProteusScene3D(mountEl, options = {}) {
     if (isPageHidden) {
       pauseLoop();
     } else if (isVisible) {
-      lastFrameMs = performance.now();
+      timer.reset();
       requestRender();
     }
   }
@@ -2376,8 +2645,19 @@ export function createProteusScene3D(mountEl, options = {}) {
       viewportHeight = Math.max(320, Math.floor(entry.contentRect.height));
       camera.aspect = viewportWidth / viewportHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(getCappedDpr());
+      const dpr = getCappedDpr();
+      renderer.setPixelRatio(dpr);
       renderer.setSize(viewportWidth, viewportHeight);
+      if (composer) {
+        composer.setPixelRatio(dpr);
+        composer.setSize(viewportWidth, viewportHeight);
+      }
+      if (bloomPass) {
+        bloomPass.resolution.set(
+          Math.max(160, Math.floor(viewportWidth * 0.5)),
+          Math.max(160, Math.floor(viewportHeight * 0.5))
+        );
+      }
       invalidateCanvasRect();
       projectionDirty = true;
       requestRender();
@@ -2385,16 +2665,21 @@ export function createProteusScene3D(mountEl, options = {}) {
   });
   resizeObserver.observe(mountEl);
 
-  const intersectionObserver = new IntersectionObserver((entries) => {
-    isVisible = entries[0]?.isIntersecting ?? true;
-    if (!isVisible) {
-      pauseLoop();
-    } else if (!isPageHidden) {
-      lastFrameMs = performance.now();
-      projectionDirty = true;
-      requestRender();
-    }
-  });
+  const intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      const nextVisible = entries[0]?.isIntersecting ?? true;
+      if (nextVisible === isVisible) return;
+      isVisible = nextVisible;
+      if (!isVisible) {
+        pauseLoop();
+      } else if (!isPageHidden) {
+        timer.reset();
+        projectionDirty = true;
+        requestRender();
+      }
+    },
+    { threshold: 0.02 }
+  );
   intersectionObserver.observe(mountEl);
 
   function onContextLost(e) {
@@ -2402,7 +2687,7 @@ export function createProteusScene3D(mountEl, options = {}) {
     pauseLoop();
   }
   function onContextRestored() {
-    lastFrameMs = performance.now();
+    timer.reset();
     projectionDirty = true;
     requestRender();
   }
@@ -2416,6 +2701,8 @@ export function createProteusScene3D(mountEl, options = {}) {
     dispose() {
       disposed = true;
       pauseLoop();
+      timer.disconnect();
+      timer.dispose();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       if (typeof document !== 'undefined') {
@@ -2431,19 +2718,23 @@ export function createProteusScene3D(mountEl, options = {}) {
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      const disposal = createThreeDisposalService();
       for (let i = 0; i < instancedMeshes.length; i++) {
         instancedMeshes[i].dispose?.();
       }
-      geoSet.forEach((g) => g.dispose());
-      matSet.forEach((m) => m.dispose());
-      texSet.forEach((t) => t.dispose());
+      disposal.registerSceneTarget({
+        scene,
+        renderer,
+        composer,
+        passes: [renderPass, bloomPass, outputPass],
+        geometries: Array.from(geoSet),
+        materials: Array.from(matSet),
+        textures: [...Array.from(texSet), envTex],
+        mountEl,
+      });
       slabCache.clear();
       frameCache.clear();
-      envTex.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === mountEl) {
-        mountEl.removeChild(renderer.domElement);
-      }
+      disposal.disposeAll();
     },
   };
 }

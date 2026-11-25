@@ -12,6 +12,7 @@
     "preview": "npm --prefix frontend run preview",
     "start": "npm --prefix frontend run preview -- --host 0.0.0.0 --port 3000",
     "lint": "npm --prefix frontend run lint",
-    "test": "npm --prefix frontend run test"
+    "test": "npm --prefix frontend run test",
+    "setup:backend": "sh -c 'if command -v pip3 >/dev/null 2>&1; then pip3 install -r requirements.txt; elif command -v pip >/dev/null 2>&1; then pip install -r requirements.txt; else echo \"Python/pip3 not installed in this container; frontend Vite runtime does not require it.\"; fi'"
   }
 }

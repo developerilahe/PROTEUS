@@ -11,6 +11,13 @@
   border-radius: 6px;
 }
 
+.org-switcher:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.78);
+  border-color: #38bdf8;
+}
+
 .org-page {
   max-width: 1180px;
   margin: 0 auto;

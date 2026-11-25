@@ -1,8 +1,16 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link } from '../app/router.tsx';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { OrganizationSwitcher } from '../app/organizations/OrganizationSwitcher.tsx';
+import { useFocusTracking } from '../app/hooks/useFocusTracking.ts';
 
 export type PublicHeaderRoute = 'home' | 'briefing' | 'other';
 
@@ -69,6 +77,16 @@ export function SiteStickyHeader({
   const [menuOpen, setMenuOpen] = useState(false);
   const [settled, setSettled] = useState<boolean>(() => !isHome);
 
+  const headerScopeRef = useRef<HTMLElement | null>(null);
+  const navListRef = useRef<HTMLElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
+  const menuToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  const { keyboardNavMode, isScopeFocused: headerFocusActive } = useFocusTracking({
+    scopeRef: headerScopeRef,
+    activeClassName: 'is-focused',
+  });
+
   useEffect(() => {
     setMenuOpen(false);
   }, [route]);
@@ -121,13 +139,43 @@ export function SiteStickyHeader({
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenuOpen(false);
+        window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!menuOpen || !keyboardNavMode) return;
+    const firstLink = mobileDrawerRef.current?.querySelector<HTMLElement>('a, button');
+    firstLink?.focus();
+  }, [menuOpen, keyboardNavMode]);
+
   const closeMenu = () => setMenuOpen(false);
+
+  const handleDesktopNavKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    const links = Array.from(
+      navListRef.current?.querySelectorAll<HTMLElement>('a.voxel-how-link') ?? []
+    );
+    if (links.length === 0) return;
+    const activeIndex = links.indexOf(e.target as HTMLElement);
+    if (activeIndex === -1) return;
+
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') nextIndex = (activeIndex + 1) % links.length;
+    else if (e.key === 'ArrowLeft') nextIndex = (activeIndex - 1 + links.length) % links.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = links.length - 1;
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      links[nextIndex].focus();
+    }
+  };
 
   const renderLinks = (isMobile: boolean) => {
     const linkClass = isMobile ? 'voxel-mobile-link' : 'voxel-how-link';
@@ -232,11 +280,19 @@ export function SiteStickyHeader({
   const headerClass = [
     'proteus-site-header',
     isHome ? 'is-home' : 'is-docked',
-    settled || menuOpen ? 'is-settled' : 'is-floating',
-  ].join(' ');
+    settled || menuOpen || headerFocusActive ? 'is-settled' : 'is-floating',
+    headerFocusActive && keyboardNavMode ? 'is-keyboard-focus' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <header className={headerClass} role="banner">
+    <header
+      ref={headerScopeRef}
+      className={headerClass}
+      role="banner"
+      data-focus-mode={keyboardNavMode ? 'keyboard' : 'pointer'}
+    >
       <div className="proteus-site-header-inner">
         <a
           href="/"
@@ -247,11 +303,17 @@ export function SiteStickyHeader({
             onNavigateHome();
           }}
           title="PROTEUS Home"
+          aria-current={isHome ? 'page' : undefined}
         >
           PROTEUS
         </a>
 
-        <nav className="voxel-nav-links" aria-label="Primary navigation">
+        <nav
+          ref={navListRef}
+          className="voxel-nav-links"
+          aria-label="Primary navigation"
+          onKeyDown={handleDesktopNavKeyDown}
+        >
           {renderLinks(false)}
         </nav>
 
@@ -272,10 +334,12 @@ export function SiteStickyHeader({
             <AccountControls />
           </div>
           <button
+            ref={menuToggleRef}
             type="button"
             className="voxel-menu-toggle"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
+            aria-controls="proteus-mobile-drawer"
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
@@ -284,7 +348,11 @@ export function SiteStickyHeader({
       </div>
 
       {menuOpen && (
-        <div className="voxel-mobile-drawer">
+        <div
+          id="proteus-mobile-drawer"
+          ref={mobileDrawerRef}
+          className="voxel-mobile-drawer"
+        >
           <nav className="voxel-mobile-nav" aria-label="Mobile navigation">
             {renderLinks(true)}
           </nav>

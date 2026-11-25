@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
 import type { FindingDto, GeoPointDto } from '../types/proteus-api.ts';
@@ -99,6 +99,20 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
     DEMO_EXAMPLE_SCAN.findings[0].domain
   );
   const [inspectedCountry, setInspectedCountry] = useState<GeoPointDto | null>(null);
+  const viewTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const viewTabs: DemoTab[] = ['map', 'domains', 'servers'];
+
+  const handleViewTabKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % viewTabs.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + viewTabs.length) % viewTabs.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = viewTabs.length - 1;
+    if (nextIdx === null) return;
+    e.preventDefault();
+    setTab(viewTabs[nextIdx]);
+    viewTabRefs.current[nextIdx]?.focus();
+  };
 
   const findings = DEMO_EXAMPLE_SCAN.findings;
   const activeFinding =
@@ -172,29 +186,41 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
             <div className="specimen-head-actions">
               <div className="specimen-view-switch" role="tablist" aria-label="Specimen views">
                 <button
+                  ref={(el) => {
+                    viewTabRefs.current[0] = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={tab === 'map'}
                   className={`specimen-view-btn ${tab === 'map' ? 'is-active' : ''}`}
                   onClick={() => setTab('map')}
+                  onKeyDown={(e) => handleViewTabKeyDown(e, 0)}
                 >
                   Threat Map
                 </button>
                 <button
+                  ref={(el) => {
+                    viewTabRefs.current[1] = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={tab === 'domains'}
                   className={`specimen-view-btn ${tab === 'domains' ? 'is-active' : ''}`}
                   onClick={() => setTab('domains')}
+                  onKeyDown={(e) => handleViewTabKeyDown(e, 1)}
                 >
                   Candidates
                 </button>
                 <button
+                  ref={(el) => {
+                    viewTabRefs.current[2] = el;
+                  }}
                   type="button"
                   role="tab"
                   aria-selected={tab === 'servers'}
                   className={`specimen-view-btn ${tab === 'servers' ? 'is-active' : ''}`}
                   onClick={() => setTab('servers')}
+                  onKeyDown={(e) => handleViewTabKeyDown(e, 2)}
                 >
                   Servers
                 </button>

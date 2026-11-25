@@ -6,6 +6,7 @@ import type { Geometry } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import worldAtlas from 'world-atlas/countries-50m.json';
 import type { GeoPointDto } from '../../types/proteus-api.ts';
+import { createThreeDisposalService } from '../../hooks/useThreeDisposal.ts';
 
 export interface GlobeSceneCallbacks {
   onSelectCountry: (country: GeoPointDto) => void;
@@ -1195,6 +1196,8 @@ export function createThreatGlobe(
       window.clearTimeout(frameId);
       frameId = 0;
     }
+    renderBusy = false;
+    renderDirty = false;
   }
 
   function afterDraw(cb: () => void) {
@@ -1490,31 +1493,38 @@ export function createThreatGlobe(
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
 
       clearMarkersAndArcs();
-      hitSphereGeo.dispose();
-      hitSphereMat.dispose();
-      reticleGeo.dispose();
-      pulseGeo.dispose();
-      needleGeo.dispose();
-      coreGeo.dispose();
-      pulsePointMat.dispose();
-      pulsePointTexture?.dispose();
-
-      sphereGeo.dispose();
-      sphereMat.dispose();
-      globeTexture.dispose();
-      bumpTexture.dispose();
-      roughTexture.dispose();
-      atmoGeo.dispose();
-      atmoMat.dispose();
-      ring1Geo.dispose();
-      ring1Mat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      const disposal = createThreeDisposalService();
+      disposal.registerSceneTarget({
+        scene,
+        renderer,
+        geometries: [
+          hitSphereGeo,
+          reticleGeo,
+          pulseGeo,
+          needleGeo,
+          coreGeo,
+          sphereGeo,
+          atmoGeo,
+          ring1Geo,
+          starGeo,
+        ],
+        materials: [
+          hitSphereMat,
+          pulsePointMat,
+          sphereMat,
+          atmoMat,
+          ring1Mat,
+          starMat,
+        ],
+        textures: [
+          pulsePointTexture,
+          globeTexture,
+          bumpTexture,
+          roughTexture,
+        ],
+        mountEl: container,
+      });
+      disposal.disposeAll();
     },
   };
 }

@@ -3,6 +3,7 @@ import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import type { FindingDto, GeoPointDto, SignalDto } from '../../types/proteus-api.ts';
 import { DomainWithConfusables, getPrimaryIp } from './shared.tsx';
 import { createThreatGlobe, type GlobeSceneHandle } from './globeScene.ts';
+import { useThreeDisposal } from '../../hooks/useThreeDisposal.ts';
 
 interface WorldThreatMapProps {
   geo: GeoPointDto[];
@@ -105,6 +106,7 @@ export function WorldThreatMap({
   const globeMountRef = useRef<HTMLDivElement | null>(null);
   const globeRef = useRef<GlobeSceneHandle | null>(null);
   const initialFocusAppliedRef = useRef<boolean>(false);
+  const disposal = useThreeDisposal();
 
   const [hoveredCountry, setHoveredCountry] = useState<GeoPointDto | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
@@ -120,15 +122,6 @@ export function WorldThreatMap({
     onSelectDomain,
     hasFindings: Boolean(findings && findings.length > 0),
   };
-
-  const sortedGeo = useMemo(
-    () =>
-      [...geo].sort((a, b) => {
-        if (b.threats !== a.threats) return b.threats - a.threats;
-        return b.count - a.count;
-      }),
-    [geo]
-  );
 
   const totalMapped = useMemo(
     () => geo.reduce((sum, g) => sum + g.count, 0),
@@ -164,19 +157,20 @@ export function WorldThreatMap({
     });
 
     globeRef.current = handle;
+    const unregisterGlobe = disposal.registerHandle(handle);
     if (inspectedCountry) {
       handle.focusCountry(inspectedCountry, false);
       initialFocusAppliedRef.current = true;
     }
 
     return () => {
-      handle.dispose();
+      unregisterGlobe();
       globeRef.current = null;
       initialFocusAppliedRef.current = false;
     };
     // Mount WebGL globe once; dynamic geo & selection sync via effects below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [disposal]);
 
   useEffect(() => {
     globeRef.current?.setGeoData(geo);
@@ -260,6 +254,12 @@ export function WorldThreatMap({
         inspectedCountry?.count === 1 ? 'Target' : 'Targets'
       }`;
 
+  const getRegionTier = (region: GeoPointDto): 'Critical' | 'Watch' | 'Low' => {
+    if (region.threats >= 2) return 'Critical';
+    if (region.threats === 1 || region.count >= 2) return 'Watch';
+    return 'Low';
+  };
+
   return (
     <div id="map-geo" className="map-pane active">
       <div
@@ -287,47 +287,62 @@ export function WorldThreatMap({
           )}
         </div>
 
-        {/* BORDERLESS EDITORIAL HUD (Zero dark cards, zero boxes, zero verbose slop) */}
+        {/* BORDERLESS EDITORIAL HUD */}
         {!inspectedCountry ? (
           <>
-            <aside className="hud-zone hud-tl" aria-label="Mapped regions">
-              <div className="hud-rule-head">
-                <span className="hud-kicker">ACTIVE REGIONS</span>
-                <span className="hud-count">{sortedGeo.length}</span>
-              </div>
-
-              {sortedGeo.length === 0 ? (
-                <div className="hud-empty">No regions mapped</div>
-              ) : (
-                <div className="hud-line-list">
-                  {sortedGeo.map((g) => {
-                    const isHovered = hoveredCountry?.code === g.code;
+            {geo.length > 0 && (
+              <aside className="hud-zone hud-tl" aria-label="Mapped threat regions">
+                <div className="hud-rule-head">
+                  <span className="hud-kicker">REGIONS</span>
+                  <span className="hud-count">{geo.length}</span>
+                </div>
+                <div className="hud-line-list" role="listbox" aria-label="Select region">
+                  {geo.map((region) => {
+                    const isHovered = hoveredCountry?.code === region.code;
+                    const regionTier = getRegionTier(region);
                     return (
                       <button
-                        key={g.code}
+                        key={region.code}
                         type="button"
+                        role="option"
+                        aria-selected={false}
+                        aria-label={`${region.name} (${region.code}), ${regionTier} tier, ${region.count} ${
+                          region.count === 1 ? 'domain' : 'domains'
+                        }${region.threats > 0 ? `, ${region.threats} active` : ''}`}
                         className={`hud-line-btn ${isHovered ? 'is-hovered' : ''}`}
                         onMouseEnter={() => {
-                          setHoveredCountry(g);
-                          globeRef.current?.setHoveredCode(g.code);
+                          setHoveredCountry(region);
+                          globeRef.current?.setHoveredCode(region.code);
                         }}
                         onMouseLeave={() => {
                           setHoveredCountry(null);
                           globeRef.current?.setHoveredCode(null);
                         }}
-                        onClick={() => selectCountryAndSync(g)}
+                        onFocus={() => {
+                          setHoveredCountry(region);
+                          globeRef.current?.setHoveredCode(region.code);
+                        }}
+                        onBlur={() => {
+                          setHoveredCountry(null);
+                          globeRef.current?.setHoveredCode(null);
+                        }}
+                        onClick={() => selectCountryAndSync(region)}
                       >
                         <span className="hud-region-label">
-                          <span className="hud-region-code">{g.code}</span>
-                          <span className="hud-region-name">{g.name}</span>
+                          <span
+                            className={`hud-tier-pin is-${regionTier.toLowerCase()}`}
+                            aria-hidden="true"
+                          />
+                          <span className="hud-region-code">{region.code}</span>
+                          <span className="hud-region-name">{region.name}</span>
                         </span>
-                        <span className="hud-region-num">{g.count}</span>
+                        <span className="hud-region-num">{region.count}</span>
                       </button>
                     );
                   })}
                 </div>
-              )}
-            </aside>
+              </aside>
+            )}
 
             <div className="hud-zone hud-tr hud-align-right" aria-live="polite">
               {activeReadout ? (
@@ -351,27 +366,26 @@ export function WorldThreatMap({
               )}
             </div>
 
-            <div className="hud-zone hud-bl">
-              <div className="hud-legend-line">
-                <span className="hud-legend-item">
+            <div className="hud-zone hud-bl" aria-label="Risk tier legend">
+              <div className="geo-legend">
+                <span className="geo-legend-item">
                   <span className="hud-beacon-dot is-crit" aria-hidden="true" />
                   <span>Critical</span>
                 </span>
-                <span className="hud-legend-item">
-                  <span className="hud-beacon-dot is-active" aria-hidden="true" />
-                  <span>Active</span>
+                <span className="geo-legend-item">
+                  <span className="hud-beacon-dot is-watch" aria-hidden="true" />
+                  <span>Watch</span>
                 </span>
-                <span className="hud-legend-item">
-                  <span className="hud-relay-line" aria-hidden="true" />
-                  <span>Relay</span>
+                <span className="geo-legend-item">
+                  <span className="hud-beacon-dot is-low" aria-hidden="true" />
+                  <span>Low</span>
                 </span>
               </div>
-              <div className="hud-subtle-hint">Drag to orbit · Select beacon</div>
             </div>
           </>
         ) : (
           <>
-            {/* Top-Left: Region Header + Clickable Target Domains */}
+            {/* Top-Left: Region Switcher + Clickable Target Domains */}
             <aside
               key={`tl-${inspectedCountry.code}`}
               className="hud-zone hud-tl"
@@ -386,14 +400,45 @@ export function WorldThreatMap({
                   className="hud-reset-link"
                   onClick={handleResetView}
                   title="Return to globe overview"
+                  aria-label="Return to global infrastructure overview"
                 >
                   <RotateCcw size={11} aria-hidden="true" />
                   <span>Overview</span>
                 </button>
               </div>
 
+              {geo.length > 1 && (
+                <div
+                  className="hud-region-switcher"
+                  role="group"
+                  aria-label="Switch active region"
+                >
+                  {geo.map((region) => {
+                    const isRegionActive = region.code === inspectedCountry.code;
+                    const regionTier = getRegionTier(region);
+                    return (
+                      <button
+                        key={region.code}
+                        type="button"
+                        aria-pressed={isRegionActive}
+                        aria-label={`Switch region to ${region.name} (${region.code}), ${regionTier} tier, ${region.count} targets`}
+                        title={`${region.name} (${region.count})`}
+                        className={`hud-region-switch-btn ${isRegionActive ? 'is-active' : ''}`}
+                        onMouseEnter={() => globeRef.current?.setHoveredCode(region.code)}
+                        onMouseLeave={() => globeRef.current?.setHoveredCode(null)}
+                        onClick={() => selectCountryAndSync(region)}
+                      >
+                        {region.code}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
               <div className="hud-line-list" role="listbox" aria-label="Mapped domains">
                 {inspectedCountry.domains.map((d) => {
+                  const matchedFinding = findings?.find((f) => f.domain === d);
+                  const tierLabel = matchedFinding ? formatRiskLabel(matchedFinding.tier) : 'OBSERVED';
                   const isCurrent = activeFinding
                     ? activeFinding.domain === d
                     : inspectedCountry.domains[0] === d;
@@ -403,6 +448,9 @@ export function WorldThreatMap({
                       type="button"
                       role="option"
                       aria-selected={isCurrent}
+                      aria-label={`Inspect ${d}, ${tierLabel} tier${
+                        matchedFinding ? `, risk score ${matchedFinding.score}` : ''
+                      }`}
                       className={`hud-line-btn ${isCurrent ? 'is-active' : ''}`}
                       onClick={() => onSelectDomain(d)}
                     >
@@ -416,81 +464,116 @@ export function WorldThreatMap({
               </div>
             </aside>
 
-            {/* Top-Right: Active Domain & Risk */}
-            <div
+            {/* Top-Right: Unified Sharp Dark-Obsidian Telemetry Callout (Full IP, ASN, TLS, Risk & Tags) */}
+            <aside
               key={`tr-${inspectedCountry.code}-${activeFinding?.domain ?? 'summary'}`}
-              className="hud-zone hud-tr hud-align-right"
+              className="hud-zone hud-tr hud-telemetry-callout"
+              aria-label="Selected target telemetry"
               aria-live="polite"
             >
               {activeFinding ? (
                 <>
-                  <div className="hud-domain-display">
-                    <DomainWithConfusables domain={activeFinding.domain} />
+                  <div className="hud-callout-head">
+                    <div className="hud-callout-identity">
+                      <span className="hud-callout-kicker">
+                        {inspectedCountry.code} · TARGET TELEMETRY
+                      </span>
+                      <div className="hud-domain-display">
+                        <DomainWithConfusables domain={activeFinding.domain} />
+                      </div>
+                    </div>
+                    <div className="hud-risk-line">
+                      <span className="hud-risk-score" data-tier={activeFinding.tier}>
+                        {activeFinding.score}
+                      </span>
+                      <span className="hud-risk-tag" data-tier={activeFinding.tier}>
+                        {formatRiskLabel(activeFinding.tier)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="hud-risk-line">
-                    <span className="hud-risk-score" data-tier={activeFinding.tier}>
-                      {activeFinding.score}
-                    </span>
-                    <span className="hud-risk-tag" data-tier={activeFinding.tier}>
-                      {formatRiskLabel(activeFinding.tier)}
-                    </span>
+
+                  <dl className="hud-callout-specs">
+                    <div className="hud-callout-spec-row">
+                      <dt>IP</dt>
+                      <dd className="hud-spec-primary">{primaryIp}</dd>
+                    </div>
+                    <div className="hud-callout-spec-row">
+                      <dt>ASN</dt>
+                      <dd className="hud-spec-secondary">{asnLine}</dd>
+                    </div>
+                    <div className="hud-callout-spec-row">
+                      <dt>TLS</dt>
+                      <dd className="hud-spec-tertiary">{tlsAgeLine}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="hud-callout-tags" aria-label="Classification signals">
+                    {(signalTags.length > 0 ? signalTags : ['Active Node']).map((tag) => (
+                      <span key={tag} className="hud-signal-tag">
+                        {tag}
+                      </span>
+                    ))}
                   </div>
+
                   {onOpenDossier && (
-                    <button
-                      type="button"
-                      className="hud-dossier-link"
-                      onClick={() => onOpenDossier(activeFinding.domain)}
-                    >
-                      <span>Open Dossier</span>
-                      <ArrowUpRight size={12} aria-hidden="true" />
-                    </button>
+                    <div className="hud-callout-actions">
+                      <button
+                        type="button"
+                        className="hud-dossier-link"
+                        onClick={() => onOpenDossier(activeFinding.domain)}
+                      >
+                        <span>Open Dossier</span>
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </button>
+                    </div>
                   )}
                 </>
               ) : (
                 <>
-                  <div className="hud-domain-display">{inspectedCountry.name}</div>
-                  <div className="hud-risk-line">
-                    <span className="hud-risk-score" data-tier="HIGH">
-                      {inspectedCountry.threats}
-                    </span>
-                    <span className="hud-risk-tag" data-tier="HIGH">
-                      ACTIVE
-                    </span>
+                  <div className="hud-callout-head">
+                    <div className="hud-callout-identity">
+                      <span className="hud-callout-kicker">{inspectedCountry.code} · REGION</span>
+                      <div className="hud-domain-display">{inspectedCountry.name}</div>
+                    </div>
+                    <div className="hud-risk-line">
+                      <span className="hud-risk-score" data-tier="HIGH">
+                        {inspectedCountry.threats}
+                      </span>
+                      <span className="hud-risk-tag" data-tier="HIGH">
+                        ACTIVE
+                      </span>
+                    </div>
                   </div>
+                  <dl className="hud-callout-specs">
+                    <div className="hud-callout-spec-row">
+                      <dt>ASN</dt>
+                      <dd className="hud-spec-secondary">{asnLine}</dd>
+                    </div>
+                    <div className="hud-callout-spec-row">
+                      <dt>SCOPE</dt>
+                      <dd className="hud-spec-tertiary">{tlsAgeLine}</dd>
+                    </div>
+                  </dl>
                 </>
               )}
-            </div>
+            </aside>
 
-            {/* Bottom-Left: Infrastructure Spec (3 Clean Lines Only) */}
-            <div
-              key={`bl-${inspectedCountry.code}-${activeFinding?.domain ?? 'spec'}`}
-              className="hud-zone hud-bl"
-            >
-              <div className="hud-spec-lines">
-                <div className="hud-spec-primary">{primaryIp}</div>
-                <div className="hud-spec-secondary">{asnLine}</div>
-                <div className="hud-spec-tertiary">{tlsAgeLine}</div>
+            {/* Bottom-Left: Borderless Compact Tier Legend */}
+            <div className="hud-zone hud-bl" aria-label="Risk tier legend">
+              <div className="geo-legend">
+                <span className="geo-legend-item">
+                  <span className="hud-beacon-dot is-crit" aria-hidden="true" />
+                  <span>Critical</span>
+                </span>
+                <span className="geo-legend-item">
+                  <span className="hud-beacon-dot is-watch" aria-hidden="true" />
+                  <span>Watch</span>
+                </span>
+                <span className="geo-legend-item">
+                  <span className="hud-beacon-dot is-low" aria-hidden="true" />
+                  <span>Low</span>
+                </span>
               </div>
-            </div>
-
-            {/* Bottom-Right: Primary Signals (Short 2-Word Tags Only, Max 3) */}
-            <div
-              key={`br-${inspectedCountry.code}-${activeFinding?.domain ?? 'signals'}`}
-              className="hud-zone hud-br hud-align-right"
-            >
-              {signalTags.length > 0 ? (
-                <div className="hud-signal-tags">
-                  {signalTags.map((tag) => (
-                    <div key={tag} className="hud-signal-tag">
-                      {tag}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="hud-signal-tags">
-                  <div className="hud-signal-tag">Active Node</div>
-                </div>
-              )}
             </div>
           </>
         )}

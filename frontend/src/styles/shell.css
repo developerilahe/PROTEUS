@@ -42,8 +42,9 @@
 
 .skip-link:focus {
   top: var(--sp-2);
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.85);
 }
 
 /* ============================================================
@@ -51,8 +52,10 @@
    ============================================================ */
 .site-header a:focus-visible,
 .site-header button:focus-visible,
+.site-header select:focus-visible,
 .app-bar a:focus-visible,
 .app-bar button:focus-visible,
+.app-bar select:focus-visible,
 .site-footer a:focus-visible,
 .error-boundary a:focus-visible,
 .error-boundary button:focus-visible,
@@ -60,9 +63,10 @@
 .state-block button:focus-visible,
 .page-404 a:focus-visible,
 .page-404 button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.78);
+  border-radius: 6px;
 }
 
 /* ============================================================
