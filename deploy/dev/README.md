@@ -1,6 +1,11 @@
-# Local PostgreSQL (CP1)
+# LEGACY DIAGNOSTICS ONLY — Local PostgreSQL (CP1)
 
-This directory supports a disposable local PostgreSQL 16 instance for
+> **Not part of the supported PROTEUS development workflow.** Teammates use the
+> shared Neon development database and do not need Docker or local PostgreSQL.
+> See `docs/SHARED_NEON_DEVELOPMENT.md`. The contents below are retained only as
+> a historical reference for disposable local schema/role diagnostics.
+
+This directory originally supported a disposable local PostgreSQL 16 instance for
 development and a separate migration/application role.
 
 1. `cp deploy/dev/.env.example .env` (PowerShell: `Copy-Item deploy/dev/.env.example .env`)

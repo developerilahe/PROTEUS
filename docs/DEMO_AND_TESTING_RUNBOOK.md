@@ -44,23 +44,10 @@ No local PostgreSQL server or Docker database service is required.
 
 ```bash
 source .venv/bin/activate
-python - <<'PY'
-import asyncio, os
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
-async def main():
-    engine = create_async_engine(os.environ["DATABASE_URL"])
-    try:
-        async with engine.connect() as conn:
-            print((await conn.execute(text("select version()"))).scalar_one())
-    finally:
-        await engine.dispose()
-asyncio.run(main())
-PY
-python -m alembic upgrade head
+python scripts/check_neon.py
 ```
 
-Back up the target Neon branch before migrating; do not reapply a revision that is already current. `docker-compose.dev.yml` is retained only as a legacy local diagnostic aid and is not part of the supported workflow.
+The preflight prints the masked endpoint, TLS mode, restricted role, Alembic revision and table count without writing to the database. The shared development branch is already at the current head; **do not run `alembic upgrade head` against it** without explicit owner approval. `docker-compose.dev.yml` and `deploy/dev/` are retained only as legacy local diagnostic aids and are not part of the supported workflow.
 
 ### Step B — Provision a Demo Account (First-Time Setup)
 

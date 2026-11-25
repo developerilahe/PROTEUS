@@ -1,6 +1,6 @@
 # PROTEUS Frontend (React 19 + Vite + TypeScript + Three.js)
 
-This directory contains the active PROTEUS web application (`frontend/`), backed by the FastAPI + PostgreSQL API server.
+This directory contains the active PROTEUS web application (`frontend/`), backed by the FastAPI server using the team's shared Neon PostgreSQL development database. Database credentials are never exposed to the frontend; it only calls FastAPI over `/api/*`.
 
 ## Scope & Architecture
 
@@ -65,4 +65,4 @@ npm run test:integration # Live proxy probe (requires Vite :3000 & FastAPI :8000
 
 ## Full Demonstration & Testing Runbook
 
-See [`../docs/DEMO_AND_TESTING_RUNBOOK.md`](../docs/DEMO_AND_TESTING_RUNBOOK.md) for the complete database startup, authentication, fixture vs. live-data scan walkthrough, export checks, and pre-event verification checklist.
+See [`../docs/DEMO_AND_TESTING_RUNBOOK.md`](../docs/DEMO_AND_TESTING_RUNBOOK.md) for the Neon connectivity preflight, authentication, fixture vs. live-data scan walkthrough, export checks, and pre-event verification checklist. Teammate setup is in [`../docs/SHARED_NEON_DEVELOPMENT.md`](../docs/SHARED_NEON_DEVELOPMENT.md).
