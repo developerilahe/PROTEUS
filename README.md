@@ -74,6 +74,63 @@ Open `http://127.0.0.1:3000/register#invite=<TOKEN>` to finish account setup, th
 
 ---
 
+## Database Setup (Shared Neon)
+
+PROTEUS uses one shared Neon PostgreSQL **development** branch. No Docker Desktop, local PostgreSQL installation, database initialization scripts, or `alembic upgrade` is needed. The schema is already at the current revision (`0009_cp54_idempotency`).
+
+1. **Obtain the connection URL.** Ask the project owner, through a secure channel, for the **restricted application** connection URL (`proteus_app` role). Never request migration-owner, admin, or `NEON_API_KEY` credentials for normal development.
+
+2. **Configure `.env`:**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Edit only these values:
+
+   ```dotenv
+   DATABASE_URL=<application connection URL from the owner>
+   PROTEUS_DB_SSLMODE=verify-full
+   PROTEUS_MAILER=unconfigured
+   PROTEUS_RATE_LIMIT_SECRET=<shared development value from the owner>
+   ```
+
+   The existing shared environment uses the legacy name `PROTEUS_DATABASE_URL`; it is fully supported. If you use it, do **not** also set `DATABASE_URL` to a different value — conflicting canonical and legacy values fail closed. Never commit `.env`.
+
+   Windows PowerShell alternative without `.env`:
+
+   ```powershell
+   $env:DATABASE_URL = '<application connection URL from the owner>'
+   $env:PROTEUS_DB_SSLMODE = 'verify-full'
+   ```
+
+3. **Verify connectivity (read-only):**
+
+   ```bash
+   python scripts/check_neon.py
+   ```
+
+   Expected: a Neon endpoint, `tls=verify-full`, `role=proteus_app`, `superuser=False`, `bypassrls=False`, `alembic_revision=0009_cp54_idempotency`. The script never writes to the database.
+
+4. **Start the backend:**
+
+   ```bash
+   uvicorn app:app --reload --port 8000
+   curl -i http://127.0.0.1:8000/api/auth/me   # 401 JSON when signed out
+   ```
+
+5. **Shared-database safety rules:**
+
+   - Do **not** run `alembic upgrade head`, downgrade, reset, truncate, re-seed, or delete data on the shared development branch. Schema changes require owner approval.
+   - Do **not** point `PROTEUS_TEST_*` variables at the shared database; the test guard fails closed.
+   - Do **not** use a privileged role for normal runtime requests. The app role is non-owner, non-superuser, and `NOBYPASSRLS`.
+   - Normal authenticated API writes (scans, organizations, AI usage) are expected and tenant-scoped by PostgreSQL RLS.
+   - Multiple developers/backend processes may connect concurrently; tenant context is transaction-scoped and cannot leak between requests.
+
+If `DATABASE_URL` is missing or invalid, startup reports a clear configuration error; there is no localhost or SQLite fallback. Full onboarding details: [`docs/SHARED_NEON_DEVELOPMENT.md`](docs/SHARED_NEON_DEVELOPMENT.md).
+
+---
+
 ## Testing & Verification
 
 ### Frontend Checks (Offline by Default)
