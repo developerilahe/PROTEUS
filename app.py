@@ -98,6 +98,7 @@ from persistence.deps import (
     require_scan_creator,
 )
 from persistence.routes import router as persistence_router
+from persistence.preferences_routes import router as preferences_router
 from tenancy.db_context import set_organization_context
 
 logger = logging.getLogger(__name__)
@@ -110,6 +111,7 @@ app.add_middleware(BodySizeLimitMiddleware, limits=AI_BODY_LIMITS)
 app.include_router(auth_router)
 app.include_router(tenancy_router)
 app.include_router(persistence_router)
+app.include_router(preferences_router)
 
 
 @app.exception_handler(RequestValidationError)

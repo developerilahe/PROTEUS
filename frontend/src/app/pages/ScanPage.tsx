@@ -11,6 +11,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Globe } from 'lucide-react';
 import { apiFetch } from '../../api/client.ts';
 import { normalizeScanResults } from '../../api/normalize.ts';
+import { fetchPreferences, type UserPreferences } from '../../api/preferences.ts';
+import { useAuth } from '../auth/AuthProvider.tsx';
 import { D3ThreatMap } from '../../components/D3ThreatMap.tsx';
 import { ProteusWorkbench } from '../../components/ProteusWorkbench.tsx';
 import { DEMO_EXAMPLE_SCAN } from '../../data/demoExampleScan.ts';
@@ -32,15 +34,44 @@ import { clearOrganizationScanState, setLastScanId } from '../scanContext.ts';
 
 export function ScanPage({ scanId }: { scanId: string }): ReactNode {
   const { activeOrganization } = useOrganizations();
+  const { user } = useAuth();
   const initialOrganization = useRef<string | null>(activeOrganization?.id ?? null);
   const organizationId = activeOrganization?.id ?? null;
 
+  // CP6.2: server preferences supply defaults only when the URL has no explicit
+  // view/filter. Preference failures never block a scan page.
+  const [preferences, setPreferences] = useState<UserPreferences>({
+    preferred_view: DEFAULT_SCAN_VIEW,
+    preferred_filter: DEFAULT_SCAN_FILTER,
+    launch_brand: '',
+    launch_pass: 1,
+    launch_online: false,
+    launch_inspect: false,
+  });
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetchPreferences()
+      .then((response) => {
+        if (active && response.storage_available) setPreferences(response.preferences);
+      })
+      .catch(() => {
+        // Offline/shared-without-migration: application defaults remain in use.
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
+  const defaultView = normalizeScanView(preferences.preferred_view);
+  const defaultFilter = normalizeScanFilter(preferences.preferred_filter);
+
   // F-2: view/filter are URL state. Invalid values fall back safely; changes
   // push history so Back/Forward restores the previous view and filter.
-  const [viewParam, setViewParam] = useQueryParam('view', DEFAULT_SCAN_VIEW, {
+  const [viewParam, setViewParam] = useQueryParam('view', defaultView, {
     history: 'push',
   });
-  const [filterParam, setFilterParam] = useQueryParam('filter', DEFAULT_SCAN_FILTER, {
+  const [filterParam, setFilterParam] = useQueryParam('filter', defaultFilter, {
     history: 'push',
   });
   const view = normalizeScanView(viewParam);
@@ -201,6 +232,12 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
         filter={filter}
         onViewChange={setViewParam}
         onFilterChange={setFilterParam}
+        launchPrefs={{
+          brand: preferences.launch_brand,
+          pass: preferences.launch_pass,
+          online: preferences.launch_online,
+          inspect: preferences.launch_inspect,
+        }}
         onScanStart={(nextId) =>
           navigate(`/scan/${encodeURIComponent(nextId)}`, { replace: true })
         }

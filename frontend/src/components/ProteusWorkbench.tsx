@@ -64,6 +64,8 @@ interface ProteusWorkbenchProps {
   filter?: FindingFilter;
   onViewChange?: (view: MainView) => void;
   onFilterChange?: (filter: FindingFilter) => void;
+  /** Server preferences used when no local launch preferences are stored. */
+  launchPrefs?: { brand: string; pass: 1 | 2; online: boolean; inspect: boolean };
 }
 
 export function ProteusWorkbench({
@@ -76,6 +78,7 @@ export function ProteusWorkbench({
   filter: controlledFilter,
   onViewChange,
   onFilterChange,
+  launchPrefs,
 }: ProteusWorkbenchProps) {
   const { user } = useAuth();
   const { activeOrganization } = useOrganizations();
@@ -207,13 +210,13 @@ export function ProteusWorkbench({
     if (!organizationId || initialScanId) return;
     if (prefsLoadedFor.current === organizationId) return;
     prefsLoadedFor.current = organizationId;
-    const prefs = loadLaunchPrefs(organizationId);
+    const prefs = loadLaunchPrefs(organizationId) ?? launchPrefs;
     if (!prefs) return;
     setBrandInput(prefs.brand);
     setScanPass(prefs.pass);
     setOnlineEnrich(prefs.online);
     setInspectWebsites(prefs.inspect);
-  }, [organizationId, initialScanId]);
+  }, [organizationId, initialScanId, launchPrefs]);
 
   const executeScan = useCallback(
     async (

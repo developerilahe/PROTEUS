@@ -352,6 +352,23 @@ export interface ScanProgressDto {
   error?: string | null;
 }
 
+export interface ScanHistoryItemDto {
+  scan_id: string;
+  brand: string;
+  status: ScanStatus;
+  progress_pct: number;
+  current_step: string;
+  findings_count: number;
+  created_at: string;
+  started_at?: string | null;
+  completed_at?: string | null;
+}
+
+export interface ScanHistoryResponseDto {
+  items: ScanHistoryItemDto[];
+  next_offset: number | null;
+}
+
 export interface ScanRequestDto {
   brand: string;
   scan_pass: 1 | 2;

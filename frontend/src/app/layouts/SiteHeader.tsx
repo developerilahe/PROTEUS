@@ -53,8 +53,18 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
           ) : (
             <>
               <OrganizationSwitcher />
+              <Link
+                to="/history"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'history' ? 'page' : undefined}
+              >
+                History
+              </Link>
               <Link to="/organizations" className="app-bar-btn">
                 Organizations
+              </Link>
+              <Link to="/settings" className="app-bar-btn">
+                Settings
               </Link>
               <Link to="/" className="app-bar-btn">
                 New scan

@@ -10,6 +10,7 @@ import { PublicLayout } from './app/layouts/PublicLayout.tsx';
 import { ProtectedRoute } from './app/auth/ProtectedRoute.tsx';
 import { BriefingPage } from './app/pages/BriefingPage.tsx';
 import { DashboardRedirect } from './app/pages/DashboardRedirect.tsx';
+import { HistoryPage } from './app/pages/HistoryPage.tsx';
 import { HomePage } from './app/pages/HomePage.tsx';
 import { LoginPage } from './app/pages/LoginPage.tsx';
 import { NotFoundPage } from './app/pages/NotFoundPage.tsx';
@@ -17,6 +18,7 @@ import { OrganizationsPage } from './app/pages/OrganizationsPage.tsx';
 import { RegisterPage } from './app/pages/RegisterPage.tsx';
 import { ResetPasswordPage } from './app/pages/ResetPasswordPage.tsx';
 import { ScanPage } from './app/pages/ScanPage.tsx';
+import { SettingsPage } from './app/pages/SettingsPage.tsx';
 import {
   Redirect,
   matchRoute,
@@ -86,6 +88,18 @@ function renderRoute(match: RouteMatch): React.ReactNode {
           <PublicLayout variant="other" showFooter={false}>
             <OrganizationsPage />
           </PublicLayout>
+        </ProtectedRoute>
+      );
+    case 'history':
+      return (
+        <ProtectedRoute>
+          <HistoryPage />
+        </ProtectedRoute>
+      );
+    case 'settings':
+      return (
+        <ProtectedRoute>
+          <SettingsPage />
         </ProtectedRoute>
       );
     case 'not-found':

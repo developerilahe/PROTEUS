@@ -209,6 +209,34 @@ class ScanHistoryResponse(BaseModel):
     next_offset: int | None = None
 
 
+class UserPreferences(BaseModel):
+    """Typed, bounded, versionable user preferences (CP6.2)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    preferred_view: Literal[
+        "view-triage",
+        "view-constellation",
+        "view-osint",
+        "view-history",
+        "view-url-risk",
+    ] = "view-triage"
+    preferred_filter: Literal[
+        "ALL", "ELEVATED", "LIVE", "DRIFT", "FIXTURE", "LOW"
+    ] = "ALL"
+    launch_brand: str = Field(default="", max_length=120)
+    launch_pass: Literal[1, 2] = 1
+    launch_online: bool = False
+    launch_inspect: bool = False
+
+
+class UserPreferencesResponse(BaseModel):
+    preferences: UserPreferences
+    version: int
+    updated_at: datetime
+    storage_available: bool = True
+
+
 class FormFieldSchema(BaseModel):
     name: str | None = None
     type: str | None = None

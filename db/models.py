@@ -961,3 +961,20 @@ class AiModelPrice(Base):
         CheckConstraint("input_micros_per_million >= 0", name="ck_ai_model_prices_input"),
         CheckConstraint("output_micros_per_million >= 0", name="ck_ai_model_prices_output"),
     )
+
+
+class UserPreference(Base):
+    """Typed, user-scoped preferences (CP6.2). No organization scope in MVP."""
+
+    __tablename__ = "user_preferences"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    preferences: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("1")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
