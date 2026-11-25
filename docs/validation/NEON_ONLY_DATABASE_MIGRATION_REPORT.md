@@ -82,4 +82,23 @@ Owner must, before publishing this branch of work:
 
 ---
 
+## 17. Activation attempt — 2026-11-25 (read-only/provider-probe)
+
+- GitHub API rechecked: **0 secrets, 0 variables**. No CI activation is possible; no repository settings were changed.
+- The documented Neon project was reachable read-only with the pre-existing rehearsal key. Its branches are `production` and two rehearsal branches; **no dedicated CI parent exists**.
+- A schema-only CI parent creation was attempted via `POST /projects/{project_id}/branches` with `init_source=schema-only`. Neon rejected it with **HTTP 412**: the project contains a legacy web-access role (`proteus_cp5_quota_fn_owner`) that does not support schema-only branches. A post-failure branch listing confirmed the branch count stayed at 3 and no new branch was created. No existing branch was modified or deleted.
+- No production data was copied and no fallback to Docker PostgreSQL was introduced.
+- Privileged-test classification: CP5.1 `_su_*` helpers provide RLS-bypassing fixture reads/inserts and catalog/role attribute checks; CP5.4 uses the superuser DSN for direct fixture inserts and direct reservation-function calls. Earlier Neon rehearsals documented that `neondb_owner` lacks EXECUTE on the definer function and that a role-correct harness is required. No test was modified, skipped or weakened in this task.
+- No GitHub Actions run was produced for the unpublished commits; no push was made.
+
+Owner actions, in order:
+
+1. Configure the GitHub secrets/variables in items 1–2 above (never paste values in chat).
+2. Resolve the schema-only blocker: either provision a **separate empty Neon project** for CI with the restricted `proteus_*` roles and no legacy web-access roles, or obtain owner approval to change the existing project's legacy role configuration. Verify the parent has no application rows before enabling CI.
+3. Provide the Neon organization ID (or an organization API key) if the personal API key is retained, so branch listing/automation can resolve the correct organization.
+4. Decide the role-correct adaptation of the CP5.1/CP5.4 privileged tests; preserve the security assertions, do not skip tests.
+5. Authorize the normal fast-forward push; then verify backend CI uses a Neon `ci-*` branch and that cleanup deletes only that branch.
+
+---
+
 **Confirmation:** no Neon writes, no data deletion/import, no branch/PR/settings change, no force-push, and no CP6 work. Local `main` is ahead of remote by the implementation and report commits; remote `main` is unchanged.
