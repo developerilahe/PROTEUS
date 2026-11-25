@@ -48,11 +48,11 @@ Tests: restored/adapted authentication, tenancy, URL-risk, provenance, grounding
 
 ## 9. Commits created
 
-Recorded in final response.
+`998c55bb0e80282117454579019aeaf5dcd76b17` — `feat: restore AI security and integrate CP5.5 shared rate limiting` (30 files).
 
 ## 10. Final local main SHA
 
-Recorded in final response.
+Implementation commit `998c55bb0e80282117454579019aeaf5dcd76b17`; the documentation update committing these SHAs is the current tip of local `main`.
 
 ## 11. Remote main status
 
