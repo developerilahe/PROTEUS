@@ -44,7 +44,7 @@ No secrets or connection URLs in the diff; no backend security control changed; 
 
 ## GitHub CI / final SHA
 
-Recorded after publication.
+Implementation commit `e2aeedb23cdb420a4e35ab2a09d733da0486f385`. GitHub backend CI run `45681008598` (check `139441208198`) and frontend CI run `45681008451` (check `139441208231`) both completed with **success**. The documentation commit recording these identifiers is the current tip of local and remote `main`.
 
 ## Remaining CP6 gaps
 
