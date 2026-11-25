@@ -17,7 +17,20 @@ from auth import rate_limit
 from auth.passwords import hash_password, verify_password
 from auth.service import create_invitation, create_user
 from auth.tokens import hash_token
-from core.ratelimit import SlidingWindowLimiter
+class AllowAllRateLimiter:
+    async def allow(self, db, key: str) -> bool:
+        return True
+
+
+class RejectAfterRateLimiter:
+    def __init__(self, limit: int) -> None:
+        self.limit = limit
+        self.counts: dict[str, int] = {}
+
+    async def allow(self, db, key: str) -> bool:
+        count = self.counts.get(key, 0) + 1
+        self.counts[key] = count
+        return count <= self.limit
 from db.engine import DatabaseManager
 
 ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
@@ -82,11 +95,11 @@ async def _create_invite(email: str) -> str:
 
 
 def _clear_rate_limiters(monkeypatch, *, high: int = 10_000) -> None:
-    monkeypatch.setattr(rate_limit, "LOGIN_ACCOUNT", SlidingWindowLimiter(high, 900))
-    monkeypatch.setattr(rate_limit, "LOGIN_IP", SlidingWindowLimiter(high, 900))
-    monkeypatch.setattr(rate_limit, "INVITATION_ACCEPT", SlidingWindowLimiter(high, 60))
-    monkeypatch.setattr(rate_limit, "RESET_REQUEST", SlidingWindowLimiter(high, 3600))
-    monkeypatch.setattr(rate_limit, "RESET_CONFIRM", SlidingWindowLimiter(high, 3600))
+    monkeypatch.setattr(rate_limit, "LOGIN_ACCOUNT", AllowAllRateLimiter())
+    monkeypatch.setattr(rate_limit, "LOGIN_IP", AllowAllRateLimiter())
+    monkeypatch.setattr(rate_limit, "INVITATION_ACCEPT", AllowAllRateLimiter())
+    monkeypatch.setattr(rate_limit, "RESET_REQUEST", AllowAllRateLimiter())
+    monkeypatch.setattr(rate_limit, "RESET_CONFIRM", AllowAllRateLimiter())
 
 
 @pytest.fixture()
@@ -419,7 +432,7 @@ def test_cookie_flags(client: TestClient) -> None:
 
 def test_login_rate_limit(client: TestClient, monkeypatch) -> None:
     monkeypatch.setattr(
-        rate_limit, "LOGIN_ACCOUNT", SlidingWindowLimiter(2, 60)
+        rate_limit, "LOGIN_ACCOUNT", RejectAfterRateLimiter(2)
     )
     client.portal.call(_create_user_direct, "limited@example.com")
     assert _login(client, "limited@example.com", "wrong one").status_code == 401

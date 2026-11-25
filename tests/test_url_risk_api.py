@@ -13,7 +13,20 @@ from fastapi.testclient import TestClient
 
 import app as app_module
 from core.models import DnsFacts
-from core.ratelimit import SlidingWindowLimiter
+class AllowAllRateLimiter:
+    async def allow(self, db, key: str) -> bool:
+        return True
+
+
+class RejectAfterRateLimiter:
+    def __init__(self, limit: int) -> None:
+        self.limit = limit
+        self.counts: dict[str, int] = {}
+
+    async def allow(self, db, key: str) -> bool:
+        count = self.counts.get(key, 0) + 1
+        self.counts[key] = count
+        return count <= self.limit
 from core.schemas import FormEvidenceSchema, InspectionResultSchema
 from core.url_risk import UrlRiskError, _prepare, evaluate_url_risk
 
@@ -172,7 +185,7 @@ def test_endpoint_returns_contract_and_maps_validation_errors(monkeypatch) -> No
         )
 
     monkeypatch.setattr(app_module, "evaluate_url_risk", fake_evaluate)
-    monkeypatch.setattr(app_module, "URL_RISK_LIMITER", SlidingWindowLimiter(10, 60))
+    monkeypatch.setattr(app_module, "URL_RISK_LIMITER", AllowAllRateLimiter())
 
     ok = client.post(
         "/api/inspect-url",
@@ -212,7 +225,7 @@ def test_endpoint_rate_limit(monkeypatch) -> None:
         )
 
     monkeypatch.setattr(app_module, "evaluate_url_risk", fake_evaluate)
-    monkeypatch.setattr(app_module, "URL_RISK_LIMITER", SlidingWindowLimiter(2, 60))
+    monkeypatch.setattr(app_module, "URL_RISK_LIMITER", RejectAfterRateLimiter(2))
 
     payload = {"url": "https://example.net/"}
     assert client.post("/api/inspect-url", json=payload).status_code == 200

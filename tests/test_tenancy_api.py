@@ -18,7 +18,9 @@ import tenancy.routes as tenancy_routes
 from auth import rate_limit as auth_rate_limit
 from auth.passwords import hash_password
 from auth.service import create_user
-from core.ratelimit import SlidingWindowLimiter
+class AllowAllRateLimiter:
+    async def allow(self, db, key: str) -> bool:
+        return True
 from db.models import OrganizationMembership
 from tenancy import rate_limit as tenancy_rate_limit
 from tenancy.db_context import set_organization_context, set_user_context
@@ -144,7 +146,6 @@ async def _expire_invitation(
 
 
 def _clear_rate_limits(monkeypatch) -> None:
-    high = 100_000
     for name in (
         "LOGIN_ACCOUNT",
         "LOGIN_IP",
@@ -152,17 +153,13 @@ def _clear_rate_limits(monkeypatch) -> None:
         "RESET_REQUEST",
         "RESET_CONFIRM",
     ):
-        monkeypatch.setattr(
-            auth_rate_limit, name, SlidingWindowLimiter(high, 3600)
-        )
+        monkeypatch.setattr(auth_rate_limit, name, AllowAllRateLimiter())
     for name in (
         "ORGANIZATION_CREATE",
         "INVITATION_CREATE",
         "INVITATION_ACCEPT",
     ):
-        monkeypatch.setattr(
-            tenancy_rate_limit, name, SlidingWindowLimiter(high, 3600)
-        )
+        monkeypatch.setattr(tenancy_rate_limit, name, AllowAllRateLimiter())
 
 
 @pytest.fixture()

@@ -9,6 +9,7 @@ import subprocess
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
@@ -99,6 +100,28 @@ def _own_browser_processes() -> list[dict]:
     ]
 
 
+def _alive_linux(pids: list[int]) -> set[int]:
+    """Return only non-zombie processes from /proc.
+
+    A zombie state Z has already exited; it remains visible until its parent
+    reaps it and cannot run browser code. State follows the final ')' because
+    comm may contain spaces or parentheses.
+    """
+    live: set[int] = set()
+    for pid in pids:
+        proc = Path(f"/proc/{pid}")
+        if not proc.exists():
+            continue
+        try:
+            stat = (proc / "stat").read_text(encoding="utf-8")
+            state = stat.rsplit(")", 1)[1].split()[0]
+        except (OSError, IndexError):
+            continue
+        if state not in {"Z", "X", "x"}:
+            live.add(pid)
+    return live
+
+
 def _alive(pids: list[int]) -> set[int]:
     if not pids:
         return set()
@@ -110,7 +133,24 @@ def _alive(pids: list[int]) -> set[int]:
             capture_output=True, text=True, timeout=30,
         )
         return {int(line) for line in out.stdout.split() if line.strip().isdigit()}
-    return {pid for pid in pids if os.path.exists(f"/proc/{pid}")}
+    return _alive_linux(pids)
+
+
+def test_alive_ignores_zombie_processes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A reaped-pending zombie is not a live orphan browser process."""
+    monkeypatch.setattr(Path, "exists", lambda self: True)
+    monkeypatch.setattr(
+        Path, "read_text", lambda self, **kwargs: "4242 (chrome) Z 1 2 3"
+    )
+    assert _alive_linux([4242]) == set()
+
+
+def test_alive_detects_running_processes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(Path, "exists", lambda self: True)
+    monkeypatch.setattr(
+        Path, "read_text", lambda self, **kwargs: "4242 (chrome) S 1 2 3"
+    )
+    assert _alive_linux([4242]) == {4242}
 
 
 @pytest.fixture(autouse=True)
@@ -245,11 +285,23 @@ async def test_shutdown_leaves_no_orphan_browser_processes(server, tmp_path):
     assert browser_pids
     await service.stop()
 
-    deadline = time.monotonic() + 10
+    # GitHub-hosted runners have shown browser processes in S state beyond 10s
+    # after stop(); wait on actual process state for a longer bounded period.
+    deadline = time.monotonic() + 30
     remaining = _alive(browser_pids)
     while remaining and time.monotonic() < deadline:
         await asyncio.sleep(0.25)
         remaining = _alive(browser_pids)
-    assert not remaining, f"orphan browser processes: {remaining}"
+    states = {}
+    for pid in remaining:
+        if os.name == "nt":
+            states[pid] = "windows"
+            continue
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+            states[pid] = stat.rsplit(")", 1)[1].split()[0]
+        except (OSError, IndexError):
+            states[pid] = "unknown"
+    assert not remaining, f"orphan browser processes: {remaining} states={states}"
     assert service._browser is None
     assert service._playwright is None

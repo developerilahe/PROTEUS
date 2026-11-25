@@ -497,11 +497,24 @@ class AiExplainRequest(BaseModel):
     question: str | None = Field(default=None, max_length=600)
     finding: dict[str, Any]
     history: list[AiHistoryItem] = Field(default_factory=list, max_length=AI_MAX_HISTORY)
+    # Server-side lookup selector only. A scan_id is never proof of provenance:
+    # the backend must authorize the scan and read its persisted state.
+    scan_id: UUID | None = None
 
     @field_validator("finding")
     @classmethod
     def _finding_limits(cls, value: Any) -> dict[str, Any]:
         return _validate_finding_payload(value)
+
+
+class AiEvidenceContext(BaseModel):
+    data_origin: str
+    is_offline_fixture: bool
+    observed_at: str | None = None
+    has_website_inspection: bool
+    has_synthetic_display_data: bool
+    missing_evidence: list[str] = []
+    verified: bool = False
 
 
 class DomainAiExplanation(BaseModel):
@@ -515,6 +528,7 @@ class DomainAiExplanation(BaseModel):
     key_risk_drivers: list[str] = []
     infrastructure_and_registration_notes: list[str] = []
     recommended_next_steps: list[str] = []
+    evidence_context: AiEvidenceContext | None = None
 
 
 class AiAssistantContext(BaseModel):

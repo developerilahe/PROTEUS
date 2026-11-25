@@ -1,12 +1,11 @@
-"""Process-local rate limits for tenancy operations.
+"""Shared PostgreSQL-backed rate limits for tenancy operations (CP5.5).
 
-CP5 replaces these with shared infrastructure. They are availability controls,
-not authorization boundaries.
+These are availability controls, not authorization boundaries.
 """
 from __future__ import annotations
 
-from core.ratelimit import SlidingWindowLimiter
+from core.ratelimit import SharedRateLimiter
 
-ORGANIZATION_CREATE = SlidingWindowLimiter(5, 3600)
-INVITATION_CREATE = SlidingWindowLimiter(20, 3600)
-INVITATION_ACCEPT = SlidingWindowLimiter(20, 3600)
+ORGANIZATION_CREATE = SharedRateLimiter("user", 5, 3600)
+INVITATION_CREATE = SharedRateLimiter("user", 20, 3600)
+INVITATION_ACCEPT = SharedRateLimiter("user", 20, 3600)

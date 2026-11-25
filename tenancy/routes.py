@@ -150,7 +150,7 @@ async def create_organization(
 ) -> OrganizationPublic:
     if len(payload.name.strip()) < 2:
         raise HTTPException(status_code=400, detail="Organization name is too short")
-    if not rate_limit.ORGANIZATION_CREATE.allow(f"user:{context.user.id}"):
+    if not await rate_limit.ORGANIZATION_CREATE.allow(context.db, f"user:{context.user.id}"):
         _rate_limited()
     organization = await service.create_shared_organization(
         context.db,
@@ -309,7 +309,7 @@ async def create_invitation(
         raise HTTPException(
             status_code=403, detail="You cannot invite that role"
         )
-    if not rate_limit.INVITATION_CREATE.allow(f"user:{tenant.user.id}"):
+    if not await rate_limit.INVITATION_CREATE.allow(tenant.db, f"user:{tenant.user.id}"):
         _rate_limited()
 
     await service.lock_organization(tenant.db, tenant.organization.id)
@@ -461,7 +461,7 @@ async def accept_organization_invitation(
     _origin: None = Depends(require_trusted_origin),
     _csrf: None = Depends(require_csrf),
 ) -> OrganizationPublic:
-    if not rate_limit.INVITATION_ACCEPT.allow(f"user:{context.user.id}"):
+    if not await rate_limit.INVITATION_ACCEPT.allow(context.db, f"user:{context.user.id}"):
         _rate_limited()
     organization, membership = await service.accept_invitation(
         context.db, user=context.user, raw_token=payload.token

@@ -19,9 +19,19 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
+os.environ.setdefault("PROTEUS_RATE_LIMIT_SECRET", "test-rate-limit-secret")
+
 import app as app_module
 from auth.service import create_user
-from core.ratelimit import SlidingWindowLimiter
+class AllowAllRateLimiter:
+    """Test-only async limiter stub matching the CP5.5 interface."""
+
+    def __init__(self, limit: int = 10_000, window_seconds: int = 60) -> None:
+        self.limit = limit
+        self.window_seconds = window_seconds
+
+    async def allow(self, db, key: str) -> bool:
+        return True
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_URL = os.environ.get("PROTEUS_TEST_DATABASE_URL", "").strip()
@@ -82,8 +92,8 @@ def _legacy_scan_tenant(request):
     # Local disposable PG containers run with ssl=off; .env may set verify-full for Neon.
     os.environ["PROTEUS_DB_SSLMODE"] = os.environ.get("PROTEUS_TEST_DB_SSLMODE", "disable")
     command.upgrade(_alembic_config(), "head")
-    app_module.SCAN_CREATE_LIMITER = SlidingWindowLimiter(100_000, 3600)
-    app_module.URL_RISK_LIMITER = SlidingWindowLimiter(100_000, 60)
+    app_module.SCAN_CREATE_LIMITER = AllowAllRateLimiter(100_000, 3600)
+    app_module.URL_RISK_LIMITER = AllowAllRateLimiter(100_000, 60)
     asyncio.run(
         _owner_execute(
             "TRUNCATE url_inspections, scan_summaries, scan_clusters, "

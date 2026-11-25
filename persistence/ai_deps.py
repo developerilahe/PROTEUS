@@ -25,6 +25,9 @@ async def get_ai_ledger(
         "explain_domain" if request.url.path.endswith("/explain-domain") else "assistant",
         idempotency_key_hash=idempotency_key_hash,
     )
+    # Carry the already-authorized tenant context so provenance lookups reuse the
+    # same auth/RLS path instead of introducing a second, eager DB dependency.
+    ledger.tenant = tenant
     try:
         await tenant.db.commit()
     except DATABASE_ERRORS:

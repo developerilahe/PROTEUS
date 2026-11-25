@@ -24,7 +24,27 @@ from persistence.ai_deps import get_ai_ledger
 @pytest.fixture(autouse=True)
 def ai_validation_context(monkeypatch):
     # Isolate body/schema protection; CP5.2 tests exercise the real auth dependency.
-    monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: None)
+    class _Tenant:
+        db = None
+
+    class _Ledger:
+        tenant = _Tenant()
+        organization_id = "org-unit"
+        user_id = "user-unit"
+
+        async def admit(self):
+            return None
+
+        async def pre_provider(self, category):
+            return None
+
+    async def _allow(db, key):
+        from core.ratelimit import RateLimitDecision
+        return RateLimitDecision(True, 11, 0)
+
+    monkeypatch.setattr(app_module.AI_EXPLAIN_LIMITER, "check", _allow)
+    monkeypatch.setattr(app_module.AI_ASSISTANT_LIMITER, "check", _allow)
+    monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: _Ledger())
 
 PATH = "/api/ai/assistant"
 

@@ -102,9 +102,9 @@ async def login(
     _origin: None = Depends(require_trusted_origin),
 ) -> AuthResponse:
     ip, user_agent = _request_meta(request)
-    rate_limit.enforce(rate_limit.LOGIN_IP, ip)
-    rate_limit.enforce(
-        rate_limit.LOGIN_ACCOUNT, f"{ip}:{email_rate_key(payload.email)}"
+    await rate_limit.enforce(rate_limit.LOGIN_IP, db, ip)
+    await rate_limit.enforce(
+        rate_limit.LOGIN_ACCOUNT, db, f"{ip}:{email_rate_key(payload.email)}"
     )
 
     try:
@@ -199,7 +199,7 @@ async def accept_invitation(
     _origin: None = Depends(require_trusted_origin),
 ) -> AuthResponse:
     ip, user_agent = _request_meta(request)
-    rate_limit.enforce(rate_limit.INVITATION_ACCEPT, ip)
+    await rate_limit.enforce(rate_limit.INVITATION_ACCEPT, db, ip)
 
     try:
         normalized = normalize_email(payload.email)
@@ -276,8 +276,8 @@ async def request_password_reset(
     _origin: None = Depends(require_trusted_origin),
 ) -> MessageResponse:
     ip, _user_agent = _request_meta(request)
-    rate_limit.enforce(
-        rate_limit.RESET_REQUEST, f"{ip}:{email_rate_key(payload.email)}"
+    await rate_limit.enforce(
+        rate_limit.RESET_REQUEST, db, f"{ip}:{email_rate_key(payload.email)}"
     )
     message = "If an account exists, a reset link has been sent."
 
@@ -325,7 +325,7 @@ async def confirm_password_reset(
     _origin: None = Depends(require_trusted_origin),
 ) -> Response:
     ip, _user_agent = _request_meta(request)
-    rate_limit.enforce(rate_limit.RESET_CONFIRM, ip)
+    await rate_limit.enforce(rate_limit.RESET_CONFIRM, db, ip)
 
     token_hash = hash_token(payload.token)
     try:

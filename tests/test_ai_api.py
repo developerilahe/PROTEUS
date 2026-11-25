@@ -17,7 +17,27 @@ from persistence.ai_deps import get_ai_ledger
 @pytest.fixture(autouse=True)
 def ai_unit_context(monkeypatch):
     # Payload/error unit tests; real auth/RLS/accounting is exercised in CP5.2.
-    monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: None)
+    class _Tenant:
+        db = None
+
+    class _Ledger:
+        tenant = _Tenant()
+        organization_id = "org-unit"
+        user_id = "user-unit"
+
+        async def admit(self):
+            return None
+
+        async def pre_provider(self, category):
+            return None
+
+    async def _allow(db, key):
+        from core.ratelimit import RateLimitDecision
+        return RateLimitDecision(True, 11, 0)
+
+    monkeypatch.setattr(app_module.AI_EXPLAIN_LIMITER, "check", _allow)
+    monkeypatch.setattr(app_module.AI_ASSISTANT_LIMITER, "check", _allow)
+    monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: _Ledger())
 
 FINDING = {
     "brand": "example.com",

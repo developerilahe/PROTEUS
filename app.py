@@ -74,8 +74,10 @@ from core.ai_analyst import (
     AiUpstreamError,
     ask_assistant,
     explain_domain,
+    trusted_provenance,
+    unverified_provenance,
 )
-from core.ratelimit import SlidingWindowLimiter
+from core.ratelimit import SharedRateLimiter, SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
 from core.ai_config import AiSettings
 from core.ai_quota_config import QuotaSettings
@@ -92,6 +94,7 @@ from persistence.deps import (
     get_header_tenant_context,
     get_scan_context,
     get_scan_context_query,
+    load_authorized_scan,
     require_scan_creator,
 )
 from persistence.routes import router as persistence_router
@@ -205,15 +208,53 @@ async def app_lifespan(app: FastAPI):
 app.router.lifespan_context = app_lifespan
 
 
-SCAN_CREATE_LIMITER = SlidingWindowLimiter(
-    int(os.environ.get("PROTEUS_SCAN_CREATE_RATE_LIMIT", "10") or "10"), 3600
+SCAN_CREATE_LIMITER = SharedRateLimiter(
+    "user", int(os.environ.get("PROTEUS_SCAN_CREATE_RATE_LIMIT", "10") or "10"), 3600
 )
 
-# The URL evaluator performs live lookups plus an optional browser inspection, so
-# it is rate-limited even though no account system exists yet.
-URL_RISK_LIMITER = SlidingWindowLimiter(
-    int(os.environ.get("PROTEUS_URL_RISK_RATE_LIMIT", "10") or "10"), 60
+# The URL evaluator performs live lookups plus an optional browser inspection.
+URL_RISK_LIMITER = SharedRateLimiter(
+    "operation", int(os.environ.get("PROTEUS_URL_RISK_RATE_LIMIT", "10") or "10"), 60
 )
+
+# CP5.5: AI endpoints have their own shared counters, distinct from quotas and
+# idempotency. Keys are HMAC-hashed inside SharedRateLimiter.
+AI_EXPLAIN_LIMITER = SharedRateLimiter(
+    "operation",
+    int(os.environ.get("PROTEUS_AI_RATE_LIMIT_EXPLAIN_DOMAIN", "12") or "12"),
+    60,
+)
+AI_ASSISTANT_LIMITER = SharedRateLimiter(
+    "operation",
+    int(os.environ.get("PROTEUS_AI_RATE_LIMIT_ASSISTANT", "12") or "12"),
+    60,
+)
+
+
+def _apply_rate_headers(response: Response | None, decision, limiter: SharedRateLimiter) -> None:
+    if response is None:
+        return
+    response.headers["X-RateLimit-Limit"] = str(limiter.limit)
+    response.headers["X-RateLimit-Remaining"] = str(decision.remaining)
+    response.headers["X-RateLimit-Window"] = str(limiter.window_seconds)
+    if decision.retry_after_seconds is not None:
+        response.headers["Retry-After"] = str(decision.retry_after_seconds)
+
+
+async def _enforce_ai_rate_limit(
+    *, limiter: SharedRateLimiter, ledger: UsageLedger, key: str, response: Response
+) -> None:
+    tenant = getattr(ledger, "tenant", None)
+    if tenant is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    decision = await limiter.check(tenant.db, key)
+    _apply_rate_headers(response, decision, limiter)
+    if not decision.admitted:
+        raise HTTPException(
+            status_code=429,
+            detail="AI request rate limit reached. Please retry after the window resets.",
+            headers=(dict(response.headers) if response is not None else None),
+        )
 
 
 def _to_candidate_schema(c) -> CandidateSchema:
@@ -739,7 +780,7 @@ async def start_scan(
     _csrf: None = Depends(require_csrf),
 ):
     require_scan_creator(tenant.role)
-    if not SCAN_CREATE_LIMITER.allow(f"user:{tenant.user.id}"):
+    if not await SCAN_CREATE_LIMITER.allow(tenant.db, f"user:{tenant.user.id}"):
         raise HTTPException(
             status_code=429, detail="Scan creation limit reached. Please wait and retry."
         )
@@ -978,12 +1019,12 @@ async def inspect_url(
 ):
     """Evaluate a URL, persist the result for the active organization, return it."""
     require_scan_creator(tenant.role)
-    if not URL_RISK_LIMITER.allow(_client_key(request)):
+    if not await URL_RISK_LIMITER.allow(tenant.db, f"ip:{_client_key(request)}"):
         raise HTTPException(
             status_code=429,
             detail="URL evaluation limit reached. Please wait a moment and retry.",
         )
-    if not URL_RISK_LIMITER.allow(f"user:{tenant.user.id}"):
+    if not await URL_RISK_LIMITER.allow(tenant.db, f"user:{tenant.user.id}"):
         raise HTTPException(
             status_code=429,
             detail="URL evaluation limit reached. Please wait a moment and retry.",
@@ -1064,18 +1105,71 @@ async def inspect_url(
 
 @app.post("/api/ai/explain-domain", response_model=DomainAiExplanation)
 async def ai_explain_domain(
-    req: AiExplainRequest, request: Request,
+    req: AiExplainRequest, request: Request, response: Response,
     ledger: UsageLedger = Depends(get_ai_ledger),
 ):
-    """Grounded explanation of one finding. AI output, not observed evidence."""
+    """Grounded explanation of one finding. AI output, not observed evidence.
+
+    A scan_id is a lookup selector: provenance is derived only from authorized
+    persisted scan state. Without it, provenance is explicitly unverified.
+    """
+    await _enforce_ai_rate_limit(
+        limiter=AI_EXPLAIN_LIMITER,
+        ledger=ledger,
+        key=f"ai:explain:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+    finding = req.finding
+    provenance = unverified_provenance()
+    if req.scan_id is not None:
+        tenant = getattr(ledger, "tenant", None)
+        if tenant is None:
+            raise HTTPException(status_code=503, detail="Database is unavailable")
+        scan_ctx = await load_authorized_scan(
+            db=tenant.db, auth=tenant.auth, scan_id=req.scan_id
+        )
+        if scan_ctx.scan.status != "completed":
+            raise HTTPException(status_code=409, detail="Scan is not complete")
+        try:
+            results = await persistence_service.load_results(tenant.db, scan_ctx.scan)
+        except persistence_service.PersistenceError:
+            raise HTTPException(
+                status_code=500, detail="Stored scan results cannot be read"
+            ) from None
+        matches = [
+            item for item in results.findings
+            if item.candidate.domain == req.domain or item.candidate.ascii_form == req.domain
+        ]
+        if not matches:
+            raise HTTPException(status_code=404, detail="Finding not found")
+        persisted = matches[0]
+        finding = persisted.model_dump(mode="json")
+        inspection = finding.get("inspection") or {}
+        inspection_ok = (
+            True if not scan_ctx.scan.inspect_websites
+            else bool(inspection.get("final_url") or inspection.get("title"))
+            and not inspection.get("errors")
+        )
+        provenance = trusted_provenance(
+            scan_status=scan_ctx.scan.status,
+            online_enrich=scan_ctx.scan.online_enrich,
+            finding_status=getattr(persisted.status, "value", persisted.status),
+            synthetic=bool(
+                (finding.get("dna") or {}).get("synthetic")
+                or (finding.get("drift_data") or {}).get("synthetic")
+            ),
+            inspection_ok=inspection_ok,
+            observed_at=(finding.get("facts") or {}).get("observed_at"),
+        )
     try:
         return await explain_domain(
             client_key=_client_key(request),
             domain=req.domain,
-            finding=req.finding,
+            finding=finding,
             question=req.question,
             history=[item.model_dump() for item in req.history],
             ledger=ledger,
+            trusted_provenance=provenance,
         )
     except IdempotencyConflict as exc:
         raise HTTPException(status_code=409, detail=exc.detail) from None
@@ -1098,10 +1192,16 @@ async def ai_explain_domain(
 
 @app.post("/api/ai/assistant", response_model=ProteusAssistantResponse)
 async def ai_assistant(
-    req: AiAssistantRequest, request: Request,
+    req: AiAssistantRequest, request: Request, response: Response,
     ledger: UsageLedger = Depends(get_ai_ledger),
 ):
     """Product assistant. AI output, not observed evidence."""
+    await _enforce_ai_rate_limit(
+        limiter=AI_ASSISTANT_LIMITER,
+        ledger=ledger,
+        key=f"ai:assistant:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
     route = req.context.route if req.context is not None else None
     try:
         return await ask_assistant(
