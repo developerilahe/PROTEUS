@@ -1,0 +1,63 @@
+"""Production deployment configuration guard.
+
+Called during FastAPI startup when PROTEUS_ENV=production. It fails fast with
+sanitized messages; no secret values are included. Development/test runs keep
+their existing permissive defaults.
+"""
+from __future__ import annotations
+
+import os
+
+from auth.config import AuthConfigurationError, AuthSettings
+
+
+class DeploymentConfigurationError(RuntimeError):
+    pass
+
+
+def _workers() -> str | None:
+    for name in ("PROTEUS_WEB_CONCURRENCY", "WEB_CONCURRENCY"):
+        raw = os.environ.get(name, "").strip()
+        if raw:
+            return raw
+    return None
+
+
+def validate_production_config() -> None:
+    """Fail closed when mandatory production security settings are missing."""
+    if os.environ.get("PROTEUS_ENV", "development").strip().lower() != "production":
+        return
+
+    errors: list[str] = []
+    try:
+        settings = AuthSettings.from_env()
+    except AuthConfigurationError as exc:
+        raise DeploymentConfigurationError(str(exc)) from None
+
+    secret = os.environ.get("PROTEUS_RATE_LIMIT_SECRET", "").strip()
+    if len(secret) < 16:
+        errors.append("PROTEUS_RATE_LIMIT_SECRET must be at least 16 characters")
+
+    if not settings.cookie_secure:
+        errors.append("production requires Secure session cookies")
+    if not settings.public_base_url.startswith("https://"):
+        errors.append("PROTEUS_PUBLIC_BASE_URL must use HTTPS")
+    if "localhost" in settings.public_base_url or "127.0.0.1" in settings.public_base_url:
+        errors.append("PROTEUS_PUBLIC_BASE_URL must not target localhost")
+    if not settings.allowed_origins or any(
+        not origin.startswith("https://")
+        or "localhost" in origin
+        or "127.0.0.1" in origin
+        or origin == "*"
+        for origin in settings.allowed_origins
+    ):
+        errors.append("PROTEUS_ALLOWED_ORIGINS must be an explicit HTTPS allowlist")
+
+    workers = _workers()
+    if workers is not None and workers != "1":
+        errors.append("MVP supports exactly one backend worker process")
+
+    if errors:
+        raise DeploymentConfigurationError(
+            "production configuration invalid: " + "; ".join(errors)
+        )

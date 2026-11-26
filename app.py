@@ -21,6 +21,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
 
+from core.deployment import validate_production_config
 from core.enrichment.cache import EnrichmentCache
 from core.enrichment.models import LookupStatus
 from core.normalize import to_ascii
@@ -153,6 +154,7 @@ from contextlib import asynccontextmanager
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
     global browser_service, inspection_orchestrator
+    validate_production_config()
     AiSettings.from_env()
     QuotaSettings.from_env()
     browser_service = None
@@ -1231,6 +1233,27 @@ async def ai_assistant(
             status_code=_ai_http_status(exc.status),
             detail=_ai_http_detail(exc.status),
         ) from exc
+
+
+@app.get("/health/live")
+def health_live() -> dict[str, str]:
+    """Liveness: the process is running. No dependency checks, no secrets."""
+    return {"status": "ok", "service": "proteus"}
+
+
+@app.get("/health/ready")
+async def health_ready() -> JSONResponse:
+    """Readiness: essential database dependency is usable.
+
+    Deliberately performs no browser navigation, scan, AI provider call or
+    external network request, and leaks no connection details.
+    """
+    manager = getattr(app.state, "db", None)
+    if manager is None or not getattr(manager, "available", False):
+        return JSONResponse(
+            {"status": "unavailable", "database": "unavailable"}, status_code=503
+        )
+    return JSONResponse({"status": "ready", "database": "ok"})
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
