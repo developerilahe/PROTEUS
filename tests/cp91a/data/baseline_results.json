@@ -1,0 +1,535 @@
+{
+  "brand": "acmecorp.com",
+  "cases": [
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": true,
+      "historical_only": false,
+      "id": "generated_only",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "rdap_registered",
+      "rdap_status": "found",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "rdap_not_found",
+      "rdap_status": "no_records",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "rdap_unavailable",
+      "rdap_status": "source_unavailable",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "dns_resolves",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 52,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "a_record"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "nxdomain",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "dns_nxdomain",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "timeout",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "dns_timeout",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "registered_no_dns",
+      "rdap_status": "found",
+      "reputation_status": "not_collected",
+      "score": 53,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "lure_present"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "found",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": true,
+      "id": "ct_historical_only",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "http_active",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 58,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "lure_present",
+        "a_record"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed"
+      ],
+      "tier": "HIGH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "http_timeout",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 52,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "a_record"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "threat_match",
+      "rdap_status": "not_collected",
+      "reputation_status": "found",
+      "score": 84,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "lure_present",
+        "technique_combo",
+        "a_record",
+        "blocklist_confirmed_hit",
+        "phishing_threat_tag"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed",
+        "threat_intel"
+      ],
+      "tier": "CRITICAL"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "threat_no_result",
+      "rdap_status": "not_collected",
+      "reputation_status": "no_records",
+      "score": 58,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "technique_combo",
+        "a_record"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed"
+      ],
+      "tier": "HIGH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "nxdomain",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "conflicting_sources",
+      "rdap_status": "found",
+      "reputation_status": "found",
+      "score": 73,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "technique_combo",
+        "blocklist_confirmed_hit",
+        "phishing_threat_tag"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "threat_intel"
+      ],
+      "tier": "HIGH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "stale_evidence",
+      "rdap_status": "not_collected",
+      "reputation_status": "found",
+      "score": 52,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "a_record"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "idn_domain",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 67,
+      "signal_keys": [
+        "technique_baseline",
+        "homoglyph_clone",
+        "punycode_label",
+        "a_record"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed"
+      ],
+      "tier": "HIGH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": false,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "legitimate_brand",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 0,
+      "signal_keys": [],
+      "signal_provenance": [],
+      "tier": null
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": true,
+      "historical_only": false,
+      "id": "benign_lookalike",
+      "rdap_status": "not_collected",
+      "reputation_status": "not_collected",
+      "score": 47,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": true,
+      "dns_status": "resolved",
+      "existence_evidence": true,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "duplicate_upstream_report",
+      "rdap_status": "not_collected",
+      "reputation_status": "found",
+      "score": 84,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "lure_present",
+        "technique_combo",
+        "a_record",
+        "blocklist_confirmed_hit",
+        "phishing_threat_tag"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical",
+        "observed",
+        "threat_intel"
+      ],
+      "tier": "CRITICAL"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "not_collected",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "provider_rate_limit",
+      "rdap_status": "lookup_failed",
+      "reputation_status": "not_collected",
+      "score": 53,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "lure_present"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    },
+    {
+      "ct_status": "not_collected",
+      "current_activity_evidence": false,
+      "dns_status": "timeout",
+      "existence_evidence": false,
+      "finding_emitted": true,
+      "generated_only": false,
+      "historical_only": false,
+      "id": "provider_outage",
+      "rdap_status": "source_unavailable",
+      "reputation_status": "source_unavailable",
+      "score": 53,
+      "signal_keys": [
+        "technique_baseline",
+        "brand_in_registrable",
+        "lure_present"
+      ],
+      "signal_provenance": [
+        "heuristic",
+        "lexical"
+      ],
+      "tier": "WATCH"
+    }
+  ],
+  "checkpoint": "CP9.1A",
+  "claims": {
+    "production_latency": "not measured",
+    "real_world_precision": "not measured",
+    "real_world_recall": "not measured"
+  },
+  "metrics": {
+    "candidates_with_current_activity_evidence": 9,
+    "candidates_with_existence_evidence": 13,
+    "candidates_with_historical_only_evidence": 1,
+    "duplicate_observations": 1,
+    "evidence_source_coverage": {
+      "ct_observed": 1,
+      "dns_negative": 2,
+      "dns_resolved": 9,
+      "dns_unknown_or_failed": 2,
+      "rdap_negative": 1,
+      "rdap_observed": 3,
+      "rdap_unknown_or_failed": 3,
+      "reputation_positive": 4
+    },
+    "findings_emitted": 20,
+    "fixture_processing_time_ms": 5.386,
+    "generated_only_candidates": 2,
+    "provider_failure_cases": 4,
+    "risk_scored_generated_only_candidates": 2,
+    "score_max": 84,
+    "score_min": 47,
+    "tier_counts": {
+      "CRITICAL": 2,
+      "HIGH": 4,
+      "WATCH": 14
+    },
+    "total_candidates": 21,
+    "unresolved_candidates": 2
+  },
+  "mode": "offline-fixtures-only",
+  "schema_version": "cp91a-benchmark-1"
+}
