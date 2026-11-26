@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from core.intelligence.assessment import legacy_assessment
 from core.verification import (
     DnsState,
     EvidenceDisposition,
@@ -175,6 +176,47 @@ class EvidenceCorrelationSchema(BaseModel):
         return cls(**payload)
 
 
+class RiskContributionSchema(BaseModel):
+    category: str
+    signal_key: str
+    points: int
+    reason: str
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class StructuredExplanationSchema(BaseModel):
+    investigation_reason: str = ""
+    supporting_observations: list[str] = Field(default_factory=list)
+    risk_contributions: list[RiskContributionSchema] = Field(default_factory=list)
+    confidence_contributions: list[str] = Field(default_factory=list)
+    confidence_limitations: list[str] = Field(default_factory=list)
+    historical_evidence: list[str] = Field(default_factory=list)
+    contradictions: list[str] = Field(default_factory=list)
+    shared_upstream: list[str] = Field(default_factory=list)
+    unknown_dimensions: list[str] = Field(default_factory=list)
+    summary: str = ""
+
+
+class ThreatAssessmentSchema(BaseModel):
+    """Evidence-aware assessment; NOT a statistically calibrated probability."""
+
+    assessment_version: str = "legacy"
+    threat_risk_score: int = 0
+    threat_risk_tier: str = "UNDETERMINED"
+    evidence_confidence_score: int = 0
+    evidence_confidence_level: str = "INSUFFICIENT"
+    evidence_completeness: dict[str, bool] = Field(default_factory=dict)
+    limitations: list[str] = Field(default_factory=list)
+    contributions: list[RiskContributionSchema] = Field(default_factory=list)
+    explanation: StructuredExplanationSchema = Field(
+        default_factory=StructuredExplanationSchema
+    )
+
+    @classmethod
+    def from_assessment(cls, assessment) -> "ThreatAssessmentSchema":
+        return cls(**assessment.to_dict())
+
+
 class DiscoveryCandidateSchema(BaseModel):
     """An unverified permutation preserved for future verification/monitoring.
 
@@ -257,6 +299,9 @@ class FindingSchema(BaseModel):
     evidence_observations: list[EvidenceObservationSchema] = Field(default_factory=list)
     evidence_correlation: EvidenceCorrelationSchema | None = None
     verification_budget: dict[str, int] = Field(default_factory=dict)
+    threat_assessment: ThreatAssessmentSchema = Field(
+        default_factory=lambda: ThreatAssessmentSchema(**legacy_assessment().to_dict())
+    )
     osint: dict[str, Any] = {}
     osint_matrix: dict[str, Any] = {}
     timeline: list[dict[str, Any]] = []

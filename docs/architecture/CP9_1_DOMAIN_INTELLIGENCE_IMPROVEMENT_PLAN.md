@@ -122,6 +122,14 @@ Examples: (1) RDAP registered + DNS resolving + login form + Web Risk match = co
 
 Keep distinct fields: `verification_state`, `evidence_quality`, `risk_score`, `confidence`, `confirmed_abuse`. Generated-only candidates receive no customer-visible risk tier. Scores use weighted evidence categories with caps, not averages: similarity contributes lexical context; existence/activity contributes observation; abuse reports and suspicious page behavior contribute concern; corroboration multiplies confidence, not risk by itself. Absence of findings lowers confidence, not risk to "safe". Calibrate thresholds with benchmark labels, not arbitrary values. Preserve API compatibility by adding fields and keeping existing fields where feasible.
 
+**CP9.1D implementation note (2026-11-26):** provisional policy weights were
+implemented for deterministic evidence-aware scoring because no approved
+labeled real-world dataset exists. They are explicitly NOT statistically
+calibrated. Existing `score`/`tier` fields remain for compatibility; the new
+additive `threat_assessment` carries separate threat risk, evidence confidence
+and structured explanations. See
+`docs/validation/CP9_1D_EVIDENCE_AWARE_SCORING_IMPLEMENTATION_REPORT.md`.
+
 ## 11. Database/API changes (paper only)
 
 - New org-owned tables: `domain_verification`, `evidence_observations`, `enrichment_provider_state`, `domain_risk_assessments`, `verification_history`.

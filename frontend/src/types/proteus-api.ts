@@ -209,6 +209,34 @@ export interface VerificationDto {
   polarity?: 'POSITIVE' | 'NEGATIVE' | 'INCONCLUSIVE' | 'GENERATED_ONLY' | 'LEGACY';
 }
 
+export interface RiskContributionDto {
+  category: string;
+  signal_key: string;
+  points: number;
+  reason: string;
+  evidence_ids?: string[];
+}
+
+export interface ThreatAssessmentDto {
+  assessment_version: string;
+  threat_risk_score: number;
+  threat_risk_tier: string;
+  evidence_confidence_score: number;
+  evidence_confidence_level: string;
+  evidence_completeness?: Record<string, boolean>;
+  limitations?: string[];
+  contributions?: RiskContributionDto[];
+  explanation?: {
+    summary?: string;
+    investigation_reason?: string;
+    confidence_limitations?: string[];
+    historical_evidence?: string[];
+    contradictions?: string[];
+    shared_upstream?: string[];
+    unknown_dimensions?: string[];
+  };
+}
+
 export interface EvidenceObservationDto {
   observation_id: string;
   domain: string;
@@ -267,6 +295,7 @@ export interface FindingDto {
   evidence_observations?: EvidenceObservationDto[];
   evidence_correlation?: EvidenceCorrelationDto | null;
   verification_budget?: Record<string, number>;
+  threat_assessment?: ThreatAssessmentDto;
   osint: {
     intel?: OsintNewsItem[];
     links?: Record<string, OsintLinkItem[]>;

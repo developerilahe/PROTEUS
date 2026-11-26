@@ -30,6 +30,7 @@ from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
 from core.intelligence.adapters import observations_from_enrichment
+from core.intelligence.assessment import assess_evidence, legacy_assessment
 from core.intelligence.evidence import correlate as correlate_evidence
 from core.intelligence.orchestrator import VerificationScheduler
 from core.triage import sort_findings, tier_counts
@@ -68,6 +69,7 @@ from core.schemas import (
     VerificationSchema,
     EvidenceObservationSchema,
     EvidenceCorrelationSchema,
+    ThreatAssessmentSchema,
     InspectionResultSchema,
     UrlInspectRequest,
     UrlRiskEvaluation,
@@ -448,6 +450,30 @@ def _threat_intel_from_enrichment(enrichment) -> dict[str, Any] | None:
     return None
 
 
+def _evidence_assessment_for(finding: FindingSchema, threat_intel: dict[str, Any] | None):
+    """Build the evidence-aware assessment for one finding schema."""
+    if finding.verification.observation.value == "LEGACY_UNKNOWN":
+        return legacy_assessment()
+    inspection = finding.inspection
+    if inspection is not None and hasattr(inspection, "model_dump"):
+        inspection = inspection.model_dump(mode="json")
+    return assess_evidence(
+        verification=finding.verification.model_dump(mode="json"),
+        observations=[
+            observation.model_dump(mode="json")
+            for observation in finding.evidence_observations
+        ],
+        correlation=(
+            finding.evidence_correlation.model_dump(mode="json")
+            if finding.evidence_correlation is not None else None
+        ),
+        inspection=inspection,
+        candidate=finding.candidate.model_dump(mode="json"),
+        similarity_pct=finding.similarity_pct,
+        threat_intel=threat_intel,
+    )
+
+
 async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     manager = app.state.db
     async with manager.session() as claim_db:
@@ -806,6 +832,15 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 evidence_observations=observations_by_domain.get(f.candidate.domain, []),
                 evidence_correlation=correlation_by_domain.get(f.candidate.domain),
                 verification_budget=budget_snapshot,
+            )
+        )
+
+    # CP9.1D: attach deterministic, evidence-aware assessments. The legacy
+    # score/tier/confidence fields remain unchanged for API compatibility.
+    for finding in finding_schemas:
+        finding.threat_assessment = ThreatAssessmentSchema.from_assessment(
+            _evidence_assessment_for(
+                finding, threat_intel_by_domain.get(finding.candidate.domain)
             )
         )
 

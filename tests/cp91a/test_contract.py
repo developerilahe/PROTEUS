@@ -28,6 +28,8 @@ CURRENT_FINDING_FIELDS = {
     "score_capped", "initial_score", "initial_tier", "initial_signals",
     # CP9.1B/CP9.1C-2 additive fields; all pre-existing fields are retained.
     "verification", "evidence_observations", "evidence_correlation", "verification_budget",
+    # CP9.1D additive evidence-aware assessment.
+    "threat_assessment",
 }
 
 CURRENT_SCAN_RESULTS_FIELDS = {

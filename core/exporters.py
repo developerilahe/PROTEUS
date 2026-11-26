@@ -24,6 +24,8 @@ CSV_COLUMNS = [
     "verification_website", "verification_intelligence",
     "verification_label",
     "evidence_sources", "evidence_independence", "contradictions",
+    "assessment_version", "threat_risk_tier", "threat_risk_score",
+    "evidence_confidence_level", "evidence_confidence_score",
 ]
 
 
@@ -79,7 +81,28 @@ def _evidence_columns(f: Finding) -> dict[str, str]:
             for key, value in sorted((correlation.get("independence_counts") or {}).items())
         ),
         "contradictions": str(len(correlation.get("contradictions") or [])),
+        **{
+            name: str((_assessment_dict(f) or {}).get(key) or "")
+            for name, key in (
+                ("assessment_version", "assessment_version"),
+                ("threat_risk_tier", "threat_risk_tier"),
+                ("threat_risk_score", "threat_risk_score"),
+                ("evidence_confidence_level", "evidence_confidence_level"),
+                ("evidence_confidence_score", "evidence_confidence_score"),
+            )
+        },
     }
+
+
+def _assessment_dict(f: Finding) -> dict | None:
+    assessment = getattr(f, "threat_assessment", None)
+    if assessment is None:
+        return None
+    if hasattr(assessment, "model_dump"):
+        return assessment.model_dump(mode="json")
+    if hasattr(assessment, "to_dict"):
+        return assessment.to_dict()
+    return None
 
 
 def _reasons(f: Finding) -> str:
@@ -259,6 +282,7 @@ def _finding_to_dict(f: Finding) -> dict:
         "evidence_observations": _evidence_records(f),
         "evidence_correlation": _correlation_dict(f),
         "verification_budget": getattr(f, "verification_budget", None),
+        "threat_assessment": _assessment_dict(f),
     }
 
 
@@ -363,6 +387,11 @@ VERIFICATION (CP9.1B)
   Provenance:        {(verification or {}).get('provenance', 'unknown')}
   Summary:           {(verification or {}).get('label', 'Legacy finding — verification not recorded')}
 
+RISK ASSESSMENT ({( _assessment_dict(f) or {}).get('assessment_version', 'legacy')})
+  Threat risk:       {(_assessment_dict(f) or {}).get('threat_risk_tier', 'UNDETERMINED')} ({(_assessment_dict(f) or {}).get('threat_risk_score', 0)} provisional points)
+  Evidence confidence: {(_assessment_dict(f) or {}).get('evidence_confidence_level', 'INSUFFICIENT')}
+  Limitations:       {'; '.join((_assessment_dict(f) or {}).get('limitations') or []) or 'none stated'}
+
 EVIDENCE (explainable signals)
 {evidence}
 
@@ -415,6 +444,8 @@ def generate_misp_event(f: Finding) -> dict:
                 {"name": f"tier:{f.tier.lower()}"},
                 {"name": "verification:" + str(verification.get("observation") or "LEGACY_UNKNOWN")},
                 {"name": "provenance:" + str(verification.get("provenance") or "unknown")},
+                {"name": "assessment:" + str((_assessment_dict(f) or {}).get("assessment_version") or "legacy")},
+                {"name": "threat-tier:" + str((_assessment_dict(f) or {}).get("threat_risk_tier") or "UNDETERMINED").lower()},
                 {"name": "tlp:amber"},
             ],
         }

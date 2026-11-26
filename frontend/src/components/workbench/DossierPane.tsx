@@ -239,8 +239,9 @@ export function DossierPane({
         </div>
 
         <div className="dossier-context-row">
-          <span className="dossier-context-note">
-            Evidence-grounded explanation
+          <span className="dossier-context-note" title="Deterministic assessment derived from evidence; provisional policy weights, not statistical calibration">
+            {activeFinding?.threat_assessment?.explanation?.summary ??
+              'Evidence-grounded explanation'}
           </span>
           <div className="dossier-action-group">
             <button
@@ -423,6 +424,15 @@ export function DossierPane({
                         <span className="cp-fact-k">Risk Score</span>
                         <span className="cp-fact-v" style={{ color: tierTone }}>
                           {activeFinding.score} / 100 · {riskLevelLabel}
+                        </span>
+                      </div>
+                      <div className="cp-fact-row">
+                        <span className="cp-fact-k">Threat Assessment</span>
+                        <span className="cp-fact-v">
+                          {activeFinding.threat_assessment?.threat_risk_tier ?? 'UNDETERMINED'}
+                          {activeFinding.threat_assessment
+                            ? ` · confidence ${activeFinding.threat_assessment.evidence_confidence_level}`
+                            : ''}
                         </span>
                       </div>
                     </div>

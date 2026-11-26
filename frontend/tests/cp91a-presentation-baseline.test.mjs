@@ -198,6 +198,24 @@ test('future behavior spec is activated by CP9.1B in the UI', () => {
   assert.equal(getPlainTakeaway(finding()), 'Verification not recorded for this finding.');
 });
 
+test('evidence-aware threat assessment survives API normalization', () => {
+  const threatAssessment = {
+    assessment_version: 'cp91d-1',
+    threat_risk_score: 38,
+    threat_risk_tier: 'WATCH',
+    evidence_confidence_score: 45,
+    evidence_confidence_level: 'MEDIUM',
+    evidence_completeness: { registration: false, dns: true, website: false, intelligence: false },
+    limitations: ['contradictory observations retained'],
+    contributions: [{ category: 'REPORTED_ABUSE', signal_key: 'confirmed_abuse_report', points: 30, reason: 'Attributed report', evidence_ids: ['obs-1'] }],
+    explanation: { summary: 'Threat tier WATCH from 38 provisional points.' },
+  };
+  const normalized = normalizeFinding({ ...finding(), threat_assessment: threatAssessment });
+  assert.equal(normalized.threat_assessment.threat_risk_tier, 'WATCH');
+  assert.equal(normalized.threat_assessment.explanation.summary, 'Threat tier WATCH from 38 provisional points.');
+  assert.equal(normalized.threat_assessment.contributions[0].evidence_ids[0], 'obs-1');
+});
+
 test('normalized evidence observations survive API normalization', () => {
   const evidence = {
     observation_id: 'obs-1', domain: 'acmecorp.example', evidence_type: 'DNS_A',
