@@ -31,12 +31,19 @@ def deduplicate_candidates(
         provenance = set(existing.provenance)
         provenance.update(candidate.provenance)
 
-        # Keep the original technique and rule so existing
-        # scoring logic continues to work.
+        # CP9.1C-1 Defect C: retain the highest-weight transformation as the
+        # canonical one so technique/family/importance/weight stay consistent.
+        # The maximum weight (and therefore current scoring) is preserved;
+        # only the misleading first-seen metadata is corrected. Ties are
+        # resolved lexicographically for deterministic output.
+        canonical = min(
+            (existing, candidate),
+            key=lambda c: (-c.weight, c.technique, c.rule, c.ascii_form),
+        )
         grouped[key] = replace(
-            existing,
+            canonical,
+            ascii_form=key,
             provenance=tuple(sorted(provenance)),
-            weight=max(existing.weight, candidate.weight),
         )
 
     return [

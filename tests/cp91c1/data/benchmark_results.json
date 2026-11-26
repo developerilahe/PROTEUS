@@ -1,0 +1,206 @@
+{
+  "brands": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com": {
+      "baseline": {
+        "budget_utilization_pct": 63.3,
+        "by_technique": {
+          "brand_abbreviation": 4,
+          "brand_geography": 22,
+          "brand_service": 6,
+          "brand_typo_keyword": 210,
+          "character_insertion": 639,
+          "character_omission": 1,
+          "character_repetition": 1,
+          "character_substitution": 70,
+          "combosquatting": 50,
+          "homoglyph": 140,
+          "hyphenation": 69,
+          "idn_punycode": 2,
+          "prefix_addition": 10,
+          "subdomain_impersonation": 4,
+          "suffix_addition": 10,
+          "tld_substitution": 28
+        },
+        "count": 1266,
+        "unique": 1266
+      },
+      "incremental_coverage": {
+        "cost_per_newly_covered_candidate": null,
+        "newly_covered": 0,
+        "pattern": "IDN homograph + credential-verification context",
+        "real_world_precision": "not measured (no labeled real-world dataset)",
+        "real_world_recall": "not measured (no labeled real-world dataset)",
+        "redundant_examples": 0,
+        "synthetic_examples_covered_after": 0,
+        "synthetic_examples_covered_before": 0
+      },
+      "invalid_rejected": 1636,
+      "raw_candidates": 1640,
+      "upgraded": {
+        "budget_utilization_pct": 0.2,
+        "by_technique": {
+          "brand_abbreviation": 4
+        },
+        "count": 4,
+        "unique": 4
+      },
+      "valid_raw_candidates": 4
+    },
+    "acmecorp.com": {
+      "baseline": {
+        "budget_utilization_pct": 14.25,
+        "by_technique": {
+          "brand_abbreviation": 4,
+          "brand_geography": 22,
+          "brand_service": 6,
+          "brand_typo_keyword": 23,
+          "character_insertion": 82,
+          "character_omission": 8,
+          "character_repetition": 8,
+          "character_substitution": 3,
+          "character_transposition": 7,
+          "combosquatting": 50,
+          "homoglyph": 11,
+          "hyphenation": 7,
+          "idn_punycode": 2,
+          "prefix_addition": 10,
+          "subdomain_impersonation": 4,
+          "suffix_addition": 10,
+          "tld_substitution": 28
+        },
+        "count": 285,
+        "unique": 285
+      },
+      "incremental_coverage": {
+        "cost_per_newly_covered_candidate": 1.0,
+        "newly_covered": 24,
+        "pattern": "IDN homograph + credential-verification context",
+        "real_world_precision": "not measured (no labeled real-world dataset)",
+        "real_world_recall": "not measured (no labeled real-world dataset)",
+        "redundant_examples": 0,
+        "synthetic_examples_covered_after": 24,
+        "synthetic_examples_covered_before": 0
+      },
+      "invalid_rejected": 0,
+      "raw_candidates": 320,
+      "upgraded": {
+        "budget_utilization_pct": 15.45,
+        "by_technique": {
+          "brand_abbreviation": 4,
+          "brand_geography": 22,
+          "brand_service": 8,
+          "brand_typo_keyword": 23,
+          "character_insertion": 86,
+          "character_omission": 8,
+          "character_repetition": 4,
+          "character_substitution": 3,
+          "character_transposition": 7,
+          "combosquatting": 50,
+          "homoglyph": 11,
+          "homoglyph_context": 24,
+          "hyphenation": 7,
+          "idn_punycode": 2,
+          "prefix_addition": 10,
+          "subdomain_impersonation": 4,
+          "suffix_addition": 8,
+          "tld_substitution": 28
+        },
+        "count": 309,
+        "unique": 309
+      },
+      "valid_raw_candidates": 320
+    },
+    "pashabank.az": {
+      "baseline": {
+        "budget_utilization_pct": 15.45,
+        "by_technique": {
+          "brand_abbreviation": 4,
+          "brand_geography": 22,
+          "brand_service": 6,
+          "brand_typo_keyword": 31,
+          "character_insertion": 90,
+          "character_omission": 9,
+          "character_repetition": 9,
+          "character_substitution": 5,
+          "character_transposition": 8,
+          "combosquatting": 50,
+          "homoglyph": 13,
+          "hyphenation": 8,
+          "idn_punycode": 2,
+          "prefix_addition": 10,
+          "subdomain_impersonation": 4,
+          "suffix_addition": 10,
+          "tld_substitution": 28
+        },
+        "count": 309,
+        "unique": 309
+      },
+      "incremental_coverage": {
+        "cost_per_newly_covered_candidate": 1.0,
+        "newly_covered": 24,
+        "pattern": "IDN homograph + credential-verification context",
+        "real_world_precision": "not measured (no labeled real-world dataset)",
+        "real_world_recall": "not measured (no labeled real-world dataset)",
+        "redundant_examples": 0,
+        "synthetic_examples_covered_after": 24,
+        "synthetic_examples_covered_before": 0
+      },
+      "invalid_rejected": 0,
+      "raw_candidates": 346,
+      "upgraded": {
+        "budget_utilization_pct": 16.65,
+        "by_technique": {
+          "brand_abbreviation": 4,
+          "brand_geography": 22,
+          "brand_service": 8,
+          "brand_typo_keyword": 31,
+          "character_insertion": 95,
+          "character_omission": 9,
+          "character_repetition": 4,
+          "character_substitution": 5,
+          "character_transposition": 8,
+          "combosquatting": 50,
+          "homoglyph": 13,
+          "homoglyph_context": 24,
+          "hyphenation": 8,
+          "idn_punycode": 2,
+          "prefix_addition": 10,
+          "subdomain_impersonation": 4,
+          "suffix_addition": 8,
+          "tld_substitution": 28
+        },
+        "count": 333,
+        "unique": 333
+      },
+      "valid_raw_candidates": 346
+    }
+  },
+  "budgets": {
+    "global_candidate_cap": 2000,
+    "per_technique_cap": 250,
+    "verification_request_cap": 8
+  },
+  "checkpoint": "CP9.1C-1",
+  "claims": {
+    "production_latency": "not measured",
+    "real_world_precision": "not measured",
+    "real_world_recall": "not measured"
+  },
+  "mode": "offline-synthetic-only",
+  "performance": {
+    "generation_and_classification_ms": 3823.009,
+    "note": "local measurements on synthetic data, not production latency",
+    "peak_traced_memory_bytes": 2410609
+  },
+  "schema_version": "cp91c1-benchmark-1",
+  "verification_fixtures": {
+    "eligible_for_findings": 15,
+    "polarity_counts": {
+      "GENERATED_ONLY": 2,
+      "INCONCLUSIVE": 4,
+      "NEGATIVE": 2,
+      "POSITIVE": 13
+    },
+    "total": 21
+  }
+}

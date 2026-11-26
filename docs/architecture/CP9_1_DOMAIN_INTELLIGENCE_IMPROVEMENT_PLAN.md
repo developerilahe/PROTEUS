@@ -57,6 +57,8 @@ Stage status: scan request, brand normalization, permutations, risk, clustering,
 
 Generation is deterministic and capped at 2,000. More permutations are not recommended; precision and verification are.
 
+**CP9.1C-1 implementation note (2026-11-26):** the engine now emits 18 techniques. One addition, `homoglyph_context`, composes two already-documented mechanisms (IDN homograph substitution and credential-lure branding) with a bounded 24-candidate cap; it is not a claim of an independently published pattern. Per-technique (250) and context (24) budgets were added, strict encoded-domain validity is enforced before dedup, deduplication now retains the highest-weight transformation as canonical, and similarity ranking is applied before the global cap. Localized/country-specific rules remain excluded because the research catalog provides no supporting evidence. See `docs/validation/CP9_1C_1_PERMUTATION_INTELLIGENCE_IMPLEMENTATION_REPORT.md`.
+
 ## 5. International threat-pattern research findings
 
 See `docs/research/CP9_1_INTERNATIONAL_DOMAIN_ABUSE_PATTERN_RESEARCH.md`. Directly documented patterns: typosquatting, homoglyph/IDN, TLD substitution, subdomain/structural impersonation, and login/verification tokens. ICANN/IETF clarify U-label/A-label and registry variance. APWG confirms impersonation remains prevalent. USENIX research supports the key inference that lexical generation alone overproduces. No credible source supports country-specific rules; they are excluded.

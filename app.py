@@ -502,7 +502,13 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     await progress(step="generating candidates", force=True)
 
     resolver = DynamicResolver(FIXTURE, online=req.online_enrich)
-    candidates = generate(req.brand, max_candidates=2000)
+    # CP9.1C-1: prioritize lexically relevant candidates before bounded
+    # verification. Discovery priority is not a maliciousness score.
+    candidates = generate(
+        req.brand,
+        max_candidates=2000,
+        rank_by_similarity=True,
+    )
     allowlist = {to_ascii(name) for name in req.allowlist}
     allowlist.add(to_ascii(req.brand))
 

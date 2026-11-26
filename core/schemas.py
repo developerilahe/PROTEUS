@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from core.verification import (
     DnsState,
     EvidenceDisposition,
+    EvidencePolarity,
     IntelligenceState,
     ObservationClass,
     RegistrationState,
@@ -102,6 +103,7 @@ class VerificationSchema(BaseModel):
     certificate_observed: bool = False
     contradictory: bool = False
     provenance: str = "unknown"
+    polarity: EvidencePolarity = EvidencePolarity.LEGACY
 
     @classmethod
     def from_assessment(cls, assessment: VerificationAssessment) -> "VerificationSchema":
@@ -119,6 +121,7 @@ class VerificationSchema(BaseModel):
             certificate_observed=assessment.certificate_observed,
             contradictory=assessment.contradictory,
             provenance=assessment.provenance,
+            polarity=assessment.polarity,
         )
 
 

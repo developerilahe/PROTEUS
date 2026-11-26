@@ -54,6 +54,16 @@ class ObservationClass(str, Enum):
     LEGACY_UNKNOWN = "LEGACY_UNKNOWN"
 
 
+class EvidencePolarity(str, Enum):
+    """What an observation says about existence, independent of risk."""
+
+    POSITIVE = "POSITIVE"        # domain/infrastructure positively observed
+    NEGATIVE = "NEGATIVE"        # authoritative negative only (e.g. NXDOMAIN)
+    INCONCLUSIVE = "INCONCLUSIVE"
+    GENERATED_ONLY = "GENERATED_ONLY"
+    LEGACY = "LEGACY"            # pre-CP9.1B finding
+
+
 class EvidenceDisposition(str, Enum):
     EVIDENCE_BACKED_FINDING = "EVIDENCE_BACKED_FINDING"
     DISCOVERY_CANDIDATE = "DISCOVERY_CANDIDATE"
@@ -73,6 +83,7 @@ class VerificationAssessment:
     certificate_observed: bool = False
     contradictory: bool = False
     provenance: str = "unknown"
+    polarity: EvidencePolarity = EvidencePolarity.LEGACY
 
 
 def _registration_state(enrichment: DomainEnrichment | None) -> RegistrationState:
@@ -227,6 +238,30 @@ def assess_verification(
 
     eligible = current or historical
 
+    # Negative observations are evidence, but they never prove current
+    # existence or maliciousness. Keep their polarity machine-readable so
+    # consumers cannot mistake NXDOMAIN/RDAP-404 for a live threat.
+    positive = (
+        registration is RegistrationState.REGISTERED
+        or dns is DnsState.RESOLVING
+        or website is WebsiteState.ACTIVE
+        or (intelligence is IntelligenceState.REPORTED_ABUSE and not stale_report)
+        or certificate_observed
+    )
+    negative = (
+        registration is RegistrationState.NOT_REGISTERED
+        or dns is DnsState.NON_RESOLVING
+        or website is WebsiteState.INACTIVE
+    )
+    if positive:
+        polarity = EvidencePolarity.POSITIVE
+    elif negative:
+        polarity = EvidencePolarity.NEGATIVE
+    elif observation is ObservationClass.INCONCLUSIVE:
+        polarity = EvidencePolarity.INCONCLUSIVE
+    else:
+        polarity = EvidencePolarity.GENERATED_ONLY
+
     if observation is ObservationClass.GENERATED_ONLY:
         label = "Generated candidate — not independently observed"
         reason = "No registration, DNS, certificate, website or reputation observation"
@@ -276,6 +311,7 @@ def assess_verification(
         certificate_observed=certificate_observed,
         contradictory=intelligence is IntelligenceState.CONFLICTING,
         provenance=provenance,
+        polarity=polarity,
     )
 
 

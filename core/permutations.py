@@ -1,11 +1,11 @@
-"""Deterministic generation of all 17 impersonation techniques."""
+"""Deterministic generation of the documented impersonation techniques."""
 from __future__ import annotations
 
 from .discovery.deduplication import deduplicate_candidates
 from .discovery.similarity import rank_candidates
 from .lures import LURE_WORDS, RISKY_TLDS, TYPO_TLDS
 from .models import Candidate
-from .normalize import normalize, registrable_domain, to_ascii
+from .normalize import is_valid_domain, normalize, registrable_domain, to_ascii
 
 
 TECHNIQUES: dict[str, dict] = {
@@ -26,7 +26,25 @@ TECHNIQUES: dict[str, dict] = {
     "brand_geography": {"importance": "Medium", "weight": 50, "family": "keyword"},
     "brand_service": {"importance": "High", "weight": 70, "family": "keyword"},
     "brand_typo_keyword": {"importance": "Very High", "weight": 90, "family": "hybrid"},
+    # CP9.1C-1: combines two independently documented mechanisms — IDN
+    # homograph substitution (research sources 1, 3, 11) and credential-lure
+    # branding (source 2, G1015). Not claimed as a standalone published pattern.
+    "homoglyph_context": {"importance": "Very High", "weight": 85, "family": "hybrid"},
 }
+
+# Explicit generation budgets. These bound DISCOVERY work only; they are not
+# maliciousness scores and never affect CP9.1B finding eligibility.
+GLOBAL_CANDIDATE_CAP = 2000
+TECHNIQUE_CANDIDATE_CAP = 250
+CONTEXT_CANDIDATE_CAP = 24
+LANGUAGE_CANDIDATE_CAP = 0  # No non-English lexicon: intentionally not reintroduced.
+TLD_CANDIDATE_CAP = 32       # Fixed curated TLD set; no expansion in this checkpoint.
+VERIFICATION_REQUEST_CAP = 8  # Matches DynamicResolver.LIVE_CAP.
+
+# Credential-verification context tokens, all already present in the maintained
+# English lure lexicon (core/lures.py) and supported by research sources 1 and 2.
+CONTEXT_TOKENS: tuple[str, ...] = ("login", "verify", "secure")
+HOMOGLYPH_CONTEXT_MAX_SUBSTITUTIONS = 4
 
 SUBSTITUTIONS: dict[str, tuple[str, ...]] = {
     "a": ("4",), "e": ("3",), "i": ("1",), "l": ("1",),
@@ -247,28 +265,66 @@ def _gen_homoglyph(label: str, tld: str) -> list[Candidate]:
 
 
 def _gen_idn(label: str, tld: str) -> list[Candidate]:
+    """Full-label and partial-label IDN substitutions.
+
+    CP9.1C-1: the two rules previously produced byte-identical labels (both
+    replaced every eligible position). ``partial_idn_label`` now replaces a
+    strict subset (at least two positions) so it is a distinct transformation
+    and does not collide with the single-position ``homoglyph`` technique.
+    """
     out: list[Candidate] = []
     idx = [i for i, ch in enumerate(label) if ch in HOMOGLYPHS]
+
+    def _substituted(positions: list[int]) -> str:
+        new_label = list(label)
+        for pos in positions:
+            alts = HOMOGLYPHS.get(new_label[pos], ())
+            if alts:
+                new_label[pos] = alts[0]
+        return "".join(new_label)
+
     if len(idx) >= 2:
-        new_label = list(label)
-        for pos in idx:
-            alts = HOMOGLYPHS.get(new_label[pos], ())
-            if alts:
-                new_label[pos] = alts[0]
         out.append(_emit(
-            _join("".join(new_label), tld),
-            "idn_punycode", "full_idn_label", swapped="multiple",
+            _join(_substituted(idx), tld),
+            "idn_punycode", "full_idn_label", swapped=str(len(idx)),
         ))
-    if idx:
-        new_label = list(label)
-        for pos in idx:
-            alts = HOMOGLYPHS.get(new_label[pos], ())
-            if alts:
-                new_label[pos] = alts[0]
+    if len(idx) >= 3:
+        partial = idx[:max(2, len(idx) // 2)]
         out.append(_emit(
-            _join("".join(new_label), tld),
-            "idn_punycode", "partial_idn_label", swapped=str(len(idx)),
+            _join(_substituted(partial), tld),
+            "idn_punycode", "partial_idn_label", swapped=str(len(partial)),
         ))
+    return out
+
+
+def _gen_homoglyph_context(label: str, tld: str) -> list[Candidate]:
+    """Homograph-substituted brand plus a bounded credential-verification token.
+
+    Distinct from ``homoglyph`` (no context token) and ``brand_typo_keyword``
+    (ASCII digit substitutions only). The first four eligible positions are
+    used, with at most CONTEXT_CANDIDATE_CAP deterministic candidates emitted.
+    """
+    out: list[Candidate] = []
+    positions = [i for i, ch in enumerate(label) if ch in HOMOGLYPHS][
+        :HOMOGLYPH_CONTEXT_MAX_SUBSTITUTIONS
+    ]
+    for i in positions:
+        for alt in HOMOGLYPHS[label[i]]:
+            substituted = label[:i] + alt + label[i + 1:]
+            for token in CONTEXT_TOKENS:
+                for order in ("suffix", "prefix"):
+                    host = (
+                        f"{substituted}{token}" if order == "suffix"
+                        else f"{token}{substituted}"
+                    )
+                    out.append(_emit(
+                        _join(host, tld),
+                        "homoglyph_context", "homoglyph_plus_context",
+                        index=str(i), to_codepoint=f"U+{ord(alt):04X}",
+                        token=token, order=order,
+                    ))
+                    if len(out) >= CONTEXT_CANDIDATE_CAP:
+                        return out
     return out
 
 
@@ -368,6 +424,7 @@ _GENERATORS = (
     _gen_tld_sub,
     _gen_homoglyph,
     _gen_idn,
+    _gen_homoglyph_context,
     _gen_subdomain,
     _gen_abbreviation,
     _gen_geography,
@@ -380,18 +437,15 @@ _GENERATORS = (
 
 def generate(
     brand: str,
-    max_candidates: int = 2000,
+    max_candidates: int = GLOBAL_CANDIDATE_CAP,
     *,
     rank_by_similarity: bool = False,
 ) -> list[Candidate]:
-    """Generate unique impersonation candidates using all 17 techniques.
+    """Generate unique, valid, bounded impersonation candidates.
 
-    By default, preserve the original weight-first ordering.
-    Set rank_by_similarity=True to sort by lexical similarity first,
-    then by existing weight and ASCII domain for stable ties.
-
-    Ranking is done *before* max_candidates is applied so the
-    highest-ranked matches are not lost to early truncation.
+    Generation priority (ranking) is discovery order only — it is not a risk
+    score and never bypasses CP9.1B verification. Ranking is applied before
+    the global cap so the most relevant candidates survive truncation.
     """
     label, tld = _base_brand(brand)
 
@@ -399,8 +453,19 @@ def generate(
         return []
 
     candidates: list[Candidate] = []
+    per_technique: dict[str, int] = {}
     for generator in _GENERATORS:
-        candidates.extend(generator(label, tld))
+        for candidate in generator(label, tld):
+            # Defect B: validate the encoded DNS representation and drop,
+            # never silently truncate, invalid candidates.
+            if not is_valid_domain(candidate.domain):
+                continue
+            technique = candidate.technique
+            used = per_technique.get(technique, 0)
+            if used >= TECHNIQUE_CANDIDATE_CAP:
+                continue
+            per_technique[technique] = used + 1
+            candidates.append(candidate)
 
     candidates = deduplicate_candidates(candidates)
 

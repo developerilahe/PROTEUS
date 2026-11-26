@@ -5,19 +5,31 @@ import pytest
 
 from core.analysis.risk import calculate_risk
 from core.models import Candidate
-from core.normalize import registrable_domain, to_ascii
+from core.normalize import is_valid_domain, registrable_domain, to_ascii
 from core.permutations import TECHNIQUES, generate
 from core.scoring import analyze_candidate
 
 BRAND = "acmecorp.com"
-EXPECTED_TECHNIQUE_COUNT = 17
+# CP9.1C-1 added one research-supported technique; the original 17 must
+# remain declared and emitted.
+ORIGINAL_17 = frozenset({
+    "character_substitution", "character_omission", "character_insertion",
+    "character_repetition", "character_transposition", "hyphenation",
+    "prefix_addition", "suffix_addition", "combosquatting", "tld_substitution",
+    "homoglyph", "idn_punycode", "subdomain_impersonation",
+    "brand_abbreviation", "brand_geography", "brand_service",
+    "brand_typo_keyword",
+})
+EXPECTED_TECHNIQUE_COUNT = 18
 
 
-def test_all_17_techniques_are_declared_and_emitted() -> None:
+def test_all_techniques_are_declared_and_emitted() -> None:
+    assert ORIGINAL_17 <= set(TECHNIQUES)
     assert len(TECHNIQUES) == EXPECTED_TECHNIQUE_COUNT
     candidates = generate(BRAND, max_candidates=5000)
     emitted = {c.technique for c in candidates}
     assert emitted == set(TECHNIQUES), sorted(set(TECHNIQUES) - emitted)
+    assert ORIGINAL_17 <= emitted
 
 
 @pytest.mark.parametrize("technique", sorted(TECHNIQUES))
@@ -98,16 +110,14 @@ def test_allowlisted_registrable_is_excluded_from_findings() -> None:
     ) is None
 
 
-def test_current_generator_does_not_enforce_dns_label_length() -> None:
-    """Characterization: a long brand yields labels longer than DNS allows.
-
-    This documents a real gap for CP9.1B; it is not a claim that long labels
-    are desirable or resolvable.
-    """
+def test_generator_enforces_dns_label_length() -> None:
+    """CP9.1C-1 Defect B fix: invalid encoded names are dropped, not emitted."""
     long_brand = "a" * 70 + ".com"
     candidates = generate(long_brand, max_candidates=5000)
     assert candidates
-    assert max(len(c.domain.split(".")[0]) for c in candidates) > 63
+    assert all(is_valid_domain(c.domain) for c in candidates)
+    assert max(len(c.ascii_form.split(".")[0]) for c in candidates) <= 63
+    assert all(len(c.ascii_form) <= 253 for c in candidates)
 
 
 def test_deduplication_merges_provenance_and_max_weight() -> None:

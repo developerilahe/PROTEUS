@@ -206,6 +206,7 @@ export interface VerificationDto {
   certificate_observed?: boolean;
   contradictory?: boolean;
   provenance?: string;
+  polarity?: 'POSITIVE' | 'NEGATIVE' | 'INCONCLUSIVE' | 'GENERATED_ONLY' | 'LEGACY';
 }
 
 export interface DiscoveryCandidateDto {

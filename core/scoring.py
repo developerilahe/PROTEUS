@@ -38,6 +38,7 @@ _MUTATION_LABELS: dict[str, str] = {
     "brand_geo_concat": "Brand + geography (concatenated)",
     "brand_plus_service": "Brand + service word",
     "typo_plus_keyword": "Typo + keyword combo",
+    "homoglyph_plus_context": "Homoglyph + credential-context combo",
     "transposed_plus_keyword": "Transposition + keyword combo",
     "unknown": "Unclassified mutation",
 }

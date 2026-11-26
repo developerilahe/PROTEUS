@@ -134,6 +134,44 @@ def to_ascii_label(label: str) -> str:
         return label.lower()
 
 
+def is_valid_domain(domain: str) -> bool:
+    """Validate the encoded DNS representation of a generated domain.
+
+    Unlike ``to_ascii`` (which falls back to the lower-cased label on IDNA
+    errors), this is strict: every label must be IDNA-encodable, non-empty,
+    at most 63 encoded octets, must not start or end with a hyphen, and the
+    complete encoded domain must fit within 253 octets. Invalid candidates
+    are dropped, never silently truncated or rewritten.
+    """
+    normalized = normalize(domain)
+    if not normalized or len(normalized) > 253:
+        return False
+
+    labels = normalized.split(".")
+    if len(labels) < 2:
+        return False
+
+    encoded: list[str] = []
+    for label in labels:
+        if not label or label.startswith("-") or label.endswith("-"):
+            return False
+        try:
+            ascii_label = idna.encode(
+                label, uts46=True, std3_rules=True
+            ).decode("ascii").lower()
+        except (idna.IDNAError, UnicodeError, ValueError):
+            return False
+        if not ascii_label or len(ascii_label) > 63:
+            return False
+        encoded.append(ascii_label)
+
+    if len(".".join(encoded)) > 253:
+        return False
+    if encoded[-1].isdigit():
+        return False
+    return True
+
+
 def from_ascii_label(label: str) -> str:
     """Decode a Punycode/IDNA label into Unicode."""
     if not label:

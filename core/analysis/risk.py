@@ -38,6 +38,11 @@ CATEGORY_CAPS = {
     "similarity": 25,      # Lexical / homoglyph similarity
     "lure": 10,            # Brand-lure tokens
     "infra": 15,           # DNS, mail, TLD, age
+    # Caps for the standalone extractors retained below. They are not part of
+    # calculate_risk's active categories, but must exist so those helpers do
+    # not raise KeyError when called directly (CP9.1C-1 Defect A).
+    "registration": 15,
+    "dns_infra": 15,
     "threat_intel": 20,    # Provider hits / tags
     "branding": 15,        # Observed page branding
     "credential_form": 25, # Observed forms
