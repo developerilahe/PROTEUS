@@ -147,6 +147,7 @@ class EvidenceObservationSchema(BaseModel):
     error_class: str | None = None
     independence: str = "UNKNOWN"
     raw_ref: str | None = None
+    freshness: str = "UNKNOWN"
 
     @classmethod
     def from_observation(cls, observation) -> "EvidenceObservationSchema":
@@ -366,6 +367,9 @@ class ScanResults(BaseModel):
     clusters: list[ClusterSchema]
     discovery_candidates: list[DiscoveryCandidateSchema] = Field(default_factory=list)
     discovery_candidates_total: int = 0
+    # Old scans have no stored total; their count is an explicitly bounded
+    # lower bound (number of retained rows), not an exact value.
+    discovery_candidates_total_is_exact: bool = True
     evidence_tier_counts: dict[str, int] = Field(default_factory=dict)
     completed_at: datetime
 
@@ -482,6 +486,11 @@ class GeoPointSchema(BaseModel):
     threats: int
     asns: list[str]
     domains: list[str]
+    # CP9.1F additive modern geography fields; `threats` stays legacy.
+    evidence_tier_counts: dict[str, int] = Field(default_factory=dict)
+    evidence_aware_highest_severity: str | None = None
+    assessment_versions: list[str] = Field(default_factory=list)
+    threat_tier_basis: str = "legacy"
 
 
 class ClusterSchema(BaseModel):
