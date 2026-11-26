@@ -132,5 +132,9 @@ Prerequisites: owner-approved labeled dataset with licensing/provenance, separat
 
 **CP9.1D — PASS WITH LIMITATIONS.** Evidence-aware threat risk, independent confidence, conservative source-independence and contradiction handling, explicit negative-evidence treatment, structured traceable explanations, additive API/persistence/export/frontend changes and deterministic before/after benchmarks are complete. Full regression suites are green. Numerical weights remain provisional pending an approved labeled dataset; the legacy heuristic scorer remains for compatibility. No migration, shared Neon change or deployment occurred.
 
-**Implementation SHA:** recorded in the publication commit.
-**GitHub CI:** recorded after publication.
+**Implementation SHA:** `ed3e1f60cab07bddda3a7f98e4ba0de5d5d7bc55`.
+
+## GitHub CI (verified)
+
+- Backend Tests — `success`, check run `139968724768` (https://github.com/developerilahe/PROTEUS/actions/runs/45837093592/job/139968724768), 1075 passed, 2 skipped, 8 subtests passed.
+- Frontend Tests, Lint and Build — `success`, check run `139968724340` (https://github.com/developerilahe/PROTEUS/actions/runs/45837093470/job/139968724340).
