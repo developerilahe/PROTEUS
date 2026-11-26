@@ -209,6 +209,32 @@ export interface VerificationDto {
   polarity?: 'POSITIVE' | 'NEGATIVE' | 'INCONCLUSIVE' | 'GENERATED_ONLY' | 'LEGACY';
 }
 
+export interface EvidenceObservationDto {
+  observation_id: string;
+  domain: string;
+  evidence_type: string;
+  dimension: string;
+  provider_id: string;
+  upstream_source: string;
+  observed_at?: string | null;
+  collected_at?: string | null;
+  expires_at?: string | null;
+  polarity: string;
+  value?: string | null;
+  status: string;
+  fingerprint: string;
+  independence?: string;
+  error_class?: string | null;
+}
+
+export interface EvidenceCorrelationDto {
+  duplicates_collapsed?: number;
+  independence_counts?: Record<string, number>;
+  contradictions?: Array<{ kind: string; dimension: string; reason: string }>;
+  temporal_evolutions?: Array<{ kind: string; dimension: string; reason: string }>;
+  coverage_by_dimension?: Record<string, number>;
+}
+
 export interface DiscoveryCandidateDto {
   domain: string;
   ascii_form: string;
@@ -238,6 +264,9 @@ export interface FindingDto {
   status: FindingStatus;
   /** Optional for scans persisted before CP9.1B; absent means "not recorded". */
   verification?: VerificationDto;
+  evidence_observations?: EvidenceObservationDto[];
+  evidence_correlation?: EvidenceCorrelationDto | null;
+  verification_budget?: Record<string, number>;
   osint: {
     intel?: OsintNewsItem[];
     links?: Record<string, OsintLinkItem[]>;

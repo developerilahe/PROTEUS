@@ -315,6 +315,27 @@ def assess_verification(
     )
 
 
+def budget_exhausted_assessment() -> VerificationAssessment:
+    """Verification was not attempted because the request budget was exhausted.
+
+    This is deliberately INCONCLUSIVE, never GENERATED_ONLY: the candidate was
+    selected for verification but could not be checked.
+    """
+    return VerificationAssessment(
+        registration=RegistrationState.UNKNOWN,
+        dns=DnsState.UNKNOWN,
+        website=WebsiteState.NOT_CHECKED,
+        intelligence=IntelligenceState.UNAVAILABLE,
+        observation=ObservationClass.INCONCLUSIVE,
+        eligible=False,
+        reason="Verification request budget exhausted before this candidate was checked",
+        label="Verification not performed — request budget exhausted",
+        evidence_sources=(),
+        provenance="unknown",
+        polarity=EvidencePolarity.INCONCLUSIVE,
+    )
+
+
 def should_emit_finding(has_heuristic_finding: bool, assessment: VerificationAssessment) -> bool:
     """Backend-controlled gate: heuristics alone are never enough."""
     return has_heuristic_finding and assessment.eligible

@@ -1,0 +1,280 @@
+{
+  "checkpoint": "CP9.1C-2",
+  "claims": {
+    "real_world_precision": "not measured (no approved labeled dataset)",
+    "real_world_recall": "not measured (no approved labeled dataset)"
+  },
+  "metrics": {
+    "cache_hits": 1,
+    "candidate_duplicates_collapsed": 3,
+    "candidates_selected_for_verification": 8,
+    "candidates_skipped_by_budget": 301,
+    "contradictions": 1,
+    "duplicated_observations": 2,
+    "evidence_backed_findings": 15,
+    "generated_only_hypotheses": 2,
+    "inconclusive_observations": 4,
+    "independent_observations": 6,
+    "negative_observations": 3,
+    "negative_only_observations": 2,
+    "positive_observations": 13,
+    "provider_failures": 4,
+    "provider_requests": 8,
+    "retries": 0,
+    "successful_observations": 16,
+    "verification_cost_per_eligible_finding": 0.533
+  },
+  "mode": "offline-synthetic-only",
+  "performance": {
+    "note": "local measurement on synthetic fixtures; not production latency",
+    "processing_ms": 55.277
+  },
+  "scenario_count": 15,
+  "scenarios": {
+    "cache_expiry": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "OBSERVED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "cache_hit": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "CACHE_HIT": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "conflicting_rdap": {
+      "canonical_observations": 2,
+      "contradictions": 1,
+      "coverage_by_dimension": {
+        "REGISTRATION": 2
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 2
+      },
+      "input_observations": 2,
+      "status_counts": {
+        "OBSERVED": 2
+      },
+      "temporal_evolutions": 0
+    },
+    "ct_historical_only": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "CERTIFICATE": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "OBSERVED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "duplicate_dns": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1
+      },
+      "duplicates_collapsed": 1,
+      "independence_counts": {
+        "SHARED_UPSTREAM": 1
+      },
+      "input_observations": 2,
+      "status_counts": {
+        "OBSERVED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "mixed_positive_negative": {
+      "canonical_observations": 2,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1,
+        "REGISTRATION": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "INDEPENDENT": 2
+      },
+      "input_observations": 2,
+      "status_counts": {
+        "OBSERVED": 2
+      },
+      "temporal_evolutions": 0
+    },
+    "newer_negative": {
+      "canonical_observations": 2,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 2
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 2
+      },
+      "input_observations": 2,
+      "status_counts": {
+        "OBSERVED": 2
+      },
+      "temporal_evolutions": 1
+    },
+    "partial_enrichment": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "OBSERVED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "provider_outage": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "ERROR": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "provider_rate_limit": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "REGISTRATION": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "RATE_LIMITED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "shared_upstream": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "INTELLIGENCE": 1
+      },
+      "duplicates_collapsed": 1,
+      "independence_counts": {
+        "SHARED_UPSTREAM": 1
+      },
+      "input_observations": 2,
+      "status_counts": {
+        "OBSERVED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "stale_positive": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "INTELLIGENCE": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "OBSERVED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "threat_no_infra": {
+      "canonical_observations": 1,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "INTELLIGENCE": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "UNKNOWN": 1
+      },
+      "input_observations": 1,
+      "status_counts": {
+        "OBSERVED": 1
+      },
+      "temporal_evolutions": 0
+    },
+    "two_independent_positive": {
+      "canonical_observations": 2,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1,
+        "REGISTRATION": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "INDEPENDENT": 2
+      },
+      "input_observations": 2,
+      "status_counts": {
+        "OBSERVED": 2
+      },
+      "temporal_evolutions": 0
+    },
+    "unverified_after_failures": {
+      "canonical_observations": 2,
+      "contradictions": 0,
+      "coverage_by_dimension": {
+        "DNS": 1,
+        "REGISTRATION": 1
+      },
+      "duplicates_collapsed": 0,
+      "independence_counts": {
+        "INDEPENDENT": 2
+      },
+      "input_observations": 2,
+      "status_counts": {
+        "ERROR": 1,
+        "TIMEOUT": 1
+      },
+      "temporal_evolutions": 0
+    }
+  },
+  "schema_version": "cp91c2-benchmark-1"
+}

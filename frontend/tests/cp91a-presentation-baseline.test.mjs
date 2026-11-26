@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { normalizeScanResults } from '../src/api/normalize.ts';
+import { normalizeFinding, normalizeScanResults } from '../src/api/normalize.ts';
 import {
   describeDnsFreshness,
   describeTlsFreshness,
@@ -196,6 +196,25 @@ test('future behavior spec is activated by CP9.1B in the UI', () => {
   const spec = JSON.parse(readFileSync(join(ROOT, 'tests', 'cp91a', 'specs', 'future_behavior.json'), 'utf8'));
   assert.equal(spec['activated_by'], 'CP9.1B');
   assert.equal(getPlainTakeaway(finding()), 'Verification not recorded for this finding.');
+});
+
+test('normalized evidence observations survive API normalization', () => {
+  const evidence = {
+    observation_id: 'obs-1', domain: 'acmecorp.example', evidence_type: 'DNS_A',
+    dimension: 'DNS', provider_id: 'dns', upstream_source: 'System DNS',
+    observed_at: '2026-01-15T12:00:00+00:00', collected_at: '2026-01-15T12:01:00+00:00',
+    polarity: 'POSITIVE', value: '203.0.113.10', status: 'CACHE_HIT',
+    fingerprint: 'fp-1', independence: 'UNKNOWN',
+  };
+  const normalized = normalizeFinding({
+    ...finding(),
+    evidence_observations: [evidence],
+    evidence_correlation: { duplicates_collapsed: 1, contradictions: [], independence_counts: { SHARED_UPSTREAM: 1 } },
+    verification_budget: { requests: 8, cache_hits: 1 },
+  });
+  assert.equal(normalized.evidence_observations[0].status, 'CACHE_HIT');
+  assert.equal(normalized.evidence_correlation.duplicates_collapsed, 1);
+  assert.equal(normalized.verification_budget.requests, 8);
 });
 
 test('verification label and discovery candidates survive normalization', () => {

@@ -5,9 +5,11 @@
     "verification_state",
     "evidence_quality",
     "confidence",
-    "confirmed_abuse",
-    "evidence_observations"
+    "confirmed_abuse"
   ],
+  "implemented_by": {
+    "evidence_observations": "CP9.1C-2"
+  },
   "proposed_scan_fields": [
     "verification_coverage",
     "provider_failures",

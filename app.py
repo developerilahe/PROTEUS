@@ -28,7 +28,10 @@ from core.normalize import to_ascii
 from core.permutations import generate
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
-from core.verification import assess_verification, should_emit_finding
+from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
+from core.intelligence.adapters import observations_from_enrichment
+from core.intelligence.evidence import correlate as correlate_evidence
+from core.intelligence.orchestrator import VerificationScheduler
 from core.triage import sort_findings, tier_counts
 from core.models import TIER_ORDER
 from core.intel import (
@@ -63,6 +66,8 @@ from core.schemas import (
     DnsFactsSchema,
     DiscoveryCandidateSchema,
     VerificationSchema,
+    EvidenceObservationSchema,
+    EvidenceCorrelationSchema,
     InspectionResultSchema,
     UrlInspectRequest,
     UrlRiskEvaluation,
@@ -339,6 +344,9 @@ def _to_finding_schema(
     confidence_missing: list[str] | None = None,
     business_impact: dict[str, Any] | None = None,
     verification: VerificationSchema | None = None,
+    evidence_observations: list[EvidenceObservationSchema] | None = None,
+    evidence_correlation: EvidenceCorrelationSchema | None = None,
+    verification_budget: dict[str, int] | None = None,
 ) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
     drift, drift_data = get_drift_status(f, scan_pass)
@@ -381,6 +389,9 @@ def _to_finding_schema(
         mutation_type=f.mutation_type,
         status=status,
         verification=verification or VerificationSchema(),
+        evidence_observations=evidence_observations or [],
+        evidence_correlation=evidence_correlation,
+        verification_budget=verification_budget or {},
         osint=osint,
         osint_matrix=osint_matrix,
         timeline=timeline,
@@ -414,6 +425,7 @@ def _threat_intel_from_enrichment(enrichment) -> dict[str, Any] | None:
             "suspicious": reputation.data.suspicious or 0,
             "source": reputation.source or "reputation provider",
             "checked_at": reputation.checked_at,
+            "last_analysis_at": reputation.data.last_analysis_at,
             "status": "found",
         }
         if reputation.checked_at:
@@ -501,7 +513,13 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     await progress(step="starting", force=True)
     await progress(step="generating candidates", force=True)
 
-    resolver = DynamicResolver(FIXTURE, online=req.online_enrich)
+    # Per-source freshness: registry data ages much more slowly than DNS.
+    enrichment_cache = EnrichmentCache(
+        source_ttl_overrides={"rdap": 86400, "crt.sh": 604800}
+    )
+    resolver = DynamicResolver(
+        FIXTURE, online=req.online_enrich, cache=enrichment_cache
+    )
     # CP9.1C-1: prioritize lexically relevant candidates before bounded
     # verification. Discovery priority is not a maliciousness score.
     candidates = generate(
@@ -518,11 +536,24 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
 
     findings = []
     verification_by_domain: dict[str, VerificationSchema] = {}
+    observations_by_domain: dict[str, list[EvidenceObservationSchema]] = {}
+    correlation_by_domain: dict[str, EvidenceCorrelationSchema] = {}
     discovery_candidates: list[DiscoveryCandidateSchema] = []
     discovery_candidates_total = 0
     # Bounded, deterministic sample of hypotheses for follow-up verification.
     DISCOVERY_CANDIDATE_CAP = 250
     threat_intel_by_domain: dict[str, dict[str, Any] | None] = {}
+
+    # CP9.1C-2: deterministic, budget-aware scheduling. One request equals one
+    # resolver call (the existing live cap of 8); offline fixture scans are not
+    # request-limited because they make no external calls.
+    scheduler = VerificationScheduler(
+        max_requests=DynamicResolver.LIVE_CAP if req.online_enrich else None,
+    )
+    plan = scheduler.plan(candidates)
+    planned_domains = set(scheduler.selected_domains(plan))
+    scan_started_at = datetime.now(timezone.utc).isoformat()
+
     for i, c in enumerate(candidates):
         if c.registrable.lower() in allowlist:
             continue
@@ -530,6 +561,23 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
             pct=int((i + 1) / len(candidates) * 100) if candidates else 100,
             processed=i + 1,
         )
+
+        if c.domain.lower() not in planned_domains:
+            verification = VerificationSchema.from_assessment(
+                budget_exhausted_assessment()
+            )
+            discovery_candidates_total += 1
+            if len(discovery_candidates) < DISCOVERY_CANDIDATE_CAP:
+                discovery_candidates.append(
+                    DiscoveryCandidateSchema(
+                        domain=c.domain, ascii_form=c.ascii_form,
+                        registrable=c.registrable, technique=c.technique,
+                        rule=c.rule, importance=c.importance, weight=c.weight,
+                        provenance=dict(c.provenance_dict),
+                        verification=verification,
+                    )
+                )
+            continue
 
         # Live enrichment performs blocking DNS/HTTP work. Run it in a worker
         # thread so status polling and the UI remain responsive during a scan.
@@ -546,6 +594,30 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
             req.brand, c, facts, enrichment=enrichment, threat_intel=threat_intel
         )
         verification = VerificationSchema.from_assessment(assessment)
+
+        # Normalize provider output into provider-independent observations.
+        # No new network calls are made by this layer.
+        observations = observations_from_enrichment(
+            c.registrable, enrichment=enrichment, facts=facts,
+            threat_intel=threat_intel,
+            scan_started_at=scan_started_at,
+        )
+        correlation = correlate_evidence(observations)
+        # Bound serialized evidence so finding payloads stay well under the
+        # 1 MiB JSONB limit; fingerprints give a deterministic sample.
+        observations_by_domain[c.domain] = [
+            EvidenceObservationSchema.from_observation(obs)
+            for obs in sorted(correlation.observations, key=lambda item: item.fingerprint)[:20]
+        ]
+        correlation_by_domain[c.domain] = EvidenceCorrelationSchema.from_result(correlation)
+        plan.counters.successful_observations += sum(
+            1 for obs in correlation.observations
+            if obs.status.value in {"OBSERVED", "CACHE_HIT"}
+        )
+        plan.counters.failures += sum(
+            1 for obs in correlation.observations if obs.error_class
+        )
+
         if should_emit_finding(finding is not None, assessment):
             findings.append(finding)
             verification_by_domain[c.domain] = verification
@@ -569,6 +641,10 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                         verification=verification,
                     )
                 )
+
+    cache_stats = enrichment_cache.stats()
+    plan.counters.cache_hits = cache_stats["hits"]
+    budget_snapshot = plan.counters.to_dict()
 
     await progress(step="enriching findings", force=True)
 
@@ -727,6 +803,9 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 confidence_missing=confidence.get("missing"),
                 business_impact=impact_by_domain.get(f.candidate.domain),
                 verification=verification_by_domain.get(f.candidate.domain),
+                evidence_observations=observations_by_domain.get(f.candidate.domain, []),
+                evidence_correlation=correlation_by_domain.get(f.candidate.domain),
+                verification_budget=budget_snapshot,
             )
         )
 

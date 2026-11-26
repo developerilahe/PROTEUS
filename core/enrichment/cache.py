@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from math import ceil
 from threading import Lock
@@ -35,9 +35,14 @@ class EnrichmentCache:
         empty_ttl: float = 60,
         default_retry_delay: float = 60,
         clock: Callable[[], float] = monotonic,
+        source_ttl_overrides: Mapping[str, float] | None = None,
     ) -> None:
         if max_entries < 1 or min(found_ttl, empty_ttl, default_retry_delay) < 0:
             raise ValueError("Cache capacity must be positive and durations nonnegative")
+        self._ttl_overrides = dict(source_ttl_overrides or {})
+        self._hits = 0
+        self._misses = 0
+        self._expiries = 0
         self._max_entries = max_entries
         self._found_ttl = found_ttl
         self._empty_ttl = empty_ttl
@@ -66,9 +71,12 @@ class EnrichmentCache:
                     expires, result = entry
                     if expires > now:
                         self._entries.move_to_end(key)
+                        self._hits += 1
                         # Each collector owns the result type for its source and query.
                         return cast(LookupResult[T], result)
+                    self._expiries += 1
                     del self._entries[key]
+                self._misses += 1
 
                 delay = self._delays.get(source)
                 if delay is not None:
@@ -89,6 +97,16 @@ class EnrichmentCache:
                 self._remember(key, fresh)
             return fresh
 
+    def stats(self) -> dict[str, int]:
+        """Observability counters; cache hits are never reported as fresh lookups."""
+        with self._lock:
+            return {
+                "hits": self._hits,
+                "misses": self._misses,
+                "expiries": self._expiries,
+                "entries": len(self._entries),
+            }
+
     def _remember(self, key: CacheKey, result: LookupResult[object]) -> None:
         now = self._clock()
         if result.http_status == 429 or (
@@ -103,10 +121,11 @@ class EnrichmentCache:
             )
             return
 
+        override = self._ttl_overrides.get(key[0])
         if result.status == LookupStatus.FOUND:
-            ttl = self._found_ttl
+            ttl = self._found_ttl if override is None else override
         elif result.status == LookupStatus.NO_RECORDS:
-            ttl = self._empty_ttl
+            ttl = self._empty_ttl if override is None else min(override, self._empty_ttl)
         else:
             return
         self._entries[key] = (now + ttl, result)

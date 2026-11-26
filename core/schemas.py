@@ -125,6 +125,56 @@ class VerificationSchema(BaseModel):
         )
 
 
+class EvidenceObservationSchema(BaseModel):
+    """Normalized, provider-independent observation (no raw provider payload)."""
+
+    observation_id: str
+    domain: str
+    evidence_type: str
+    dimension: str
+    provider_id: str
+    upstream_source: str
+    observed_at: str | None = None
+    collected_at: str | None = None
+    expires_at: str | None = None
+    polarity: str
+    value: str | None = None
+    status: str
+    fingerprint: str
+    request_id: str | None = None
+    reliability: str | None = None
+    error_class: str | None = None
+    independence: str = "UNKNOWN"
+    raw_ref: str | None = None
+
+    @classmethod
+    def from_observation(cls, observation) -> "EvidenceObservationSchema":
+        return cls(**observation.to_dict())
+
+
+class EvidencePairSchema(BaseModel):
+    left: str
+    right: str
+    kind: str
+    dimension: str
+    reason: str
+
+
+class EvidenceCorrelationSchema(BaseModel):
+    duplicates_collapsed: int = 0
+    independence_counts: dict[str, int] = {}
+    contradictions: list[EvidencePairSchema] = []
+    temporal_evolutions: list[EvidencePairSchema] = []
+    coverage_by_dimension: dict[str, int] = {}
+    status_counts: dict[str, int] = {}
+
+    @classmethod
+    def from_result(cls, result) -> "EvidenceCorrelationSchema":
+        payload = result.to_dict()
+        payload.pop("observations", None)
+        return cls(**payload)
+
+
 class DiscoveryCandidateSchema(BaseModel):
     """An unverified permutation preserved for future verification/monitoring.
 
@@ -204,6 +254,9 @@ class FindingSchema(BaseModel):
     mutation_type: str
     status: Status
     verification: VerificationSchema = Field(default_factory=VerificationSchema)
+    evidence_observations: list[EvidenceObservationSchema] = Field(default_factory=list)
+    evidence_correlation: EvidenceCorrelationSchema | None = None
+    verification_budget: dict[str, int] = Field(default_factory=dict)
     osint: dict[str, Any] = {}
     osint_matrix: dict[str, Any] = {}
     timeline: list[dict[str, Any]] = []

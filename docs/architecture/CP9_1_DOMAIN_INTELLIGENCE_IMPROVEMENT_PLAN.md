@@ -141,6 +141,13 @@ the CP9.1B constraint that database-backed migration validation is mandatory for
 schema changes and shared Neon must not be modified. Dedicated tables remain the
 recommended CP9.1C+ direction if query volume warrants them.
 
+**CP9.1C-2 implementation note (2026-11-26):** normalized `EvidenceObservation`
+records and correlation results are additive fields inside the existing
+`FindingSchema` payload; dedicated evidence tables remain deferred. No new live
+provider was enabled. Verification scheduling is a deterministic, budget-aware
+layer over the existing resolver rather than a new background platform. See
+`docs/validation/CP9_1C_2_MULTI_SOURCE_INTELLIGENCE_IMPLEMENTATION_REPORT.md`.
+
 ## 12. Frontend changes
 
 Small, high-value changes: verification badges, "unverified candidates" separate filter, evidence source panel with provider/freshness/confidence, contradiction warning, risk explanation showing which evidence contributed, provider coverage indicator, no raw provider dumps. Preserve fixture/live/stale labels and CP6 URL state.

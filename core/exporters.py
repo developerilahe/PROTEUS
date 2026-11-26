@@ -23,6 +23,7 @@ CSV_COLUMNS = [
     "verification_registration", "verification_dns",
     "verification_website", "verification_intelligence",
     "verification_label",
+    "evidence_sources", "evidence_independence", "contradictions",
 ]
 
 
@@ -43,6 +44,42 @@ def _verification_dict(f: Finding) -> dict | None:
                 "disposition", "eligible", "reason", "label", "provenance",
             )
         }
+
+
+def _evidence_records(f: Finding) -> list[dict]:
+    observations = getattr(f, "evidence_observations", None) or []
+    records = []
+    for observation in observations:
+        if hasattr(observation, "model_dump"):
+            records.append(observation.model_dump(mode="json"))
+        elif hasattr(observation, "to_dict"):
+            records.append(observation.to_dict())
+    return records
+
+
+def _correlation_dict(f: Finding) -> dict | None:
+    correlation = getattr(f, "evidence_correlation", None)
+    if correlation is None:
+        return None
+    if hasattr(correlation, "model_dump"):
+        return correlation.model_dump(mode="json")
+    if hasattr(correlation, "to_dict"):
+        return correlation.to_dict()
+    return None
+
+
+def _evidence_columns(f: Finding) -> dict[str, str]:
+    records = _evidence_records(f)
+    sources = sorted({str(record.get("upstream_source") or "") for record in records} - {""})
+    correlation = _correlation_dict(f) or {}
+    return {
+        "evidence_sources": "; ".join(sources),
+        "evidence_independence": "; ".join(
+            f"{key}:{value}"
+            for key, value in sorted((correlation.get("independence_counts") or {}).items())
+        ),
+        "contradictions": str(len(correlation.get("contradictions") or [])),
+    }
 
 
 def _reasons(f: Finding) -> str:
@@ -111,6 +148,7 @@ def _row(f: Finding) -> dict[str, str]:
                 ("verification_label", "label"),
             )
         },
+        **_evidence_columns(f),
     }
 
 
@@ -218,6 +256,9 @@ def _finding_to_dict(f: Finding) -> dict:
             or None
         ),
         "verification": _verification_dict(f),
+        "evidence_observations": _evidence_records(f),
+        "evidence_correlation": _correlation_dict(f),
+        "verification_budget": getattr(f, "verification_budget", None),
     }
 
 

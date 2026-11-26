@@ -26,8 +26,8 @@ CURRENT_FINDING_FIELDS = {
     "drift", "drift_data", "inspection", "confidence_score", "confidence_level",
     "confidence_factors", "confidence_missing", "business_impact", "signal_total",
     "score_capped", "initial_score", "initial_tier", "initial_signals",
-    # CP9.1B additive field; all pre-existing fields are retained.
-    "verification",
+    # CP9.1B/CP9.1C-2 additive fields; all pre-existing fields are retained.
+    "verification", "evidence_observations", "evidence_correlation", "verification_budget",
 }
 
 CURRENT_SCAN_RESULTS_FIELDS = {

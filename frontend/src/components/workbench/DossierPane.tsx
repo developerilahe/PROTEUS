@@ -397,6 +397,23 @@ export function DossierPane({
                         </span>
                       </div>
                       <div className="cp-fact-row">
+                        <span className="cp-fact-k">Evidence</span>
+                        <span className="cp-fact-v">
+                          {activeFinding.evidence_observations?.length ?? 0} normalized observation(s)
+                          {(activeFinding.evidence_correlation?.independence_counts?.SHARED_UPSTREAM ?? 0) > 0
+                            ? ` · ${activeFinding.evidence_correlation?.independence_counts?.SHARED_UPSTREAM} shared-upstream`
+                            : ''}
+                        </span>
+                      </div>
+                      {(activeFinding.evidence_correlation?.contradictions?.length ?? 0) > 0 && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">Conflicting evidence</span>
+                          <span className="cp-fact-v">
+                            {activeFinding.evidence_correlation?.contradictions?.length} contradiction(s) retained
+                          </span>
+                        </div>
+                      )}
+                      <div className="cp-fact-row">
                         <span className="cp-fact-k">Pattern</span>
                         <span className="cp-fact-v">
                           {formatTechnique(activeFinding.candidate.technique)}
