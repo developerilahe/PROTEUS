@@ -25,7 +25,7 @@ from core.deployment import validate_production_config
 from core.enrichment.cache import EnrichmentCache
 from core.enrichment.models import LookupStatus
 from core.normalize import to_ascii
-from core.permutations import generate
+from core.permutations import generate, VERIFICATION_REQUEST_CAP
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
@@ -548,7 +548,7 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     # resolver call (the existing live cap of 8); offline fixture scans are not
     # request-limited because they make no external calls.
     scheduler = VerificationScheduler(
-        max_requests=DynamicResolver.LIVE_CAP if req.online_enrich else None,
+        max_requests=VERIFICATION_REQUEST_CAP if req.online_enrich else None,
     )
     plan = scheduler.plan(candidates)
     planned_domains = set(scheduler.selected_domains(plan))
