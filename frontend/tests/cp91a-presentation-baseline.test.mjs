@@ -14,6 +14,7 @@ import {
   describeTlsFreshness,
   describeVerification,
   formatPrimaryTier,
+  formatPrimaryTierShort,
   geoThreatLabel,
   geoThreatLevel,
   formatRiskLevel,
@@ -331,6 +332,13 @@ test('conflicting and generated-only findings remain distinct', () => {
   });
   assert.equal(generated.verification.observation, 'GENERATED_ONLY');
   assert.notEqual(primaryTier(generated), 'ACTIVE');
+});
+
+test('compact tier labels keep finding rows single-line', () => {
+  assert.equal(formatPrimaryTierShort(modernFinding('UNDETERMINED')), 'UNDET');
+  assert.equal(formatPrimaryTierShort(modernFinding('CRITICAL')), 'CRIT');
+  assert.equal(formatPrimaryTierShort(modernFinding('WATCH')), 'Watch');
+  assert.ok(formatPrimaryTierShort(modernFinding('UNDETERMINED')).length <= 5);
 });
 
 test('map severity prefers evidence-aware geo fields', () => {

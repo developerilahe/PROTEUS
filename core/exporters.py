@@ -347,6 +347,22 @@ def generate_takedown_report(f: Finding, channel: str = "Domain Registrar") -> s
         f"  - {s.label} (+{s.points})" + (f" — {s.evidence}" if s.evidence else "")
         for s in f.signals
     )
+    assessment = _assessment_dict(f) or {}
+    escalate = (
+        assessment.get("threat_risk_tier") in {"HIGH", "CRITICAL"}
+        or any(
+            item.get("category") in {"SUSPICIOUS_BEHAVIOR", "REPORTED_ABUSE"}
+            for item in assessment.get("contributions") or []
+        )
+    )
+    requested_action = (
+        "  1. Suspend or sinkhole the domain pending abuse review.\n"
+        "  2. Preserve registration, DNS, and TLS records for the retention period.\n"
+        "  3. Confirm receipt and provide a case reference."
+        if escalate else
+        "  No takedown is justified by the current evidence. Continue monitoring\n"
+        "  and re-verify if new observations appear."
+    )
     return f"""PROTEUS TAKEDOWN REQUEST
 ========================================
 Generated (UTC): {now}
@@ -401,9 +417,7 @@ EVIDENCE (explainable signals)
 {evidence}
 
 REQUESTED ACTION
-  1. Suspend or sinkhole the domain pending abuse review.
-  2. Preserve registration, DNS, and TLS records for the retention period.
-  3. Confirm receipt and provide a case reference.
+{requested_action}
 
 LEGAL / SAFETY NOTE
   This report is generated from defensive brand-protection analysis.

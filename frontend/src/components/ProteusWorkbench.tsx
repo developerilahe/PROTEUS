@@ -34,6 +34,7 @@ import {
   describeDnsFreshness,
   describeTlsFreshness,
   formatPrimaryTier,
+  formatPrimaryTierShort,
   formatTechnique,
   isLegacyAssessment,
   primaryTier,
@@ -1071,10 +1072,10 @@ export function ProteusWorkbench({
                                   <DomainWithConfusables domain={f.domain} />
                                 </span>
                               </div>
-                              <span className="f-score" title={isLegacyAssessment(f)
-                                ? `Legacy heuristic score ${f.score}/100`
-                                : `Evidence-aware assessment · confidence ${f.threat_assessment?.evidence_confidence_level ?? 'unknown'}`}>
-                                {formatPrimaryTier(f)}
+                              <span className="f-score" title={`${formatPrimaryTier(f)}${isLegacyAssessment(f)
+                                ? ` · legacy heuristic score ${f.score}/100`
+                                : ` · evidence-aware confidence ${f.threat_assessment?.evidence_confidence_level ?? 'unknown'}`}`}>
+                                {formatPrimaryTierShort(f)}
                               </span>
                             </div>
                           );

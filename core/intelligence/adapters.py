@@ -19,7 +19,7 @@ from core.models import DnsFacts
 from core.verification import EvidencePolarity
 
 from .freshness import DEFAULT_TTL_SECONDS as EVIDENCE_TTL_SECONDS
-from .freshness import freshness_for_evidence
+from .freshness import FreshnessState, freshness_for_evidence
 from .evidence import (
     CollectionStatus,
     EvidenceObservation,
@@ -103,6 +103,10 @@ def _lookup_observation(
             else EVIDENCE_TTL_SECONDS.get(evidence_type)
         ),
     )
+    # A failed/timed-out lookup is not a historical observation. Never label
+    # it HISTORICAL just because the evidence type is CT.
+    if status not in {CollectionStatus.OBSERVED, CollectionStatus.CACHE_HIT}:
+        freshness = FreshnessState.UNKNOWN
     return make_observation(
         domain=domain,
         evidence_type=evidence_type,

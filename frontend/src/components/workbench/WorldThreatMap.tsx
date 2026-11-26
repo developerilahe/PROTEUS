@@ -276,6 +276,16 @@ export function WorldThreatMap({
         >
           <div ref={globeMountRef} className="geo-globe-mount" />
 
+          {geo.length === 0 && !webglUnavailable && (
+            <div className="geo-empty-state" role="status">
+              <div className="geo-empty-title">No geographic attribution available</div>
+              <p>
+                Domains without trustworthy IP geolocation are not plotted.
+                Registration and DNS evidence remain available in the Domains view.
+              </p>
+            </div>
+          )}
+
           {webglUnavailable && (
             <div className="geo-globe-fallback">
               <div className="geo-fallback-title">3D Globe Unavailable</div>

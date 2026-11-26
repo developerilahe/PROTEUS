@@ -161,7 +161,10 @@ def _evidence_sources(
             enrichment.reputation,
             enrichment.certificates,
         ):
-            if result.status is not LookupStatus.NOT_COLLECTED and result.source:
+            # Only actual observations (positive or authoritative negative)
+            # count as evidence sources. Failed/unavailable providers are
+            # coverage gaps, not supporting sources.
+            if result.status in {LookupStatus.FOUND, LookupStatus.NO_RECORDS} and result.source:
                 sources.append(result.source)
     if threat_intel and threat_intel.get("source"):
         sources.append(str(threat_intel["source"]))

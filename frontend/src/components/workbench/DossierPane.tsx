@@ -9,6 +9,7 @@ import {
   describeTlsFreshness,
   describeVerification,
   formatPrimaryTier,
+  formatPrimaryTierShort,
   formatStatusLabel,
   formatTechnique,
   isLegacyAssessment,
@@ -233,11 +234,13 @@ export function DossierPane({
 
           <div className="dossier-score-col">
             <div className="dossier-score" style={{ color: tierTone }}>
-              {activeFinding.score}
-              <span className="dossier-score-denom">/100</span>
+              {formatPrimaryTierShort(activeFinding)}
             </div>
             <div className="dossier-tier-line" style={{ color: tierTone }}>
               {riskLevelLabel}
+            </div>
+            <div className="dossier-legacy-score">
+              Legacy heuristic {activeFinding.score}/100
             </div>
           </div>
         </div>

@@ -106,6 +106,53 @@ def test_adapter_derives_freshness_from_original_observation_time() -> None:
     assert a_record.observed_at == OLD
 
 
+def test_failed_ct_lookup_is_not_labelled_historical() -> None:
+    enrichment = DomainEnrichment(
+        domain="acmecorp.example", registrable="acmecorp.example",
+        certificates=LookupResult(
+            LookupStatus.LOOKUP_FAILED, source="crt.sh", checked_at=OLD,
+            detail="Lookup timed out",
+        ),
+    )
+    observations = observations_from_enrichment("acmecorp.example", enrichment=enrichment)
+    certificate = next(
+        o for o in observations if o.evidence_type is EvidenceType.CERTIFICATE_OBSERVATION
+    )
+    assert certificate.status == "ERROR"
+    assert certificate.polarity == EvidencePolarity.INCONCLUSIVE
+    assert certificate.freshness == "UNKNOWN"
+
+
+def test_unavailable_provider_is_not_an_evidence_source() -> None:
+    from core.verification import assess_verification
+
+    enrichment = DomainEnrichment(
+        domain="acmecorp.example", registrable="acmecorp.example",
+        reputation=LookupResult(
+            LookupStatus.SOURCE_UNAVAILABLE, source="VirusTotal / URLhaus",
+            detail="No reputation API credentials configured",
+        ),
+        rdap=LookupResult(
+            LookupStatus.FOUND,
+            type("R", (), {"registrar": "Stub"})(), "rdap.example", NOW,
+        ),
+    )
+    verification = assess_verification(
+        "acmecorp.example", _candidate(), None, enrichment=enrichment
+    )
+    assert "VirusTotal / URLhaus" not in verification.evidence_sources
+    assert "rdap.example" in verification.evidence_sources
+
+
+def test_benign_similarity_does_not_produce_immediate_threat_wording() -> None:
+    impact = assess_business_impact(
+        "example.com", 0, [], similarity_pct=100
+    )
+    assert "Immediate threats" not in impact.summary
+    assert "Potential harm categories" in impact.summary
+    assert any("Monitor the domain" in item for item in impact.recommended_remediation)
+
+
 def test_assessment_consumes_derived_freshness_without_adapter_flag() -> None:
     observation = make_observation(
         domain="acmecorp.example", evidence_type=EvidenceType.THREAT_REPORT,
@@ -198,6 +245,8 @@ def test_exports_carry_primary_classification() -> None:
     assert any(tag["name"].startswith("threat-tier:") for tag in misp["Event"]["Tag"])
     report = generate_takedown_report(finding)
     assert "RISK ASSESSMENT" in report
+    assert "No takedown is justified" in report
+    assert "Suspend or sinkhole" not in report
 
 
 # --- static frontend source policy -----------------------------------------

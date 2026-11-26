@@ -78,6 +78,14 @@ export function formatPrimaryTier(finding: FindingDto): string {
   return tier.charAt(0) + tier.slice(1).toLowerCase();
 }
 
+/** Short label for compact list/row surfaces; full text stays in the title. */
+export function formatPrimaryTierShort(finding: FindingDto): string {
+  const tier = primaryTier(finding);
+  if (tier === 'UNDETERMINED') return 'UNDET';
+  if (tier === 'CRITICAL') return 'CRIT';
+  return tier.charAt(0) + tier.slice(1).toLowerCase();
+}
+
 /** CP9.1F: one map/globe severity policy, modern-first with legacy fallback. */
 export function geoThreatLevel(geo: {
   threats?: number;

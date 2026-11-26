@@ -42,6 +42,11 @@ def assess_business_impact(
     harm_categories: list[str] = []
     stakeholders: list[str] = ["Security Operations"]
     remediation: list[str] = []
+    has_threat_intel = (
+        "blocklist_confirmed_hit" in signal_keys
+        or "threat_intel_flagged" in signal_keys
+        or "phishing_threat_tag" in signal_keys
+    )
 
     # 1. Credential & Account Takeover Risk
     has_credential_form = "credential_form" in signal_keys
@@ -75,7 +80,13 @@ def assess_business_impact(
     if similarity_pct >= 85 or has_brand_deception_signal:
         harm_categories.append("Brand Deception & Customer Phishing")
         stakeholders.append("Marketing & Brand Communications")
-        remediation.append("Submit URL to Google Safe Browsing and Microsoft Defender SmartScreen")
+        # Potential brand confusion alone is not an active abuse signal; do
+        # not recommend takedown-style escalation for benign high-similarity
+        # domains (e.g. reserved example domains).
+        if has_credential_form or has_payment_form or has_threat_intel:
+            remediation.append("Submit URL to Google Safe Browsing and Microsoft Defender SmartScreen")
+        else:
+            remediation.append("Monitor the domain for changes; no active abuse was observed")
         reputation_damage = "HIGH"
     elif similarity_pct >= 60:
         harm_categories.append("Lookalike Domain & Organic Traffic Diversion")
@@ -84,11 +95,6 @@ def assess_business_impact(
         reputation_damage = "LOW"
 
     # 3. Active Threat Intelligence Hit
-    has_threat_intel = (
-        "blocklist_confirmed_hit" in signal_keys
-        or "threat_intel_flagged" in signal_keys
-        or "phishing_threat_tag" in signal_keys
-    )
     if has_threat_intel:
         harm_categories.append("Active Phishing Campaign with External IOCs")
         remediation.append("Distribute domain to corporate DNS RPZ and perimeter firewall blocklists")
@@ -120,7 +126,11 @@ def assess_business_impact(
     summary = (
         f"Domain presents {impact_level} business impact to {brand}. "
         f"Risk score: {risk_score}/100. "
-        + (f"Immediate threats: {', '.join(dedup_harms[:2])}. " if dedup_harms else "Passive monitoring advised.")
+        + (
+            f"{'Observed harmful signals' if has_credential_form or has_payment_form or has_threat_intel else 'Potential harm categories'}: "
+            f"{', '.join(dedup_harms[:2])}. "
+            if dedup_harms else "Passive monitoring advised."
+        )
     )
 
     return BusinessImpact(
