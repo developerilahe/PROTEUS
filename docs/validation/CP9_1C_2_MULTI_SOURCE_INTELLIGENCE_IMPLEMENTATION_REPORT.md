@@ -133,5 +133,12 @@ Prerequisites: owner decisions on provider licensing, benchmark dataset source/l
 
 **CP9.1C-2 — PASS WITH LIMITATIONS.** Provider inventory and approval matrix are documented; normalized evidence observations with provenance, timestamps, polarity and freshness are implemented; duplicate upstream observations are collapsed; source independence is conservative; contradictions and time evolution are preserved; provider failures remain inconclusive; verification scheduling and request budgets are explicit; caching preserves original observation times; API, exports and frontend remain compatible; full regression suites and the offline benchmark are green. No unapproved provider was enabled, no database or shared Neon change occurred, and no deployment was performed. Limitations are documented above.
 
-**Implementation SHA:** recorded in the publication commit.
-**GitHub CI:** recorded after publication.
+**Implementation SHA:** `7f651093800201b8b9a219b4fcc8c416fd7bef8f`.
+**CI-fix SHA:** `79ee209574bc6dea88d5abbcd04989567f6344a7` (one-line test-compatibility fix: the verification budget now uses the module-level `VERIFICATION_REQUEST_CAP = 8` instead of `DynamicResolver.LIVE_CAP`, because DB-backed tests monkeypatch that class and the attribute lookup failed the scan).
+
+## GitHub CI (verified)
+
+Final CI result for `79ee2095`:
+
+- Backend Tests — `success`, check run `139955146744` (https://github.com/developerilahe/PROTEUS/actions/runs/45833220190/job/139955146744), 1052 passed, 2 skipped, 8 subtests passed.
+- Frontend Tests, Lint and Build — `success`, check run `139955146827` (https://github.com/developerilahe/PROTEUS/actions/runs/45833220244/job/139955146827).
