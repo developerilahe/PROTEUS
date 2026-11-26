@@ -246,7 +246,9 @@ async def test_scan_with_inspect_websites_true_includes_inspection() -> None:
 
     original_generate = perm_module.generate
 
-    def mock_generate(brand: str, max_candidates: int = 2000):
+    def mock_generate(
+        brand: str, max_candidates: int = 2000, *, rank_by_similarity: bool = False
+    ):
         from core.models import Candidate
 
         return [
@@ -753,7 +755,9 @@ async def test_final_sorting_by_assessment() -> None:
 
     original_generate = perm_module.generate
 
-    def mock_generate(brand: str, max_candidates: int = 2000):
+    def mock_generate(
+        brand: str, max_candidates: int = 2000, *, rank_by_similarity: bool = False
+    ):
         from core.models import Candidate
 
         return [
@@ -878,7 +882,9 @@ async def test_aggregate_impact_reflects_final() -> None:
     from core import permutations as perm_module
     original_generate = perm_module.generate
 
-    def mock_generate(brand: str, max_candidates: int = 2000):
+    def mock_generate(
+        brand: str, max_candidates: int = 2000, *, rank_by_similarity: bool = False
+    ):
         from core.models import Candidate
 
         return [
@@ -959,7 +965,9 @@ async def test_exports_use_final_assessment() -> None:
     from core import permutations as perm_module
     original_generate = perm_module.generate
 
-    def mock_generate(brand: str, max_candidates: int = 2000):
+    def mock_generate(
+        brand: str, max_candidates: int = 2000, *, rank_by_similarity: bool = False
+    ):
         from core.models import Candidate
 
         return [
@@ -1046,7 +1054,9 @@ async def test_aggregate_impact_uses_final_assessment() -> None:
     from core import permutations as perm_module
     original_generate = perm_module.generate
 
-    def mock_generate(brand: str, max_candidates: int = 2000):
+    def mock_generate(
+        brand: str, max_candidates: int = 2000, *, rank_by_similarity: bool = False
+    ):
         from core.models import Candidate
 
         return [
@@ -1262,7 +1272,9 @@ async def test_inspect_websites_false_preserves_original() -> None:
     from core import permutations as perm_module
     original_generate = perm_module.generate
 
-    def mock_generate(brand: str, max_candidates: int = 2000):
+    def mock_generate(
+        brand: str, max_candidates: int = 2000, *, rank_by_similarity: bool = False
+    ):
         from core.models import Candidate
 
         return [

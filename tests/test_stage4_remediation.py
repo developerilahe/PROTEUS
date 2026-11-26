@@ -573,7 +573,7 @@ def test_api_preserves_confidence_impact_and_final_clusters(monkeypatch):
 
     domains = ["acmecorp-login.com", "acmecorp-verify.com"]
 
-    def fake_generate(brand, max_candidates=2000):
+    def fake_generate(brand, max_candidates=2000, *, rank_by_similarity=False):
         return [Candidate(domain=d, ascii_form=d, registrable=d,
                           family="keyword", rule="brand_plus_token",
                           technique="combosquatting", importance="High",
