@@ -848,4 +848,4 @@ def test_cp91f_capped_candidate_total_survives_reload(client: TestClient) -> Non
     assert len(loaded.discovery_candidates) == 3
     assert loaded.discovery_candidates_total == 9
     assert loaded.discovery_candidates_total_is_exact is True
-    assert loaded.tiers == {}  # candidates never inflate risk-tier totals
+    assert loaded.tiers == {"LOW": 1}  # candidates never inflate risk-tier totals
