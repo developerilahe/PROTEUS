@@ -115,5 +115,16 @@ No network calls, provider credentials, paid APIs, third-party scans, cloud reso
 
 **CP9.1B — PASS WITH LIMITATIONS.** Generated-only permutations are excluded from evidence-backed findings while remaining available as labelled discovery candidates; all four verification axes remain distinct; provider failures and historical evidence are represented conservatively; API, exports and frontend enforce the same semantics; the eight CP9.1A expectations are executable and passing; full regression suites are green. Limitations are the locally skipped DB-backed tests (validated in CI), legacy `LEGACY_UNKNOWN` findings, and the deferred latent defects/scoring recalibration listed above. No migration, shared Neon modification or deployment occurred.
 
-**Implementation SHA:** recorded in the publication commit.
-**GitHub CI:** recorded after publication.
+**Implementation SHA:** `19875f89af2c41812debdbc7d8e9a54de9b2fda6` (backend, API, persistence, frontend, exports and tests).
+**CI-fix SHA:** `5cb554dbcced8037f576ae9c0d59a7831e2c7607` (test-only: supplied registration evidence to six DB-backed inspection tests whose mocked candidates were correctly reclassified as discovery candidates by CP9.1B).
+
+## GitHub CI (verified)
+
+The first publication commit initially failed CI: six database-backed tests in
+`tests/test_inspection_pipeline.py` mocked candidates with no existence evidence,
+which CP9.1B correctly moved to discovery candidates. A test-only follow-up gave
+those mocks authoritative registration evidence without changing risk scores or
+DNS facts. Final CI result for `5cb554db`:
+
+- Frontend Tests, Lint and Build — `success`, check run `139844649058` (https://github.com/developerilahe/PROTEUS/actions/runs/45801229808/job/139844649058)
+- Backend Tests — `success`, check run `139844648293` (https://github.com/developerilahe/PROTEUS/actions/runs/45801229693/job/139844648293), **1012 passed, 2 skipped, 8 subtests passed**, including the DB-gated discovery-candidate round-trip test and all RLS/persistence suites.
