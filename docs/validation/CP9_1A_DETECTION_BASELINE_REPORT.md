@@ -144,5 +144,11 @@ No network calls, provider credentials, paid APIs, cloud resources, or third-par
 
 **CP9.1A — PASS WITH LIMITATIONS.** The generated-only finding behavior is reproduced with passing characterization tests; 17 permutation techniques have regression coverage; 21 deterministic verification fixtures and 13 reusable provider stubs exist; API and frontend behavior are characterized; the offline benchmark runs and reports actual metrics; current and desired future behavior are explicitly separated. Limitations are the skipped database-backed suites and the non-executable nature of the future specifications. No production detection, scoring, API, frontend, migration or database change was made.
 
-**Final SHA:** recorded in the finalization commit.
-**GitHub CI:** recorded after publication.
+**Implementation SHA:** `0314520a1258d484372fbaa2ed03d3653913403b` (published to `main`).
+
+## GitHub CI (verified for implementation SHA)
+
+- Frontend Tests, Lint and Build — `success`, check run `139815606476` (https://github.com/developerilahe/PROTEUS/actions/runs/45792745064/job/139815606476)
+- Backend Tests — `success`, check run `139815606553` (https://github.com/developerilahe/PROTEUS/actions/runs/45792745069/job/139815606553)
+
+Both required checks passed. No deployment artifacts or infrastructure changes were produced.
