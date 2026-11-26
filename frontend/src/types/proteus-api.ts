@@ -253,6 +253,7 @@ export interface EvidenceObservationDto {
   fingerprint: string;
   independence?: string;
   error_class?: string | null;
+  freshness?: string;
 }
 
 export interface EvidenceCorrelationDto {
@@ -413,6 +414,10 @@ export interface GeoPointDto {
   threats: number;
   asns: string[];
   domains: string[];
+  evidence_tier_counts?: Record<string, number>;
+  evidence_aware_highest_severity?: string | null;
+  assessment_versions?: string[];
+  threat_tier_basis?: string;
 }
 
 export interface ImpactDto {
@@ -438,6 +443,7 @@ export interface ScanResultsDto {
   clusters: ClusterDto[];
   discovery_candidates?: DiscoveryCandidateDto[];
   discovery_candidates_total?: number;
+  discovery_candidates_total_is_exact?: boolean;
   /** CP9.1E: modern tier counts; legacy `tiers` remains for compatibility. */
   evidence_tier_counts?: Record<string, number>;
   completed_at: string;

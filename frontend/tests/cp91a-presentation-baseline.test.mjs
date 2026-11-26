@@ -14,6 +14,8 @@ import {
   describeTlsFreshness,
   describeVerification,
   formatPrimaryTier,
+  geoThreatLabel,
+  geoThreatLevel,
   formatRiskLevel,
   formatStatusLabel,
   getPlainTakeaway,
@@ -329,6 +331,35 @@ test('conflicting and generated-only findings remain distinct', () => {
   });
   assert.equal(generated.verification.observation, 'GENERATED_ONLY');
   assert.notEqual(primaryTier(generated), 'ACTIVE');
+});
+
+test('map severity prefers evidence-aware geo fields', () => {
+  const modernGeo = {
+    threats: 0, count: 1,
+    evidence_aware_highest_severity: 'HIGH',
+    threat_tier_basis: 'evidence_aware',
+  };
+  assert.equal(geoThreatLevel(modernGeo), 'HIGH');
+  assert.match(geoThreatLabel(modernGeo), /evidence_aware/);
+  const legacyGeo = { threats: 4, count: 4 };
+  assert.equal(geoThreatLevel(legacyGeo), 'CRITICAL');
+  assert.match(geoThreatLabel(legacyGeo), /legacy/);
+  const undetermined = { threats: 0, count: 1, evidence_aware_highest_severity: null };
+  assert.equal(geoThreatLevel(undetermined), 'LOW');
+});
+
+test('candidate total exactness is represented after normalization', () => {
+  const normalized = normalizeScanResults({
+    scan_id: '00000000-0000-0000-0000-000000000003',
+    brand: 'acmecorp.com', scan_pass: 1, online_enrich: false,
+    inspect_websites: false, generated: 21, tiers: {}, impact: {},
+    findings: [], geo: [], clusters: [],
+    discovery_candidates: [], discovery_candidates_total: 9,
+    discovery_candidates_total_is_exact: true,
+    completed_at: '2026-01-15T12:00:00Z',
+  });
+  assert.equal(normalized.discovery_candidates_total, 9);
+  assert.equal(normalized.discovery_candidates_total_is_exact, true);
 });
 
 test('modern tier counts survive scan normalization', () => {

@@ -9,10 +9,10 @@ import {
   describeTlsFreshness,
   describeVerification,
   formatPrimaryTier,
-  formatRiskLevel,
   formatStatusLabel,
   formatTechnique,
   isLegacyAssessment,
+  primaryTier,
   getPrimaryIp,
   isLiveFinding,
   safeExternalUrl,
@@ -151,14 +151,16 @@ export function DossierPane({
   }
 
   const liveNow = isLiveFinding(activeFinding);
+  const assessmentPrimaryTier = primaryTier(activeFinding);
   const isLiveThreat =
     activeFinding.score > 15 &&
+    assessmentPrimaryTier !== 'UNDETERMINED' &&
     (activeFinding.status === 'LIVE INFRA' ||
       activeFinding.status === 'DRIFT DETECTED');
 
   const primaryIp = getPrimaryIp(activeFinding);
   const statusLabel = formatStatusLabel(activeFinding.status);
-  const riskLevelLabel = formatRiskLevel(activeFinding.score, activeFinding.status);
+  const riskLevelLabel = formatPrimaryTier(activeFinding);
 
   const handleCopyDomain = async () => {
     try {
@@ -171,11 +173,11 @@ export function DossierPane({
   };
 
   const tierTone =
-    activeFinding.tier === 'LOW'
+    assessmentPrimaryTier === 'LOW' || assessmentPrimaryTier === 'UNDETERMINED'
       ? 'var(--low)'
-      : activeFinding.tier === 'CRITICAL'
+      : assessmentPrimaryTier === 'CRITICAL'
         ? 'var(--crit)'
-        : activeFinding.tier === 'HIGH'
+        : assessmentPrimaryTier === 'HIGH'
           ? 'var(--high)'
           : 'var(--watch)';
 
@@ -423,7 +425,7 @@ export function DossierPane({
                         </span>
                       </div>
                       <div className="cp-fact-row">
-                        <span className="cp-fact-k">Risk Score</span>
+                        <span className="cp-fact-k">Legacy Heuristic Score</span>
                         <span className="cp-fact-v" style={{ color: tierTone }}>
                           {activeFinding.score} / 100 · {riskLevelLabel}
                         </span>

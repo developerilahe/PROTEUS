@@ -240,6 +240,10 @@ async def persist_results(
     for offset, candidate in enumerate(results.discovery_candidates):
         payload = candidate.model_dump(mode="json")
         payload["disposition"] = "DISCOVERY_CANDIDATE"
+        # CP9.1F: carry the true (uncapped) total in the first candidate row so
+        # it survives reload without a schema migration.
+        if offset == 0:
+            payload["discovery_candidates_total"] = results.discovery_candidates_total
         _check_size(payload)
         DiscoveryCandidateSchema.model_validate(candidate.model_dump(mode="json"))
         finding_rows.append(
@@ -392,6 +396,7 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
 
     findings: list[FindingSchema] = []
     discovery_candidates: list[DiscoveryCandidateSchema] = []
+    stored_candidate_total: int | None = None
     for row in finding_rows:
         if row.payload_version != PAYLOAD_VERSION:
             raise UnsupportedPayloadVersion(
@@ -400,6 +405,9 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
         if row.status == DISCOVERY_CANDIDATE_STATUS:
             payload = dict(row.payload)
             payload.pop("disposition", None)
+            stored = payload.pop("discovery_candidates_total", None)
+            if isinstance(stored, int) and stored >= 0:
+                stored_candidate_total = stored
             discovery_candidates.append(DiscoveryCandidateSchema.model_validate(payload))
         else:
             findings.append(FindingSchema.model_validate(row.payload))
@@ -430,7 +438,13 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
         geo=summary.geo,
         clusters=clusters,
         discovery_candidates=discovery_candidates,
-        discovery_candidates_total=len(discovery_candidates),
+        discovery_candidates_total=(
+            stored_candidate_total
+            if stored_candidate_total is not None
+            else len(discovery_candidates)
+        ),
+        # Old scans only retain a capped sample: their count is a lower bound.
+        discovery_candidates_total_is_exact=stored_candidate_total is not None,
         evidence_tier_counts=evidence_tier_counts,
         completed_at=scan.completed_at or scan.created_at,
     )

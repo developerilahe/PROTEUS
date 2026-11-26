@@ -78,6 +78,28 @@ export function formatPrimaryTier(finding: FindingDto): string {
   return tier.charAt(0) + tier.slice(1).toLowerCase();
 }
 
+/** CP9.1F: one map/globe severity policy, modern-first with legacy fallback. */
+export function geoThreatLevel(geo: {
+  threats?: number;
+  evidence_aware_highest_severity?: string | null;
+  threat_tier_basis?: string;
+}): string {
+  if (geo.evidence_aware_highest_severity) return geo.evidence_aware_highest_severity;
+  const threats = geo.threats ?? 0;
+  return threats > 3 ? 'CRITICAL' : threats > 0 ? 'HIGH' : 'LOW';
+}
+
+export function geoThreatLabel(geo: {
+  threats?: number;
+  evidence_aware_highest_severity?: string | null;
+  threat_tier_basis?: string;
+}): string {
+  const tier = geoThreatLevel(geo);
+  return geo.threat_tier_basis && geo.threat_tier_basis !== 'legacy'
+    ? `${tier} (${geo.threat_tier_basis})`
+    : `${tier} (legacy)`;
+}
+
 export function isLiveFinding(finding: FindingDto): boolean {
   if (finding.status === 'FIXTURE') return false;
   if (finding.status === 'LIVE INFRA' || finding.status === 'DRIFT DETECTED') {

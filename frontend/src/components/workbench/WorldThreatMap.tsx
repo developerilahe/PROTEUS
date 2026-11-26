@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import type { FindingDto, GeoPointDto, SignalDto } from '../../types/proteus-api.ts';
-import { DomainWithConfusables, getPrimaryIp } from './shared.tsx';
+import {
+  DomainWithConfusables,
+  formatPrimaryTier,
+  geoThreatLevel,
+  getPrimaryIp,
+  primaryTier,
+} from './shared.tsx';
 import { createThreatGlobe, type GlobeSceneHandle } from './globeScene.ts';
 import { useThreeDisposal } from '../../hooks/useThreeDisposal.ts';
 
@@ -76,15 +82,6 @@ function conciseOrg(org: string): string {
     .replace(/,\s*(Inc|LLC|Ltd)\.?/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function formatRiskLabel(tier: string): string {
-  const upper = tier.toUpperCase();
-  if (upper === 'CRITICAL') return 'CRITICAL';
-  if (upper === 'HIGH') return 'HIGH RISK';
-  if (upper === 'WATCH') return 'WATCH';
-  if (upper === 'LOW') return 'LOW';
-  return 'OBSERVED';
 }
 
 function computeVariantIndex(code: string): number {
@@ -255,8 +252,10 @@ export function WorldThreatMap({
       }`;
 
   const getRegionTier = (region: GeoPointDto): 'Critical' | 'Watch' | 'Low' => {
-    if (region.threats >= 2) return 'Critical';
-    if (region.threats === 1 || region.count >= 2) return 'Watch';
+    // CP9.1F: prefer the evidence-aware severity carried on modern geo data.
+    const tier = geoThreatLevel(region);
+    if (tier === 'CRITICAL') return 'Critical';
+    if (tier === 'HIGH' || tier === 'WATCH' || region.count >= 2) return 'Watch';
     return 'Low';
   };
 
@@ -438,7 +437,7 @@ export function WorldThreatMap({
               <div className="hud-line-list" role="listbox" aria-label="Mapped domains">
                 {inspectedCountry.domains.map((d) => {
                   const matchedFinding = findings?.find((f) => f.domain === d);
-                  const tierLabel = matchedFinding ? formatRiskLabel(matchedFinding.tier) : 'OBSERVED';
+                  const tierLabel = matchedFinding ? formatPrimaryTier(matchedFinding) : 'OBSERVED';
                   const isCurrent = activeFinding
                     ? activeFinding.domain === d
                     : inspectedCountry.domains[0] === d;
@@ -487,7 +486,7 @@ export function WorldThreatMap({
                         {activeFinding.score}
                       </span>
                       <span className="hud-risk-tag" data-tier={activeFinding.tier}>
-                        {formatRiskLabel(activeFinding.tier)}
+                        {formatPrimaryTier(activeFinding)}
                       </span>
                     </div>
                   </div>

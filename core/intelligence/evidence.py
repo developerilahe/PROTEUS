@@ -87,6 +87,9 @@ class EvidenceObservation:
     error_class: str | None = None
     independence: SourceIndependence = SourceIndependence.UNKNOWN
     raw_ref: str | None = None
+    # Derived by core.intelligence.freshness from timestamps; kept as a string
+    # here to avoid a circular import with that module.
+    freshness: str = "UNKNOWN"
 
     def __post_init__(self) -> None:
         if self.value is not None and len(self.value) > MAX_VALUE_CHARS:
@@ -116,6 +119,7 @@ class EvidenceObservation:
             "error_class": self.error_class,
             "independence": self.independence.value,
             "raw_ref": self.raw_ref,
+            "freshness": self.freshness,
         }
 
 
@@ -160,6 +164,7 @@ def make_observation(
     error_class: str | None = None,
     observation_identity: str | None = None,
     raw_ref: str | None = None,
+    freshness: str = "UNKNOWN",
 ) -> EvidenceObservation:
     fingerprint = compute_fingerprint(
         domain, evidence_type, upstream_source, value, observation_identity
@@ -185,6 +190,7 @@ def make_observation(
         reliability=reliability,
         error_class=error_class,
         raw_ref=raw_ref,
+        freshness=freshness,
     )
 
 

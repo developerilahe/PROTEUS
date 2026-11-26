@@ -5,6 +5,7 @@ import { apiFetch } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
+import { formatPrimaryTier } from '../lib/presentation.ts';
 import type {
   DomainAiExplanationDto,
   FindingDto,
@@ -205,7 +206,7 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
   );
 
   const quickQuestions = [
-    `Why is ${finding.domain} scored ${finding.score}/100?`,
+    `Why is ${finding.domain} classified ${formatPrimaryTier(finding)} by the evidence-aware assessment?`,
     'Explain DNS, mail records & TLS risk',
     'What evidence is missing and what should I verify next?',
     'Which findings are observed versus inferred?',

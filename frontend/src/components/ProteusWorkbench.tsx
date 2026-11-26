@@ -34,7 +34,6 @@ import {
   describeDnsFreshness,
   describeTlsFreshness,
   formatPrimaryTier,
-  formatRiskLevel,
   formatTechnique,
   isLegacyAssessment,
   primaryTier,
@@ -1090,6 +1089,7 @@ export function ProteusWorkbench({
                       <div className="list-pane-header">
                         <span>Discovery candidates (unverified)</span>
                         <span className="list-pane-count">
+                          {currentData?.discovery_candidates_total_is_exact === false ? '≥' : ''}
                           {currentData?.discovery_candidates_total ??
                             currentData?.discovery_candidates?.length ?? 0}
                         </span>
@@ -1384,7 +1384,7 @@ export function ProteusWorkbench({
                         >
                           {findings.slice(0, 40).map((f) => (
                             <option key={f.domain} value={f.domain}>
-                              {f.domain} · {formatRiskLevel(f.score, f.status)} ({f.score})
+                              {f.domain} · {formatPrimaryTier(f)}
                             </option>
                           ))}
                         </select>

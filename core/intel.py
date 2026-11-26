@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
+from typing import Mapping
 
 from .lures import lures_in
 from .models import Finding
@@ -356,8 +357,14 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
     return {"sections": sections, "conclusions": conclusions}
 
 
-def build_geo_data(findings: list[Finding]) -> list[dict]:
+def build_geo_data(
+    findings: list,
+    primary_tier_by_domain: Mapping[str, str] | None = None,
+) -> list[dict]:
+    """Aggregate geography. Legacy `threats` is preserved; modern evidence-aware
+    fields are additive so old scans and legacy clients remain compatible."""
     agg: dict[str, dict] = {}
+    tier_order = {"CRITICAL": 0, "HIGH": 1, "WATCH": 2, "LOW": 3, "UNDETERMINED": 4}
     for f in findings:
         facts = f.facts
         if not facts or not facts.country or facts.country not in COUNTRY_INFO:
@@ -368,10 +375,28 @@ def build_geo_data(findings: list[Finding]) -> list[dict]:
             "code": code, "name": name,
             "coords": [(lon + 180.0) / 360.0, (90.0 - lat) / 180.0],
             "count": 0, "threats": 0, "asns": set(), "domains": [],
+            "evidence_tier_counts": {}, "assessment_versions": set(),
+            "modern_tiers": [],
         })
         g["count"] += 1
         if f.tier in ("CRITICAL", "HIGH"):
             g["threats"] += 1
+
+        # CP9.1F: modern geography uses the same primary classification as the
+        # findings list. Legacy fields above are never silently redefined.
+        primary_tier = (
+            (primary_tier_by_domain or {}).get(f.candidate.domain)
+            or getattr(f, "primary_threat_tier", None)
+        )
+        assessment = getattr(f, "threat_assessment", None)
+        if primary_tier and assessment is not None:
+            g["evidence_tier_counts"][primary_tier] = (
+                g["evidence_tier_counts"].get(primary_tier, 0) + 1
+            )
+            version = getattr(assessment, "assessment_version", "legacy")
+            g["assessment_versions"].add(version)
+            if primary_tier != "UNDETERMINED":
+                g["modern_tiers"].append(primary_tier)
         if facts.asn:
             g["asns"].add(facts.asn)
         g["domains"].append(f.candidate.domain)
@@ -383,6 +408,20 @@ def build_geo_data(findings: list[Finding]) -> list[dict]:
                 "count": g["count"], "threats": g["threats"],
                 "asns": sorted(g["asns"])[:6],
                 "domains": sorted(g["domains"])[:12],
+                "evidence_tier_counts": dict(sorted(g["evidence_tier_counts"].items())),
+                "evidence_aware_highest_severity": (
+                    min(g["modern_tiers"], key=lambda tier: tier_order.get(tier, 4))
+                    if g["modern_tiers"] else None
+                ),
+                "assessment_versions": sorted(g["assessment_versions"]),
+                "threat_tier_basis": (
+                    "evidence_aware"
+                    if g["assessment_versions"] == {"cp91d-1"}
+                    else "legacy"
+                    if g["assessment_versions"] == {"legacy"}
+                    else "mixed"
+                    if g["assessment_versions"] else "none"
+                ),
             }
             for g in agg.values()
         ],

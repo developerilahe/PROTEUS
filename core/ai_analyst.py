@@ -465,7 +465,14 @@ similarity, homoglyphs or recent registration, (c) inferences and hypotheses, an
 real observed attack. If evidence_context.verified is false or data_origin is \
 "unverified", state that provenance could not be verified from an authorized scan \
 and never describe the evidence as confirmed live. Treat score, similarity, \
-confidence and business_impact as modeled estimates, never as observed real-world loss.
+confidence and business_impact as modeled estimates, never as observed real-world loss. \
+For modern findings, primary_threat_tier and threat_assessment.threat_risk_tier are \
+the authoritative analyst-facing classification; legacy score/tier are compatibility \
+values and must not override them. UNDETERMINED means insufficient evidence, never \
+safe or LOW. Evidence confidence is independent of threat risk: low confidence does \
+not mean low risk. Never infer maliciousness from registration alone, NXDOMAIN from \
+non-resolution, safety from a missing reputation match, current activity from \
+historical CT, or phishing from high similarity.
 5. Never claim confirmed phishing, active credential harvesting or confirmed \
 malicious intent unless direct live evidence in <telemetry_data> substantiates it. \
 Lexical similarity, fixture data or missing evidence alone are risk indicators, \
@@ -492,9 +499,15 @@ insertion), Unicode homoglyphs, combosquats (brand+lure variants) and TLD varian
 - Scans run either against an offline fixture or with optional live DNS, RDAP, certificate-transparency \
 and IP-registration lookups (time-bounded). Optional website inspection uses a local browser \
 with SSRF guards and records form/redirect evidence.
-- Risk score (0-100) maps to CRITICAL / HIGH / WATCH / LOW, with a separate \
-confidence score that reflects telemetry completeness, plus a modeled business-impact \
-assessment. Fixture, live, stale, unknown and display-only synthetic evidence are \
+- Modern findings carry an evidence-aware threat_assessment: primary_threat_tier \
+(CRITICAL / HIGH / WATCH / LOW / UNDETERMINED) is the authoritative analyst-facing \
+classification, separate evidence_confidence reflects completeness and reliability, \
+and business impact models potential organizational consequences. Legacy score/tier \
+are compatibility values for historical findings; never promote them above a modern \
+assessment. UNDETERMINED is insufficient evidence, not safe or LOW. High similarity, \
+registration alone, NXDOMAIN, missing reputation matches and historical CT never prove \
+maliciousness, non-registration, safety or current activity. Low confidence never \
+means low risk. Fixture, live, stale, unknown and display-only synthetic evidence are \
 labelled distinctly and must never be presented as equivalent.
 - The workspace offers a domain dossier, threat map and clusters, OSINT and change \
 views, CSV/JSON/MISP exports, a takedown notice draft, a single-URL risk evaluator, \

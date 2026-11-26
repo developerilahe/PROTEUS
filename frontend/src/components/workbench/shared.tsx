@@ -6,6 +6,8 @@ export {
   describeTlsFreshness,
   describeVerification,
   formatPrimaryTier,
+  geoThreatLabel,
+  geoThreatLevel,
   formatRiskLevel,
   formatStatusLabel,
   isLegacyAssessment,

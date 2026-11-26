@@ -137,6 +137,12 @@ as explicitly labelled compatibility values. `primary_threat_tier`,
 this policy across API, frontend and exports without a migration. See
 `docs/validation/CP9_1E_END_TO_END_DETECTION_QUALITY_REPORT.md`.
 
+**CP9.1F closure note (2026-11-26):** final consistency work added additive
+modern geo fields, evidence-aware AI prompt semantics, persisted discovery-candidate
+totals with an exactness flag, primary-tier use across remaining frontend/static
+surfaces, and a single timestamp-based freshness policy. No new architecture was
+introduced; see `docs/validation/CP9_1F_FINAL_DETECTION_CONSISTENCY_CLOSURE_REPORT.md`.
+
 ## 11. Database/API changes (paper only)
 
 - New org-owned tables: `domain_verification`, `evidence_observations`, `enrichment_provider_state`, `domain_risk_assessments`, `verification_history`.

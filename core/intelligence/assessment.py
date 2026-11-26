@@ -182,6 +182,8 @@ def assess_evidence(
     attributed = False
     current = False
     stale = False
+    future_timestamp = False
+    missing_timestamp = False
 
     for observation in observations:
         observation_id = str(observation.get("observation_id") or "unknown")
@@ -198,10 +200,18 @@ def assess_evidence(
             failure_ids.append(observation_id)
         if polarity == "POSITIVE":
             positive_ids.append(observation_id)
-        if observation.get("error_class") == "stale report":
+        freshness = str(observation.get("freshness") or "")
+        if freshness in {"STALE", "EXPIRED"} or observation.get("error_class") == "stale report":
             stale = True
-            historical_ids.append(observation_id)
-        if str(observation.get("evidence_type")) == "CERTIFICATE_OBSERVATION":
+        if freshness == "FUTURE":
+            future_timestamp = True
+        if freshness == "UNKNOWN" and not observation.get("observed_at"):
+            missing_timestamp = True
+        if (
+            observation.get("error_class") == "stale report"
+            or freshness in {"STALE", "EXPIRED", "HISTORICAL"}
+            or str(observation.get("evidence_type")) == "CERTIFICATE_OBSERVATION"
+        ):
             historical_ids.append(observation_id)
         if str(observation.get("evidence_type")) == "THREAT_REPORT" and polarity == "POSITIVE":
             reported_ids.append(observation_id)
@@ -367,7 +377,12 @@ def assess_evidence(
         limitations.append("multiple reports share an upstream source")
     if stale:
         confidence -= CONFIDENCE_PENALTIES["stale_evidence"]
-        limitations.append("abuse evidence is stale")
+        limitations.append("evidence is stale or expired")
+    if future_timestamp:
+        confidence -= CONFIDENCE_PENALTIES["stale_evidence"]
+        limitations.append("observation timestamp is in the future; possible clock skew")
+    if missing_timestamp:
+        limitations.append("observation timestamp is missing; freshness unknown")
     if legacy_provenance or observation_class == "LEGACY_UNKNOWN":
         confidence -= CONFIDENCE_PENALTIES["legacy_provenance"]
         limitations.append("finding predates modern evidence provenance")

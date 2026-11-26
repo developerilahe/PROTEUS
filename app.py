@@ -729,7 +729,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     await progress(step="enriching findings", force=True)
 
     ordered = sort_findings(findings)
-    geo = build_geo_data(ordered)
     clusters = build_campaign_clusters(ordered)
 
     # Domain -> cluster size, used for per-finding impact context.
@@ -900,6 +899,16 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         )
         tier = apply_primary_classification(finding)
         evidence_tier_counts[tier] = evidence_tier_counts.get(tier, 0) + 1
+
+    # CP9.1F: build geography after classification so map severity agrees with
+    # the findings list and the final inspected tiers.
+    geo = build_geo_data(
+        finding_schemas,
+        primary_tier_by_domain={
+            finding.candidate.domain: finding.primary_threat_tier
+            for finding in finding_schemas
+        },
+    )
 
     # Rebuild clusters after reassessment so they reflect final tiers/scores.
     final_clusters = build_campaign_clusters(finding_schemas)

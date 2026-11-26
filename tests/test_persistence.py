@@ -806,9 +806,46 @@ def test_cp91b_discovery_candidates_round_trip_and_partition(
     loaded = client.portal.call(_load_results, scan_id, org_id)
     assert len(loaded.findings) == 1
     assert len(loaded.discovery_candidates) == 1
+    assert loaded.discovery_candidates_total == 2
+    assert loaded.discovery_candidates_total_is_exact is True
     assert loaded.findings[0].verification.observation == "LEGACY_UNKNOWN"
     candidate = loaded.discovery_candidates[0]
     assert candidate.verification.observation == "GENERATED_ONLY"
     assert "score" not in DiscoveryCandidateSchema.model_fields
     scan = client.portal.call(_fetch_scan, scan_id, org_id)
     assert scan.findings_so_far == 1  # candidates do not inflate finding counts
+
+
+def test_cp91f_capped_candidate_total_survives_reload(client: TestClient) -> None:
+    """The true total must not collapse to the retained sample after reload."""
+    user_id = client.portal.call(_create_user, "cp91f-owner@example.com")
+    _login(client, "cp91f-owner@example.com")
+    org = _personal_org(client)
+    org_id = uuid.UUID(org["id"])
+    scan_id = client.portal.call(_create_queued_scan, user_id, org_id)
+    assert client.portal.call(_claim, scan_id, org_id, "worker-a") is not None
+
+    results = _minimal_results(scan_id, clusters=[])
+    results.discovery_candidates = [
+        DiscoveryCandidateSchema(
+            domain=f"candidate-{index}.example",
+            ascii_form=f"candidate-{index}.example",
+            registrable=f"candidate-{index}.example",
+            technique="suffix_addition", rule="append_token",
+            importance="Low", weight=30, provenance={"source": "permutation"},
+            verification=VerificationSchema(
+                observation="GENERATED_ONLY",
+                disposition="DISCOVERY_CANDIDATE",
+                eligible=False,
+            ),
+        )
+        for index in range(3)
+    ]
+    results.discovery_candidates_total = 9
+    client.portal.call(_persist, scan_id, org_id, results)
+
+    loaded = client.portal.call(_load_results, scan_id, org_id)
+    assert len(loaded.discovery_candidates) == 3
+    assert loaded.discovery_candidates_total == 9
+    assert loaded.discovery_candidates_total_is_exact is True
+    assert loaded.tiers == {}  # candidates never inflate risk-tier totals

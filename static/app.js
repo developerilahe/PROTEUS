@@ -188,6 +188,18 @@ function importanceClass(imp) {
     return "imp-low";
 }
 
+// CP9.1F: primary analyst-facing tier with legacy fallback. Legacy static UI
+// keeps its layout, but no longer promotes a legacy heuristic over a modern
+// evidence-aware assessment.
+function primaryTierOf(f) {
+    return f.primary_threat_tier || (f.threat_assessment && f.threat_assessment.threat_risk_tier) || f.tier;
+}
+
+function geoThreatSeverityOf(g) {
+    if (g.evidence_aware_highest_severity) return g.evidence_aware_highest_severity;
+    return g.threats > 3 ? "CRITICAL" : g.threats > 0 ? "HIGH" : "LOW";
+}
+
 function titleCase(value) {
     return String(value ?? "")
         .toLowerCase()
@@ -223,7 +235,7 @@ function renderTriageList() {
         if (activeFilter === "LIVE") filtered = filtered.filter(f => f.status === "LIVE INFRA");
         else if (activeFilter === "DRIFT") filtered = filtered.filter(f => f.status === "DRIFT DETECTED");
         else if (activeFilter === "FIXTURE") filtered = filtered.filter(f => f.status === "FIXTURE");
-        else filtered = filtered.filter(f => f.tier === activeFilter);
+        else filtered = filtered.filter(f => primaryTierOf(f) === activeFilter);
     }
 
     const searchInput = document.getElementById("search-input");
@@ -243,7 +255,7 @@ function renderTriageList() {
 
     filtered.forEach(f => {
         const el = document.createElement("div");
-        el.className = `finding-row tier-${f.tier}`;
+        el.className = `finding-row tier-${primaryTierOf(f)}`;
         if (selectedDomain === f.domain) el.classList.add("active");
 
         const badgeClass = f.status === "DRIFT DETECTED" ? "badge drift"
@@ -259,7 +271,7 @@ function renderTriageList() {
             <div class="f-row-left">
                 <span class="f-domain">${highlightConfusables(f.domain)}</span>
                 <div class="f-tags">
-                    <span class="badge">${f.tier}</span>
+                    <span class="badge">${primaryTierOf(f)}</span>
                     <span class="${badgeClass}">${f.status}</span>
                     <span class="technique-tag ${importanceClass(initialImportance)}">${techniqueLabel} · ${initialImportance} (${initialWeight}/100)</span>
                 </div>
@@ -500,7 +512,10 @@ function renderDossier(f) {
                 <span>${f.candidate ? f.candidate.ascii_form : f.punycode}</span><span>·</span><span>${f.status}</span><span>·</span><span>${f.candidate ? f.candidate.registrable : f.registrable}</span>
                 ${inspectionBadge}
             </div>
-            <div class="dossier-score">${f.score}<span style="font-size:16px; color:var(--text-mute)"> / 100</span></div>
+            <div style="font-family:var(--font-data); font-size:12px; color:var(--accent); margin-top:4px;">
+                Primary classification: ${primaryTierOf(f)} ${f.assessment_basis === "legacy" || !f.threat_assessment ? "(legacy compatibility)" : "(evidence-aware)"}
+            </div>
+            <div class="dossier-score" title="Legacy heuristic score">${f.score}<span style="font-size:16px; color:var(--text-mute)"> / 100</span></div>
             <div style="font-family:var(--font-data); font-size:12px; color:var(--text-dim); margin-top:4px;">
                 Confidence: ${f.confidence_score != null ? `${f.confidence_score}/100 (${f.confidence_level || "UNKNOWN"})` : "not available"}
                 <span title="Confidence measures how well the available observations support the assessment; it is not the likelihood of abuse.">ⓘ</span>
@@ -800,9 +815,10 @@ function renderGeoMap() {
 
     const showGeoTooltip = (g, svgX, svgY, event) => {
         if (!tooltipEl) return;
-        const threatMeta = g.threats > 3
+        const geoSeverity = geoThreatSeverityOf(g);
+        const threatMeta = geoSeverity === "CRITICAL"
             ? { label: "Critical Cluster", cls: "is-crit" }
-            : g.threats > 0
+            : geoSeverity === "HIGH" || geoSeverity === "WATCH"
                 ? { label: "Watch / High", cls: "is-watch" }
                 : { label: "Low / Baseline", cls: "is-low" };
 
@@ -840,8 +856,9 @@ function renderGeoMap() {
         const x = g.coords[0] * W;
         const y = g.coords[1] * H;
         const r = Math.max(6, Math.min(28, 6 + g.count * 1.5));
-        const color = g.threats > 0 ? (g.threats > 3 ? "pin-crit" : "pin-watch") : "pin-low";
-        const threatLabel = g.threats > 3 ? "Critical threat cluster" : (g.threats > 0 ? "Watch or high threat" : "Low baseline");
+        const geoSeverity = geoThreatSeverityOf(g);
+        const color = geoSeverity === "CRITICAL" ? "pin-crit" : geoSeverity === "HIGH" || geoSeverity === "WATCH" ? "pin-watch" : "pin-low";
+        const threatLabel = geoSeverity === "CRITICAL" ? "Critical threat cluster" : (geoSeverity === "HIGH" || geoSeverity === "WATCH" ? "Watch or high threat" : "Low baseline");
 
         const gEl = document.createElementNS("http://www.w3.org/2000/svg", "g");
         gEl.setAttribute("class", "pin");

@@ -5,7 +5,11 @@ import type { FeatureCollection, Geometry } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import worldAtlas from 'world-atlas/countries-110m.json';
 import type { FindingDto, GeoPointDto } from '../types/proteus-api.ts';
-import { DomainWithConfusables } from './workbench/shared.tsx';
+import {
+  DomainWithConfusables,
+  formatPrimaryTier,
+  geoThreatLevel,
+} from './workbench/shared.tsx';
 
 interface D3ThreatMapProps {
   geo: GeoPointDto[];
@@ -42,11 +46,13 @@ function coordsToLonLat(coords: [number, number]): [number, number] {
   return [lon, lat];
 }
 
-function getTierMeta(threats: number): { label: string; pinClass: string; tipClass: string } {
-  if (threats > 3) {
+function getTierMeta(geo: GeoPointDto): { label: string; pinClass: string; tipClass: string } {
+  // CP9.1F: use the modern evidence-aware severity when present.
+  const severity = geoThreatLevel(geo);
+  if (severity === 'CRITICAL') {
     return { label: 'Critical Cluster', pinClass: 'pin-crit', tipClass: 'is-crit' };
   }
-  if (threats > 0) {
+  if (severity === 'HIGH' || severity === 'WATCH') {
     return { label: 'Watch / High', pinClass: 'pin-watch', tipClass: 'is-watch' };
   }
   return { label: 'Low / Baseline', pinClass: 'pin-low', tipClass: 'is-low' };
@@ -105,7 +111,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
         const x = pt ? pt[0] : g.coords[0] * MAP_WIDTH;
         const y = pt ? pt[1] : g.coords[1] * MAP_HEIGHT;
         const r = Math.max(6, Math.min(28, 6 + g.count * 1.5));
-        const tier = getTierMeta(g.threats);
+        const tier = getTierMeta(g);
         return { geo: g, x, y, r, tier };
       })
       .sort((a, b) => a.geo.count - b.geo.count);
@@ -199,7 +205,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
 
   const hideTooltip = () => setTooltip(null);
 
-  const activeTier = tooltip ? getTierMeta(tooltip.country.threats) : null;
+  const activeTier = tooltip ? getTierMeta(tooltip.country) : null;
 
   return (
     <div className="d3-threat-map-wrap">
@@ -385,8 +391,8 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
                     <DomainWithConfusables domain={domainName} />
                   </span>
                   {finding && (
-                    <span className={`d3-geo-domain-score tier-${finding.tier}`}>
-                      {finding.score}
+                    <span className={`d3-geo-domain-score tier-${finding.primary_threat_tier ?? finding.tier}`}>
+                      {formatPrimaryTier(finding)}
                     </span>
                   )}
                 </div>

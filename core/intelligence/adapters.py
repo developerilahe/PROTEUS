@@ -18,6 +18,8 @@ from core.enrichment.models import (
 from core.models import DnsFacts
 from core.verification import EvidencePolarity
 
+from .freshness import DEFAULT_TTL_SECONDS as EVIDENCE_TTL_SECONDS
+from .freshness import freshness_for_evidence
 from .evidence import (
     CollectionStatus,
     EvidenceObservation,
@@ -26,19 +28,8 @@ from .evidence import (
     make_observation,
 )
 
-# Evidence-aware freshness policy. Different observations age differently.
-EVIDENCE_TTL_SECONDS: dict[EvidenceType, int] = {
-    EvidenceType.DNS_A: 300,
-    EvidenceType.DNS_AAAA: 300,
-    EvidenceType.DNS_MX: 300,
-    EvidenceType.DNS_NS: 300,
-    EvidenceType.RDAP_REGISTRATION: 86_400,
-    EvidenceType.CERTIFICATE_OBSERVATION: 604_800,
-    EvidenceType.THREAT_REPORT: 3_600,
-    EvidenceType.HTTP_RESPONSE: 300,
-    EvidenceType.WEBSITE_INSPECTION: 300,
-    EvidenceType.IP_INFRASTRUCTURE: 3_600,
-}
+# Single TTL policy lives in core.intelligence.freshness; this alias preserves
+# the existing public name used by adapters and tests.
 EMPTY_RESULT_TTL_SECONDS = 60
 
 
@@ -102,6 +93,16 @@ def _lookup_observation(
         value = result.detail
     else:
         value = str(raw_value)
+    expires_at = _expires_at(result.checked_at, evidence_type, empty=empty)
+    freshness = freshness_for_evidence(
+        evidence_type,
+        observed_at=result.checked_at,
+        expires_at=expires_at,
+        ttl_seconds=(
+            EMPTY_RESULT_TTL_SECONDS if empty
+            else EVIDENCE_TTL_SECONDS.get(evidence_type)
+        ),
+    )
     return make_observation(
         domain=domain,
         evidence_type=evidence_type,
@@ -110,7 +111,8 @@ def _lookup_observation(
         upstream_source=result.source or provider_id or "unknown",
         observed_at=result.checked_at,
         collected_at=collected_at,
-        expires_at=_expires_at(result.checked_at, evidence_type, empty=empty),
+        expires_at=expires_at,
+        freshness=freshness.value,
         polarity=polarity,
         value=value[:256] if value else None,
         status=status,
@@ -222,6 +224,12 @@ def observations_from_enrichment(
             threat_intel.get("last_analysis_at") or threat_intel.get("checked_at")
         )
         source = str(threat_intel.get("source") or "threat-intelligence")
+        report_expires = _expires_at(observed_at, EvidenceType.THREAT_REPORT)
+        report_freshness = freshness_for_evidence(
+            EvidenceType.THREAT_REPORT,
+            observed_at=observed_at,
+            expires_at=report_expires,
+        )
         out.append(make_observation(
             domain=domain,
             evidence_type=EvidenceType.THREAT_REPORT,
@@ -230,7 +238,10 @@ def observations_from_enrichment(
             upstream_source=source,
             observed_at=observed_at,
             collected_at=collected,
-            expires_at=_expires_at(observed_at, EvidenceType.THREAT_REPORT),
+            expires_at=report_expires,
+            freshness=(
+                "STALE" if threat_intel.get("stale") else report_freshness.value
+            ),
             polarity=polarity,
             value="abuse reported" if positive else "no known report",
             status=status,
@@ -248,6 +259,10 @@ def observations_from_enrichment(
             observed_at=inspection.get("timestamp"),
             collected_at=collected,
             expires_at=_expires_at(inspection.get("timestamp"), EvidenceType.WEBSITE_INSPECTION),
+            freshness=freshness_for_evidence(
+                EvidenceType.WEBSITE_INSPECTION,
+                observed_at=inspection.get("timestamp"),
+            ).value,
             polarity=EvidencePolarity.POSITIVE,
             value=str(inspection.get("final_url") or inspection.get("title"))[:256],
             status=CollectionStatus.OBSERVED,
@@ -265,6 +280,9 @@ def observations_from_enrichment(
             observed_at=facts.observed_at,
             collected_at=collected,
             expires_at=_expires_at(facts.observed_at, EvidenceType.DNS_A),
+            freshness=freshness_for_evidence(
+                EvidenceType.DNS_A, observed_at=facts.observed_at
+            ).value,
             polarity=EvidencePolarity.LEGACY,
             value=",".join(facts.a_records) if facts.a_records else "no A records",
             status=CollectionStatus.OBSERVED,
