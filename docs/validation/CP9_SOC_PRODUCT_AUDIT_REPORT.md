@@ -1,7 +1,7 @@
 # CP9 SOC Product Audit Validation Report
 
 **Initial SHA:** `ba21aa26bc062beb95102b7bbcdca03afaab9213`
-**Final SHA:** recorded in the publication commit.
+**Final SHA:** `8219954b49b8869c0be0bab345efae31c59bee8f` (the documentation commit recording these identifiers is the current tip).
 **Mode:** audit only — no application code, database, deployment, infrastructure or security-control changes.
 
 ## Files inspected
@@ -45,4 +45,4 @@ Real-world false-positive rate; value of live OSINT provider feeds; hosted Chrom
 
 ## GitHub CI
 
-Recorded after publication.
+Backend run for `8219954b` (check `139779580537`) and frontend run (check `139779580582`) both completed with **success**.
