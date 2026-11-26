@@ -1,7 +1,7 @@
 # CP8 Staging Readiness Report
 
 **Initial SHA:** `f1086d146932c32aeacdabcedbfca3a88a42a33a`
-**Final SHA:** recorded in the publication commit.
+**Final SHA:** `12c159929aef50ffdf37e106e81b8dc24a6f0810` (the documentation commit recording these identifiers is the current tip).
 **Status:** PREPARED — awaiting explicit owner approval. No infrastructure was provisioned and no hosted deployment was performed.
 
 ## Changes implemented
@@ -25,7 +25,7 @@
 
 ## GitHub CI
 
-Recorded after publication.
+Backend run `45779070676` (check `139769812199`) and frontend run `45779070711` (check `139769812287`) both completed with **success** on `12c15992`.
 
 ## Security verification
 
