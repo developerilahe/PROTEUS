@@ -341,6 +341,7 @@ export interface ScanResultsDto {
 
 export interface ScanProgressDto {
   scan_id: string;
+  organization_id?: string | null;
   status: ScanStatus;
   progress_pct: number;
   current_step: string;

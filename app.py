@@ -808,6 +808,7 @@ async def get_scan_status(scan_ctx=Depends(get_scan_context)):
     scan = scan_ctx.scan
     return ScanProgress(
         scan_id=scan.id,
+        organization_id=scan.organization_id,
         status=_scan_status(scan.status),
         progress_pct=scan.progress_pct,
         current_step=scan.current_step,

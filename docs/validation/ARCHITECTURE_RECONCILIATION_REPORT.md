@@ -299,6 +299,8 @@ See `docs/validation/CP0_5_SECURITY_REMEDIATION_REPORT.md`.
 
 **Sequence notes:** CP1 can start while CP0.5 runs; CP4 must not start before the URL-inspection persistence decision; CP5 depends on identity and persistence for attribution; CP6 depends on stable contracts.
 
+**CP6 closure (2026-11-26):** CP6.1–CP6.3 are implemented and accepted **PASS WITH LIMITATIONS** after real browser/database validation in an isolated environment; see `docs/validation/CP6_3_END_TO_END_ACCEPTANCE_REPORT.md`.
+
 ---
 
 ## 11. Remaining risks

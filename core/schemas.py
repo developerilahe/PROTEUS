@@ -166,6 +166,7 @@ class ScanResponse(BaseModel):
 
 class ScanProgress(BaseModel):
     scan_id: UUID
+    organization_id: UUID | None = None
     status: ScanStatus
     progress_pct: int
     current_step: str

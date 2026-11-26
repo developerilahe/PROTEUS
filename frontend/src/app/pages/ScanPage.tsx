@@ -33,7 +33,7 @@ import {
 import { clearOrganizationScanState, setLastScanId } from '../scanContext.ts';
 
 export function ScanPage({ scanId }: { scanId: string }): ReactNode {
-  const { activeOrganization } = useOrganizations();
+  const { activeOrganization, status: organizationStatus, switchOrganization } = useOrganizations();
   const { user } = useAuth();
   const initialOrganization = useRef<string | null>(activeOrganization?.id ?? null);
   const organizationId = activeOrganization?.id ?? null;
@@ -82,6 +82,8 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
     scanId === 'demo-example-com' ? DEMO_EXAMPLE_SCAN : null
   );
   const [mapStatus, setMapStatus] = useState<string | null>(null);
+  // The scan's owning organization, confirmed by the server before UI renders.
+  const [authorizedOrg, setAuthorizedOrg] = useState<string | null>(null);
 
   useEffect(() => {
     const current = activeOrganization?.id ?? null;
@@ -90,10 +92,10 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
       return;
     }
     if (current && current !== initialOrganization.current) {
-      // A scan belongs to one organization. Clear its cached convenience state
-      // and leave the workspace rather than showing stale cross-tenant data.
-      if (initialOrganization.current) clearOrganizationScanState(initialOrganization.current);
-      navigate('/', { replace: true });
+      // Invalidate the previous workspace's convenience state; the new
+      // organization's data is fetched only after server authorization.
+      clearOrganizationScanState(initialOrganization.current);
+      initialOrganization.current = current;
     }
   }, [activeOrganization?.id]);
 
@@ -104,9 +106,12 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
       return;
     }
 
+    if (organizationStatus !== 'ready' || !organizationId) return;
+
     let cancelled = false;
     let pollTimer: number | null = null;
     setScanResults(null);
+    setAuthorizedOrg(null);
     setMapStatus('Loading geographic threat distribution…');
 
     const headers: Record<string, string> = {};
@@ -130,6 +135,15 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
         }
         const statusPayload = (await statusRes.json()) as ScanProgressDto;
         if (cancelled) return;
+
+        // The server reports the scan's owning organization. Align the active
+        // workspace before rendering any results so no other workspace's data
+        // can flash under the wrong organization header.
+        if (statusPayload.organization_id && statusPayload.organization_id !== organizationId) {
+          switchOrganization(statusPayload.organization_id);
+          return;
+        }
+        setAuthorizedOrg(statusPayload.organization_id ?? organizationId);
 
         if (statusPayload.status === 'pending' || statusPayload.status === 'running') {
           setMapStatus(
@@ -183,10 +197,23 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
         window.clearTimeout(pollTimer);
       }
     };
-  }, [scanId, organizationId]);
+  }, [scanId, organizationId, organizationStatus, switchOrganization]);
 
+  const scanReady = scanId === 'demo-example-com' || authorizedOrg === organizationId;
   const geoPoints = scanResults?.geo ?? [];
   const totalMappedDomains = geoPoints.reduce((sum, g) => sum + g.count, 0);
+
+  if (!scanReady) {
+    return (
+      <AppLayout context="Scan workspace">
+        <section className="auth-card" aria-label="Preparing scan workspace">
+          <p className="auth-note" role="status">
+            {mapStatus ?? 'Confirming workspace access…'}
+          </p>
+        </section>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout context={scanResults?.brand ? `Scan · ${scanResults.brand}` : 'Scan workspace'}>
