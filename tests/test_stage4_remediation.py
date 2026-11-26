@@ -426,7 +426,7 @@ def test_api_wires_threat_intelligence_into_scoring(monkeypatch):
 
     monkeypatch.setattr(app_module, "DynamicResolver", FakeResolver)
     monkeypatch.setattr(app_module, "generate",
-                        lambda brand, max_candidates=2000: [
+                        lambda brand, max_candidates=2000, **kwargs: [
                             Candidate(domain=domain, ascii_form=domain,
                                       registrable=domain, family="keyword",
                                       rule="brand_plus_token",
@@ -1087,7 +1087,7 @@ def test_cluster_bridge_reaches_api_and_json(monkeypatch):
     monkeypatch.setattr(app_module, "DynamicResolver", FakeResolver)
     monkeypatch.setattr(
         app_module, "generate",
-        lambda brand, max_candidates=2000: [
+        lambda brand, max_candidates=2000, **kwargs: [
             Candidate(domain=d, ascii_form=d, registrable=d, family="keyword",
                       rule="brand_plus_token", technique="combosquatting",
                       importance="High", weight=70)
@@ -1182,7 +1182,7 @@ def test_api_and_json_past_ips_match(monkeypatch):
     monkeypatch.setattr(app_module, "DynamicResolver", FakeResolver)
     monkeypatch.setattr(
         app_module, "generate",
-        lambda brand, max_candidates=2000: [
+        lambda brand, max_candidates=2000, **kwargs: [
             Candidate(domain=domain, ascii_form=domain, registrable=domain,
                       family="keyword", rule="brand_plus_token",
                       technique="combosquatting", importance="High", weight=70)
@@ -1605,7 +1605,7 @@ def test_api_and_json_do_not_present_unknown_or_stale_as_current(monkeypatch):
     monkeypatch.setattr(app_module, "DynamicResolver", FakeResolver)
     monkeypatch.setattr(
         app_module, "generate",
-        lambda brand, max_candidates=2000: [
+        lambda brand, max_candidates=2000, **kwargs: [
             Candidate(domain=d, ascii_form=d, registrable=d, family="keyword",
                       rule="brand_plus_token", technique="combosquatting",
                       importance="High", weight=70)
