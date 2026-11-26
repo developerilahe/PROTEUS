@@ -22,6 +22,12 @@ from fastapi.testclient import TestClient
 from core.inspection.browser import BrowserService, navigation_result_to_schema
 from core.inspection.models import EvidenceItem, EvidenceStatus, InspectionConfig
 from core.inspection.orchestrator import InspectionOrchestrator
+from core.enrichment.models import (
+    DomainEnrichment,
+    LookupResult,
+    LookupStatus,
+    Registration,
+)
 from core.models import Candidate, DnsFacts, Finding, Signal
 from core.schemas import (
     FormEvidenceSchema,
@@ -33,6 +39,32 @@ from core.schemas import (
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+class RegistrationEvidenceResolver:
+    """Test-only resolver supplying authoritative registration evidence.
+
+    CP9.1B requires an existence observation before a generated candidate can
+    become a finding. These inspection tests supply mocked candidates that do
+    not exist in the DNS fixture; this stub gives them registration evidence
+    without changing DNS facts or risk scores, so their inspection assertions
+    remain meaningful.
+    """
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def resolve(self, domain: str, registrable: str):
+        return None, DomainEnrichment(
+            domain=domain,
+            registrable=registrable,
+            rdap=LookupResult(
+                LookupStatus.FOUND,
+                data=Registration(registrar="Test Registrar"),
+                source="stub:rdap",
+                checked_at="2026-01-15T12:00:00+00:00",
+            ),
+        )
 
 
 def _make_finding(domain: str, live: bool = True, score: int = 70) -> Finding:
@@ -236,6 +268,8 @@ async def test_scan_with_inspect_websites_true_includes_inspection() -> None:
     import app as app_module
 
     app_module.generate = mock_generate
+    original_resolver = app_module.DynamicResolver
+    app_module.DynamicResolver = RegistrationEvidenceResolver
 
     # Mock the orchestrator's inspect_findings to return inspection data
     mock_orch = MagicMock()
@@ -287,6 +321,7 @@ async def test_scan_with_inspect_websites_true_includes_inspection() -> None:
     finally:
         perm_module.generate = original_generate
         app_module.generate = original_generate
+        app_module.DynamicResolver = original_resolver
         app_module.inspection_orchestrator = None
         app_module.browser_service = None
 @pytest.mark.asyncio
@@ -748,6 +783,8 @@ async def test_final_sorting_by_assessment() -> None:
 
     perm_module.generate = mock_generate
     app_module.generate = mock_generate
+    original_resolver = app_module.DynamicResolver
+    app_module.DynamicResolver = RegistrationEvidenceResolver
 
     # Mock orchestrator to inspect both domains
     mock_orch = MagicMock()
@@ -827,6 +864,7 @@ async def test_final_sorting_by_assessment() -> None:
     finally:
         perm_module.generate = original_generate
         app_module.generate = original_generate
+        app_module.DynamicResolver = original_resolver
         app_module.inspection_orchestrator = None
         app_module.browser_service = None
 # Test 11: Aggregate impact reflects final assessment.
@@ -860,6 +898,8 @@ async def test_aggregate_impact_reflects_final() -> None:
     perm_module.generate = mock_generate
     import app as app_module
     app_module.generate = mock_generate
+    original_resolver = app_module.DynamicResolver
+    app_module.DynamicResolver = RegistrationEvidenceResolver
 
     mock_orch = MagicMock()
     mock_orch.max_inspections = 20
@@ -905,6 +945,7 @@ async def test_aggregate_impact_reflects_final() -> None:
     finally:
         perm_module.generate = original_generate
         app_module.generate = original_generate
+        app_module.DynamicResolver = original_resolver
         app_module.inspection_orchestrator = None
         app_module.browser_service = None
 # Test 12: Exports use final assessment data.
@@ -938,6 +979,8 @@ async def test_exports_use_final_assessment() -> None:
     perm_module.generate = mock_generate
     import app as app_module
     app_module.generate = mock_generate
+    original_resolver = app_module.DynamicResolver
+    app_module.DynamicResolver = RegistrationEvidenceResolver
 
     mock_orch = MagicMock()
     mock_orch.max_inspections = 20
@@ -984,6 +1027,7 @@ async def test_exports_use_final_assessment() -> None:
     finally:
         perm_module.generate = original_generate
         app_module.generate = original_generate
+        app_module.DynamicResolver = original_resolver
         app_module.inspection_orchestrator = None
         app_module.browser_service = None
 # ============================================================================
@@ -1022,6 +1066,8 @@ async def test_aggregate_impact_uses_final_assessment() -> None:
     perm_module.generate = mock_generate
     import app as app_module
     app_module.generate = mock_generate
+    original_resolver = app_module.DynamicResolver
+    app_module.DynamicResolver = RegistrationEvidenceResolver
 
     mock_orch = MagicMock()
     mock_orch.max_inspections = 20
@@ -1082,6 +1128,7 @@ async def test_aggregate_impact_uses_final_assessment() -> None:
     finally:
         perm_module.generate = original_generate
         app_module.generate = original_generate
+        app_module.DynamicResolver = original_resolver
         app_module.inspection_orchestrator = None
         app_module.browser_service = None
 # Test B: Hash-generated logo_match cannot create a live logo-impersonation signal.
@@ -1235,6 +1282,8 @@ async def test_inspect_websites_false_preserves_original() -> None:
     perm_module.generate = mock_generate
     import app as app_module
     app_module.generate = mock_generate
+    original_resolver = app_module.DynamicResolver
+    app_module.DynamicResolver = RegistrationEvidenceResolver
 
     try:
         resp = client.post(
@@ -1268,5 +1317,6 @@ async def test_inspect_websites_false_preserves_original() -> None:
     finally:
         perm_module.generate = original_generate
         app_module.generate = original_generate
+        app_module.DynamicResolver = original_resolver
         app_module.inspection_orchestrator = None
         app_module.browser_service = None
