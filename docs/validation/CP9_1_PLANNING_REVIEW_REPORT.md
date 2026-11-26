@@ -1,7 +1,7 @@
 # CP9.1 Planning Review Report
 
 **Initial SHA:** `b6d98e30fd84bf0abb5dfea09cc0581bd24cb161`
-**Final SHA:** recorded in the publication commit.
+**Publication SHA:** `1f38c67d419b243e2f38ffc1c22b2097b86afea2` (four planning documents; pushed normally to `main`)
 **Mode:** planning only — no application code, migration, database, provider account, deployment or security-control changes.
 
 ## Files inspected
@@ -47,4 +47,9 @@ Provider licensing (Web Risk, URLhaus commercial, Censys/Shodan plans); crt.sh u
 
 ## GitHub CI
 
-Recorded after publication.
+Verified for publication SHA `1f38c67d419b243e2f38ffc1c22b2097b86afea2` via the GitHub Checks API:
+
+- Frontend Tests, Lint and Build — `success`, check run `139801491000` (https://github.com/developerilahe/PROTEUS/actions/runs/45788562770/job/139801491000)
+- Backend Tests — `success`, check run `139801490469` (https://github.com/developerilahe/PROTEUS/actions/runs/45788562621/job/139801490469)
+
+Both required checks passed. No deployment artifacts or infrastructure changes were produced.
