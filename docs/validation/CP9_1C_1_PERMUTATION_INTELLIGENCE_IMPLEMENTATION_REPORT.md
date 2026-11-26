@@ -154,5 +154,16 @@ Prerequisites: owner decision on provider licensing (Web Risk, commercial URLhau
 
 **CP9.1C-1 — PASS WITH LIMITATIONS.** All three deferred defects are fixed with regression tests; all 17 original techniques remain covered; one research-grounded technique adds measurable synthetic coverage; generation is deterministic, valid, deduplicated and bounded; negative evidence is explicitly represented; CP9.1B verification-first behavior is intact; benchmark and full suites are green. Limitations are the synthetic-only coverage measurement, documented-but-deferred MERGE/RESTRICT classifications and the absence of a labeled real-world dataset. No migration, shared Neon change or deployment occurred.
 
-**Implementation SHA:** recorded in the publication commit.
-**GitHub CI:** recorded after publication.
+**Implementation SHA:** `93a33bb37f29d8a8ff35e45362c7871bfda2ed16`.
+**CI-fix SHAs:** `353602a78f1dfafacd63baed742458e7b3747672` and `c9fd4349d207ff4995de36f52bc3085c90945a83` (test-only: database-backed scan tests mocked `generate` with the old signature and needed to accept the new `rank_by_similarity` keyword).
+
+## GitHub CI (verified)
+
+The first publication commit failed CI because DB-backed tests in
+`tests/test_inspection_pipeline.py` and `tests/test_stage4_remediation.py`
+monkeypatched `app.generate` with signatures that did not accept the new
+`rank_by_similarity` keyword. Two test-only follow-ups updated those mocks;
+no production behavior was changed. Final CI result for `c9fd4349`:
+
+- Backend Tests — `success`, check run `139932772713` (https://github.com/developerilahe/PROTEUS/actions/runs/45826755679/job/139932772713)
+- Frontend Tests, Lint and Build — `success`, check run `139932771274` (https://github.com/developerilahe/PROTEUS/actions/runs/45826755379/job/139932771274)
