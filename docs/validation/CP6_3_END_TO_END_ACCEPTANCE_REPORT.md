@@ -1,7 +1,7 @@
 # CP6.3 End-to-End Acceptance Report
 
 **Initial SHA:** `b3dca610d73805048b90d0f11cde51669fcd3cef`
-**Final SHA:** recorded in the publication commit.
+**Final SHA:** `429e255387e557e59785626e55979a4e408f028a` (the documentation commit recording these identifiers is the current tip).
 
 ## Test environment and identity isolation
 
@@ -40,7 +40,7 @@ Read-only checks confirmed revision `0010_user_preferences`, `user_preferences` 
 
 ## GitHub CI
 
-Recorded after publication.
+Backend run `45765563427` (check `139725516825`) and frontend run `45765563429` (check `139725516941`) both completed with **success** on `429e2553`.
 
 ## Limitations
 
