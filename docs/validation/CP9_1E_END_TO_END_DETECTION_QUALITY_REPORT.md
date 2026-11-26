@@ -114,5 +114,9 @@ SSRF, DNS-rebinding, URL normalization, Playwright sandbox, tenant RLS, CSRF, se
 
 **CP9.1E — PASS WITH LIMITATIONS.** All required integration, correctness, compatibility, benchmark and security gates pass; modern findings consistently use evidence-aware assessment as the primary analyst-facing classification, legacy fields remain compatible and explicitly labelled, the business-impact defect is corrected, cluster presentation is aligned, and API/frontend/exports agree. Limitations are the pending labeled dataset, synthetic-only benchmark, non-preserved candidate totals on reload, and secondary visualization debt. No deployment or shared Neon modification occurred.
 
-**Implementation SHA:** recorded in the publication commit.
-**GitHub CI:** recorded after publication.
+**Implementation SHA:** `414c8c878d2706aeeda3ee4ab485e86de74dac35`.
+
+## GitHub CI (verified)
+
+- Backend Tests — `success`, check run `139991414477` (https://github.com/developerilahe/PROTEUS/actions/runs/45843606139/job/139991414477), 1088 passed, 2 skipped, 8 subtests passed.
+- Frontend Tests, Lint and Build — `success`, check run `139991414575` (https://github.com/developerilahe/PROTEUS/actions/runs/45843606097/job/139991414575).
