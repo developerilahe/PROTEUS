@@ -7,9 +7,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { normalizeScanResults } from '../src/api/normalize.ts';
 import {
   describeDnsFreshness,
   describeTlsFreshness,
+  describeVerification,
   formatRiskLevel,
   formatStatusLabel,
   getPlainTakeaway,
@@ -52,27 +54,45 @@ function finding(overrides = {}) {
   };
 }
 
-test('unresolved finding uses inactive-hosting wording regardless of risk score', () => {
-  const unresolved = finding({ score: 84, tier: 'CRITICAL', status: 'UNRESOLVED' });
+function verification(overrides = {}) {
+  return {
+    registration: 'UNKNOWN', dns: 'UNKNOWN', website: 'NOT_CHECKED',
+    intelligence: 'UNAVAILABLE', observation: 'GENERATED_ONLY',
+    disposition: 'DISCOVERY_CANDIDATE', eligible: false,
+    reason: 'No existence observation', label: 'Generated candidate — not independently observed',
+    evidence_sources: [], provenance: 'unknown',
+    ...overrides,
+  };
+}
+
+// CP9.1B activation: the CP9.1A characterization expected the misleading
+// "No active hosting is currently observed" wording. These assertions now
+// encode the corrected behavior; the old wording must never be asserted again.
+test('unresolved finding no longer asserts a hosting fact', () => {
+  const unresolved = finding({
+    score: 84, tier: 'CRITICAL', status: 'UNRESOLVED',
+    verification: verification({
+      observation: 'INCONCLUSIVE',
+      label: 'Verification inconclusive — no usable observation',
+    }),
+  });
   assert.equal(formatStatusLabel('UNRESOLVED'), 'Unresolved');
   assert.equal(formatRiskLevel(84, 'UNRESOLVED'), 'Critical');
   assert.equal(isLiveFinding(unresolved), false);
   assert.equal(
     getPlainTakeaway(unresolved),
-    'No active hosting is currently observed for this candidate.'
+    'Verification inconclusive — no usable observation from the configured providers.'
   );
 });
 
-test('generated-only candidate with high score still shows inactive-hosting wording', () => {
+test('generated-only candidate is explicitly labelled as unverified', () => {
   const generatedOnly = finding({
     score: 75, tier: 'CRITICAL', status: 'UNRESOLVED',
+    verification: verification(),
     signals: [{ key: 'technique_baseline', provenance: 'heuristic', points: 45, label: '', evidence: '' }],
   });
   assert.equal(isLiveFinding(generatedOnly), false);
-  assert.match(getPlainTakeaway(generatedOnly), /No active hosting is currently observed/);
-  // Why this is misleading: no verification was performed, yet the wording
-  // reads as a factual statement about current hosting. CP9.1B must replace it
-  // with an explicit "verification incomplete / not collected" state.
+  assert.equal(getPlainTakeaway(generatedOnly), 'Generated candidate — not independently observed.');
 });
 
 test('DNS evidence present with live source changes activity and takeaway', () => {
@@ -91,6 +111,10 @@ test('DNS evidence present with live source changes activity and takeaway', () =
 test('registration evidence without live records is not represented as active', () => {
   const registered = finding({
     status: 'UNRESOLVED',
+    verification: verification({
+      observation: 'CURRENT_OBSERVATION', disposition: 'EVIDENCE_BACKED_FINDING',
+      registration: 'REGISTERED', eligible: true, label: 'Registration verified',
+    }),
     facts: facts({
       source: 'LIVE PUBLIC', dns_status: 'not_collected',
       registrar: 'Stub Registrar', created_days_ago: 45, observed_at: FRESH,
@@ -99,13 +123,17 @@ test('registration evidence without live records is not represented as active', 
   assert.equal(isLiveFinding(registered), false);
   assert.equal(
     getPlainTakeaway(registered),
-    'No active hosting is currently observed for this candidate.'
+    'Registration verified; no active hosting observed at verification time.'
   );
 });
 
 test('historical CT evidence is freshness-labelled but not current activity', () => {
   const historical = finding({
     status: 'UNRESOLVED',
+    verification: verification({
+      observation: 'HISTORICAL_OBSERVATION', disposition: 'EVIDENCE_BACKED_FINDING',
+      eligible: true, label: 'Historical observation — current activity unknown',
+    }),
     facts: facts({
       source: 'LIVE PUBLIC', dns_status: 'not_collected',
       tls_issuer: 'Stub CT Log', tls_fingerprint: 'stub-fingerprint',
@@ -114,7 +142,10 @@ test('historical CT evidence is freshness-labelled but not current activity', ()
   });
   assert.match(describeTlsFreshness(historical.facts), /^Stale \(observed /);
   assert.equal(isLiveFinding(historical), false);
-  assert.match(getPlainTakeaway(historical), /No active hosting is currently observed/);
+  assert.equal(
+    getPlainTakeaway(historical),
+    'Historical observation only — current activity is unknown.'
+  );
 });
 
 test('missing evidence is described explicitly', () => {
@@ -161,8 +192,47 @@ test('risk tier rendering follows current score thresholds', () => {
   assert.equal(formatStatusLabel('DRIFT DETECTED'), 'Sudden Change');
 });
 
-test('future behavior spec exists and is not yet active in the UI', () => {
+test('future behavior spec is activated by CP9.1B in the UI', () => {
   const spec = JSON.parse(readFileSync(join(ROOT, 'tests', 'cp91a', 'specs', 'future_behavior.json'), 'utf8'));
-  assert.equal(spec['activation'], 'explicit-cp91b-owner-approval');
-  assert.match(getPlainTakeaway(finding()), /No active hosting is currently observed/);
+  assert.equal(spec['activated_by'], 'CP9.1B');
+  assert.equal(getPlainTakeaway(finding()), 'Verification not recorded for this finding.');
+});
+
+test('verification label and discovery candidates survive normalization', () => {
+  const generated = finding({
+    verification: verification(),
+    status: 'UNRESOLVED',
+  });
+  assert.equal(describeVerification(generated), 'Generated candidate — not independently observed');
+  assert.equal(describeVerification(finding()), 'Verification not recorded for this finding.');
+
+  const normalized = normalizeScanResults({
+    scan_id: '00000000-0000-0000-0000-000000000001',
+    brand: 'acmecorp.com',
+    scan_pass: 1,
+    online_enrich: false,
+    inspect_websites: false,
+    generated: 21,
+    tiers: {},
+    impact: {},
+    findings: [],
+    geo: [],
+    clusters: [],
+    discovery_candidates: [{
+      domain: 'acmecorp-4uth.example',
+      ascii_form: 'acmecorp-4uth.example',
+      registrable: 'acmecorp-4uth.example',
+      technique: 'suffix_addition',
+      rule: 'append_token',
+      importance: 'High',
+      weight: 70,
+      provenance: { source: 'permutation' },
+      verification: verification(),
+    }],
+    discovery_candidates_total: 2,
+    completed_at: '2026-01-15T12:00:00Z',
+  });
+  assert.equal(normalized.discovery_candidates.length, 1);
+  assert.equal(normalized.discovery_candidates_total, 2);
+  assert.equal(normalized.discovery_candidates[0].verification.observation, 'GENERATED_ONLY');
 });

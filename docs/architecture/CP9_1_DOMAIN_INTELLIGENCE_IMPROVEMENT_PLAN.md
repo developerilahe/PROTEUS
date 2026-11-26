@@ -128,6 +128,17 @@ Keep distinct fields: `verification_state`, `evidence_quality`, `risk_score`, `c
 - Add `GET /api/findings/{id}/evidence` and `GET /api/scan/{id}/candidates?unverified=true` (opt-in).
 - No migration is created or executed in CP9.1.
 
+**CP9.1B implementation note (2026-11-26):** the five tenant-owned tables above were
+not created. Verification state is additive to `FindingSchema` and is stored inside
+the existing `scan_findings.payload` JSONB column, so no Alembic revision is
+required and historical scans remain readable with a `LEGACY_UNKNOWN` default.
+`discovery_candidates` reuse `scan_findings` rows with a payload-level
+discriminator (`status = DISCOVERY CANDIDATE`, no score/tier) and are partitioned
+out on load. This deviates from the paper design's dedicated tables to satisfy
+the CP9.1B constraint that database-backed migration validation is mandatory for
+schema changes and shared Neon must not be modified. Dedicated tables remain the
+recommended CP9.1C+ direction if query volume warrants them.
+
 ## 12. Frontend changes
 
 Small, high-value changes: verification badges, "unverified candidates" separate filter, evidence source panel with provider/freshness/confidence, contradiction warning, risk explanation showing which evidence contributed, provider coverage indicator, no raw provider dumps. Preserve fixture/live/stale labels and CP6 URL state.

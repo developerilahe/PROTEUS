@@ -1073,6 +1073,37 @@ export function ProteusWorkbench({
                     </div>
                   </div>
 
+                  {/* Unverified hypotheses are kept separate from evidence-backed findings. */}
+                  {(currentData?.discovery_candidates?.length ?? 0) > 0 && (
+                    <div className="list-pane" style={{ marginTop: '0.75rem' }}>
+                      <div className="list-pane-header">
+                        <span>Discovery candidates (unverified)</span>
+                        <span className="list-pane-count">
+                          {currentData?.discovery_candidates_total ??
+                            currentData?.discovery_candidates?.length ?? 0}
+                        </span>
+                      </div>
+                      <div className="empty-state" style={{ padding: '0.5rem 0.75rem' }}>
+                        Generated hypotheses — not independently observed. No risk score applies.
+                      </div>
+                      <div style={{ maxHeight: '180px', overflowY: 'auto' }}>
+                        {(currentData?.discovery_candidates ?? []).slice(0, 50).map((candidate) => (
+                          <div
+                            key={`${candidate.domain}|${candidate.rule}`}
+                            className="finding-row"
+                            title={candidate.verification?.label ?? 'Verification not recorded'}
+                          >
+                            <div className="f-row-left">
+                              <span className="f-domain">
+                                <DomainWithConfusables domain={candidate.domain} />
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Right Inspector Pane (First Domain Pre-Opened) */}
                   <DossierPane
                     activeFinding={activeFinding}

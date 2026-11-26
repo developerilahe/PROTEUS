@@ -19,7 +19,30 @@ CSV_COLUMNS = [
     "impact_financial", "impact_reputation", "initial_score", "initial_tier",
     "facts_source", "dns_status", "observed_at", "tls_observed_at",
     "inspected", "score_capped", "reasons",
+    "verification_observation", "verification_disposition",
+    "verification_registration", "verification_dns",
+    "verification_website", "verification_intelligence",
+    "verification_label",
 ]
+
+
+def _verification_dict(f: Finding) -> dict | None:
+    """Return verification fields when the finding carries them."""
+    value = getattr(f, "verification", None)
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        return value
+    try:
+        return value.model_dump(mode="json")
+    except AttributeError:
+        return {
+            key: getattr(value, key, None)
+            for key in (
+                "registration", "dns", "website", "intelligence", "observation",
+                "disposition", "eligible", "reason", "label", "provenance",
+            )
+        }
 
 
 def _reasons(f: Finding) -> str:
@@ -76,6 +99,18 @@ def _row(f: Finding) -> dict[str, str]:
         "inspected": "1" if getattr(f, "inspection", None) else "0",
         "score_capped": "1" if getattr(f, "score_capped", False) else "0",
         "reasons": _reasons(f),
+        **{
+            name: str((_verification_dict(f) or {}).get(key) or "")
+            for name, key in (
+                ("verification_observation", "observation"),
+                ("verification_disposition", "disposition"),
+                ("verification_registration", "registration"),
+                ("verification_dns", "dns"),
+                ("verification_website", "website"),
+                ("verification_intelligence", "intelligence"),
+                ("verification_label", "label"),
+            )
+        },
     }
 
 
@@ -182,6 +217,7 @@ def _finding_to_dict(f: Finding) -> dict:
             [_signal_dict(s) for s in getattr(f, "initial_signals", None) or []]
             or None
         ),
+        "verification": _verification_dict(f),
     }
 
 
@@ -235,6 +271,7 @@ def _recipient(channel: str, f: Finding) -> str:
 
 def generate_takedown_report(f: Finding, channel: str = "Domain Registrar") -> str:
     facts = f.facts
+    verification = _verification_dict(f)
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     evidence = "\n".join(
         f"  - {s.label} (+{s.points})" + (f" — {s.evidence}" if s.evidence else "")
@@ -276,6 +313,15 @@ TLS
   Valid to:          {facts.tls_not_after if facts else 'N/A'}
   SHA-256 prefix:    {facts.tls_fingerprint if facts else 'N/A'}
 
+VERIFICATION (CP9.1B)
+  Observation:       {(verification or {}).get('observation', 'NOT RECORDED')}
+  Registration:      {(verification or {}).get('registration', 'UNKNOWN')}
+  DNS:               {(verification or {}).get('dns', 'UNKNOWN')}
+  Website:           {(verification or {}).get('website', 'NOT CHECKED')}
+  Intelligence:      {(verification or {}).get('intelligence', 'UNAVAILABLE')}
+  Provenance:        {(verification or {}).get('provenance', 'unknown')}
+  Summary:           {(verification or {}).get('label', 'Legacy finding — verification not recorded')}
+
 EVIDENCE (explainable signals)
 {evidence}
 
@@ -295,6 +341,7 @@ Signature: PROTEUS / Lookalike Sentinel — automated brand protection
 
 def generate_misp_event(f: Finding) -> dict:
     facts = f.facts
+    verification = _verification_dict(f) or {}
     attributes = [
         {"type": "domain", "category": "Network activity", "to_ids": True, "value": f.candidate.domain},
         {"type": "domain", "category": "Network activity", "to_ids": True, "value": f.candidate.ascii_form},
@@ -325,6 +372,8 @@ def generate_misp_event(f: Finding) -> dict:
                 {"name": "lookalike-domain"},
                 {"name": f"technique:{f.candidate.technique}"},
                 {"name": f"tier:{f.tier.lower()}"},
+                {"name": "verification:" + str(verification.get("observation") or "LEGACY_UNKNOWN")},
+                {"name": "provenance:" + str(verification.get("provenance") or "unknown")},
                 {"name": "tlp:amber"},
             ],
         }

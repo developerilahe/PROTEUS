@@ -16,6 +16,17 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from core.verification import (
+    DnsState,
+    EvidenceDisposition,
+    IntelligenceState,
+    ObservationClass,
+    RegistrationState,
+    VerificationAssessment,
+    WebsiteState,
+    disposition as verification_disposition,
+)
+
 from core.ai_limits import (
     AI_MAX_FINDING_BYTES,
     AI_MAX_FINDING_DEPTH,
@@ -69,6 +80,64 @@ class SignalSchema(BaseModel):
     points: int
     evidence: str = ""
     provenance: str = ""
+
+
+class VerificationSchema(BaseModel):
+    """Independent verification axes for a domain finding or candidate.
+
+    Defaults represent legacy findings persisted before CP9.1B: verification
+    was not recorded, so the states are neutral rather than fabricated.
+    """
+
+    registration: RegistrationState = RegistrationState.UNKNOWN
+    dns: DnsState = DnsState.UNKNOWN
+    website: WebsiteState = WebsiteState.NOT_CHECKED
+    intelligence: IntelligenceState = IntelligenceState.UNAVAILABLE
+    observation: ObservationClass = ObservationClass.LEGACY_UNKNOWN
+    disposition: EvidenceDisposition = EvidenceDisposition.EVIDENCE_BACKED_FINDING
+    eligible: bool = True
+    reason: str = "Legacy finding — verification was not recorded by this scan"
+    label: str = "Legacy finding — verification not recorded"
+    evidence_sources: list[str] = Field(default_factory=list)
+    certificate_observed: bool = False
+    contradictory: bool = False
+    provenance: str = "unknown"
+
+    @classmethod
+    def from_assessment(cls, assessment: VerificationAssessment) -> "VerificationSchema":
+        return cls(
+            registration=assessment.registration,
+            dns=assessment.dns,
+            website=assessment.website,
+            intelligence=assessment.intelligence,
+            observation=assessment.observation,
+            disposition=verification_disposition(assessment),
+            eligible=assessment.eligible,
+            reason=assessment.reason,
+            label=assessment.label,
+            evidence_sources=list(assessment.evidence_sources),
+            certificate_observed=assessment.certificate_observed,
+            contradictory=assessment.contradictory,
+            provenance=assessment.provenance,
+        )
+
+
+class DiscoveryCandidateSchema(BaseModel):
+    """An unverified permutation preserved for future verification/monitoring.
+
+    Deliberately has no risk score or tier: lexical similarity alone is not
+    risk evidence.
+    """
+
+    domain: str
+    ascii_form: str
+    registrable: str
+    technique: str
+    rule: str
+    importance: str
+    weight: int
+    provenance: dict[str, str] = {}
+    verification: VerificationSchema
 
 
 class CandidateSchema(BaseModel):
@@ -131,6 +200,7 @@ class FindingSchema(BaseModel):
     similarity_pct: int
     mutation_type: str
     status: Status
+    verification: VerificationSchema = Field(default_factory=VerificationSchema)
     osint: dict[str, Any] = {}
     osint_matrix: dict[str, Any] = {}
     timeline: list[dict[str, Any]] = []
@@ -190,6 +260,8 @@ class ScanResults(BaseModel):
     findings: list[FindingSchema]
     geo: list[GeoPointSchema]
     clusters: list[ClusterSchema]
+    discovery_candidates: list[DiscoveryCandidateSchema] = Field(default_factory=list)
+    discovery_candidates_total: int = 0
     completed_at: datetime
 
 

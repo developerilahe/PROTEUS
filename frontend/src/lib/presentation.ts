@@ -73,16 +73,16 @@ export function getPrimaryIp(finding: FindingDto): string {
   return finding.facts?.a_records?.[0] ?? 'No active IP';
 }
 
-export function getPlainTakeaway(finding: FindingDto): string {
-  if (finding.status === 'FIXTURE') {
-    return 'Fixture demonstration data; this is not a live observation.';
+export function describeVerification(finding: FindingDto): string {
+  const verification = finding.verification;
+  if (!verification || verification.observation === 'LEGACY_UNKNOWN') {
+    return 'Verification not recorded for this finding.';
   }
-  if (!isLiveFinding(finding)) {
-    return 'No active hosting is currently observed for this candidate.';
-  }
-  if (finding.status === 'DRIFT DETECTED') {
-    return 'A genuine observed change was recorded between scans.';
-  }
+  if (verification.label) return verification.label;
+  return 'Domain observation recorded.';
+}
+
+function _liveTakeaway(finding: FindingDto): string {
   if (finding.score >= 75) {
     return 'Live lookalike closely matching the brand with active impersonation indicators.';
   }
@@ -92,12 +92,65 @@ export function getPlainTakeaway(finding: FindingDto): string {
   return 'Low-risk candidate with no immediate signs of abuse.';
 }
 
+export function getPlainTakeaway(finding: FindingDto): string {
+  if (finding.status === 'FIXTURE') {
+    return 'Fixture demonstration data; this is not a live observation.';
+  }
+  if (finding.status === 'DRIFT DETECTED') {
+    return 'A genuine observed change was recorded between scans.';
+  }
+  const verification = finding.verification;
+  if (!verification || verification.observation === 'LEGACY_UNKNOWN') {
+    // Do not assert a hosting fact when verification was never recorded.
+    return isLiveFinding(finding)
+      ? _liveTakeaway(finding)
+      : 'Verification not recorded for this finding.';
+  }
+  if (verification.observation === 'GENERATED_ONLY') {
+    return 'Generated candidate — not independently observed.';
+  }
+  if (verification.observation === 'INCONCLUSIVE') {
+    return 'Verification inconclusive — no usable observation from the configured providers.';
+  }
+  if (verification.observation === 'HISTORICAL_OBSERVATION') {
+    return 'Historical observation only — current activity is unknown.';
+  }
+  if (verification.dns === 'NON_RESOLVING') {
+    return 'No DNS resolution observed at verification time.';
+  }
+  if (verification.registration === 'NOT_REGISTERED') {
+    return 'The registry reports this domain as not registered.';
+  }
+  if (!isLiveFinding(finding)) {
+    if (verification.registration === 'REGISTERED') {
+      return 'Registration verified; no active hosting observed at verification time.';
+    }
+    return 'Domain observation recorded; current activity not verified.';
+  }
+  return _liveTakeaway(finding);
+}
+
 export function getRecommendedStep(finding: FindingDto): string {
   if (finding.status === 'FIXTURE') {
     return 'Demonstration only. Do not treat as live evidence or initiate takedown.';
   }
+  const verification = finding.verification;
+  if (verification) {
+    if (verification.observation === 'GENERATED_ONLY') {
+      return 'Not independently observed. Verify the domain before triage.';
+    }
+    if (verification.observation === 'INCONCLUSIVE') {
+      return 'Verification inconclusive. Re-check when provider coverage is restored.';
+    }
+    if (verification.observation === 'HISTORICAL_OBSERVATION') {
+      return 'Historical evidence only. Re-check current state before taking action.';
+    }
+    if (!verification.eligible) {
+      return 'Review verification evidence before taking action.';
+    }
+  }
   if (!isLiveFinding(finding)) {
-    return 'No action needed now. Monitor for future activation.';
+    return 'Review verification evidence before taking action.';
   }
   if (finding.score >= 55) {
     return 'Inspect the site and prepare a takedown notice if unauthorized.';

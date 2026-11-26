@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.schemas import (
     ClusterSchema,
+    DiscoveryCandidateSchema,
     FindingSchema,
     ScanRequest,
     ScanResults,
@@ -39,6 +40,11 @@ from .config import PAYLOAD_VERSION, PersistenceSettings
 logger = logging.getLogger(__name__)
 
 MAX_PAYLOAD_BYTES = 1_048_576
+
+# Discovery candidates reuse scan_findings rows as a discriminator so CP9.1B
+# needs no schema migration. They carry no risk score and are partitioned out
+# on load, so they never appear as evidence-backed findings.
+DISCOVERY_CANDIDATE_STATUS = "DISCOVERY CANDIDATE"
 
 
 class PersistenceError(RuntimeError):
@@ -231,6 +237,28 @@ async def persist_results(
             )
         )
 
+    for offset, candidate in enumerate(results.discovery_candidates):
+        payload = candidate.model_dump(mode="json")
+        payload["disposition"] = "DISCOVERY_CANDIDATE"
+        _check_size(payload)
+        DiscoveryCandidateSchema.model_validate(candidate.model_dump(mode="json"))
+        finding_rows.append(
+            ScanFinding(
+                scan_id=scan_id,
+                organization_id=organization_id,
+                position=len(findings) + offset,
+                domain=candidate.domain,
+                ascii_form=candidate.ascii_form,
+                registrable=candidate.registrable,
+                tier="N/A",
+                score=0,
+                similarity_pct=0,
+                status=DISCOVERY_CANDIDATE_STATUS,
+                payload_version=PAYLOAD_VERSION,
+                payload=payload,
+            )
+        )
+
     cluster_rows: list[ScanCluster] = []
     for position, cluster in enumerate(clusters):
         payload = cluster.model_dump(mode="json")
@@ -363,12 +391,18 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
     ).scalars().all()
 
     findings: list[FindingSchema] = []
+    discovery_candidates: list[DiscoveryCandidateSchema] = []
     for row in finding_rows:
         if row.payload_version != PAYLOAD_VERSION:
             raise UnsupportedPayloadVersion(
                 f"Unsupported finding payload version {row.payload_version}"
             )
-        findings.append(FindingSchema.model_validate(row.payload))
+        if row.status == DISCOVERY_CANDIDATE_STATUS:
+            payload = dict(row.payload)
+            payload.pop("disposition", None)
+            discovery_candidates.append(DiscoveryCandidateSchema.model_validate(payload))
+        else:
+            findings.append(FindingSchema.model_validate(row.payload))
 
     clusters: list[ClusterSchema] = []
     for row in cluster_rows:
@@ -390,6 +424,8 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
         findings=findings,
         geo=summary.geo,
         clusters=clusters,
+        discovery_candidates=discovery_candidates,
+        discovery_candidates_total=len(discovery_candidates),
         completed_at=scan.completed_at or scan.created_at,
     )
 

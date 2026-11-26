@@ -17,11 +17,13 @@ from auth.service import create_user
 from core.schemas import (
     CandidateSchema,
     ClusterSchema,
+    DiscoveryCandidateSchema,
     FindingSchema,
     InspectionResultSchema,
     ScanResults,
     Status,
     Tier,
+    VerificationSchema,
     UrlInfrastructureSchema,
     UrlRegistrationSchema,
     UrlRiskEvaluation,
@@ -758,3 +760,55 @@ def test_unsupported_payload_version_returns_sanitized_error(
     assert response.status_code == 500
     assert response.json()["detail"] == "Stored scan results cannot be read"
     assert "payload" not in response.text.lower()
+
+
+async def _load_results(scan_id: uuid.UUID, org_id: uuid.UUID):
+    manager = app_module.app.state.db
+    async with manager.session() as db:
+        await set_organization_context(db, org_id)
+        scan = await db.get(Scan, scan_id)
+        return await persistence_service.load_results(db, scan)
+
+
+def test_cp91b_discovery_candidates_round_trip_and_partition(
+    client: TestClient,
+) -> None:
+    """No migration: candidates are discriminator rows in scan_findings."""
+    user_id = client.portal.call(_create_user, "cp91b-owner@example.com")
+    _login(client, "cp91b-owner@example.com")
+    org = _personal_org(client)
+    org_id = uuid.UUID(org["id"])
+    scan_id = client.portal.call(_create_queued_scan, user_id, org_id)
+    assert client.portal.call(_claim, scan_id, org_id, "worker-a") is not None
+
+    results = _minimal_results(scan_id, clusters=[])
+    results.discovery_candidates = [
+        DiscoveryCandidateSchema(
+            domain="acmecorp-4uth.example",
+            ascii_form="acmecorp-4uth.example",
+            registrable="acmecorp-4uth.example",
+            technique="suffix_addition",
+            rule="append_token",
+            importance="High",
+            weight=70,
+            provenance={"source": "permutation"},
+            verification=VerificationSchema(
+                observation="GENERATED_ONLY",
+                disposition="DISCOVERY_CANDIDATE",
+                eligible=False,
+                label="Generated candidate — not independently observed",
+            ),
+        )
+    ]
+    results.discovery_candidates_total = 2
+    client.portal.call(_persist, scan_id, org_id, results)
+
+    loaded = client.portal.call(_load_results, scan_id, org_id)
+    assert len(loaded.findings) == 1
+    assert len(loaded.discovery_candidates) == 1
+    assert loaded.findings[0].verification.observation == "LEGACY_UNKNOWN"
+    candidate = loaded.discovery_candidates[0]
+    assert candidate.verification.observation == "GENERATED_ONLY"
+    assert "score" not in DiscoveryCandidateSchema.model_fields
+    scan = client.portal.call(_fetch_scan, scan_id, org_id)
+    assert scan.findings_so_far == 1  # candidates do not inflate finding counts

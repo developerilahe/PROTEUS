@@ -187,6 +187,39 @@ export interface InspectionResultDto {
   inspection_duration_ms: number;
 }
 
+export interface VerificationDto {
+  registration: 'REGISTERED' | 'NOT_REGISTERED' | 'UNKNOWN';
+  dns: 'RESOLVING' | 'NON_RESOLVING' | 'UNKNOWN';
+  website: 'ACTIVE' | 'INACTIVE' | 'NOT_CHECKED' | 'UNKNOWN';
+  intelligence: 'REPORTED_ABUSE' | 'NO_KNOWN_REPORT' | 'UNAVAILABLE' | 'CONFLICTING';
+  observation:
+    | 'CURRENT_OBSERVATION'
+    | 'HISTORICAL_OBSERVATION'
+    | 'GENERATED_ONLY'
+    | 'INCONCLUSIVE'
+    | 'LEGACY_UNKNOWN';
+  disposition: 'EVIDENCE_BACKED_FINDING' | 'DISCOVERY_CANDIDATE';
+  eligible: boolean;
+  reason: string;
+  label: string;
+  evidence_sources?: string[];
+  certificate_observed?: boolean;
+  contradictory?: boolean;
+  provenance?: string;
+}
+
+export interface DiscoveryCandidateDto {
+  domain: string;
+  ascii_form: string;
+  registrable: string;
+  technique: string;
+  rule: string;
+  importance: string;
+  weight: number;
+  provenance: Record<string, string>;
+  verification: VerificationDto;
+}
+
 export interface FindingDto {
   brand: string;
   /**
@@ -202,6 +235,8 @@ export interface FindingDto {
   similarity_pct: number;
   mutation_type: string;
   status: FindingStatus;
+  /** Optional for scans persisted before CP9.1B; absent means "not recorded". */
+  verification?: VerificationDto;
   osint: {
     intel?: OsintNewsItem[];
     links?: Record<string, OsintLinkItem[]>;
@@ -336,6 +371,8 @@ export interface ScanResultsDto {
   findings: FindingDto[];
   geo: GeoPointDto[];
   clusters: ClusterDto[];
+  discovery_candidates?: DiscoveryCandidateDto[];
+  discovery_candidates_total?: number;
   completed_at: string;
 }
 

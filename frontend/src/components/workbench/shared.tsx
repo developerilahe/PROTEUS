@@ -4,6 +4,7 @@ import type { SignalDto } from '../../types/proteus-api.ts';
 export {
   describeDnsFreshness,
   describeTlsFreshness,
+  describeVerification,
   formatRiskLevel,
   formatStatusLabel,
   getPlainTakeaway,

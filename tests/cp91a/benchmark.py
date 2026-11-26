@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 from core.scoring import analyze_candidate
+from core.verification import assess_verification
 
 from . import fixtures
 
@@ -50,6 +51,11 @@ def run() -> dict:
     per_case = []
     for case in fixtures.CASES:
         evidence = fixtures.build(case)
+        inspection = None
+        if case.http == "active":
+            inspection = {"final_url": f"https://{case.domain}/", "stub": True}
+        elif case.http == "timeout":
+            inspection = {"errors": [{"kind": "timeout"}], "stub": True}
         finding = analyze_candidate(
             fixtures.BRAND,
             evidence.candidate,
@@ -57,8 +63,19 @@ def run() -> dict:
             allowlist=evidence.allowlist,
             threat_intel=evidence.threat_intel,
         )
+        verification = assess_verification(
+            fixtures.BRAND,
+            evidence.candidate,
+            evidence.facts,
+            enrichment=evidence.enrichment,
+            threat_intel=evidence.threat_intel,
+            inspection=inspection,
+        )
         per_case.append(
             {
+                "verification_observation": verification.observation.value,
+                "verification_eligible": verification.eligible,
+                "verification_label": verification.label,
                 "id": case.id,
                 "generated_only": _is_generated_only(case),
                 "existence_evidence": _has_existence_evidence(case),
@@ -80,6 +97,12 @@ def run() -> dict:
     elapsed_ms = round((time.perf_counter() - started) * 1000, 3)
 
     findings = [row for row in per_case if row["finding_emitted"]]
+    eligible_findings = [
+        row for row in findings if row["verification_eligible"]
+    ]
+    discovery_candidates = [
+        row for row in per_case if not row["verification_eligible"]
+    ]
     generated_only = [row for row in per_case if row["generated_only"]]
     unresolved = [
         row for row in per_case
@@ -88,7 +111,7 @@ def run() -> dict:
         and row["ct_status"] == "not_collected"
     ]
     tiers: dict[str, int] = {}
-    for row in findings:
+    for row in eligible_findings:
         tiers[row["tier"]] = tiers.get(row["tier"], 0) + 1
 
     metrics = {
@@ -107,7 +130,19 @@ def run() -> dict:
         "risk_scored_generated_only_candidates": sum(
             1 for row in generated_only if row["finding_emitted"] and row["score"] > 0
         ),
+        # CP9.1B: raw heuristic findings (baseline comparability) versus the
+        # evidence-backed findings actually exposed to analysts.
         "findings_emitted": len(findings),
+        "evidence_backed_findings": len(eligible_findings),
+        "discovery_candidates": len(discovery_candidates),
+        "generated_only_discovery_candidates": sum(
+            1 for row in discovery_candidates
+            if row["verification_observation"] == "GENERATED_ONLY"
+        ),
+        "inconclusive_discovery_candidates": sum(
+            1 for row in discovery_candidates
+            if row["verification_observation"] == "INCONCLUSIVE"
+        ),
         "tier_counts": tiers,
         "score_min": min((row["score"] for row in findings), default=0),
         "score_max": max((row["score"] for row in findings), default=0),

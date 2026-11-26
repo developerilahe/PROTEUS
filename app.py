@@ -28,6 +28,7 @@ from core.normalize import to_ascii
 from core.permutations import generate
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
+from core.verification import assess_verification, should_emit_finding
 from core.triage import sort_findings, tier_counts
 from core.models import TIER_ORDER
 from core.intel import (
@@ -60,6 +61,8 @@ from core.schemas import (
     SignalSchema,
     CandidateSchema,
     DnsFactsSchema,
+    DiscoveryCandidateSchema,
+    VerificationSchema,
     InspectionResultSchema,
     UrlInspectRequest,
     UrlRiskEvaluation,
@@ -335,6 +338,7 @@ def _to_finding_schema(
     confidence_factors: list[str] | None = None,
     confidence_missing: list[str] | None = None,
     business_impact: dict[str, Any] | None = None,
+    verification: VerificationSchema | None = None,
 ) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
     drift, drift_data = get_drift_status(f, scan_pass)
@@ -376,6 +380,7 @@ def _to_finding_schema(
         similarity_pct=f.similarity_pct,
         mutation_type=f.mutation_type,
         status=status,
+        verification=verification or VerificationSchema(),
         osint=osint,
         osint_matrix=osint_matrix,
         timeline=timeline,
@@ -506,6 +511,11 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     )
 
     findings = []
+    verification_by_domain: dict[str, VerificationSchema] = {}
+    discovery_candidates: list[DiscoveryCandidateSchema] = []
+    discovery_candidates_total = 0
+    # Bounded, deterministic sample of hypotheses for follow-up verification.
+    DISCOVERY_CANDIDATE_CAP = 250
     threat_intel_by_domain: dict[str, dict[str, Any] | None] = {}
     for i, c in enumerate(candidates):
         if c.registrable.lower() in allowlist:
@@ -526,9 +536,33 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         finding = analyze_candidate(
             req.brand, c, facts, allowlist=allowlist, threat_intel=threat_intel
         )
-        if finding:
+        assessment = assess_verification(
+            req.brand, c, facts, enrichment=enrichment, threat_intel=threat_intel
+        )
+        verification = VerificationSchema.from_assessment(assessment)
+        if should_emit_finding(finding is not None, assessment):
             findings.append(finding)
+            verification_by_domain[c.domain] = verification
+            verification_by_domain.setdefault(c.registrable, verification)
             await progress(found=len(findings))
+        else:
+            # Hypotheses and inconclusive candidates are preserved separately.
+            # They never carry a risk score or tier in the main findings list.
+            discovery_candidates_total += 1
+            if len(discovery_candidates) < DISCOVERY_CANDIDATE_CAP:
+                discovery_candidates.append(
+                    DiscoveryCandidateSchema(
+                        domain=c.domain,
+                        ascii_form=c.ascii_form,
+                        registrable=c.registrable,
+                        technique=c.technique,
+                        rule=c.rule,
+                        importance=c.importance,
+                        weight=c.weight,
+                        provenance=dict(c.provenance_dict),
+                        verification=verification,
+                    )
+                )
 
     await progress(step="enriching findings", force=True)
 
@@ -686,6 +720,7 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 confidence_factors=confidence.get("factors"),
                 confidence_missing=confidence.get("missing"),
                 business_impact=impact_by_domain.get(f.candidate.domain),
+                verification=verification_by_domain.get(f.candidate.domain),
             )
         )
 
@@ -704,6 +739,8 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         findings=finding_schemas,
         geo=geo,
         clusters=final_clusters,
+        discovery_candidates=discovery_candidates,
+        discovery_candidates_total=discovery_candidates_total,
         completed_at=datetime.now(timezone.utc),
     )
 

@@ -21,7 +21,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": false,
+      "verification_label": "Generated candidate — not independently observed",
+      "verification_observation": "GENERATED_ONLY"
     },
     {
       "ct_status": "not_collected",
@@ -43,7 +46,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "Registration verified",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -65,7 +71,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "Registry reports domain not registered",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -87,7 +96,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": false,
+      "verification_label": "Verification inconclusive — no usable observation",
+      "verification_observation": "INCONCLUSIVE"
     },
     {
       "ct_status": "not_collected",
@@ -111,7 +123,10 @@
         "lexical",
         "observed"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -133,7 +148,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "No DNS resolution observed at verification time",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -155,7 +173,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": false,
+      "verification_label": "Verification inconclusive — no usable observation",
+      "verification_observation": "INCONCLUSIVE"
     },
     {
       "ct_status": "not_collected",
@@ -178,7 +199,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "Registration verified",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "found",
@@ -200,7 +224,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "Historical observation — current activity unknown",
+      "verification_observation": "HISTORICAL_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -225,7 +252,10 @@
         "lexical",
         "observed"
       ],
-      "tier": "HIGH"
+      "tier": "HIGH",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed; Website activity observed",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -249,7 +279,10 @@
         "lexical",
         "observed"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -278,7 +311,10 @@
         "observed",
         "threat_intel"
       ],
-      "tier": "CRITICAL"
+      "tier": "CRITICAL",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed; Abuse reported by source",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -303,7 +339,10 @@
         "lexical",
         "observed"
       ],
-      "tier": "HIGH"
+      "tier": "HIGH",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed; No known report from queried source",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -329,7 +368,10 @@
         "lexical",
         "threat_intel"
       ],
-      "tier": "HIGH"
+      "tier": "HIGH",
+      "verification_eligible": true,
+      "verification_label": "Registration verified; No DNS resolution observed at verification time; Abuse reported by source",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -353,7 +395,10 @@
         "lexical",
         "observed"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed; Abuse reported by source",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -378,7 +423,10 @@
         "lexical",
         "observed"
       ],
-      "tier": "HIGH"
+      "tier": "HIGH",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -394,7 +442,10 @@
       "score": 0,
       "signal_keys": [],
       "signal_provenance": [],
-      "tier": null
+      "tier": null,
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -416,7 +467,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": false,
+      "verification_label": "Generated candidate — not independently observed",
+      "verification_observation": "GENERATED_ONLY"
     },
     {
       "ct_status": "not_collected",
@@ -445,7 +499,10 @@
         "observed",
         "threat_intel"
       ],
-      "tier": "CRITICAL"
+      "tier": "CRITICAL",
+      "verification_eligible": true,
+      "verification_label": "DNS resolution observed; Abuse reported by source",
+      "verification_observation": "CURRENT_OBSERVATION"
     },
     {
       "ct_status": "not_collected",
@@ -468,7 +525,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": false,
+      "verification_label": "Verification inconclusive — no usable observation",
+      "verification_observation": "INCONCLUSIVE"
     },
     {
       "ct_status": "not_collected",
@@ -491,7 +551,10 @@
         "heuristic",
         "lexical"
       ],
-      "tier": "WATCH"
+      "tier": "WATCH",
+      "verification_eligible": false,
+      "verification_label": "Verification inconclusive — no usable observation",
+      "verification_observation": "INCONCLUSIVE"
     }
   ],
   "checkpoint": "CP9.1A",
@@ -504,7 +567,9 @@
     "candidates_with_current_activity_evidence": 9,
     "candidates_with_existence_evidence": 13,
     "candidates_with_historical_only_evidence": 1,
+    "discovery_candidates": 6,
     "duplicate_observations": 1,
+    "evidence_backed_findings": 14,
     "evidence_source_coverage": {
       "ct_observed": 1,
       "dns_negative": 2,
@@ -516,8 +581,10 @@
       "reputation_positive": 4
     },
     "findings_emitted": 20,
-    "fixture_processing_time_ms": 5.386,
+    "fixture_processing_time_ms": 6.047,
     "generated_only_candidates": 2,
+    "generated_only_discovery_candidates": 2,
+    "inconclusive_discovery_candidates": 4,
     "provider_failure_cases": 4,
     "risk_scored_generated_only_candidates": 2,
     "score_max": 84,
@@ -525,7 +592,7 @@
     "tier_counts": {
       "CRITICAL": 2,
       "HIGH": 4,
-      "WATCH": 14
+      "WATCH": 8
     },
     "total_candidates": 21,
     "unresolved_candidates": 2

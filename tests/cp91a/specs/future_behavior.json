@@ -2,6 +2,8 @@
   "checkpoint": "CP9.1B",
   "status": "nonblocking-specification",
   "activation": "explicit-cp91b-owner-approval",
+  "activated_by": "CP9.1B",
+  "activated_tests": "tests/cp91a/test_cp91b_activation.py",
   "note": "These expectations are deliberately NOT asserted against current production code. CP9.1A records current behavior with passing characterization tests; CP9.1B must activate these cases after implementation.",
   "expectations": [
     {

@@ -353,8 +353,9 @@ test('finding normalization and presentation handle unresolved and drift states 
   assert.equal(getPrimaryIp(unresolved), 'No active IP');
   assert.equal(formatStatusLabel(unresolved.status), 'Unresolved');
   assert.equal(formatRiskLevel(unresolved.score, unresolved.status), 'Low');
-  assert.match(getPlainTakeaway(unresolved), /No active hosting/);
-  assert.match(getRecommendedStep(unresolved), /Monitor for future activation/);
+  // CP9.1B: legacy findings without verification must not assert a hosting fact.
+  assert.match(getPlainTakeaway(unresolved), /Verification not recorded/);
+  assert.match(getRecommendedStep(unresolved), /Review verification evidence/);
 
   const drift = {
     ...unresolved,

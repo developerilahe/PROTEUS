@@ -7,6 +7,7 @@ import {
   DomainWithConfusables,
   describeDnsFreshness,
   describeTlsFreshness,
+  describeVerification,
   formatRiskLevel,
   formatStatusLabel,
   formatTechnique,
@@ -388,6 +389,12 @@ export function DossierPane({
                       <div className="cp-fact-row">
                         <span className="cp-fact-k">Status</span>
                         <span className="cp-fact-v">{statusLabel}</span>
+                      </div>
+                      <div className="cp-fact-row">
+                        <span className="cp-fact-k">Verification</span>
+                        <span className="cp-fact-v">
+                          {describeVerification(activeFinding)}
+                        </span>
                       </div>
                       <div className="cp-fact-row">
                         <span className="cp-fact-k">Pattern</span>
