@@ -8,9 +8,11 @@ import {
   describeDnsFreshness,
   describeTlsFreshness,
   describeVerification,
+  formatPrimaryTier,
   formatRiskLevel,
   formatStatusLabel,
   formatTechnique,
+  isLegacyAssessment,
   getPrimaryIp,
   isLiveFinding,
   safeExternalUrl,
@@ -424,6 +426,15 @@ export function DossierPane({
                         <span className="cp-fact-k">Risk Score</span>
                         <span className="cp-fact-v" style={{ color: tierTone }}>
                           {activeFinding.score} / 100 · {riskLevelLabel}
+                        </span>
+                      </div>
+                      <div className="cp-fact-row">
+                        <span className="cp-fact-k">Primary Classification</span>
+                        <span className="cp-fact-v">
+                          {formatPrimaryTier(activeFinding)}
+                          {isLegacyAssessment(activeFinding)
+                            ? ' · legacy heuristic value (compatibility)'
+                            : ' · evidence-aware'}
                         </span>
                       </div>
                       <div className="cp-fact-row">

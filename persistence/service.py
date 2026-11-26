@@ -412,6 +412,11 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
             )
         clusters.append(ClusterSchema.model_validate(row.payload))
 
+    evidence_tier_counts: dict[str, int] = {}
+    for finding in findings:
+        tier = finding.primary_threat_tier or finding.threat_assessment.threat_risk_tier
+        evidence_tier_counts[tier] = evidence_tier_counts.get(tier, 0) + 1
+
     return ScanResults(
         scan_id=scan.id,
         brand=scan.brand,
@@ -426,6 +431,7 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
         clusters=clusters,
         discovery_candidates=discovery_candidates,
         discovery_candidates_total=len(discovery_candidates),
+        evidence_tier_counts=evidence_tier_counts,
         completed_at=scan.completed_at or scan.created_at,
     )
 

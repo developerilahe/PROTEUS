@@ -26,6 +26,7 @@ CSV_COLUMNS = [
     "evidence_sources", "evidence_independence", "contradictions",
     "assessment_version", "threat_risk_tier", "threat_risk_score",
     "evidence_confidence_level", "evidence_confidence_score",
+    "primary_threat_tier", "assessment_basis",
 ]
 
 
@@ -89,6 +90,8 @@ def _evidence_columns(f: Finding) -> dict[str, str]:
                 ("threat_risk_score", "threat_risk_score"),
                 ("evidence_confidence_level", "evidence_confidence_level"),
                 ("evidence_confidence_score", "evidence_confidence_score"),
+                ("primary_threat_tier", "primary_threat_tier"),
+                ("assessment_basis", "assessment_basis"),
             )
         },
     }
@@ -283,6 +286,8 @@ def _finding_to_dict(f: Finding) -> dict:
         "evidence_correlation": _correlation_dict(f),
         "verification_budget": getattr(f, "verification_budget", None),
         "threat_assessment": _assessment_dict(f),
+        "primary_threat_tier": getattr(f, "primary_threat_tier", None),
+        "assessment_basis": getattr(f, "assessment_basis", "legacy"),
     }
 
 

@@ -33,8 +33,11 @@ import {
   DomainWithConfusables,
   describeDnsFreshness,
   describeTlsFreshness,
+  formatPrimaryTier,
   formatRiskLevel,
   formatTechnique,
+  isLegacyAssessment,
+  primaryTier,
   safeExternalUrl,
   threatIntelEvidence,
   triggerUrlDownload,
@@ -1050,7 +1053,11 @@ export function ProteusWorkbench({
                       ) : (
                         filteredFindings.map((f) => {
                           const isActive = activeFinding?.domain === f.domain;
-                          const scoreToneClass = `tier-${f.tier}`;
+                          // CP9.1E: primary tier drives the row; legacy score is detail.
+                          const primary = primaryTier(f);
+                          const scoreToneClass = primary === 'UNDETERMINED'
+                            ? 'tier-LOW'
+                            : `tier-${primary}`;
 
                           return (
                             <div
@@ -1065,7 +1072,11 @@ export function ProteusWorkbench({
                                   <DomainWithConfusables domain={f.domain} />
                                 </span>
                               </div>
-                              <span className="f-score">{f.score}</span>
+                              <span className="f-score" title={isLegacyAssessment(f)
+                                ? `Legacy heuristic score ${f.score}/100`
+                                : `Evidence-aware assessment · confidence ${f.threat_assessment?.evidence_confidence_level ?? 'unknown'}`}>
+                                {formatPrimaryTier(f)}
+                              </span>
                             </div>
                           );
                         })
@@ -1188,11 +1199,22 @@ export function ProteusWorkbench({
                                       ? ` · Strongest core: ${c.core_confidence}%`
                                       : ''}
                                   </div>
+                                  {c.evidence_aware_highest_severity && (
+                                    <div className="cluster-meta">
+                                      Evidence-aware severity: {c.evidence_aware_highest_severity}
+                                      {c.threat_tier_basis && c.threat_tier_basis !== 'legacy'
+                                        ? ` (${c.threat_tier_basis})`
+                                        : ''}
+                                    </div>
+                                  )}
                                 </div>
                                 <div className="cluster-conf">
                                   {c.members.length} domains
                                   <br />
-                                  {c.threats} threats
+                                  {c.threats} legacy threat flags
+                                  {c.evidence_aware_highest_severity
+                                    ? ` · primary ${c.evidence_aware_highest_severity}`
+                                    : ''}
                                 </div>
                               </div>
 

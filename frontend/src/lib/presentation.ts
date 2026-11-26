@@ -54,6 +54,30 @@ export function formatRiskLevel(score: number, status?: FindingStatus | string):
   return 'Low';
 }
 
+/** CP9.1E: one authoritative analyst-facing tier, never silently defaulting to LOW. */
+export function primaryTier(finding: FindingDto): string {
+  return (
+    finding.primary_threat_tier ||
+    finding.threat_assessment?.threat_risk_tier ||
+    finding.tier
+  );
+}
+
+export function isLegacyAssessment(finding: FindingDto): boolean {
+  // Absence of modern assessment metadata means a historical finding.
+  if (finding.assessment_basis) return finding.assessment_basis === 'legacy';
+  if (finding.threat_assessment) {
+    return finding.threat_assessment.assessment_version === 'legacy';
+  }
+  return true;
+}
+
+export function formatPrimaryTier(finding: FindingDto): string {
+  const tier = primaryTier(finding);
+  if (tier === 'UNDETERMINED') return 'Undetermined — insufficient evidence';
+  return tier.charAt(0) + tier.slice(1).toLowerCase();
+}
+
 export function isLiveFinding(finding: FindingDto): boolean {
   if (finding.status === 'FIXTURE') return false;
   if (finding.status === 'LIVE INFRA' || finding.status === 'DRIFT DETECTED') {

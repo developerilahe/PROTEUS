@@ -30,7 +30,11 @@ from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
 from core.intelligence.adapters import observations_from_enrichment
-from core.intelligence.assessment import assess_evidence, legacy_assessment
+from core.intelligence.assessment import (
+    ASSESSMENT_VERSION,
+    assess_evidence,
+    legacy_assessment,
+)
 from core.intelligence.evidence import correlate as correlate_evidence
 from core.intelligence.orchestrator import VerificationScheduler
 from core.triage import sort_findings, tier_counts
@@ -474,6 +478,56 @@ def _evidence_assessment_for(finding: FindingSchema, threat_intel: dict[str, Any
     )
 
 
+def apply_primary_classification(finding: FindingSchema) -> str:
+    """Single policy point for the analyst-facing threat classification."""
+    if finding.threat_assessment.assessment_version == "legacy":
+        finding.primary_threat_tier = finding.tier.value
+        finding.assessment_basis = "legacy"
+    else:
+        finding.primary_threat_tier = finding.threat_assessment.threat_risk_tier
+        finding.assessment_basis = "evidence_aware"
+    return finding.primary_threat_tier
+
+
+_EVIDENCE_TIER_ORDER = {
+    "CRITICAL": 0, "HIGH": 1, "WATCH": 2, "LOW": 3, "UNDETERMINED": 4,
+}
+
+
+def _align_cluster_assessments(clusters: list[dict], findings: list[FindingSchema]) -> None:
+    """Add evidence-aware presentation fields without rewriting legacy cluster values."""
+    by_domain: dict[str, FindingSchema] = {}
+    for finding in findings:
+        by_domain.setdefault(finding.candidate.domain.lower(), finding)
+        by_domain.setdefault(finding.candidate.registrable.lower(), finding)
+
+    for cluster in clusters:
+        versions: set[str] = set()
+        tiers: list[str] = []
+        for member in cluster.get("members", []) or []:
+            domain = member.get("domain", "") if isinstance(member, dict) else str(member)
+            finding = by_domain.get(str(domain).lower())
+            if finding is None:
+                continue
+            versions.add(finding.threat_assessment.assessment_version)
+            tier = finding.primary_threat_tier or finding.threat_assessment.threat_risk_tier
+            if tier and tier != "UNDETERMINED":
+                tiers.append(tier)
+        cluster["assessment_versions"] = sorted(versions)
+        if versions and all(version == ASSESSMENT_VERSION for version in versions):
+            cluster["threat_tier_basis"] = "evidence_aware"
+        elif versions and all(version == "legacy" for version in versions):
+            cluster["threat_tier_basis"] = "legacy"
+        elif versions:
+            cluster["threat_tier_basis"] = "mixed"
+        else:
+            cluster["threat_tier_basis"] = "none"
+        cluster["evidence_aware_highest_severity"] = (
+            min(tiers, key=lambda tier: _EVIDENCE_TIER_ORDER.get(tier, 4))
+            if tiers else None
+        )
+
+
 async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     manager = app.state.db
     async with manager.session() as claim_db:
@@ -837,15 +891,19 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
 
     # CP9.1D: attach deterministic, evidence-aware assessments. The legacy
     # score/tier/confidence fields remain unchanged for API compatibility.
+    evidence_tier_counts: dict[str, int] = {}
     for finding in finding_schemas:
         finding.threat_assessment = ThreatAssessmentSchema.from_assessment(
             _evidence_assessment_for(
                 finding, threat_intel_by_domain.get(finding.candidate.domain)
             )
         )
+        tier = apply_primary_classification(finding)
+        evidence_tier_counts[tier] = evidence_tier_counts.get(tier, 0) + 1
 
     # Rebuild clusters after reassessment so they reflect final tiers/scores.
     final_clusters = build_campaign_clusters(finding_schemas)
+    _align_cluster_assessments(final_clusters, finding_schemas)
 
     results = ScanResults(
         scan_id=scan_id,
@@ -861,6 +919,7 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         clusters=final_clusters,
         discovery_candidates=discovery_candidates,
         discovery_candidates_total=discovery_candidates_total,
+        evidence_tier_counts=evidence_tier_counts,
         completed_at=datetime.now(timezone.utc),
     )
 
@@ -1039,26 +1098,10 @@ async def get_misp(domain: str, scan_ctx=Depends(get_scan_context_query)):
     for f in results.findings:
         # Match by either Unicode domain or ASCII form (Punycode)
         if f.candidate.domain == domain or f.candidate.ascii_form == domain:
-            candidate_obj = type('obj', (object,), {
-                'domain': f.candidate.domain,
-                'ascii_form': f.candidate.ascii_form,
-                'technique': f.candidate.technique,
-            })()
-            facts_obj = None
-            if f.facts:
-                facts_obj = type('obj', (object,), {
-                    'a_records': f.facts.a_records,
-                    'asn': f.facts.asn,
-                    'tls_fingerprint': f.facts.tls_fingerprint,
-                })()
-            finding_obj = type('obj', (object,), {
-                'candidate': candidate_obj,
-                'facts': facts_obj,
-                'tier': f.tier,
-                'score': f.score,
-            })()
+            # CP9.1E: export the persisted finding itself so MISP tags reflect
+            # the same verification and evidence-aware assessment as the API.
             try:
-                misp = generate_misp_event(finding_obj)
+                misp = generate_misp_event(f)
             except Exception:  # noqa: BLE001
                 logger.exception("MISP export failed for scan %s", scan_ctx.scan.id)
                 raise HTTPException(
@@ -1087,18 +1130,11 @@ async def get_takedown(
         if f.candidate.domain == domain:
             if not f.facts or not f.facts.is_live:
                 return {"error": "No active hosting observed. Takedown not applicable."}
-            finding_obj = type('obj', (object,), {
-                'candidate': f.candidate,
-                'facts': f.facts,
-                'tier': f.tier,
-                'score': f.score,
-                'similarity_pct': f.similarity_pct,
-                'mutation_type': f.mutation_type,
-                'signals': f.signals,
-            })()
+            # CP9.1E: use the persisted finding so reports carry the same
+            # verification, provenance and assessment version as the API.
             return {
-                "report": generate_takedown_report(finding_obj, channel),
-                "misp": generate_misp_event(finding_obj),
+                "report": generate_takedown_report(f, channel),
+                "misp": generate_misp_event(f),
             }
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
 

@@ -28,15 +28,15 @@ CURRENT_FINDING_FIELDS = {
     "score_capped", "initial_score", "initial_tier", "initial_signals",
     # CP9.1B/CP9.1C-2 additive fields; all pre-existing fields are retained.
     "verification", "evidence_observations", "evidence_correlation", "verification_budget",
-    # CP9.1D additive evidence-aware assessment.
-    "threat_assessment",
+    # CP9.1D/E additive evidence-aware assessment fields.
+    "threat_assessment", "primary_threat_tier", "assessment_basis",
 }
 
 CURRENT_SCAN_RESULTS_FIELDS = {
     "scan_id", "brand", "scan_pass", "online_enrich", "inspect_websites",
     "generated", "tiers", "impact", "findings", "geo", "clusters", "completed_at",
     # CP9.1B additive fields; all pre-existing fields are retained.
-    "discovery_candidates", "discovery_candidates_total",
+    "discovery_candidates", "discovery_candidates_total", "evidence_tier_counts",
 }
 
 

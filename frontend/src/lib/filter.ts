@@ -1,5 +1,5 @@
 import type { FindingDto } from '../types/proteus-api.ts';
-import { formatStatusLabel, getPrimaryIp } from './presentation.ts';
+import { formatStatusLabel, getPrimaryIp, primaryTier } from './presentation.ts';
 
 export type FindingFilter =
   | 'ALL'
@@ -26,7 +26,8 @@ export function filterFindings(
   let items = findings;
 
   if (filter === 'ELEVATED') {
-    items = items.filter((f) => f.tier === 'CRITICAL' || f.tier === 'HIGH');
+    // CP9.1E: modern findings filter on their evidence-aware primary tier.
+    items = items.filter((f) => ['CRITICAL', 'HIGH'].includes(primaryTier(f)));
   } else if (filter === 'LIVE') {
     items = items.filter((f) => f.status === 'LIVE INFRA');
   } else if (filter === 'DRIFT') {
@@ -34,7 +35,7 @@ export function filterFindings(
   } else if (filter === 'FIXTURE') {
     items = items.filter((f) => f.status === 'FIXTURE');
   } else if (filter === 'LOW') {
-    items = items.filter((f) => f.tier === 'LOW');
+    items = items.filter((f) => primaryTier(f) === 'LOW');
   }
 
   const normalizedQuery = query.trim().toLowerCase();

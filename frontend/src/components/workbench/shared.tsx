@@ -5,12 +5,15 @@ export {
   describeDnsFreshness,
   describeTlsFreshness,
   describeVerification,
+  formatPrimaryTier,
   formatRiskLevel,
   formatStatusLabel,
+  isLegacyAssessment,
   getPlainTakeaway,
   getPrimaryIp,
   getRecommendedStep,
   isLiveFinding,
+  primaryTier,
   threatIntelEvidence,
 } from '../../lib/presentation.ts';
 

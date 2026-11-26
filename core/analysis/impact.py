@@ -63,7 +63,16 @@ def assess_business_impact(
         financial_exposure = "LOW"
 
     # 2. Brand Impersonation & Customer Trust
-    if similarity_pct >= 85 or "homoglyph_visual_clone" in signal_keys or "subdomain_spoof" in signal_keys:
+    # CP9.1E: the standalone extractor keys below were never emitted by the
+    # authoritative calculate_risk path. Map the ACTIVE signal vocabulary too;
+    # otherwise subdomain and homoglyph impersonation lose this harm category.
+    brand_deception_keys = {
+        "homoglyph_visual_clone", "subdomain_spoof",          # standalone extractors
+        "homoglyph_clone", "brand_in_subdomain_only",          # active calculate_risk keys
+        "tld_swap_same_label", "typosquat_distance_1",         # active lookalike keys
+    }
+    has_brand_deception_signal = bool(signal_keys & brand_deception_keys)
+    if similarity_pct >= 85 or has_brand_deception_signal:
         harm_categories.append("Brand Deception & Customer Phishing")
         stakeholders.append("Marketing & Brand Communications")
         remediation.append("Submit URL to Google Safe Browsing and Microsoft Defender SmartScreen")

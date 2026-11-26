@@ -286,6 +286,24 @@ def _safe_form_summaries(forms: Any) -> list[dict[str, Any]]:
     return summaries
 
 
+def _assessment_snapshot(value: Any) -> dict | None:
+    """Bounded CP9.1D assessment context for AI explanations."""
+    if not isinstance(value, dict):
+        return None
+    explanation = value.get("explanation") if isinstance(value.get("explanation"), dict) else {}
+    return {
+        "assessment_version": _truncate(value.get("assessment_version"), 32),
+        "threat_risk_tier": _truncate(value.get("threat_risk_tier"), 24),
+        "threat_risk_score": (
+            value.get("threat_risk_score")
+            if isinstance(value.get("threat_risk_score"), int) else None
+        ),
+        "evidence_confidence_level": _truncate(value.get("evidence_confidence_level"), 24),
+        "limitations": _string_list(value.get("limitations"), 6, 120),
+        "explanation_summary": _truncate(explanation.get("summary"), 400),
+    }
+
+
 def _safe_finding_snapshot(
     domain: str, finding: dict[str, Any], trusted: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -312,6 +330,11 @@ def _safe_finding_snapshot(
         "target_brand": _truncate(finding.get("brand"), 180),
         "score": finding.get("score") if isinstance(finding.get("score"), int) else None,
         "tier": _truncate(finding.get("tier"), 24),
+        # CP9.1E: legacy tier/score are compatibility values; the evidence-aware
+        # assessment is the authoritative analyst-facing classification.
+        "primary_threat_tier": _truncate(finding.get("primary_threat_tier"), 24),
+        "assessment_basis": _truncate(finding.get("assessment_basis"), 24),
+        "threat_assessment": _assessment_snapshot(finding.get("threat_assessment")),
         "status": status,
         "evidence_context": _evidence_context(
             status=status,

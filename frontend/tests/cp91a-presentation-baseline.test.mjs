@@ -8,14 +8,18 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { normalizeFinding, normalizeScanResults } from '../src/api/normalize.ts';
+import { filterFindings } from '../src/lib/filter.ts';
 import {
   describeDnsFreshness,
   describeTlsFreshness,
   describeVerification,
+  formatPrimaryTier,
   formatRiskLevel,
   formatStatusLabel,
   getPlainTakeaway,
+  isLegacyAssessment,
   isLiveFinding,
+  primaryTier,
   threatIntelEvidence,
 } from '../src/lib/presentation.ts';
 
@@ -272,4 +276,68 @@ test('verification label and discovery candidates survive normalization', () => 
   assert.equal(normalized.discovery_candidates.length, 1);
   assert.equal(normalized.discovery_candidates_total, 2);
   assert.equal(normalized.discovery_candidates[0].verification.observation, 'GENERATED_ONLY');
+});
+
+// --- CP9.1E: primary classification across finding kinds -------------------
+
+function modernFinding(tier, confidence = 'MEDIUM') {
+  return {
+    ...finding(),
+    primary_threat_tier: tier,
+    assessment_basis: 'evidence_aware',
+    threat_assessment: {
+      assessment_version: 'cp91d-1',
+      threat_risk_tier: tier,
+      threat_risk_score: 30,
+      evidence_confidence_level: confidence,
+      explanation: { summary: `Threat tier ${tier}.` },
+    },
+  };
+}
+
+test('modern findings use the evidence-aware tier as primary', () => {
+  const modern = modernFinding('WATCH');
+  assert.equal(primaryTier(modern), 'WATCH');
+  assert.equal(formatPrimaryTier(modern), 'Watch');
+  assert.equal(isLegacyAssessment(modern), false);
+  assert.equal(filterFindings([modern], 'ELEVATED', '').length, 0);
+});
+
+test('legacy findings keep their stored tier and are labelled legacy', () => {
+  const legacy = { ...finding(), tier: 'HIGH', score: 70 };
+  assert.equal(primaryTier(legacy), 'HIGH');
+  assert.equal(isLegacyAssessment(legacy), true);
+  assert.equal(filterFindings([legacy], 'ELEVATED', '').length, 1);
+});
+
+test('negative-only findings are not shown as low or safe', () => {
+  const negative = modernFinding('UNDETERMINED');
+  assert.equal(primaryTier(negative), 'UNDETERMINED');
+  assert.equal(formatPrimaryTier(negative), 'Undetermined — insufficient evidence');
+  assert.equal(filterFindings([negative], 'LOW', '').length, 0);
+});
+
+test('conflicting and generated-only findings remain distinct', () => {
+  const conflicting = modernFinding('WATCH');
+  conflicting.evidence_correlation = {
+    contradictions: [{ kind: 'CONTRADICTORY', dimension: 'REGISTRATION', reason: 'conflict' }],
+  };
+  assert.equal(conflicting.evidence_correlation.contradictions.length, 1);
+  const generated = normalizeFinding({
+    ...finding(),
+    verification: verification({ observation: 'GENERATED_ONLY' }),
+  });
+  assert.equal(generated.verification.observation, 'GENERATED_ONLY');
+  assert.notEqual(primaryTier(generated), 'ACTIVE');
+});
+
+test('modern tier counts survive scan normalization', () => {
+  const normalized = normalizeScanResults({
+    scan_id: '00000000-0000-0000-0000-000000000002',
+    brand: 'acmecorp.com', scan_pass: 1, online_enrich: false,
+    inspect_websites: false, generated: 21, tiers: { WATCH: 1 },
+    impact: {}, findings: [modernFinding('HIGH')], geo: [], clusters: [],
+    evidence_tier_counts: { HIGH: 1 }, completed_at: '2026-01-15T12:00:00Z',
+  });
+  assert.equal(normalized.evidence_tier_counts.HIGH, 1);
 });

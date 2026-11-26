@@ -1,0 +1,119 @@
+{
+  "api_export_parity": true,
+  "checkpoint": "CP9.1E",
+  "claims": {
+    "real_world_precision": "not measured (no approved labeled dataset)",
+    "real_world_recall": "not measured (no approved labeled dataset)",
+    "statistical_calibration": "not performed"
+  },
+  "consistency": {
+    "cluster_basis_mismatches": 0,
+    "explicit_assessment_fields_present": 1,
+    "findings_checked": 2,
+    "generated_only_exposed_as_findings": 0,
+    "impact_signal_mismatches": 0,
+    "legacy_labelled_correctly": 1,
+    "modern_primary_tier_matches": 1,
+    "negative_only_incorrect_existence_claims": 0
+  },
+  "mode": "offline-synthetic-only",
+  "performance": {
+    "consolidated_processing_ms": 4048.458,
+    "note": "local synthetic measurement; not production latency"
+  },
+  "schema_fields": {
+    "finding_field_count": 33,
+    "scan_results_field_count": 15
+  },
+  "schema_version": "cp91e-benchmark-1",
+  "stages": {
+    "cp91a_baseline": {
+      "metrics": {
+        "candidates_with_current_activity_evidence": 9,
+        "candidates_with_existence_evidence": 13,
+        "candidates_with_historical_only_evidence": 1,
+        "discovery_candidates": 6,
+        "duplicate_observations": 1,
+        "evidence_backed_findings": 14,
+        "evidence_source_coverage": {
+          "ct_observed": 1,
+          "dns_negative": 2,
+          "dns_resolved": 9,
+          "dns_unknown_or_failed": 2,
+          "rdap_negative": 1,
+          "rdap_observed": 3,
+          "rdap_unknown_or_failed": 3,
+          "reputation_positive": 4
+        },
+        "findings_emitted": 20,
+        "fixture_processing_time_ms": 5.781,
+        "generated_only_candidates": 2,
+        "generated_only_discovery_candidates": 2,
+        "inconclusive_discovery_candidates": 4,
+        "provider_failure_cases": 4,
+        "risk_scored_generated_only_candidates": 2,
+        "score_max": 84,
+        "score_min": 47,
+        "tier_counts": {
+          "CRITICAL": 2,
+          "HIGH": 4,
+          "WATCH": 8
+        },
+        "total_candidates": 21,
+        "unresolved_candidates": 2
+      }
+    },
+    "cp91c1_generation": {
+      "invalid_rejected_per_brand": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com": 1636,
+        "acmecorp.com": 0,
+        "pashabank.az": 0
+      },
+      "total_per_brand": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com": 4,
+        "acmecorp.com": 309,
+        "pashabank.az": 333
+      }
+    },
+    "cp91c2_enrichment": {
+      "metrics": {
+        "cache_hits": 1,
+        "candidate_duplicates_collapsed": 3,
+        "candidates_selected_for_verification": 8,
+        "candidates_skipped_by_budget": 301,
+        "contradictions": 1,
+        "duplicated_observations": 2,
+        "evidence_backed_findings": 15,
+        "generated_only_hypotheses": 2,
+        "inconclusive_observations": 4,
+        "independent_observations": 6,
+        "negative_observations": 3,
+        "negative_only_observations": 2,
+        "positive_observations": 13,
+        "provider_failures": 4,
+        "provider_requests": 8,
+        "retries": 0,
+        "successful_observations": 16,
+        "verification_cost_per_eligible_finding": 0.533
+      }
+    },
+    "cp91d_scoring": {
+      "confidence_level_counts": {
+        "HIGH": 1,
+        "INSUFFICIENT": 3,
+        "LOW": 3,
+        "MEDIUM": 11
+      },
+      "legacy_tier_counts": {
+        "HIGH": 18
+      },
+      "new_tier_counts": {
+        "HIGH": 1,
+        "LOW": 8,
+        "UNDETERMINED": 4,
+        "WATCH": 5
+      },
+      "unsupported_positive_risk_claims": 0
+    }
+  }
+}

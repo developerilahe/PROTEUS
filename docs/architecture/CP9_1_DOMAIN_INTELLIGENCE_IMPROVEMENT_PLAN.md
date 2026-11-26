@@ -130,6 +130,13 @@ additive `threat_assessment` carries separate threat risk, evidence confidence
 and structured explanations. See
 `docs/validation/CP9_1D_EVIDENCE_AWARE_SCORING_IMPLEMENTATION_REPORT.md`.
 
+**CP9.1E implementation note (2026-11-26):** `threat_assessment` is the primary
+analyst-facing classification for modern findings; legacy `score`/`tier` remain
+as explicitly labelled compatibility values. `primary_threat_tier`,
+`assessment_basis`, `evidence_tier_counts` and additive cluster fields implement
+this policy across API, frontend and exports without a migration. See
+`docs/validation/CP9_1E_END_TO_END_DETECTION_QUALITY_REPORT.md`.
+
 ## 11. Database/API changes (paper only)
 
 - New org-owned tables: `domain_verification`, `evidence_observations`, `enrichment_provider_state`, `domain_risk_assessments`, `verification_history`.

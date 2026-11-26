@@ -296,6 +296,9 @@ export interface FindingDto {
   evidence_correlation?: EvidenceCorrelationDto | null;
   verification_budget?: Record<string, number>;
   threat_assessment?: ThreatAssessmentDto;
+  /** CP9.1E: authoritative analyst-facing tier for modern findings. */
+  primary_threat_tier?: string;
+  assessment_basis?: 'legacy' | 'evidence_aware' | string;
   osint: {
     intel?: OsintNewsItem[];
     links?: Record<string, OsintLinkItem[]>;
@@ -386,6 +389,9 @@ export interface ClusterDto {
   members: ClusterMemberDto[];
   threats: number;
   highest_severity?: string;
+  evidence_aware_highest_severity?: string | null;
+  threat_tier_basis?: string;
+  assessment_versions?: string[];
   confidence: number;
   core_confidence: number | null;
   relationship_level: string;
@@ -432,6 +438,8 @@ export interface ScanResultsDto {
   clusters: ClusterDto[];
   discovery_candidates?: DiscoveryCandidateDto[];
   discovery_candidates_total?: number;
+  /** CP9.1E: modern tier counts; legacy `tiers` remains for compatibility. */
+  evidence_tier_counts?: Record<string, number>;
   completed_at: string;
 }
 

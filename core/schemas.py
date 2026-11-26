@@ -302,6 +302,9 @@ class FindingSchema(BaseModel):
     threat_assessment: ThreatAssessmentSchema = Field(
         default_factory=lambda: ThreatAssessmentSchema(**legacy_assessment().to_dict())
     )
+    # CP9.1E: the single authoritative analyst-facing classification.
+    primary_threat_tier: str = ""
+    assessment_basis: str = "legacy"
     osint: dict[str, Any] = {}
     osint_matrix: dict[str, Any] = {}
     timeline: list[dict[str, Any]] = []
@@ -363,6 +366,7 @@ class ScanResults(BaseModel):
     clusters: list[ClusterSchema]
     discovery_candidates: list[DiscoveryCandidateSchema] = Field(default_factory=list)
     discovery_candidates_total: int = 0
+    evidence_tier_counts: dict[str, int] = Field(default_factory=dict)
     completed_at: datetime
 
 
@@ -501,6 +505,11 @@ class ClusterSchema(BaseModel):
     cohesion: dict[str, Any] | None = None
     data_source: str | None = None
     highest_severity: str | None = None
+    # CP9.1E additive evidence-aware presentation fields; legacy fields above
+    # keep their original meaning for compatibility.
+    evidence_aware_highest_severity: str | None = None
+    threat_tier_basis: str = "legacy"
+    assessment_versions: list[str] = Field(default_factory=list)
 
 
 class ImpactSchema(BaseModel):
