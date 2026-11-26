@@ -111,4 +111,12 @@ Recorded in the publication commit.
 
 Gate CP10 on owner approval of: (a) an appropriately licensed labeled dataset and calibration procedure, (b) provider licensing decisions, (c) deployment/staging approval, and (d) a plan to converge the static UI with the React workbench. CP10–CP14 remain out of scope here.
 
-**GitHub CI:** recorded after publication.
+**Implementation SHA:** `dc38d751841cbb5d6fad90e77ea74fa63f3be4f5`.
+**Follow-up SHAs:** `cca6f203be7d000622f0a63e999212cf47747034` (additive schema fields omitted from the first staged set) and `41177e55f4e549b352a95c1e5a3c12acb2505c3f` (corrected expected tier count in a new persistence assertion). Both were test/packaging corrections; no detection behavior changed.
+
+## GitHub CI (verified)
+
+Final CI for `41177e55`:
+
+- Backend Tests — `success`, check run `140026785029` (https://github.com/developerilahe/PROTEUS/actions/runs/45853807349/job/140026785029), 1101 passed, 2 skipped, 8 subtests passed.
+- Frontend Tests, Lint and Build — `success`, check run `140026784912` (https://github.com/developerilahe/PROTEUS/actions/runs/45853807273/job/140026784912).
