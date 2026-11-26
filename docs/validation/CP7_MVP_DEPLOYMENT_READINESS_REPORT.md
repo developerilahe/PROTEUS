@@ -1,7 +1,7 @@
 # CP7 MVP Deployment Readiness Report
 
 **Initial SHA:** `b3b0756c71db22cfe375456d62ec389489ac8e30`
-**Final SHA:** recorded in the publication commit.
+**Final SHA:** `5c6f1278b23dbcbfd009993639f8c71d3e66d663` (the documentation commit recording these identifiers is the current tip).
 
 ## Architecture inventory
 
@@ -54,4 +54,4 @@ Owner must approve public deployment and provider choice, provision a separate p
 
 ## GitHub CI
 
-Recorded after publication.
+Backend run `45774860210` (check `139755956496`) and frontend run `45774860298` (check `139755956265`) both completed with **success** on `5c6f1278`.
