@@ -82,7 +82,8 @@ Five repeated runs per brand (85 runs per generator): production median 140.81 m
 - CP9.2C framework tests: **11 passed** (licensing enforcement, freeze hashes, normalization, brand/domain leakage, label quality, duplicate handling, deterministic ranking, candidate caps, IDNA validity, zero denominators, paired bootstrap, offline prohibition, committed-results contract).
 - Targeted CP9.1 permutation + CP9.2A + CP9.2B + CP9.2C run: **76 passed**.
 - Full backend suite after all changes: **732 passed, 418 skipped, 8 subtests passed** (baseline was 721 passed; the 11 additional tests are CP9.2C).
-- No prior test was weakened; no frontend contract changed. CI checks are verified on the final SHA below.
+- No prior test was weakened; no frontend contract changed.
+- CI defect found and fixed during validation: the first CI backend run failed only because freeze hashes were taken from raw bytes and Windows/Linux line endings differ. `freeze.sha256()` now normalizes CRLF to LF before hashing and the manifest was re-recorded; no generator or scoring rule changed. Final CI status is recorded below.
 
 ## 18. Reproducibility
 

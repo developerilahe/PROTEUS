@@ -29,20 +29,20 @@ FROZEN_FILES: dict[str, str] = {
     "tests/cp92b/failure_analysis.py":
         "489e511cdb9e4d91d839cf89c91a01b4a2fb88db0c3eac736e0672518e679166",
     "tests/cp92b/data/benchmark_results.json":
-        "a85962be2b81119791101bb2e8a602cf528220d3aee593eaf2296f88cdd5e328",
+        "6687789bd694fb737b989327d301a09931608403718b8ab0d2927d32249bacfc",
 }
 
 PRODUCTION_FILES: dict[str, str] = {
     "core/permutations.py":
-        "1585ee6a45c22b7249daf11fbc441c0a2d9dae8bf78c8105bc1ac65310fdde4d",
+        "9a8406ed77d6cde0aa9bd66d0190a4a52aa0dc55dc8358dbf3a3ecf601369cbb",
     "core/discovery/similarity.py":
-        "4278be3d1fa9fb00ef723aca4a38f3ee712eb35b8b31d8080d34a9bb4af7f44f",
+        "e6a31bf3112cce1b2fc73b853132b6652f09da16e54a764a97bdd7ec89ebf995",
     "core/discovery/deduplication.py":
-        "66a5908dc4a84910abda9040f58f31e3df429d1f358e7d80091726d2b961695f",
+        "3dbf45d6db5a0574fdd633e44cb50bf2277b06eceb7a58096829f542619dce3f",
     "core/intelligence/assessment.py":
         "7f4654ff48739b51c58d6ef64086bf3ecf44e93d892df15023fca274d2e6c169",
     "core/scoring.py":
-        "ff00515dbafdc07a3c04bcba8e58ff2959c70ef292cf32c12363bbd2571e7756",
+        "f1e56ac7117134329d670f472241d5939d3cdeccb37806384a2844958ad57db3",
     "core/verification.py":
         "b32ff7c19644915232f23b2adb651d3325e64ae6ad22fc8be30324f01883e959",
 }
@@ -51,7 +51,11 @@ BASELINE_SHA = "59d9e52113d1a0a12b5f557e4e2eeb601be9d251"
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Normalize CRLF to LF so identical committed content verifies on both
+    # Windows checkouts and Linux CI. Line endings are not an experimental rule.
+    return hashlib.sha256(
+        path.read_bytes().replace(b"\r\n", b"\n")
+    ).hexdigest()
 
 
 def verify() -> dict:
@@ -71,6 +75,8 @@ def manifest() -> dict:
     return {
         "schema_version": "cp92c-freeze-1",
         "baseline_sha": BASELINE_SHA,
+        "hash_normalization": "CRLF normalized to LF before hashing; line "
+                              "endings are not generator rules",
         "frozen_files": dict(sorted(FROZEN_FILES.items())),
         "production_files": dict(sorted(PRODUCTION_FILES.items())),
         "technique_caps": {name: value[2] for name, value in
