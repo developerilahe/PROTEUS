@@ -1,22 +1,40 @@
-# CP9.2I Gate A — Owner Approval Checklist
+# CP9.2I Gate A-R — Owner Approval Checklist
 
-All items are **PENDING** unless explicitly approved in writing. Silence is not approval.
+All approvals are **PENDING** unless explicitly granted in writing. Silence is not approval.
 
-| # | Required approval | Proposed choice | Evidence | Risk if unapproved | Status | Blocking |
-|---|---|---|---|---|---|---|
-| 1 | Resolve domain-ownership feature conflict | **APPROVED — Option A executed in CP9.2I-R**: restored validated feature, preserved teammate work | `9bfa8aa1` removed production wiring; CP9.2I-R restored byte-identical contracts | CI red; staging target undefined | APPROVED | NO |
-| 2 | Staging backend hosting | Named platform/environment with one worker and HTTPS | no deploy workflow exists | no controlled deployment target | PENDING | YES |
-| 3 | Staging frontend hosting | Named static host with staging API origin | `serve.mjs` exists; template mentions Cloudflare Pages | CORS/origin mismatch | PENDING | YES |
-| 4 | Staging database | Dedicated database and identities, distinct from shared Neon | `deploy/staging.env.example` placeholders | accidental shared-data access | PENDING | YES |
-| 5 | Migration 0011 authorization | Apply only after identity verification and backup | rehearsed on disposable PG in CP9.2H | wrong-target migration | PENDING | YES |
-| 6 | HMAC secret provisioning | Owner secret store, ≥32 chars, active key ID, optional previous key | CP9.2H key design; checks removed by teammate | weak key / token forgery | PENDING | YES |
-| 7 | DNS test domain | Project-controlled domain with written authorization | none supplied | unauthorized DNS changes | PENDING | YES |
-| 8 | DNS TXT modification | Explicit window, record name, cleanup permission | none supplied | external DNS impact | PENDING | YES |
-| 9 | Retention policy | 12-month audit retention; deletion job disabled | CP9.2H proposal | data retention uncertainty | PENDING | NO |
-| 10 | Conflict adjudication | Manual review by authorized operator; no automatic takeover | CP9.2H safe CONFLICTED state | cross-tenant takeover | PENDING | NO |
-| 11 | Monitoring | Existing logs + safe reason-code metrics; proposed thresholds | CP9.2H metric list | blind operations | PENDING | NO |
-| 12 | Rollback | Feature disable + previous-key window; no destructive DB downgrade | CP9.2H rollback validation | unsafe recovery | PENDING | YES |
-| 13 | Gate B deployment | Separate explicit authorization with change window and operator | none | unauthorized deployment | PENDING | YES |
-| 14 | CT / discovery providers | Remain disabled | current state | out-of-scope provider use | APPROVED-DEFAULT | NO |
+## A. Technical validation status (not owner approvals)
 
-**Current outcome:** Item 1 is approved and implemented (CP9.2I-R). Gate A still cannot proceed to staging until items 2-8, 12 and 13 are approved. No deployment, DNS change, shared Neon write or provider account was performed.
+| Item | Status | Evidence |
+|---|---|---|
+| Database boundary guard | COMPLETE | `db_safety.py`, conftest preflight, CI marker step, 11 negative tests |
+| Isolated PostgreSQL validation | COMPLETE | disposable container on 127.0.0.1:55436, dedicated credentials, no shared Neon |
+| Migration 0011 rehearsal | COMPLETE | upgrade to head executed with exit 0 |
+| Restricted-role RLS tests | COMPLETE | executed in Mode B |
+| Concurrency tests | COMPLETE | executed in Mode B |
+| Browser E2E | COMPLETE | VERIFIED, refresh, history, revocation, wrong token, rotation |
+| Full backend suite | PASS WITH KNOWN FLAKE | 1260 passed, 4 skipped, 1 flaky browser-process failure that passes in isolation |
+| Frontend tests / lint / build | PASS | 105 passed, lint 0, build 0 |
+| CI on final SHA | VERIFY AFTER PUSH | both workflows must be green |
+
+These are engineering facts, not owner decisions. A technical failure must never be reclassified as an owner approval item.
+
+## B. Owner authorization blockers
+
+| # | Required approval | Proposed choice | Status | Blocking |
+|---|---|---|---|---|
+| 1 | Resolve domain-ownership feature conflict | COMPLETED — Option A restored in CP9.2I-R, teammate work preserved | APPROVED | NO |
+| 2 | Staging backend hosting | Named platform/environment, one worker, HTTPS | PENDING | YES |
+| 3 | Staging frontend hosting | Named static host with staging API origin | PENDING | YES |
+| 4 | Staging database | Dedicated database and identities, distinct from shared Neon | PENDING | YES |
+| 5 | Migration 0011 on staging | Apply only after identity verification and backup | PENDING | YES |
+| 6 | HMAC secret provisioning | Owner secret store, ≥32 chars, active key ID, optional previous key | PENDING | YES |
+| 7 | DNS test domain | Project-controlled domain with written authorization | PENDING | YES |
+| 8 | DNS TXT modification | Explicit window, record name and cleanup permission | PENDING | YES |
+| 9 | Retention policy | 12-month audit retention; destructive cleanup job disabled | PENDING | NO |
+| 10 | Conflict adjudication | Manual review by authorized operator; no automatic takeover | PENDING | NO |
+| 11 | Monitoring | Existing logs plus safe reason-code metrics and thresholds | PENDING | NO |
+| 12 | Rollback | Feature disable plus previous-key window; no destructive DB downgrade | PENDING | YES |
+| 13 | Gate B deployment | Separate explicit authorization with change window and operator | PENDING | YES |
+| 14 | CT / discovery providers | Remain disabled | APPROVED-DEFAULT | NO |
+
+**Current outcome:** Gate A-R technical validation is complete; staging and DNS remain blocked pending owner approvals 2–8, 12 and 13. No deployment, DNS change, shared Neon access or provider account was performed during this checkpoint.

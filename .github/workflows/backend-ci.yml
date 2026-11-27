@@ -33,6 +33,10 @@ jobs:
       PROTEUS_TEST_MAINT_DATABASE_URL: postgresql+asyncpg://proteus_maint:ci-maint-password@127.0.0.1:55433/proteus
       PROTEUS_TEST_OPERATOR_DATABASE_URL: postgresql+asyncpg://proteus_operator:ci-operator-password@127.0.0.1:55433/proteus
       PROTEUS_TEST_SUPERUSER_DATABASE_URL: postgresql+asyncpg://postgres:ci-superuser-password@127.0.0.1:55433/proteus
+      # Explicit test-run authorization and a known disposable marker. Never
+      # import application .env values into this job.
+      PROTEUS_TEST_DB_AUTHORIZATION: disposable-postgresql-authorized
+      PROTEUS_TEST_DB_MARKER: ci-disposable-marker-2026
 
     services:
       postgres:
@@ -89,6 +93,45 @@ jobs:
           for script in deploy/dev/init/01_roles.sh deploy/dev/init/02_cp5_roles.sh; do
             tr -d '\r' < "$script" | sh -s
           done
+
+      # The marker is database-side evidence of a disposable environment. It is
+      # created only inside this job's freshly provisioned local container.
+      - name: Provision disposable database identity marker
+        run: |
+          python - <<'PY'
+          import asyncio, os
+          from sqlalchemy import text
+          from sqlalchemy.ext.asyncio import create_async_engine
+
+          async def main():
+              engine = create_async_engine(os.environ["PROTEUS_TEST_SUPERUSER_DATABASE_URL"])
+              try:
+                  async with engine.begin() as conn:
+                      await conn.execute(text(
+                          "CREATE TABLE IF NOT EXISTS public.proteus_disposable_marker "
+                          "(id int primary key, environment text not null, marker text not null)"
+                      ))
+                      await conn.execute(
+                          text(
+                              "INSERT INTO public.proteus_disposable_marker "
+                              "(id, environment, marker) VALUES (1, 'disposable-test', :m) "
+                              "ON CONFLICT (id) DO UPDATE SET "
+                              "environment = excluded.environment, marker = excluded.marker"
+                          ),
+                          {"m": os.environ["PROTEUS_TEST_DB_MARKER"]},
+                      )
+                      await conn.execute(text(
+                          "GRANT SELECT ON public.proteus_disposable_marker TO proteus_owner"
+                      ))
+              finally:
+                  await engine.dispose()
+
+          asyncio.run(main())
+          print("disposable marker: provisioned")
+          PY
+
+      - name: Verify database boundary before migrations
+        run: python db_safety.py
 
       - name: Fail closed on unsafe database configuration
         run: |

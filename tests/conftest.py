@@ -25,8 +25,17 @@ os.environ.setdefault(
     "PROTEUS_DOMAIN_VERIFICATION_KEY", "phase-b-test-key-not-for-production"
 )
 
+# Fail closed before app.py can load a developer's application .env.
+from db_safety import static_preflight, verify_test_database
+
+static_preflight()
+
 import app as app_module
 from auth.service import create_user
+
+# Re-check after load_dotenv: an application .env may have injected URLs.
+static_preflight()
+VALIDATION_MODE = verify_test_database()
 class AllowAllRateLimiter:
     """Test-only async limiter stub matching the CP5.5 interface."""
 
