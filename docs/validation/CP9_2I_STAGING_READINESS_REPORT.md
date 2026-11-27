@@ -1,6 +1,8 @@
 # CP9.2I Gate A — Staging Readiness Report
 
-**Decision:** GATE A BLOCKED — OWNER ACTION REQUIRED. Gate A audit was performed, but the feature targeted for staging was removed from production wiring by a teammate commit after CP9.2H.
+**Decision:** GATE A BLOCKED — OWNER ACTION REQUIRED. Staging authorization and infrastructure are still missing.
+
+> **CP9.2I-R update:** Sections 1–2 record the historical Gate A state at `86ef44e4`, when the teammate commit had removed the feature. The owner subsequently approved Option A, and `CP9.2I-R` restored the validated domain-ownership implementation while preserving the teammate's unrelated work. The integration conflict described below is therefore **RESOLVED**; see `docs/validation/CP9_2I_R_DOMAIN_OWNERSHIP_INTEGRATION_RECOVERY_REPORT.md`. Staging, DNS and deployment remain blocked pending owner authorization. Line 17 below overstates the `.env.example`/staging-template scope: the staging template was not modified by the teammate commit, and the validated `.env.example` also lacked that key.
 
 ## 1. Repository baseline and conflict
 

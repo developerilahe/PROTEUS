@@ -4,7 +4,7 @@ All items are **PENDING** unless explicitly approved in writing. Silence is not 
 
 | # | Required approval | Proposed choice | Evidence | Risk if unapproved | Status | Blocking |
 |---|---|---|---|---|---|---|
-| 1 | Resolve domain-ownership feature conflict | Restore feature on a new owner-approved branch OR formally retire it and remove orphaned code/tests/migration | `9bfa8aa1` removed production wiring; tests/lint now fail | CI red; staging target undefined | PENDING | YES |
+| 1 | Resolve domain-ownership feature conflict | **APPROVED — Option A executed in CP9.2I-R**: restored validated feature, preserved teammate work | `9bfa8aa1` removed production wiring; CP9.2I-R restored byte-identical contracts | CI red; staging target undefined | APPROVED | NO |
 | 2 | Staging backend hosting | Named platform/environment with one worker and HTTPS | no deploy workflow exists | no controlled deployment target | PENDING | YES |
 | 3 | Staging frontend hosting | Named static host with staging API origin | `serve.mjs` exists; template mentions Cloudflare Pages | CORS/origin mismatch | PENDING | YES |
 | 4 | Staging database | Dedicated database and identities, distinct from shared Neon | `deploy/staging.env.example` placeholders | accidental shared-data access | PENDING | YES |
@@ -19,4 +19,4 @@ All items are **PENDING** unless explicitly approved in writing. Silence is not 
 | 13 | Gate B deployment | Separate explicit authorization with change window and operator | none | unauthorized deployment | PENDING | YES |
 | 14 | CT / discovery providers | Remain disabled | current state | out-of-scope provider use | APPROVED-DEFAULT | NO |
 
-**Current outcome:** Gate A cannot proceed to staging until items 1–8, 12 and 13 are approved. No deployment, DNS change, shared Neon access or provider account was performed.
+**Current outcome:** Item 1 is approved and implemented (CP9.2I-R). Gate A still cannot proceed to staging until items 2-8, 12 and 13 are approved. No deployment, DNS change, shared Neon write or provider account was performed.

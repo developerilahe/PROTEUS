@@ -4,7 +4,7 @@
 
 ## 0. Blocker precondition
 
-A teammate commit (`9bfa8aa1`) removed the domain-ownership production feature after CP9.2H. The runbook below is valid only if an owner explicitly authorizes restoring the feature. Otherwise retire the orphaned feature artifacts and close CP9.2I as superseded.
+**RESOLVED by CP9.2I-R.** The owner approved Option A and the validated feature was restored while preserving the teammate's unrelated changes (`docs/validation/CP9_2I_R_DOMAIN_OWNERSHIP_INTEGRATION_RECOVERY_REPORT.md`). The remaining preconditions below still require explicit owner authorization; no step has been executed.
 
 ## 1. Preconditions
 
