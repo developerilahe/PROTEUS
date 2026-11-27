@@ -53,6 +53,17 @@ def validate_production_config() -> None:
     ):
         errors.append("PROTEUS_ALLOWED_ORIGINS must be an explicit HTTPS allowlist")
 
+    from domain_ownership.service import key_issue
+
+    domain_key_issue = key_issue()
+    if domain_key_issue:
+        errors.append(domain_key_issue)
+    fixture = os.environ.get(
+        "PROTEUS_DOMAIN_VERIFICATION_DNS_FIXTURE", ""
+    ).strip()
+    if fixture:
+        errors.append("DNS verification fixtures are not allowed in production")
+
     workers = _workers()
     if workers is not None and workers != "1":
         errors.append("MVP supports exactly one backend worker process")

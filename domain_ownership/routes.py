@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 
 from auth.deps import require_csrf, require_trusted_origin
@@ -36,6 +36,15 @@ def _rate_limited() -> HTTPException:
         status_code=status.HTTP_429_TOO_MANY_REQUESTS,
         detail="Rate limit exceeded",
     )
+
+
+async def require_verification_key(request: Request) -> None:
+    """Fail closed without exposing configuration details to clients."""
+    if service.key_issue() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Domain verification is temporarily unavailable",
+        )
 
 
 def _public(record: OrganizationDomain, *, conflicted: bool = False) -> DomainPublic:
@@ -137,6 +146,7 @@ async def get_domain(
 async def create_challenge(
     domain_id: uuid.UUID,
     tenant: TenantContext = Depends(get_tenant_context),
+    _key: None = Depends(require_verification_key),
     _origin: None = Depends(require_trusted_origin),
     _csrf: None = Depends(require_csrf),
 ) -> VerificationChallengePublic:
@@ -168,6 +178,7 @@ async def create_challenge(
 async def rotate_challenge(
     domain_id: uuid.UUID,
     tenant: TenantContext = Depends(get_tenant_context),
+    _key: None = Depends(require_verification_key),
     _origin: None = Depends(require_trusted_origin),
     _csrf: None = Depends(require_csrf),
 ) -> VerificationChallengePublic:
@@ -200,6 +211,7 @@ async def verify_domain(
     payload: VerifyRequest,
     tenant: TenantContext = Depends(get_tenant_context),
     resolver: TxtResolver = Depends(get_txt_resolver),
+    _key: None = Depends(require_verification_key),
     _origin: None = Depends(require_trusted_origin),
     _csrf: None = Depends(require_csrf),
 ) -> VerifyResult:

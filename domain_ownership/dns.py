@@ -1,6 +1,8 @@
 """Bounded TXT-only DNS resolution for domain ownership verification."""
 from __future__ import annotations
 
+import json
+import os
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -25,9 +27,26 @@ class TxtResolver(Protocol):
 
 
 class SystemTxtResolver:
-    """Uses the system-configured resolver only; no client-supplied endpoints."""
+    """Uses the system-configured resolver only; no client-supplied endpoints.
+
+    A controlled JSON fixture may be used only outside production and is
+    rejected by production startup validation. It maps exact TXT names to lists
+    of strings; it is intended for browser E2E tests, not customer records.
+    """
 
     def resolve_txt(self, name: str, *, timeout: float = DEFAULT_TIMEOUT) -> TxtLookup:
+        fixture = os.environ.get(
+            "PROTEUS_DOMAIN_VERIFICATION_DNS_FIXTURE", ""
+        ).strip()
+        if fixture and os.environ.get("PROTEUS_ENV", "development").strip().lower() != "production":
+            try:
+                with open(fixture, "r", encoding="utf-8") as handle:
+                    values = json.load(handle).get(name)
+            except (OSError, ValueError, TypeError):
+                return TxtLookup("TEMPORARY_FAILURE", error_class="FIXTURE_UNAVAILABLE")
+            if not isinstance(values, list) or not values:
+                return TxtLookup("NOT_FOUND")
+            return TxtLookup("FOUND", values=tuple(str(value) for value in values[:MAX_TXT_RECORDS]))
         try:
             resolver = Resolver()
         except (NoResolverConfiguration, OSError) as exc:

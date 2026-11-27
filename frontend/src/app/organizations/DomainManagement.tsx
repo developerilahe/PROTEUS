@@ -75,7 +75,6 @@ export function DomainManagement({ organizationId, canManage }: Props): ReactNod
     try {
       const rows = await fetchDomains(organizationId);
       setDomains(rows);
-      setStatus(null);
     } catch (caught) {
       setStatus({ kind: 'error', text: message(caught) });
     }

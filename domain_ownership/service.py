@@ -42,15 +42,61 @@ def now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def server_key() -> bytes:
+MIN_KEY_CHARS = 32
+
+
+def key_issue() -> str | None:
+    """Return a sanitized configuration problem, or None when keys are valid."""
     raw = os.environ.get("PROTEUS_DOMAIN_VERIFICATION_KEY", "").strip()
     if not raw:
-        raise RuntimeError("PROTEUS_DOMAIN_VERIFICATION_KEY is not configured")
-    return raw.encode("utf-8")
+        return "PROTEUS_DOMAIN_VERIFICATION_KEY is not configured"
+    if len(raw) < MIN_KEY_CHARS:
+        return "PROTEUS_DOMAIN_VERIFICATION_KEY is too short"
+    previous = os.environ.get("PROTEUS_DOMAIN_VERIFICATION_PREVIOUS_KEY", "").strip()
+    if previous and len(previous) < MIN_KEY_CHARS:
+        return "PROTEUS_DOMAIN_VERIFICATION_PREVIOUS_KEY is too short"
+    if previous and previous == raw:
+        return "previous and active verification keys must differ"
+    return None
+
+
+def verification_keys() -> tuple[tuple[str, bytes], ...]:
+    """Active key first, optional previous key for a bounded rotation window."""
+    issue = key_issue()
+    if issue:
+        raise RuntimeError(issue)
+    active = os.environ["PROTEUS_DOMAIN_VERIFICATION_KEY"].strip()
+    keys: list[tuple[str, bytes]] = [
+        (
+            os.environ.get("PROTEUS_DOMAIN_VERIFICATION_KEY_ID", "active").strip() or "active",
+            active.encode("utf-8"),
+        )
+    ]
+    previous = os.environ.get("PROTEUS_DOMAIN_VERIFICATION_PREVIOUS_KEY", "").strip()
+    if previous:
+        keys.append((
+            os.environ.get(
+                "PROTEUS_DOMAIN_VERIFICATION_PREVIOUS_KEY_ID", "previous"
+            ).strip() or "previous",
+            previous.encode("utf-8"),
+        ))
+    return tuple(keys)
+
+
+def server_key() -> bytes:
+    return verification_keys()[0][1]
 
 
 def digest(value: str, key: bytes) -> str:
     return hmac.new(key, value.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def matches_any_key(value: str, expected_digest: str) -> bool:
+    """Constant-time comparison against active and previous keys."""
+    return any(
+        hmac.compare_digest(digest(value, key), expected_digest)
+        for _, key in verification_keys()
+    )
 
 
 def normalize_domain(raw: str) -> tuple[str, str]:
@@ -262,7 +308,7 @@ async def verify(db: AsyncSession, *, org_id: uuid.UUID, domain_id: uuid.UUID,
     else:
         reason = (
             "VERIFIED" if any(
-                hmac.compare_digest(digest(value, server_key()), expected_digest)
+                matches_any_key(value, expected_digest)
                 for value in lookup.values
             ) else "TOKEN_MISMATCH"
         )
