@@ -21,9 +21,6 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 os.environ.setdefault("PROTEUS_RATE_LIMIT_SECRET", "test-rate-limit-secret")
-os.environ.setdefault(
-    "PROTEUS_DOMAIN_VERIFICATION_KEY", "phase-b-test-key-not-for-production"
-)
 
 import app as app_module
 from auth.service import create_user

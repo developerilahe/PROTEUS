@@ -31,6 +31,10 @@ const SCENARIO_KEYS: BrandProfileKey[] = [
   'acmecorp.com',
 ];
 
+function normalizeTone(tone?: string): string | undefined {
+  return tone === 'sage' ? 'blue' : tone;
+}
+
 export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -386,23 +390,26 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
 
       {/* Projected Minimal Leader Callouts Over Active 3D Modules */}
       {!webglUnavailable &&
-        activeLabels.slice(0, 2).map((lbl) => (
-          <div
-            key={lbl.nodeId}
-            ref={(el) => {
-              nodeRefs.current[lbl.nodeId] = el;
-            }}
-            className={`pb-node-anchor ${lbl.tone ? `is-${lbl.tone}` : ''}`}
-            style={{ display: 'none' }}
-          >
-            <div className="pb-node-card">
-              {lbl.stage && <div className="pb-node-stage">{lbl.stage}</div>}
-              <div className="pb-node-title">{lbl.title}</div>
-              <div className="pb-node-detail">{lbl.detail}</div>
+        activeLabels.slice(0, 2).map((lbl) => {
+          const labelTone = normalizeTone(lbl.tone);
+          return (
+            <div
+              key={lbl.nodeId}
+              ref={(el) => {
+                nodeRefs.current[lbl.nodeId] = el;
+              }}
+              className={`pb-node-anchor ${labelTone ? `is-${labelTone}` : ''}`}
+              style={{ display: 'none' }}
+            >
+              <div className="pb-node-card">
+                {lbl.stage && <div className="pb-node-stage">{lbl.stage}</div>}
+                <div className="pb-node-title">{lbl.title}</div>
+                <div className="pb-node-detail">{lbl.detail}</div>
+              </div>
+              <span className="pb-node-stem" aria-hidden="true" />
             </div>
-            <span className="pb-node-stem" aria-hidden="true" />
-          </div>
-        ))}
+          );
+        })}
 
       {/* Restructured Bottom-Right Findings Drawer (Zero Nested Boxes / Zero Table Clutter) */}
       {traceExpanded && (
@@ -430,51 +437,53 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
 
           {trace.stats.length > 0 && (
             <div className="pb-trace-stats">
-              {trace.stats.map((st) => (
-                <div key={st.label} className="pb-trace-stat">
-                  <strong className={st.tone ? `is-${st.tone}` : ''}>{st.value}</strong>
-                  <span>{st.label}</span>
-                </div>
-              ))}
+              {trace.stats.map((st) => {
+                const statTone = normalizeTone(st.tone);
+                return (
+                  <div key={st.label} className="pb-trace-stat">
+                    <strong className={statTone ? `is-${statTone}` : ''}>{st.value}</strong>
+                    <span>{st.label}</span>
+                  </div>
+                );
+              })}
             </div>
           )}
 
           {(trace.rows.length > 0 || (trace.signals && trace.signals.length > 0) || trace.bar) && (
             <div className="pb-trace-body">
-              {trace.rows.length > 0 && (
+              {(trace.rows.length > 0 || trace.bar) && (
                 <dl className="pb-trace-rows">
-                  {trace.rows.map((row) => (
-                    <div key={row.k} className="pb-trace-row">
-                      <dt>{row.k}</dt>
-                      <dd className={row.tone ? `is-${row.tone}` : ''}>{row.v}</dd>
+                  {trace.rows.map((row) => {
+                    const rowTone = normalizeTone(row.tone);
+                    return (
+                      <div key={row.k} className="pb-trace-row">
+                        <dt>{row.k}</dt>
+                        <dd className={rowTone ? `is-${rowTone}` : ''}>{row.v}</dd>
+                      </div>
+                    );
+                  })}
+                  {trace.bar && (
+                    <div className="pb-trace-row">
+                      <dt>{trace.bar.label}</dt>
+                      <dd className={normalizeTone(trace.bar.tone) ? `is-${normalizeTone(trace.bar.tone)}` : ''}>
+                        {trace.bar.valueText}
+                      </dd>
                     </div>
-                  ))}
+                  )}
                 </dl>
               )}
 
               {trace.signals && trace.signals.length > 0 && (
                 <div className="pb-trace-signals">
-                  {trace.signals.map((sig) => (
-                    <div key={sig.label} className="pb-trace-signal-row">
-                      <span>{sig.label}</span>
-                      <strong className={`is-${sig.tone}`}>{sig.weight}</strong>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {trace.bar && (
-                <div className="pb-trace-bar-wrap">
-                  <div className="pb-trace-bar-meta">
-                    <span>{trace.bar.label}</span>
-                    <strong>{trace.bar.valueText}</strong>
-                  </div>
-                  <div className="pb-trace-bar-track">
-                    <div
-                      className={`pb-trace-bar-fill ${trace.bar.tone ? `is-${trace.bar.tone}` : ''}`}
-                      style={{ width: `${Math.max(0, Math.min(100, trace.bar.percent))}%` }}
-                    />
-                  </div>
+                  {trace.signals.map((sig) => {
+                    const sigTone = normalizeTone(sig.tone);
+                    return (
+                      <div key={sig.label} className="pb-trace-signal-row">
+                        <span>{sig.label}</span>
+                        <strong className={sigTone ? `is-${sigTone}` : ''}>{sig.weight}</strong>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -497,15 +506,18 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
             </div>
           ) : (
             <div className="pb-metrics-strip">
-              {constantMetrics.map((m, idx) => (
-                <div key={m.label} className="pb-metric-item">
-                  {idx > 0 && <span className="pb-metric-sep" aria-hidden="true">·</span>}
-                  <span className="pb-metric-label">{m.label}</span>
-                  <span className={`pb-metric-val${m.tone ? ` is-${m.tone}` : ''}`}>
-                    {m.value}
-                  </span>
-                </div>
-              ))}
+              {constantMetrics.map((m, idx) => {
+                const metricTone = normalizeTone(m.tone);
+                return (
+                  <div key={m.label} className="pb-metric-item">
+                    {idx > 0 && <span className="pb-metric-sep" aria-hidden="true">·</span>}
+                    <span className="pb-metric-label">{m.label}</span>
+                    <span className={`pb-metric-val${metricTone ? ` is-${metricTone}` : ''}`}>
+                      {m.value}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

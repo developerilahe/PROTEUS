@@ -323,41 +323,6 @@
   color: var(--text-mute);
 }
 
-.org-verification-instructions dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 12px;
-  margin: 12px 0;
-}
-
-.org-verification-instructions dt {
-  font-weight: 600;
-  color: var(--text-mute);
-}
-
-.org-verification-instructions dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.org-verification-instructions code {
-  font-family: var(--font-data, monospace);
-  font-size: var(--fs-sm);
-}
-
-.org-verification-instructions button {
-  margin-left: 8px;
-}
-
-.org-status[data-status='VERIFIED_OWNED'],
-.org-status[data-status='VERIFIED_AUTHORIZED'] {
-  color: var(--low, #34d399);
-}
-
-.org-status[data-status='CONFLICTED'] {
-  color: var(--high, #f87171);
-}
-
 @media (max-width: 900px) {
   .org-layout {
     grid-template-columns: 1fr;

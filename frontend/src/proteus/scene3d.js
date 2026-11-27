@@ -57,24 +57,24 @@ const _rayHits = [];
 
 const PALETTE = {
   voidBg: 0x07080a,
-  slabBevel: 0x0e1118,
-  slateBody: 0x151921,
-  slateActive: 0x1f2735,
-  slateDim: 0x0b0e14,
+  slabBevel: 0x090c11,
+  slateBody: 0x0c1017,
+  slateActive: 0x102230,
+  slateDim: 0x080b10,
   slateRecess: 0x07080a,
-  titaniumTrim: 0x5c6b84,
-  conduitMetal: 0x1a212e,
-  monolithDark: 0x0b0e13,
+  titaniumTrim: 0x4b637d,
+  conduitMetal: 0x0c1924,
+  monolithDark: 0x080b10,
   amber: 0xf59e0b,
   rust: 0xe05858,
   dropCoral: 0xf87171,
   dropDim: 0x33242b,
   watch: 0xf59e0b,
   slateBlue: 0x38bdf8,
-  mutedViolet: 0x818cf8,
-  sage: 0x34d399,
-  arcDim: 0x151a24,
-  tubeDim: 0x161c28,
+  mutedViolet: 0x7dd3fc,
+  sage: 0x38bdf8,
+  arcDim: 0x0c1924,
+  tubeDim: 0x102230,
 };
 
 const _dimBodyColor = new THREE.Color(PALETTE.slateDim);
@@ -142,12 +142,23 @@ function createArchitecturalDeckTexture(maxAnisotropy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#0c1017';
+  const deckGrad = ctx.createRadialGradient(
+    size * 0.5,
+    size * 0.5,
+    size * 0.08,
+    size * 0.5,
+    size * 0.5,
+    size * 0.68
+  );
+  deckGrad.addColorStop(0, '#0c1924');
+  deckGrad.addColorStop(0.55, '#090e14');
+  deckGrad.addColorStop(1, '#07080a');
+  ctx.fillStyle = deckGrad;
   ctx.fillRect(0, 0, size, size);
 
   const major = size / 8;
   const minor = size / 32;
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.042)';
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.032)';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 32; i++) {
     const p = i * minor + 0.5;
@@ -161,7 +172,7 @@ function createArchitecturalDeckTexture(maxAnisotropy) {
     ctx.stroke();
   }
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.095)';
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
   for (let i = 0; i <= 8; i++) {
     const p = i * major + 0.5;
     ctx.beginPath();
@@ -174,7 +185,7 @@ function createArchitecturalDeckTexture(maxAnisotropy) {
     ctx.stroke();
   }
 
-  ctx.fillStyle = 'rgba(180, 198, 228, 0.22)';
+  ctx.fillStyle = 'rgba(125, 211, 252, 0.24)';
   for (let gx = 0; gx <= 8; gx++) {
     for (let gy = 0; gy <= 8; gy++) {
       const cx = gx * major;
@@ -266,7 +277,7 @@ function createTelemetryScreenTexture(maxAnisotropy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#080c12';
+  ctx.fillStyle = '#07080a';
   ctx.fillRect(0, 0, w, h);
 
   const heights = [0.42, 0.78, 0.55, 0.92, 0.64, 0.85, 0.48, 0.72, 0.96, 0.52, 0.68, 0.38];
@@ -276,13 +287,13 @@ function createTelemetryScreenTexture(maxAnisotropy) {
     const ratio = heights[i];
     const bx = 10 + i * (barW + gap);
     const bh = Math.round(ratio * 32);
-    ctx.fillStyle = ratio > 0.82 ? '#e5a93c' : '#5b9bd5';
+    ctx.fillStyle = ratio > 0.82 ? '#f59e0b' : '#38bdf8';
     ctx.fillRect(bx, h - 11 - bh, barW, bh);
   }
 
-  ctx.fillStyle = 'rgba(149, 155, 255, 0.6)';
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
   ctx.fillRect(10, 9, 46, 2);
-  ctx.fillStyle = 'rgba(229, 169, 60, 0.78)';
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.8)';
   ctx.fillRect(62, 9, 24, 2);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -439,25 +450,25 @@ export function createProteusScene3D(mountEl, options = {}) {
   pmrem.dispose();
 
   // Calibrated Studio Rim & Key Lighting + Dynamic Phase & Hover Focus Lights
-  const hemiLight = new THREE.HemisphereLight(0xb8cae8, 0x07080a, 0.48);
+  const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x07080a, 0.38);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e6, 1.52);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.38);
   keyLight.position.set(16, 28, 18);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.32);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.62);
   rimLight.position.set(-24, 15, -20);
   scene.add(rimLight);
 
-  const archEdgeRim = new THREE.DirectionalLight(0x2563eb, 0.92);
+  const archEdgeRim = new THREE.DirectionalLight(0x0284c7, 1.05);
   archEdgeRim.position.set(22, 11, -22);
   scene.add(archEdgeRim);
 
   const initFocusAnchor =
     pipelineLookup.nodeById.get(pipelineLookup.stepPlans[currentStepIndex].focusNodeId) ||
     NODE_ANCHORS.brandHQ;
-  const phaseLight = new THREE.PointLight(0x38bdf8, 5.6, 22.0, 1.45);
+  const phaseLight = new THREE.PointLight(0x38bdf8, 6.2, 22.0, 1.45);
   phaseLight.position.set(initFocusAnchor.position[0], 5.6, initFocusAnchor.position[2]);
   scene.add(phaseLight);
   const targetPhaseLightPos = new THREE.Vector3(
@@ -482,9 +493,9 @@ export function createProteusScene3D(mountEl, options = {}) {
           Math.max(160, Math.floor(viewportWidth * 0.5)),
           Math.max(160, Math.floor(viewportHeight * 0.5))
         ),
-        0.38,
-        0.36,
-        0.88
+        0.28,
+        0.3,
+        0.9
       );
       outputPass = new OutputPass();
       composer.addPass(renderPass);

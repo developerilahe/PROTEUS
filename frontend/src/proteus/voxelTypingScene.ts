@@ -15,17 +15,17 @@ const _pointerNdc = new THREE.Vector2();
 const _hoverHits: THREE.Intersection[] = [];
 
 const PALETTE = {
-  bg: 0x07080a,
+  bg: 0x050608,
   face: 0xf8fafc,
-  subFace: 0xa5b4fc,
+  subFace: 0x7dd3fc,
   extrudeTop: 0x38bdf8,
-  extrudeMid: 0x151921,
-  extrudeBottom: 0x07080a,
+  extrudeMid: 0x0a1622,
+  extrudeBottom: 0x050608,
   cursor: 0x38bdf8,
-  obsidian: 0x0b0f17,
-  titanium: 0x182132,
-  collar: 0x223047,
-  halo: 0x818cf8,
+  obsidian: 0x06080b,
+  titanium: 0x0c1926,
+  collar: 0x102230,
+  halo: 0x38bdf8,
 };
 
 const FONT_SPEC_BOLD = '800 172px "Syne", "Manrope", system-ui, sans-serif';
@@ -152,6 +152,15 @@ function createGlyphAsset(
   ctx.font = fontSpec;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
+
+  // Consistent, restrained sky-cyan ambient luminescence across hero display headlines
+  ctx.save();
+  ctx.shadowColor = variant === 'bold' ? 'rgba(56, 189, 248, 0.34)' : 'rgba(125, 211, 252, 0.24)';
+  ctx.shadowBlur = variant === 'bold' ? 11 : 7;
+  ctx.fillStyle = 'rgba(224, 242, 254, 0.26)';
+  ctx.fillText(ch, canvasW * 0.5, canvasH * 0.66);
+  ctx.restore();
+
   ctx.fillStyle = '#ffffff';
   ctx.fillText(ch, canvasW * 0.5, canvasH * 0.66);
 
@@ -250,7 +259,13 @@ export function createVoxelTypingScene(
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.bg);
-  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.0044);
+  scene.fog = new THREE.FogExp2(PALETTE.bg, 0.0028);
+
+  // Scratch pointer uniforms (pre-allocated, zero GC in render loop)
+  const _liquidPointerTarget = new THREE.Vector2(0.5, 0.5);
+  const _liquidPointerSmooth = new THREE.Vector2(0.5, 0.5);
+  let liquidRippleTarget = 0;
+  let liquidRippleSmooth = 0;
 
   let viewportW = Math.max(320, mountEl.clientWidth || 1280);
   let viewportH = Math.max(320, mountEl.clientHeight || 720);
@@ -262,7 +277,7 @@ export function createVoxelTypingScene(
   renderer.setPixelRatio(getCappedDpr());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.04;
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -271,26 +286,26 @@ export function createVoxelTypingScene(
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.72;
+  scene.environmentIntensity = 0.28;
   pmrem.dispose();
 
-  // Studio 3-point + reactive architectural rim lighting
-  const hemiLight = new THREE.HemisphereLight(0xb8d0f2, 0x05070a, 0.45);
+  // Near-pure dark obsidian lighting with one clean sky-cyan focal key/rim and subtle amber restraint
+  const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x050608, 0.09);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xeef6ff, 1.55);
-  keyLight.position.set(18, 26, 28);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.24);
+  keyLight.position.set(14, 24, 28);
   scene.add(keyLight);
 
-  const cyanRimLight = new THREE.PointLight(0x38bdf8, 11.5, 115, 1.25);
-  cyanRimLight.position.set(12, 8, -12);
+  const cyanRimLight = new THREE.PointLight(0x38bdf8, 8.8, 115, 1.45);
+  cyanRimLight.position.set(0, 4, -14);
   scene.add(cyanRimLight);
 
-  const indigoRimLight = new THREE.PointLight(0x818cf8, 7.2, 115, 1.35);
-  indigoRimLight.position.set(-22, -4, -18);
+  const indigoRimLight = new THREE.PointLight(0xf59e0b, 1.4, 85, 1.6);
+  indigoRimLight.position.set(-20, -6, -18);
   scene.add(indigoRimLight);
 
-  // Selective bloom EffectComposer (hardware GL only, restrained HDR threshold)
+  // Selective bloom EffectComposer (hardware GL only, calibrated for crisp text & under-text light glow)
   let composer: EffectComposer | null = null;
   let renderPass: RenderPass | null = null;
   let bloomPass: UnrealBloomPass | null = null;
@@ -307,9 +322,9 @@ export function createVoxelTypingScene(
           Math.max(160, Math.floor(viewportW * 0.5)),
           Math.max(160, Math.floor(viewportH * 0.5))
         ),
-        0.38,
+        0.26,
         0.36,
-        0.86
+        0.82
       );
       outputPass = new OutputPass();
       composer.addPass(renderPass);
@@ -357,42 +372,95 @@ export function createVoxelTypingScene(
   const backdropGroup = new THREE.Group();
   scene.add(backdropGroup);
 
-  // Low-profile grounded dark-obsidian horizon deck seated strictly in the floor plane
-  const stageDeckGeo = new THREE.CylinderGeometry(42, 46, 0.85, 48);
-  const stageDeckMat = new THREE.MeshPhysicalMaterial({
-    color: PALETTE.obsidian,
-    roughness: 0.44,
-    metalness: 0.72,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.22,
-  });
-  const stageDeck = new THREE.Mesh(stageDeckGeo, stageDeckMat);
-  stageDeck.position.set(0, -13.8, -38);
-  backdropGroup.add(stageDeck);
+  // Subtle interactive liquid-gradient GLSL shader backdrop (#07080A -> #0C1924 / #102230 + faint #38BDF8 drift)
+  const liquidGeo = new THREE.PlaneGeometry(1, 1);
+  const liquidMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uAspect: { value: viewportW / Math.max(1, viewportH) },
+      uPointer: { value: _liquidPointerSmooth },
+      uRippleStrength: { value: 0 },
+      uScroll: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uAspect;
+      uniform vec2 uPointer;
+      uniform float uRippleStrength;
+      uniform float uScroll;
+      varying vec2 vUv;
 
-  const stageRimGeo = new THREE.TorusGeometry(42.2, 0.06, 6, 64);
-  const stageRimMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: prefersReducedMotion ? 0.34 : 0,
-    depthWrite: false,
-  });
-  const stageRim = new THREE.Mesh(stageRimGeo, stageRimMat);
-  stageRim.rotation.x = Math.PI * 0.5;
-  stageRim.position.set(0, -13.34, -38);
-  backdropGroup.add(stageRim);
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
 
-  const stageOuterGeo = new THREE.TorusGeometry(54, 0.04, 6, 64);
-  const stageOuterMat = new THREE.MeshBasicMaterial({
-    color: 0x818cf8,
-    transparent: true,
-    opacity: prefersReducedMotion ? 0.18 : 0,
+      void main() {
+        vec2 st = (vUv - 0.5) * vec2(uAspect, 1.0);
+        vec2 ptr = (uPointer - 0.5) * vec2(uAspect, 1.0);
+
+        // Near-pure dark black (#050608) base with a single clean, smooth centered focal light
+        vec2 lightCenter = vec2(0.0, 0.02 - uScroll * 0.08) + ptr * 0.14;
+        vec2 lightDelta = (st - lightCenter) * vec2(0.82, 1.18);
+        float focalDist = length(lightDelta);
+        float breath = 1.0 + sin(uTime * 0.45) * 0.035;
+
+        float singleLight = exp(-(focalDist * focalDist) * (4.4 / breath));
+        float coreHalo = exp(-(focalDist * focalDist) * 14.0);
+
+        // Subtle damped pointer proximity lift without cluttering the dark black edges
+        float ptrDist = length(st - ptr);
+        float ptrInfluence = exp(-ptrDist * ptrDist * 8.5) * (0.35 + uRippleStrength * 0.65);
+
+        vec3 pureBlack = vec3(0.01961, 0.02353, 0.03137);  // #050608
+        vec3 focalDeep = vec3(0.03922, 0.09020, 0.13333);  // #0A1722
+        vec3 skyCyan = vec3(0.21961, 0.74118, 0.97255);    // #38BDF8
+        vec3 amberEdge = vec3(0.96078, 0.61961, 0.04314);  // #F59E0B
+
+        vec3 col = mix(pureBlack, focalDeep, singleLight * 0.46);
+        col += skyCyan * (coreHalo * 0.055 + singleLight * 0.018 + ptrInfluence * 0.012);
+        col += amberEdge * (coreHalo * singleLight * 0.0045);
+
+        // Anchor outer perimeter strictly to near-pure #050608 black
+        float edgeMask = smoothstep(0.04, 0.28, vUv.y) * smoothstep(0.96, 0.72, vUv.y);
+        col = mix(pureBlack, col, edgeMask);
+
+        // Subtle micro-dither to suppress dark 8-bit gradient banding
+        float dither = (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
+        gl_FragColor = vec4(col + dither, 1.0);
+      }
+    `,
     depthWrite: false,
+    depthTest: false,
+    transparent: false,
   });
-  const stageOuterRing = new THREE.Mesh(stageOuterGeo, stageOuterMat);
-  stageOuterRing.rotation.x = Math.PI * 0.5;
-  stageOuterRing.position.set(0, -13.55, -42);
-  backdropGroup.add(stageOuterRing);
+
+  const LIQUID_Z = -120;
+  const liquidMesh = new THREE.Mesh(liquidGeo, liquidMat);
+  liquidMesh.position.set(0, 0, LIQUID_Z);
+  liquidMesh.renderOrder = -20;
+  liquidMesh.frustumCulled = false;
+  scene.add(liquidMesh);
+
+  function updateLiquidFrustumScale() {
+    const aspect = viewportW / Math.max(1, viewportH);
+    const dist = Math.abs(camera.position.z - LIQUID_Z) + 12;
+    const h = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
+    const w = h * aspect;
+    liquidMesh.scale.set(w * 1.18, h * 1.18, 1);
+    liquidMat.uniforms.uAspect.value = aspect;
+  }
+  updateLiquidFrustumScale();
+
+  // Subtle grounded telemetry-wave mesh (no oversized flat disc/platter)
 
   const WAVE_COLS = isSoftwareGl ? 28 : 42;
   const WAVE_ROWS = isSoftwareGl ? 10 : 14;
@@ -454,18 +522,18 @@ export function createVoxelTypingScene(
   const waveLineMat = new THREE.LineBasicMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: prefersReducedMotion ? 0.42 : 0,
+    opacity: prefersReducedMotion ? 0.16 : 0,
     depthWrite: false,
   });
   const waveLines = new THREE.LineSegments(waveLineGeo, waveLineMat);
   backdropGroup.add(waveLines);
 
   const wavePointMat = new THREE.PointsMaterial({
-    size: 0.58,
+    size: 0.4,
     map: glowTex ?? undefined,
     vertexColors: true,
     transparent: true,
-    opacity: prefersReducedMotion ? 0.9 : 0,
+    opacity: prefersReducedMotion ? 0.32 : 0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     sizeAttenuation: true,
@@ -497,15 +565,16 @@ export function createVoxelTypingScene(
   const updateTelemetryWave = (t: number) => {
     for (let r = 0; r < WAVE_ROWS; r++) {
       const depthNorm = r / (WAVE_ROWS - 1);
-      const depthFade = 1 - depthNorm * 0.48;
+      const depthFade = 1 - depthNorm * 0.58;
       for (let c = 0; c < WAVE_COLS; c++) {
         const idx = r * WAVE_COLS + c;
         const x = waveBaseXZ[idx * 2];
         const z = waveBaseXZ[idx * 2 + 1];
-        const edgeFade = 1 - Math.pow(Math.abs(c / (WAVE_COLS - 1) - 0.5) * 2, 2.4) * 0.62;
+        const normX = (c / (WAVE_COLS - 1) - 0.5) * 2;
+        const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(normX), 1.85) * 0.92);
 
-        const w1 = Math.sin(x * 0.075 + t * 0.85) * 1.55;
-        const w2 = Math.cos(z * 0.1 - t * 0.62 + x * 0.03) * 1.05;
+        const w1 = Math.sin(x * 0.075 + t * 0.85) * 1.4;
+        const w2 = Math.cos(z * 0.1 - t * 0.62 + x * 0.03) * 0.95;
 
         let impulseLift = 0;
         for (let k = 0; k < MAX_WAVE_IMPULSES; k++) {
@@ -515,19 +584,19 @@ export function createVoxelTypingScene(
           const radius = age * 28;
           const dist = Math.abs(Math.hypot((x - imp.x) * 0.72, z + 26) - radius);
           const env = Math.exp(-age * 1.85) * Math.exp(-(dist * dist) / 22);
-          impulseLift += Math.cos(dist * 0.55) * env * imp.strength * 1.95;
+          impulseLift += Math.cos(dist * 0.55) * env * imp.strength * 1.75;
         }
 
-        const crest = (w1 + w2) * 0.5 + 1.3 + Math.max(0, impulseLift) * 0.65;
-        const normCrest = Math.max(0, Math.min(1, crest / 2.6));
+        const crest = (w1 + w2) * 0.5 + 1.2 + Math.max(0, impulseLift) * 0.6;
+        const normCrest = Math.max(0, Math.min(1, crest / 2.5));
 
         wavePositions[idx * 3 + 1] =
-          -11.2 + depthNorm * 5.8 + (w1 + w2) * 1.05 + impulseLift;
+          -12.8 + depthNorm * 4.2 + (w1 + w2) * 0.82 + impulseLift;
 
-        const intensity = (0.42 + normCrest * 0.72) * depthFade * edgeFade;
-        waveColors[idx * 3] = (0.12 + normCrest * 0.28) * intensity;
-        waveColors[idx * 3 + 1] = (0.46 + normCrest * 0.48) * intensity;
-        waveColors[idx * 3 + 2] = (0.78 + normCrest * 0.22) * intensity;
+        const intensity = (0.22 + normCrest * 0.58) * depthFade * edgeFade;
+        waveColors[idx * 3] = (0.04 + normCrest * 0.14) * intensity;
+        waveColors[idx * 3 + 1] = (0.12 + normCrest * 0.44) * intensity;
+        waveColors[idx * 3 + 2] = (0.20 + normCrest * 0.58) * intensity;
       }
     }
     wavePosAttr.needsUpdate = true;
@@ -539,18 +608,18 @@ export function createVoxelTypingScene(
   textGroup.position.z = -14;
   scene.add(textGroup);
 
-  // Sleek low-profile horizontal baseline cursor accent (no vertical bars cutting across text)
-  const cursorGeo = new THREE.BoxGeometry(1.55, 0.16, 0.55);
+  // Subtle low-profile typing caret
+  const cursorGeo = new THREE.BoxGeometry(0.95, 0.11, 0.38);
   const cursorMat = new THREE.MeshPhysicalMaterial({
     color: PALETTE.cursor,
     emissive: new THREE.Color(PALETTE.cursor),
-    emissiveIntensity: 1.35,
-    roughness: 0.16,
+    emissiveIntensity: 1.05,
+    roughness: 0.2,
     metalness: 0.45,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.12,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.14,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.72,
     toneMapped: false,
   });
   const cursorMesh = new THREE.Mesh(cursorGeo, cursorMat);
@@ -677,7 +746,7 @@ export function createVoxelTypingScene(
         clearcoat: 0.62,
         clearcoatRoughness: 0.18,
         emissive: i === 1 ? extrudeColorTop : extrudeColorBottom,
-        emissiveIntensity: i === 1 ? 0.24 : 0.04,
+        emissiveIntensity: i === 1 ? 0.34 : 0.06,
         alphaTest: 0.36,
         transparent: false,
         side: THREE.FrontSide,
@@ -987,12 +1056,17 @@ export function createVoxelTypingScene(
       cachedRect = renderer.domElement.getBoundingClientRect();
     }
     if (!cachedRect.width || !cachedRect.height) return;
-    const nx = (e.clientX - cachedRect.left) / cachedRect.width - 0.5;
+    const u = Math.max(0, Math.min(1, (e.clientX - cachedRect.left) / cachedRect.width));
+    const v = Math.max(0, Math.min(1, 1 - (e.clientY - cachedRect.top) / cachedRect.height));
+    const nx = u - 0.5;
     const ny = (e.clientY - cachedRect.top) / cachedRect.height - 0.5;
     pointerNormX = nx * 2;
     pointerNormY = ny * 2;
 
     if (!prefersReducedMotion) {
+      const moveDelta = Math.hypot(u - _liquidPointerTarget.x, v - _liquidPointerTarget.y);
+      _liquidPointerTarget.set(u, v);
+      liquidRippleTarget = Math.min(1.0, liquidRippleTarget + moveDelta * 4.5);
       targetCamX = nx * 8.2;
       targetCamY = 0.6 - ny * 4.6;
       targetTiltY = nx * 0.088;
@@ -1007,6 +1081,8 @@ export function createVoxelTypingScene(
     pointerNormX = 0;
     pointerNormY = 0;
     hoveredActorId = null;
+    _liquidPointerTarget.set(0.5, 0.5);
+    liquidRippleTarget = 0;
     targetCamX = 0;
     targetCamY = 0.6;
     targetTiltX = 0;
@@ -1090,6 +1166,25 @@ export function createVoxelTypingScene(
     const dt = Math.min(0.033, Math.max(0.001, timer.getDelta()));
     elapsedTotal += dt;
 
+    // Damped liquid-gradient shader backdrop uniforms (zero per-frame allocations)
+    _liquidPointerSmooth.x = THREE.MathUtils.damp(
+      _liquidPointerSmooth.x,
+      _liquidPointerTarget.x,
+      4.2,
+      dt
+    );
+    _liquidPointerSmooth.y = THREE.MathUtils.damp(
+      _liquidPointerSmooth.y,
+      _liquidPointerTarget.y,
+      4.2,
+      dt
+    );
+    liquidRippleTarget = THREE.MathUtils.damp(liquidRippleTarget, 0, 2.8, dt);
+    liquidRippleSmooth = THREE.MathUtils.damp(liquidRippleSmooth, liquidRippleTarget, 5.5, dt);
+    liquidMat.uniforms.uTime.value = prefersReducedMotion ? 0 : elapsedTotal;
+    liquidMat.uniforms.uRippleStrength.value = prefersReducedMotion ? 0 : liquidRippleSmooth;
+    liquidMat.uniforms.uScroll.value = scrollProgress;
+
     // Critically damped pointer camera parallax revealing sculpted obsidian extrusions
     camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 5.2, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 5.2, dt);
@@ -1127,10 +1222,8 @@ export function createVoxelTypingScene(
     backdropGroup.position.y = -camera.position.y * 0.12 - scrollProgress * 2.4;
     backdropGroup.rotation.y = camera.position.x * 0.008;
 
-    waveLineMat.opacity = 0.42 * entranceEase;
-    wavePointMat.opacity = 0.9 * entranceEase;
-    stageRimMat.opacity = 0.34 * entranceEase;
-    stageOuterMat.opacity = 0.18 * entranceEase;
+    waveLineMat.opacity = 0.18 * entranceEase;
+    wavePointMat.opacity = 0.34 * entranceEase;
 
     if (!prefersReducedMotion) {
       updateTelemetryWave(elapsedTotal);
@@ -1301,6 +1394,7 @@ export function createVoxelTypingScene(
           Math.max(160, Math.floor(viewportH * 0.5))
         );
       }
+      updateLiquidFrustumScale();
       layoutActors();
     }
   });
@@ -1349,8 +1443,19 @@ export function createVoxelTypingScene(
     composer,
     passes: [renderPass, bloomPass, outputPass],
     textures: [glowTex, envTex],
-    geometries: [sharedPlaneGeo, cursorGeo, waveGeo, waveLineGeo, stageDeckGeo, stageRimGeo, stageOuterGeo],
-    materials: [cursorMat, waveLineMat, wavePointMat, stageDeckMat, stageRimMat, stageOuterMat],
+    geometries: [
+      sharedPlaneGeo,
+      liquidGeo,
+      cursorGeo,
+      waveGeo,
+      waveLineGeo,
+    ],
+    materials: [
+      liquidMat,
+      cursorMat,
+      waveLineMat,
+      wavePointMat,
+    ],
     mountEl,
   });
   startLoop();

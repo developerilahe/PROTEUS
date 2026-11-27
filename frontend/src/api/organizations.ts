@@ -44,52 +44,6 @@ export interface Invitation {
   dev_accept_url: string | null;
 }
 
-export interface ProtectedDomain {
-  id: string;
-  organization_id: string;
-  domain: string;
-  normalized_domain: string;
-  scope: 'apex' | 'subdomain';
-  verification_status:
-    | 'VERIFIED_OWNED'
-    | 'VERIFIED_AUTHORIZED'
-    | 'VERIFIED_NOT_OWNED'
-    | 'UNKNOWN'
-    | 'CONFLICTED';
-  verification_method: string | null;
-  verified_at: string | null;
-  verification_expires_at: string | null;
-  last_checked_at: string | null;
-  created_at: string;
-  revoked_at: string | null;
-}
-
-export interface VerificationChallenge {
-  challenge_id: string;
-  domain_id: string;
-  dns_record_type: 'TXT';
-  dns_record_name: string;
-  dns_record_value: string;
-  expires_at: string;
-  attempts_remaining: number;
-}
-
-export interface VerificationResult {
-  verified: boolean;
-  reason: string;
-  status: string | null;
-  verification_expires_at: string | null;
-}
-
-export interface VerificationAudit {
-  id: string;
-  action: string;
-  outcome: string;
-  reason_code: string | null;
-  detail: Record<string, string>;
-  created_at: string;
-}
-
 interface RequestOptions {
   method?: string;
   body?: unknown;
@@ -145,74 +99,6 @@ export function updateOrganization(
     method: 'PATCH',
     body: fields,
   });
-}
-
-export function fetchDomains(
-  organizationId: string
-): Promise<ProtectedDomain[]> {
-  return request<ProtectedDomain[]>(
-    `/api/organizations/${organizationId}/domains`
-  );
-}
-
-export function createDomain(
-  organizationId: string,
-  domain: string
-): Promise<ProtectedDomain> {
-  return request<ProtectedDomain>(
-    `/api/organizations/${organizationId}/domains`,
-    { method: 'POST', body: { domain } }
-  );
-}
-
-export function createVerificationChallenge(
-  organizationId: string,
-  domainId: string
-): Promise<VerificationChallenge> {
-  return request<VerificationChallenge>(
-    `/api/organizations/${organizationId}/domains/${domainId}/verification-challenges`,
-    { method: 'POST' }
-  );
-}
-
-export function rotateVerificationChallenge(
-  organizationId: string,
-  domainId: string
-): Promise<VerificationChallenge> {
-  return request<VerificationChallenge>(
-    `/api/organizations/${organizationId}/domains/${domainId}/verification-challenges/rotate`,
-    { method: 'POST' }
-  );
-}
-
-export function verifyDomain(
-  organizationId: string,
-  domainId: string,
-  challengeId: string
-): Promise<VerificationResult> {
-  return request<VerificationResult>(
-    `/api/organizations/${organizationId}/domains/${domainId}/verify`,
-    { method: 'POST', body: { challenge_id: challengeId } }
-  );
-}
-
-export function revokeDomain(
-  organizationId: string,
-  domainId: string
-): Promise<ProtectedDomain> {
-  return request<ProtectedDomain>(
-    `/api/organizations/${organizationId}/domains/${domainId}/revoke`,
-    { method: 'POST' }
-  );
-}
-
-export function fetchVerificationHistory(
-  organizationId: string,
-  domainId: string
-): Promise<VerificationAudit[]> {
-  return request<VerificationAudit[]>(
-    `/api/organizations/${organizationId}/domains/${domainId}/verification-history`
-  );
 }
 
 export function fetchMembers(organizationId: string): Promise<Member[]> {

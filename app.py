@@ -114,7 +114,6 @@ from persistence.deps import (
 )
 from persistence.routes import router as persistence_router
 from persistence.preferences_routes import router as preferences_router
-from domain_ownership.routes import router as domain_ownership_router
 from tenancy.db_context import set_organization_context
 
 logger = logging.getLogger(__name__)
@@ -128,7 +127,6 @@ app.include_router(auth_router)
 app.include_router(tenancy_router)
 app.include_router(persistence_router)
 app.include_router(preferences_router)
-app.include_router(domain_ownership_router)
 
 
 @app.exception_handler(RequestValidationError)

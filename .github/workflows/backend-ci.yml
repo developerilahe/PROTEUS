@@ -65,7 +65,7 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          python -m pip install -r deploy/requirements.txt
 
       - name: Install Chromium for browser tests
         run: python -m playwright install --with-deps chromium
