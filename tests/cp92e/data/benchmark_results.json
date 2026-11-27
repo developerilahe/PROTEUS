@@ -1,0 +1,233 @@
+{
+  "checkpoint": "CP9.2E",
+  "claims": {
+    "network_requests": 0,
+    "production_generator_changed": false,
+    "production_scoring_changed": false,
+    "synthetic_metrics_are_not_real_world": true
+  },
+  "cohorts": {
+    "cp92a_strict": {
+      "A_permutation_only": {
+        "brands": 12,
+        "candidate_count": 3629,
+        "hits_at_2000": 1,
+        "hits_at_250": 1,
+        "mrr": 0.0004638218923933209,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 44,
+        "recall_at_2000": 0.022727272727272728,
+        "recall_at_250": 0.022727272727272728,
+        "requests": 96,
+        "selected": 96,
+        "source_diversity": 12
+      },
+      "B_passive_first": {
+        "brands": 12,
+        "candidate_count": 3634,
+        "hits_at_2000": 1,
+        "hits_at_250": 1,
+        "mrr": 0.0007575757575757576,
+        "overlap": 0,
+        "passive_only": 5,
+        "passive_selected": 5,
+        "positives": 44,
+        "recall_at_2000": 0.022727272727272728,
+        "recall_at_250": 0.022727272727272728,
+        "requests": 96,
+        "selected": 96,
+        "source_diversity": 17
+      },
+      "C_balanced": {
+        "brands": 12,
+        "candidate_count": 3634,
+        "hits_at_2000": 1,
+        "hits_at_250": 1,
+        "mrr": 0.0007575757575757576,
+        "overlap": 0,
+        "passive_only": 5,
+        "passive_selected": 5,
+        "positives": 44,
+        "recall_at_2000": 0.022727272727272728,
+        "recall_at_250": 0.022727272727272728,
+        "requests": 96,
+        "selected": 96,
+        "source_diversity": 17
+      },
+      "D_quality_aware": {
+        "brands": 12,
+        "candidate_count": 3634,
+        "hits_at_2000": 1,
+        "hits_at_250": 1,
+        "mrr": 0.0007575757575757576,
+        "overlap": 0,
+        "passive_only": 5,
+        "passive_selected": 3,
+        "positives": 44,
+        "recall_at_2000": 0.022727272727272728,
+        "recall_at_250": 0.022727272727272728,
+        "requests": 96,
+        "selected": 96,
+        "source_diversity": 15
+      }
+    },
+    "cp92c_broader": {
+      "A_permutation_only": {
+        "brands": 17,
+        "candidate_count": 4817,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 410,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 136,
+        "selected": 136,
+        "source_diversity": 17
+      },
+      "B_passive_first": {
+        "brands": 17,
+        "candidate_count": 4817,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 410,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 136,
+        "selected": 136,
+        "source_diversity": 17
+      },
+      "C_balanced": {
+        "brands": 17,
+        "candidate_count": 4817,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 410,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 136,
+        "selected": 136,
+        "source_diversity": 17
+      },
+      "D_quality_aware": {
+        "brands": 17,
+        "candidate_count": 4817,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 410,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 136,
+        "selected": 136,
+        "source_diversity": 17
+      }
+    },
+    "cp92c_strict": {
+      "A_permutation_only": {
+        "brands": 1,
+        "candidate_count": 401,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 22,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 8,
+        "selected": 8,
+        "source_diversity": 1
+      },
+      "B_passive_first": {
+        "brands": 1,
+        "candidate_count": 401,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 22,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 8,
+        "selected": 8,
+        "source_diversity": 1
+      },
+      "C_balanced": {
+        "brands": 1,
+        "candidate_count": 401,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 22,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 8,
+        "selected": 8,
+        "source_diversity": 1
+      },
+      "D_quality_aware": {
+        "brands": 1,
+        "candidate_count": 401,
+        "hits_at_2000": 0,
+        "hits_at_250": 0,
+        "mrr": 0.0,
+        "overlap": 0,
+        "passive_only": 0,
+        "passive_selected": 0,
+        "positives": 22,
+        "recall_at_2000": 0.0,
+        "recall_at_250": 0.0,
+        "requests": 8,
+        "selected": 8,
+        "source_diversity": 1
+      }
+    }
+  },
+  "incremental_real_coverage": "NOT MEASURABLE",
+  "label_leakage_control": "synthetic passive domains are fixed generic fixtures, never derived from malicious labels",
+  "mode": "offline-fixture-passive-observations",
+  "performance": {
+    "A_permutation_only": {
+      "median_ms": 27.883,
+      "p95_ms": 44.438
+    },
+    "B_passive_first": {
+      "median_ms": 28.459,
+      "p95_ms": 44.658
+    },
+    "C_balanced": {
+      "median_ms": 28.36,
+      "p95_ms": 44.837
+    },
+    "D_quality_aware": {
+      "median_ms": 28.626,
+      "p95_ms": 45.244
+    },
+    "peak_memory_kib": 698.9
+  },
+  "provider_live_queried": false,
+  "schema_version": "cp92e-benchmark-1"
+}
