@@ -1,0 +1,747 @@
+{
+  "before_after": {
+    "any_threat_points": 0,
+    "conflict_flagged": 1,
+    "investigation_eligible_after": 1,
+    "observations": 9,
+    "rows": [
+      {
+        "after_eligible": true,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "acmecorp-login.com",
+        "lexical_before": "STRONG",
+        "ownership_state": "VERIFIED_NOT_OWNED",
+        "reasons": [
+          "verified not owned; lexical association alone permits investigation only"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "acmecorp-secure.com",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "ownership unknown; retain as unverified candidate"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "acmecorp-partner.example",
+        "lexical_before": "STRONG",
+        "ownership_state": "VERIFIED_AUTHORIZED",
+        "reasons": [
+          "verified owned or authorized; similarity is not unauthorized"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "acmecorp.com",
+        "lexical_before": "STRONG",
+        "ownership_state": "VERIFIED_OWNED",
+        "reasons": [
+          "verified owned or authorized; similarity is not unauthorized"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": true,
+        "domain": "acmecorp-conflict.example",
+        "lexical_before": "STRONG",
+        "ownership_state": "CONFLICTED",
+        "reasons": [
+          "conflicting ownership evidence; not silently resolved"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "acmecorp-stale.example",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "ownership unknown; retain as unverified candidate"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": false,
+        "conflict_flagged": false,
+        "domain": "example.net",
+        "lexical_before": "NONE",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "reserved/special-use name is not ownership evidence"
+        ],
+        "reserved_name": true,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": false,
+        "conflict_flagged": false,
+        "domain": "random-hosting.blogspot.com",
+        "lexical_before": "NONE",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "ownership unknown; retain as unverified candidate"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": false,
+        "conflict_flagged": false,
+        "domain": "unrelated.com",
+        "lexical_before": "NONE",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "ownership unknown; retain as unverified candidate"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      }
+    ],
+    "strong_lexical_before": 6,
+    "unjustified_automatic_triggers_removed": 5
+  },
+  "capabilities": {
+    "crtsh": {
+      "access": "public web endpoint; no account",
+      "categories": [
+        "A",
+        "C",
+        "E"
+      ],
+      "license": "UNKNOWN — no published terms/license page",
+      "pricing": "USD 0 published, but licensing unclear",
+      "status": "CONDITIONAL — OWNER ACTION REQUIRED",
+      "tested": "NO live query in CP9.2F",
+      "unknown_domain_discovery": "DOCUMENTED — wildcard keyword search can return brand-containing names; not tested here",
+      "url": "https://crt.sh/"
+    },
+    "dnsdb": {
+      "access": "sales-issued key",
+      "categories": [
+        "A",
+        "E"
+      ],
+      "license": "ToS prohibit product integration and ML/AI use absent agreement",
+      "pricing": "UNKNOWN — negotiation required",
+      "status": "RESTRICTED",
+      "tested": "NO",
+      "unknown_domain_discovery": "DOCUMENTED — wildcard/regex can enumerate observed names; requires trial or subscription",
+      "url": "https://docs.domaintools.com/api/dnsdb/userguide"
+    },
+    "icann_czds": {
+      "access": "account, application and registry agreement required",
+      "categories": [
+        "A",
+        "E"
+      ],
+      "license": "no cost stated, but agreement and use restrictions apply",
+      "pricing": "no published fee; operational storage/processing cost",
+      "status": "CONDITIONAL — OWNER ACTION REQUIRED",
+      "tested": "NO — synthetic zone fixture only",
+      "unknown_domain_discovery": "TECHNICALLY PLAUSIBLE — full registered-name enumeration per participating gTLD; not tested",
+      "url": "https://czds.icann.org/"
+    },
+    "research_datasets": {
+      "access": "open, CC BY 4.0",
+      "categories": [
+        "D"
+      ],
+      "license": "CC BY 4.0 with attribution",
+      "pricing": "USD 0",
+      "status": "APPROVED FOR CURRENT EVALUATION",
+      "tested": "used in CP9.2A-CP9.2E evaluation",
+      "unknown_domain_discovery": "NO — offline evaluation only",
+      "url": "https://zenodo.org/records/8041387"
+    },
+    "securitytrails": {
+      "access": "API key; free tier internal non-commercial only",
+      "categories": [
+        "A",
+        "C",
+        "E"
+      ],
+      "license": "free tier internal non-commercial; redistribution and ML/AI use restricted",
+      "pricing": "published Professional USD 500/month; Business USD 1,500/month",
+      "status": "CONDITIONAL — OWNER ACTION REQUIRED",
+      "tested": "NO",
+      "unknown_domain_discovery": "DOCUMENTED — can enumerate associated domains from a seed; requires subscription for product use",
+      "url": "https://docs.securitytrails.com/docs/overview"
+    },
+    "sslmate_ct_search": {
+      "access": "unauthenticated limited evaluation queries; account for continued use",
+      "categories": [
+        "B",
+        "C"
+      ],
+      "license": "evaluation queries explicitly permitted; production requires account/ToS",
+      "pricing": "USD 0 free tier; USD 50/month medium; USD 500/month large; firehose USD 1,000/month (published)",
+      "status": "APPROVED FOR CURRENT EVALUATION",
+      "tested": "one bounded evaluation query returned 6 observations",
+      "unknown_domain_discovery": "NO — requires the exact registered domain; cannot search arbitrary brand misspellings",
+      "url": "https://sslmate.com/help/reference/ct_search_api_v1"
+    },
+    "sslmate_firehose": {
+      "access": "paid subscription; account required",
+      "categories": [
+        "A",
+        "C"
+      ],
+      "license": "not evaluated; no account created",
+      "pricing": "USD 1,000/month firehose; USD 100+/month per provisioned index",
+      "status": "CONDITIONAL — OWNER ACTION REQUIRED",
+      "tested": "NO",
+      "unknown_domain_discovery": "DOCUMENTED, NOT TESTED — continuous stream could be locally filtered for brand strings",
+      "url": "https://sslmate.com/help/reference/ct_search_api_v1"
+    },
+    "whoisxml_nrd": {
+      "access": "account and MSA",
+      "categories": [
+        "A",
+        "C",
+        "E"
+      ],
+      "license": "commercial product use requires MSA; no AI training without consent",
+      "pricing": "UNKNOWN — no public product quote used",
+      "status": "CONDITIONAL — OWNER ACTION REQUIRED",
+      "tested": "NO",
+      "unknown_domain_discovery": "DOCUMENTED — brand alert and NRD feeds can return new registrations; MSA required",
+      "url": "https://main.whoisxmlapi.com/terms-of-service"
+    }
+  },
+  "checkpoint": "CP9.2F",
+  "claims": {
+    "owner_action_taken": false,
+    "production_code_changed": false,
+    "provider_account_created": false,
+    "restricted_data_downloaded": false,
+    "synthetic_results_are_not_real_world": true
+  },
+  "cost_model": {
+    "assumptions": {
+      "brands_per_organization": 5,
+      "ct_full_domain_queries_per_hour_free": 10,
+      "scans_per_month": 4.3
+    },
+    "claims": {
+      "prices_are_publisher_listed_or_unknown": true
+    },
+    "fixed_vs_variable": {
+      "fixed": [
+        "provider account administration",
+        "ownership inventory maintenance"
+      ],
+      "variable": [
+        "CT queries",
+        "zone-file downloads",
+        "verification requests",
+        "stored observations"
+      ]
+    },
+    "pricing_sources": [
+      "https://sslmate.com/ct_search_api/",
+      "https://czds.icann.org/",
+      "https://securitytrails.com/corp/pricing"
+    ],
+    "published_option_costs_usd_per_month": {
+      "circl_passive_dns": "partner-only; no published price",
+      "farsight_dnsdb": "UNKNOWN",
+      "icann_czds": 0,
+      "securitytrails_business": 1500,
+      "securitytrails_professional": 500,
+      "sslmate_ct_search_free": 0,
+      "sslmate_ct_search_large": 500,
+      "sslmate_ct_search_medium": 50,
+      "sslmate_firehose": 1000,
+      "whoisxml_brand_alert_credits": "DRS from 129; 10 credits/request, 300 with typos"
+    },
+    "schema_version": "cp92f-cost-1",
+    "sizes": {
+      "early_mvp": {
+        "assumed_scans_per_brand_per_month": 4.3,
+        "brand_monitoring_monthly_cost": "UNKNOWN",
+        "ct_free_tier_query_limit_per_hour": 10,
+        "ct_free_tier_sufficient_on_average": true,
+        "ct_monthly_cost_usd": 0,
+        "czds_monthly_fee_usd": 0,
+        "czds_storage_processing_cost": "UNKNOWN",
+        "estimated_ct_queries_per_hour_average": 0.75,
+        "estimated_ct_queries_per_month": 537.5,
+        "estimated_verification_requests_per_month": 4300.0,
+        "maintenance_effort": "UNKNOWN — no team-size assumption provided",
+        "notes": [
+          "Average hourly rate does not prove burst compliance; throttle required.",
+          "Verification requests are bounded by the existing 8-request cap.",
+          "No candidate storage sizing is asserted without measured record volume.",
+          "Free evaluation tier is not assumed suitable for production."
+        ],
+        "organizations": 25,
+        "passive_dns_monthly_cost": "UNKNOWN",
+        "protected_brands": 125,
+        "verification_budget_per_scan": 8
+      },
+      "growing_mvp": {
+        "assumed_scans_per_brand_per_month": 4.3,
+        "brand_monitoring_monthly_cost": "UNKNOWN",
+        "ct_free_tier_query_limit_per_hour": 10,
+        "ct_free_tier_sufficient_on_average": true,
+        "ct_monthly_cost_usd": 0,
+        "czds_monthly_fee_usd": 0,
+        "czds_storage_processing_cost": "UNKNOWN",
+        "estimated_ct_queries_per_hour_average": 2.99,
+        "estimated_ct_queries_per_month": 2150.0,
+        "estimated_verification_requests_per_month": 17200.0,
+        "maintenance_effort": "UNKNOWN — no team-size assumption provided",
+        "notes": [
+          "Average hourly rate does not prove burst compliance; throttle required.",
+          "Verification requests are bounded by the existing 8-request cap.",
+          "No candidate storage sizing is asserted without measured record volume.",
+          "Free evaluation tier is not assumed suitable for production."
+        ],
+        "organizations": 100,
+        "passive_dns_monthly_cost": "UNKNOWN",
+        "protected_brands": 500,
+        "verification_budget_per_scan": 8
+      },
+      "small_pilot": {
+        "assumed_scans_per_brand_per_month": 4.3,
+        "brand_monitoring_monthly_cost": "UNKNOWN",
+        "ct_free_tier_query_limit_per_hour": 10,
+        "ct_free_tier_sufficient_on_average": true,
+        "ct_monthly_cost_usd": 0,
+        "czds_monthly_fee_usd": 0,
+        "czds_storage_processing_cost": "UNKNOWN",
+        "estimated_ct_queries_per_hour_average": 0.15,
+        "estimated_ct_queries_per_month": 107.5,
+        "estimated_verification_requests_per_month": 860.0,
+        "maintenance_effort": "UNKNOWN — no team-size assumption provided",
+        "notes": [
+          "Average hourly rate does not prove burst compliance; throttle required.",
+          "Verification requests are bounded by the existing 8-request cap.",
+          "No candidate storage sizing is asserted without measured record volume.",
+          "Free evaluation tier is not assumed suitable for production."
+        ],
+        "organizations": 5,
+        "passive_dns_monthly_cost": "UNKNOWN",
+        "protected_brands": 25,
+        "verification_budget_per_scan": 8
+      }
+    }
+  },
+  "cp92e_reserved_regression": {
+    "eligible_after": 0,
+    "recorded_live_names": [
+      "example.edu",
+      "example.net",
+      "example.org",
+      "www.example.edu",
+      "www.example.net",
+      "www.example.org"
+    ],
+    "rows": [
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "example.edu",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "ownership unknown; retain as unverified candidate"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "example.net",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "reserved/special-use name is not ownership evidence"
+        ],
+        "reserved_name": true,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "example.org",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "reserved/special-use name is not ownership evidence"
+        ],
+        "reserved_name": true,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "www.example.edu",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "ownership unknown; retain as unverified candidate"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "www.example.net",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "reserved/special-use name is not ownership evidence"
+        ],
+        "reserved_name": true,
+        "threat_points": 0
+      },
+      {
+        "after_eligible": false,
+        "before_eligible": true,
+        "conflict_flagged": false,
+        "domain": "www.example.org",
+        "lexical_before": "STRONG",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "reserved/special-use name is not ownership evidence"
+        ],
+        "reserved_name": true,
+        "threat_points": 0
+      }
+    ],
+    "strong_lexical_before": 6,
+    "threat_points": 0
+  },
+  "false_suppression_control": {
+    "eligible_with_independent_evidence": 1,
+    "rows": [
+      {
+        "after_eligible": true,
+        "before_eligible": false,
+        "conflict_flagged": false,
+        "domain": "unknown-owner.example",
+        "lexical_before": "NONE",
+        "ownership_state": "UNKNOWN",
+        "reasons": [
+          "ownership unknown; retain as unverified candidate",
+          "independent behavior/abuse evidence overrides ownership uncertainty"
+        ],
+        "reserved_name": false,
+        "threat_points": 0
+      }
+    ]
+  },
+  "incremental_real_discovery_coverage": "NOT MEASURABLE",
+  "mode": "offline-synthetic-ownership-safety",
+  "performance": {
+    "note": "local offline measurement; not production latency",
+    "peak_memory_kib": 177.8,
+    "wall_ms": 41.309
+  },
+  "recommendation": {
+    "blocked_candidates": [
+      "WhoisXMLAPI Brand Alert — MSA required and AI/ML training prohibited",
+      "Farsight DNSDB — price and redistribution terms unpublished",
+      "CIRCL Passive DNS — partner-only access"
+    ],
+    "evidence_date": "2026-11-27",
+    "mvp_option": "Option 2 — permutations plus SSLMate CT enrichment for known candidates",
+    "owner_actions_required": [
+      "approve any account creation or purchase",
+      "verify licence and commercial-use rights for crt.sh or SecurityTrails",
+      "approve per-TLD CZDS agreements and retention policy",
+      "approve ownership/allowlist policy before any investigation eligibility"
+    ],
+    "paid_future_candidates": [
+      "SSLMate Firehose (USD 1,000/month, documented continuous CT stream)",
+      "SecurityTrails DSL keyword (USD 500/month, commercial-use pricing row)"
+    ],
+    "reason": "SSLMate CT Search is the only source with explicit current evaluation approval; it enriches known candidates and cannot enumerate unknown misspellings. It adds evidence quality without new licensing or infrastructure.",
+    "unknown_domain_discovery_poc": "crt.sh %brand% wildcard search is the only no-account discovery path but has UNKNOWN licence/rate-limit terms; PoC only."
+  },
+  "schema_version": "cp92f-benchmark-1",
+  "verification_budget": {
+    "budget_exhausted": 12,
+    "current_selected": 0,
+    "dual_source_selected": 0,
+    "historical_selected": 8,
+    "independent_observed_sources": 8,
+    "passive_only_selected": 8,
+    "requests": 8,
+    "selected": 8,
+    "selected_domains": [
+      "acmecorp-0.com",
+      "acmecorp-1.com",
+      "acmecorp-10.com",
+      "acmecorp-11.com",
+      "acmecorp-12.com",
+      "acmecorp-13.com",
+      "acmecorp-14.com",
+      "acmecorp-15.com"
+    ],
+    "source_diversity": 1
+  },
+  "zone_file_experiment": {
+    "accepted_records": 4,
+    "automatic_threat_points": 0,
+    "calls_for_investigation": 1,
+    "collected_at": "2026-11-27T00:00:00+00:00",
+    "input_lines": 9,
+    "note": "synthetic fixture only; no real CZDS data was downloaded",
+    "observations": [
+      {
+        "decision": {
+          "conflict_flagged": false,
+          "domain": "acmecorp-login.com",
+          "investigation_eligible": true,
+          "lexical_association": "STRONG",
+          "ownership_state": "VERIFIED_NOT_OWNED",
+          "reasons": [
+            "verified not owned; lexical association alone permits investigation only"
+          ],
+          "reserved_name": false,
+          "threat_points": 0
+        },
+        "observation": {
+          "ascii_form": "acmecorp-login.com",
+          "brand_association": "NONE",
+          "collected_at": "2026-11-27T00:00:00+00:00",
+          "discovery_method": "zone_file_registration",
+          "discovery_reason": "registrable domain appears in a zone snapshot",
+          "discovery_source": "czds-fixture",
+          "domain": "acmecorp-login.com",
+          "freshness": "HISTORICAL",
+          "observed_at": "2026-11-26T00:00:00+00:00",
+          "protected_domain": "acmecorp.com",
+          "provenance": {
+            "line": "3",
+            "source": "synthetic-zone-fixture"
+          },
+          "provenance_fingerprint": "2408a20863c6ebd74c1c0d4a7b14afc7",
+          "provider_id": "icann-czds",
+          "registrable": "acmecorp-login.com",
+          "safe_metadata_ref": "zone:rr",
+          "source_confidence": "LOW",
+          "source_independence": "UNKNOWN",
+          "source_record_id": "zone:3:acmecorp-login.com",
+          "upstream_id": "zone-file",
+          "verification_status": "UNVERIFIED"
+        },
+        "ownership": {
+          "domain": "acmecorp-login.com",
+          "ignored_non_evidence": [],
+          "note": "Reserved-name status is not ownership evidence.",
+          "registrable": "acmecorp-login.com",
+          "reserved_name": false,
+          "stale_evidence": [],
+          "state": "VERIFIED_NOT_OWNED",
+          "trusted_evidence": [
+            "OWNER_EXCLUSION"
+          ]
+        }
+      },
+      {
+        "decision": {
+          "conflict_flagged": false,
+          "domain": "acmecorp-secure.com",
+          "investigation_eligible": false,
+          "lexical_association": "STRONG",
+          "ownership_state": "UNKNOWN",
+          "reasons": [
+            "ownership unknown; retain as unverified candidate"
+          ],
+          "reserved_name": false,
+          "threat_points": 0
+        },
+        "observation": {
+          "ascii_form": "acmecorp-secure.com",
+          "brand_association": "NONE",
+          "collected_at": "2026-11-27T00:00:00+00:00",
+          "discovery_method": "zone_file_registration",
+          "discovery_reason": "registrable domain appears in a zone snapshot",
+          "discovery_source": "czds-fixture",
+          "domain": "acmecorp-secure.com",
+          "freshness": "HISTORICAL",
+          "observed_at": "2026-11-26T00:00:00+00:00",
+          "protected_domain": "acmecorp.com",
+          "provenance": {
+            "line": "4",
+            "source": "synthetic-zone-fixture"
+          },
+          "provenance_fingerprint": "b11be457e8badcd1ad3fc65ab834df10",
+          "provider_id": "icann-czds",
+          "registrable": "acmecorp-secure.com",
+          "safe_metadata_ref": "zone:rr",
+          "source_confidence": "LOW",
+          "source_independence": "UNKNOWN",
+          "source_record_id": "zone:4:acmecorp-secure.com",
+          "upstream_id": "zone-file",
+          "verification_status": "UNVERIFIED"
+        },
+        "ownership": {
+          "domain": "acmecorp-secure.com",
+          "ignored_non_evidence": [],
+          "note": "Reserved-name status is not ownership evidence.",
+          "registrable": "acmecorp-secure.com",
+          "reserved_name": false,
+          "stale_evidence": [],
+          "state": "UNKNOWN",
+          "trusted_evidence": []
+        }
+      },
+      {
+        "decision": {
+          "conflict_flagged": false,
+          "domain": "example.com",
+          "investigation_eligible": false,
+          "lexical_association": "NONE",
+          "ownership_state": "UNKNOWN",
+          "reasons": [
+            "reserved/special-use name is not ownership evidence"
+          ],
+          "reserved_name": true,
+          "threat_points": 0
+        },
+        "observation": {
+          "ascii_form": "example.com",
+          "brand_association": "NONE",
+          "collected_at": "2026-11-27T00:00:00+00:00",
+          "discovery_method": "zone_file_registration",
+          "discovery_reason": "registrable domain appears in a zone snapshot",
+          "discovery_source": "czds-fixture",
+          "domain": "example.com",
+          "freshness": "HISTORICAL",
+          "observed_at": "2026-11-26T00:00:00+00:00",
+          "protected_domain": "acmecorp.com",
+          "provenance": {
+            "line": "5",
+            "source": "synthetic-zone-fixture"
+          },
+          "provenance_fingerprint": "beb2e85e7dda66f34ac9a9b9f743bc9e",
+          "provider_id": "icann-czds",
+          "registrable": "example.com",
+          "safe_metadata_ref": "zone:rr",
+          "source_confidence": "LOW",
+          "source_independence": "UNKNOWN",
+          "source_record_id": "zone:5:example.com",
+          "upstream_id": "zone-file",
+          "verification_status": "UNVERIFIED"
+        },
+        "ownership": {
+          "domain": "example.com",
+          "ignored_non_evidence": [],
+          "note": "Reserved-name status is not ownership evidence.",
+          "registrable": "example.com",
+          "reserved_name": true,
+          "stale_evidence": [],
+          "state": "UNKNOWN",
+          "trusted_evidence": []
+        }
+      },
+      {
+        "decision": {
+          "conflict_flagged": false,
+          "domain": "unrelated-domain.com",
+          "investigation_eligible": false,
+          "lexical_association": "NONE",
+          "ownership_state": "UNKNOWN",
+          "reasons": [
+            "ownership unknown; retain as unverified candidate"
+          ],
+          "reserved_name": false,
+          "threat_points": 0
+        },
+        "observation": {
+          "ascii_form": "unrelated-domain.com",
+          "brand_association": "NONE",
+          "collected_at": "2026-11-27T00:00:00+00:00",
+          "discovery_method": "zone_file_registration",
+          "discovery_reason": "registrable domain appears in a zone snapshot",
+          "discovery_source": "czds-fixture",
+          "domain": "unrelated-domain.com",
+          "freshness": "HISTORICAL",
+          "observed_at": "2026-11-26T00:00:00+00:00",
+          "protected_domain": "acmecorp.com",
+          "provenance": {
+            "line": "8",
+            "source": "synthetic-zone-fixture"
+          },
+          "provenance_fingerprint": "8065cb16d29ffc3c7ca26eaaa252cdeb",
+          "provider_id": "icann-czds",
+          "registrable": "unrelated-domain.com",
+          "safe_metadata_ref": "zone:rr",
+          "source_confidence": "LOW",
+          "source_independence": "UNKNOWN",
+          "source_record_id": "zone:8:unrelated-domain.com",
+          "upstream_id": "zone-file",
+          "verification_status": "UNVERIFIED"
+        },
+        "ownership": {
+          "domain": "unrelated-domain.com",
+          "ignored_non_evidence": [],
+          "note": "Reserved-name status is not ownership evidence.",
+          "registrable": "unrelated-domain.com",
+          "reserved_name": false,
+          "stale_evidence": [],
+          "state": "UNKNOWN",
+          "trusted_evidence": []
+        }
+      }
+    ],
+    "protected_domain": "acmecorp.com",
+    "rejected": [
+      {
+        "line": 1,
+        "reason": "INVALID_DOMAIN"
+      },
+      {
+        "line": 6,
+        "reason": "OWNED_REGISTRABLE"
+      },
+      {
+        "line": 7,
+        "reason": "DUPLICATE"
+      },
+      {
+        "line": 9,
+        "reason": "INVALID_DOMAIN"
+      }
+    ],
+    "schema_version": "cp92f-zone-experiment-1",
+    "snapshot_date": "2026-11-26T00:00:00+00:00"
+  }
+}
