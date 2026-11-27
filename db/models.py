@@ -963,6 +963,195 @@ class AiModelPrice(Base):
     )
 
 
+class OrganizationDomain(Base):
+    """Customer-provided protected domain with verified DNS control state."""
+
+    __tablename__ = "organization_domains"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    normalized_domain: Mapped[str] = mapped_column(String(253), nullable=False)
+    display_domain: Mapped[str] = mapped_column(String(253), nullable=False)
+    scope: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'apex'")
+    )
+    verification_status: Mapped[str] = mapped_column(
+        String(24), nullable=False, server_default=text("'UNKNOWN'")
+    )
+    verification_method: Mapped[str | None] = mapped_column(String(24))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verification_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint("scope IN ('apex','subdomain')", name="ck_org_domains_scope"),
+        CheckConstraint(
+            "verification_status IN ('VERIFIED_OWNED','VERIFIED_AUTHORIZED',"
+            "'VERIFIED_NOT_OWNED','UNKNOWN','CONFLICTED')",
+            name="ck_org_domains_status",
+        ),
+        UniqueConstraint(
+            "organization_id", "normalized_domain", name="uq_org_domains_org_domain"
+        ),
+        UniqueConstraint("id", "organization_id", name="uq_org_domains_id_org"),
+        Index("ix_org_domains_org_created", "organization_id", "created_at"),
+        Index("ix_org_domains_expires", "verification_expires_at"),
+    )
+
+
+class DomainVerificationChallenge(Base):
+    """Single-use, expiring DNS TXT challenge. Only keyed digest is stored."""
+
+    __tablename__ = "domain_verification_challenges"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    organization_domain_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organization_domains.id", ondelete="CASCADE"), nullable=False
+    )
+    token_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    dns_record_name: Mapped[str] = mapped_column(String(320), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempt_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'PENDING'")
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('PENDING','VERIFIED','EXPIRED','CANCELLED','FAILED')",
+            name="ck_domain_challenges_status",
+        ),
+        CheckConstraint("attempt_count >= 0", name="ck_domain_challenges_attempts"),
+        CheckConstraint(
+            "completed_at IS NULL OR status = 'VERIFIED'",
+            name="ck_domain_challenges_completed",
+        ),
+        Index(
+            "ix_domain_challenges_domain_status",
+            "organization_domain_id", "status",
+        ),
+        Index("ix_domain_challenges_expiry", "expires_at"),
+        ForeignKeyConstraint(
+            ["organization_domain_id", "organization_id"],
+            ["organization_domains.id", "organization_domains.organization_id"],
+            name="fk_domain_challenges_domain_org",
+        ),
+    )
+
+
+class OwnershipEvidence(Base):
+    """Metadata-only proof of DNS control or customer authorization."""
+
+    __tablename__ = "ownership_evidence"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    organization_domain_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organization_domains.id", ondelete="CASCADE"), nullable=False
+    )
+    evidence_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    evidence_reference: Mapped[str] = mapped_column(String(320), nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    collected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    provenance: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    verification_method: Mapped[str] = mapped_column(String(24), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "evidence_type IN ('DOMAIN_CONTROL','OWNER_INVENTORY',"
+            "'AUTHORIZED_CONFIRMATION','OWNER_EXCLUSION','CONFLICT')",
+            name="ck_ownership_evidence_type",
+        ),
+        Index(
+            "ix_ownership_evidence_domain",
+            "organization_domain_id", "collected_at",
+        ),
+        ForeignKeyConstraint(
+            ["organization_domain_id", "organization_id"],
+            ["organization_domains.id", "organization_domains.organization_id"],
+            name="fk_ownership_evidence_domain_org",
+        ),
+    )
+
+
+class DomainVerificationAudit(Base):
+    """Safe reason-code audit trail. Never contains tokens or raw TXT values."""
+
+    __tablename__ = "domain_verification_audit"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    organization_domain_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("organization_domains.id", ondelete="SET NULL")
+    )
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    action: Mapped[str] = mapped_column(String(48), nullable=False)
+    outcome: Mapped[str] = mapped_column(String(40), nullable=False)
+    reason_code: Mapped[str | None] = mapped_column(String(40))
+    detail: Mapped[dict] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        Index(
+            "ix_domain_audit_org_created", "organization_id", "created_at"
+        ),
+        ForeignKeyConstraint(
+            ["organization_domain_id", "organization_id"],
+            ["organization_domains.id", "organization_domains.organization_id"],
+            name="fk_domain_audit_domain_org",
+        ),
+    )
+
+
 class UserPreference(Base):
     """Typed, user-scoped preferences (CP6.2). No organization scope in MVP."""
 

@@ -17,7 +17,7 @@ MAX_LABEL_LENGTH = 63
 RESERVED_NAMES = frozenset({
     "example.com", "example.net", "example.org", "test", "invalid", "localhost",
 })
-RESERVED_SUFFIXES = (".test", ".invalid", ".localhost")
+RESERVED_SUFFIXES = (".test", ".invalid", ".localhost", ".example")
 
 
 @dataclass(frozen=True)

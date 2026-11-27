@@ -135,9 +135,9 @@
       "verified": false
     },
     "idna_valid": {
-      "domain": "xn--bcher-kva.example",
+      "domain": "xn--bcher-kva.com",
       "reason": null,
-      "registrable": "xn--bcher-kva.example",
+      "registrable": "xn--bcher-kva.com",
       "rejected": false,
       "scope": "apex"
     },
@@ -238,7 +238,7 @@
             "scope": "apex"
           },
           "domain": "acmecorp.com",
-          "id": "5895a13e-6419-45d1-9356-9b46f471c5b1",
+          "id": "2d75e33d-3ae5-4ee7-8bfe-5cd73254ca36",
           "organization_id": "11111111-1111-4111-8111-111111111111",
           "outcome": "accepted",
           "recorded_at": "2026-11-27T00:00:00+00:00"
@@ -247,11 +247,11 @@
           "action": "challenge.issue",
           "actor_user_id": "33333333-3333-4333-8333-333333333333",
           "detail": {
-            "challenge_id": "ae1c85fe-25d3-430a-8906-56734d8def36",
+            "challenge_id": "7f3e6fd7-dfea-4a90-b4c9-bcee12628728",
             "dns_record_name": "_proteus-verify.acmecorp.com"
           },
           "domain": "acmecorp.com",
-          "id": "99dd87ce-7767-40e4-8565-43959c8b9e82",
+          "id": "9601e78b-5ae5-49cf-b1ac-efc2227c3ba8",
           "organization_id": "11111111-1111-4111-8111-111111111111",
           "outcome": "issued",
           "recorded_at": "2026-11-27T00:00:00+00:00"
@@ -260,10 +260,10 @@
           "action": "domain.verify",
           "actor_user_id": null,
           "detail": {
-            "challenge_id": "ae1c85fe-25d3-430a-8906-56734d8def36"
+            "challenge_id": "7f3e6fd7-dfea-4a90-b4c9-bcee12628728"
           },
           "domain": "acmecorp.com",
-          "id": "edea9cf7-e5c3-4091-893a-f6a6c10bfa47",
+          "id": "a767cbb1-14c0-4e91-87cb-16fa06b26880",
           "organization_id": "11111111-1111-4111-8111-111111111111",
           "outcome": "verified",
           "recorded_at": "2026-11-27T00:00:00+00:00"
@@ -273,7 +273,7 @@
           "actor_user_id": null,
           "detail": {},
           "domain": "acmecorp.com",
-          "id": "7a2bec4e-ce6e-4d24-86ee-c5be4bfb4e2d",
+          "id": "563ce3d2-e544-445d-b121-74aaf7e94272",
           "organization_id": "11111111-1111-4111-8111-111111111111",
           "outcome": "conflicted",
           "recorded_at": "2026-11-27T00:00:00+00:00"

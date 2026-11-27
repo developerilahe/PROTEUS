@@ -198,7 +198,7 @@ def run_offline() -> dict:
         results["domain_validation"] = {
             value: domain.check(value).__dict__ for value in bad_inputs
         }
-        results["idna_valid"] = domain.check("b\u00fccher.example").__dict__
+        results["idna_valid"] = domain.check("b\u00fccher.com").__dict__
 
         # Scope rules.
         results["scope"] = {

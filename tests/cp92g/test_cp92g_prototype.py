@@ -109,7 +109,7 @@ def test_malformed_domain_rejection() -> None:
 
 def test_idna_normalization_and_trailing_dot() -> None:
     payload = json.loads(RESULT.read_text(encoding="utf-8"))
-    assert payload["results"]["idna_valid"]["domain"] == "xn--bcher-kva.example"
+    assert payload["results"]["idna_valid"]["domain"] == "xn--bcher-kva.com"
     validation = payload["results"]["domain_validation"]
     assert validation["acmecorp.com."]["domain"] == "acmecorp.com"
     assert validation["ACMECORP.COM"]["domain"] == "acmecorp.com"
