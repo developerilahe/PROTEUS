@@ -1,0 +1,340 @@
+{
+  "affix_characters": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "baseline_sha": "59d9e52113d1a0a12b5f557e4e2eeb601be9d251",
+  "claims": {
+    "experimental_rules_changed_after_freeze": false,
+    "frozen_before_independent_data_review": true
+  },
+  "composed_tlds": [
+    "com",
+    "net",
+    "org",
+    "io",
+    "co",
+    "cc",
+    "cn",
+    "fr",
+    "top",
+    "xyz"
+  ],
+  "experimental_tlds": [
+    "ai",
+    "app",
+    "au",
+    "biz",
+    "bond",
+    "br",
+    "buzz",
+    "ca",
+    "cam",
+    "cc",
+    "cfd",
+    "click",
+    "club",
+    "cm",
+    "cn",
+    "co",
+    "com",
+    "comm",
+    "con",
+    "cyou",
+    "de",
+    "dev",
+    "es",
+    "fit",
+    "fr",
+    "icu",
+    "in",
+    "info",
+    "io",
+    "it",
+    "jp",
+    "link",
+    "live",
+    "lol",
+    "me",
+    "monster",
+    "mov",
+    "net",
+    "om",
+    "online",
+    "org",
+    "plus",
+    "rest",
+    "ru",
+    "sbs",
+    "services",
+    "shop",
+    "site",
+    "space",
+    "store",
+    "tech",
+    "top",
+    "tv",
+    "ua",
+    "uk",
+    "us",
+    "vip",
+    "website",
+    "work",
+    "xyz",
+    "zip"
+  ],
+  "frozen_files": {
+    "tests/cp92b/benchmark.py": "0e31cd05947305c9d6cf77b90b5bca449bb061f220657e8f7ea2dde4bd1b30d4",
+    "tests/cp92b/data/benchmark_results.json": "a85962be2b81119791101bb2e8a602cf528220d3aee593eaf2296f88cdd5e328",
+    "tests/cp92b/experimental_generator.py": "5f7306701202a7b13890bf4d497accf82745e08f05798bc0d9fa0cb03062e5af",
+    "tests/cp92b/failure_analysis.py": "489e511cdb9e4d91d839cf89c91a01b4a2fb88db0c3eac736e0672518e679166",
+    "tests/cp92b/metrics.py": "a11e561450b360f456809580de1151b02df48da22829d5bbe910ec85bfd72d35",
+    "tests/cp92b/ranking.py": "15d323958fcea5eaa95a24b5d1367d865b8091e9b49a9a01e8a21b3e4682bca8"
+  },
+  "global_candidate_cap": 2000,
+  "letter_neighbours": {
+    "a": [
+      "e",
+      "o",
+      "r",
+      "s"
+    ],
+    "b": [
+      "d",
+      "h",
+      "n",
+      "v"
+    ],
+    "c": [
+      "e",
+      "o",
+      "s",
+      "x"
+    ],
+    "d": [
+      "a",
+      "b",
+      "f",
+      "l"
+    ],
+    "e": [
+      "a",
+      "c",
+      "r",
+      "t"
+    ],
+    "f": [
+      "d",
+      "g",
+      "p",
+      "t"
+    ],
+    "g": [
+      "f",
+      "h",
+      "q",
+      "y"
+    ],
+    "h": [
+      "b",
+      "g",
+      "k",
+      "n"
+    ],
+    "i": [
+      "j",
+      "l",
+      "o",
+      "t"
+    ],
+    "j": [
+      "i",
+      "k",
+      "m",
+      "n"
+    ],
+    "k": [
+      "h",
+      "i",
+      "l",
+      "m"
+    ],
+    "l": [
+      "a",
+      "d",
+      "i",
+      "k",
+      "o",
+      "s",
+      "t"
+    ],
+    "m": [
+      "j",
+      "k",
+      "n",
+      "w"
+    ],
+    "n": [
+      "h",
+      "j",
+      "m",
+      "u"
+    ],
+    "o": [
+      "a",
+      "c",
+      "e",
+      "i",
+      "l",
+      "p",
+      "s",
+      "u"
+    ],
+    "p": [
+      "f",
+      "l",
+      "o",
+      "r"
+    ],
+    "q": [
+      "c",
+      "g",
+      "o",
+      "p"
+    ],
+    "r": [
+      "e",
+      "f",
+      "n",
+      "p",
+      "t"
+    ],
+    "s": [
+      "a",
+      "c",
+      "e",
+      "l",
+      "o",
+      "t"
+    ],
+    "t": [
+      "e",
+      "f",
+      "i",
+      "l",
+      "r",
+      "s"
+    ],
+    "u": [
+      "i",
+      "m",
+      "n",
+      "o",
+      "v"
+    ],
+    "v": [
+      "b",
+      "c",
+      "u",
+      "w"
+    ],
+    "w": [
+      "m",
+      "u",
+      "v",
+      "a"
+    ],
+    "x": [
+      "c",
+      "s",
+      "z"
+    ],
+    "y": [
+      "g",
+      "u",
+      "v"
+    ],
+    "z": [
+      "s",
+      "x"
+    ]
+  },
+  "performance_repeats": 10,
+  "production_files": {
+    "core/discovery/deduplication.py": "66a5908dc4a84910abda9040f58f31e3df429d1f358e7d80091726d2b961695f",
+    "core/discovery/similarity.py": "4278be3d1fa9fb00ef723aca4a38f3ee712eb35b8b31d8080d34a9bb4af7f44f",
+    "core/intelligence/assessment.py": "7f4654ff48739b51c58d6ef64086bf3ecf44e93d892df15023fca274d2e6c169",
+    "core/permutations.py": "1585ee6a45c22b7249daf11fbc441c0a2d9dae8bf78c8105bc1ac65310fdde4d",
+    "core/scoring.py": "ff00515dbafdc07a3c04bcba8e58ff2959c70ef292cf32c12363bbd2571e7756",
+    "core/verification.py": "b32ff7c19644915232f23b2adb651d3325e64ae6ad22fc8be30324f01883e959"
+  },
+  "production_technique_cap": 250,
+  "ranking_selection_rule": "max development recall@250, tie-break MRR then name",
+  "ranking_strategies": [
+    "production",
+    "diversity",
+    "weight_first",
+    "token_aware",
+    "balanced"
+  ],
+  "schema_version": "cp92c-freeze-1",
+  "split_rule": "sha256(official_domain)[:8] mod 4 == 0 -> evaluation",
+  "technique_caps": {
+    "exp_adjacent_affix": 250,
+    "exp_composed_tld": 250,
+    "exp_letter_substitution": 200,
+    "exp_tld_swap": 60,
+    "exp_token_composition": 250
+  },
+  "token_dictionary": [
+    "se",
+    "ca",
+    "uk",
+    "de",
+    "fr",
+    "au",
+    "nz",
+    "en",
+    "nft",
+    "crypto",
+    "pay",
+    "track",
+    "secure",
+    "verify",
+    "wallet"
+  ]
+}
