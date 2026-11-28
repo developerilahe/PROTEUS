@@ -16,7 +16,10 @@ Design invariants
   strict UTS #46). A verified apex covers its descendants; a verified
   subdomain covers only that exact canonical host.
 * Verified ownership is an *adjustment to one accusation class*, not an
-  allowlist. Independently observed compromise evidence is always preserved.
+  allowlist. Independently observed and corroborated abuse is always preserved.
+  A generic login/payment form, brand content, an external form destination or
+  any other inspection context is not independent compromise; those signals
+  never create a maliciousness or compromise adjustment here.
 """
 from __future__ import annotations
 
@@ -53,6 +56,14 @@ class EvidenceState(str, Enum):
     UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION = "UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION"
     INDEPENDENT_COMPROMISE = "INDEPENDENT_COMPROMISE"
 
+
+# Inspection context describes page content; it is not corroborated abuse.
+# These caller-supplied values must never be read as INDEPENDENT_COMPROMISE.
+CONTEXT_ONLY_EVIDENCE_STATES = frozenset({
+    "GENERIC_LOGIN", "LOGIN_FORM", "CREDENTIAL_FORM", "PAYMENT_FORM",
+    "BRAND_CONTENT", "EXTERNAL_FORM_ACTION", "EXTERNAL_FORM_DESTINATION",
+})
+REASON_CONTEXT_ONLY = "CONTEXT_ONLY_NOT_INDEPENDENT_ABUSE"
 
 ConflictChecker = Callable[..., Awaitable[bool]]
 
@@ -323,8 +334,9 @@ def ownership_adjustment(
     """Decide only what ownership may change about one evidence accusation."""
     state = evidence_state.value if isinstance(evidence_state, Enum) else str(evidence_state).upper()
     known_states = {item.value for item in EvidenceState}
+    context_only = state in CONTEXT_ONLY_EVIDENCE_STATES
     self_accusation = state == EvidenceState.UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION.value
-    compromise = state == EvidenceState.INDEPENDENT_COMPROMISE.value
+    compromise = state == EvidenceState.INDEPENDENT_COMPROMISE.value and not context_only
 
     protected = (
         decision.relationship in PROTECTED_RELATIONSHIPS
@@ -334,12 +346,16 @@ def ownership_adjustment(
         and not decision.conflicted
     )
     suppress = protected and self_accusation and not compromise
-    preserve = compromise or decision.conflicted or state not in known_states
+    preserve = compromise or decision.conflicted or (
+        state not in known_states and not context_only
+    )
 
     if suppress:
         reason = "VERIFIED_SCOPE_SUPPRESSES_UNSUPPORTED_SELF_ACCUSATION"
     elif compromise:
         reason = "INDEPENDENT_COMPROMISE_PRESERVED"
+    elif context_only:
+        reason = REASON_CONTEXT_ONLY
     elif decision.conflicted:
         reason = "CONFLICT_ABSTAIN"
     elif decision.expired:
@@ -365,6 +381,7 @@ def ownership_adjustment(
 __all__ = [
     "MAX_DOMAINS", "MAX_ROWS", "UNKNOWN", "CONFLICTED", "NOT_OWNED",
     "PROTECTED_RELATIONSHIPS", "LOOKUP_FAILED", "EvidenceState",
+    "CONTEXT_ONLY_EVIDENCE_STATES", "REASON_CONTEXT_ONLY",
     "OwnershipDecision", "OwnershipContext", "OwnershipAdjustment",
     "load_ownership_context", "ownership_adjustment",
 ]

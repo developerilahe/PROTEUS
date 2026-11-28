@@ -314,21 +314,33 @@ def _production_environment() -> bool:
     return os.environ.get("PROTEUS_ENV", "development").strip().lower() == "production"
 
 
-def load_inspection_fixture() -> dict[str, str]:
-    """Load the strictly non-production domain -> local-URL fixture mapping.
+def load_inspection_fixture(
+    *, enabled: bool | None = None, path: str | os.PathLike[str] | None = None
+) -> dict[str, str]:
+    """Load a strictly test-only domain -> local-URL fixture mapping.
 
-    Mirrors the DNS verification fixture rule: the hook is rejected outright
-    when ``PROTEUS_ENV=production``. Only exact, canonically valid domains may
-    appear as keys, and only a loopback/local URL may appear as a value. This
-    mapping is an explicit exception to SSRF policy for controlled browser
-    tests; it never permits an arbitrary domain to navigate to a local target.
+    Environment-based loading requires BOTH ``PROTEUS_INSPECTION_FIXTURE``
+    and ``PROTEUS_INSPECTION_FIXTURE_ENABLED=1``, and is rejected when
+    ``PROTEUS_ENV`` is production or staging. Controlled tests may instead
+    inject ``path=...`` directly (dependency injection) without relying on a
+    process-wide environment exemption. Only exact canonical domains and
+    loopback URLs are accepted; arbitrary SSRF access remains blocked.
     """
-    raw = os.environ.get(_INSPECTION_FIXTURE_ENV, "").strip()
+    raw = str(path).strip() if path is not None else os.environ.get(_INSPECTION_FIXTURE_ENV, "").strip()
     if not raw:
         return {}
-    if _production_environment():
+    if enabled is False:
+        return {}
+    if path is None:
+        flag = os.environ.get("PROTEUS_INSPECTION_FIXTURE_ENABLED", "").strip().lower()
+        if flag not in {"1", "true", "yes", "on"}:
+            raise FixturePolicyError(
+                "Inspection fixtures require explicit test-run authorization", raw
+            )
+    environment = os.environ.get("PROTEUS_ENV", "development").strip().lower()
+    if environment in {"production", "staging"}:
         raise FixturePolicyError(
-            "Inspection fixtures are not allowed in production", raw
+            f"Inspection fixtures are not allowed in {environment}", raw
         )
     try:
         data = json.loads(Path(raw).read_text(encoding="utf-8"))

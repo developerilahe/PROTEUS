@@ -9,6 +9,7 @@ import importlib.util
 import json
 import socket
 import sys
+import uuid
 from dataclasses import replace
 from pathlib import Path
 
@@ -70,6 +71,14 @@ from die02_evaluation.scenarios import (
     scenario_ids,
     scenario_records,
     temporal_leakage_report,
+)
+from domain_ownership.integration import (
+    CONTEXT_ONLY_EVIDENCE_STATES,
+    LOOKUP_FAILED,
+    EvidenceState,
+    OwnershipContext,
+    OwnershipDecision,
+    ownership_adjustment,
 )
 
 TS = "2026-01-15T12:00:00Z"
@@ -197,6 +206,90 @@ def test_b2_mixed_provenance_is_not_independent() -> None:
     assert result["metrics"]["independent_entities"] == 0
     assert result["metrics"]["independent_discovery_share"]["value"] == 0.0
     assert result["metrics"]["rejection_reasons"]["MIXED_GENERATION_AND_OBSERVATION"] == 1
+
+
+def test_b2_negative_and_failed_observations_never_introduce_discovery() -> None:
+    records = [
+        make("positive", source_id=OBSERVATION_SOURCE, observation_status="OBSERVED",
+             canonical_entity="positive.synthetic.test"),
+        make("nx", source_id=OBSERVATION_SOURCE, observation_status="EXPLICIT_NEGATIVE",
+             canonical_entity="nx.synthetic.test"),
+        make("unavailable", source_id=OBSERVATION_SOURCE, observation_status="UNAVAILABLE",
+             canonical_entity="unavailable.synthetic.test"),
+        make("failed", source_id=OBSERVATION_SOURCE, observation_status="FAILED",
+             canonical_entity="failed.synthetic.test"),
+        make("not_attempted", source_id=OBSERVATION_SOURCE, observation_status="NOT_ATTEMPTED",
+             canonical_entity="notattempted.synthetic.test"),
+    ]
+    result = discovery.run(records)
+    assert result["metrics"]["independent_entities"] == 1
+    assert result["metrics"]["independent_discovery_share"] == metric(
+        "independent_discovery_share", 0.2, 1, 5
+    )
+    reasons = result["metrics"]["rejection_reasons"]
+    assert reasons["NEGATIVE_NOT_DISCOVERY"] == 1
+    assert reasons["FAILED_OBSERVATION"] == 3
+    assert all(case["pass"] for case in result["synthetic_contract_tests"])
+    contract = result["contract"]
+    assert contract["introducing_states"] == ["HISTORICAL_OBSERVATION", "OBSERVED"]
+    assert contract["negative_states"] == ["EXPLICIT_NEGATIVE"]
+
+
+def test_b2_external_mention_is_not_positive_observation() -> None:
+    records = [
+        make("mentioned", source_id="external:ct-mention", observation_status="OBSERVED",
+             canonical_entity="mentioned.synthetic.test"),
+        make("obs_mentioned", source_id="obs:ct-mention", observation_status="OBSERVED",
+             canonical_entity="obs-mentioned.synthetic.test"),
+        make("observed", source_id=OBSERVATION_SOURCE, observation_status="OBSERVED",
+             canonical_entity="observed.synthetic.test"),
+    ]
+    result = discovery.run(records)
+    assert result["metrics"]["independent_entities"] == 1
+    assert result["metrics"]["independent_discovery_share"]["numerator"] == 1
+    roles = {row["canonical_entity"]: row["role"] for row in result["decisions"]}
+    assert roles["mentioned.synthetic.test"] == "EXTERNAL_MENTION_NOT_OBSERVATION"
+    assert roles["obs-mentioned.synthetic.test"] == "EXTERNAL_MENTION_NOT_OBSERVATION"
+    assert roles["observed.synthetic.test"] == "OBSERVATION_INTRODUCED"
+    assert result["contract"]["mention_only_prefixes"]
+
+
+def test_b2_generated_supplied_and_label_seeded_never_introduce() -> None:
+    records = [
+        make("gen", source_id=GENERATION_SOURCE, observation_status="OBSERVED",
+             canonical_entity="gen.synthetic.test"),
+        make("supplied", source_id=SUPPLIED_SOURCE, observation_status="OBSERVED",
+             canonical_entity="supplied.synthetic.test"),
+        make("label", source_id="label:fixture", observation_status="OBSERVED",
+             canonical_entity="label-seed.synthetic.test"),
+        make("seed", source_id="seed:fixture", observation_status="OBSERVED",
+             canonical_entity="seed.synthetic.test"),
+    ]
+    result = discovery.run(records)
+    assert result["metrics"]["independent_entities"] == 0
+    assert result["metrics"]["independent_discovery_share"] == metric(
+        "independent_discovery_share", 0.0, 0, 4
+    )
+    assert result["metrics"]["generated_only_records"] == 1
+    assert result["metrics"]["ground_truth_supplied_records"] == 3
+    assert result["metrics"]["rejection_reasons"]["GROUND_TRUTH_SUPPLIED"] == 4
+    assert all(case["pass"] for case in result["synthetic_contract_tests"])
+
+
+def test_b2_historical_observation_requires_traceable_provenance() -> None:
+    records = [
+        make("historical", source_id=OBSERVATION_SOURCE,
+             observation_status="HISTORICAL_OBSERVATION", source_record_id="sr-historical",
+             canonical_entity="historical.synthetic.test"),
+        make("untraceable", source_id=OBSERVATION_SOURCE,
+             observation_status="HISTORICAL_OBSERVATION", source_record_id=None,
+             canonical_entity="untraceable.synthetic.test"),
+    ]
+    result = discovery.run(records)
+    assert result["metrics"]["independent_entities"] == 1
+    reasons = {row["canonical_entity"]: row["role"] for row in result["decisions"]}
+    assert reasons["historical.synthetic.test"] == "OBSERVATION_INTRODUCED"
+    assert reasons["untraceable.synthetic.test"] == "NO_TRACEABLE_SOURCE_RECORD"
 
 
 # ---------------------------------------------------------------------------
@@ -863,4 +956,40 @@ def test_die04_artifact_is_versioned_and_prior_artifacts_are_unmodified() -> Non
         (artifacts / "die03_metric_v2_results.json").read_text(encoding="utf-8")
     )
     assert prior["schema"] == "die03-metric-v2-results-v1"
+
+
+# ---------------------------------------------------------------------------
+# DIE-05A closure: compromise semantics and lookup-failure safety (additive).
+# Pure-helper only: no DB, network, provider or production discovery change.
+# ---------------------------------------------------------------------------
+def test_die05a_context_only_signals_are_not_independent_compromise() -> None:
+    decision = OwnershipDecision("context.synthetic.test", "VERIFIED_OWNED", in_scope=True)
+    assert {"PAYMENT_FORM", "CREDENTIAL_FORM", "EXTERNAL_FORM_DESTINATION",
+            "GENERIC_LOGIN", "BRAND_CONTENT"} <= CONTEXT_ONLY_EVIDENCE_STATES
+    for state in CONTEXT_ONLY_EVIDENCE_STATES:
+        adjustment = ownership_adjustment(decision, state)
+        assert adjustment.suppress_self_impersonation is False
+        assert adjustment.preserve_compromise is False
+        assert adjustment.reason_code == "CONTEXT_ONLY_NOT_INDEPENDENT_ABUSE"
+    # Corroborated abuse supplied by the caller is still preserved.
+    confirmed = ownership_adjustment(decision, EvidenceState.INDEPENDENT_COMPROMISE)
+    assert confirmed.preserve_compromise is True
+    assert confirmed.suppress_self_impersonation is False
+    assert confirmed.reason_code == "INDEPENDENT_COMPROMISE_PRESERVED"
+
+
+def test_die05a_lookup_failure_does_not_create_maliciousness() -> None:
+    failed = OwnershipContext(
+        organization_id=uuid.uuid4(), available=False, unavailable_reason=LOOKUP_FAILED
+    )
+    decision = failed.decision_for("lookup-failed.synthetic.test")
+    assert decision.relationship == "UNKNOWN"
+    assert decision.in_scope is False
+    for state in ("NONE", EvidenceState.NONE, "CREDENTIAL_FORM",
+                  EvidenceState.UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION):
+        adjustment = ownership_adjustment(decision, state)
+        assert adjustment.suppress_self_impersonation is False
+        assert adjustment.preserve_compromise is False
+    assert ownership_adjustment(decision, EvidenceState.INDEPENDENT_COMPROMISE).preserve_compromise
+
 

@@ -1,0 +1,75 @@
+{
+  "checkpoint": "DIE-05A",
+  "result_kind": "synthetic_controlled",
+  "offline": true,
+  "limitations": "Synthetic local records; not internet-scale capacity evidence.",
+  "measurements": {
+    "1000": {
+      "1": {
+        "records_requested": 1000,
+        "observations_parsed": 1000,
+        "normalized": 1000,
+        "brand_matches": 1000,
+        "input_bytes": 227458,
+        "runtime_seconds": 2.2585,
+        "records_per_second": 442.8,
+        "peak_memory_bytes": 8451738,
+        "brand_count": 1,
+        "synthetic": true
+      },
+      "16": {
+        "records_requested": 1000,
+        "observations_parsed": 1000,
+        "normalized": 1000,
+        "brand_matches": 0,
+        "input_bytes": 227458,
+        "runtime_seconds": 15.5253,
+        "records_per_second": 64.4,
+        "peak_memory_bytes": 1979090,
+        "brand_count": 16,
+        "synthetic": true
+      },
+      "64": {
+        "records_requested": 1000,
+        "observations_parsed": 1000,
+        "normalized": 1000,
+        "brand_matches": 0,
+        "input_bytes": 227458,
+        "runtime_seconds": 58.472,
+        "records_per_second": 17.1,
+        "peak_memory_bytes": 2032541,
+        "brand_count": 64,
+        "synthetic": true
+      }
+    },
+    "10000": {
+      "1": {
+        "records_requested": 10000,
+        "observations_parsed": 10000,
+        "normalized": 10000,
+        "brand_matches": 10000,
+        "input_bytes": 2294575,
+        "runtime_seconds": 28.3183,
+        "records_per_second": 353.1,
+        "peak_memory_bytes": 20994583,
+        "brand_count": 1,
+        "synthetic": true
+      },
+      "16": {
+        "records_requested": 10000,
+        "observations_parsed": 10000,
+        "normalized": 10000,
+        "brand_matches": 0,
+        "input_bytes": 2294575,
+        "runtime_seconds": 166.1057,
+        "records_per_second": 60.2,
+        "peak_memory_bytes": 20756199,
+        "brand_count": 16,
+        "synthetic": true
+      }
+    }
+  },
+  "blocked": {
+    "100000": "Not executed: experimental adapter enforces MAX_RECORDS=10000 and MAX_SNAPSHOT_BYTES; larger snapshots require explicit owner-approved configuration and are not silently truncated as complete."
+  }
+}

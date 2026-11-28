@@ -27,6 +27,17 @@ Detection effectiveness and software correctness are separate properties. The se
 
 G0 benchmark credibility → G1 evidence contract → G2 ownership safety → G3 licensed discovery with measured incremental coverage → G4 lineage/idempotency → G5 closed-loop UX → G6 report acceptance → G7 pilot PMF. A failed gate returns the checkpoint to experiment status; no gate is bypassed by marketing need.
 
+## 3a. DIE-05 decomposition (DIE-05A/B/C and DIE-06)
+
+| ID | Objective | Gate | Scope |
+|---|---|---|---|
+| DIE-05A | Offline independent discovery engine, source adapters, matching, equal-budget experiments and acquisition research. | G3-A experimental readiness; no empirical effectiveness claim. | Experimental only; no provider activation. |
+| DIE-05B | Owner-authorized acquisition of real observation snapshots and licensed sources. | G3-B source/license approval. | No live scanning; defined retention and permitted use. |
+| DIE-05C | Comparative real-data evaluation and source selection. | G3-C incremental coverage measured with independent labels. | No production integration. |
+| DIE-06 | Production discovery architecture and intelligent scheduling. | G4 equal-budget production improvement. | Requires G3-C evidence. |
+
+Supporting experimental infrastructure does not close production discovery gaps (DIE-GAP-006/402/406/237).
+
 ## 4. Provisional targets (not approved industry standards)
 
 At least 60% held-out recall, at least 50% precision in the highest-risk tier, and 1–2 false high-priority alerts per brand per day. Each requires an explicit denominator, population definition and business context from DIE-02 before use. Production scoring must not be tuned against these numbers before the benchmark exists.

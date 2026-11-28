@@ -165,4 +165,14 @@ Statuses apply to DIE-03 scope only; an infrastructure prerequisite does not clo
 | DIE-GAP-007, 235 | REMEDIATED — VERIFIED (scope) | DIE-03 containment plus DIE-04 live-mode drop; no synthetic values in live facts. |
 | DIE-GAP-016 | OPEN | Live public DNS validation still requires owner-authorized domain/TXT permission; not attempted. |
 
+## DIE-05A status annotations
+
+Experimental discovery infrastructure does not close production discovery gaps.
+
+| Gap(s) | Status | Note |
+|---|---|---|
+| DIE-GAP-006, 237, 402, 406 | DEFERRED — G3-B/C | Offline adapters and D0/D1/D2 experiments implemented in DIE-05A; no production source integration and no empirical real-data coverage claim. |
+| DIE-GAP-101, 102, 103, 104, 115, 415 | PARTIALLY REMEDIATED | B2 provenance semantics, mutation detection and controlled incremental-coverage measurement improved; held-out labelled data still unavailable. |
+| DIE-GAP-219, 001, 002, 003, 005 | PRESERVED | DIE-04 remediations retained; no DIE-05A regression. |
+
 Total registered gaps: 131

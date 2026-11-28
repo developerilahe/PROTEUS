@@ -1,10 +1,13 @@
 """B2 - independent discovery contract suite.
 
-A domain is an independent discovery only when an observation source introduces
-it (with a traceable source record) and no generation/supply path exists for the
-same canonical entity. Ground-truth positives are never handed to provider
-adapters; there is no licensed discovery source to measure, so real-world
-effectiveness remains BLOCKED.
+A domain is an independent discovery only when an observation source positively
+observes its existence (OBSERVED/HISTORICAL_OBSERVATION, with a traceable source
+record) and no generation/supply/label-seeding path exists for the same canonical
+entity. A negative answer, a failure, a name merely mentioned by an external
+source, or a generated/supplied/label-seeded entity never introduces discovery.
+Ground-truth positives are never handed to provider adapters; there is no
+licensed discovery source to measure, so real-world effectiveness remains
+BLOCKED.
 """
 from __future__ import annotations
 
@@ -29,11 +32,17 @@ BLOCK_REASON = (
 )
 
 INTRODUCING_SOURCE_PREFIX = "obs:"
-INTRODUCING_STATES = frozenset(
-    {"OBSERVED", "HISTORICAL_OBSERVATION", "EXPLICIT_NEGATIVE"}
-)
+# A negative answer confirms absence, not existence; it cannot introduce an entity.
+INTRODUCING_STATES = frozenset({"OBSERVED", "HISTORICAL_OBSERVATION"})
+NEGATIVE_STATES = frozenset({"EXPLICIT_NEGATIVE"})
 NON_INDEPENDENT_PREFIXES = (
     "gen:", "generated:", "supplied:", "seed:", "ground_truth:", "label:",
+)
+# A name appearing in an external feed/report is a mention, not a positive
+# observation that the entity exists. Such mentions are tracked separately from
+# generic unknown provenance so the distinction is auditable.
+MENTION_ONLY_PREFIXES = (
+    "mention:", "external:", "feed:", "reported:", "reputation:",
 )
 
 REASON_INTRODUCED = "OBSERVATION_INTRODUCED"
@@ -41,6 +50,8 @@ REASON_GENERATED = "GENERATED_ONLY"
 REASON_SUPPLIED = "GROUND_TRUTH_SUPPLIED"
 REASON_NO_SOURCE_RECORD = "NO_TRACEABLE_SOURCE_RECORD"
 REASON_FAILED_OBSERVATION = "FAILED_OBSERVATION"
+REASON_NEGATIVE = "NEGATIVE_NOT_DISCOVERY"
+REASON_EXTERNAL_MENTION = "EXTERNAL_MENTION_NOT_OBSERVATION"
 REASON_UNKNOWN_PROVENANCE = "UNKNOWN_PROVENANCE"
 REASON_MIXED_PROVENANCE = "MIXED_GENERATION_AND_OBSERVATION"
 
@@ -51,10 +62,16 @@ def _source_role(record: EvaluationRecord, *, introducing_prefix: str) -> str:
         return REASON_SUPPLIED
     if record.observation_status == "GENERATED_ONLY":
         return REASON_GENERATED
+    if "mention" in source or any(
+        source.startswith(prefix) for prefix in MENTION_ONLY_PREFIXES
+    ):
+        return REASON_EXTERNAL_MENTION
     if not source.startswith(introducing_prefix):
         return REASON_UNKNOWN_PROVENANCE
     if not record.source_record_id:
         return REASON_NO_SOURCE_RECORD
+    if record.observation_status in NEGATIVE_STATES:
+        return REASON_NEGATIVE
     if record.observation_status not in INTRODUCING_STATES:
         return REASON_FAILED_OBSERVATION
     return REASON_INTRODUCED
@@ -145,6 +162,25 @@ def _contract_records() -> dict[str, list[EvaluationRecord]]:
         "no_source_record": [
             record("c7", "untraceable.example.test", OBSERVATION_SOURCE, "OBSERVED", None)
         ],
+        "explicit_negative_not_introduced": [
+            record("c8", "nx.example.test", OBSERVATION_SOURCE, "EXPLICIT_NEGATIVE", "sr-9")
+        ],
+        "external_mention_not_introduced": [
+            record("c9", "mentioned.example.test", "external:ct-mention", "OBSERVED", "sr-10")
+        ],
+        "obs_prefixed_mention_not_introduced": [
+            record("c9b", "observed-mention.example.test", "obs:ct-mention", "OBSERVED", "sr-14")
+        ],
+        "label_seeded_not_introduced": [
+            record("c10", "label-seed.example.test", "label:fixture", "OBSERVED", "sr-11")
+        ],
+        "generated_source_with_observed_status": [
+            record("c11", "gen-labeled.example.test", GENERATION_SOURCE, "OBSERVED", "sr-12")
+        ],
+        "historical_observation_introduced": [
+            record("c12", "historic.example.test", OBSERVATION_SOURCE,
+                   "HISTORICAL_OBSERVATION", "sr-13")
+        ],
         "empty_input": [],
     }
 
@@ -157,6 +193,12 @@ _CONTRACT_EXPECTED: dict[str, list[str]] = {
     "failed_observation": [],
     "duplicate_observation": ["dup.example.test"],
     "no_source_record": [],
+    "explicit_negative_not_introduced": [],
+    "external_mention_not_introduced": [],
+    "obs_prefixed_mention_not_introduced": [],
+    "label_seeded_not_introduced": [],
+    "generated_source_with_observed_status": [],
+    "historical_observation_introduced": ["historic.example.test"],
     "empty_input": [],
 }
 
@@ -210,7 +252,9 @@ def run(records: list[EvaluationRecord], **kwargs: Any) -> dict[str, Any]:
         "contract": {
             "introducing_source_prefix": introducing_prefix,
             "introducing_states": sorted(INTRODUCING_STATES),
+            "negative_states": sorted(NEGATIVE_STATES),
             "non_independent_prefixes": list(NON_INDEPENDENT_PREFIXES),
+            "mention_only_prefixes": list(MENTION_ONLY_PREFIXES),
             "requires_source_record_id": True,
             "deduplicate_by": "canonical_entity",
         },

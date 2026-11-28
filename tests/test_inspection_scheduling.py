@@ -123,6 +123,7 @@ def controlled(monkeypatch: pytest.MonkeyPatch, tmp_path: Any):
     fixture_path = tmp_path / "inspection_fixture.json"
     fixture_path.write_text(json.dumps(mapping), encoding="utf-8")
     monkeypatch.setenv("PROTEUS_INSPECTION_FIXTURE", str(fixture_path))
+    monkeypatch.setenv("PROTEUS_INSPECTION_FIXTURE_ENABLED", "1")
     monkeypatch.setenv("PROTEUS_ENV", "development")
     try:
         yield SimpleNamespace(
@@ -399,6 +400,19 @@ async def test_generated_only_and_invalid_identity_untouched(controlled) -> None
         assert controlled.counters == {}
     finally:
         await service.stop()
+
+
+def test_fixture_requires_explicit_authorization_and_rejects_staging(controlled, monkeypatch) -> None:
+    monkeypatch.delenv("PROTEUS_INSPECTION_FIXTURE_ENABLED", raising=False)
+    with pytest.raises(FixturePolicyError):
+        load_inspection_fixture()
+    monkeypatch.setenv("PROTEUS_INSPECTION_FIXTURE_ENABLED", "1")
+    monkeypatch.setenv("PROTEUS_ENV", "staging")
+    with pytest.raises(FixturePolicyError):
+        load_inspection_fixture()
+    # Dependency injection is the preferred controlled-test path.
+    monkeypatch.setenv("PROTEUS_ENV", "development")
+    assert load_inspection_fixture(path=controlled.fixture_path)
 
 
 @pytest.mark.asyncio
