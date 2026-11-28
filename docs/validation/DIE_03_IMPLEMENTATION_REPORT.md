@@ -1,6 +1,6 @@
 # DIE-03 — Canonical Identity and Evidence Integrity Implementation Report
 
-Initial SHA: `3ca4ecc48bda349b4a75b17bdb8bc39377039a67`. Final SHA recorded in the checkpoint response. Production detection algorithms, scoring weights, verification budgets, provider integrations, database schema and deployment configuration were not changed. Deployment paused; shared Neon, live scanning, new providers and paid subscriptions were not used.
+Initial SHA: `3ca4ecc48bda349b4a75b17bdb8bc39377039a67`. A concurrent teammate docs/UI commit (`bfa40895`) was merged normally and its changes preserved; all validations were re-run on the merged tree. Final SHA recorded in the checkpoint response. Production detection algorithms, scoring weights, verification budgets, provider integrations, database schema and deployment configuration were not changed. Deployment paused; shared Neon, live scanning, new providers and paid subscriptions were not used.
 
 ## 1. Scope and outcome
 
