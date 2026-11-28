@@ -24,6 +24,26 @@ def _iso(dt: datetime) -> str:
     return dt.replace(microsecond=0).isoformat()
 
 
+# DIE-03 provenance vocabulary. Synthetic/fixture-derived values are display
+# artifacts: they are never collected observations, never eligible for live
+# risk/confidence, and never evidence for an AI explanation or an export.
+SYNTHETIC_PROVENANCE = "synthetic / not collected"
+FIXTURE_PROVENANCE = "offline fixture / not collected"
+OBSERVED_PROVENANCE = "collected observation"
+EXTERNAL_LOOKUP_PROVENANCE = "external lookup suggestion / not collected"
+NOT_COLLECTED = "NOT COLLECTED"
+
+
+def _display_only_basis(field: str) -> dict:
+    """Explicit per-field provenance for a synthetic display value."""
+    return {
+        "field": field,
+        "collection_status": NOT_COLLECTED,
+        "provenance": SYNTHETIC_PROVENANCE,
+        "eligible_for_evidence": False,
+    }
+
+
 def get_brand_dna(brand: str, finding: Finding, scan_pass: int) -> dict | None:
     facts = finding.facts
     if not facts or not facts.is_live:
@@ -43,6 +63,22 @@ def get_brand_dna(brand: str, finding: Finding, scan_pass: int) -> dict | None:
         # Display-only heuristic: never evidence of observed page content.
         "basis": "deterministic heuristic (display only; not observed)",
         "synthetic": True,
+        "collection_status": NOT_COLLECTED,
+        "eligible_for_evidence": False,
+        "provenance": SYNTHETIC_PROVENANCE,
+        # No page capture was compared to a brand reference, so none of these
+        # fields may be presented as a collected observation.
+        "field_basis": {
+            "logo_match": _display_only_basis("logo_match"),
+            "visual_match": _display_only_basis("visual_match"),
+            "login_form": _display_only_basis("login_form"),
+            "similarity_pct": _display_only_basis("similarity_pct"),
+        },
+        "match_status": {
+            "logo_match": NOT_COLLECTED,
+            "visual_match": NOT_COLLECTED,
+            "login_form": NOT_COLLECTED,
+        },
     }
 
 
@@ -71,6 +107,8 @@ def get_drift_status(finding: Finding, scan_pass: int) -> tuple[bool, dict | Non
         "observed_at": _now().date().isoformat(),
         "basis": "observed DNS history",
         "synthetic": False,
+        "collection_status": "OBSERVED",
+        "provenance": OBSERVED_PROVENANCE,
     }
 
 
@@ -128,6 +166,12 @@ def get_historical_timeline(finding: Finding) -> list[dict]:
             "valid_to": facts.tls_not_after,
         })
 
+    for event in events:
+        # Historical evidence is always labelled with its temporal status; a
+        # certificate validity window is metadata, not a collection time.
+        event["temporal_status"] = "historical observation"
+        event["collection_status"] = "OBSERVED"
+        event["provenance"] = OBSERVED_PROVENANCE
     return sorted(events, key=lambda e: e["time"])
 
 
@@ -148,6 +192,10 @@ def _news_items(brand: str, finding: Finding) -> list[dict]:
             ),
             "date": _iso(now - timedelta(days=1 + _h(domain + "n1", 6))),
             "link": search,
+            "link_kind": EXTERNAL_LOOKUP_PROVENANCE,
+            "provenance": SYNTHETIC_PROVENANCE,
+            "collection_status": NOT_COLLECTED,
+            "synthetic": True,
         },
         {
             "source": "PROTEUS Brand Watch",
@@ -161,6 +209,10 @@ def _news_items(brand: str, finding: Finding) -> list[dict]:
             ),
             "date": _iso(now - timedelta(days=4 + _h(domain + "n2", 9))),
             "link": search,
+            "link_kind": EXTERNAL_LOOKUP_PROVENANCE,
+            "provenance": SYNTHETIC_PROVENANCE,
+            "collection_status": NOT_COLLECTED,
+            "synthetic": True,
         },
     ]
     return items
@@ -219,11 +271,20 @@ def _osint_links(brand: str, finding: Finding) -> dict[str, list[dict]]:
 
 
 def get_osint_intel(brand: str, finding: Finding, online: bool) -> dict:
+    intel = [] if online else _news_items(brand, finding)
     return {
-        "intel": [] if online else _news_items(brand, finding),
+        "intel": intel,
         "links": _osint_links(brand, finding),
         "live_enrich_requested": bool(online),
         "source": finding.facts.source if finding.facts else "NO DATA",
+        # No OSINT provider is queried by PROTEUS here. Every link is an
+        # outbound lookup suggestion; modeled rows are explicitly synthetic.
+        "provenance": SYNTHETIC_PROVENANCE if intel else EXTERNAL_LOOKUP_PROVENANCE,
+        "collection_status": NOT_COLLECTED,
+        "collected_sources": [],
+        "links_are_external_lookups": True,
+        "synthetic": bool(intel),
+        "osint_query_status": "NOT_QUERIED",
     }
 
 
@@ -337,6 +398,18 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
         },
     ]
 
+    # None of these named services was queried. A row is an outbound link plus
+    # a fixture-derived hint, never a collected OSINT result or evidence.
+    for section in sections:
+        for source in section["sources"]:
+            source["tag"] = "EXTERNAL LOOKUP (NOT COLLECTED)"
+            source["collection_status"] = NOT_COLLECTED
+            source["link_kind"] = "external_lookup"
+            source["eligible_for_evidence"] = False
+            source["conclusion"] = (
+                f"NOT COLLECTED — {source['conclusion']} (fixture-derived hint)"
+            )
+
     conclusions = {
         "registered": "Registered" if registered else "Unregistered / no record",
         "resolves": "Resolves" if resolves else "Unresolved",
@@ -345,8 +418,12 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
         "phishing_evidence": phishing_evidence,
         "malware_evidence": malware_evidence,
         "brand_impersonation": f"Yes — similarity {finding.similarity_pct}%, technique {finding.candidate.technique.replace('_', ' ').title()}",
-        "login_form_observed": "Yes (fixture model)" if has_login else "No",
-        "similar_logo_observed": "Yes (fixture model)" if has_logo else "No",
+        "login_form_observed": (
+            "NOT COLLECTED (fixture model only)" if has_login else NOT_COLLECTED
+        ),
+        "similar_logo_observed": (
+            "NOT COLLECTED (fixture model only)" if has_logo else NOT_COLLECTED
+        ),
         "shared_infrastructure": (
             f"Likely — {facts.infra_role} (shared-hosting/CDN caveat applies)"
             if shared_infra else "Not indicated"
@@ -354,7 +431,20 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
         "suspicious_redirects": redirects,
     }
 
-    return {"sections": sections, "conclusions": conclusions}
+    return {
+        "sections": sections,
+        "conclusions": conclusions,
+        "conclusion_provenance": {
+            "basis": "lexical/fixture heuristics; no OSINT source was queried",
+            "collection_status": NOT_COLLECTED,
+            "provenance": FIXTURE_PROVENANCE,
+        },
+        "collection_status": NOT_COLLECTED,
+        "collected_sources": [],
+        "links_are_external_lookups": True,
+        "synthetic": True,
+        "provenance": FIXTURE_PROVENANCE,
+    }
 
 
 def build_geo_data(
@@ -376,9 +466,10 @@ def build_geo_data(
             "coords": [(lon + 180.0) / 360.0, (90.0 - lat) / 180.0],
             "count": 0, "threats": 0, "asns": set(), "domains": [],
             "evidence_tier_counts": {}, "assessment_versions": set(),
-            "modern_tiers": [],
+            "modern_tiers": [], "sources": set(),
         })
         g["count"] += 1
+        g["sources"].add(facts.source or "UNKNOWN")
         if f.tier in ("CRITICAL", "HIGH"):
             g["threats"] += 1
 
@@ -414,6 +505,14 @@ def build_geo_data(
                     if g["modern_tiers"] else None
                 ),
                 "assessment_versions": sorted(g["assessment_versions"]),
+                # The country code is fixture-derived when it comes from
+                # OFFLINE FIXTURE facts; it is not a collected geolocation.
+                "country_provenance": (
+                    FIXTURE_PROVENANCE if g["sources"] == {"OFFLINE FIXTURE"}
+                    else OBSERVED_PROVENANCE if g["sources"] == {"LIVE PUBLIC"}
+                    else "mixed fixture/live sources"
+                ),
+                "synthetic_country": g["sources"] == {"OFFLINE FIXTURE"},
                 "threat_tier_basis": (
                     "evidence_aware"
                     if g["assessment_versions"] == {"cp91d-1"}
@@ -1052,7 +1151,13 @@ def calculate_aggregate_impact(findings: list[Finding]) -> dict:
         "exposure_high": f"${high:,}",
         "defensive_cost": f"${(low // 3):,}",
         "note": (
-            "Modeled business impact derived from candidate volume, liveness, "
-            "and tier distribution. Not a verified financial loss figure."
+            "Hypothetical modeled planning range derived from candidate volume, "
+            "liveness and tier distribution. Not a verified or calibrated "
+            "financial loss figure."
         ),
+        "is_modeled_estimate": True,
+        "synthetic": True,
+        "collection_status": NOT_COLLECTED,
+        "provenance": SYNTHETIC_PROVENANCE,
+        "exposure_basis": "uncalibrated hypothetical estimate (not observed)",
     }

@@ -19,7 +19,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
     exposure_low: '$120K',
     exposure_high: '$680K',
     defensive_cost: '$4.2K',
-    note: 'Illustrative example data. Not a live scan and not observed intelligence.',
+    note: 'Illustrative example data with hypothetical modeled exposure ranges. Not a live scan, not observed intelligence, and not a calibrated financial estimate.',
   },
   geo: [
     {
@@ -306,7 +306,8 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
         visual_match: true,
         matched_phrases: ['Sign in to your account', 'Example Portal Verification'],
         scan_pass: 2,
-        basis: 'Live DOM inspection',
+        basis: 'Synthetic fixture heuristic (not collected; display only)',
+        synthetic: true,
       },
       drift: true,
       drift_data: {
@@ -314,6 +315,8 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
         after: 'Moved behind Cloudflare edge with live credential login form (104.21.48.112)',
         first_seen: '2026-11-12T08:00:00Z',
         observed_at: '2026-11-21T09:14:52Z',
+        basis: 'Synthetic fixture history (not collected; display only)',
+        synthetic: true,
       },
       inspection: {
         domain: 'examp1e-login.com',
@@ -370,7 +373,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
       business_impact: {
         impact_level: 'HIGH',
         harm_categories: ['Customer Credential Theft', 'Account Takeover'],
-        financial_exposure_level: 'HIGH',
+        financial_exposure_level: 'HIGH (hypothetical estimate)',
         reputation_damage_potential: 'HIGH',
         affected_stakeholders: ['Retail & Enterprise Customers', 'Fraud Operations'],
         recommended_remediation: [
@@ -493,6 +496,8 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
         visual_match: true,
         matched_phrases: ['Example Security Notice'],
         scan_pass: 2,
+        basis: 'Synthetic fixture heuristic (not collected; display only)',
+        synthetic: true,
       },
       drift: false,
       drift_data: null,
@@ -504,7 +509,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
       business_impact: {
         impact_level: 'HIGH',
         harm_categories: ['Spear Phishing', 'Executive Spoofing'],
-        financial_exposure_level: 'MEDIUM-HIGH',
+        financial_exposure_level: 'MEDIUM-HIGH (hypothetical estimate)',
         reputation_damage_potential: 'HIGH',
         affected_stakeholders: ['Customers', 'Corporate Mail Security'],
         recommended_remediation: [
@@ -618,6 +623,8 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
         after: 'Live A record 45.142.212.90 (DE) + newly issued Let’s Encrypt TLS',
         first_seen: '2026-11-01T12:00:00Z',
         observed_at: '2026-11-21T09:14:54Z',
+        basis: 'Synthetic fixture history (not collected; display only)',
+        synthetic: true,
       },
       inspection: null,
       confidence_score: 86,
@@ -627,7 +634,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
       business_impact: {
         impact_level: 'MEDIUM-HIGH',
         harm_categories: ['Pre-Attack Phishing Staging'],
-        financial_exposure_level: 'MEDIUM',
+        financial_exposure_level: 'MEDIUM (hypothetical estimate)',
         reputation_damage_potential: 'HIGH',
         affected_stakeholders: ['SOC Operations', 'Brand Protection'],
         recommended_remediation: [
@@ -734,7 +741,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
       business_impact: {
         impact_level: 'MEDIUM',
         harm_categories: ['Lookalike Portal Confusion'],
-        financial_exposure_level: 'MEDIUM',
+        financial_exposure_level: 'MEDIUM (hypothetical estimate)',
         reputation_damage_potential: 'MEDIUM',
         affected_stakeholders: ['Customer Support', 'Security Operations'],
         recommended_remediation: ['Review GoDaddy registration and monitor web changes'],
@@ -824,7 +831,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
       business_impact: {
         impact_level: 'MEDIUM',
         harm_categories: ['Tech Support Impersonation'],
-        financial_exposure_level: 'LOW-MEDIUM',
+        financial_exposure_level: 'LOW-MEDIUM (hypothetical estimate)',
         reputation_damage_potential: 'MEDIUM',
         affected_stakeholders: ['Customer Care'],
         recommended_remediation: ['Track DNS and HTTP content for support scam activity'],
@@ -914,7 +921,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
       business_impact: {
         impact_level: 'MEDIUM',
         harm_categories: ['Invoice Fraud'],
-        financial_exposure_level: 'MEDIUM',
+        financial_exposure_level: 'MEDIUM (hypothetical estimate)',
         reputation_damage_potential: 'MEDIUM',
         affected_stakeholders: ['Finance & Accounts Receivable'],
         recommended_remediation: ['Keep under continuous drift watch'],

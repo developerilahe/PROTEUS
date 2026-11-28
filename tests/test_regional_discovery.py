@@ -28,10 +28,10 @@ ENGLISH_LURES = ("login", "secure", "payment", "verify", "account", "portal", "a
 @pytest.mark.parametrize(
     "domain, expected",
     [
-        # Regional suffixes are intentionally no longer multi-part public suffixes.
-        ("bank.com.az", "com.az"),
-        ("portal.gov.az", "gov.az"),
-        ("shop.bank.com.az", "com.az"),
+        # DIE-03: authoritative PSL lists com.az and gov.az as ICANN suffixes.
+        ("bank.com.az", "bank.com.az"),
+        ("portal.gov.az", "portal.gov.az"),
+        ("shop.bank.com.az", "bank.com.az"),
         # Generic registrable-domain behavior is unchanged.
         ("pashabank.az", "pashabank.az"),
         ("example.com", "example.com"),
@@ -48,6 +48,7 @@ def test_regional_suffix_simplification(domain, expected):
         ("secure-payment.com", "secure"),
         ("verify-account.com", "verify"),
         ("portal-auth.com", "portal"),
+        ("mygov-login.gov.az", "login"),
     ],
 )
 def test_english_lure_detection(domain, expected_lure):
@@ -62,7 +63,6 @@ def test_english_lure_detection(domain, expected_lure):
         "bank-giris.az",
         "service-proverka.ru",
         "service-oplata.ru",
-        "mygov-login.gov.az",  # regional suffix removal drops the labelled subdomain
     ],
 )
 def test_removed_regional_lure_detection(domain):

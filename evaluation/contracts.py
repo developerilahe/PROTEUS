@@ -10,6 +10,15 @@ from typing import Any
 
 NORMALIZER_VERSION = "die02-normalizer-v1"
 
+# DIE-03 additive version markers. Defaults keep every DIE-02 record at v1;
+# no existing field or validation rule is changed.
+CONTRACT_VERSION_V1 = "die02-contract-v1"
+CONTRACT_VERSION_V2 = "die03-contract-v2"
+METRIC_VERSION_V1 = "die02-metrics-v1"
+METRIC_VERSION_V2 = "die03-metrics-v2"
+TEMPORAL_POLICY_VERSION = "die03-temporal-policy-v1"
+LEAKAGE_POLICY_VERSION = "die03-leakage-policy-v1"
+
 BRAND_ASSOCIATION = {
     "ASSOCIATED", "NOT_ASSOCIATED", "AMBIGUOUS", "UNKNOWN"
 }
@@ -63,6 +72,9 @@ class EvaluationRecord:
     content_hash: str | None = None
     version: str = "1.0"
     normalizer_version: str = NORMALIZER_VERSION
+    contract_version: str = CONTRACT_VERSION_V1
+    metric_version: str = METRIC_VERSION_V1
+    temporal_policy_version: str = TEMPORAL_POLICY_VERSION
 
     def __post_init__(self) -> None:
         if self.entity_type not in ENTITY_TYPES:

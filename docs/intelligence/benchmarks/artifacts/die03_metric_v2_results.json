@@ -1,0 +1,211 @@
+{
+  "b4": {
+    "adapter_label": "production:core.intelligence",
+    "case_count": 16,
+    "expected_source": "independent fixture assertions encoded in CONTROLLED_PROVIDER_CASES",
+    "mutation_case_count": 3,
+    "mutation_detection_rate": {
+      "aggregation": "micro",
+      "denominator": 3,
+      "denominator_policy": "deliberate adapter mapping-error mutations that the benchmark detected",
+      "extra": {},
+      "metric_version": "die03-metrics-v2",
+      "name": "mutation_detection_rate",
+      "numerator": 3.0,
+      "undefined_reason": "",
+      "unit": "controlled-provider-case",
+      "value": 1.0
+    },
+    "policy_version": "die03-b4-adapter-mapping-v1",
+    "regular_case_count": 13,
+    "semantic_correctness_v2": {
+      "aggregation": "micro",
+      "denominator": 13,
+      "denominator_policy": "controlled non-mutation cases with all five independently asserted fields matching",
+      "extra": {},
+      "metric_version": "die03-metrics-v2",
+      "name": "semantic_correctness_v2",
+      "numerator": 13.0,
+      "undefined_reason": "",
+      "unit": "controlled-provider-case",
+      "value": 1.0
+    },
+    "status": "PASS"
+  },
+  "b8_reconciliation": {
+    "adapter_difference_count": 7,
+    "budget_exhausted": 480,
+    "findings_emitted": 0,
+    "generated": 496,
+    "selected_without_observations": 16,
+    "source_artifact": "docs/intelligence/benchmarks/artifacts/synthetic_all_suites.json (unmodified)"
+  },
+  "denominators": {
+    "macro_average_v2": {
+      "aggregation": "macro",
+      "denominator": 3,
+      "denominator_policy": "unweighted mean of defined groups; undefined groups are reported, not imputed",
+      "extra": {},
+      "metric_version": "die03-metrics-v2",
+      "name": "macro_average_v2",
+      "numerator": 2.0,
+      "undefined_reason": "",
+      "unit": "brand",
+      "value": 0.75
+    },
+    "note": "Unlabelled candidates are neither FP nor TN; macro/micro and classified-only/end-to-end are reported separately.",
+    "precision_at_k_v2_requested_k": {
+      "aggregation": "micro",
+      "denominator": 5,
+      "denominator_policy": "requested K; unreturned slots are treated as non-relevant",
+      "extra": {
+        "denominator_policy": "requested_k",
+        "k": 5,
+        "returned_count": 2,
+        "shortfall": 3
+      },
+      "metric_version": "die03-metrics-v2",
+      "name": "precision@5",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "retrieved-entity",
+      "value": 0.2
+    },
+    "precision_at_k_v2_returned": {
+      "aggregation": "micro",
+      "denominator": 2,
+      "denominator_policy": "number actually returned, capped at K; shortfall is not penalised",
+      "extra": {
+        "denominator_policy": "returned",
+        "k": 5,
+        "returned_count": 2,
+        "shortfall": 3
+      },
+      "metric_version": "die03-metrics-v2",
+      "name": "precision@5",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "retrieved-entity",
+      "value": 0.5
+    },
+    "precision_labelled_v2": {
+      "aggregation": "classified-only",
+      "denominator": 1,
+      "denominator_policy": "labelled positive decisions only (tp + fp); unlabelled candidates excluded",
+      "extra": {
+        "note": "unlabelled candidates are never counted as FP or TN",
+        "unlabelled_excluded": 1
+      },
+      "metric_version": "die03-metrics-v2",
+      "name": "precision_labelled_v2",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "labelled-decision",
+      "value": 1.0
+    },
+    "recall_classified_v2": {
+      "aggregation": "classified-only",
+      "denominator": 2,
+      "denominator_policy": "positives that reached a classification decision (tp + fn)",
+      "extra": {
+        "excludes": "abstained, unclassified and end-to-end losses"
+      },
+      "metric_version": "die03-metrics-v2",
+      "name": "recall_classified_v2",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "classified-positive",
+      "value": 0.5
+    },
+    "recall_end_to_end_v2": {
+      "aggregation": "end-to-end",
+      "denominator": 44,
+      "denominator_policy": "all eligible positives, including abstained/unclassified/lost positives",
+      "extra": {
+        "classified_only_numerator": 1
+      },
+      "metric_version": "die03-metrics-v2",
+      "name": "recall_end_to_end_v2",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "eligible-positive",
+      "value": 0.022727272727272728
+    },
+    "wilson_interval_v2": {
+      "applicability": "binary-proportion-only",
+      "lower": 0.004023148385637013,
+      "metric_version": "die03-metrics-v2",
+      "name": "wilson_interval_v2",
+      "successes": 1,
+      "total": 44,
+      "undefined_reason": "",
+      "upper": 0.11807979131537633
+    }
+  },
+  "generated_at_utc": "2026-11-28T17:52:57+00:00",
+  "generated_by": "evaluation metrics v2 (offline, controlled fixtures only)",
+  "historical_artifacts_modified": false,
+  "leakage": {
+    "policy_version": "die03-leakage-policy-v1"
+  },
+  "live_collection_claimed": false,
+  "metric_version": "die03-metrics-v2",
+  "mrr": {
+    "hit_rank_stats": {
+      "max_rank": 49,
+      "mean_rank": 49.0,
+      "metric_version": "die03-metrics-v2",
+      "min_rank": 49,
+      "name": "hit_rank_stats",
+      "per_positive": [
+        {
+          "first_rank": 49,
+          "positive_id": "r49",
+          "query_id": "q1",
+          "retrieved": true
+        }
+      ],
+      "retrieved_positives": 1,
+      "total_positives": 1,
+      "undefined_reason": "",
+      "unit": "positive-retrieval",
+      "unretrieved_positives": 0
+    },
+    "mrr_v1_legacy": {
+      "denominator": 49,
+      "name": "mrr_v1_legacy",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 0.02040816326530612
+    },
+    "mrr_v2_query_level": {
+      "aggregation": "macro",
+      "denominator": 2,
+      "denominator_policy": "all eligible brand/positive queries (zero-hit queries included as 0)",
+      "extra": {
+        "per_query": [
+          {
+            "first_relevant_rank": 49,
+            "query_id": "q1",
+            "reciprocal_contribution": 0.02040816326530612
+          },
+          {
+            "first_relevant_rank": null,
+            "query_id": "q2",
+            "reciprocal_contribution": 0.0
+          }
+        ]
+      },
+      "metric_version": "die03-metrics-v2",
+      "name": "mrr_v2_query_level",
+      "numerator": 0.02040816326530612,
+      "undefined_reason": "",
+      "unit": "query",
+      "value": 0.01020408163265306
+    },
+    "note": "v1 legacy reproduces the single 0.0204 hit; v2 is a macro mean over eligible queries with zero-hit queries contributing 0."
+  },
+  "offline": true,
+  "provider_calls": 0,
+  "schema": "die03-metric-v2-results-v1"
+}

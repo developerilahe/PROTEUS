@@ -99,5 +99,5 @@ def test_subdomain_uses_registrable_domain():
         NoopResolver(),
     )
 
-    # Main intentionally treats .az as a single-label public suffix (d668cf2).
-    assert status.registrable == "com.az"
+    # DIE-03: com.az is an ICANN public suffix in the pinned PSL.
+    assert status.registrable == "example.com.az"

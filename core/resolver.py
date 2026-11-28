@@ -84,6 +84,40 @@ _ISSUERS: tuple[str, ...] = (
 )
 
 
+# DIE-03: explicit provenance for the values synthesized by ``_enrich``.
+# These fields are deterministic fixture artifacts, never collected telemetry,
+# and must never satisfy a live evidence or risk/confidence requirement.
+FIXTURE_SOURCE = "OFFLINE FIXTURE"
+LIVE_SOURCE = "LIVE PUBLIC"
+FIXTURE_SYNTHETIC_FIELDS: tuple[str, ...] = (
+    "asn", "asn_org", "country", "region", "netblock", "infra_role", "rdns",
+    "abuse_contact", "past_ips", "created_days_ago", "tls_issuer",
+    "tls_not_before", "tls_not_after", "tls_fingerprint", "tls_sans",
+)
+FIXTURE_FIELD_PROVENANCE: dict[str, object] = {
+    "source": FIXTURE_SOURCE,
+    "collection_status": "NOT COLLECTED",
+    "eligible_for_evidence": False,
+    "synthetic_fields": FIXTURE_SYNTHETIC_FIELDS,
+}
+
+
+def fixture_field_provenance(field: str) -> dict:
+    """Return an explicit, non-evidence provenance label for a fixture field."""
+    return {
+        "field": field,
+        "synthetic": field in FIXTURE_SYNTHETIC_FIELDS,
+        "collection_status": "NOT COLLECTED",
+        "eligible_for_evidence": False,
+        "provenance": FIXTURE_SOURCE,
+    }
+
+
+def is_synthetic_facts(facts: DnsFacts | None) -> bool:
+    """True when facts came from a fixture instead of a live collection."""
+    return facts is not None and (facts.source != LIVE_SOURCE or facts.dns_status == "fixture")
+
+
 def _h(value: str, mod: int) -> int:
     return int(hashlib.sha256(value.encode("utf-8")).hexdigest(), 16) % mod
 
@@ -166,7 +200,12 @@ class DynamicResolver:
         enrichment = self.lookup_enrichment(domain, registrable)
         if self._fixture is not None:
             return self._fixture.lookup(registrable), enrichment
-        return _live_facts(enrichment), enrichment
+        facts = _live_facts(enrichment)
+        # DIE-03 containment: a synthetic/fixture fallback can never be
+        # returned by a live resolver. Missing live data stays missing.
+        if is_synthetic_facts(facts):
+            return None, enrichment
+        return facts, enrichment
 
     def lookup_enrichment(self, domain: str, registrable: str | None = None) -> DomainEnrichment:
         registrable = registrable or registrable_domain(domain)
@@ -424,6 +463,12 @@ def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
 
 
 def _enrich(registrable: str, data: dict) -> DnsFacts:
+    """Build OFFLINE FIXTURE facts only.
+
+    Every field not present in the fixture file is synthesized from a hash
+    (ASN/org/country/rDNS/TLS/past_ips included). FIXTURE_FIELD_PROVENANCE
+    labels them as not collected; they are never live evidence.
+    """
     now = _now()
     seed = registrable.lower()
     h = _h(seed, 1_000_003)

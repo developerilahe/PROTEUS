@@ -7,6 +7,12 @@ from pathlib import Path
 
 import idna
 
+from .identity import (
+    POLICY_VERSION as IDENTITY_POLICY_VERSION,
+    ValidationStatus,
+    parse_domain_identity,
+)
+
 
 # Known multi-label public suffixes.
 # This is a practical starter list, not a complete Public Suffix List.
@@ -109,13 +115,25 @@ def has_mixed_script(label: str) -> bool:
 
 
 def normalize(domain: str) -> str:
-    """Apply basic Unicode normalization to a domain."""
+    """Display-oriented normalization (legacy-compatible).
+
+    The authoritative identity is :func:`canonical_identity`; this helper keeps
+    its historical permissive behavior for existing callers and UI display.
+    """
     if not domain:
         return domain
 
     domain = domain.strip().rstrip(".").lower()
 
     return unicodedata.normalize("NFC", domain)
+
+
+def canonical_identity(domain: str) -> "object | None":
+    """Return the authoritative typed identity when the input validates."""
+    from .identity import DomainIdentity
+
+    identity = parse_domain_identity(domain.strip())
+    return identity if identity.validation is ValidationStatus.VALID else None
 
 
 def to_ascii_label(label: str) -> str:
@@ -190,7 +208,15 @@ def from_ascii_label(label: str) -> str:
 
 
 def to_ascii(domain: str) -> str:
-    """Convert a domain to its ASCII/IDNA representation."""
+    """Convert a domain to ASCII using the authoritative identity policy.
+
+    Invalid inputs keep the legacy label-wise behavior for compatibility; they
+    are never treated as validated identities by :func:`canonical_identity`.
+    """
+    identity = parse_domain_identity(domain.strip())
+    if identity.validation in (ValidationStatus.VALID, ValidationStatus.UNKNOWN_SUFFIX):
+        return identity.canonical_hostname
+
     domain = normalize(domain)
 
     if not domain:
@@ -216,14 +242,21 @@ def from_ascii(domain: str) -> str:
 
 
 def registrable_domain(domain: str) -> str:
-    """Extract the registrable domain using the known suffix list."""
+    """Extract the ICANN registrable domain using the pinned PSL snapshot."""
+    identity = parse_domain_identity(domain.strip())
+    if identity.validation in (ValidationStatus.VALID, ValidationStatus.UNKNOWN_SUFFIX):
+        if identity.icann_registrable_domain:
+            return identity.icann_registrable_domain
+
     domain = normalize(domain)
 
     if not domain:
         return domain
 
-    # Use ASCII form for consistent suffix matching.
-    ascii_domain = to_ascii(domain)
+    # Legacy fallback for malformed inputs that cannot form an identity.
+    ascii_domain = ".".join(
+        to_ascii_label(label) for label in domain.split(".") if label
+    )
     labels = [label for label in ascii_domain.split(".") if label]
 
     if len(labels) < 2:

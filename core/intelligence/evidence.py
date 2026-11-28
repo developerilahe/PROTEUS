@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Iterable, Mapping
 
 from core.normalize import to_ascii
 from core.verification import EvidencePolarity
+
+if TYPE_CHECKING:
+    from .conflicts import ConflictRecord
 
 MAX_VALUE_CHARS = 256
 MAX_REF_CHARS = 256
@@ -34,6 +37,7 @@ class EvidenceType(str, Enum):
     HTTP_RESPONSE = "HTTP_RESPONSE"
     WEBSITE_INSPECTION = "WEBSITE_INSPECTION"
     IP_INFRASTRUCTURE = "IP_INFRASTRUCTURE"
+    OWNERSHIP_VERIFICATION = "OWNERSHIP_VERIFICATION"
 
 
 class VerificationDimension(str, Enum):
@@ -67,6 +71,141 @@ class ContradictionKind(str, Enum):
     TEMPORAL_EVOLUTION = "TEMPORAL_EVOLUTION"
 
 
+# DIE-03: independent, machine-readable dimensions. They are deliberately
+# separate enums: none of them can be reconstructed from another one.
+class CollectionOutcome(str, Enum):
+    """What happened to the collection attempt, independent of its meaning."""
+
+    SUCCESS_WITH_VALUE = "SUCCESS_WITH_VALUE"
+    SUCCESS_WITHOUT_VALUE = "SUCCESS_WITHOUT_VALUE"
+    FAILED = "FAILED"
+    UNAVAILABLE = "UNAVAILABLE"
+    NOT_ATTEMPTED = "NOT_ATTEMPTED"
+    POLICY_BLOCKED = "POLICY_BLOCKED"
+    UNSUPPORTED = "UNSUPPORTED"
+
+
+class ObservationPolarity(str, Enum):
+    """What an observation says, independent of how it was collected."""
+
+    POSITIVE = "POSITIVE"
+    NEGATIVE = "NEGATIVE"
+    INCONCLUSIVE = "INCONCLUSIVE"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class ObservationFreshness(str, Enum):
+    """Contract-level freshness; finer expiry reasons live in freshness.py."""
+
+    CURRENT = "CURRENT"
+    STALE = "STALE"
+    HISTORICAL = "HISTORICAL"
+    UNKNOWN = "UNKNOWN"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class Provenance(str, Enum):
+    """How an observation came to be, never inferred from a provider name."""
+
+    DIRECT_OBSERVATION = "DIRECT_OBSERVATION"
+    PROVIDER_REPORTED = "PROVIDER_REPORTED"
+    DERIVED = "DERIVED"
+    INFERRED = "INFERRED"
+    GENERATED_HYPOTHESIS = "GENERATED_HYPOTHESIS"
+    FIXTURE = "FIXTURE"
+    SYNTHETIC_DISPLAY = "SYNTHETIC_DISPLAY"
+    LEGACY_UNKNOWN = "LEGACY_UNKNOWN"
+
+
+class EntityScope(str, Enum):
+    """The exact entity an observation is about, not merely its domain field."""
+
+    DOMAIN = "DOMAIN"
+    REGISTRABLE_DOMAIN = "REGISTRABLE_DOMAIN"
+    URL = "URL"
+    HOST = "HOST"
+    IP_ADDRESS = "IP_ADDRESS"
+    UNKNOWN = "UNKNOWN"
+
+
+class NegativeKind(str, Enum):
+    """Authoritative negatives are distinct and scoped; absence is not safety."""
+
+    NXDOMAIN = "NXDOMAIN"
+    NODATA = "NODATA"
+    REGISTRY_NO_RECORD = "REGISTRY_NO_RECORD"
+    REPUTATION_NO_MATCH = "REPUTATION_NO_MATCH"
+
+
+class FailureReason(str, Enum):
+    """Machine-readable reason codes for non-observations."""
+
+    TIMEOUT = "TIMEOUT"
+    SERVFAIL = "SERVFAIL"
+    REFUSED = "REFUSED"
+    HTTP_401 = "HTTP_401"
+    HTTP_403 = "HTTP_403"
+    HTTP_429 = "HTTP_429"
+    HTTP_5XX = "HTTP_5XX"
+    MALFORMED = "MALFORMED"
+    UNSUPPORTED_TLD = "UNSUPPORTED_TLD"
+    MISSING_KEY = "MISSING_KEY"
+    DISABLED_PROVIDER = "DISABLED_PROVIDER"
+    BUDGET_EXHAUSTED = "BUDGET_EXHAUSTED"
+    POLICY_BLOCK = "POLICY_BLOCK"
+    PRIVATE_DESTINATION = "PRIVATE_DESTINATION"
+    CANCELLED = "CANCELLED"
+    UNKNOWN = "UNKNOWN"
+
+
+# Transformation identifiers for derived values. Each derivation must retain
+# its input references, version, timestamp and input scope (see provenance.py).
+DERIVATION_TRANSFORMS: dict[str, str] = {
+    "DOMAIN_AGE": "domain-age",
+    "SIMILARITY": "similarity",
+    "SPF_DMARC": "spf-dmarc-interpretation",
+    "INFRA_INTERPRETATION": "infra-interpretation",
+    "FRESHNESS": "freshness",
+    "CLUSTER_EDGE": "cluster-edge",
+}
+
+
+def _map_status_to_outcome(status: CollectionStatus) -> CollectionOutcome:
+    """Map a legacy CollectionStatus without inventing success or negativity."""
+    return {
+        CollectionStatus.OBSERVED: CollectionOutcome.SUCCESS_WITH_VALUE,
+        CollectionStatus.CACHE_HIT: CollectionOutcome.SUCCESS_WITH_VALUE,
+        CollectionStatus.NO_RECORD: CollectionOutcome.SUCCESS_WITHOUT_VALUE,
+        CollectionStatus.TIMEOUT: CollectionOutcome.FAILED,
+        CollectionStatus.ERROR: CollectionOutcome.FAILED,
+        CollectionStatus.RATE_LIMITED: CollectionOutcome.FAILED,
+        CollectionStatus.BUDGET_EXHAUSTED: CollectionOutcome.FAILED,
+        CollectionStatus.NOT_COLLECTED: CollectionOutcome.NOT_ATTEMPTED,
+    }.get(status, CollectionOutcome.NOT_ATTEMPTED)
+
+
+def _map_polarity_to_contract(polarity: EvidencePolarity) -> ObservationPolarity:
+    if polarity is EvidencePolarity.POSITIVE:
+        return ObservationPolarity.POSITIVE
+    if polarity is EvidencePolarity.NEGATIVE:
+        return ObservationPolarity.NEGATIVE
+    if polarity is EvidencePolarity.GENERATED_ONLY:
+        return ObservationPolarity.NOT_APPLICABLE
+    return ObservationPolarity.INCONCLUSIVE
+
+
+def _map_freshness_to_contract(value: str) -> ObservationFreshness:
+    """Reduce a freshness string to the four public states plus not-applicable."""
+    try:
+        state = ObservationFreshness(value)
+        return state
+    except ValueError:
+        pass
+    if value == "EXPIRED":
+        return ObservationFreshness.STALE
+    return ObservationFreshness.UNKNOWN
+
+
 @dataclass(frozen=True)
 class EvidenceObservation:
     observation_id: str
@@ -90,6 +229,28 @@ class EvidenceObservation:
     # Derived by core.intelligence.freshness from timestamps; kept as a string
     # here to avoid a circular import with that module.
     freshness: str = "UNKNOWN"
+
+    # DIE-03 contract dimensions. All are additive with conservative defaults
+    # so legacy callers keep working; unknown lineage stays LEGACY_UNKNOWN.
+    collection_outcome: CollectionOutcome = CollectionOutcome.NOT_ATTEMPTED
+    evidence_polarity: ObservationPolarity = ObservationPolarity.INCONCLUSIVE
+    observation_freshness: ObservationFreshness = ObservationFreshness.UNKNOWN
+    provenance: Provenance = Provenance.LEGACY_UNKNOWN
+    entity_scope: EntityScope = EntityScope.UNKNOWN
+    scope_key: str | None = None
+    tenant_id: str | None = None
+    provider_record_id: str | None = None
+    available_at: str | None = None
+    transform_id: str | None = None
+    transformation_version: str | None = None
+    derived_at: str | None = None
+    derived_from: tuple[str, ...] = ()
+    input_scope: tuple[str, ...] = ()
+    negative_kind: NegativeKind | None = None
+    reason_code: str | None = None
+    # Freshness alone cannot grant current-observation credit: a historical
+    # certificate, a stale report or a failed lookup never grants it.
+    current_observation_credit: bool = False
 
     def __post_init__(self) -> None:
         if self.value is not None and len(self.value) > MAX_VALUE_CHARS:
@@ -120,6 +281,23 @@ class EvidenceObservation:
             "independence": self.independence.value,
             "raw_ref": self.raw_ref,
             "freshness": self.freshness,
+            "collection_outcome": self.collection_outcome.value,
+            "evidence_polarity": self.evidence_polarity.value,
+            "observation_freshness": self.observation_freshness.value,
+            "provenance": self.provenance.value,
+            "entity_scope": self.entity_scope.value,
+            "scope_key": self.scope_key,
+            "tenant_id": self.tenant_id,
+            "provider_record_id": self.provider_record_id,
+            "available_at": self.available_at,
+            "transform_id": self.transform_id,
+            "transformation_version": self.transformation_version,
+            "derived_at": self.derived_at,
+            "derived_from": list(self.derived_from),
+            "input_scope": list(self.input_scope),
+            "negative_kind": self.negative_kind.value if self.negative_kind else None,
+            "reason_code": self.reason_code,
+            "current_observation_credit": self.current_observation_credit,
         }
 
 
@@ -165,13 +343,70 @@ def make_observation(
     observation_identity: str | None = None,
     raw_ref: str | None = None,
     freshness: str = "UNKNOWN",
+    collection_outcome: CollectionOutcome | None = None,
+    evidence_polarity: ObservationPolarity | None = None,
+    observation_freshness: ObservationFreshness | None = None,
+    provenance: Provenance = Provenance.LEGACY_UNKNOWN,
+    entity_scope: EntityScope = EntityScope.DOMAIN,
+    scope_key: str | None = None,
+    tenant_id: str | None = None,
+    provider_record_id: str | None = None,
+    available_at: str | None = None,
+    transform_id: str | None = None,
+    transformation_version: str | None = None,
+    derived_at: str | None = None,
+    derived_from: tuple[str, ...] = (),
+    input_scope: tuple[str, ...] = (),
+    negative_kind: NegativeKind | None = None,
+    reason_code: str | None = None,
+    from_cache: bool = False,
+    current_observation_credit: bool | None = None,
 ) -> EvidenceObservation:
+    """Build an observation; omitted DIE-03 dimensions use safe legacy defaults."""
     fingerprint = compute_fingerprint(
         domain, evidence_type, upstream_source, value, observation_identity
     )
     observation_id = hashlib.sha256(
         (fingerprint + "|" + (collected_at or "unknown")).encode("utf-8")
     ).hexdigest()[:32]
+    resolved_outcome = (
+        collection_outcome if collection_outcome is not None
+        else _map_status_to_outcome(status)
+    )
+    resolved_polarity = (
+        evidence_polarity if evidence_polarity is not None
+        else _map_polarity_to_contract(polarity)
+    )
+    resolved_freshness = (
+        observation_freshness if observation_freshness is not None
+        else _map_freshness_to_contract(freshness)
+    )
+    # A failed, unavailable, blocked or unsupported collection act can never
+    # assert existence — even if a caller supplies a contradictory polarity.
+    failed_outcome = resolved_outcome in {
+        CollectionOutcome.FAILED, CollectionOutcome.UNAVAILABLE,
+        CollectionOutcome.NOT_ATTEMPTED, CollectionOutcome.POLICY_BLOCKED,
+        CollectionOutcome.UNSUPPORTED,
+    }
+    if failed_outcome:
+        if resolved_polarity in {
+            ObservationPolarity.POSITIVE, ObservationPolarity.NEGATIVE
+        }:
+            resolved_polarity = ObservationPolarity.INCONCLUSIVE
+        negative_kind = None
+    if current_observation_credit is not None:
+        credit = bool(current_observation_credit) and not failed_outcome
+    elif failed_outcome:
+        credit = False
+    else:
+        credit = (
+            resolved_freshness is ObservationFreshness.CURRENT
+            and resolved_outcome is CollectionOutcome.SUCCESS_WITH_VALUE
+            and resolved_polarity is ObservationPolarity.POSITIVE
+            and evidence_type is not EvidenceType.CERTIFICATE_OBSERVATION
+            and negative_kind is None
+            and provenance in {Provenance.DIRECT_OBSERVATION, Provenance.PROVIDER_REPORTED}
+        )
     return EvidenceObservation(
         observation_id=observation_id,
         domain=_normalize_domain(domain),
@@ -191,6 +426,24 @@ def make_observation(
         error_class=error_class,
         raw_ref=raw_ref,
         freshness=freshness,
+        collection_outcome=resolved_outcome,
+        evidence_polarity=resolved_polarity,
+        observation_freshness=resolved_freshness,
+        provenance=provenance,
+        entity_scope=entity_scope,
+        scope_key=scope_key,
+        tenant_id=tenant_id,
+        provider_record_id=provider_record_id,
+        available_at=available_at,
+        transform_id=transform_id,
+        transformation_version=transformation_version,
+        derived_at=derived_at,
+        derived_from=derived_from,
+        input_scope=input_scope,
+        negative_kind=negative_kind,
+        # A cache hit records how data was obtained; it never refreshes age.
+        reason_code=reason_code or ("CACHE_HIT" if from_cache else None),
+        current_observation_credit=credit,
     )
 
 
@@ -212,6 +465,7 @@ class CorrelationResult:
     temporal_evolutions: tuple[EvidencePair, ...]
     coverage_by_dimension: dict[str, int]
     status_counts: dict[str, int]
+    conflicts: tuple["ConflictRecord", ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -236,6 +490,7 @@ class CorrelationResult:
             ],
             "coverage_by_dimension": dict(sorted(self.coverage_by_dimension.items())),
             "status_counts": dict(sorted(self.status_counts.items())),
+            "conflicts": [record.to_dict() for record in self.conflicts],
         }
 
 
@@ -257,6 +512,8 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
     Different evidence dimensions with different upstream sources are marked
     INDEPENDENT; everything else remains UNKNOWN.
     """
+    from .provenance import are_independent
+
     ordered = sorted(
         observations,
         key=lambda obs: (
@@ -264,7 +521,7 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
             obs.fingerprint, obs.provider_id, obs.collected_at or "",
         ),
     )
-    unique: dict[str, EvidenceObservation] = {}
+    unique: dict[tuple[str, ...], EvidenceObservation] = {}
     duplicates = 0
     fingerprint_providers: dict[str, set[str]] = {}
     upstream_sources: dict[str, set[EvidenceType]] = {}
@@ -273,10 +530,17 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
         upstream_sources.setdefault(
             obs.upstream_source.strip().lower(), set()
         ).add(obs.evidence_type)
-        if obs.fingerprint in unique:
+        # Content identity alone cannot collapse a genuinely new, time-separated
+        # observation. Time, tenant and scope are part of the replay key so an
+        # exact replay collapses while a later observation stays distinct.
+        replay_key = (
+            obs.fingerprint, obs.observed_at or "", obs.collected_at or "",
+            obs.provider_record_id or "", obs.tenant_id or "", obs.scope_key or "",
+        )
+        if replay_key in unique:
             duplicates += 1
             continue
-        unique[obs.fingerprint] = obs
+        unique[replay_key] = obs
 
     normalized: list[EvidenceObservation] = []
     for obs in unique.values():
@@ -294,6 +558,7 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
                 and other.dimension is not obs.dimension
                 and other.upstream_source.strip().lower()
                 != obs.upstream_source.strip().lower()
+                and are_independent(obs, other)
                 for other in unique.values()
             )
             independence = (
@@ -303,36 +568,23 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
             )
         normalized.append(replace(obs, independence=independence))
 
-    contradictions: list[EvidencePair] = []
-    temporal: list[EvidencePair] = []
-    by_dimension: dict[VerificationDimension, list[EvidenceObservation]] = {}
-    for obs in normalized:
-        by_dimension.setdefault(obs.dimension, []).append(obs)
-    for dimension, group in by_dimension.items():
-        for index, left in enumerate(group):
-            for right in group[index + 1:]:
-                if left.value == right.value and left.polarity == right.polarity:
-                    continue
-                if left.evidence_type != right.evidence_type:
-                    continue
-                left_at = _parse_timestamp(left.observed_at)
-                right_at = _parse_timestamp(right.observed_at)
-                if left_at and right_at:
-                    delta = abs(left_at - right_at)
-                    if delta > timedelta(hours=CONTRADICTION_WINDOW_HOURS):
-                        temporal.append(EvidencePair(
-                            left=left.observation_id, right=right.observation_id,
-                            kind=ContradictionKind.TEMPORAL_EVOLUTION,
-                            dimension=dimension,
-                            reason="observations separated in time; may reflect change",
-                        ))
-                        continue
-                contradictions.append(EvidencePair(
-                    left=left.observation_id, right=right.observation_id,
-                    kind=ContradictionKind.CONTRADICTORY,
-                    dimension=dimension,
-                    reason="conflicting values or polarity from distinct upstream records",
-                ))
+    from .conflicts import analyze_conflicts
+
+    conflict_analysis = analyze_conflicts(normalized)
+    contradictions = [
+        EvidencePair(
+            left=record.left, right=record.right, kind=record.kind,
+            dimension=record.dimension, reason=record.reason,
+        )
+        for record in conflict_analysis.contradictions
+    ]
+    temporal = [
+        EvidencePair(
+            left=record.left, right=record.right, kind=record.kind,
+            dimension=record.dimension, reason=record.reason,
+        )
+        for record in conflict_analysis.temporal_evolutions
+    ]
 
     independence_counts: dict[str, int] = {}
     coverage: dict[str, int] = {}
@@ -352,4 +604,5 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
         temporal_evolutions=tuple(temporal),
         coverage_by_dimension=dict(sorted(coverage.items())),
         status_counts=dict(sorted(status_counts.items())),
+        conflicts=conflict_analysis.all_records,
     )

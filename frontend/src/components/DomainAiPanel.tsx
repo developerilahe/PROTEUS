@@ -210,6 +210,7 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
     'Explain DNS, mail records & TLS risk',
     'What evidence is missing and what should I verify next?',
     'Which findings are observed versus inferred?',
+    'Which values are modeled, historical or external lookup links?',
   ];
 
   // Trust only the backend-provided provenance classification; frontend
@@ -278,6 +279,12 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
           : isUnverifiedAnalysis
             ? 'Unverified evidence — provenance could not be confirmed from an authorized scan. Treat this AI output as analysis only, not verified live telemetry.'
             : "AI-generated from this finding's evidence. Verify against the dossier before acting."}
+      </p>
+      <p className="ai-disclaimer" role="note">
+        Evidence basis: only collected live telemetry counts as an observation.
+        Brand-DNA heuristics, modeled impact figures and external lookup links are
+        not collected results; a provider outage is not a clean no-match, and
+        historical records do not describe current activity.
       </p>
       <div className="ai-quick-chips" role="group" aria-label="Suggested security questions">        {quickQuestions.map((prompt) => (
           <button

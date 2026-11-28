@@ -138,4 +138,19 @@ Top weaknesses are marked by track ranking; see `DIE_01_CORE_INTELLIGENCE_AUDIT.
 | DIE-GAP-425 | MEDIUM | Permutation transformation coverage gaps (letter-to-letter, multi-edit, affixes, TLDs). | product_market_findings.md |
 | DIE-GAP-426 | MEDIUM | No scan deletion/retention policy and no documented AI data-handling policy for deployments. | product_market_findings.md |
 
+## DIE-03 status annotations
+
+Statuses apply to DIE-03 scope only; an infrastructure prerequisite does not close a downstream production gap.
+
+| Status | Gap IDs | Rationale |
+|---|---|---|
+| REMEDIATED — VERIFIED | 012, 106, 108, 110, 217, 235 | Authoritative identity module with complete pinned PSL (ICANN/private/wildcard/exception), strict IDNA/UTS46, full UTS#39 confusables, single-root-dot policy; historical CT freshness correction; fixture/synthetic containment with live-mode drop. |
+| PARTIALLY REMEDIATED | 007, 019, 107, 208, 220, 236, 304 | Evidence contract now carries explicit provenance, outcome, freshness and scope dimensions; fixture fields labelled; live resolver drops synthetic facts; `to_ascii` delegates to identity with legacy fallback. Production risk/confidence and API presentation changes remain scoped to DIE-03 honesty fixes, not full remediation. |
+| DEFERRED — DIE-04 | 001, 002, 003, 005, 009, 015, 303, 303-related ranking budget | Infrastructure defects requiring scan orchestration, inspection ordering, ownership integration and screenshot routing; handoff in `DIE_04_IMPLEMENTATION_HANDOFF.md`. |
+| DEFERRED — DIE-07 | 013, 014, 200–216, 218, 221, 223–226, 229 | Broad DNS/RDAP/TLS/reputation/website collection expansion is explicitly out of DIE-03 scope. |
+| DEFERRED — DIE-08 | 010, 227, 228 | Visual intelligence requires collection and reference data; DIE-03 only removes fabricated display values. |
+| DEFERRED — DIE-09 | 225, 230, 231, 234, 411 | Durable temporal evidence store and history belong to DIE-09. |
+| OPEN / NOT ADDRESSED | 004, 006, 008, 011, 017, 018, 020, 101–105, 111–117, 219, 232, 233, 237, 300–302, 400–426 | No production provider activation, scoring calibration, benchmark-data acquisition or product workflow changes were authorized in DIE-03. |
+| SUPERSEDED | 100, 118 | Reconciled in DIE-02; retained for historical traceability. |
+
 Total registered gaps: 131

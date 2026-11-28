@@ -18,8 +18,15 @@ if _ALIAS not in sys.modules:
     sys.modules[_ALIAS] = _package
     _spec.loader.exec_module(_package)
 
+import pytest
+
 from die02_evaluation.contracts import EvaluationRecord, PARTITIONS
-from die02_evaluation.splits import apply_partitions, assign_partition, leakage_report
+from die02_evaluation.splits import (
+    apply_partitions,
+    assign_partition,
+    leakage_report,
+    leakage_report_v2,
+)
 
 
 def _record(
@@ -106,3 +113,75 @@ def test_leakage_report_clean_partitions_pass() -> None:
         "campaigns_across_partitions": [],
         "pass": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# DIE-03 campaign leakage enforcement (additive).
+# ---------------------------------------------------------------------------
+def test_campaign_only_overlap_now_fails_overall_leakage_report() -> None:
+    records = [
+        _record("r1", canonical_entity="one.example", partition="development",
+                brand_id="brand-a", campaign_id="shared-campaign"),
+        _record("r2", canonical_entity="two.example", partition="validation",
+                brand_id="brand-b", campaign_id="shared-campaign"),
+    ]
+    report = leakage_report(records)
+    assert report["duplicate_entities_across_partitions"] == []
+    assert report["brands_across_partitions"] == []
+    assert report["campaigns_across_partitions"] == ["shared-campaign"]
+    assert report["pass"] is False
+
+
+def test_leakage_report_v2_exceptions_are_explicit_and_narrow() -> None:
+    records = [
+        _record("r1", canonical_entity="one.example", partition="development",
+                brand_id="brand-a", campaign_id="shared-campaign"),
+        _record("r2", canonical_entity="two.example", partition="validation",
+                brand_id="brand-b", campaign_id="shared-campaign"),
+    ]
+    report = leakage_report_v2(
+        records,
+        exceptions={"campaigns": {"shared-campaign"}, "connected_groups": {"r1"}},
+    )
+    assert report["campaigns_across_partitions"] == []
+    assert report["connected_groups_across_partitions"] == []
+    assert report["pass"] is True
+    assert report["exceptions_applied"] == {
+        "campaigns": ["shared-campaign"], "connected_groups": ["r1"]
+    }
+    assert report["policy_version"] == "die03-leakage-policy-v1"
+    with pytest.raises(ValueError, match="unknown leakage exception keys"):
+        leakage_report_v2(records, exceptions={"everything": {"*"}})
+
+
+def test_leakage_report_v2_reports_unknown_grouping() -> None:
+    records = [
+        _record("r1", canonical_entity="one.example", partition="development"),
+        _record("r2", canonical_entity="two.example", partition="validation"),
+    ]
+    report = leakage_report_v2(records)
+    assert report["unknown_grouping"]["count"] == 2
+    assert report["unknown_grouping"]["record_ids"] == ["r1", "r2"]
+    assert report["pass"] is True
+    assert leakage_report_v2(records, report_unknown=False)["unknown_grouping"] is None
+
+
+def test_leakage_report_v2_rejects_transitively_connected_groups() -> None:
+    # No single brand/campaign/duplicate key spans partitions, but r1~r2 by
+    # brand and r2~r3 by campaign make one connected group across partitions.
+    records = [
+        _record("r1", canonical_entity="one.example", partition="development",
+                brand_id="brand-a", campaign_id="c1"),
+        _record("r2", canonical_entity="two.example", partition="development",
+                brand_id="brand-a", campaign_id="c2"),
+        _record("r3", canonical_entity="three.example", partition="heldout",
+                brand_id="brand-b", campaign_id="c2"),
+    ]
+    legacy = leakage_report(records)
+    assert legacy["campaigns_across_partitions"] == ["c2"]
+    assert legacy["pass"] is False
+    # Exempting the campaign alone still leaves a group spanning partitions.
+    report = leakage_report_v2(records, exceptions={"campaigns": {"c2"}})
+    assert report["campaigns_across_partitions"] == []
+    assert report["connected_groups_across_partitions"] == ["r1"]
+    assert report["pass"] is False

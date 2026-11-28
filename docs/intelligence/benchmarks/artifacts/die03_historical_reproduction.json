@@ -1,0 +1,62 @@
+{
+  "checkpoint": "DIE-02",
+  "artifact": "baseline_historical_reproduction",
+  "created_at": "2026-11-28T18:24:39.610428+00:00",
+  "environment": {
+    "python": "3.14.7",
+    "repository_sha": null,
+    "offline": true,
+    "database": null
+  },
+  "snapshots": {
+    "zenodo_8041387": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp92a-data",
+      "sha256": {
+        "brands.csv": "038b324c03aff3c0003c44f88a8f41e16b549dd05bc31f79604b0266afffac61",
+        "phishing.csv": "3869a4e0ad391a27e6489285becafca0310ef68d207469ef8b1e4ed462cd23dc",
+        "not-phishing.csv": "af07ef049a1dfcce7e76dfb891ece2a166366c4c3fd1a92ac3ab86a4100e195b"
+      }
+    },
+    "phreshphish": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp92c-data",
+      "sha256": "54ab4d4b8e958fdb7b1e6de4af669677a3c50a59cff776cf60048d387a929d50"
+    }
+  },
+  "cp92a": {
+    "accepted_count": 7412,
+    "eligible_positives": 44,
+    "generation_recall_at_250": 0.022727272727272728,
+    "hits_at_250": 1,
+    "generation_recall_at_2000": 0.022727272727272728,
+    "mrr": 0.02040816326530612,
+    "classification": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 87,
+      "fn": 44,
+      "abstentions": 48,
+      "recall": 0.0
+    }
+  },
+  "cp92b": {
+    "development_recall_at_250": 0.03333333333333333,
+    "evaluation_recall_at_250": 0.0,
+    "status": "historical development data; not held-out acceptance"
+  },
+  "cp92c": {
+    "strict_eligible": 22,
+    "production_strict_hits": 0,
+    "production_strict_recall_at_250": 0.0,
+    "accepted_before_exclusion": 411,
+    "accepted_after_exclusion": 410,
+    "excluded_domains": [
+      "github.com"
+    ]
+  },
+  "limitations": [
+    "Generation recall is not independent discovery",
+    "No reputation or inspected page behavior labels: maliciousness precision undefined",
+    "CP9.2A/B datasets are development data, not fresh held-out acceptance data",
+    "CP9.2C strict cohort has one brand"
+  ]
+}

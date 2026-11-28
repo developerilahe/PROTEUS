@@ -56,17 +56,20 @@ from die02_evaluation.runners import (
 )
 from die02_evaluation.scenarios import (
     DATASET_ID,
+    DIE03_CONTROLLED_CASES,
     EXPECTED_KEYS,
     GENERATION_SOURCE,
     OBSERVATION_SOURCE,
     SUPPLIED_SOURCE,
     SCENARIO_BY_ID,
     SYNTHETIC_SCENARIOS,
+    die03_scenario_records,
     expectation_report,
     parse_timestamp,
     record_for,
     scenario_ids,
     scenario_records,
+    temporal_leakage_report,
 )
 
 TS = "2026-01-15T12:00:00Z"
@@ -644,3 +647,112 @@ def test_metric_engine_explicit_denominators() -> None:
     assert grouped_bootstrap({"a": (1, 2)}, samples=10, seed=1) == (0.5, 0.5)
     assert brier_score([], []) == MetricResult("brier_score", None, 0, 0, "empty_or_mismatched")
     assert expected_calibration_error([], []) == MetricResult("ece", None, 0, 0, "empty_or_mismatched")
+
+
+# ---------------------------------------------------------------------------
+# DIE-03 corrections (additive).
+# ---------------------------------------------------------------------------
+def test_b4_v2_runs_real_production_adapters_and_detects_mutations() -> None:
+    result = evidence.run_v2()
+    assert result["suite_id"] == "B4"
+    assert result["metric_version"] == "die03-metrics-v2"
+    assert result["adapter"]["label"] == "production:core.intelligence"
+    assert "make_observation" in result["adapter"]["functions_executed"]
+    assert "classify_freshness" in result["adapter"]["functions_executed"]
+    assert result["status"] == "PASS"
+    assert result["live_collection_claimed"] is False
+    assert result["provider_calls"] == 0
+    assert result["case_count"] == 16
+    assert result["regular_case_count"] == 13
+    assert result["mutation_case_count"] == 3
+    semantic = result["metrics"]["semantic_correctness_v2"]
+    mutation_metric = result["metrics"]["mutation_detection_rate"]
+    assert (semantic["name"], semantic["value"], semantic["numerator"], semantic["denominator"]) == (
+        "semantic_correctness_v2", 1.0, 13.0, 13
+    )
+    assert semantic["unit"] == "controlled-provider-case"
+    assert (mutation_metric["name"], mutation_metric["value"],
+            mutation_metric["numerator"], mutation_metric["denominator"]) == (
+        "mutation_detection_rate", 1.0, 3.0, 3
+    )
+    by_id = {item["case_id"]: item for item in result["observations"]}
+    assert by_id["NEG-NXDOMAIN-02"]["derived_from_real_adapter"]["observation_status"] == (
+        "EXPLICIT_NEGATIVE"
+    )
+    assert by_id["UNA-TIMEOUT-03"]["derived_from_real_adapter"]["provenance"] == "NOT_COLLECTED"
+    assert by_id["CONFLICT-10"]["conflict_source"] in {
+        "production:correlate", "real-adapter-observation-comparison"
+    }
+    assert by_id["FIXTURE-11"]["expected"]["provenance"] == "FIXTURE_VALUE"
+    assert by_id["SYNTHETIC-12"]["expected"]["provenance"] == "SYNTHETIC_DISPLAY"
+    assert by_id["DISCARD-13"]["expected"]["provenance"] == "OBSERVED_DISCARDED"
+    mutations = [item for item in result["observations"] if item["is_mutation"]]
+    assert len(mutations) == 3
+    assert all(item["mutation_detected"] for item in mutations)
+    assert all(not item["semantically_correct"] for item in mutations)
+    assert json.loads(json.dumps(result)) == result
+
+
+def test_die03_controlled_cases_cover_required_states() -> None:
+    ids = {scenario.scenario_id for scenario in DIE03_CONTROLLED_CASES}
+    assert {
+        "DIE03-NEG-048", "DIE03-UNA-049", "DIE03-DISCARD-050",
+        "DIE03-LEGACY-051", "DIE03-CONFLICT-052", "DIE03-TEMP-053",
+    } <= ids
+    for scenario in DIE03_CONTROLLED_CASES:
+        assert set(scenario.expected) == set(EXPECTED_KEYS)
+        assert scenario.scenario_id in SCENARIO_BY_ID
+        record = record_for(scenario)
+        assert record.record_id == scenario.scenario_id
+    assert len(die03_scenario_records()) == len(DIE03_CONTROLLED_CASES)
+    assert len(SYNTHETIC_SCENARIOS) == 47  # frozen DIE-02 corpus unchanged
+
+
+def test_temporal_policy_future_observation_and_retrospective_label() -> None:
+    scenario = SCENARIO_BY_ID["DIE03-TEMP-053"]
+    inputs = scenario.inputs
+    report = temporal_leakage_report(inputs, evaluate_as_of="2026-01-21T00:00:00Z")
+    assert report["observation_is_future_relative_to_decision"] is True
+    assert report["observation_unavailable_at_decision"] is True
+    assert report["observation_eligible_as_decision_input"] is False
+    assert report["no_future_observation_in_decision"] is False
+    assert report["label_arrived_after_decision"] is True
+    assert report["retrospective_label_usable"] is True
+    assert report["label_used_as_decision_input"] is False
+    assert report["timestamp_fields"] == [
+        "observation_ts", "observation_available_ts", "decision_ts", "abuse_ts",
+        "label_observation_ts", "label_available_ts", "adjudication_ts",
+    ]
+    clean = temporal_leakage_report(
+        {
+            "observation_ts": "2026-01-01T00:00:00Z",
+            "observation_available_ts": "2026-01-01T00:00:01Z",
+            "decision_ts": "2026-01-05T00:00:00Z",
+            "label_available_ts": "2026-01-10T00:00:00Z",
+        },
+        evaluate_as_of="2026-01-11T00:00:00Z",
+    )
+    assert clean["no_future_observation_in_decision"] is True
+    assert clean["observation_eligible_as_decision_input"] is True
+    assert clean["retrospective_label_usable"] is True
+
+
+def test_die03_metric_v2_artifact_is_versioned_and_matches_engine() -> None:
+    from die02_evaluation.metrics import RankedQuery, mrr_v2_query_level, recall_end_to_end_v2
+
+    path = _ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts" / "die03_metric_v2_results.json"
+    artifact = json.loads(path.read_text(encoding="utf-8"))
+    assert artifact["metric_version"] == "die03-metrics-v2"
+    assert artifact["historical_artifacts_modified"] is False
+    assert artifact["mrr"]["mrr_v1_legacy"]["value"] == pytest.approx(1 / 49, abs=1e-6)
+    expected_mrr = mrr_v2_query_level(
+        [RankedQuery("q1", tuple(f"r{i}" for i in range(1, 50)), frozenset({"r49"})),
+         RankedQuery("q2", (), frozenset())]
+    )
+    assert artifact["mrr"]["mrr_v2_query_level"]["value"] == pytest.approx(
+        expected_mrr.value, abs=1e-12
+    )
+    assert artifact["denominators"]["recall_end_to_end_v2"] == recall_end_to_end_v2(1, 44).as_dict()
+    assert artifact["b4"]["semantic_correctness_v2"]["value"] == 1.0
+    assert artifact["b4"]["mutation_detection_rate"]["value"] == 1.0
+

@@ -7,6 +7,13 @@ import type {
 const FRESHNESS_DAYS = 7;
 const FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
 
+/** DIE-03: shared label for values that were never collected. */
+export const NOT_COLLECTED = 'NOT COLLECTED';
+
+const PROVIDER_OUTAGE_STATUSES = [
+  'timeout', 'servfail', 'refused', 'lookup_failed', 'source_unavailable',
+];
+
 type FreshnessState =
   | 'missing'
   | 'invalid'
@@ -216,9 +223,17 @@ export function describeDnsFreshness(facts: DnsFactsDto | null): string {
   if (!facts) return 'No DNS facts available';
   if (facts.source === 'OFFLINE FIXTURE') return 'Fixture DNS (not live)';
   if (facts.source !== 'LIVE PUBLIC') return 'Unavailable (non-live source)';
-  if (facts.dns_status === 'nxdomain') return 'NXDOMAIN observed (no records)';
-  if (facts.dns_status === 'nodata') return 'No record observed (NODATA)';
+  if (facts.dns_status === 'nxdomain') return 'No match observed (NXDOMAIN)';
+  if (facts.dns_status === 'nodata') return 'No match observed (NODATA)';
   if (facts.dns_status !== 'resolved') {
+    // An outage is not a clean no-match, and an unqueried source is not a
+    // negative result. Keep the three states visibly distinct.
+    if (PROVIDER_OUTAGE_STATUSES.includes(facts.dns_status)) {
+      return `Unavailable — provider outage (${facts.dns_status}); no result collected`;
+    }
+    if (facts.dns_status === 'not_collected') {
+      return `${NOT_COLLECTED} (query not performed)`;
+    }
     return `Unavailable (${facts.dns_status})`;
   }
   const state = classifyTimestamp(facts.observed_at);
@@ -262,16 +277,8 @@ export function threatIntelEvidence(finding: FindingDto): ThreatIntelEvidence {
     .map((signal) => signal.evidence)
     .filter(Boolean);
 
-  const hit = [...factors, ...signalEvidence].find((value) =>
-    /threat-intelligence hit|reputation provider corroborates|malicious|blocklist/i.test(value)
-  );
-  if (hit) return { kind: 'match', text: hit };
-
-  const noMatch = factors.find((value) =>
-    /no reports observed|queried \(no reports/i.test(value)
-  );
-  if (noMatch) return { kind: 'no_match', text: noMatch };
-
+  // A queried clean result and a provider outage are different states; an
+  // outage must never be rendered as a reputation no-match.
   const stale = missing.find((value) => /threat-intelligence.*stale/i.test(value));
   if (stale) return { kind: 'stale', text: stale };
 
@@ -280,8 +287,93 @@ export function threatIntelEvidence(finding: FindingDto): ThreatIntelEvidence {
   );
   if (unavailable) return { kind: 'unavailable', text: unavailable };
 
+  const noMatch = factors.find((value) =>
+    /no reports observed|queried \(no reports/i.test(value)
+  );
+  if (noMatch) return { kind: 'no_match', text: noMatch };
+
+  const hit = [...factors, ...signalEvidence].find((value) =>
+    !/no reports|no malicious|not observed|clean result/i.test(value) &&
+    /threat-intelligence hit|reputation provider corroborates|malicious|blocklist/i.test(value)
+  );
+  if (hit) return { kind: 'match', text: hit };
+
   return {
     kind: 'unknown',
     text: 'No threat-intelligence evidence supplied by the backend.',
   };
+}
+
+// --- DIE-03: targeted honesty labels for live investigations ----------------
+// These helpers keep synthetic/fixture values distinct from observations
+// without changing the existing layout or design of the workbench.
+
+export type DnaMatchField = 'logo_match' | 'visual_match' | 'login_form';
+
+interface DnaPresentationLike {
+  synthetic?: boolean;
+  collection_status?: string;
+  match_status?: Partial<Record<DnaMatchField, string>>;
+  logo_match?: boolean | null;
+  visual_match?: boolean | null;
+  login_form?: boolean | null;
+}
+
+export function describeDnaMatch(
+  dna: DnaPresentationLike | null | undefined,
+  field: DnaMatchField
+): string {
+  if (!dna) return NOT_COLLECTED;
+  const status = dna.match_status?.[field];
+  if (status) return status;
+  if (dna.synthetic || dna.collection_status === NOT_COLLECTED) return NOT_COLLECTED;
+  return dna[field] ? 'Observed' : NOT_COLLECTED;
+}
+
+export function describeHistoricalIp(facts: DnsFactsDto | null | undefined): string {
+  if (!facts) return NOT_COLLECTED;
+  if (facts.source !== 'LIVE PUBLIC') {
+    return 'Unavailable (fixture history is not collected)';
+  }
+  const rows = facts.past_ips ?? [];
+  if (!rows.length) return 'No historical IP observations recorded';
+  return rows
+    .map((past) => `${past.ip}${past.seen ? ` (observed ${past.seen.slice(0, 10)})` : ''}`)
+    .join(' · ');
+}
+
+interface OsintSourcePresentationLike {
+  collection_status?: string;
+  link_kind?: string;
+  tag?: string;
+}
+
+export function describeOsintSource(
+  source: OsintSourcePresentationLike | null | undefined
+): string {
+  if (!source) return NOT_COLLECTED;
+  if (source.collection_status === NOT_COLLECTED || source.link_kind === 'external_lookup') {
+    return 'External lookup — NOT COLLECTED';
+  }
+  return source.tag || NOT_COLLECTED;
+}
+
+export function describeFinancialEstimate(value: string | null | undefined): string {
+  if (!value) return 'Not calculated';
+  if (/hypothetical|modeled|estimate/i.test(value)) return value;
+  return `${value} (hypothetical estimate)`;
+}
+
+interface HistoricalEventLike {
+  temporal_status?: string;
+  time?: string;
+  source?: string;
+}
+
+export function describeHistoricalStatus(
+  event: HistoricalEventLike | null | undefined
+): string {
+  if (!event) return NOT_COLLECTED;
+  const status = event.temporal_status || 'historical observation';
+  return event.source ? `${status} (source: ${event.source})` : status;
 }

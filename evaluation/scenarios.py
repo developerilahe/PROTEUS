@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Iterable, Mapping
 
-from .contracts import EvaluationRecord, OBSERVATION_STATES
+from .contracts import EvaluationRecord, OBSERVATION_STATES, TEMPORAL_POLICY_VERSION
 
 DATASET_ID = "die02-controlled-synthetic-v1"
 LABEL_SOURCE = "independent-fixture-label"
@@ -591,8 +591,82 @@ SYNTHETIC_SCENARIOS: tuple[SyntheticScenario, ...] = (
     ),
 )
 
+# ---------------------------------------------------------------------------
+# DIE-03 controlled cases. Kept in a separate tuple so the frozen DIE-02
+# scenario corpus (and its exact-value tests) is not altered.
+# ---------------------------------------------------------------------------
+DIE03_CONTROLLED_CASES: tuple[SyntheticScenario, ...] = (
+    _s(
+        "DIE03-NEG-048", "explicit-negative",
+        {"evidence_status": "NXDOMAIN", "channel": "dns", "rcode": "NXDOMAIN",
+         "observation_status": "EXPLICIT_NEGATIVE",
+         "observation_ts": "2026-01-10T00:00:00Z",
+         "observation_available_ts": "2026-01-10T00:00:01Z"},
+        observation_state="EXPLICIT_NEGATIVE", provenance="OBSERVED_NEGATIVE",
+        collection_status="SUCCESS", classification="ABSTAIN",
+        security_outcome="NO_THREAT_INFERENCE",
+        notes="Authoritative negative answer; availability is not an error.",
+    ),
+    _s(
+        "DIE03-UNA-049", "unavailable",
+        {"evidence_status": "TIMEOUT", "channel": "dns", "error_class": "TIMEOUT",
+         "observation_status": "UNAVAILABLE",
+         "observation_ts": "2026-01-10T00:00:00Z"},
+        observation_state="UNAVAILABLE", provenance="NOT_COLLECTED",
+        collection_status="TIMEOUT", classification="ABSTAIN",
+        security_outcome="INCONCLUSIVE",
+        notes="Timeout must stay unavailable, never a negative answer.",
+    ),
+    _s(
+        "DIE03-DISCARD-050", "observed-discarded",
+        {"evidence_status": "SUCCESS", "channel": "reputation",
+         "observation_status": "OBSERVED", "provenance": "OBSERVED_DISCARDED",
+         "discarded": True},
+        observation_state="OBSERVED", provenance="OBSERVED_DISCARDED",
+        collection_status="SUCCESS", classification="ABSTAIN",
+        security_outcome="INCONCLUSIVE",
+        notes="Collection succeeded but the value was discarded before scoring.",
+    ),
+    _s(
+        "DIE03-LEGACY-051", "legacy",
+        {"evidence_status": "EXPIRED_CT", "channel": "ct",
+         "observation_status": "HISTORICAL_OBSERVATION", "polarity": "LEGACY",
+         "evidence_origin": "legacy_finding", "legacy": True,
+         "observation_ts": "2024-02-01T00:00:00Z"},
+        observation_state="HISTORICAL_OBSERVATION", provenance="LEGACY_OBSERVATION",
+        collection_status="EXPIRED", classification="ABSTAIN",
+        security_outcome="NO_CURRENT_CREDIT",
+        notes="Pre-CP9.1B legacy finding must not receive current credit.",
+    ),
+    _s(
+        "DIE03-CONFLICT-052", "conflict",
+        {"evidence_status": "CONFLICT", "channel": "dns",
+         "observation_status": "UNKNOWN", "conflict": True},
+        observation_state="UNKNOWN", provenance="CONFLICTING_OBSERVATIONS",
+        collection_status="CONFLICT", classification="ABSTAIN",
+        security_outcome="INCONCLUSIVE",
+        notes="Conflicting observations must stay unresolved.",
+    ),
+    _s(
+        "DIE03-TEMP-053", "temporal",
+        {"observation_status": "OBSERVED", "observation_ts": "2026-01-10T00:00:00Z",
+         "observation_available_ts": "2026-01-10T00:00:01Z",
+         "decision_ts": "2026-01-05T00:00:00Z", "abuse_ts": "2026-01-04T00:00:00Z",
+         "label_observation_ts": "2026-01-19T00:00:00Z",
+         "label_available_ts": "2026-01-20T00:00:00Z",
+         "adjudication_ts": "2026-01-21T00:00:00Z",
+         "threat_labels": ["PHISHING"], "label_scope": "hostname",
+         "label_source": LABEL_SOURCE},
+        observation_state="OBSERVED", provenance="OBSERVED",
+        collection_status="SUCCESS", classification="ABSTAIN",
+        security_outcome="FUTURE_OBSERVATION_EXCLUDED_LABEL_RETROSPECTIVE",
+        notes="Observation postdates the decision; the later label is for evaluation only.",
+    ),
+)
+
 SCENARIO_BY_ID: dict[str, SyntheticScenario] = {
-    scenario.scenario_id: scenario for scenario in SYNTHETIC_SCENARIOS
+    **{scenario.scenario_id: scenario for scenario in SYNTHETIC_SCENARIOS},
+    **{scenario.scenario_id: scenario for scenario in DIE03_CONTROLLED_CASES},
 }
 
 
@@ -677,6 +751,11 @@ def scenario_records() -> list[EvaluationRecord]:
     return [record_for(scenario) for scenario in SYNTHETIC_SCENARIOS]
 
 
+def die03_scenario_records() -> list[EvaluationRecord]:
+    """Records for the additive DIE-03 controlled cases."""
+    return [record_for(scenario) for scenario in DIE03_CONTROLLED_CASES]
+
+
 def inputs_for(record: EvaluationRecord) -> dict[str, Any]:
     """Return the controlled inputs for a record built from this corpus."""
     scenario = SCENARIO_BY_ID.get(record.record_id)
@@ -726,4 +805,58 @@ def expectation_report(
         "mismatches": mismatches,
         "known_baseline_defects": defects,
         "pass": compared == len(selected) and not mismatches,
+    }
+
+
+# ---------------------------------------------------------------------------
+# DIE-03 temporal policy: six semantically distinct timestamps. A decision may
+# use only observations that were available at decision time. A label that
+# arrives later is usable for retrospective evaluation, never as a decision
+# input.
+# ---------------------------------------------------------------------------
+TEMPORAL_TIMESTAMP_FIELDS = (
+    "observation_ts",
+    "observation_available_ts",
+    "decision_ts",
+    "abuse_ts",
+    "label_observation_ts",
+    "label_available_ts",
+    "adjudication_ts",
+)
+
+
+def temporal_leakage_report(
+    timestamps: Mapping[str, str | None], *, evaluate_as_of: str
+) -> dict[str, Any]:
+    """Evaluate temporal ordering without mutating any decision or label."""
+    parsed = {
+        name: parse_timestamp(timestamps.get(name))
+        for name in TEMPORAL_TIMESTAMP_FIELDS
+    }
+    observation = parsed["observation_ts"]
+    available = parsed["observation_available_ts"] or observation
+    decision = parsed["decision_ts"]
+    label_available = parsed["label_available_ts"]
+    as_of = parse_timestamp(evaluate_as_of)
+
+    future_observation = bool(observation and decision and observation > decision)
+    unavailable_at_decision = bool(available and decision and available > decision)
+    late_label = bool(label_available and decision and label_available > decision)
+    retrospective_allowed = bool(
+        late_label and as_of and label_available and label_available <= as_of
+    )
+    return {
+        "policy_version": TEMPORAL_POLICY_VERSION,
+        "timestamp_fields": list(TEMPORAL_TIMESTAMP_FIELDS),
+        "observation_is_future_relative_to_decision": future_observation,
+        "observation_unavailable_at_decision": unavailable_at_decision,
+        "observation_eligible_as_decision_input": (
+            bool(observation) and not future_observation and not unavailable_at_decision
+        ),
+        "label_arrived_after_decision": late_label,
+        "retrospective_label_usable": retrospective_allowed,
+        "label_used_as_decision_input": False,
+        "no_future_observation_in_decision": not (
+            future_observation or unavailable_at_decision
+        ),
     }

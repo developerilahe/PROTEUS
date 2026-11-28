@@ -24,22 +24,35 @@ import pytest
 
 from die02_evaluation.contracts import EvaluationRecord
 from die02_evaluation.metrics import (
+    METRIC_VERSION_V2,
+    RankedQuery,
     abstention_rate,
     brier_score,
     counts,
+    counts_v2,
     expected_calibration_error,
     f1,
     false_negative_rate,
     false_positive_rate,
+    hit_rank_stats,
     macro_average,
+    macro_average_v2,
     mean_reciprocal_rank,
     micro_average,
+    micro_average_v2,
+    mrr_v1_legacy,
+    mrr_v2_query_level,
     precision,
     precision_at_k,
+    precision_at_k_v2,
+    precision_labelled_v2,
     recall,
     recall_at_k,
+    recall_classified_v2,
+    recall_end_to_end_v2,
     specificity,
     wilson_interval,
+    wilson_interval_v2,
 )
 
 
@@ -161,3 +174,127 @@ def test_brier_and_ece_exact_values() -> None:
     ece = expected_calibration_error([0.2, 0.3, 0.7, 0.8], [0, 0, 1, 1], bins=2)
     assert ece.value == pytest.approx(0.25, abs=1e-12)
     assert expected_calibration_error([], [], bins=2).undefined_reason == "empty_or_mismatched"
+
+
+# ---------------------------------------------------------------------------
+# DIE-03 additive v2 metrics (v1 definitions and expectations are unchanged).
+# ---------------------------------------------------------------------------
+def _ranked(query_id: str, hit_rank: int | None, size: int = 50) -> RankedQuery:
+    ranked = [f"r{i}" for i in range(1, size + 1)]
+    relevant: set[str] = set()
+    if hit_rank is not None:
+        relevant.add(f"r{hit_rank}")
+    return RankedQuery(query_id, tuple(ranked), frozenset(relevant))
+
+
+def test_mrr_v1_legacy_preserves_historical_single_hit_value() -> None:
+    ranked = [f"r{i}" for i in range(1, 50)]
+    ranked[48] = "hit"
+    historical = mean_reciprocal_rank(ranked, {"hit"})
+    assert historical.value == pytest.approx(1 / 49, abs=1e-12)
+    legacy = mrr_v1_legacy(ranked, {"hit"})
+    assert legacy.name == "mrr_v1_legacy"
+    assert legacy.value == pytest.approx(0.0204, abs=0.00005)
+    assert legacy.value == historical.value
+    assert mrr_v1_legacy(ranked, set()).value is None
+
+
+def test_mrr_v2_query_level_exact_known_values() -> None:
+    result = mrr_v2_query_level([_ranked("q1", 49), _ranked("q2", None)])
+    assert result.name == "mrr_v2_query_level"
+    assert result.value == pytest.approx((1 / 49 + 0) / 2, abs=1e-12)
+    assert result.numerator == pytest.approx(1 / 49, abs=1e-12)
+    assert (result.denominator, result.unit, result.aggregation) == (2, "query", "macro")
+    assert result.metric_version == METRIC_VERSION_V2
+    assert "zero-hit" in result.denominator_policy
+
+    no_hits = mrr_v2_query_level([_ranked("a", None), _ranked("b", None)])
+    assert no_hits.value == 0.0
+    assert no_hits.undefined_reason == ""
+
+    empty = mrr_v2_query_level([])
+    assert empty.value is None
+    assert empty.undefined_reason == "no_eligible_queries"
+    assert empty.denominator == 0
+
+
+def test_hit_rank_stats_reports_per_positive_ranks_separately() -> None:
+    missing = RankedQuery(
+        "q2", tuple(f"r{i}" for i in range(1, 50)), frozenset({"never-retrieved"})
+    )
+    stats = hit_rank_stats([_ranked("q1", 49), missing])
+    assert stats["name"] == "hit_rank_stats"
+    assert stats["unit"] == "positive-retrieval"
+    assert stats["retrieved_positives"] == 1
+    assert stats["unretrieved_positives"] == 1
+    assert stats["min_rank"] == stats["max_rank"] == stats["mean_rank"] == 49
+    assert stats["per_positive"][1]["first_rank"] is None
+    assert hit_rank_stats([_ranked("q", None)])["undefined_reason"] == "no_retrieved_positives"
+
+
+def test_classified_only_and_end_to_end_recall_have_distinct_denominators() -> None:
+    classified = recall_classified_v2(1, 1)
+    end_to_end = recall_end_to_end_v2(1, 44)
+    assert classified.value == 0.5
+    assert (classified.numerator, classified.denominator) == (1, 2)
+    assert classified.aggregation == "classified-only"
+    assert end_to_end.value == pytest.approx(1 / 44, abs=1e-12)
+    assert (end_to_end.numerator, end_to_end.denominator) == (1, 44)
+    assert end_to_end.aggregation == "end-to-end"
+    assert recall_classified_v2(0, 0).value is None
+    assert recall_end_to_end_v2(0, 0).undefined_reason == "zero_denominator"
+
+
+def test_unlabelled_candidates_are_not_false_positives_or_true_negatives() -> None:
+    records = [
+        _record("labelled_pos", ("PHISHING",), association_decision="ASSOCIATED"),
+        _record("labelled_neg", ("BENIGN",), association_decision="NOT_ASSOCIATED"),
+        _record("unknown_decided", ("UNKNOWN",), association_decision="ASSOCIATED"),
+    ]
+    result = counts_v2(
+        records,
+        "association_decision",
+        frozenset({"ASSOCIATED"}),
+        frozenset({"NOT_ASSOCIATED"}),
+    )
+    assert result == {"tp": 1, "fp": 0, "tn": 1, "fn": 0,
+                      "abstained": 0, "unlabelled_decided": 1}
+    precision = precision_labelled_v2(result["tp"], result["fp"], result["unlabelled_decided"])
+    assert precision.value == 1.0
+    assert (precision.numerator, precision.denominator) == (1, 1)
+    assert precision.extra["unlabelled_excluded"] == 1
+
+
+def test_precision_at_k_v2_declares_fewer_than_k_denominator_policy() -> None:
+    ranked = ["a", "b"]
+    positives = {"a"}
+    requested = precision_at_k_v2(ranked, positives, 5, denominator_policy="requested_k")
+    returned = precision_at_k_v2(ranked, positives, 5, denominator_policy="returned")
+    assert (requested.numerator, requested.denominator) == (1, 5)
+    assert (returned.numerator, returned.denominator) == (1, 2)
+    assert requested.extra["shortfall"] == 3
+    assert "unreturned slots" in requested.denominator_policy
+    assert "shortfall is not penalised" in returned.denominator_policy
+    with pytest.raises(TypeError):
+        precision_at_k_v2(ranked, positives, 5)  # type: ignore[call-arg]
+    assert precision_at_k_v2(
+        ranked, positives, 5, denominator_policy="made_up"
+    ).undefined_reason == "unknown_denominator_policy"
+    assert precision_at_k_v2(
+        ranked, positives, 0, denominator_policy="requested_k"
+    ).value is None
+
+
+def test_macro_micro_v2_are_explicit_and_wilson_is_binary_only() -> None:
+    macro = macro_average_v2([0.5, None, 1.0], unit="brand")
+    assert (macro.value, macro.aggregation, macro.unit) == (0.75, "macro", "brand")
+    assert (macro.numerator, macro.denominator) == (2.0, 3)
+    micro = micro_average_v2([1, 3], [2, 6], unit="brand-day")
+    assert (micro.value, micro.aggregation, micro.unit) == (0.5, "micro", "brand-day")
+    assert micro_average_v2([], [], unit="brand-day").value is None
+    assert wilson_interval_v2(1, 44)["applicability"] == "binary-proportion-only"
+    assert wilson_interval_v2(1, 44)["lower"] == pytest.approx(
+        wilson_interval(1, 44)[0], abs=1e-12
+    )
+    assert wilson_interval_v2(5, 4)["undefined_reason"] == "not_a_binary_proportion"
+
