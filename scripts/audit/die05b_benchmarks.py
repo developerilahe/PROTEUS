@@ -36,7 +36,10 @@ def git(*args: str) -> str:
 
 
 def working_tree_status() -> str:
-    return git("status", "--porcelain=v1", "--untracked-files=all")
+    # Tracked modifications are the attribution blocker. Untracked build
+    # artifacts (node_modules, temp fixtures) are recorded separately and do
+    # not affect source identity.
+    return git("status", "--porcelain=v1", "-uno")
 
 
 def assert_clean_tree() -> None:
