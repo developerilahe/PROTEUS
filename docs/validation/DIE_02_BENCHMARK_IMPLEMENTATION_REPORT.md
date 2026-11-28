@@ -4,7 +4,7 @@
 
 **Benchmark infrastructure decision: PASS WITH LIMITATIONS.** A functioning, versioned, offline evaluation framework exists with ten suites, deterministic partitions, explicit denominators, leakage controls, historical reproduction and a budget-aware baseline. **G0 scientific evaluation decision: scope-specific** — historical/regeneration metrics reproduced; maliciousness precision, independent discovery effectiveness and real-world temporal effectiveness remain BLOCKED. **Product effectiveness verdict: NOT DEMONSTRATED.**
 
-Baseline SHA `8618fcc37b233a6475e05dfc2132dec42cec4dcc`. No production detection code, ranking, scoring, budgets, ownership behavior, provider integration, schema, frontend business logic or deployment configuration was changed.
+Baseline SHA `8618fcc37b233a6475e05dfc2132dec42cec4dcc`. No production detection code, ranking, scoring, budgets, ownership behavior, provider integration, schema, frontend business logic or deployment configuration was changed by DIE-02. A concurrent teammate UI/asset commit (`05a454f5`) was merged normally; its DomainManagement/briefing/Proteus scene changes were preserved and all validations re-run on the merged tree.
 
 ## 2. DIE-01 reconciliation performed
 
