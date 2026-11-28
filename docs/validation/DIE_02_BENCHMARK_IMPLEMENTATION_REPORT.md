@@ -20,6 +20,7 @@ Baseline SHA `8618fcc37b233a6475e05dfc2132dec42cec4dcc`. No production detection
 - Suites: `evaluation/runners/{generation,discovery,association,evidence,classification,ranking,ownership,pipeline,efficiency,temporal}.py` (B1–B10).
 - Tests: `tests/evaluation/{__init__,test_metrics,test_splits,test_datasets,test_baseline,test_rank49,test_synthetic_suites}.py`.
 - CI: `.github/workflows/evaluation-ci.yml` (fast, offline, no secrets/datasets).
+- `tests/evaluation/conftest.py`: autouse fixture clears CI-wide DB/NEON variables for evaluation tests only, so the offline guard is exercised rather than weakened. The first backend CI run failed 12 evaluation tests because the backend job exports database variables; local simulation of the full CI environment now gives 80 passed.
 - Scripts: `scripts/audit/die02_baseline.py`.
 - Docs: `docs/intelligence/DIE_02_BENCHMARK_SPECIFICATION.md`, `DIE_02_DATASET_REGISTRY_AND_ACQUISITION_PLAN.md`, `DIE_02_EVALUATION_INTEGRITY_POLICY.md`, `DIE_02_BASELINE_RESULTS.md`, this report; updated `PROTEUS_INTELLIGENCE_EXCELLENCE_ROADMAP.md`.
 - Artifacts under `docs/intelligence/benchmarks/artifacts/`: frozen manifests, historical reproduction, rank-49 trace, synthetic records, all-suite results. No raw restricted dataset was copied into Git.
