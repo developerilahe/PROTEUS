@@ -38,6 +38,18 @@ G0 benchmark credibility → G1 evidence contract → G2 ownership safety → G3
 
 Supporting experimental infrastructure does not close production discovery gaps (DIE-GAP-006/402/406/237).
 
+## 3b. DIE-05B staged status (2026-11-29; status updates only)
+
+No gate is passed or bypassed by this status record. Production discovery gaps remain open (`DIE_01_GAP_REGISTER.md`).
+
+| Stage | Status | Gate | Evidence / boundary |
+|---|---|---|---|
+| DIE-05A (experimental engine) | **COMPLETE — experimental only** | G3-A experimental readiness; no empirical effectiveness claim | D0/D1/D2 synthetic demonstration, 11/11 mutations rejected; B2/B5 blocked, B7 controlled helper only |
+| DIE-05B Stage 1 (performance, integrity, bounded streaming/NRD adapter) | **IN PROGRESS** | G3-A acceptance **PENDING** final SHA, suite, `match`/`match_reference` equivalence and benchmark artifact | `DIE_05B_DISCOVERY_PERFORMANCE_REPORT.md`, `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md`, `docs/validation/DIE_05B_IMPLEMENTATION_REPORT.md`; no production wiring |
+| DIE-05B Stage 2 (owner-authorized acquisition) | **BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED** | G3-B source/licence approval not passed | Staged recommendation: free WhoisFreaks daily gTLD NRD sample first (one ≤10k snapshot, $0, 20–30 unseen brands, independent labels, 7-day raw retention); ICANN CZDS secondary only after Stage 1 scalability review. `DIE_05B_SOURCE_ACQUISITION_APPROVAL_PACKAGE.md`, `DIE_05B_REAL_OBSERVATION_PILOT_PROTOCOL.md`, `DIE_05B_REAL_OBSERVATION_RESULTS.md` |
+| DIE-05B Stage 3 / DIE-05C (comparative real-data evaluation and source selection) | **NOT STARTED** | G3-C incremental coverage with independent labels not measured | No real data, no labels, no empirical metrics; `UNKNOWN`, never 0 |
+| DIE-06 (production discovery architecture) | **DEFERRED** | G4 equal-budget production improvement | Requires G3-C evidence; caps unchanged at 2,000 generated / 8 requests / 250 retained candidates |
+
 ## 4. Provisional targets (not approved industry standards)
 
 At least 60% held-out recall, at least 50% precision in the highest-risk tier, and 1–2 false high-priority alerts per brand per day. Each requires an explicit denominator, population definition and business context from DIE-02 before use. Production scoring must not be tuned against these numbers before the benchmark exists.

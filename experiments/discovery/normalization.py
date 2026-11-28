@@ -11,8 +11,8 @@ performed.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
-from typing import Any
+from dataclasses import dataclass, field, replace
+from typing import Any, Mapping
 
 from core.identity import (
     DomainIdentity,
@@ -24,10 +24,111 @@ from core.identity import (
 __all__ = [
     "UrlScope",
     "NormalizedObservation",
+    "IdentityConflictError",
+    "DERIVED_IDENTITY_FIELDS",
+    "reconcile_source_identity",
     "normalize_entity",
     "normalize_observation",
     "normalize_candidate",
 ]
+
+# Fields that must be derived by core.identity, never trusted from a source.
+DERIVED_IDENTITY_FIELDS: tuple[str, ...] = (
+    "canonical_hostname",
+    "registrable_domain",
+    "private_registrable_domain",
+    "public_suffix",
+)
+
+
+class IdentityConflictError(ValueError):
+    """A source-supplied derived identity field contradicts core.identity."""
+
+    def __init__(
+        self,
+        field: str,
+        source_value: Any,
+        authoritative_value: Any,
+        reason: str = "IDENTITY_FIELD_CONFLICT",
+    ) -> None:
+        self.field = field
+        self.source_value = source_value
+        self.authoritative_value = authoritative_value
+        self.reason = reason
+        super().__init__(
+            f"{reason}: {field} source={source_value!r} "
+            f"authoritative={authoritative_value!r}"
+        )
+
+
+def reconcile_source_identity(record: Mapping[str, Any]) -> dict[str, Any]:
+    """Resolve supplied identity fields against the authoritative identity.
+
+    The original source values are returned unchanged in ``source_supplied``
+    so they remain distinguishable from the authoritative projection. A source
+    may omit derived fields, but a supplied field that conflicts is rejected
+    rather than silently trusted. Private-PSL values supplied as ICANN
+    registrable domains get a specific rejection reason.
+    """
+    raw = (
+        record.get("original_entity")
+        or record.get("hostname")
+        or record.get("entity")
+        or record.get("canonical_entity")
+        or ""
+    )
+    original = raw if isinstance(raw, str) else str(raw)
+    normalized = normalize_entity(
+        original, entity_type=str(record.get("entity_type", "domain"))
+    )
+    authoritative = {
+        "canonical_hostname": normalized.canonical_hostname,
+        "registrable_domain": normalized.registrable_domain,
+        "private_registrable_domain": normalized.private_registrable_domain,
+        "public_suffix": normalized.public_suffix,
+        "validation": normalized.validation,
+        "input_form": normalized.input_form,
+        "wildcard": normalized.wildcard or normalized.wildcard_input,
+    }
+    supplied = {
+        field: record[field]
+        for field in DERIVED_IDENTITY_FIELDS
+        if record.get(field) not in (None, "")
+    }
+    if record.get("canonical_entity") and normalized.input_form == "domain":
+        supplied["canonical_entity"] = record["canonical_entity"]
+
+    for field, source_value in supplied.items():
+        target = (
+            normalized.canonical_hostname
+            if field == "canonical_entity" else authoritative[field]
+        )
+        source_text = str(source_value).lower().rstrip(".")
+        target_text = str(target).lower().rstrip(".")
+        if target_text and source_text == target_text:
+            continue
+        if not target_text:
+            # An authoritative reject cannot be overridden by a supplied value.
+            raise IdentityConflictError(
+                field, source_value, target, "IDENTITY_VALIDATION_FAILED"
+            )
+        reason = "IDENTITY_FIELD_CONFLICT"
+        if (
+            field == "registrable_domain"
+            and source_text == str(normalized.private_registrable_domain).lower()
+        ):
+            reason = "PRIVATE_SUFFIX_SCOPE_CONFLICT"
+        raise IdentityConflictError(field, source_value, target, reason)
+
+    return {
+        "original": original,
+        "authoritative": authoritative,
+        "source_supplied": dict(supplied),
+        "normalized": normalized,
+        "input_form": normalized.input_form,
+        "wildcard": bool(authoritative["wildcard"]),
+        "url_scope": normalized.url_scope,
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +174,7 @@ class NormalizedObservation:
     mixed_script: bool = False
     confusable_skeleton: str = ""
     identity_key: tuple[Any, ...] | None = None
+    source_supplied_identity: Mapping[str, Any] = field(default_factory=dict)
 
 
 def _url_scope(identity: URLIdentity) -> UrlScope:
@@ -183,7 +285,12 @@ def normalize_observation(
     normalized = normalize_entity(
         raw, private=private, entity_type=observation.entity_type
     )
-    return replace(normalized, canonical_entity=observation.canonical_entity)
+    supplied = dict(observation.source_metadata or {}).get("source_supplied_identity", {})
+    return replace(
+        normalized,
+        canonical_entity=observation.canonical_entity,
+        source_supplied_identity=dict(supplied) if isinstance(supplied, Mapping) else {},
+    )
 
 
 def normalize_candidate(candidate: Any, *, private: bool = False) -> NormalizedObservation:

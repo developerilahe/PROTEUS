@@ -14,8 +14,9 @@ from __future__ import annotations
 from typing import Any, Iterable, Mapping
 
 from .contracts import (
+    EXPERIMENTAL_MODE,
     NON_DISCOVERY_ORIGINS,
-    POSITIVE_ORIGINS,
+    THREAT_VERDICT,
     DiscoveryCandidate,
     DiscoveryObservation,
     DiscoveryOrigin,
@@ -25,7 +26,8 @@ from .normalization import normalize_entity
 
 __all__ = [
     "OWNERSHIP_STATES", "OBSERVED_STATUS", "GENERATED_ONLY_STATUS",
-    "NO_POSITIVE_DISCOVERY_STATUS", "build_candidates",
+    "NO_POSITIVE_DISCOVERY_STATUS", "THREAT_VERDICT", "build_candidates",
+    "classify_discovery",
 ]
 
 OWNERSHIP_STATES: frozenset[str] = frozenset({
@@ -61,14 +63,37 @@ def _origins_for(group: ObservationGroup, generated: bool) -> frozenset[Discover
     return frozenset(origins)
 
 
-def _status_for(origins: frozenset[DiscoveryOrigin], generated: bool, has_observations: bool) -> str:
-    if origins & POSITIVE_ORIGINS:
+def _status_for(
+    origins: frozenset[DiscoveryOrigin],
+    generated: bool,
+    has_observations: bool,
+    observations: tuple[DiscoveryObservation, ...] = (),
+    mode: str = EXPERIMENTAL_MODE,
+) -> str:
+    # An origin union is lineage, not a vote: eligibility is decided per
+    # observation, including validation, traceability, scope and temporality.
+    if any(not item.eligibility_reasons(mode=mode) for item in observations):
         return OBSERVED_STATUS
     if generated:
         return GENERATED_ONLY_STATUS
     if has_observations:
         return NO_POSITIVE_DISCOVERY_STATUS
     return GENERATED_ONLY_STATUS
+
+
+def classify_discovery(
+    candidate: DiscoveryCandidate,
+    *,
+    generated_entities: Iterable[str] = (),
+    prior_entities: Iterable[str] | None = None,
+    mode: str | None = None,
+) -> dict[str, Any]:
+    """Return population-relative discovery labels, never global novelty."""
+    return candidate.discovery_classification(
+        generated_entities=frozenset(generated_entities),
+        prior_entities=None if prior_entities is None else frozenset(prior_entities),
+        mode=mode,
+    )
 
 
 def build_candidates(
@@ -132,6 +157,9 @@ def build_candidates(
             relevance_scores=scores,
             observations=tuple(observations_for_entity),
             ownership_state=ownership_state,
-            status=_status_for(origins, generated, bool(observations_for_entity)),
+            status=_status_for(
+                origins, generated, bool(observations_for_entity),
+                tuple(observations_for_entity),
+            ),
         ))
     return tuple(sorted(candidates, key=lambda candidate: candidate.canonical_entity))

@@ -1,0 +1,46 @@
+[
+  {
+    "domain": "brandnew.example.com",
+    "registration_date": "2026-11-28T09:00:00Z",
+    "snapshot_date": "2026-11-29T00:00:00Z",
+    "availability_at": "2026-11-29T02:00:00Z",
+    "source_record_id": "wf-nrd-000001",
+    "registry": "synthetic-registry.example.net",
+    "tld": "com",
+    "source_metadata": {
+      "provider": "synthetic-whois-freaks-shape",
+      "feed": "nrd-gtld-sample",
+      "tier": "domains-only",
+      "registrant_email": "personal-data-must-be-discarded@example.invalid",
+      "registrant_name": "Personal Name Must Not Be Retained",
+      "admin_phone": "+1-555-0100"
+    }
+  },
+  {
+    "domain_name": "nocreation.example.org",
+    "snapshot_date": "2026-11-29T00:00:00Z",
+    "source_record_id": "wf-nrd-000002",
+    "tld": "org",
+    "source_metadata": {
+      "provider": "synthetic-whois-freaks-shape",
+      "feed": "nrd-gtld-sample"
+    }
+  },
+  {
+    "domain": "brandnew.example.com",
+    "registration_date": "2026-11-28T09:00:00Z",
+    "snapshot_date": "2026-11-29T00:00:00Z",
+    "source_record_id": "wf-nrd-000001",
+    "tld": "com"
+  },
+  {
+    "domain": "bad host.example.net",
+    "snapshot_date": "2026-11-29T00:00:00Z",
+    "source_record_id": "wf-nrd-000003"
+  },
+  {
+    "domain": "baddate.example.net",
+    "snapshot_date": "not-a-timestamp",
+    "source_record_id": "wf-nrd-000004"
+  }
+]

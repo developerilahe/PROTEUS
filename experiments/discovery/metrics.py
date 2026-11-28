@@ -12,6 +12,23 @@ from typing import Any, Iterable, Mapping, Sequence
 
 POLICY_VERSION = "die05a-metrics-v1"
 
+# One frozen reference population is shared by D0, D1, D2 and the aggregate
+# case. Strategy artifacts previously had zero denominators because no
+# reference was supplied; the aggregate had a nonzero but unexplained one.
+FROZEN_REFERENCE_POPULATION: frozenset[str] = frozenset({
+    "acmebank-login.example.com",
+    "acmebank-status.example.com",
+})
+FROZEN_REFERENCE_POLICY = (
+    "shared frozen reference population; identical denominator for D0/D1/D2 "
+    "and aggregate; not a measured real-world population"
+)
+
+
+def frozen_reference_population() -> frozenset[str]:
+    return FROZEN_REFERENCE_POPULATION
+
+
 LABEL_RELEVANT = "RELEVANT"
 LABEL_NOT_RELEVANT = "NOT_RELEVANT"
 DECISION_ASSOCIATED = "ASSOCIATED"
@@ -81,7 +98,8 @@ class CoverageInput:
     generated: frozenset[str] = frozenset()
     observed: frozenset[str] = frozenset()
     combined: frozenset[str] | None = None
-    reference: frozenset[str] = frozenset()
+    reference: frozenset[str] | None = None
+    reference_policy: str = "case-supplied"
     # brand_id -> entity -> RELEVANT | NOT_RELEVANT (all else is unlabelled)
     labels: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     # brand_id -> entity -> ASSOCIATED | NOT_ASSOCIATED | ABSTAINED
@@ -89,6 +107,11 @@ class CoverageInput:
     # brand_id -> ordered retrieved entities
     ranked: Mapping[str, Sequence[str]] = field(default_factory=dict)
     k_values: tuple[int, ...] = DEFAULT_K_VALUES
+
+    def __post_init__(self) -> None:
+        if self.reference is None:
+            object.__setattr__(self, "reference", FROZEN_REFERENCE_POPULATION)
+            object.__setattr__(self, "reference_policy", FROZEN_REFERENCE_POLICY)
 
     @property
     def combined_entities(self) -> frozenset[str]:
@@ -155,6 +178,8 @@ def source_overlap(case: CoverageInput) -> Metric:
 def coverage_report(case: CoverageInput) -> dict[str, Any]:
     return {
         "case": case.name,
+        "reference_policy": case.reference_policy,
+        "reference_entities": sorted(case.reference),
         "counts": {
             "generated": len(case.generated),
             "observed": len(case.observed),
@@ -216,14 +241,61 @@ def brand_relevance_report(case: CoverageInput) -> dict[str, Any]:
             entity for entity, label in labels.items() if label == LABEL_RELEVANT
         }
         all_considered = set(labels) | set(decisions) | set(ranked)
+        label_set = {LABEL_RELEVANT, LABEL_NOT_RELEVANT}
+        decision_set = {DECISION_ASSOCIATED, DECISION_NOT_ASSOCIATED}
+        labelled_returned = [e for e in ranked if labels.get(e) in label_set]
+        unlabelled_returned = [e for e in ranked if labels.get(e) not in label_set]
+        decided_returned = [e for e in labelled_returned if decisions.get(e) in decision_set]
+        returned_hits = sum(
+            1 for e in decided_returned
+            if labels[e] == LABEL_RELEVANT and decisions[e] == DECISION_ASSOCIATED
+        )
+        labels_complete = (
+            bool(ranked)
+            and len(labelled_returned) == len(ranked)
+            and len(decided_returned) == len(ranked)
+        )
+        if labels_complete:
+            precision_all_returned = ratio_metric(
+                "precision_among_all_returned", returned_hits, len(ranked),
+                unit="returned-entity",
+                denominator_policy="all returned entities, defined only when every returned entity is labelled and decided",
+                extra={"labels_complete": True},
+            )
+        else:
+            precision_all_returned = Metric(
+                "precision_among_all_returned", None, returned_hits, len(ranked),
+                "returned-entity",
+                "all returned entities; undefined while labels or decisions are incomplete",
+                "incomplete_labels",
+                {"labels_complete": False,
+                 "unlabelled_returned": sorted(unlabelled_returned)},
+            )
+        no_decision_positives = sorted(
+            entity for entity in relevant if entity not in decisions
+        )
+        decided_positives = {
+            entity for entity in relevant if entity in decisions
+        }
+        end_to_end_hits = sum(
+            1 for entity in relevant if decisions.get(entity) == DECISION_ASSOCIATED
+        )
         per_k: dict[str, Any] = {}
+        unfilled: dict[str, Any] = {}
         for k in case.k_values:
             hits = len(set(ranked[:k]) & relevant)
+            returned = min(len(ranked), k)
             per_k[f"precision@{k}"] = ratio_metric(
                 f"precision@{k}", hits, k,
                 unit="retrieved-entity",
-                denominator_policy="requested K; unreturned slots are non-relevant",
-                extra={"returned": min(len(ranked), k), "k": k},
+                denominator_policy="requested K; unreturned slots are unfilled, not observed false positives",
+                extra={"returned": returned, "k": k, "unfilled_slots": k - returned},
+            ).as_dict()
+            per_k[f"relevant_per_slot@{k}"] = ratio_metric(
+                f"relevant_per_slot@{k}", hits, k,
+                unit="retrieved-entity",
+                denominator_policy="relevant hits per requested slot; unfilled slots are not negatives",
+                extra={"k": k, "returned": returned, "unfilled_slots": k - returned},
             ).as_dict()
             per_k[f"recall@{k}"] = ratio_metric(
                 f"recall@{k}", hits, len(relevant),
@@ -231,25 +303,63 @@ def brand_relevance_report(case: CoverageInput) -> dict[str, Any]:
                 denominator_policy="all labelled relevant entities for this brand",
                 extra={"k": k},
             ).as_dict()
+            unfilled[f"unfilled_slots@{k}"] = count_metric(
+                f"unfilled_slots@{k}", k - returned, unit="requested-slot"
+            ).as_dict()
         brands[brand_id] = {
             "confusion": confusion,
             "precision": ratio_metric(
                 "precision", confusion["tp"], confusion["tp"] + confusion["fp"],
                 unit="labelled-decision",
-                denominator_policy="labelled associated decisions only (tp + fp)",
+                denominator_policy="precision among returned labelled entities with a decision (tp + fp)",
                 extra={"unlabelled_never_fp_or_tn": True},
             ).as_dict(),
+            "precision_among_returned_labelled": ratio_metric(
+                "precision_among_returned_labelled", returned_hits, len(decided_returned),
+                unit="labelled-decided-returned-entity",
+                denominator_policy="returned labelled entities that reached a decision",
+                extra={"unlabelled_returned": sorted(unlabelled_returned)},
+            ).as_dict(),
+            "precision_among_all_returned": precision_all_returned.as_dict(),
             "recall": ratio_metric(
                 "recall", confusion["tp"], confusion["tp"] + confusion["fn"],
                 unit="labelled-relevant-entity",
-                denominator_policy="labelled relevant decisions (tp + fn)",
+                denominator_policy="classified-only labelled relevant decisions (tp + fn)",
                 extra={"unlabelled_never_fp_or_tn": True},
+            ).as_dict(),
+            "recall_classified_only": ratio_metric(
+                "recall_classified_only", confusion["tp"], len(decided_positives),
+                unit="labelled-relevant-entity",
+                denominator_policy="labelled relevant entities that reached a decision",
+            ).as_dict(),
+            "recall_end_to_end": ratio_metric(
+                "recall_end_to_end", end_to_end_hits, len(relevant),
+                unit="eligible-labelled-positive",
+                denominator_policy=(
+                    "all eligible labelled positives, including those with no decision; "
+                    "no decision is a miss, not an exclusion"
+                ),
+                extra={
+                    "eligible_positives_without_decision": no_decision_positives,
+                    "classified_only_denominator": len(decided_positives),
+                },
+            ).as_dict(),
+            "label_coverage": ratio_metric(
+                "label_coverage", len(labelled_returned), len(ranked),
+                unit="returned-entity",
+                denominator_policy="all returned entities; unlabelled returns are reported separately",
+                extra={"unlabelled_returned": sorted(unlabelled_returned)},
+            ).as_dict(),
+            "unlabelled_returned_entities": count_metric(
+                "unlabelled_returned_entities", len(unlabelled_returned),
+                unit="returned-entity",
             ).as_dict(),
             "abstention": ratio_metric(
                 "abstention", confusion["abstained"], len(all_considered),
                 unit="considered-entity",
                 denominator_policy="all entities considered for this brand",
             ).as_dict(),
+            "unfilled_slots": unfilled,
             "at_k": per_k,
         }
     return {"metric_version": POLICY_VERSION, "brands": brands}
@@ -397,7 +507,8 @@ def temporal_metrics(observations: Iterable[TemporalObservation]) -> dict[str, A
 __all__ = [
     "POLICY_VERSION", "LABEL_RELEVANT", "LABEL_NOT_RELEVANT",
     "DECISION_ASSOCIATED", "DECISION_NOT_ASSOCIATED", "DECISION_ABSTAINED",
-    "DEFAULT_K_VALUES", "Metric", "ratio_metric", "count_metric",
+    "DEFAULT_K_VALUES", "FROZEN_REFERENCE_POPULATION", "FROZEN_REFERENCE_POLICY",
+    "frozen_reference_population", "Metric", "ratio_metric", "count_metric",
     "CoverageInput", "generated_coverage", "observation_coverage",
     "combined_coverage", "incremental_observation_contribution",
     "source_overlap", "coverage_report", "brand_relevance_report",

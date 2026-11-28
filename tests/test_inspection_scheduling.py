@@ -26,6 +26,7 @@ from core.inspection.browser import (
     load_inspection_fixture,
 )
 from core.inspection.models import EvidenceItem, EvidenceStatus
+from core.inspection.network import NavigationBlocked
 from core.inspection.orchestrator import (
     InspectionCandidate,
     InspectionOutcome,
@@ -60,6 +61,14 @@ def _start_server(counters: dict[str, int]) -> tuple[ThreadingHTTPServer, int]:
             if self.path == "/blocked":
                 self.send_response(302)
                 self.send_header("Location", "http://10.255.255.1/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if self.path == "/cross-port":
+                # Different loopback port: outside the fixture's exact origin.
+                other = _free_port()
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{other}/landing")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
@@ -113,6 +122,7 @@ def controlled(monkeypatch: pytest.MonkeyPatch, tmp_path: Any):
         "redirect.example.com": f"{base}/redirect",
         "timeout.example.com": f"{base}/slow",
         "blocked.example.com": f"{base}/blocked",
+        "crossport.example.com": f"{base}/cross-port",
         "status.example.com": f"{base}/error-page",
         "failed.example.com": f"http://127.0.0.1:{dead_port}/unreachable",
         "shared.example.com": f"{base}/ok",
@@ -523,5 +533,109 @@ async def test_inspection_precedes_eligibility(controlled) -> None:
         generated_results = await orch.inspect_candidates([generated], "ExampleCorp")
         assert generated_results == {}
         assert controlled.counters.get("/brand") is None
+    finally:
+        await service.stop()
+
+
+# ---------------------------------------------------------------------------
+# DIE-05B: browser fixture isolation revalidation.
+# ---------------------------------------------------------------------------
+
+
+def test_fixture_enable_flag_values_and_dependency_injection(controlled, monkeypatch) -> None:
+    monkeypatch.delenv("PROTEUS_INSPECTION_FIXTURE_ENABLED", raising=False)
+    with pytest.raises(FixturePolicyError):
+        load_inspection_fixture()
+    for flag in ("0", "false", "no", "off", ""):
+        monkeypatch.setenv("PROTEUS_INSPECTION_FIXTURE_ENABLED", flag)
+        with pytest.raises(FixturePolicyError):
+            load_inspection_fixture()
+    # DI is the preferred controlled-test path: no process-wide flag required.
+    monkeypatch.delenv("PROTEUS_INSPECTION_FIXTURE_ENABLED", raising=False)
+    assert load_inspection_fixture(path=controlled.fixture_path)["success.example.com"]
+
+    # An explicit disable wins even for DI, and non-dev environments are
+    # rejected for the DI path too.
+    assert load_inspection_fixture(path=controlled.fixture_path, enabled=False) == {}
+    for environment in ("staging", "production", "PRODUCTION"):
+        monkeypatch.setenv("PROTEUS_ENV", environment)
+        with pytest.raises(FixturePolicyError):
+            load_inspection_fixture(path=controlled.fixture_path)
+    monkeypatch.setenv("PROTEUS_ENV", "development")
+
+
+def test_fixture_mapping_only_accepts_canonical_hosts_and_loopback(
+    controlled, tmp_path: Any
+) -> None:
+    bad_mappings = [
+        {"success.example.com": "http://example.test/landing"},
+        {"success.example.com": "http://user:pass@127.0.0.1:8080/landing"},
+        {"b\u00fccher.de": controlled.base + "/ok"},  # U-label is not a canonical key
+        {"success.example.com": "file:///etc/passwd"},
+        {"127.0.0.1": controlled.base + "/ok"},
+    ]
+    for mapping in bad_mappings:
+        path = tmp_path / "bad_fixture.json"
+        path.write_text(json.dumps(mapping), encoding="utf-8")
+        with pytest.raises(FixturePolicyError):
+            load_inspection_fixture(path=path)
+    # Accepted: exact canonical key and a loopback http(s) URL.
+    good = tmp_path / "good_fixture.json"
+    good.write_text(
+        json.dumps({"xn--bcher-kva.de": controlled.base + "/ok"}), encoding="utf-8"
+    )
+    assert load_inspection_fixture(path=good)["xn--bcher-kva.de"] == controlled.base + "/ok"
+
+
+@pytest.mark.asyncio
+async def test_api_caller_cannot_activate_fixture(controlled, monkeypatch) -> None:
+    _require_playwright()
+    service = _service(controlled.tmp_path)
+    try:
+        # A caller-supplied URL pointing at the loopback server cannot activate
+        # a domain that is not in the authoritative env mapping.
+        spoofed = _item("unmapped.example.com", url=controlled.base + "/ok")
+        orch = InspectionOrchestrator(service, max_inspections=5)
+        results = await orch.inspect_candidates([spoofed], "ExampleCorp")
+        assert results.attempts["unmapped.example.com"].outcome is not InspectionOutcome.OBSERVED_PAGE
+        assert controlled.counters == {}
+
+        # Direct caller-supplied fixture_domain values are authorization
+        # selectors, not activation: an unmapped domain and a URL that differs
+        # from the mapped loopback URL are both rejected before navigation.
+        with pytest.raises(NavigationBlocked):
+            await service.inspect(controlled.base + "/ok", fixture_domain="unmapped.example.com")
+        with pytest.raises(NavigationBlocked):
+            await service.inspect(controlled.base + "/brand", fixture_domain="success.example.com")
+        assert controlled.counters == {}
+
+        # Disabling the flag at runtime cannot be overridden by a caller.
+        monkeypatch.setenv("PROTEUS_INSPECTION_FIXTURE_ENABLED", "0")
+        with pytest.raises(FixturePolicyError):
+            load_inspection_fixture()
+        with pytest.raises(NavigationBlocked):
+            await service.inspect(controlled.base + "/ok", fixture_domain="success.example.com")
+    finally:
+        await service.stop()
+
+
+@pytest.mark.asyncio
+async def test_fixture_redirect_outside_mapped_origin_is_blocked(controlled) -> None:
+    _require_playwright()
+    service = _service(controlled.tmp_path)
+    try:
+        orch = InspectionOrchestrator(service, max_inspections=5)
+        results = await orch.inspect_candidates(
+            [_item("crossport.example.com")], "ExampleCorp"
+        )
+        attempt = results.attempts["crossport.example.com"]
+        assert attempt.outcome is InspectionOutcome.POLICY_BLOCKED
+        assert results["crossport.example.com"].final_url == ""
+        blocked = [
+            hop for hop in results["crossport.example.com"].redirects
+            if hop.to_url.startswith("http://127.0.0.1:")
+            and f":{controlled.port}/" not in hop.to_url
+        ]
+        assert blocked, "redirect to a different loopback origin must be recorded as blocked"
     finally:
         await service.stop()

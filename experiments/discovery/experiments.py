@@ -4,8 +4,9 @@ Everything here is synthetic/offline. A domain absent from a frozen generated
 population enters through a source-shaped observation snapshot, is parsed,
 canonicalized, provenance-preserved, brand-matched, retained in the combined
 population, counted once as an incremental candidate and admitted to a bounded
-experimental selection. It is never classified malicious. Eleven adversarial
-mutations must all be rejected by ``validate_claim``.
+experimental selection. It is never classified malicious. Sixteen adversarial
+mutations (the original eleven plus five identity/scope cases) must all be
+rejected by ``validate_claim``.
 """
 from __future__ import annotations
 
@@ -18,8 +19,10 @@ from typing import Any, Mapping, Sequence
 
 from . import budgets as b
 from . import metrics as m
+from . import normalization as nz
 from . import replay as r
 from . import runner as rn
+from .contracts import THREAT_VERDICT, VALID_IDENTITY_STATUSES
 
 IMPLEMENTATION_SHA = "e32f720c019bdd5eac931f70b4b96ea9b166913d"
 POLICY_VERSION = "die05a-experiments-v1"
@@ -41,7 +44,8 @@ SNAPSHOT_RECORD: dict[str, Any] = {
     "observation_type": "CERTIFICATE",
     "original_entity": INCREMENTAL_ENTITY,
     "canonical_entity": INCREMENTAL_ENTITY,
-    "registrable_domain": "example.test",
+    # No source-supplied derived identity field: core.identity owns the
+    # registrable domain (example.com, not example.test).
     "entity_scope": "DOMAIN",
     "origin": "INDEPENDENT_OBSERVATION",
     "provenance": "DIRECT_OBSERVATION",
@@ -148,7 +152,8 @@ def _coverage_case() -> m.CoverageInput:
         name="die05a-controlled",
         generated=frozenset(FROZEN_GENERATED),
         observed=frozenset({INCREMENTAL_ENTITY}),
-        reference=frozenset({INCREMENTAL_ENTITY, FROZEN_GENERATED[0]}),
+        reference=m.frozen_reference_population(),
+        reference_policy=m.FROZEN_REFERENCE_POLICY,
         labels={
             "acme_bank": {
                 INCREMENTAL_ENTITY: m.LABEL_RELEVANT,
@@ -178,8 +183,24 @@ def _step(step_id: str, description: str, expected: Any, actual: Any) -> dict[st
     }
 
 
+def accounting_from_benchmark(benchmark: Mapping[str, Any]) -> dict[str, Any]:
+    """Counts derived from executed steps, never from a prose claim."""
+    steps = tuple(benchmark["demonstration"]["steps"])
+    mutations = benchmark["mutation_tests"]
+    cases = (*tuple(mutations["cases"]), *tuple(mutations.get("identity_cases", ())))
+    return {
+        "named_steps": len(steps),
+        "named_step_ids": [step["step_id"] for step in steps],
+        "passing_steps": sum(1 for step in steps if step["pass"] is True),
+        "mutation_cases": len(cases),
+        "rejected_cases": sum(1 for case in cases if case["rejected"] is True),
+        "identity_mutation_cases": len(tuple(mutations.get("identity_cases", ()))),
+        "all_named_steps_pass": all(step["pass"] is True for step in steps),
+    }
+
+
 def run_controlled_demonstration() -> dict[str, Any]:
-    """Chain the ten required properties; every step has an exact assertion."""
+    """Chain the eleven named properties; every step has an exact assertion."""
     _offline_guard()
     candidates = _all_candidates()
     equal = [
@@ -306,6 +327,17 @@ def run_controlled_demonstration() -> dict[str, Any]:
         "all_pass": all(step["pass"] for step in steps),
         "coverage": m.coverage_report(case),
         "brand_relevance": m.brand_relevance_report(case),
+        "identity_projection": {
+            "identity_source": observation_dict.get("source_metadata", {}).get(
+                "identity_source", "core.identity"
+            ),
+            "canonical_entity": identity["canonical_entity"],
+            "registrable_domain": identity["registrable_domain"],
+            "source_supplied_identity": observation_dict.get("source_metadata", {}).get(
+                "source_supplied_identity", {}
+            ),
+            "original_source_value": observation.original_entity,
+        },
         "workload": d2.as_dict()["workload"],
         "temporal": d2.as_dict()["temporal"],
         "runs": {
@@ -350,11 +382,40 @@ def _baseline_claim() -> dict[str, Any]:
     }
 
 
+def _is_url_scope(value: str) -> bool:
+    lowered = value.strip().lower()
+    return lowered.startswith("http://") or lowered.startswith("https://")
+
+
 def validate_claim(claim: Mapping[str, Any]) -> str | None:
     """Return a rejection reason, or None for an admissible experimental claim."""
     observations = tuple(claim.get("observations", ()))
     entity = str(claim.get("entity", ""))
     generated = frozenset(claim.get("generated_entities", ()))
+
+    # Derived identity fields are authoritative only from core.identity. A
+    # source-supplied value that contradicts it is rejected, not repaired.
+    identity_subjects: list[Mapping[str, Any]] = [{
+        "original_entity": entity,
+        **{name: claim[name] for name in nz.DERIVED_IDENTITY_FIELDS if name in claim},
+    }]
+    identity_subjects.extend(observations)
+    for subject in identity_subjects:
+        try:
+            nz.reconcile_source_identity(subject)
+        except nz.IdentityConflictError as exc:
+            return exc.reason
+    for item in observations:
+        metadata = dict(item.get("source_metadata") or {})
+        validation = str(metadata.get("identity_validation", "")).upper()
+        if validation and validation not in VALID_IDENTITY_STATUSES:
+            return "IDENTITY_VALIDATION_FAILED"
+        if str(item.get("origin", "")) == "GROUND_TRUTH_SUPPLIED":
+            return "GROUND_TRUTH_SEED_COUNTED"
+    if _is_url_scope(entity) or any(
+        _is_url_scope(str(item.get("entity", ""))) for item in observations
+    ):
+        return "URL_SCOPE_MISMATCH"
 
     if claim.get("malicious_verdict"):
         return "MALICIOUSNESS_CLAIM"
@@ -518,23 +579,70 @@ def mutation_cases() -> tuple[dict[str, Any], ...]:
     )
 
 
+def identity_mutation_cases() -> tuple[dict[str, Any], ...]:
+    """Identity/scope mutations kept separate from the original eleven cases."""
+    base = _baseline_claim()
+    first = dict(base["observations"][0])
+
+    conflicting = dict(base)
+    conflicting["observations"] = (dict(first, registrable_domain="example.test"),)
+
+    private_suffix = dict(base)
+    private_suffix["observations"] = (
+        dict(first, entity="acmebank-status.github.io",
+             registrable_domain="acmebank-status.github.io"),
+    )
+
+    wildcard = dict(base)
+    wildcard["observations"] = (
+        dict(first, entity="*.example.com", wildcard_expanded=False),
+    )
+
+    scoped_entity = "https://acmebank-status.example.com/login"
+    url_scope = dict(base, entity=scoped_entity)
+    url_scope["observations"] = (dict(first, entity=scoped_entity),)
+
+    rejected_identity = dict(base)
+    rejected_identity["observations"] = (
+        dict(first, source_metadata={"identity_validation": "REJECTED"}),
+    )
+
+    return (
+        {"case_id": "conflicting_derived_identity_field",
+         "expected_reason": "IDENTITY_FIELD_CONFLICT", "claim": conflicting},
+        {"case_id": "private_suffix_as_icann_registrable",
+         "expected_reason": "PRIVATE_SUFFIX_SCOPE_CONFLICT", "claim": private_suffix},
+        {"case_id": "wildcard_identity_input", "expected_reason": "WILDCARD_EXPANSION",
+         "claim": wildcard},
+        {"case_id": "url_scoped_entity_as_hostname",
+         "expected_reason": "URL_SCOPE_MISMATCH", "claim": url_scope},
+        {"case_id": "rejected_identity_counted",
+         "expected_reason": "IDENTITY_VALIDATION_FAILED", "claim": rejected_identity},
+    )
+
+
 def run_mutation_tests() -> dict[str, Any]:
     _offline_guard()
-    cases = []
-    for case in mutation_cases():
+
+    def evaluate(case: Mapping[str, Any]) -> dict[str, Any]:
         actual = validate_claim(case["claim"])
-        cases.append({
+        return {
             "case_id": case["case_id"],
             "expected_reason": case["expected_reason"],
             "actual_reason": actual,
             "rejected": actual == case["expected_reason"],
             "pass": actual == case["expected_reason"],
-        })
+        }
+
+    cases = [evaluate(case) for case in mutation_cases()]
+    identity_cases = [evaluate(case) for case in identity_mutation_cases()]
+    all_cases = (*cases, *identity_cases)
     return {
         "policy_version": POLICY_VERSION,
         "baseline_rejection": validate_claim(_baseline_claim()),
         "cases": cases,
-        "all_rejected": all(case["rejected"] for case in cases),
+        "identity_cases": identity_cases,
+        "all_rejected": all(case["rejected"] for case in all_cases),
     }
 
 
@@ -550,7 +658,13 @@ def run_benchmark() -> dict[str, Any]:
         "empirical_status": "NOT_CLAIMED",
         "demonstration_pass": demonstration["all_pass"],
         "mutations_rejected": mutations["all_rejected"],
+        "identity_mutations_rejected": all(
+            case["rejected"] for case in mutations["identity_cases"]
+        ),
         "benchmark_pass": demonstration["all_pass"] and mutations["all_rejected"],
+        "accounting": accounting_from_benchmark({
+            "demonstration": demonstration, "mutation_tests": mutations,
+        }),
         "live_network": False,
         "provider_activation": False,
         "neon": False,
@@ -573,7 +687,12 @@ LIMITATIONS: tuple[str, ...] = (
     "No strategy is tuned against the historical rank-49 result; sensitivity K values "
     "are 20/50/100/250 offline ranking depths at a fixed 8-request budget.",
     "Brand relevance uses controlled alias labels; unlabelled entities are excluded "
-    "from FP/TN and are not evidence of brand association.",
+    "from FP/TN and are not evidence of brand association. Unfilled requested slots "
+    "are not observed false positives; end-to-end recall counts labelled positives "
+    "with no decision as misses.",
+    "Derived identity fields always come from core.identity. Source-supplied values "
+    "are retained verbatim for lineage and rejected when they conflict; no global "
+    "novelty is claimed from a supplied prior set.",
     "Ownership is treated as a safety gate only; independent compromise is never "
     "suppressed and discovery never assigns maliciousness.",
 )
@@ -611,12 +730,15 @@ def build_artifact() -> dict[str, Any]:
         ],
         "demonstration": benchmark["demonstration"],
         "mutation_tests": benchmark["mutation_tests"],
+        "accounting": benchmark["accounting"],
         "coverage": benchmark["demonstration"]["coverage"],
+        "coverage_reference_policy": m.FROZEN_REFERENCE_POLICY,
         "brand_relevance": benchmark["demonstration"]["brand_relevance"],
         "workload": benchmark["demonstration"]["workload"],
         "temporal": benchmark["demonstration"]["temporal"],
         "benchmark_pass": benchmark["benchmark_pass"],
         "all_mutations_rejected": benchmark["mutations_rejected"],
+        "identity_mutations_rejected": benchmark["identity_mutations_rejected"],
         "demonstration_pass": benchmark["demonstration_pass"],
         "limitations": list(LIMITATIONS),
         "live_network": False,
@@ -642,7 +764,8 @@ def write_artifact(path: str | Path) -> dict[str, Any]:
 __all__ = [
     "IMPLEMENTATION_SHA", "POLICY_VERSION", "RESULT_KIND", "FROZEN_GENERATED",
     "FROZEN_GENERATED_SHA256", "INCREMENTAL_ENTITY", "SNAPSHOT_RECORD",
-    "run_controlled_demonstration", "validate_claim", "mutation_cases",
+    "run_controlled_demonstration", "accounting_from_benchmark",
+    "validate_claim", "mutation_cases", "identity_mutation_cases",
     "run_mutation_tests", "run_benchmark", "build_artifact", "write_artifact",
     "LIMITATIONS",
 ]

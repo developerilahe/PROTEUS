@@ -297,7 +297,7 @@ async def test_client_only_allowlist_never_becomes_ownership():
         ("another-tenant.github.io", "tenant.github.io", False),
         ("example.com", "co.uk", False),
         ("example.com", "host.unknowntld", False),
-        ("github.io", "tenant.github.io", True),
+        ("github.io", "tenant.github.io", False),
     ],
 )
 async def test_exact_scope_decisions(verified, candidate, covered):
@@ -307,6 +307,51 @@ async def test_exact_scope_decisions(verified, candidate, covered):
     assert decision.relationship == ("VERIFIED_OWNED" if covered else "UNKNOWN")
     adjustment = ownership_adjustment(decision, SELF_ACCUSATION)
     assert adjustment.suppress_self_impersonation is covered
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "suffix,tenant",
+    [
+        ("github.io", "tenant.github.io"),
+        ("github.io", "another-tenant.github.io"),
+        ("blogspot.com", "independent-blog.blogspot.com"),
+        ("s3.amazonaws.com", "unrelated-bucket.s3.amazonaws.com"),
+        ("co.uk", "example.co.uk"),
+    ],
+)
+async def test_hosted_or_public_suffix_never_authorizes_tenant(suffix, tenant):
+    # A PSL public/private suffix is not an owned apex: DNS suffix equality
+    # cannot establish legal authorization over an independently operated host.
+    db = _FakeSession([_row(suffix)])
+    decision = (await _load(db, [tenant])).decision_for(tenant)
+    assert decision.relationship == "UNKNOWN"
+    assert decision.in_scope is False
+    assert decision.basis_domain is None
+    assert ownership_adjustment(decision, SELF_ACCUSATION).suppress_self_impersonation is False
+    assert ownership_adjustment(decision, COMPROMISE).preserve_compromise is True
+
+
+@pytest.mark.asyncio
+async def test_verified_hosted_tenant_covers_exact_host_only():
+    db = _FakeSession([_row("tenant.github.io")])
+    context = await _load(db, ["tenant.github.io", "deep.tenant.github.io", "tenant.github.io."])
+    exact = context.decision_for("tenant.github.io")
+    assert exact.relationship == "VERIFIED_OWNED" and exact.in_scope is True
+    assert exact.basis_domain == "tenant.github.io"
+    assert context.decision_for("tenant.github.io.") == exact  # canonical form
+    child = context.decision_for("deep.tenant.github.io")
+    assert child.relationship == "UNKNOWN" and child.in_scope is False
+
+
+@pytest.mark.asyncio
+async def test_unknown_suffix_state_preserves_uncertainty():
+    db = _FakeSession([_row("host.unknowntld")])
+    decision = (await _load(db, ["host.unknowntld"])).decision_for("host.unknowntld")
+    assert decision.relationship == "UNKNOWN"
+    assert decision.basis_domain is None
+    assert ownership_adjustment(decision, SELF_ACCUSATION).suppress_self_impersonation is False
+    assert ownership_adjustment(decision, COMPROMISE).preserve_compromise is True
 
 
 @pytest.mark.asyncio
@@ -410,3 +455,159 @@ def test_no_network_or_db_activity_at_import():
     # The helper is pure Python at import; db.execute is only reached via load.
     assert callable(load_ownership_context)
     assert callable(ownership_adjustment)
+
+
+# ---------------------------------------------------------------------------
+# DIE-05B production-path regressions: observed website evidence -> assessment
+# signals -> independent-compromise determination -> ownership adjustment ->
+# final finding. These call the REAL production functions; only the tenant row
+# source is mocked. A generic form must not override verified ownership.
+# ---------------------------------------------------------------------------
+
+
+def _prod():
+    """Production helpers under test (import is late; conftest already loads app)."""
+    from app import COMPROMISE_SIGNAL_KEYS, _independent_compromise
+    from core.analysis import assess_domain
+    from core.models import Candidate, DnsFacts
+
+    return COMPROMISE_SIGNAL_KEYS, _independent_compromise, assess_domain, Candidate, DnsFacts
+
+
+def _candidate_model(Candidate, domain: str):
+    return Candidate(
+        domain=domain, ascii_form=domain, registrable="example.com",
+        family="example", rule="brand_plus_service", technique="brand_plus_service",
+        importance="High", weight=80, provenance=(("rule", "controlled_fixture"),),
+    )
+
+
+def _final_assessment(*, inspection=None, threat_intel=None, domain="login.example.com"):
+    _, _, assess_domain, Candidate, DnsFacts = _prod()
+    return assess_domain(
+        brand="ExampleCorp",
+        candidate=_candidate_model(Candidate, domain),
+        dns_facts=DnsFacts(a_records=("203.0.113.10",)),
+        inspection=inspection,
+        threat_intel=threat_intel,
+    )
+
+
+def _production_adjustment(decision, final, *, has_finding=True):
+    """Mirror app._run_scan_job's evidence-state mapping exactly."""
+    from app import _independent_compromise
+
+    compromise = _independent_compromise(final)
+    state = (
+        EvidenceState.INDEPENDENT_COMPROMISE if compromise
+        else EvidenceState.UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION
+        if has_finding else EvidenceState.NONE
+    )
+    return compromise, state, ownership_adjustment(decision, state)
+
+
+def test_corroborated_keys_are_the_only_compromise_signals():
+    keys, _, _, _, _ = _prod()
+    assert keys == frozenset({
+        "blocklist_confirmed_hit", "threat_intel_flagged", "phishing_threat_tag",
+    })
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "inspection,expected_signal",
+    [
+        (
+            {"forms": [{"form_type": "login", "fields": [
+                {"name": "username", "type": "text"},
+                {"name": "password", "type": "password"}]}]},
+            "credential_form",
+        ),
+        (
+            {"forms": [{"form_type": "payment", "fields": [
+                {"name": "card_number", "type": "text"},
+                {"name": "cvv", "type": "text"}]}]},
+            "payment_form",
+        ),
+        (
+            {"forms": [{"form_type": "login", "external_destination": True,
+                        "destination_domain": "accounts.thirdparty.test",
+                        "fields": [{"name": "password", "type": "password"}]}]},
+            "external_form_action",
+        ),
+    ],
+)
+async def test_generic_forms_never_override_verified_ownership(inspection, expected_signal):
+    db = _FakeSession([_row("example.com")])
+    decision = (await _load(db, ["login.example.com"])).decision_for("login.example.com")
+    assert decision.relationship == "VERIFIED_OWNED" and decision.in_scope is True
+
+    final = _final_assessment(inspection=inspection)
+    assert expected_signal in {s["key"] for s in final["signals"]}
+    compromise, state, adjustment = _production_adjustment(decision, final)
+    assert compromise is False
+    assert state is EvidenceState.UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION
+    assert adjustment.suppress_self_impersonation is True
+    assert adjustment.preserve_compromise is False
+    assert adjustment.reason_code == "VERIFIED_SCOPE_SUPPRESSES_UNSUPPORTED_SELF_ACCUSATION"
+
+
+@pytest.mark.asyncio
+async def test_brand_mention_logo_and_third_party_auth_alone_are_not_compromise():
+    db = _FakeSession([_row("example.com")])
+    decision = (await _load(db, ["login.example.com"])).decision_for("login.example.com")
+    inspection = {
+        "title": "ExampleCorp sign in",
+        "brand_mentions": ["ExampleCorp"],
+        "images": [{"src": "/logo.png", "alt": "ExampleCorp logo",
+                    "is_logo_candidate": True}],
+        "forms": [{"form_type": "login", "external_destination": True,
+                   "destination_domain": "accounts.google.com",
+                   "fields": [{"name": "password", "type": "password"}]}],
+    }
+    final = _final_assessment(inspection=inspection)
+    keys = {s["key"] for s in final["signals"]}
+    assert "credential_form" in keys and "external_form_action" in keys
+    assert "brand_in_page_title" in keys
+    compromise, _, adjustment = _production_adjustment(decision, final)
+    assert compromise is False
+    assert adjustment.suppress_self_impersonation is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "threat_intel,expected_signal",
+    [
+        ({"blocklists": ["phish-list"], "source": "fixture"}, "blocklist_confirmed_hit"),
+        ({"malicious_votes": 4, "source": "fixture"}, "threat_intel_flagged"),
+        ({"tags": ["phishing"], "source": "fixture"}, "phishing_threat_tag"),
+    ],
+)
+async def test_corroborated_abuse_preserves_finding_for_verified_owner(threat_intel, expected_signal):
+    db = _FakeSession([_row("example.com")])
+    decision = (await _load(db, ["login.example.com"])).decision_for("login.example.com")
+    final = _final_assessment(threat_intel=threat_intel)
+    assert expected_signal in {s["key"] for s in final["signals"]}
+    compromise, state, adjustment = _production_adjustment(decision, final)
+    assert compromise is True
+    assert state is EvidenceState.INDEPENDENT_COMPROMISE
+    assert adjustment.preserve_compromise is True
+    assert adjustment.suppress_self_impersonation is False
+    assert adjustment.reason_code == "INDEPENDENT_COMPROMISE_PRESERVED"
+
+
+@pytest.mark.asyncio
+async def test_lookup_failure_never_claims_verified_override():
+    db = _FakeSession(fail=True)
+    context = await _load(db, ["login.example.com"])
+    assert context.available is False and context.unavailable_reason == LOOKUP_FAILED
+    decision = context.decision_for("login.example.com")
+    final = _final_assessment(inspection={"forms": [{"form_type": "login"}]})
+    compromise, _, adjustment = _production_adjustment(decision, final)
+    assert compromise is False
+    assert decision.relationship == "UNKNOWN" and decision.in_scope is False
+    assert adjustment.suppress_self_impersonation is False  # no false protection
+    assert adjustment.preserve_compromise is False  # failure is not abuse evidence
+    # Corroborated abuse still survives a failed ownership lookup.
+    corroborated = _final_assessment(threat_intel={"blocklists": ["list"]})
+    assert _production_adjustment(decision, corroborated)[2].preserve_compromise is True

@@ -128,6 +128,25 @@ WORKER_ID = uuid4().hex
 PERSISTENCE_SETTINGS = PersistenceSettings.from_env()
 _background_tasks: set[asyncio.Task] = set()
 
+# Independent compromise is an external, corroborated abuse signal — not page
+# content. A login/payment form, a brand mention/logo, an external form action
+# or a common third-party auth destination are inspection context only. Reading
+# any of those as compromise would let a generic form override verified
+# ownership and emit a finding against a legitimately owned site.
+COMPROMISE_SIGNAL_KEYS = frozenset({
+    "blocklist_confirmed_hit", "threat_intel_flagged", "phishing_threat_tag",
+})
+
+
+def _independent_compromise(assessment: dict[str, Any]) -> bool:
+    """True only when a corroborated external abuse signal is present."""
+    return any(
+        signal.get("key") in COMPROMISE_SIGNAL_KEYS
+        for signal in assessment.get("signals", [])
+        if isinstance(signal, Mapping)
+    )
+
+
 app = FastAPI(title="PROTEUS - Threat Intel")
 app.add_middleware(BodySizeLimitMiddleware, limits=AI_BODY_LIMITS)
 app.include_router(auth_router)
@@ -736,18 +755,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         except Exception:  # noqa: BLE001 - inspection failure must not kill scan
             logger.exception("Inspection orchestration failed for scan %s", scan_id)
             await progress(step="inspection failed", force=True)
-
-    COMPROMISE_SIGNAL_KEYS = frozenset({
-        "blocklist_confirmed_hit", "threat_intel_flagged", "phishing_threat_tag",
-        "payment_form", "credential_form", "external_form_action",
-    })
-
-    def _independent_compromise(assessment: dict[str, Any]) -> bool:
-        return any(
-            signal.get("key") in COMPROMISE_SIGNAL_KEYS
-            for signal in assessment.get("signals", [])
-            if isinstance(signal, Mapping)
-        )
 
     for domain, state in planned_state.items():
         c = state["candidate"]

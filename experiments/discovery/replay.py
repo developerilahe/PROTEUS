@@ -7,11 +7,18 @@ equivalence, never activates a provider and never classifies maliciousness.
 from __future__ import annotations
 
 import importlib
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from typing import Any, Callable, Iterable, Mapping, Sequence
+
+from .normalization import (
+    DERIVED_IDENTITY_FIELDS,
+    IdentityConflictError,
+    reconcile_source_identity,
+)
 
 try:  # contracts are present but kept optional for partially merged trees
     from .contracts import (
+        THREAT_VERDICT,
         CollectionOutcome,
         DiscoveryCandidate,
         DiscoveryObservation,
@@ -21,6 +28,7 @@ try:  # contracts are present but kept optional for partially merged trees
         Provenance,
     )
 except Exception:  # pragma: no cover - exercised only in incomplete trees
+    THREAT_VERDICT = "NO_THREAT_VERDICT"
     DiscoveryCandidate = DiscoveryObservation = Any  # type: ignore[assignment,misc]
     CollectionOutcome = None  # type: ignore[assignment]
     DiscoveryOrigin = ObservationType = Provenance = Freshness = None  # type: ignore[assignment]
@@ -139,36 +147,73 @@ def canonicalize(value: str) -> dict[str, Any]:
     return result
 
 
+def _apply_authoritative_identity(
+    snapshot: EvidenceSnapshot, raw_record: Mapping[str, Any]
+) -> EvidenceSnapshot:
+    """Replace derived identity fields with core.identity values.
+
+    Source-supplied derived values are preserved verbatim in source metadata;
+    a conflicting value is rejected by ``reconcile_source_identity``.
+    """
+    projected: dict[str, Any] = dict(raw_record)
+    projected["original_entity"] = snapshot.original_entity
+    projected["canonical_entity"] = snapshot.canonical_entity
+    for name in DERIVED_IDENTITY_FIELDS:
+        value = getattr(snapshot, name, None)
+        if value:
+            projected.setdefault(name, value)
+    reconciled = reconcile_source_identity(projected)
+    authoritative = reconciled["authoritative"]
+    metadata = dict(snapshot.source_metadata)
+    metadata.update({
+        "source_supplied_identity": reconciled["source_supplied"],
+        "identity_source": "core.identity",
+        "identity_validation": authoritative["validation"],
+        "input_form": reconciled["input_form"],
+        "wildcard_input": reconciled["wildcard"],
+    })
+    return replace(
+        snapshot,
+        canonical_entity=authoritative["canonical_hostname"] or snapshot.canonical_entity,
+        registrable_domain=authoritative["registrable_domain"] or "",
+        source_metadata=metadata,
+    )
+
+
 def parse_snapshot_record(record: Mapping[str, Any]) -> EvidenceSnapshot:
     """Parse a raw offline snapshot row into an EvidenceSnapshot.
 
     Prefer a landed collaborator adapter; the local parser is a deterministic
-    reference implementation used when adapters are not yet final.
+    reference implementation used when adapters are not yet final. Derived
+    identity fields are always re-derived by core.identity, never trusted.
     """
     adapter = _optional_callable(
         "experiments.discovery.adapters",
         ("parse_snapshot_record", "parse_observation_record", "parse_record"),
     )
+    parsed_snapshot: EvidenceSnapshot | None = None
     if adapter is not None:
         try:
             parsed = adapter(dict(record))
             if isinstance(parsed, EvidenceSnapshot):
-                return parsed
-            if isinstance(parsed, Mapping):
-                return EvidenceSnapshot(**{
+                parsed_snapshot = parsed
+            elif isinstance(parsed, Mapping):
+                parsed_snapshot = EvidenceSnapshot(**{
                     key: value for key, value in parsed.items()
                     if key in EvidenceSnapshot.__dataclass_fields__
                 })
         except Exception:
             # Fall through to the controlled parser, never to a live call.
             pass
+    if parsed_snapshot is not None:
+        return _apply_authoritative_identity(parsed_snapshot, record)
     canonical = canonicalize(str(record.get("canonical_entity") or record.get("original_entity") or ""))
-    return EvidenceSnapshot(
+    return _apply_authoritative_identity(EvidenceSnapshot(
         source_id=str(record.get("source_id", "unknown")),
         observation_type=str(record.get("observation_type", "WEB_OBSERVATION")),
         original_entity=str(record.get("original_entity", "")),
         canonical_entity=canonical["canonical_entity"],
-        registrable_domain=str(record.get("registrable_domain") or canonical["registrable_domain"]),
+        registrable_domain=canonical["registrable_domain"],
         entity_scope=str(record.get("entity_scope", "DOMAIN")),
         origin=str(record.get("origin", "INDEPENDENT_OBSERVATION")),
         provenance=str(record.get("provenance", "DIRECT_OBSERVATION")),
@@ -186,7 +231,7 @@ def parse_snapshot_record(record: Mapping[str, Any]) -> EvidenceSnapshot:
         relevance_score=float(record.get("relevance_score", 0.0)),
         wildcard_expanded=bool(record.get("wildcard_expanded", "*" in str(record.get("original_entity", "")))),
         source_metadata=dict(record.get("source_metadata", {})),
-    )
+    ), record)
 
 
 def _enum_or_none(enum_cls: Any, value: str) -> Any:
@@ -327,6 +372,8 @@ def candidate_to_dict(candidate: Any) -> dict[str, Any]:
         "ownership_state": getattr(candidate, "ownership_state", "UNKNOWN"),
         "status": getattr(candidate, "status", "OBSERVED_CANDIDATE"),
         "independently_observed": bool(getattr(candidate, "independently_observed", False)),
+        "threat_verdict": THREAT_VERDICT,
+        # Compatibility alias for older experimental readers; not a verdict.
         "is_malicious": False,
     }
 
@@ -338,6 +385,7 @@ class ReplayReport:
     candidates: tuple[Any, ...]
     attributions: tuple[dict[str, Any], ...]
     counts: dict[str, int]
+    classifications: tuple[dict[str, Any], ...] = ()
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -350,7 +398,8 @@ class ReplayReport:
             "counts": dict(self.counts),
             "candidates": [candidate_to_dict(candidate) for candidate in self.candidates],
             "attributions": list(self.attributions),
-            "classification": "NO_THREAT_VERDICT",
+            "discovery_classification": [dict(item) for item in self.classifications],
+            "classification": THREAT_VERDICT,
         }
 
 
@@ -368,7 +417,16 @@ def replay_snapshots(
     brand_profiles: Sequence[Any] = (),
 ) -> ReplayReport:
     """Replay offline snapshots through the experimental funnel stages."""
-    snapshots = [parse_snapshot_record(record) for record in records]
+    all_records = list(records)
+    snapshots: list[EvidenceSnapshot] = []
+    identity_conflicts = 0
+    for record in all_records:
+        try:
+            snapshots.append(parse_snapshot_record(record))
+        except IdentityConflictError:
+            # A supplied derived field that contradicts core.identity is never
+            # repaired by guessing; the record is rejected and counted.
+            identity_conflicts += 1
     canonicalized = [
         snapshot for snapshot in snapshots
         if canonicalize(snapshot.canonical_entity)["status"] in ("VALID", "VALID_FALLBACK")
@@ -378,6 +436,7 @@ def replay_snapshots(
     selected_set = set(selected)
     candidates = []
     attributions = []
+    classifications: list[dict[str, Any]] = []
     for observation in unique:
         entity = str(getattr(observation, "canonical_entity", ""))
         source = next(
@@ -407,10 +466,14 @@ def replay_snapshots(
                 "status": "OBSERVED_CANDIDATE",
             }
         candidates.append(candidate)
+        from .attribution import classify_discovery
+
+        classifications.append(classify_discovery(candidate))
         reasons = [] if entity in selected_set else ["NOT_SELECTED"]
         attributions.append(attribute_candidate(entity, reasons))
     counts = {
-        "snapshot_input": len(snapshots),
+        "snapshot_input": len(all_records),
+        "identity_conflicts_rejected": identity_conflicts,
         "parse": len(snapshots),
         "canonicalize": len(canonicalized),
         "provenance_check": len(observations),
@@ -420,7 +483,10 @@ def replay_snapshots(
         "bounded_selection": len(selected_set),
         "classification": 0,
     }
-    return ReplayReport(STAGES, tuple(observations), tuple(candidates), tuple(attributions), counts)
+    return ReplayReport(
+        STAGES, tuple(observations), tuple(candidates), tuple(attributions),
+        counts, tuple(classifications),
+    )
 
 
 __all__ = [

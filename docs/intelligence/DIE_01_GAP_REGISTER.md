@@ -176,3 +176,19 @@ Experimental discovery infrastructure does not close production discovery gaps.
 | DIE-GAP-219, 001, 002, 003, 005 | PRESERVED | DIE-04 remediations retained; no DIE-05A regression. |
 
 Total registered gaps: 131
+
+## DIE-05B status annotations (Stage 1 in progress; Stage 2 blocked; Stage 3 not started)
+
+Status updates only. Experimental identity/eligibility, performance and streaming work **does not close any production discovery gap**; no row above is reclassified as REMEDIATED by DIE-05B.
+
+| Gap(s) | Status | Note |
+|---|---|---|
+| DIE-GAP-006, 237, 402, 406 | **OPEN / DEFERRED — G3-B/C** | Offline engine and frozen NRD-sample adapter are experimental; no licensed source is authorized, no real coverage measured, no production integration. |
+| DIE-GAP-101, 102, 103, 104, 115, 414, 415 | **PARTIALLY REMEDIATED (synthetic only)** | Observation-level eligibility, identity conflict rejection, mutation rejection and controlled incremental-coverage denominators improved; no real held-out labelled data. |
+| DIE-GAP-400, 416 | **OPEN — BLOCKED** | No defensible real-world precision/recall and no licensed source terms resolved; pilot blocked on owner acquisition authorization. |
+| DIE-GAP-016, 405 | **OPEN** | Owner-signed authoritative inventory / Gate G2 safety sign-off still outstanding. |
+| DIE-GAP-001, 002, 003, 005, 219 | **PRESERVED** | DIE-04 remediations retained; no DIE-05B regression claimed without final suite. |
+| Stage 2 follow-up (acquisition) | **BLOCKED** | Free NRD sample pilot first ($0, one ≤10k snapshot); CZDS secondary only after scalability review; separate Go/No-Go required. |
+| Stage 3 follow-up (comparative real-data evaluation) | **NOT STARTED** | Requires G3-B source/licence approval, independent labels and G3-C measured incremental coverage. |
+
+Evidence: `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md`, `DIE_05B_DISCOVERY_PERFORMANCE_REPORT.md`, `DIE_05B_REAL_OBSERVATION_RESULTS.md`, `docs/validation/DIE_05B_IMPLEMENTATION_REPORT.md`.

@@ -2,6 +2,8 @@
 
 **Status:** documentation only. No code, test, CI, provider account, request, live scan, dataset download or Neon access was performed by this document. Every code claim below was read from the working tree on **2026-11-29** at `C:\Users\hm\AppData\Local\Temp\opencode\security-restore-main`. Concurrent implementation work is possible; **re-read the files before relying on this snapshot**. Nothing here claims real-world discovery effectiveness.
 
+**DIE-05B Stage 1 corrections (2026-11-29, corrections only):** §§1–3 are authoring-time snapshots. Verified corrections: derived identity fields come from `core.identity`; the fixture's hardcoded `registrable_domain="example.test"` was removed and conflicting source-supplied fields are rejected while original values stay distinguishable. `DiscoveryCandidate.independently_observed` now requires validated positive, traceable and temporally eligible observations, with real-mode licence authorization; historical observations are historical only, and observed/reported/absent-from-generation/newly-introduced/previously-unseen are separate flags with no global novelty claim. The explicit verdict is `NO_THREAT_VERDICT` (`is_malicious` is a compatibility alias). Strategy and aggregate coverage now share one frozen, nonzero reference population. Accounting from executed JSON: 11 named steps (11 passing), 16 mutation cases (16 rejected). `scripts/audit/die05b_benchmarks.py` refuses to run on a dirty tree; it was not executed successfully here and no new artifact is claimed.
+
 **Governing boundary:** DIE-05 is **E only** under Gate G3. Discovery adds *candidate entities*, never findings, and must pass the allowlist/ownership and emission gates unchanged (`DIE_05_DISCOVERY_EXPERIMENT_HANDOFF.md:7-9,17-24`; `PROTEUS_INTELLIGENCE_EXCELLENCE_ROADMAP.md:17,28`).
 
 ## 1. Implemented modules (verified reads)
@@ -27,8 +29,8 @@ The directory listing at verification contained exactly these three files. There
 - `DiscoveryObservation.to_dict()` (`:120-143`) preserves `source_id`, upstream/source record IDs, original/canonical entity, hostname, registrable domain, entity type, origin, observed/availability/collected timestamps, freshness, provenance, outcome, `snapshot_id`, `content_fingerprint`, `license_ref`, `transformation_version`, and `source_metadata`.
 - `BrandProfile` (`:146-155`): `brand_id`, `primary_name`, `primary_domain`, aliases, approved assets, known exclusions, scripts, metadata — the intended input for frozen brand populating.
 - `DiscoveryCandidate` (`:158-183`): frozen sets of origins, source IDs, source record IDs and brand IDs; relevance scores; observations tuple; `ownership_state` (default `"UNKNOWN"`); `status` (default `"OBSERVED_CANDIDATE"`).
-- `DiscoveryCandidate.independently_observed` (`:171-179`) checks only `origins` against the three positive origins. **Caveat to enforce in the (absent) orchestration layer:** unlike `is_positive_observation`, this property does not check `outcome`, `observation_type`, freshness, or licence; a failed/stale observation carrying a positive origin would still set the flag. Do not use it alone as an eligibility decision.
-- `DiscoveryCandidate.is_malicious` (`:181-183`) is hard-coded `False` with the comment “discovery never establishes maliciousness”. That invariant must survive any future implementation.
+- `DiscoveryCandidate.independently_observed` (corrected) is now derived from each observation: validated positive origin/outcome/type, provenance, identity validation, traceable source ID and record ID, domain (not URL/wildcard) scope, temporal eligibility, no ground-truth seed, and licence authorization when `mode="real"`. Origin unions remain lineage only. `discovery_classification()` separately reports observed / reported / historical / absent-from-generation / newly-introduced / previously-unseen, with an explicit `novelty_scope` denying global novelty.
+- `DiscoveryCandidate.is_malicious` is retained as a boolean compatibility alias; the explicit verdict is `THREAT_VERDICT = "NO_THREAT_VERDICT"` via `threat_verdict`. Discovery never establishes maliciousness.
 
 `SourceSpec` (`source_registry.py:7-16`): `source_id`, `category`, `adapter` (dotted path string), `discovery_capability`, `enrichment_capability`, `offline_only=True`, `license_status="UNRESOLVED"`, `note`. All four entries currently keep the default `license_status="UNRESOLVED"` and `offline_only=True`. Registry notes:
 - `ct_observation` — “Broad CT snapshot observations; exact-domain lookup is enrichment only.” (`discovery_capability=True`, `enrichment_capability=True`)
@@ -36,7 +38,7 @@ The directory listing at verification contained exactly these three files. There
 - `threat_report` — “Report scope must remain URL/hostname-specific.” (`True`/`True`)
 - `passive_dns` — “Source-specific first-seen semantics; no global novelty claim.” (`True`/`True`)
 
-## 3. Not yet implemented — PENDING
+## 3. Not yet implemented — PENDING (authoring-time snapshot; see corrections above)
 
 | Item | Status | Consequence |
 |---|---|---|
@@ -88,9 +90,9 @@ frozen brand inventory (owner-supplied; BrandProfile)         [design]
 
 - **Verified this session:** contents of the three files listed in §1; absence of an adapters package and DIE-05A tests; repository research documents cited by path and line.
 - **Assumed from repository documentation, not re-executed:** production wiring status, B7/B8 results, CP9.2E single live query history.
-- **Not checked / cannot be checked without authorization:** provider availability, live response shape, real coverage, latency, licensing beyond public documentation, and any empirical discovery effectiveness. No experiment results are reported here because no DIE-05A experiment exists yet; see `DIE_05A_DISCOVERY_EXPERIMENT_RESULTS.md`.
+- **Not checked / cannot be checked without authorization:** provider availability, live response shape, real coverage, latency, licensing beyond public documentation, and any empirical discovery effectiveness. The “no experiment exists” line was true at authoring time; controlled synthetic results now exist in `DIE_05A_DISCOVERY_EXPERIMENT_RESULTS.md` and are not empirical.
 
 
 ## Final implementation status
 
-All planned experimental modules are now implemented under `experiments/discovery/`: contracts, source registry, bounded adapters (CT, zone, threat report, passive DNS), normalization, brand matching M1–M4, deduplication, attribution, budgets, replay, metrics, runner and comparative experiments. `tests/discovery` contains 70 exact-outcome tests. No production module imports experimental discovery; no provider, network or database activation exists. Earlier PENDING markers were authoring-time snapshots.
+All planned experimental modules are now implemented under `experiments/discovery/`: contracts, source registry, bounded adapters (CT, zone, threat report, passive DNS), normalization, brand matching M1–M4, deduplication, attribution, budgets, replay, metrics, runner and comparative experiments. Earlier PENDING markers were authoring-time snapshots. The executed DIE-05A JSON records **11 named demonstration steps (11 passing)** and **16 rejected mutation cases**; the DIE-05B Stage 1 audit adds integrity tests and a clean-commit re-execution script that refused to run on this dirty tree. No production module imports experimental discovery; no provider, network or database activation exists, and no new benchmark artifact is claimed.

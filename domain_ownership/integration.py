@@ -156,6 +156,18 @@ def _covers(verified: DomainIdentity, candidate: DomainIdentity, *, scope: str) 
     # A delegated subdomain never authorizes its parent, siblings or children.
     if scope != "apex":
         return False
+    # A suffix is not an owned apex. github.io (a PSL private suffix), co.uk and
+    # similar hosting/public suffixes may not cover independently operated
+    # tenants beneath them: DNS suffix equality is not legal authorization.
+    # The private-scope registrable domain must equal this hostname; for a
+    # suffix such as github.io it is None, so apex coverage is refused while
+    # exact-host coverage above is preserved.
+    verified_private = parse_domain_identity(verified.canonical_hostname, private=True)
+    if (
+        verified_private.validation is not ValidationStatus.VALID
+        or verified_private.private_registrable_domain != verified.canonical_hostname
+    ):
+        return False
     if verified.icann_registrable_domain is None:
         return False
     if verified.canonical_hostname != verified.icann_registrable_domain:

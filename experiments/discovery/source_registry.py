@@ -37,6 +37,16 @@ SOURCES: dict[str, SourceSpec] = {
         "experiments.discovery.adapters.passive_dns",
         True, True, note="Source-specific first-seen semantics; no global novelty claim.",
     ),
+    "nrd_sample": SourceSpec(
+        "nrd_sample", "newly_registered_domain",
+        "experiments.discovery.adapters.nrd_sample",
+        True, False, offline_only=True, license_status="UNRESOLVED",
+        note=(
+            "Offline source-shaped WhoisFreaks-like NRD sample only: registry "
+            "creation dates, never NOD/NOH first observation or activation; "
+            "real mode requires explicit license authorization."
+        ),
+    ),
 }
 
 
