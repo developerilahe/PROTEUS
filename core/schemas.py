@@ -148,10 +148,31 @@ class EvidenceObservationSchema(BaseModel):
     independence: str = "UNKNOWN"
     raw_ref: str | None = None
     freshness: str = "UNKNOWN"
+    # DIE-03/04: independent evidence dimensions. Optional so historical
+    # payloads remain readable without inventing provenance.
+    collection_outcome: str | None = None
+    evidence_polarity: str | None = None
+    observation_freshness: str | None = None
+    provenance: str | None = None
+    entity_scope: str | None = None
+    scope_key: str | None = None
+    available_at: str | None = None
+    provider_record_id: str | None = None
+    derived_from: list[str] | None = None
+    transformation_version: str | None = None
+    transform_id: str | None = None
+    negative_kind: str | None = None
+    reason_code: str | None = None
+    current_observation_credit: bool | None = None
+    derived_at: str | None = None
+    input_scope: str | list[str] | None = None
+    tenant_id: str | None = None
 
     @classmethod
     def from_observation(cls, observation) -> "EvidenceObservationSchema":
-        return cls(**observation.to_dict())
+        payload = observation.to_dict()
+        allowed = set(cls.model_fields)
+        return cls(**{key: value for key, value in payload.items() if key in allowed})
 
 
 class EvidencePairSchema(BaseModel):

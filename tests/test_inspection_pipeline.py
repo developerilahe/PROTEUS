@@ -275,7 +275,7 @@ async def test_scan_with_inspect_websites_true_includes_inspection() -> None:
 
     # Mock the orchestrator's inspect_findings to return inspection data
     mock_orch = MagicMock()
-    mock_orch.inspect_findings = AsyncMock(
+    mock_orch.inspect_candidates = AsyncMock(
         return_value={
             "login.example.com": _make_inspection_schema("login.example.com"),
         }
@@ -823,7 +823,7 @@ async def test_final_sorting_by_assessment() -> None:
                 results[f.candidate.domain].domain = f.candidate.domain
         return results
 
-    mock_orch.inspect_findings = AsyncMock(side_effect=mock_inspect_findings)
+    mock_orch.inspect_candidates = AsyncMock(side_effect=mock_inspect_findings)
 
     app_module.inspection_orchestrator = mock_orch
     app_module.browser_service = MagicMock()
@@ -911,7 +911,7 @@ async def test_aggregate_impact_reflects_final() -> None:
     mock_orch.max_inspections = 20
 
     # Inspection finds a credential form → should increase tier
-    mock_orch.inspect_findings = AsyncMock(
+    mock_orch.inspect_candidates = AsyncMock(
         return_value={
             "inspected.example.com": _make_inspection_with_login_form(),
         }
@@ -993,7 +993,7 @@ async def test_exports_use_final_assessment() -> None:
     mock_orch = MagicMock()
     mock_orch.max_inspections = 20
 
-    mock_orch.inspect_findings = AsyncMock(
+    mock_orch.inspect_candidates = AsyncMock(
         return_value={
             "export.example.com": _make_inspection_with_login_form(),
         }
@@ -1083,7 +1083,7 @@ async def test_aggregate_impact_uses_final_assessment() -> None:
     mock_orch.max_inspections = 20
 
     # Initial: WATCH tier; After inspection with credential form: CRITICAL
-    mock_orch.inspect_findings = AsyncMock(
+    mock_orch.inspect_candidates = AsyncMock(
         return_value={
             "escalated.example.com": _make_inspection_with_login_form("escalated.example.com"),
         }

@@ -756,3 +756,111 @@ def test_die03_metric_v2_artifact_is_versioned_and_matches_engine() -> None:
     assert artifact["b4"]["semantic_correctness_v2"]["value"] == 1.0
     assert artifact["b4"]["mutation_detection_rate"]["value"] == 1.0
 
+
+# ---------------------------------------------------------------------------
+# DIE-04 integration additions (additive only).
+# ---------------------------------------------------------------------------
+def test_b5_v2_recall_denominators_and_unlabelled_never_fp_or_tn() -> None:
+    from die02_evaluation.metrics import counts_v2
+
+    tp = make("v2-tp", threat_labels=("PHISHING",), threat_decision="MALICIOUS")
+    fn = make("v2-fn", threat_labels=("PHISHING",), threat_decision="UNKNOWN")
+    unlabelled = make("v2-unlabelled", threat_labels=(), threat_decision="MALICIOUS")
+    direct = counts_v2(
+        [unlabelled], "threat_decision",
+        frozenset({"MALICIOUS"}), frozenset({"BENIGN"}),
+    )
+    assert (direct["fp"], direct["tn"], direct["unlabelled_decided"]) == (0, 0, 1)
+    result = classification.run([tp, fn, unlabelled])
+    classified = result["metrics"]["recall_classified_v2"]
+    end_to_end = result["metrics"]["recall_end_to_end_v2"]
+    # The abstained positive is excluded from classified-only recall but stays
+    # in the end-to-end denominator.
+    assert classified["denominator"] == 1
+    assert classified["value"] == pytest.approx(1.0)
+    assert classified["aggregation"] == "classified-only"
+    assert end_to_end["denominator"] == result["all_eligible_positives"] == 2
+    assert end_to_end["value"] == pytest.approx(0.5)
+    assert end_to_end["aggregation"] == "end-to-end"
+    assert result["metrics"]["precision_labelled_v2"]["aggregation"] == "classified-only"
+    assert any(
+        case["case_id"] == "unlabelled_never_fp_or_tn" and case["pass"]
+        for case in result["synthetic_contract_tests"]
+    )
+    assert result["unlabelled_candidates_counted_as_fp_or_tn"] is False
+
+
+def test_b7_v2_executes_real_integration_or_is_honestly_blocked() -> None:
+    result = ownership.run_v2()
+    assert result["metric_version"] == "die03-metrics-v2"
+    assert result["live_collection_claimed"] is False
+    assert result["before"]["numerator"] == 4
+    assert result["before"]["denominator"] == 6
+    assert result["before"]["value"] == pytest.approx(4 / 6)
+    assert result["after"]["six_case_baseline"]["denominator"] == 6
+    assert result["after"]["expanded_corpus"]["denominator"] == len(ownership.SAFETY_CORPUS)
+    if result["integration"]["executed"]:
+        assert result["integration"]["functions_executed"]
+        assert result["status"] in {"PASS", "FAIL"}
+        assert all(item["actual"] not in (None, "UNPARSEABLE") for item in result["evaluations"])
+        assert all(item["production_adjustment"] for item in result["evaluations"])
+    else:
+        assert result["status"] == "BLOCKED"
+        assert result["after"]["expanded_corpus"]["value"] is None
+
+
+def test_b7_v2_blocked_when_helper_is_absent() -> None:
+    result = ownership.run_v2(integration_module="no_such_ownership.integration")
+    assert result["status"] == "BLOCKED"
+    assert result["integration"]["executed"] is False
+    assert all(item["actual"] is None for item in result["evaluations"])
+    for row in result["after"].values():
+        if isinstance(row, dict) and "undefined_reason" in row:
+            assert row["value"] is None
+            assert row["undefined_reason"] == "integration_unavailable"
+
+
+def test_b7_expanded_safety_corpus_is_representable() -> None:
+    corpus_ids = {case.case_id for case in ownership.SAFETY_CORPUS}
+    assert set(ownership.SIX_CASE_BASELINE_IDS) <= corpus_ids
+    categories = {case.category for case in ownership.SAFETY_CORPUS}
+    assert {
+        "verified_owned", "authorized_partners", "verified_owned_self_accusation",
+        "reserved_siblings", "cross_tenant_isolation", "compromised_owned_asset",
+        "expired_revoked_conflicting", "generated_only", "apex_semantics",
+    } <= categories
+    custom = replace(
+        ownership.SAFETY_CORPUS[0], case_id="CUSTOM-OWNED", entity="custom.synthetic.test"
+    )
+    result = ownership.run_v2(safety_cases=[custom])
+    assert result["case_count"] == 1
+    assert result["after"]["expanded_corpus"]["denominator"] == 1
+    assert result["after"]["six_case_baseline"]["denominator"] == 0
+    assert result["after"]["six_case_baseline"]["undefined_reason"] == "zero_denominator"
+
+
+def test_die04_artifact_is_versioned_and_prior_artifacts_are_unmodified() -> None:
+    artifacts = _ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts"
+    path = artifacts / "die04_benchmark_results.json"
+    artifact = json.loads(path.read_text(encoding="utf-8"))
+    assert artifact["schema"] == "die04-benchmark-results-v1"
+    assert artifact["checkpoint"] == "die04-ownership-safety"
+    assert artifact["metric_version"] == "die03-metrics-v2"
+    assert artifact["identity_version"] == "die03-identity-v1"
+    assert artifact["evidence_schema_version"] == "die03-evidence-contract-v1"
+    assert artifact["offline"] is True
+    assert artifact["live_collection_claimed"] is False
+    assert isinstance(artifact["manifest_hashes"], dict)
+    assert {"B1", "B6", "B7", "B8"} <= set(artifact["budgets"])
+    notes = " ".join(artifact["compatibility_notes"])
+    assert "not directly comparable" in notes
+    assert "B2" in notes and "B5" in notes and "BLOCKED" in notes
+    provenance = artifact["synthetic_vs_empirical"]
+    assert provenance["B2"]["empirical_status"] == "BLOCKED"
+    assert provenance["B5"]["empirical_status"] == "BLOCKED"
+    assert all(not row["live_collection_claimed"] for row in provenance.values())
+    prior = json.loads(
+        (artifacts / "die03_metric_v2_results.json").read_text(encoding="utf-8")
+    )
+    assert prior["schema"] == "die03-metric-v2-results-v1"
+

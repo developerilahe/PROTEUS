@@ -8,7 +8,8 @@ as a difference; production equivalence is never claimed while differences exist
 from __future__ import annotations
 
 import json
-from typing import Iterable, Mapping
+from collections import Counter
+from typing import Any, Iterable, Mapping
 
 from ..adapters.baseline import (
     BaselineAdapter,
@@ -19,7 +20,7 @@ from ..adapters.baseline import (
     to_ascii,
 )
 from ..offline import assert_no_live_collection, offline_boundary
-from ..replay import attribute_loss, funnel_report
+from ..replay import STAGES, attribute_loss, funnel_report, is_loss
 from .generation import prepare_cases
 
 DIFFERENCES: tuple[str, ...] = (
@@ -36,7 +37,78 @@ DIFFERENCES: tuple[str, ...] = (
     "via AST to avoid import-time side effects.",
     "Classification is reported as the production heuristic tier; escalation "
     "is not an emission gate in app.py and is not treated as one here.",
+    "DIE-04 ownership integration is exercised separately by B7 through "
+    "domain_ownership.integration; this B8 replay does not wire it into the "
+    "funnel, so ownership-driven skips remain unrepresented here.",
+    "Controlled observations are read from real production trace events; no "
+    "provider response, inspection page or persistence write is created.",
 )
+
+
+OBSERVATION_KINDS: tuple[str, ...] = (
+    "success", "failure", "ownership", "inspection",
+    "findings", "persistence", "budget",
+)
+
+_KIND_STAGES: dict[str, tuple[str, ...]] = {
+    "ownership": ("allowlist_gate",),
+    "inspection": ("evidence_collection", "evidence_eligibility"),
+    "findings": ("heuristic_finding", "classification"),
+    "persistence": ("persistence", "output"),
+    "budget": ("scheduler_plan", "budget_selection"),
+}
+
+
+def _controlled_observations(traces: Any) -> list[dict[str, Any]]:
+    """Derive controlled observations from the real 19-stage trace events."""
+    observations: list[dict[str, Any]] = []
+    for trace in traces:
+        for event in trace.events:
+            kind: str | None = None
+            if event.status == "passed" and event.reason_code in {
+                "EVIDENCE_OBSERVED", "HEURISTIC_FINDING", "PERSISTED", "OUTPUT_EMITTED",
+            }:
+                kind = "success"
+            elif is_loss(event):
+                kind = "failure"
+            else:
+                for candidate, stages in _KIND_STAGES.items():
+                    if event.stage in stages:
+                        kind = candidate
+                        break
+            if kind is None:
+                continue
+            observations.append({
+                "kind": kind,
+                "entity_id": trace.entity_id,
+                "stage": event.stage,
+                "status": event.status,
+                "reason_code": event.reason_code,
+                "source": "controlled-production-trace-event",
+                "controlled": True,
+            })
+    return observations
+
+
+def stage_reconciliation(traces: Any) -> dict[str, Any]:
+    """Reconcile stage counts against the total number of traced entities."""
+    aggregate = {
+        stage: sum(1 for trace in traces if any(e.stage == stage for e in trace.events))
+        for stage in STAGES
+    }
+    total = len(traces)
+    return {
+        "stage_presence": aggregate,
+        "stage_presence_total": sum(aggregate.values()),
+        "expected_stage_presence_total": total * len(STAGES),
+        "per_stage_reconciles": all(value == total for value in aggregate.values()),
+        "traced_entities": total,
+        "observation_kinds": list(OBSERVATION_KINDS),
+        "note": (
+            "Every traced entity has exactly one event per canonical stage; "
+            "primary losses and terminal passes are mutually exclusive."
+        ),
+    }
 
 
 def run_pipeline(
@@ -148,8 +220,11 @@ def run_pipeline(
                 },
             })
 
+        observations = _controlled_observations(traces)
         report = {
             "suite": "B8",
+            "status": "MEASURED_NOT_PRODUCTION_EQUIVALENT",
+            "empirical_status": "NOT_CLAIMED",
             "production_equivalent": False,
             "differences": list(DIFFERENCES),
             "offline_boundary": "enforced",
@@ -164,6 +239,18 @@ def run_pipeline(
                 "discovery_candidates": total_discovery_candidates,
                 "traces": len(traces),
             },
+            "controlled_observations": observations,
+            "controlled_observation_counts": {
+                kind: sum(1 for item in observations if item["kind"] == kind)
+                for kind in OBSERVATION_KINDS
+            },
+            "stage_reconciliation": stage_reconciliation(traces),
+            "budgets": {
+                "generation_cap": cap,
+                "verification_requests": max_requests,
+                "discovery_candidate_retention_cap": DISCOVERY_CANDIDATE_CAP,
+            },
+            "data_kind": "controlled-fixture",
             "replay": funnel_report(
                 traces,
                 brand_of=brand_of_entity,
@@ -175,4 +262,12 @@ def run_pipeline(
     return report
 
 
-__all__ = ["DIFFERENCES", "run_pipeline"]
+def run_v2(cases: Any, *args: Any, **kwargs: Any) -> dict:
+    """DIE-04 entry point: B8 replay with controlled observations and reconciliation."""
+    return run_pipeline(cases, *args, **kwargs)
+
+
+__all__ = [
+    "DIFFERENCES", "run_pipeline", "run_v2",
+    "OBSERVATION_KINDS", "stage_reconciliation",
+]

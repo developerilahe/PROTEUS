@@ -19,6 +19,13 @@ METRIC_VERSION_V2 = "die03-metrics-v2"
 TEMPORAL_POLICY_VERSION = "die03-temporal-policy-v1"
 LEAKAGE_POLICY_VERSION = "die03-leakage-policy-v1"
 
+# DIE-04 additive provenance markers. These are evaluation labels only; they
+# do not change any DIE-02/03 record validation rule or production behaviour.
+DIE04_CHECKPOINT = "die04-ownership-safety"
+DIE04_ARTIFACT_SCHEMA = "die04-benchmark-results-v1"
+IDENTITY_VERSION = "die03-identity-v1"  # mirrors core.identity.POLICY_VERSION
+EVIDENCE_SCHEMA_VERSION = "die03-evidence-contract-v1"
+
 BRAND_ASSOCIATION = {
     "ASSOCIATED", "NOT_ASSOCIATED", "AMBIGUOUS", "UNKNOWN"
 }

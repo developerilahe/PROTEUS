@@ -11,7 +11,7 @@ from pathlib import Path
 from .enrichment.cache import EnrichmentCache
 from .enrichment.certificates import lookup_certificates
 from .enrichment.dns import lookup_dns
-from .enrichment.infrastructure import lookup_ip
+from .enrichment.infrastructure import lookup_ip, project_infrastructure
 from .enrichment.models import (
     DnsEnrichment,
     DomainEnrichment,
@@ -435,6 +435,12 @@ def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
         tls_not_before = newest.not_before
         tls_not_after = newest.not_after
         tls_sans = newest.names
+    # CT observations stay CT observations. not_before/not_after are certificate
+    # validity metadata, never a collection time, and no TLS fingerprint is
+    # available from a CT log.
+    infrastructure = project_infrastructure(
+        enrichment.infrastructure, collected_at=_now().isoformat()
+    )
     facts = DnsFacts(
         a_records=dns.a.data or (),
         aaaa_records=dns.aaaa.data or (),
@@ -444,6 +450,13 @@ def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
         dmarc=next(iter(dns.dmarc.data or ()), None),
         created_days_ago=age,
         registrar=registration.registrar if registration else None,
+        # Collected-only infrastructure promotion. Unsupported fields (ASN,
+        # hosting role, abuse contact, history, TLS fingerprint) stay unset.
+        asn=infrastructure.asn,
+        asn_org=infrastructure.asn_org,
+        country=infrastructure.country_code,
+        netblock=infrastructure.netblock,
+        rdns=infrastructure.rdns,
         tls_issuer=tls_issuer,
         tls_sans=tls_sans,
         tls_not_before=tls_not_before,

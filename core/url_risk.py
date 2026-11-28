@@ -26,6 +26,7 @@ from urllib.parse import urlsplit, urlunsplit
 from core.analysis import assess_business_impact, calculate_confidence
 from core.analysis.risk import compute_domain_similarity
 from core.confusables import skeleton
+from core.enrichment.infrastructure import project_infrastructure
 from core.enrichment.models import LookupStatus
 from core.inspection.browser import navigation_result_to_schema
 from core.inspection.network import is_prohibited_address
@@ -214,54 +215,36 @@ def _infrastructure_from(
     if facts is not None:
         ips = _public_ips([*facts.a_records, *facts.aaaa_records])
 
-    # IP network registration is collected separately from DnsFacts; promote the
-    # organisation/country it provides rather than showing blanks.
-    network = None
-    if enrichment is not None:
-        infra = getattr(enrichment, "infrastructure", ()) or ()
-        if infra:
-            registration = getattr(infra[0], "registration", None)
-            if registration is not None and registration.status == LookupStatus.FOUND:
-                network = registration.data
-
-    country_code = (facts.country if facts else None) or getattr(
-        network, "country_code", None
+    # Same collected-only projection as the domain scan; a network handle is
+    # never an ASN and a registration country is never a physical location.
+    projection = project_infrastructure(
+        getattr(enrichment, "infrastructure", ()) or (), facts=facts
     )
-    country_name = None
-    if country_code and country_code in COUNTRY_INFO:
-        country_name = COUNTRY_INFO[country_code][0]
+    country_code = projection.country_code
+    country_name = COUNTRY_INFO[country_code][0] if country_code in COUNTRY_INFO else None
 
-    asn = facts.asn if facts else None
-    handle = getattr(network, "handle", None)
-    if not asn and isinstance(handle, str) and re.fullmatch(r"AS\d+", handle):
-        asn = handle
-
-    netblock = facts.netblock if facts else None
-    if not netblock and network is not None:
-        start = getattr(network, "start_address", None)
-        end = getattr(network, "end_address", None)
-        if start and end:
-            netblock = f"{start} - {end}"
-
+    # Certificate issuer/SAN/validity are CT observations. No live TLS
+    # handshake or fingerprint is available from a CT log.
+    live_facts = _live(facts)
     return UrlInfrastructureSchema(
         ips=ips,
         mx_records=list(facts.mx_records) if facts else [],
         ns_records=list(facts.ns_records) if facts else [],
         spf=facts.spf if facts else None,
         dmarc=facts.dmarc if facts else None,
-        asn=asn,
-        asn_org=(facts.asn_org if facts else None) or getattr(network, "name", None),
+        asn=projection.asn,
+        asn_org=projection.asn_org,
         country_code=country_code,
         country_name=country_name,
-        region=facts.region if facts else None,
-        netblock=netblock,
-        infra_role=facts.infra_role if facts else None,
-        rdns=facts.rdns if facts else None,
-        tls_issuer=facts.tls_issuer if facts else None,
-        tls_subject=facts.tls_subject if facts else None,
-        tls_not_before=facts.tls_not_before if facts else None,
-        tls_not_after=facts.tls_not_after if facts else None,
-        tls_fingerprint=facts.tls_fingerprint if facts else None,
+        region=None,
+        netblock=projection.netblock,
+        infra_role=None,
+        rdns=projection.rdns,
+        tls_issuer=facts.tls_issuer if live_facts else None,
+        tls_subject=None,
+        tls_not_before=facts.tls_not_before if live_facts else None,
+        tls_not_after=facts.tls_not_after if live_facts else None,
+        tls_fingerprint=None,
     )
 
 

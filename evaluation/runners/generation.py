@@ -10,11 +10,21 @@ import itertools
 import json
 import time
 from collections import Counter
-from typing import Iterable, Mapping
+from typing import Any, Iterable, Mapping
 
 from ..adapters.baseline import BaselineAdapter, GLOBAL_CANDIDATE_CAP, to_ascii
 from ..contracts import EvaluationRecord
-from ..metrics import macro_average, mean_reciprocal_rank, micro_average, recall_at_k
+from ..metrics import (
+    RankedQuery,
+    hit_rank_stats,
+    macro_average,
+    macro_average_v2,
+    mean_reciprocal_rank,
+    micro_average,
+    mrr_v1_legacy,
+    mrr_v2_query_level,
+    recall_at_k,
+)
 
 DEFAULT_KS: tuple[int, ...] = (8, 20, 25, 50, 100, 250, 500, 1000, 2000)
 
@@ -59,6 +69,8 @@ def run_generation_suite(
 
     per_brand: list[dict] = []
     recall_rows: dict[int, list] = {k: [] for k in ks}
+    mrr_rows: list[dict] = []
+    query_list: list[RankedQuery] = []
     canonical_counts: Counter = Counter()
     contribution_counts: Counter = Counter()
     overlap_pairs: Counter = Counter()
@@ -83,6 +95,14 @@ def run_generation_suite(
             brand_recall[f"recall@{k}"] = result
             recall_rows[k].append(result)
         brand_mrr = mean_reciprocal_rank(ranked_ids, positive_set).as_dict()
+        # DIE-04: query-level MRR is the meaningful effectiveness statistic.
+        # Legacy v1 (sum of retrieved reciprocal ranks) is kept only as a
+        # separately labelled historical value; it is not used for tuning.
+        query = RankedQuery(brand, tuple(ranked_ids), frozenset(positive_set))
+        query_mrr = mrr_v2_query_level([query]).as_dict()
+        legacy_mrr = mrr_v1_legacy(ranked_ids, positive_set).as_dict()
+        mrr_rows.append(query_mrr)
+        query_list.append(query)
 
         canonical: Counter = Counter()
         contributing: Counter = Counter()
@@ -112,6 +132,8 @@ def run_generation_suite(
             "recall": brand_recall,
             # metrics.mean_reciprocal_rank returns the SUM of reciprocal ranks.
             "mrr": brand_mrr,
+            "mrr_v1_legacy": legacy_mrr,
+            "mrr_v2_query_level": query_mrr,
             "runtime_ms": elapsed_ms,
             "ranking_ms": ranking_ms,
             "canonical_technique_counts": dict(sorted(canonical.items())),
@@ -134,6 +156,8 @@ def run_generation_suite(
     }
     report = {
         "suite": "B1",
+        "status": "MEASURED_SYNTHETIC",
+        "empirical_status": "NOT_CLAIMED",
         "kind": "generation_recall_not_detection_recall",
         "ks": list(ks),
         "cap": cap,
@@ -145,6 +169,20 @@ def run_generation_suite(
         "per_brand": per_brand,
         "micro_recall": micro,
         "macro_recall": macro,
+        "mrr_v2": {
+            "query_level": mrr_v2_query_level(query_list).as_dict(),
+            "macro_over_queries": macro_average_v2(
+                [row["value"] for row in mrr_rows], unit="query"
+            ).as_dict(),
+            "hit_rank_stats": hit_rank_stats(query_list),
+            "comparability_note": (
+                "v2 query-level MRR is not comparable with the v1 legacy sum of "
+                "reciprocal ranks; no generation/scheduler setting is tuned "
+                "against an individual rank-49 hit."
+            ),
+        },
+        "budgets": {"generation_candidate_cap": cap},
+        "data_kind": "controlled-fixture",
         "technique_contribution": {
             "canonical_counts": dict(sorted(canonical_counts.items())),
             "contributing_counts": dict(sorted(contribution_counts.items())),
@@ -168,4 +206,9 @@ def run_generation_suite(
     return report
 
 
-__all__ = ["DEFAULT_KS", "prepare_cases", "run_generation_suite"]
+def run_v2(cases: Any, *args: Any, **kwargs: Any) -> dict:
+    """DIE-04 entry point: B1 with labelled query-level MRR v2 metrics."""
+    return run_generation_suite(cases, *args, **kwargs)
+
+
+__all__ = ["DEFAULT_KS", "prepare_cases", "run_generation_suite", "run_v2"]

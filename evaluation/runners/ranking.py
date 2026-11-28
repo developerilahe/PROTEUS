@@ -7,7 +7,7 @@ are suppressed unless budgets and actual requests used are identical.
 from __future__ import annotations
 
 import json
-from typing import Iterable, Mapping
+from typing import Any, Iterable, Mapping
 
 from ..adapters.baseline import (
     BaselineAdapter,
@@ -15,7 +15,16 @@ from ..adapters.baseline import (
     VERIFICATION_REQUEST_CAP,
     to_ascii,
 )
-from ..metrics import mean_reciprocal_rank, precision_at_k, recall_at_k
+from ..metrics import (
+    RankedQuery,
+    macro_average_v2,
+    mean_reciprocal_rank,
+    mrr_v1_legacy,
+    mrr_v2_query_level,
+    precision_at_k,
+    precision_at_k_v2,
+    recall_at_k,
+)
 from .generation import prepare_cases
 
 # Both strategies are existing production orderings. No experimental ranker.
@@ -55,6 +64,7 @@ def run_ranking_suite(
 
     for budget in budgets:
         per_brand: list[dict] = []
+        query_mrr_values: dict[str, list] = {name: [] for name, _ in STRATEGIES}
         for brand, positives in prepared:
             positive_set = set(positives)
             brand_results = {}
@@ -92,6 +102,19 @@ def run_ranking_suite(
                     for k in ks
                 })
                 metrics["mrr"] = mean_reciprocal_rank(selected, positive_set).as_dict()
+                # DIE-04: query-level MRR counts zero-hit queries as 0. It is
+                # reported separately from the legacy sum of reciprocal ranks
+                # and never used to justify scheduling an individual rank-49 hit.
+                rank_v2_query = [RankedQuery(brand, tuple(selected), frozenset(positive_set))]
+                query_mrr = mrr_v2_query_level(rank_v2_query).as_dict()
+                metrics["mrr_v2_query_level"] = query_mrr
+                metrics["mrr_v1_legacy"] = mrr_v1_legacy(selected, positive_set).as_dict()
+                query_mrr_values[strategy_name].append(query_mrr["value"])
+                for k in ks:
+                    for policy in ("requested_k", "returned"):
+                        metrics[f"precision@{k}_v2_{policy}"] = precision_at_k_v2(
+                            selected, positive_set, k, denominator_policy=policy
+                        ).as_dict()
                 counters = plan.counters.to_dict()
                 brand_results[strategy_name] = {
                     "strategy": strategy_name,
@@ -132,6 +155,14 @@ def run_ranking_suite(
             "strictly_superior": {
                 name: False for name, _ in STRATEGIES
             },
+            "mrr_v2_macro_by_strategy": {
+                name: macro_average_v2(values, unit="query").as_dict()
+                for name, values in query_mrr_values.items()
+            },
+            "mrr_policy_note": (
+                "Query-level MRR is descriptive only; no strategy is tuned or "
+                "declared superior on the basis of a single rank-49 hit."
+            ),
             "comparison_note": (
                 "Strategies compared only at identical budgets and identical "
                 "actual request counts; no strategy is presented as strictly "
@@ -142,12 +173,24 @@ def run_ranking_suite(
 
     report = {
         "suite": "B6",
+        "status": "MEASURED_SYNTHETIC",
+        "empirical_status": "NOT_CLAIMED",
         "strategies": [name for name, _ in STRATEGIES],
-        "budgets": list(budgets),
         "per_budget": per_budget,
+        "budgets": {
+            "configured": list(budgets),
+            "candidate_cap": cap,
+            "verification_request_cap": VERIFICATION_REQUEST_CAP,
+        },
+        "data_kind": "controlled-fixture",
     }
     json.dumps(report)
     return report
 
 
-__all__ = ["STRATEGIES", "SELECTED_ACTIONS", "run_ranking_suite"]
+def run_v2(cases: Any, *args: Any, **kwargs: Any) -> dict:
+    """DIE-04 entry point: B6 with separately labelled query-level MRR v2."""
+    return run_ranking_suite(cases, *args, **kwargs)
+
+
+__all__ = ["STRATEGIES", "SELECTED_ACTIONS", "run_ranking_suite", "run_v2"]

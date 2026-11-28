@@ -9,12 +9,21 @@ import argparse
 import importlib
 import inspect
 import json
+import subprocess
 import sys
 from dataclasses import asdict, is_dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
-from .contracts import NORMALIZER_VERSION
+from .contracts import (
+    DIE04_ARTIFACT_SCHEMA,
+    DIE04_CHECKPOINT,
+    EVIDENCE_SCHEMA_VERSION,
+    IDENTITY_VERSION,
+    METRIC_VERSION_V2,
+    NORMALIZER_VERSION,
+)
 from .datasets import DatasetValidationError, list_datasets, load_records, validate_manifest
 from .offline import OfflineViolation, assert_no_live_collection, offline_boundary
 
@@ -85,6 +94,9 @@ def _build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--records", required=True, help="JSON/JSONL records or dataset dir")
     run_parser.add_argument("--manifest", help="optional dataset manifest to verify first")
     run_parser.add_argument("--offline", action="store_true", help="confirm offline execution")
+    run_parser.add_argument(
+        "--sha", help="repository SHA to record in the artifact (default: detect locally)"
+    )
     _common_output(run_parser)
     run_parser.set_defaults(handler=_cmd_run)
 
@@ -137,6 +149,12 @@ def _load_runner(suite: str) -> tuple[Any, str]:
     except ImportError as exc:
         raise CliError(f"suite {suite} could not be imported: {exc}") from exc
 
+    # DIE-04: prefer the versioned entry point so the CLI actually executes
+    # metric-v2 (including B4's real production adapter validation) rather than
+    # silently falling back to the frozen DIE-02 v1 runner.
+    versioned = getattr(module, "run_v2", None)
+    if callable(versioned):
+        return versioned, f"{full_name}.run_v2"
     suite_name = suite.lower()
     candidate_names = (
         "run", "run_suite", "run_benchmark",
@@ -227,6 +245,87 @@ def _normalize_result(
     return result
 
 
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+COMPATIBILITY_NOTES: tuple[str, ...] = (
+    "DIE-02 v1 and DIE-03/04 v2 metrics are not directly comparable: v1 MRR is "
+    "a sum of retrieved reciprocal ranks (the rank-49 legacy value), while v2 "
+    "is a macro mean over all eligible queries with zero-hit queries counted 0.",
+    "B2 (independent discovery) and B5 (maliciousness classification) empirical "
+    "effectiveness remain BLOCKED: no licensed independent observations or "
+    "adequate maliciousness labels are present; synthetic correctness is not "
+    "an effectiveness claim.",
+    "Synthetic and controlled-fixture results are labelled as such; no live "
+    "provider, network, database or restricted raw dataset was used.",
+)
+
+
+def _repo_sha(explicit: str | None) -> str:
+    if explicit:
+        return explicit
+    try:
+        completed = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=_REPO_ROOT, capture_output=True, text=True, timeout=10, check=False,
+        )
+        if completed.returncode == 0:
+            return completed.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return "unknown"
+
+
+def _manifest_hashes(manifest: Any) -> dict[str, str]:
+    if manifest is None:
+        return {}
+    data = manifest.to_dict()
+    return {
+        str(path): str(digest)
+        for path, digest in data.get("source_files", [])
+    }
+
+
+def _collect_budgets(results: list[dict[str, Any]]) -> dict[str, Any]:
+    budgets: dict[str, Any] = {}
+    for result in results:
+        name = str(result.get("suite") or result.get("suite_id") or "unknown")
+        own = result.get("budgets")
+        if isinstance(own, dict) and own:
+            budgets[name] = dict(own)
+    return budgets
+
+
+def _synthetic_vs_empirical(results: list[dict[str, Any]]) -> dict[str, Any]:
+    status: dict[str, Any] = {}
+    for result in results:
+        name = str(result.get("suite") or result.get("suite_id") or "unknown")
+        status[name] = {
+            "empirical_status": result.get("empirical_status", "NOT_CLAIMED"),
+            "status": result.get("status"),
+            "live_collection_claimed": bool(result.get("live_collection_claimed", False)),
+            "data_kind": result.get("data_kind", "controlled-fixture"),
+        }
+    return status
+
+
+def _run_metadata(args: argparse.Namespace, manifest: Any, results: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "checkpoint": DIE04_CHECKPOINT,
+        "repo_sha": _repo_sha(args.sha),
+        "metric_version": METRIC_VERSION_V2,
+        "metric_definitions": dict(DEFAULT_METRIC_DEFINITIONS, version=METRIC_VERSION_V2),
+        "identity_version": IDENTITY_VERSION,
+        "evidence_schema_version": EVIDENCE_SCHEMA_VERSION,
+        "normalizer_version": NORMALIZER_VERSION,
+        "manifest_hashes": _manifest_hashes(manifest),
+        "budgets": _collect_budgets(results),
+        "synthetic_vs_empirical": _synthetic_vs_empirical(results),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "live_collection_claimed": False,
+        "offline": True,
+    }
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     suite = args.suite
     if args.all:
@@ -264,16 +363,18 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 raise
             results.append(_normalize_result(raw, name, records, dataset_id))
 
+    metadata = _run_metadata(args, manifest, results)
     payload = {
-        "schema": "die02-run-v1",
+        "schema": DIE04_ARTIFACT_SCHEMA,
+        "die02_schema": "die02-run-v1",
         "offline": True,
         "requested_suite": suite,
         "record_count": len(records),
         "dataset_id": dataset_id,
         "results": results,
         "unavailable_suites": unavailable,
-        "metric_definitions": DEFAULT_METRIC_DEFINITIONS,
-        "budgets": {},
+        "compatibility_notes": list(COMPATIBILITY_NOTES),
+        **metadata,
     }
     if suite == "all" and not results:
         payload["error"] = "no suites were available"

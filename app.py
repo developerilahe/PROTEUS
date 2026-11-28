@@ -14,7 +14,7 @@ from dataclasses import asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from uuid import UUID, uuid4
-from typing import Any
+from typing import Any, Mapping
 
 from fastapi import FastAPI, Response, HTTPException, BackgroundTasks, Request, Depends
 from fastapi.exceptions import RequestValidationError
@@ -29,6 +29,12 @@ from core.permutations import generate, VERIFICATION_REQUEST_CAP
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
+from core.analysis.evidence_finding import finding_from_evidence_assessment
+from core.inspection.browser import load_inspection_fixture
+from core.inspection.orchestrator import InspectionCandidate
+from domain_ownership.integration import (
+    EvidenceState, load_ownership_context, ownership_adjustment,
+)
 from core.intelligence.adapters import observations_from_enrichment
 from core.intelligence.assessment import (
     ASSESSMENT_VERSION,
@@ -193,6 +199,7 @@ async def app_lifespan(app: FastAPI):
             inspection_orchestrator = create_inspection_orchestrator(
                 config=InspectionConfig(),
                 max_inspections=20,
+                browser_service=browser_service,
             )
             if db_manager.available:
                 try:
@@ -622,13 +629,21 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     correlation_by_domain: dict[str, EvidenceCorrelationSchema] = {}
     discovery_candidates: list[DiscoveryCandidateSchema] = []
     discovery_candidates_total = 0
-    # Bounded, deterministic sample of hypotheses for follow-up verification.
     DISCOVERY_CANDIDATE_CAP = 250
     threat_intel_by_domain: dict[str, dict[str, Any] | None] = {}
+    planned_state: dict[str, dict[str, Any]] = {}
+    final_assessments: dict[str, dict[str, Any]] = {}
+    inspection_results: dict[str, InspectionResultSchema] = {}
+    ownership_suppressed = 0
+    independent_compromise_preserved = 0
 
-    # CP9.1C-2: deterministic, budget-aware scheduling. One request equals one
-    # resolver call (the existing live cap of 8); offline fixture scans are not
-    # request-limited because they make no external calls.
+    # DIE-04/GAP-005: ONE tenant-scoped ownership snapshot for the whole scan.
+    async with manager.session() as ownership_db:
+        await set_organization_context(ownership_db, organization_id)
+        ownership_context = await load_ownership_context(
+            ownership_db, organization_id, (c.domain for c in candidates)
+        )
+
     scheduler = VerificationScheduler(
         max_requests=VERIFICATION_REQUEST_CAP if req.online_enrich else None,
     )
@@ -643,7 +658,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
             pct=int((i + 1) / len(candidates) * 100) if candidates else 100,
             processed=i + 1,
         )
-
         if c.domain.lower() not in planned_domains:
             verification = VerificationSchema.from_assessment(
                 budget_exhausted_assessment()
@@ -661,8 +675,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 )
             continue
 
-        # Live enrichment performs blocking DNS/HTTP work. Run it in a worker
-        # thread so status polling and the UI remain responsive during a scan.
         facts, enrichment = await asyncio.to_thread(
             resolver.resolve, c.registrable, c.registrable
         )
@@ -675,18 +687,11 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         assessment = assess_verification(
             req.brand, c, facts, enrichment=enrichment, threat_intel=threat_intel
         )
-        verification = VerificationSchema.from_assessment(assessment)
-
-        # Normalize provider output into provider-independent observations.
-        # No new network calls are made by this layer.
         observations = observations_from_enrichment(
             c.registrable, enrichment=enrichment, facts=facts,
-            threat_intel=threat_intel,
-            scan_started_at=scan_started_at,
+            threat_intel=threat_intel, scan_started_at=scan_started_at,
         )
         correlation = correlate_evidence(observations)
-        # Bound serialized evidence so finding payloads stay well under the
-        # 1 MiB JSONB limit; fingerprints give a deterministic sample.
         observations_by_domain[c.domain] = [
             EvidenceObservationSchema.from_observation(obs)
             for obs in sorted(correlation.observations, key=lambda item: item.fingerprint)[:20]
@@ -699,26 +704,111 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         plan.counters.failures += sum(
             1 for obs in correlation.observations if obs.error_class
         )
+        planned_state[c.domain] = {
+            "candidate": c, "facts": facts, "enrichment": enrichment,
+            "finding": finding, "assessment": assessment,
+            "threat_intel": threat_intel,
+            "decision": ownership_context.decision_for(c.domain),
+        }
 
-        if should_emit_finding(finding is not None, assessment):
-            findings.append(finding)
-            verification_by_domain[c.domain] = verification
-            verification_by_domain.setdefault(c.registrable, verification)
-            await progress(found=len(findings))
-        else:
-            # Hypotheses and inconclusive candidates are preserved separately.
-            # They never carry a risk score or tier in the main findings list.
+    # DIE-04/GAP-002: inspect eligible candidates BEFORE the final finding
+    # decision. Inspection does not imply maliciousness and keeps all caps.
+    if req.inspect_websites and inspection_orchestrator is not None and planned_state:
+        await progress(step="inspecting websites", force=True)
+        try:
+            fixture_targets = load_inspection_fixture()
+            items = [
+                InspectionCandidate(
+                    candidate=state["candidate"], facts=state["facts"],
+                    context={"inspection_enabled": True,
+                             "verification": state["assessment"]},
+                )
+                for state in planned_state.values()
+                # The orchestrator enforces canonical identity, live-address,
+                # SSRF and budget eligibility; do not pre-filter here.
+                # In controlled fixture mode, only explicitly mapped domains
+                # may be navigated; never fall back to live third-party hosts.
+                if not fixture_targets or state["candidate"].domain in fixture_targets
+            ]
+            inspection_results = await inspection_orchestrator.inspect_candidates(
+                items, req.brand
+            )
+        except Exception:  # noqa: BLE001 - inspection failure must not kill scan
+            logger.exception("Inspection orchestration failed for scan %s", scan_id)
+            await progress(step="inspection failed", force=True)
+
+    COMPROMISE_SIGNAL_KEYS = frozenset({
+        "blocklist_confirmed_hit", "threat_intel_flagged", "phishing_threat_tag",
+        "payment_form", "credential_form", "external_form_action",
+    })
+
+    def _independent_compromise(assessment: dict[str, Any]) -> bool:
+        return any(
+            signal.get("key") in COMPROMISE_SIGNAL_KEYS
+            for signal in assessment.get("signals", [])
+            if isinstance(signal, Mapping)
+        )
+
+    for domain, state in planned_state.items():
+        c = state["candidate"]
+        insp = inspection_results.get(domain)
+        insp_payload = insp.model_dump() if insp is not None else None
+        assessment = assess_verification(
+            req.brand, c, state["facts"], enrichment=state["enrichment"],
+            threat_intel=state["threat_intel"], inspection=insp_payload,
+        )
+        verification = VerificationSchema.from_assessment(assessment)
+        final = assess_domain(
+            brand=req.brand, candidate=c, dns_facts=state["facts"],
+            inspection=insp_payload, threat_intel=state["threat_intel"],
+            dna=(
+                get_brand_dna(req.brand, state["finding"], req.scan_pass.value)
+                if state["finding"] is not None else None
+            ),
+        )
+        finding = state["finding"]
+        if finding is None:
+            finding = finding_from_evidence_assessment(
+                brand=req.brand, candidate=c, facts=state["facts"],
+                assessment=final,
+            )
+        compromise = _independent_compromise(final)
+        evidence_state = (
+            EvidenceState.INDEPENDENT_COMPROMISE if compromise
+            else EvidenceState.UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION
+            if finding is not None else EvidenceState.NONE
+        )
+        adjustment = ownership_adjustment(state["decision"], evidence_state)
+        if compromise and adjustment.preserve_compromise:
+            independent_compromise_preserved += 1
+        if adjustment.suppress_self_impersonation and not adjustment.preserve_compromise:
+            ownership_suppressed += 1
             discovery_candidates_total += 1
             if len(discovery_candidates) < DISCOVERY_CANDIDATE_CAP:
                 discovery_candidates.append(
                     DiscoveryCandidateSchema(
-                        domain=c.domain,
-                        ascii_form=c.ascii_form,
-                        registrable=c.registrable,
-                        technique=c.technique,
-                        rule=c.rule,
-                        importance=c.importance,
-                        weight=c.weight,
+                        domain=c.domain, ascii_form=c.ascii_form,
+                        registrable=c.registrable, technique=c.technique,
+                        rule=c.rule, importance=c.importance, weight=c.weight,
+                        provenance=dict(c.provenance_dict),
+                        verification=verification,
+                    )
+                )
+            continue
+        if should_emit_finding(finding is not None, assessment):
+            findings.append(finding)
+            verification_by_domain[domain] = verification
+            verification_by_domain.setdefault(c.registrable, verification)
+            final_assessments[domain] = final
+            await progress(found=len(findings))
+        else:
+            discovery_candidates_total += 1
+            if len(discovery_candidates) < DISCOVERY_CANDIDATE_CAP:
+                discovery_candidates.append(
+                    DiscoveryCandidateSchema(
+                        domain=c.domain, ascii_form=c.ascii_form,
+                        registrable=c.registrable, technique=c.technique,
+                        rule=c.rule, importance=c.importance, weight=c.weight,
                         provenance=dict(c.provenance_dict),
                         verification=verification,
                     )
@@ -742,64 +832,25 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
             m_domain = m.get("domain", "") if isinstance(m, dict) else str(m)
             domain_cluster_count[m_domain] = cluster_size
 
-    # Inspect websites if requested and a browser service is available.
-    inspection_results: dict[str, InspectionResultSchema] = {}
-    if req.inspect_websites and inspection_orchestrator is not None and ordered:
-        await progress(step="inspecting websites", force=True)
-        try:
-            inspection_results = await inspection_orchestrator.inspect_findings(
-                findings=ordered,
-                brand=req.brand,
-            )
-        except Exception:  # noqa: BLE001 - inspection failure must not kill scan
-            logger.exception("Inspection orchestration failed for scan %s", scan_id)
-            await progress(step="inspection failed", force=True)
-
-    # Evidence-aware final reassessment: call assess_domain() for findings
-    # that were inspected, using actual InspectionResultSchema observations.
-    # Findings without inspection keep their initial assessment.
-    final_assessments: dict[str, dict[str, Any]] = {}
-    if req.inspect_websites and inspection_results:
-        for f in ordered:
-            insp = inspection_results.get(f.candidate.domain)
-            if insp is None:
-                continue
-            assessment = assess_domain(
-                brand=req.brand,
-                candidate=f.candidate,
-                dns_facts=f.facts,
-                inspection=insp.model_dump(),
-                threat_intel=threat_intel_by_domain.get(f.candidate.domain),
-                dna=get_brand_dna(req.brand, f, req.scan_pass.value),
-                related_domains_count=domain_cluster_count.get(
-                    f.candidate.domain, 0
-                ),
-            )
-            final_assessments[f.candidate.domain] = assessment
-
-    # Re-sort findings by final scores (assessment-adjusted where available).
-    def _final_score(finding: FindingSchema) -> int:
-        return final_assessments.get(finding.candidate.domain, {}).get(
-            "risk_score", finding.score
-        )
+    # Assessments were computed once above from completed evidence using the
+    # authoritative assess_domain path; do not recompute or double-count.
+    from dataclasses import replace
 
     ordered_final = sorted(
-        ordered,
+        findings,
         key=lambda f: (
             TIER_ORDER.get(
                 final_assessments.get(f.candidate.domain, {}).get("severity", f.tier),
                 TIER_ORDER.get(f.tier, 3),
             ),
-            -_final_score(f),
+            -int(
+                final_assessments.get(f.candidate.domain, {}).get(
+                    "risk_score", f.score
+                )
+            ),
             f.candidate.registrable,
         ),
     )
-
-    # Recalculate aggregate impact from final assessment tiers/scores.
-    # Build updated Finding objects with final tiers so calculate_aggregate_impact
-    # reflects post-inspection tier distribution.
-    from dataclasses import replace
-
     final_findings = []
     for f in ordered_final:
         assessment = final_assessments.get(f.candidate.domain)

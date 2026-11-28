@@ -153,4 +153,16 @@ Statuses apply to DIE-03 scope only; an infrastructure prerequisite does not clo
 | OPEN / NOT ADDRESSED | 004, 006, 008, 011, 017, 018, 020, 101–105, 111–117, 219, 232, 233, 237, 300–302, 400–426 | No production provider activation, scoring calibration, benchmark-data acquisition or product workflow changes were authorized in DIE-03. |
 | SUPERSEDED | 100, 118 | Reconciled in DIE-02; retained for historical traceability. |
 
+## DIE-04 status annotations
+
+| Gap | Status | Evidence |
+|---|---|---|
+| DIE-GAP-001 | REMEDIATED — VERIFIED | Real IP registration/PTR projection in `core/enrichment/infrastructure.py`, used by resolver and URL paths; multi-IP retention, no fabricated ASN/geo, lineage preserved; `tests/test_infrastructure_projection.py` and production-path E2E. |
+| DIE-GAP-002 | REMEDIATED — VERIFIED | `inspect_candidates` runs before final finding emission in `_run_scan_job`; eligibility separate, caps unchanged, single authoritative final assessment; `tests/test_inspection_scheduling.py`, `tests/test_inspection_pipeline.py`, controlled browser E2E. |
+| DIE-GAP-003 | PARTIALLY REMEDIATED | Shared lifespan BrowserService makes scan screenshots retrievable with tenant authorization (200 PNG in E2E); cross-restart durable storage remains DIE-09. |
+| DIE-GAP-005 | REMEDIATED — VERIFIED | Tenant-scoped ownership snapshot via `domain_ownership.integration`; scoped relationship semantics, expired/revoked/conflict handling, independent compromise preserved; B7 6/6 original + 13/13 expanded. |
+| DIE-GAP-219 | REMEDIATED — VERIFIED | Reputation no-match no longer raises confidence or creates corroboration; explicit missing-evidence statement; regression tests updated. |
+| DIE-GAP-007, 235 | REMEDIATED — VERIFIED (scope) | DIE-03 containment plus DIE-04 live-mode drop; no synthetic values in live facts. |
+| DIE-GAP-016 | OPEN | Live public DNS validation still requires owner-authorized domain/TXT permission; not attempted. |
+
 Total registered gaps: 131

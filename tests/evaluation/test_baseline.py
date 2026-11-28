@@ -24,6 +24,7 @@ if "die02_eval" not in sys.modules:
     sys.modules["die02_eval"] = _module
     _spec.loader.exec_module(_module)
 
+from die02_eval import cli
 from core.intelligence.orchestrator import VerificationScheduler
 from core.permutations import generate as production_generate
 from die02_eval.adapters import baseline
@@ -280,3 +281,96 @@ def test_b8_pipeline_offline_replay_and_differences():
     assert replay["stage_aggregate"]["primary_loss_total"] == 298
     assert replay["per_brand"]["example.com"]["total_traces"] == 298
     assert json.loads(json.dumps(report)) == report
+
+
+# ------------------------------------------------------- DIE-04 v2 additions --
+def test_b1_reports_query_level_mrr_v2_separately_from_v1_legacy():
+    report = run_generation_suite(_b1_cases())
+    first = report["per_brand"][0]
+    legacy = first["mrr_v1_legacy"]
+    query = first["mrr_v2_query_level"]
+    assert legacy["name"] == "mrr_v1_legacy"
+    assert legacy["value"] == pytest.approx(1.1)  # ranks 1 and 10, SUM of 1/rank
+    assert query["name"] == "mrr_v2_query_level"
+    assert query["unit"] == "query"
+    assert query["value"] == 1.0  # first relevant hit is rank 1
+    assert query["denominator_policy"].startswith("all eligible")
+    assert report["mrr_v2"]["macro_over_queries"]["value"] == pytest.approx(1.0)
+    assert report["mrr_v2"]["hit_rank_stats"]["metric_version"] == "die03-metrics-v2"
+    assert "not comparable" in report["mrr_v2"]["comparability_note"]
+    assert report["budgets"]["generation_candidate_cap"] == 2000
+    assert json.loads(json.dumps(report)) == report
+
+
+def test_b6_query_level_mrr_is_descriptive_and_precision_policies_are_explicit():
+    report = run_ranking_suite(_b1_cases(), budgets=(8,))
+    budget = report["per_budget"]["8"]
+    assert budget["strictly_superior"] == {
+        "production_similarity": False, "production_weight_order": False,
+    }
+    assert set(budget["mrr_v2_macro_by_strategy"]) == {
+        "production_similarity", "production_weight_order",
+    }
+    strategies = budget["per_brand"][0]["strategies"]
+    sim = strategies["production_similarity"]["metrics"]
+    weight = strategies["production_weight_order"]["metrics"]
+    assert sim["mrr_v2_query_level"]["value"] == 1.0
+    assert sim["mrr_v1_legacy"]["value"] == 1.0
+    assert weight["mrr_v2_query_level"]["value"] == 0.0  # zero-hit query is 0, not undefined
+    assert weight["mrr_v2_query_level"]["denominator"] == 1
+    for policy in ("requested_k", "returned"):
+        row = sim[f"precision@8_v2_{policy}"]
+        assert row["extra"]["denominator_policy"] == policy
+        assert row["denominator_policy"] in {
+            "requested K; unreturned slots are treated as non-relevant",
+            "number actually returned, capped at K; shortfall is not penalised",
+        }
+    assert "single rank-49 hit" in budget["mrr_policy_note"]
+    assert report["budgets"]["verification_request_cap"] == 8
+
+
+def test_b8_controlled_observations_reconcile_stage_counts():
+    report = run_pipeline([("example.com", [])])
+    assert report["production_equivalent"] is False
+    assert len(report["differences"]) >= 9
+    assert set(report["controlled_observation_counts"]) == {
+        "success", "failure", "ownership", "inspection",
+        "findings", "persistence", "budget",
+    }
+    assert all(item["controlled"] for item in report["controlled_observations"])
+    reconciliation = report["stage_reconciliation"]
+    assert reconciliation["per_stage_reconciles"] is True
+    assert len(reconciliation["stage_presence"]) == len(STAGES) == 19
+    assert set(reconciliation["stage_presence"].values()) == {298}
+    assert report["replay"]["sum_to_total_pass"] is True
+    assert report["budgets"] == {
+        "generation_cap": 2000,
+        "verification_requests": 8,
+        "discovery_candidate_retention_cap": 250,
+    }
+
+
+def test_cli_executes_versioned_runners_and_records_provenance(tmp_path, monkeypatch):
+    # pytest binds tests/evaluation as top-level "evaluation"; point that name at
+    # the aliased repository package so the CLI's runner imports resolve here.
+    monkeypatch.setitem(sys.modules, "evaluation", sys.modules["die02_eval"])
+    records = _REPO_ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts" / "synthetic_records.jsonl"
+    out = tmp_path / "b4.json"
+    assert cli.main([
+        "run", "--suite", "B4", "--records", str(records),
+        "--offline", "--sha", "deadbeef", "--out", str(out),
+    ]) == 0
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert payload["schema"] == "die04-benchmark-results-v1"
+    assert payload["checkpoint"] == "die04-ownership-safety"
+    assert payload["repo_sha"] == "deadbeef"
+    assert payload["metric_version"] == "die03-metrics-v2"
+    assert payload["identity_version"] == "die03-identity-v1"
+    assert payload["evidence_schema_version"] == "die03-evidence-contract-v1"
+    assert isinstance(payload["manifest_hashes"], dict)
+    assert payload["live_collection_claimed"] is False
+    assert len(payload["compatibility_notes"]) >= 2
+    # B4 must have used the DIE-03 run_v2 production-adapter validation, not
+    # the frozen v1 fixture mapping.
+    assert payload["results"][0]["adapter"]["label"] == "production:core.intelligence"
+    assert payload["results"][0]["status"] == "PASS"

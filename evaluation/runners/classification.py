@@ -15,12 +15,16 @@ from ..metrics import (
     abstention_rate,
     brier_score,
     counts,
+    counts_v2,
     expected_calibration_error,
     f1,
     false_negative_rate,
     false_positive_rate,
     precision,
+    precision_labelled_v2,
     recall,
+    recall_classified_v2,
+    recall_end_to_end_v2,
     specificity,
 )
 from ..scenarios import parse_timestamp
@@ -106,6 +110,12 @@ def _contract_tests() -> list[dict[str, Any]]:
     totals = counts(no_escalation_eligible, "threat_decision", POSITIVE_DECISIONS, NEGATIVE_DECISIONS)
     no_escalation_precision = precision(totals["tp"], totals["fp"])
     scoped_eligible, _ = label_eligibility(scoped)
+    unlabelled_decided = make(
+        "unlabelled-decided", (), "MALICIOUS", "OBSERVED", "hostname"
+    )
+    unlabelled_counts = counts_v2(
+        [unlabelled_decided], "threat_decision", POSITIVE_DECISIONS, NEGATIVE_DECISIONS
+    )
     cases = [
         {
             "case_id": "generated_candidate_never_benign",
@@ -124,6 +134,15 @@ def _contract_tests() -> list[dict[str, Any]]:
             "case_id": "scope_mismatch_excluded",
             "expected": {"eligible": False},
             "actual": {"eligible": scoped_eligible},
+        },
+        {
+            "case_id": "unlabelled_never_fp_or_tn",
+            "expected": {"fp": 0, "tn": 0, "unlabelled_decided": 1},
+            "actual": {
+                "fp": unlabelled_counts["fp"],
+                "tn": unlabelled_counts["tn"],
+                "unlabelled_decided": unlabelled_counts["unlabelled_decided"],
+            },
         },
     ]
     for case in cases:
@@ -164,6 +183,29 @@ def run(records: list[EvaluationRecord], **kwargs: Any) -> dict[str, Any]:
             else MetricResult("label_coverage", None, 0, 0, "zero_denominator").as_dict()
         ),
     }
+
+    # DIE-04: labelled precision and two distinct recall denominators. The
+    # end-to-end denominator includes every eligible positive even when it was
+    # abstained, unclassified or lost before classification; both are undefined
+    # (None) when their denominator is zero.
+    v2_counts = counts_v2(
+        eligible, "threat_decision", POSITIVE_DECISIONS, NEGATIVE_DECISIONS
+    )
+    all_eligible_positives = sum(
+        1 for record in records
+        if record.is_positive and label_eligibility(record)[0]
+    )
+    metrics.update({
+        "precision_labelled_v2": precision_labelled_v2(
+            v2_counts["tp"], v2_counts["fp"], v2_counts["unlabelled_decided"]
+        ).as_dict(),
+        "recall_classified_v2": recall_classified_v2(
+            v2_counts["tp"], v2_counts["fn"]
+        ).as_dict(),
+        "recall_end_to_end_v2": recall_end_to_end_v2(
+            v2_counts["tp"], all_eligible_positives
+        ).as_dict(),
+    })
 
     probabilities: Mapping[str, float] = kwargs.get("probabilities", {}) or {}
     scored = [
@@ -207,6 +249,10 @@ def run(records: list[EvaluationRecord], **kwargs: Any) -> dict[str, Any]:
         "reason": BLOCK_REASON,
         "synthetic_status": "PASS" if all(case["pass"] for case in cases) else "FAIL",
         "counts": totals,
+        "counts_v2": v2_counts,
+        "all_eligible_positives": all_eligible_positives,
+        "unlabelled_candidates_counted_as_fp_or_tn": False,
+        "data_kind": "controlled-fixture",
         "excluded": dict(sorted(excluded.items())),
         "generated_candidates_labeled_benign": generated_benign,
         "generated_candidates_counted_as_benign": False,
@@ -224,3 +270,9 @@ def run(records: list[EvaluationRecord], **kwargs: Any) -> dict[str, Any]:
         "synthetic_contract_tests": cases,
         "live_collection_claimed": False,
     }
+
+
+def run_v2(records: list[EvaluationRecord], **kwargs: Any) -> dict[str, Any]:
+    """DIE-04 entry point: B5 with classified-only and end-to-end recall v2."""
+    return run(records, **kwargs)
+

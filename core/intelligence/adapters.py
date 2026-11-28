@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 
+from core.enrichment.infrastructure import project_infrastructure
 from core.enrichment.models import (
     DnsEnrichment,
     DomainEnrichment,
@@ -189,21 +190,12 @@ def observations_from_enrichment(
         if certificates:
             out.append(certificates)
 
-        # IP registration/PTR evidence was previously collected but discarded.
-        for infrastructure in enrichment.infrastructure:
-            for result in (infrastructure.registration, infrastructure.ptr):
-                observation = _lookup_observation(
-                    domain=infrastructure.address,
-                    evidence_type=EvidenceType.IP_INFRASTRUCTURE,
-                    dimension=VerificationDimension.DNS,
-                    result=result,
-                    provider_id=(result.source or "infrastructure").split(":")[0],
-                    collected_at=collected, from_cache=from_cache,
-                    scan_started_at=scan_started_at,
-                    value_formatter=_format_records,
-                )
-                if observation:
-                    out.append(observation)
+        # IP registration/PTR evidence uses the same collected-only projection
+        # as the resolver and the URL path, with IP-scoped DIE-03 lineage.
+        projected = project_infrastructure(
+            enrichment.infrastructure, collected_at=collected
+        )
+        out.extend(projected.observations)
 
     if threat_intel:
         positive = bool(
