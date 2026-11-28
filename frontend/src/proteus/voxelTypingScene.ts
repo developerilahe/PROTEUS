@@ -15,14 +15,14 @@ const _pointerNdc = new THREE.Vector2();
 const _hoverHits: THREE.Intersection[] = [];
 
 const PALETTE = {
-  bg: 0x050608,
+  bg: 0x07080a,
   face: 0xf8fafc,
   subFace: 0x7dd3fc,
   extrudeTop: 0x38bdf8,
   extrudeMid: 0x0a1622,
-  extrudeBottom: 0x050608,
+  extrudeBottom: 0x07080a,
   cursor: 0x38bdf8,
-  obsidian: 0x06080b,
+  obsidian: 0x07080a,
   titanium: 0x0c1926,
   collar: 0x102230,
   halo: 0x38bdf8,
@@ -289,8 +289,8 @@ export function createVoxelTypingScene(
   scene.environmentIntensity = 0.28;
   pmrem.dispose();
 
-  // Near-pure dark obsidian lighting with one clean sky-cyan focal key/rim and subtle amber restraint
-  const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x050608, 0.09);
+  // Dark obsidian lighting (#07080A) with soft sky-cyan volumetric focal rim and restrained amber warmth
+  const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x07080a, 0.1);
   scene.add(hemiLight);
 
   const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.24);
@@ -407,29 +407,29 @@ export function createVoxelTypingScene(
         vec2 st = (vUv - 0.5) * vec2(uAspect, 1.0);
         vec2 ptr = (uPointer - 0.5) * vec2(uAspect, 1.0);
 
-        // Near-pure dark black (#050608) base with a single clean, smooth centered focal light
+        // Deep obsidian (#07080A) base with soft radial sky-cyan volumetric illumination & restrained amber rim warmth
         vec2 lightCenter = vec2(0.0, 0.02 - uScroll * 0.08) + ptr * 0.14;
         vec2 lightDelta = (st - lightCenter) * vec2(0.82, 1.18);
         float focalDist = length(lightDelta);
-        float breath = 1.0 + sin(uTime * 0.45) * 0.035;
+        float breath = 1.0 + sin(uTime * 0.42) * 0.032;
 
-        float singleLight = exp(-(focalDist * focalDist) * (4.4 / breath));
-        float coreHalo = exp(-(focalDist * focalDist) * 14.0);
+        float singleLight = exp(-(focalDist * focalDist) * (4.1 / breath));
+        float coreHalo = exp(-(focalDist * focalDist) * 13.5);
 
-        // Subtle damped pointer proximity lift without cluttering the dark black edges
+        // Subtle damped pointer proximity lift without cluttering the dark obsidian perimeter
         float ptrDist = length(st - ptr);
         float ptrInfluence = exp(-ptrDist * ptrDist * 8.5) * (0.35 + uRippleStrength * 0.65);
 
-        vec3 pureBlack = vec3(0.01961, 0.02353, 0.03137);  // #050608
+        vec3 pureBlack = vec3(0.02745, 0.03137, 0.03922);  // #07080A
         vec3 focalDeep = vec3(0.03922, 0.09020, 0.13333);  // #0A1722
         vec3 skyCyan = vec3(0.21961, 0.74118, 0.97255);    // #38BDF8
         vec3 amberEdge = vec3(0.96078, 0.61961, 0.04314);  // #F59E0B
 
-        vec3 col = mix(pureBlack, focalDeep, singleLight * 0.46);
-        col += skyCyan * (coreHalo * 0.055 + singleLight * 0.018 + ptrInfluence * 0.012);
-        col += amberEdge * (coreHalo * singleLight * 0.0045);
+        vec3 col = mix(pureBlack, focalDeep, singleLight * 0.48);
+        col += skyCyan * (coreHalo * 0.058 + singleLight * 0.02 + ptrInfluence * 0.012);
+        col += amberEdge * (coreHalo * singleLight * 0.0055);
 
-        // Anchor outer perimeter strictly to near-pure #050608 black
+        // Anchor outer perimeter strictly to #07080A obsidian
         float edgeMask = smoothstep(0.04, 0.28, vUv.y) * smoothstep(0.96, 0.72, vUv.y);
         col = mix(pureBlack, col, edgeMask);
 
@@ -578,17 +578,17 @@ export function createVoxelTypingScene(
         const normX = (c / (WAVE_COLS - 1) - 0.5) * 2;
         const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(normX), 1.9) * 0.9);
 
-        const w1 = Math.sin(x * 0.082 + t * 0.9) * 1.28;
-        const w2 = Math.cos(z * 0.115 - t * 0.68 + x * 0.032) * 0.92;
-        const harmonic = Math.sin((x * 0.045 - z * 0.065) + t * 0.52) * 0.46;
+        const w1 = Math.sin(x * 0.072 + t * 0.78) * 1.12;
+        const w2 = Math.cos(z * 0.105 - t * 0.58 + x * 0.024) * 0.78;
+        const harmonic = Math.sin((x * 0.038 - z * 0.056) + t * 0.44) * 0.36;
 
         const dxPtr = x - ptrWorldX;
         const dzPtr = z - ptrWorldZ;
         const ptrDistSq = dxPtr * dxPtr + dzPtr * dzPtr;
-        const ptrProx = Math.exp(-ptrDistSq / 420);
+        const ptrProx = Math.exp(-ptrDistSq / 440);
         const ptrWave =
           ptrProx *
-          (1.25 + Math.cos(Math.sqrt(ptrDistSq) * 0.36 - t * 3.2) * 0.85) *
+          (1.05 + Math.cos(Math.sqrt(ptrDistSq) * 0.32 - t * 2.8) * 0.72) *
           ptrEnergy;
 
         let impulseLift = 0;
@@ -598,26 +598,26 @@ export function createVoxelTypingScene(
           if (age < 0 || age > 1.85 || imp.strength <= 0) continue;
           const radius = age * 30;
           const dist = Math.abs(Math.hypot((x - imp.x) * 0.72, z + 26) - radius);
-          const env = Math.exp(-age * 1.8) * Math.exp(-(dist * dist) / 22);
-          impulseLift += Math.cos(dist * 0.55) * env * imp.strength * 1.85;
+          const env = Math.exp(-age * 1.85) * Math.exp(-(dist * dist) / 22);
+          impulseLift += Math.cos(dist * 0.52) * env * imp.strength * 1.65;
         }
 
         const crest =
-          (w1 + w2 + harmonic) * 0.44 + 1.05 + Math.max(0, impulseLift) * 0.55 + ptrProx * 0.65;
-        const normCrest = Math.max(0, Math.min(1, crest / 2.45));
-        const amberPeak = Math.max(0, impulseLift * 0.28 + ptrProx * liquidRippleSmooth * 0.45);
+          (w1 + w2 + harmonic) * 0.42 + 1.02 + Math.max(0, impulseLift) * 0.52 + ptrProx * 0.62;
+        const normCrest = Math.max(0, Math.min(1, crest / 2.35));
+        const amberPeak = Math.max(0, impulseLift * 0.26 + ptrProx * liquidRippleSmooth * 0.42);
 
         wavePositions[idx * 3 + 1] =
           -12.5 +
-          depthNorm * (4.1 - waveScrollGain * 1.35) +
-          (w1 + w2 + harmonic) * 0.76 * scrollAmp +
+          depthNorm * (4.0 - waveScrollGain * 1.25) +
+          (w1 + w2 + harmonic) * 0.68 * scrollAmp +
           ptrWave +
           impulseLift;
 
-        const intensity = (0.24 + normCrest * 0.62 + ptrProx * 0.28) * depthFade * edgeFade;
-        waveColors[idx * 3] = Math.min(1, (0.04 + normCrest * 0.16 + amberPeak * 0.45) * intensity);
-        waveColors[idx * 3 + 1] = Math.min(1, (0.14 + normCrest * 0.52 + amberPeak * 0.22) * intensity);
-        waveColors[idx * 3 + 2] = Math.min(1, (0.24 + normCrest * 0.66 - amberPeak * 0.12) * intensity);
+        const intensity = (0.24 + normCrest * 0.62 + ptrProx * 0.26) * depthFade * edgeFade;
+        waveColors[idx * 3] = Math.min(1, (0.04 + normCrest * 0.16 + amberPeak * 0.44) * intensity);
+        waveColors[idx * 3 + 1] = Math.min(1, (0.15 + normCrest * 0.53 + amberPeak * 0.22) * intensity);
+        waveColors[idx * 3 + 2] = Math.min(1, (0.25 + normCrest * 0.67 - amberPeak * 0.12) * intensity);
       }
     }
     wavePosAttr.needsUpdate = true;

@@ -147,27 +147,27 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       signals: [
         {
           key: 'confusable_homoglyph',
-          label: 'High-similarity confusable stem paired with login lure',
+          label: 'CONFUSABLE + LOGIN LURE',
           points: 38,
-          evidence: `${homoglyphDomain} closely mimics ${brand}`,
+          evidence: `${homoglyphDomain}`,
           provenance: 'lexical',
         },
         {
           key: 'fresh_registration_7d',
-          label: 'Newly registered domain (4 days ago)',
+          label: 'AGE 4D',
           points: 26,
-          evidence: 'RDAP registration simulated telemetry',
+          evidence: 'RDAP',
           provenance: 'rdap',
         },
         {
           key: 'active_tls_mx',
-          label: 'TLS leaf issued & MX mail routing configured',
+          label: 'TLS + MX',
           points: 24,
-          evidence: "Let's Encrypt R10 + active MX host",
+          evidence: "Let's Encrypt R10",
           provenance: 'tls',
         },
       ],
-      summary: `Simulated credential-harvesting lookalike targeting ${brand} authentication flows.`,
+      summary: `Credential lookalike targeting ${brand}.`,
     },
     {
       domain: `${stem}-verify.net`,
@@ -189,20 +189,20 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       signals: [
         {
           key: 'verify_lure',
-          label: 'Account-verification keyword attached to brand stem',
+          label: 'VERIFY LURE',
           points: 34,
-          evidence: `${stem}-verify.net verification lure`,
+          evidence: `${stem}-verify.net`,
           provenance: 'lexical',
         },
         {
           key: 'infra_drift',
-          label: 'Simulated state transition from parked NS to active TLS host',
+          label: 'DNS + TLS DRIFT',
           points: 40,
           evidence: '45.142.212.90 (DE)',
           provenance: 'dns',
         },
       ],
-      summary: `Simulated staging domain exhibiting A-record and certificate activation.`,
+      summary: `Staging lookalike with active A and TLS.`,
     },
     {
       domain: `portal-${stem}.co`,
@@ -224,20 +224,20 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       signals: [
         {
           key: 'portal_tld_swap',
-          label: 'Portal prefix paired with alternate .co TLD',
+          label: 'PORTAL + .CO TLD',
           points: 36,
           evidence: `portal-${stem}.co`,
           provenance: 'lexical',
         },
         {
           key: 'mail_host_mx',
-          label: 'Dedicated MX mail exchange detected',
+          label: 'MX ROUTE',
           points: 30,
           evidence: `mail.portal-${stem}.co`,
           provenance: 'dns',
         },
       ],
-      summary: `Simulated portal lookalike with configured mail routing.`,
+      summary: `Portal lookalike with MX.`,
     },
     {
       domain: `${stem}-support.org`,
@@ -259,27 +259,27 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       signals: [
         {
           key: 'support_keyword',
-          label: 'Support impersonation token attached to brand stem',
+          label: 'SUPPORT LURE',
           points: 32,
           evidence: `${stem}-support.org`,
           provenance: 'lexical',
         },
         {
           key: 'cloud_edge',
-          label: 'Hosted behind public cloud compute IP',
+          label: 'CLOUD COMPUTE',
           points: 24,
-          evidence: 'AS16509 Singapore',
+          evidence: 'AS16509 SG',
           provenance: 'rdap',
         },
       ],
-      summary: `Simulated support-themed domain flagged for passive watch.`,
+      summary: `Support-themed domain.`,
     },
     {
       domain: `${stem}-billing.io`,
       tier: 'WATCH',
       score: 52,
       similarity: 68,
-      mutationType: 'Billing Lure (Shared Edge)',
+      mutationType: 'Billing Lure',
       family: 'combosquat',
       technique: 'Billing keyword on shared reverse-proxy ASN',
       ip: '104.21.48.112',
@@ -294,27 +294,27 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       signals: [
         {
           key: 'shared_edge_asn',
-          label: `Shares AS13335 edge IP with ${homoglyphDomain}`,
+          label: 'SHARED EDGE AS13335',
           points: 30,
           evidence: '104.21.48.112 (AS13335)',
           provenance: 'rdap',
         },
         {
           key: 'billing_lure',
-          label: 'Billing impersonation token attached to brand stem',
+          label: 'BILLING LURE',
           points: 22,
           evidence: `${stem}-billing.io`,
           provenance: 'lexical',
         },
       ],
-      summary: `Simulated billing lookalike sharing edge IP and registrar with primary critical threat.`,
+      summary: `Billing lookalike sharing edge IP.`,
     },
     {
       domain: typoRepeat,
       tier: 'LOW',
       score: 18,
       similarity: 91,
-      mutationType: 'Character Repetition',
+      mutationType: 'Char Repeat',
       family: 'typosquat',
       technique: 'Single-character duplication typo',
       ip: '',
@@ -329,13 +329,13 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       signals: [
         {
           key: 'typo_edit_1',
-          label: 'Edit-distance 1 character repetition permutation',
+          label: 'TYPO EDIT-1',
           points: 18,
-          evidence: `Unresolved NXDOMAIN candidate near ${brand}`,
+          evidence: `NXDOMAIN`,
           provenance: 'lexical',
         },
       ],
-      summary: `Unresolved permutation monitored defensively in preview mode.`,
+      summary: `Unresolved typo permutation.`,
     },
   ];
 
@@ -634,10 +634,7 @@ interface EvidenceStageDescriptor {
   stageKey: 'permutations' | 'resolution' | 'scoring' | 'dossier';
   navLabel: string;
   title: string;
-  summary: string;
-  metricValue: string;
-  metricLabel: string;
-  tags: readonly string[];
+  tokens: readonly [string, string, string];
   accentHex: string;
 }
 
@@ -646,48 +643,32 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
     index: '01',
     stageKey: 'permutations',
     navLabel: 'Permutations',
-    title: 'Permutation Synthesis',
-    summary:
-      '17 deterministic typosquat, homoglyph, and combo vectors ranked against the root brand.',
-    metricValue: '1,420+',
-    metricLabel: 'Candidates Ranked',
-    tags: ['HOMOGLYPHS', 'TYPOSQUATS', '17 VECTORS'],
+    title: 'PERMUTATION ENGINE',
+    tokens: ['17 VECTORS', 'HOMOGLYPHS', 'TLD SWAPS'],
     accentHex: '#38bdf8',
   },
   {
     index: '02',
     stageKey: 'resolution',
     navLabel: 'Resolution',
-    title: 'DNS, RDAP & TLS Gate',
-    summary:
-      'Drops NXDOMAIN noise; extracts live A/AAAA records, domain age, and active certificates.',
-    metricValue: '88%',
-    metricLabel: 'Noise Filtered',
-    tags: ['DNS A/AAAA', 'RDAP AGE', 'TLS CERT'],
+    title: 'LIVE RESOLUTION',
+    tokens: ['DNS A/AAAA', 'RDAP AGE', 'TLS CERT'],
     accentHex: '#38bdf8',
   },
   {
     index: '03',
     stageKey: 'scoring',
     navLabel: 'Scoring',
-    title: 'Infrastructure Attribution',
-    summary:
-      'Correlates hosting IPs, BGP ASNs, and mail posture into deterministic risk scores.',
-    metricValue: '74 / 100',
-    metricLabel: 'Early-Warning Score',
-    tags: ['ASN GRAPH', 'MX / SPF', 'WEIGHTS'],
+    title: 'SIGNAL WEIGHTING',
+    tokens: ['ASN GRAPH', 'MX / SPF', 'RISK SCORE'],
     accentHex: '#f59e0b',
   },
   {
     index: '04',
     stageKey: 'dossier',
     navLabel: 'Dossier',
-    title: 'Takedown Dossier',
-    summary:
-      'Locks verified DNS, TLS, and registrar proof into ready-to-file CSV and STIX briefs.',
-    metricValue: 'CSV · STIX',
-    metricLabel: 'Evidence Export',
-    tags: ['REGISTRAR', 'ABUSE PKG', 'JSON / STIX'],
+    title: 'EVIDENCE LOCK',
+    tokens: ['REGISTRAR', 'CSV / STIX', 'ABUSE PKG'],
     accentHex: '#38bdf8',
   },
 ];
@@ -724,7 +705,8 @@ function createEaContactShadowTexture(): THREE.CanvasTexture | null {
 }
 
 function buildProceduralObsidianBust(
-  primaryMat: THREE.Material
+  primaryMat: THREE.Material,
+  wireMat: THREE.Material
 ): {
   primaryGroup: THREE.Group;
   geometries: THREE.BufferGeometry[];
@@ -791,7 +773,18 @@ function buildProceduralObsidianBust(
   const ridge = new THREE.Mesh(ridgeGeo, primaryMat);
   ridge.position.set(0, 2.16, 0.28);
   ridge.rotation.x = -0.06;
-  primaryGroup.add(torso, head, ridge);
+
+  // Tight surface-hugging triangulated wireframe overlay (shares exact surface geometries)
+  const torsoWire = new THREE.Mesh(torsoGeo, wireMat);
+  torsoWire.renderOrder = 2;
+  const headWire = new THREE.Mesh(headGeo, wireMat);
+  headWire.renderOrder = 2;
+  const ridgeWire = new THREE.Mesh(ridgeGeo, wireMat);
+  ridgeWire.position.copy(ridge.position);
+  ridgeWire.rotation.copy(ridge.rotation);
+  ridgeWire.renderOrder = 2;
+
+  primaryGroup.add(torso, head, ridge, torsoWire, headWire, ridgeWire);
 
   return {
     primaryGroup,
@@ -844,8 +837,8 @@ function createEvidenceArchitectureScene(
   mountEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050608);
-  scene.fog = new THREE.FogExp2(0x050608, 0.048);
+  scene.background = new THREE.Color(0x07080a);
+  scene.fog = new THREE.FogExp2(0x07080a, 0.044);
 
   const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
   camera.position.set(0, 0.48, 6.25);
@@ -858,15 +851,85 @@ function createEvidenceArchitectureScene(
   roomEnv.dispose();
   pmrem.dispose();
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.56;
+  scene.environmentIntensity = 0.54;
 
-  // Dramatic Cyber-Editorial Rim Rig (#38BDF8 sky-cyan + #F59E0B amber / #F43F5E critical edge rim)
-  const hemiFill = new THREE.HemisphereLight(0x93c5fd, 0x050608, 0.24);
+  // Hero-Matched Volumetric Obsidian & Sky-Cyan / Amber Shader Backdrop
+  const eaBackdropPointer = new THREE.Vector2(0.5, 0.5);
+  const eaBackdropGeo = new THREE.PlaneGeometry(2, 2);
+  const eaBackdropMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uAspect: { value: width / Math.max(1, height) },
+      uPointer: { value: eaBackdropPointer },
+      uFocalX: { value: 0 },
+      uAmberMix: { value: initialStage === 2 ? 1 : 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.999, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uAspect;
+      uniform vec2 uPointer;
+      uniform float uFocalX;
+      uniform float uAmberMix;
+      varying vec2 vUv;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      void main() {
+        vec2 st = (vUv - 0.5) * vec2(uAspect, 1.0);
+        vec2 ptr = (uPointer - 0.5) * vec2(uAspect, 1.0);
+
+        vec2 lightCenter = vec2(uFocalX * 0.14, 0.04) + ptr * 0.08;
+        vec2 delta = (st - lightCenter) * vec2(0.84, 1.15);
+        float dist = length(delta);
+        float breath = 1.0 + sin(uTime * 0.42) * 0.032;
+
+        float volumetric = exp(-(dist * dist) * (4.1 / breath));
+        float coreHalo = exp(-(dist * dist) * 12.5);
+
+        vec3 obsidian = vec3(0.02745, 0.03137, 0.03922);  // #07080A
+        vec3 focalDeep = vec3(0.03922, 0.09020, 0.13333); // #0A1722
+        vec3 skyCyan = vec3(0.21961, 0.74118, 0.97255);   // #38BDF8
+        vec3 amberRim = vec3(0.96078, 0.61961, 0.04314);  // #F59E0B
+
+        vec3 col = mix(obsidian, focalDeep, volumetric * 0.52);
+        vec3 primaryGlow = mix(skyCyan, amberRim, uAmberMix * 0.68);
+        col += primaryGlow * (coreHalo * 0.062 + volumetric * 0.024);
+        col += amberRim * (exp(-length(st - vec2(0.32 * uAspect, -0.22)) * 2.4) * 0.018);
+
+        float edgeMask = smoothstep(0.02, 0.26, vUv.y) * smoothstep(0.98, 0.74, vUv.y);
+        col = mix(obsidian, col, edgeMask);
+
+        float dither = (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
+        gl_FragColor = vec4(col + dither, 1.0);
+      }
+    `,
+    depthWrite: false,
+    depthTest: false,
+    transparent: false,
+  });
+  const eaBackdropMesh = new THREE.Mesh(eaBackdropGeo, eaBackdropMat);
+  eaBackdropMesh.frustumCulled = false;
+  eaBackdropMesh.renderOrder = -20;
+  scene.add(eaBackdropMesh);
+
+  // Dramatic Hero-Matched Rim Rig (#38BDF8 sky-cyan + #F59E0B restrained amber edge rim)
+  const hemiFill = new THREE.HemisphereLight(0x93c5fd, 0x07080a, 0.24);
   const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
   keyLight.position.set(2.4, 5.4, 4.8);
   const cyanRim = new THREE.DirectionalLight(0x38bdf8, 4.6);
   cyanRim.position.set(-5.6, 2.2, -1.6);
-  const amberRim = new THREE.DirectionalLight(0xf59e0b, 2.8);
+  const amberRim = new THREE.DirectionalLight(0xf59e0b, 2.4);
   amberRim.position.set(5.4, 1.6, -1.9);
   const scanBounce = new THREE.PointLight(0x38bdf8, 1.8, 8.6, 1.55);
   scanBounce.position.set(0, 0.25, 1.9);
@@ -912,7 +975,7 @@ function createEvidenceArchitectureScene(
   }
   stageGroup.add(plinthBase, plinthUpper);
 
-  // Primary Carved Obsidian Sculpture (Pure sculptural silhouette, zero bust wireframe cage)
+  // Primary Carved Obsidian Sculpture + Tight Surface-Hugging Triangulated Wireframe (Zero outer cage)
   const primaryHost = new THREE.Group();
   primaryHost.position.set(0, -1.45, 0);
   stageGroup.add(primaryHost);
@@ -926,50 +989,20 @@ function createEvidenceArchitectureScene(
     envMapIntensity: 1.08,
   });
 
-  const fallbackBust = buildProceduralObsidianBust(obsidianBustMat);
+  const bustWireMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+
+  const fallbackBust = buildProceduralObsidianBust(obsidianBustMat, bustWireMat);
   primaryHost.add(fallbackBust.primaryGroup);
   let fallbackActive = true;
-
-  // Faceted Diamond Geometric Wireframe Lattice Framing the Obsidian Sculpture
-  const diamondLatticeGroup = new THREE.Group();
-  diamondLatticeGroup.position.set(0, 1.58, 0);
-
-  const diamondOuterSourceGeo = new THREE.OctahedronGeometry(1.76, 1);
-  diamondOuterSourceGeo.scale(0.76, 1.32, 0.76);
-  const diamondWireGeo = new THREE.WireframeGeometry(diamondOuterSourceGeo);
-  const diamondWireMat = new THREE.LineBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.24,
-    depthWrite: false,
-  });
-  const diamondWireLines = new THREE.LineSegments(diamondWireGeo, diamondWireMat);
-
-  const diamondInnerSourceGeo = new THREE.OctahedronGeometry(1.42, 0);
-  diamondInnerSourceGeo.scale(0.74, 1.24, 0.74);
-  const diamondEdgeGeo = new THREE.EdgesGeometry(diamondInnerSourceGeo);
-  const diamondEdgeMat = new THREE.LineBasicMaterial({
-    color: 0x7dd3fc,
-    transparent: true,
-    opacity: 0.32,
-    depthWrite: false,
-  });
-  const diamondInnerEdges = new THREE.LineSegments(diamondEdgeGeo, diamondEdgeMat);
-  diamondInnerEdges.rotation.y = Math.PI / 4;
-
-  const diamondPointsMat = new THREE.PointsMaterial({
-    size: 0.048,
-    color: 0x7dd3fc,
-    transparent: true,
-    opacity: 0.56,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    sizeAttenuation: true,
-  });
-  const diamondVertices = new THREE.Points(diamondOuterSourceGeo, diamondPointsMat);
-
-  diamondLatticeGroup.add(diamondWireLines, diamondInnerEdges, diamondVertices);
-  primaryHost.add(diamondLatticeGroup);
 
   // Grounded Architectural Reactive Lattice Wave (Reusing Hero Wave Motif Under Plinth)
   const EA_WAVE_COLS = isSoftwareGl ? 24 : 44;
@@ -1152,9 +1185,11 @@ function createEvidenceArchitectureScene(
   let curAmberB = 0.04;
   let curClearcoat = 0.68;
   let curRoughness = 0.3;
-  let curDiamondWireOp = 0.24;
-  let curDiamondEdgeOp = 0.32;
-  let curDiamondScale = 1.0;
+  let curWireOpacity = 0.22;
+  let curWireR = 0.22;
+  let curWireG = 0.74;
+  let curWireB = 0.97;
+  let curAmberBackdropMix = initialStage === 2 ? 1 : 0;
   let curCamX = 0;
   let curCamY = 0.48;
   let curCamZ = 6.25;
@@ -1292,9 +1327,19 @@ function createEvidenceArchitectureScene(
     const tAmbB = isScore ? 0.04 + scoreCritMix * 0.32 : 0.04;
     const targetClearcoat = isDossier ? 0.88 : isScore ? 0.76 : 0.66;
     const targetRoughness = isDossier ? 0.21 : isScore ? 0.27 : 0.31;
-    const targetDiamondWireOp = isPerm ? 0.28 : isRes ? 0.18 : isScore ? 0.26 : 0.16;
-    const targetDiamondEdgeOp = isPerm ? 0.4 : isRes ? 0.32 : isScore ? 0.44 : 0.26;
-    const targetDiamondScale = isPerm ? 1.02 : isRes ? 0.94 : isScore ? 0.98 : 0.96;
+    const resPulse = isRes && !reducedMotion ? 0.03 * Math.sin(elapsed * 2.4) : 0;
+    const dossierPulse = isDossier && !reducedMotion ? 0.015 * Math.sin(elapsed * 1.4) : 0;
+    const targetWireOpacity = isPerm
+      ? 0.25
+      : isRes
+        ? 0.21 + resPulse
+        : isScore
+          ? 0.23
+          : 0.12 + dossierPulse;
+    const targetWireR = isScore ? tAmbR : isRes ? 0.49 : 0.22;
+    const targetWireG = isScore ? tAmbG : isRes ? 0.83 : 0.74;
+    const targetWireB = isScore ? tAmbB : isRes ? 0.99 : 0.97;
+    const targetAmberBackdropMix = isScore ? 1 : 0;
 
     if (snap || dt === 0 || reducedMotion) {
       curPrimaryX = targetPrimaryX;
@@ -1308,9 +1353,11 @@ function createEvidenceArchitectureScene(
       curAmberB = tAmbB;
       curClearcoat = targetClearcoat;
       curRoughness = targetRoughness;
-      curDiamondWireOp = targetDiamondWireOp;
-      curDiamondEdgeOp = targetDiamondEdgeOp;
-      curDiamondScale = targetDiamondScale;
+      curWireOpacity = targetWireOpacity;
+      curWireR = targetWireR;
+      curWireG = targetWireG;
+      curWireB = targetWireB;
+      curAmberBackdropMix = targetAmberBackdropMix;
       dragYaw = targetDragYaw;
       dragPitch = targetDragPitch;
       curCamX = targetCamX;
@@ -1331,9 +1378,11 @@ function createEvidenceArchitectureScene(
       curAmberB = THREE.MathUtils.damp(curAmberB, tAmbB, 5.2, dt);
       curClearcoat = THREE.MathUtils.damp(curClearcoat, targetClearcoat, 5.2, dt);
       curRoughness = THREE.MathUtils.damp(curRoughness, targetRoughness, 5.2, dt);
-      curDiamondWireOp = THREE.MathUtils.damp(curDiamondWireOp, targetDiamondWireOp, 5.2, dt);
-      curDiamondEdgeOp = THREE.MathUtils.damp(curDiamondEdgeOp, targetDiamondEdgeOp, 5.2, dt);
-      curDiamondScale = THREE.MathUtils.damp(curDiamondScale, targetDiamondScale, 5.2, dt);
+      curWireOpacity = THREE.MathUtils.damp(curWireOpacity, targetWireOpacity, 5.4, dt);
+      curWireR = THREE.MathUtils.damp(curWireR, targetWireR, 5.4, dt);
+      curWireG = THREE.MathUtils.damp(curWireG, targetWireG, 5.4, dt);
+      curWireB = THREE.MathUtils.damp(curWireB, targetWireB, 5.4, dt);
+      curAmberBackdropMix = THREE.MathUtils.damp(curAmberBackdropMix, targetAmberBackdropMix, 4.5, dt);
       dragYaw = THREE.MathUtils.damp(dragYaw, targetDragYaw, 7.0, dt);
       dragPitch = THREE.MathUtils.damp(dragPitch, targetDragPitch, 7.0, dt);
       curCamX = THREE.MathUtils.damp(curCamX, targetCamX, camDampK, dt);
@@ -1348,21 +1397,15 @@ function createEvidenceArchitectureScene(
     primaryHost.position.x = curPrimaryX;
     primaryHost.rotation.y = curPrimaryRotY + idleBreathYaw;
 
-    diamondLatticeGroup.scale.setScalar(curDiamondScale);
-    diamondLatticeGroup.rotation.y = reducedMotion ? 0 : elapsed * 0.14;
-    diamondInnerEdges.rotation.y = Math.PI / 4 - (reducedMotion ? 0 : elapsed * 0.22);
-    diamondWireMat.opacity = curDiamondWireOp;
-    diamondEdgeMat.opacity = curDiamondEdgeOp;
-    diamondPointsMat.opacity = curDiamondEdgeOp * 1.35;
-    if (isScore) {
-      diamondWireMat.color.setRGB(curAmberR, curAmberG, curAmberB);
-      diamondEdgeMat.color.setRGB(curAmberR, curAmberG, curAmberB);
-      diamondPointsMat.color.setRGB(curAmberR, curAmberG, curAmberB);
-    } else {
-      diamondWireMat.color.setHex(0x38bdf8);
-      diamondEdgeMat.color.setHex(0x7dd3fc);
-      diamondPointsMat.color.setHex(0x7dd3fc);
-    }
+    // Morph tight surface-hugging triangulated wireframe across 01..04
+    bustWireMat.opacity = curWireOpacity;
+    bustWireMat.color.setRGB(curWireR, curWireG, curWireB);
+
+    // Sync Hero-matched atmospheric radial shader uniforms (zero allocations)
+    eaBackdropPointer.set(pointerX * 0.5 + 0.5, 0.5 - pointerY * 0.5);
+    eaBackdropMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
+    eaBackdropMat.uniforms.uFocalX.value = curPrimaryX;
+    eaBackdropMat.uniforms.uAmberMix.value = curAmberBackdropMix;
 
     updateEaWaveLattice(elapsed, curPrimaryX, pointerX, pointerY, activeStage);
 
@@ -1465,6 +1508,8 @@ function createEvidenceArchitectureScene(
       rawRoot.position.set(-center.x * normScale, -box.min.y * normScale, -center.z * normScale);
       rawRoot.scale.setScalar(normScale);
 
+      const gltfMeshPairs: Array<{ host: THREE.Object3D; wireMesh: THREE.Mesh }> = [];
+
       rawRoot.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.isMesh || !mesh.geometry) return;
@@ -1495,7 +1540,21 @@ function createEvidenceArchitectureScene(
         });
         gltfMaterials.push(carvedMat);
         mesh.material = carvedMat;
+
+        const wireOverlay = new THREE.Mesh(mesh.geometry, bustWireMat);
+        wireOverlay.name = 'bust-surface-wireframe';
+        wireOverlay.position.copy(mesh.position);
+        wireOverlay.rotation.copy(mesh.rotation);
+        wireOverlay.scale.copy(mesh.scale);
+        wireOverlay.renderOrder = 2;
+        if (mesh.parent) {
+          gltfMeshPairs.push({ host: mesh.parent, wireMesh: wireOverlay });
+        }
       });
+
+      for (const pair of gltfMeshPairs) {
+        pair.host.add(pair.wireMesh);
+      }
 
       gltfPrimary.add(rawRoot);
 
@@ -1557,8 +1616,16 @@ function createEvidenceArchitectureScene(
   renderer.domElement.addEventListener('webglcontextlost', onContextLost);
   renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
+  let cachedMountRect: DOMRect | null = null;
+  const invalidateMountRect = () => {
+    cachedMountRect = null;
+  };
+
   const onPointerMove = (ev: PointerEvent) => {
-    const rect = mountEl.getBoundingClientRect();
+    if (!cachedMountRect) {
+      cachedMountRect = mountEl.getBoundingClientRect();
+    }
+    const rect = cachedMountRect;
     if (rect.width <= 0 || rect.height <= 0) return;
     pointerX = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
     pointerY = ((ev.clientY - rect.top) / rect.height) * 2 - 1;
@@ -1600,6 +1667,7 @@ function createEvidenceArchitectureScene(
   mountEl.addEventListener('pointerup', onPointerUp);
   mountEl.addEventListener('pointercancel', onPointerUp);
   mountEl.addEventListener('pointerleave', onPointerLeave);
+  window.addEventListener('scroll', invalidateMountRect, { passive: true });
 
   const onVisibilityChange = () => {
     isDocHidden = document.hidden;
@@ -1633,10 +1701,12 @@ function createEvidenceArchitectureScene(
     typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(() => {
           if (disposed) return;
+          invalidateMountRect();
           const w = Math.max(mountEl.clientWidth, 280);
           const h = Math.max(mountEl.clientHeight, 260);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
+          eaBackdropMat.uniforms.uAspect.value = w / Math.max(1, h);
           renderer.setSize(w, h, false);
           if (reducedMotion) renderFrame(0, true);
         })
@@ -1689,7 +1759,10 @@ function createEvidenceArchitectureScene(
       mountEl.removeEventListener('pointerup', onPointerUp);
       mountEl.removeEventListener('pointercancel', onPointerUp);
       mountEl.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('scroll', invalidateMountRect);
 
+      eaBackdropGeo.dispose();
+      eaBackdropMat.dispose();
       plinthBaseGeo.dispose();
       plinthUpperGeo.dispose();
       plinthMat.dispose();
@@ -1697,13 +1770,7 @@ function createEvidenceArchitectureScene(
       contactShadowMat?.dispose();
       contactShadowTex?.dispose();
       obsidianBustMat.dispose();
-      diamondOuterSourceGeo.dispose();
-      diamondWireGeo.dispose();
-      diamondWireMat.dispose();
-      diamondInnerSourceGeo.dispose();
-      diamondEdgeGeo.dispose();
-      diamondEdgeMat.dispose();
-      diamondPointsMat.dispose();
+      bustWireMat.dispose();
       eaWaveGeo.dispose();
       eaWaveLineGeo.dispose();
       eaWaveLineMat.dispose();
@@ -1960,27 +2027,44 @@ function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureSt
                 className={`ea-callout-popup ${popupSideClass}`}
                 data-stage={stage.stageKey}
                 style={{ zIndex: 9999 }}
-                aria-label={`Phase ${stage.index} details`}
+                aria-label={`Phase ${stage.index} specification`}
               >
+                <span className="ea-spec-index" style={{ color: stage.accentHex }}>
+                  {stage.index}
+                </span>
+                <h3 className="ea-spec-title">{stage.title}</h3>
                 <span
-                  className="ea-callout-rule"
+                  className="ea-spec-rule"
                   style={{ backgroundColor: stage.accentHex }}
                   aria-hidden="true"
                 />
-                <span className="ea-stage-index" style={{ color: stage.accentHex }}>
-                  {stage.index} / 04 · {stage.navLabel.toUpperCase()}
-                </span>
-                <h3 className="ea-callout-title">{stage.title}</h3>
-                <p className="ea-callout-summary">{stage.summary}</p>
+                <div className="ea-spec-tokens">
+                  <span>{stage.tokens[0]}</span>
+                  <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                  <span>{stage.tokens[1]}</span>
+                  <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                  <span>{stage.tokens[2]}</span>
+                </div>
               </aside>
             ) : (
               <div className="ea-hud-overlay">
                 <div className="ea-hud-bl" key={stage.index}>
-                  <span className="ea-stage-index" style={{ color: stage.accentHex }}>
-                    {stage.index} / 04 · {stage.navLabel.toUpperCase()}
+                  <span className="ea-spec-index" style={{ color: stage.accentHex }}>
+                    {stage.index}
                   </span>
-                  <h3 className="ea-stage-title">{stage.title}</h3>
-                  <p className="ea-callout-summary">{stage.summary}</p>
+                  <h3 className="ea-spec-title">{stage.title}</h3>
+                  <span
+                    className="ea-spec-rule"
+                    style={{ backgroundColor: stage.accentHex }}
+                    aria-hidden="true"
+                  />
+                  <div className="ea-spec-tokens">
+                    <span>{stage.tokens[0]}</span>
+                    <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                    <span>{stage.tokens[1]}</span>
+                    <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                    <span>{stage.tokens[2]}</span>
+                  </div>
                 </div>
               </div>
             )}
@@ -2416,6 +2500,35 @@ export function ProteusLandingSections({
     const findings = scanState.results.findings;
     if (findings.length === 0) return null;
 
+    const formatTerseSignals = (
+      signals: FindingDto['signals'],
+      ageDays?: number | null
+    ) => {
+      const MAP: Record<string, string> = {
+        confusable_homoglyph: 'CONFUSABLE + LOGIN LURE',
+        fresh_registration_7d: typeof ageDays === 'number' ? `AGE ${ageDays}D` : 'AGE < 7D',
+        active_tls_mx: 'TLS + MX',
+        verify_lure: 'VERIFY LURE',
+        infra_drift: 'DNS + TLS DRIFT',
+        portal_tld_swap: 'PORTAL + .CO TLD',
+        mail_host_mx: 'MX ROUTE',
+        support_keyword: 'SUPPORT LURE',
+        cloud_edge: 'CLOUD COMPUTE',
+        shared_edge_asn: 'SHARED EDGE AS13335',
+        billing_lure: 'BILLING LURE',
+        typo_edit_1: 'TYPO EDIT-1',
+      };
+      return signals.slice(0, 3).map((sig) => ({
+        key: sig.key,
+        points: sig.points,
+        label:
+          MAP[sig.key] ??
+          (sig.label.length <= 26
+            ? sig.label.toUpperCase()
+            : sig.key.replace(/_/g, ' ').toUpperCase()),
+      }));
+    };
+
     if (inspectedNode.kind === 'root') {
       const top = findings[0];
       const facts = top.facts;
@@ -2429,8 +2542,8 @@ export function ProteusLandingSections({
         title: scanState.brand,
         score: top.score,
         tier: top.tier,
-        metaLine: `${findings.length} lookalikes · ${scanState.results.clusters.length} shared cluster`,
-        signals: top.signals.slice(0, 5),
+        metaLine: '',
+        signals: formatTerseSignals(top.signals, facts?.created_days_ago),
         ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
         region: facts?.country ?? 'Unassigned',
         asn: facts?.asn
@@ -2456,8 +2569,8 @@ export function ProteusLandingSections({
         title: pivot.label,
         score: primary?.score ?? 50,
         tier: primary?.tier ?? ('WATCH' as Tier),
-        metaLine: `${pivot.sublabel} · ${pivot.connectedDomains.length} linked domain${pivot.connectedDomains.length === 1 ? '' : 's'}`,
-        signals: primary?.signals.slice(0, 5) ?? [],
+        metaLine: pivot.sublabel,
+        signals: primary ? formatTerseSignals(primary.signals, facts?.created_days_ago) : [],
         ip: pivot.kind === 'ip' ? pivot.label : facts?.a_records?.[0] ?? 'NXDOMAIN',
         region: facts?.country ?? 'Unknown',
         asn:
@@ -2468,7 +2581,7 @@ export function ProteusLandingSections({
               : 'Unregistered',
         tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
         registrar: facts?.registrar ?? 'Pending RDAP',
-        related: pivot.connectedDomains.slice(0, 5).map((d) => ({ id: d, label: d })),
+        related: pivot.connectedDomains.slice(0, 4).map((d) => ({ id: d, label: d })),
       };
     }
 
@@ -2477,15 +2590,15 @@ export function ProteusLandingSections({
     const facts = finding.facts;
     const mxCount = facts?.mx_records?.length ?? 0;
     const ageText =
-      typeof facts?.created_days_ago === 'number' ? `${facts.created_days_ago}d old` : 'Unknown';
+      typeof facts?.created_days_ago === 'number' ? `${facts.created_days_ago}D` : 'NXDOMAIN';
 
     return {
       key: finding.domain,
       title: finding.domain,
       score: finding.score,
       tier: finding.tier,
-      metaLine: `${finding.mutation_type} · ${finding.similarity_pct}% match · ${ageText}`,
-      signals: finding.signals.slice(0, 5),
+      metaLine: `${finding.mutation_type.toUpperCase()} · ${finding.similarity_pct}% · ${ageText}`,
+      signals: formatTerseSignals(finding.signals, facts?.created_days_ago),
       ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
       region: facts?.country ?? 'Unknown',
       asn: facts?.asn
@@ -2493,7 +2606,7 @@ export function ProteusLandingSections({
         : 'Unregistered',
       tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
       registrar: facts?.registrar ?? 'Pending RDAP',
-      related: inspectedNode.connectedPivots.slice(0, 5).map((p) => ({
+      related: inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
         id: p.id,
         label: p.label,
       })),
@@ -2530,12 +2643,13 @@ export function ProteusLandingSections({
                         <span aria-hidden="true">·</span>
                         <span className="scanner-outer-tier">{outerPopupTelemetry.tier}</span>
                       </div>
-                      <div className="scanner-outer-meta-line">{outerPopupTelemetry.metaLine}</div>
+                      {outerPopupTelemetry.metaLine && (
+                        <div className="scanner-outer-meta-line">{outerPopupTelemetry.metaLine}</div>
+                      )}
                     </div>
 
                     {outerPopupTelemetry.signals.length > 0 && (
                       <div className="scanner-outer-block">
-                        <div className="scanner-outer-block-label">Risk Signals</div>
                         <ul className="scanner-outer-signals">
                           {outerPopupTelemetry.signals.map((sig) => (
                             <li key={sig.key} className="scanner-outer-signal-row">
@@ -2578,24 +2692,17 @@ export function ProteusLandingSections({
                 </div>
               )}
 
-              {/* Minimal Borderless Corner HUD Overlays Inside Spider Stage */}
+              {/* Minimal Borderless Corner HUD Overlays */}
               <div className="scanner-hud-overlay">
-                {/* Top-Left: Synchronized Root Anchor & Active Node Indicator */}
+                {/* Top-Left: Clean Target Brand Anchor */}
                 <div className="scanner-hud-tl">
-                  <div className="scanner-hud-kicker">
-                    {scanState.phase === 'scanning' ? 'SCANNING TARGET' : 'ROOT ANCHOR'}
-                  </div>
-                  <h2 className="scanner-hud-target">{scanState.brand}</h2>
-                  {outerPopupTelemetry && (
-                    <div className="scanner-hud-active" data-tier={outerPopupTelemetry.tier}>
-                      <span>ACTIVE</span>
-                      <span aria-hidden="true">·</span>
-                      <strong>{outerPopupTelemetry.title}</strong>
-                    </div>
+                  {scanState.phase === 'scanning' && (
+                    <div className="scanner-hud-kicker">SCANNING TARGET</div>
                   )}
+                  <h2 className="scanner-hud-target">{scanState.brand}</h2>
                 </div>
 
-                {/* Top-Right: Skip (during scan) or Reset Layout (in results) + New Scan */}
+                {/* Top-Right: Unobtrusive Skip / Reset Layout / New Scan Controls */}
                 <div className="scanner-hud-tr">
                   <div className="scanner-hud-tr-actions">
                     {scanState.phase === 'scanning' && (
@@ -2620,7 +2727,7 @@ export function ProteusLandingSections({
                     )}
                     <button
                       type="button"
-                      className="studio-btn-obsidian"
+                      className="scanner-stage-ctrl-btn"
                       onClick={resetPreviewScan}
                     >
                       <RotateCcw size={13} aria-hidden="true" />
@@ -2677,10 +2784,6 @@ export function ProteusLandingSections({
               >
                 <div key={outerPopupTelemetry.key} className="scanner-outer-popup-body">
                   <div className="scanner-outer-top-stack">
-                    <div className="scanner-outer-block-label">
-                      Infrastructure · {outerPopupTelemetry.title}
-                    </div>
-
                     <dl className="scanner-outer-infra-list">
                       <div className="scanner-outer-infra-row">
                         <dt>IP</dt>
