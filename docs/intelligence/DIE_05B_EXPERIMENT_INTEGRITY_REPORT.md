@@ -46,3 +46,9 @@ From `die05a_discovery_metrics.json` (`metric_version=die05a-metrics-v1`, `resul
 - All executed results are `result_kind=synthetic` / `synthetic_controlled`, `offline=true`, `production_change=false`, `provider_activation=false`, `live_collection=false`, `maliciousness_claim=false`, `empirical_status=NOT_CLAIMED`.
 - The NRD source adapter is explicitly offline/source-shaped; sample mode defaults to `license_ref="UNRESOLVED"`; `real` mode requires explicit owner license authorization and a resolved `license_ref`, and fails closed otherwise.
 - The real observation pilot is **BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED**; no source file has been downloaded and no empirical metric is populated (`DIE_05B_REAL_OBSERVATION_RESULTS.md`). No result may be described as real-world discovery effectiveness until G3-B/G3-C pass with independent labels.
+
+
+## Final integrity status
+
+Canonical identity conflicts are rejected and derived fields are recomputed via DIE-03 identity; benchmark re-execution from clean implementation SHA `9b8485093fabaec59758052ba1477e64182bfade` produced `die05b_die05a_reexecution_9b8485093fabaec59758052ba1477e64182bfade.json` with `benchmark_pass=true`, 11 demonstration steps, 16 mutations rejected and `empirical_effectiveness_claimed=false`. Metric denominators now distinguish per-slot, labelled-returned, all-returned, label coverage, end-to-end and classified-only measures. Production compromise semantics narrowed to corroborated external abuse; `github.io` no longer covers `tenant.github.io`. Real PostgreSQL ownership follow-up: 8 DB-backed tests passed with restricted role, plus 100 targeted tests total. Browser fixture isolation revalidated. Results remain synthetic-only; no real observation data was acquired.
+

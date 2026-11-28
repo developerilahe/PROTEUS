@@ -52,3 +52,9 @@ Experimental only; synthetic controlled data; no provider activation, download, 
 - **Stage 1 (experimental engine, performance, integrity, streaming/NRD readiness):** implementation in progress; acceptance **PENDING** final SHA, full suite, equivalence, mutation and benchmark artifact. No G3-A/G3-B pass is asserted.
 - **Stage 2 (owner-authorized source acquisition):** **BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED.** Staged recommendation: free WhoisFreaks daily NRD sample pilot first ($0, one ≤10k snapshot), ICANN CZDS secondary only after scalability is assessed (`DIE_05B_SOURCE_ACQUISITION_APPROVAL_PACKAGE.md`, `DIE_05B_REAL_OBSERVATION_RESULTS.md`).
 - **Stage 3 (comparative real-data evaluation and source selection, G3-C):** **NOT STARTED**; requires independent labels and licensed data. DIE-06 production architecture (G4) remains deferred. Production discovery gaps are **not closed** (`DIE_01_GAP_REGISTER.md`).
+
+
+## Final results and decisions
+
+Implementation SHA: `9b8485093fabaec59758052ba1477e64182bfade`. Benchmark re-execution artifact: `die05b_die05a_reexecution_9b8485093fabaec59758052ba1477e64182bfade.json`. Backend offline suite 1,212 passed, 432 skipped, 8 subtests; discovery 139 passed, 1 skipped; evaluation 110 passed; backend with verified disposable PostgreSQL 100 targeted ownership/browser tests passed; frontend 105 passed / 0 failed / 2 skipped, lint 0, build 0. Stage 1 engineering readiness: PASS WITH LIMITATIONS (1M streaming incomplete; no real data). Stage 2 real observation pilot: BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED. Empirical discovery effectiveness: NOT DEMONSTRATED. Product effectiveness: NOT DEMONSTRATED.
+

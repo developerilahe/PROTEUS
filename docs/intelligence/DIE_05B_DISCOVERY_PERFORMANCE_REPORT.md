@@ -73,3 +73,13 @@ The streaming path permits explicitly configured runs up to 1,000,000 records / 
 - No real source data, labels, provider latency or cost measured; pilot is blocked on owner authorization (`DIE_05B_REAL_OBSERVATION_RESULTS.md`).
 - Optimization is experimental and additive; no production detection change and no effectiveness claim.
 - **Stage 1 verdict: design and diagnostic evidence support the optimization; acceptance is PENDING final equivalence, mutation, benchmark and CI results.** Final SHA, test counts and artifacts: `DIE_05B_IMPLEMENTATION_REPORT.md`.
+
+
+## Final measured results (DIE-05B Stage 1)
+
+- Bottleneck: brand representation recomputation (`_brand_terms` 25.28 s / 27.6 s profiled; 32,000 calls) and repeated IDNA/confusable processing, not similarity (1.54 s).
+- Optimization: frozen, hashed brand representations plus sound indexed prefilter; exhaustive reference retained.
+- Comparable workload: `match()` 35.07 s → 1.88 s (18.7×); wall 45.32 s → 12.83 s (3.53×); throughput 44.1 → 155.8 records/s; peak memory ~10 MB; no matching loss (400/400 identical across M1–M4).
+- Streaming: 1k 958.7 rec/s, 10k 1,524.1 rec/s, 100k 1,095.5 rec/s (17.7 MB peak, 50 batches, complete/source-complete, zero truncations). 1M run stopped at 427.3 s after 424,264 records and is explicitly INCOMPLETE; no extrapolation claimed.
+- Artifacts: `die05b_matching_equivalence.json`, `die05b_streaming_metrics.json`, `die05b_strategy_metrics.json`.
+
