@@ -1,39 +1,58 @@
 # PROTEUS Detection & Intelligence Excellence Roadmap
 
-Status: proposed. No checkpoint after DIE-01 is authorized by this document. All later work requires owner approval and the promotion gates below.
+Status: proposed planning baseline per owner direction. DIE-02 is the only active checkpoint. No later checkpoint is authorized by this document. All promotion gates remain in force.
 
-## 1. Principle
+## 1. Operating principle
 
-Detection effectiveness and software correctness are separate properties. The sequence moves from evidence and measurement to experiments, then to production changes. No stronger product claim is permitted before its gate passes. **E** = experiment (tests/temporary harnesses, no production detection change, no provider activation). **P** = production (owner-approved).
+Measurement precedes change. Each checkpoint is accepted only by the DIE-02 benchmark suites named in its gate. **E** = experiment only (no production detection change). **P** = production change requiring separate owner approval. A failed gate returns the checkpoint to E.
 
-## 2. Checkpoints
+## 2. Phase I — Measurement and correctness
 
-| ID | Objective and scope | Depends on | Deliverables | Measurable success criteria | Security / cost constraints | Boundary and promotion gate |
-|---|---|---|---|---|---|---|
-| DIE-01 | Comprehensive audit: real pipeline, capability status, generation/normalization, discovery limits, information gathering, website inspection, provenance, scoring, clustering, AI, historical benchmarks, product gaps. | — | Six reports + sanitized artifacts in `docs/intelligence/`. | Actual pipeline mapped; every capability classified; historical numbers traced; gaps registered. | Read-only; no Neon; no live scans; no provider activation. | **E — COMPLETE**; historical benchmarks reproduced offline from approved snapshots outside the repo; maliciousness precision/recall and real discovery coverage remain BLOCKED. |
-| DIE-02 | Scientific benchmark v1: frozen dataset manifests, temporal/brand-holdout/campaign-grouped splits, independent labels, negative population, ground-truth timestamps, Recall@K/Precision@K/abstention/calibration metrics. | DIE-01 | Benchmark spec, harness, frozen results, provisional thresholds. | Reproducible baseline; leakage checks pass; 1–2 false high alerts/brand/day and other design-partner targets defined with explicit denominators. | No paid keys; no malicious URL navigation; publisher terms respected. | **E. Gate G0:** benchmark credible before any detection claim. |
-| DIE-03 | Canonical observation/evidence contract and provider adapters: typed outcomes (observed, negative, unavailable, failed, not attempted), provenance, idempotency, lineage. | DIE-01 | Contract module, adapter tests, replay-safe semantics. | No provider failure yields a positive finding; all existing adapters conform; idempotent replay. | No new provider enabled; no production schema changes. | **E. Gate G1:** contract/lineage stable. |
-| DIE-04 | Ownership safety and authoritative domain inventory: promote experimental eligibility logic; reserved/verified-owned names never auto-trigger. | DIE-02, DIE-03 | Inventory adapter, eligibility rules, zero-false-suppression tests. | Reserved sibling TLDs ineligible; verified-owned never auto-flagged; cross-tenant safety preserved. | Owner-provided inventory; no lexical-only ownership claims. | **E→P. Gate G2:** owner signs inventory and safety review. |
-| DIE-05 | Independent discovery experiments: licensed broad CT observation or zone-file/ND feeds; measure incremental coverage over generation. | DIE-03, DIE-04 | Adapter spikes, coverage/cost notes, no live default. | A domain enters without being generated first; unique contribution and overlap measured; licensing verified. | No account/purchase without owner approval; throttling; no raw feed committed. | **E only. Gate G3:** licensed source and measured incremental coverage before any discovery claim. |
-| DIE-06 | Versioned evidence store and checkpoint/replay; append-only observations, TTL/freshness, content-hash screenshots, durable artifacts. | DIE-03 | Store design in experimental namespace, replay test. | Replay reproduces DIE-02 metrics; stale evidence labelled; screenshots durable in test. | RLS tenant key; no shared Neon; no destructive migration. | **E. Gate G4:** lineage/idempotency verified. |
-| DIE-07 | Correlation and dedup with source attribution, explainable clusters; separate infrastructure relationship from common control. | DIE-06 | Cluster module, experiments, provenance-preserving edges. | Every edge traces to named observations; association never presented as maliciousness; overlap measured. | No new external calls. | **E**, feeds DIE-02 effectiveness metrics. |
-| DIE-08 | Analyst decision lifecycle: status, notes, actor, append-only audit, reopen, false-positive flag. | DIE-01 scope; DIE-04 for eligibility | Migration (owner-approved), API, dossier UI, tests. | Cross-tenant denial; invalid transitions blocked; risk tier unchanged; immutable audit. | RLS/FORCE RLS; no app-level DELETE; CSRF; tenant ID mandatory. | **P. Gate G5:** closed-loop pilot ready. |
-| DIE-09 | Watchlist and stored scan/domain diff; on-demand change summary; single-worker guard. | DIE-08 | Watchlist API/UI, diff endpoint, tests. | Deterministic diff; no duplicate scans on refresh; fails closed if multi-worker. | No automatic external writes. | **P.** Not "continuous monitoring" until DIE-11. |
-| DIE-10 | Provenance-preserving investigation report (HTML/PDF + JSON provenance). | DIE-08 | Report endpoint, preview/download, escaping tests. | Report matches UI evidence; fixture/live labels intact; no secrets. | Tenant auth; no untrusted HTML; no live calls unless authorized. | **P. Gate G6:** pilot-acceptable format. |
-| DIE-11 | Minimal alerting and one opt-in workflow connector (webhook/ticket). | DIE-09 | Alert rules/events, dedup, ack, disabled-by-default dispatch, one connector. | One deduped alert per change; ack works; zero notification without config. | Opt-in endpoints; rate limits; no secrets in payloads. | **P.** Completes the "continuous monitoring" claim only here. |
-| DIE-12 | Design-partner pilot and promotion review; mid-market/MSSP segment and cost model. | DIE-08–DIE-11 | Pilot report, full cost/license model, metrics vs DIE-02 targets, go/stop decision. | Provisional targets met; analyst confidence recorded; per-tenant cost bounded. | No compliance claims; documented AI data handling; no unverified provider activation. | **P review. Gate G7:** PMF evidence before enterprise/continuous marketing or paid-provider expansion. |
+| ID | Objective | Depends on | Benchmark suites determining success | Gate |
+|---|---|---|---|---|
+| DIE-01 | Comprehensive intelligence audit; capability/gap register; historical baseline. | — | B1 historical reproduction, B8 funnel mapping | COMPLETE WITH LIMITATIONS |
+| DIE-02 | Permanent scientific benchmark infrastructure, frozen datasets, leakage controls, offline replay, budget-aware baseline. | DIE-01 | All ten suites at infrastructure level; empirical subset only where data exists | **G0**: infrastructure PASS + scope-specific scientific status |
+| DIE-03 | Evidence contracts and canonical domain identity: typed observation outcomes, versioned normalization, PSL/Unicode data governance. | DIE-02 | B3, B4, B10 | **G1**: identity/evidence contract stable, no cross-layer drift |
+| DIE-04 | Critical pipeline integrity and ownership integration: inspection before eligibility, live infrastructure promotion, ownership gate, screenshot routing. | DIE-03 | B4, B7, B8 | **G2**: no generated-only finding presented as observed; zero verified-owned self-accusation |
 
-## 3. Promotion gates
+## 3. Phase II — Detection expansion
 
-G0 benchmark credibility → G1 evidence contract → G2 ownership safety → G3 licensed discovery with measured incremental coverage → G4 lineage/idempotency → G5 closed-loop UX → G6 report acceptance → G7 pilot PMF. A failed gate returns the checkpoint to experiment status; no gate is bypassed by marketing need.
+| ID | Objective | Depends on | Suites | Gate |
+|---|---|---|---|---|
+| DIE-05 | Independent discovery experiments: licensed observation sources; unique contribution over generation. | DIE-03, DIE-04 | B2, B9 | **G3**: genuine independent observation and incremental coverage measured under license |
+| DIE-06 | Production discovery architecture and intelligent scheduling: replace lexical top-N-only selection; evidence-aware budget allocation. | DIE-05, DIE-04 | B1, B6, B8, B9 | **G4**: equal-budget improvement, no workload regression |
+| DIE-07 | Deep DNS, RDAP, TLS and infrastructure intelligence: CNAME/SOA/RCODE/TTL, failure semantics, freshness, observed-discarded fields. | DIE-03 | B4, B10 | **G5**: evidence correctness and completeness improve without fabricated values |
+| DIE-08 | Advanced website, visual and behavioral intelligence: real status/errors, visual similarity, controlled impersonation fixtures. | DIE-04, DIE-07 | B3, B4, B5 | **G6**: behavior-backed classification improves, false positives bounded |
 
-## 4. Provisional targets (not approved industry standards)
+## 4. Phase III — Intelligence reliability
 
-At least 60% held-out recall, at least 50% precision in the highest-risk tier, and 1–2 false high-priority alerts per brand per day. Each requires an explicit denominator, population definition and business context from DIE-02 before use. Production scoring must not be tuned against these numbers before the benchmark exists.
+| ID | Objective | Depends on | Suites | Gate |
+|---|---|---|---|---|
+| DIE-09 | Temporal evidence store and durable artifacts: append-only observations, first/last seen, screenshots, replay. | DIE-03, DIE-07 | B4, B10 | **G7**: replay reproduces frozen metrics; stale evidence labelled |
+| DIE-10 | Risk scoring unification and calibration: retire parallel scores, probability semantics only where evidenced. | DIE-02, DIE-08, DIE-09 | B5, B6 | **G8**: calibration evidence exists or probability claims removed |
+| DIE-11 | Campaign intelligence and evidence-backed correlation: source attribution, time-bounded edges, no common-control overclaim. | DIE-09 | B2, B4, B5 | **G9**: clusters trace to observations; shared hosting does not escalate alone |
+| DIE-12 | Continuous monitoring and change detection: watchlist, stored diff, alert dedup, single-worker guard. | DIE-09 | B10, B9 | **G10**: real temporal lead time measured; no duplicate scans per refresh |
 
-## 5. Preserve / redesign / postpone
+## 5. Phase IV — Commercial product
 
-- **Preserve:** FastAPI/FastAPI lifespan, RLS tenant model, HMAC domain ownership verification, db_safety.py boundary, bounded secure HTTP fetch, Playwright sandbox, evidence-aware assessment concepts, existing provenance schema concepts, CI workflows, single-worker deployment manifest.
-- **Substantial redesign:** discovery boundary (generation is one input, not the discovery limit), evidence contracts and temporal storage, dual scoring model unification after calibration, clustering edge semantics.
-- **Incremental improvement:** normalization/PSL versioning, budget scheduler to use cached evidence before lexical truncation, inspection placement relative to the eligibility gate, screenshot service routing, stale/missing-value semantics.
-- **Postpone:** automated takedown, continuous monitoring claims, graph database, broad feed ingestion without licensing, new permutation algorithms until held-out evidence justifies them.
+| ID | Objective | Depends on | Suites | Gate |
+|---|---|---|---|---|
+| DIE-13 | Evidence-grounded AI analyst: provenance-preserving prompts, post-generation validation, injection defenses. | DIE-09, DIE-10 | B4, B5 | **G11**: no AI claim without cited evidence; no action authority |
+| DIE-14 | Analyst investigation lifecycle: status, notes, assignment, append-only audit, reopen. | DIE-04 | B7, B8 | **G12**: cross-tenant denial, immutable audit, false-positive capture |
+| DIE-15 | Reports, notifications and SOC integration: deterministic report, one opt-in connector, no secret leakage. | DIE-13, DIE-14 | B4, B9 | **G13**: report matches UI evidence; opt-in dispatch only |
+| DIE-16 | Competitive acceptance and design-partner pilot. | DIE-10..DIE-15 | B1–B10 | **G14**: provisional targets met with explicit denominators; PMF evidence |
+
+## 6. Provisional targets (not approved standards)
+
+Held-out recall ≥60%, highest-risk tier precision ≥50%, and 1–2 false high-priority alerts per brand/day. Each requires a declared target population, entity scope, threat class, detection window, budget, minimum sample size, confidence interval and abstention treatment from DIE-02. They are design-partner hypotheses, not universal industry thresholds, and are not mandatory for intermediate engineering commits.
+
+## 7. Mandatory safety non-regressions
+
+No fabricated evidence; no future-evidence leakage; no cross-tenant leakage; no generated-only entity presented as discovered; no provider outage interpreted as benignness; no synthetic evidence used as real-world detection evidence; no ownership assumption without applicable evidence; no unauthorized network access. Violation blocks promotion regardless of recall.
+
+## 8. Preserve / redesign / postpone
+
+- **Preserve:** FastAPI/RLS tenancy, HMAC domain ownership, `db_safety.py`, bounded secure HTTP, Playwright sandbox, existing evidence-aware concepts, CI, single-worker deployment.
+- **Redesign:** discovery boundary, evidence contracts/temporal store, dual scoring unification, clustering semantics, verification scheduling.
+- **Incremental:** PSL/Unicode versioning, inspection placement, screenshot routing, missing-value semantics, private-suffix handling.
+- **Postpone:** automated takedown, continuous-monitoring claims, graph database, broad feed ingestion without licensing, new permutation algorithms absent held-out evidence.

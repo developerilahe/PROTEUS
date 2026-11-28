@@ -18,10 +18,10 @@
 |---|---|---|
 | `generate('acmecorp.com', max_candidates=2000, rank_by_similarity=True)` | **309** candidates (global cap 2000 not reached); first is `xn--acecorp-uig.com` | `core/permutations.py:437-477` |
 | `generate('example.com', …)` / `generate('pashabank.az', …)` | **298** / **333** candidates | same |
-| `registrable_domain('shop.az')` | `shop.az` (i.e. `.az` treated as a single-label suffix — wrong eTLD+1) | `core/normalize.py:218-237`, comment at `13-17` |
+| `registrable_domain('shop.az')` | `shop.az` — **correct** under PSL: `.az` is an ICANN single-label suffix, so `shop.az` is the registrable domain | `core/normalize.py:218-237`; PSL rules |
 | `assess_verification(..., facts=None, enrichment=DomainEnrichment(...), threat_intel=None)` | `observation=GENERATED_ONLY`, `eligible=False` | `core/verification.py:204-318` |
 
-Consequence of the last two rows: an offline scan of any brand whose permutations are not literally present in the fixture emits **zero findings** (all candidates fall to `discovery_candidates`), and `.az`/`.ru` registrable extraction is wrong for common Azerbaijani/Russian lookalikes.
+Consequence of the last two rows: an offline scan of any brand whose permutations are not literally present in the fixture emits **zero findings** (all candidates fall to `discovery_candidates`). Correction: `shop.az → shop.az` is **not** a defect — PSL treats `.az` as an ICANN single-label suffix. The real normalization limitation is the starter list's missing multi-label suffixes such as `com.gt`/`com.ph` and private suffixes; see `DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md` §3 and DIE-GAP-106.
 
 ---
 
@@ -55,7 +55,7 @@ Notes:
 | `core/discovery.certificate_transparency.search_ct_domains` | Brand-oriented CT discovery via allowlisted `crt.sh` GET (`%brand%`), skeleton match, IDNA validation, 100-result cap, 20 s timeout | **EXPERIMENTAL ONLY / test-only** through `run_discovery`; the **scan** uses exact-hostname `core/enrichment/certificates.py` instead | `core/discovery/certificate_transparency.py:21-150`; `core/discovery/secure_http.py` |
 | `tests/cp92e/` (`SSLMateCTSource`, `live_probe.py`, `brand.py`, `hybrid.py`) | Approved-vendor CT adapter spike, association STRONG/MODERATE/WEAK/NONE, hybrid dedup | **EXPERIMENTAL ONLY**, explicitly "do not integrate yet" | `docs/validation/CP9_2E_PASSIVE_DISCOVERY_SPIKE_REPORT.md:14-22,62-68` |
 | `tests/cp92f/` (`ownership.py`, `association.py`, `zonefile.py`, `capability.py`) | Five ownership states, verified/not-owned eligibility gating, synthetic zone-file ingestion, provider capability matrix | **EXPERIMENTAL ONLY** — "No production code was touched" | `docs/validation/CP9_2F_DISCOVERY_DECISION_REPORT.md:18-20,65-71` |
-| `tests/cp92g/` + `tests/cp92h/` + `tests/cp92i/` | Ownership prototype, readiness, Gate A preflight | **HISTORICALLY VALIDATED ONLY** (DB/E2E not re-executed locally) | `docs/validation/CP9_2I_R_DOMAIN_OWNERSHIP_INTEGRATION_RECOVERY_REPORT.md:76-95` |
+| `tests/cp92g/` + `tests/cp92h/` + `tests/cp92i/` | Ownership prototype, readiness, Gate A preflight | **HISTORICALLY VALIDATED**: CP9.2I Gate A-R executed isolated PostgreSQL migration/RLS/concurrency and controlled-DNS browser E2E with PASS; not re-executed during DIE-01 | `docs/validation/CP9_2I_AR_POST_RECOVERY_REVALIDATION_REPORT.md` |
 | `tests/cp91a|b|c1|c2|d|e|f/`, `tests/cp92a|b|c|d/` | Offline benchmarks (detection baseline, permutations, multi-source, evidence scoring, consistency, datasets) | **FIXTURE-MOCK / HISTORICAL VALIDATION**; not part of request path | `tests/*/benchmark.py`, `tests/*/data/*.json` |
 | `demo.py` | manual offline demo: `generate` + `FixtureResolver` + `analyze_candidate`, writes `findings.csv/json` | **FIXTURE-MOCK ONLY** | `demo.py:1-43` |
 | `bootstrap.py` | self-contained legacy copy of generator (`517`), scoring (`620-692`), `_scan` (`1065`) plus inline demo (`1120-1148`) | **PRESENT BUT NOT WIRED** (duplicated engine, not imported by app) | `bootstrap.py:444-517,1065-1148` |
@@ -164,7 +164,7 @@ Classification vocabulary: **VERIFIED IN CURRENT CODE** (call path present), **V
 2. **"Incremental passive/CT discovery coverage"** — CP9.2E/F explicitly "NOT MEASURABLE"; no production adapter exists to reproduce even the spike. `CP9_2E:32-41`, `CP9_2F:43,67`.
 3. **CP9.2B/2A benchmark numbers for a *different* brand cohort** — require the licensed dataset + `tests/cp92a` harness; not part of the API and not re-run here.
 4. **"Ownership-aware investigation eligibility"** (5 unjustified triggers removed, conflicts flagged) — only in `tests/cp92f/ownership.py`; no production path consumes it. `CP9_2F:24-35`.
-5. **CP9.2G/H domain verification DB/RLS/concurrency and browser E2E passes** — local execution blocked by the disposable-database boundary; current source cannot demonstrate them by itself. `CP9_2I_R:74,76-95`.
+5. **CP9.2G/H domain verification DB/RLS/concurrency and browser E2E passes** - **historically validated in CP9.2I Gate A-R** (isolated PostgreSQL, restricted role, controlled fixture, browser E2E PASS); not re-executed during DIE-01. `CP9_2I_AR_POST_RECOVERY_REVALIDATION_REPORT.md`.
 6. **"Verified CDN/high-risk hosting signals" in live scans** — `extract_dns_infra_signals` can emit `bulletproof_hosting` but is not in the active `calculate_risk` path; even if it were, live `facts.infra_role` is never populated. `risk.py:299-361,573-674`; `resolver.py:399-416`.
 7. **"TLS fingerprint clustering" in live scans** — live `DnsFacts.tls_fingerprint` is unset. `resolver.py:399-416`; `enrichment/models.py:102-108`.
 8. **"18-technique generation on international suffixes"** — `.az`/`.ru` multi-label PSL entries removed; `load_psl` unwired. `normalize.py:11-17,262-283`.

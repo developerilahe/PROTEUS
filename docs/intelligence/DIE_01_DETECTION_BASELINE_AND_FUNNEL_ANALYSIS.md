@@ -1,3 +1,5 @@
+> **DIE-02 reconciliation (do not misread the original findings below):** the "BLOCKED" reproduction statements in this document reflect the *initial* audit pass, when the approved snapshots were not yet located. In the final DIE-01 pass, hash-matching snapshots at `C:\Users\hm\AppData\Local\Temp\opencode\cp92a-data` and `cp92c-data` were used with `run_offline()` (sockets blocked, no writes) to reproduce CP9.2A Recall@250 = 1/44 = 2.27%, MRR 0.0204, classification recall 0/44, and CP9.2C production strict recall 0/22. No new effectiveness data was obtained. DIE-GAP-100 is updated accordingly; DIE-GAP-118 is resolved below.
+
 # DIE-01 — Detection Baseline, Normalization Consistency, Funnel and Benchmark Audit
 
 **Auditor role:** read-only subagent audit. **Date:** 2026-11-28.
@@ -144,7 +146,9 @@ Probe: `C:\Users\hm\AppData\Local\Temp\opencode\die01\probe_normalize.py`; Pytho
 
 ### 3.3 Reproduction status
 
-**BLOCKED.** Concretely:
+**DIE-02 reconciliation:** 411 accepted samples were reduced to **410** evaluation samples by excluding one benign domain (`github.com`) that overlapped the CP9.2A benign cohort; this is the rule behind the CP9.2C report/`cp92d` denominator. `tests/cp92c/data/benchmark_results.json` retains the pre-exclusion count 411 (`dataset.leakage.excluded_domains`, `snapshot.py:126-148`). Both denominators are zero-recall, so no published metric changes; DIE-GAP-118 is a reporting inconsistency, not a result error.
+
+**Initial audit status (historical): BLOCKED.** Concretely:
 - `glob **/*.csv` in the checkout returns only `findings.csv`, a synthetic demo export (`findings.csv:1-387`, all `acmecorp*` permutations) — not benchmark data.
 - No `data/cp92a/raw/` or PhreshPhish snapshot directory; no `PROTEUS_CP92A_DATA_DIR` / `PROTEUS_CP92C_SNAPSHOT_DIR` environment variables set.
 - `tests/cp92a/runner.py:35-90` reads raw CSVs and `dataset.py:48-59,118-212` computes/ verifies hashes; the real-data test is skipped when `phishing.csv` is absent (`tests/cp92a/test_cp92a_benchmark.py:184-187`). CP9.2A report `:135` states "12 passed, 1 skipped without it".
@@ -270,5 +274,5 @@ Severity is relative to detection-baseline credibility, not a production vulnera
 ## 8. Bottom line
 
 - The two cited historical numbers are **supported by the committed reports and machine-readable results**: strict generation Recall@250 = **1/44 = 2.27%** and independent strict production generation recall = **0/22 = 0%**. The 4.55% independent figure is experimental, not production.
-- **Reproduction is BLOCKED** because the raw labeled datasets are not in the repository and no hash-matching local copy or environment variable is available; no restricted data was downloaded.
+- **Initial reproduction was BLOCKED** because the raw labeled datasets are not in the repository; **final DIE-01 reconciliation reproduced them offline** from hash-matching local snapshots outside the repo. No restricted data was downloaded.
 - **Generated domains are not independently discovered**, and **a 44-case / 12-brand (or 22-case / 1-brand) benchmark is not universal effectiveness evidence**. The measured funnel loss is dominated by transformation-coverage gaps (43/44), with the remaining case failing for lack of reputation/behaviour evidence (1/44), under a live 8-request verification budget that the benchmark does not model.

@@ -1,0 +1,38 @@
+{
+  "checkpoint": "DIE-02",
+  "purpose": "Frozen hashes of approved external snapshots; raw data stays outside Git",
+  "datasets": [
+    {
+      "dataset_id": "zenodo-8041387",
+      "version": "v1",
+      "license": "CC BY 4.0",
+      "publisher": "Putra et al., Zenodo record 8041387",
+      "observation_period": "2018-12-08..2023-05-08",
+      "evaluation_cutoff": "2023-07-02T00:00:00+00:00",
+      "role": "historical regression and development only",
+      "files": {
+        "brands.csv": "038b324c03aff3c0003c44f88a8f41e16b549dd05bc31f79604b0266afffac61",
+        "phishing.csv": "3869a4e0ad391a27e6489285becafca0310ef68d207469ef8b1e4ed462cd23dc",
+        "not-phishing.csv": "af07ef049a1dfcce7e76dfb891ece2a166366c4c3fd1a92ac3ab86a4100e195b"
+      },
+      "restrictions": "Historical labels; development data after CP9.2A/B tuning; not a fresh held-out acceptance set"
+    },
+    {
+      "dataset_id": "phreshphish-independent",
+      "version": "v1.0.1",
+      "license": "CC BY 4.0 (anti-phishing research use only)",
+      "publisher": "PhreshPhish HF commit eca603e0ecd4f698f8d4d226c088659e72681239",
+      "role": "independent historical regression; strict cohort has one brand",
+      "files": {
+        "independent_snapshot.json": "54ab4d4b8e958fdb7b1e6de4af669677a3c50a59cff776cf60048d387a929d50"
+      },
+      "exclusion_rules": [
+        "411 accepted rows before leakage exclusion",
+        "one benign domain github.com excluded for overlap with CP9.2A benign cohort",
+        "410 evaluation records after exclusion"
+      ],
+      "restrictions": "No commercial ingestion under the stated research-only term; metadata-only snapshot; no page content"
+    }
+  ],
+  "verification": "SHA-256 values computed read-only on 2026-11-28 and matched against tests/cp92a/data/baseline_results.json and tests/cp92c/data/benchmark_results.json"
+}
