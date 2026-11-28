@@ -66,13 +66,24 @@ async def check_database(raw_url: str) -> int:
                 "select version_num from alembic_version limit 1"
             ))).scalar()
             rls = (await conn.execute(text(
-                "select relrowsecurity, relforcerowsecurity "
-                "from pg_class where relname='user_preferences'"
-            ))).one_or_none()
+                "select relname, relrowsecurity, relforcerowsecurity "
+                "from pg_class where relname in "
+                "('user_preferences', 'organization_domains', "
+                "'domain_verification_challenges', 'ownership_evidence', "
+                "'domain_verification_audit') order by relname"
+            ))).all()
         print(f"DB role={role} superuser={superuser} bypassrls={bypassrls}")
         print(f"DB revision={revision}")
-        print(f"DB user_preferences rls={rls}")
-        if superuser or bypassrls or revision != "0010_user_preferences" or not rls or not all(rls):
+        for name, row_security, force_security in rls:
+            print(f"DB {name} rls={row_security}/{force_security}")
+        required = {
+            "user_preferences", "organization_domains",
+            "domain_verification_challenges", "ownership_evidence",
+            "domain_verification_audit",
+        }
+        if (superuser or bypassrls or revision != "0011_domain_ownership"
+                or {row[0] for row in rls} != required
+                or any(not row[1] or not row[2] for row in rls)):
             return 2
     finally:
         await engine.dispose()

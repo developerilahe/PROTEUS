@@ -32,6 +32,30 @@ def test_staging_templates_contain_only_placeholders():
     assert "127.0.0.1" not in env.replace("PROTEUS_COOKIE_SAMESITE", "")
 
 
+def test_staging_template_provisions_domain_verification_keys():
+    env = (ROOT / "deploy" / "staging.env.example").read_text(encoding="utf-8")
+    for name in (
+        "PROTEUS_DOMAIN_VERIFICATION_KEY",
+        "PROTEUS_DOMAIN_VERIFICATION_KEY_ID",
+        "PROTEUS_DOMAIN_VERIFICATION_PREVIOUS_KEY",
+        "PROTEUS_DOMAIN_VERIFICATION_PREVIOUS_KEY_ID",
+        "PROTEUS_STAGING_DB_MARKER",
+    ):
+        assert name in env
+    assert "PROTEUS_DOMAIN_VERIFICATION_DNS_FIXTURE must remain unset" in env
+
+
+def test_staging_verification_targets_current_migration_head():
+    script = (ROOT / "scripts" / "verify_staging.py").read_text(encoding="utf-8")
+    assert "0011_domain_ownership" in script
+    assert "0010_user_preferences" not in script
+    for table in (
+        "organization_domains", "domain_verification_challenges",
+        "ownership_evidence", "domain_verification_audit",
+    ):
+        assert table in script
+
+
 def test_pages_redirect_script_requires_approved_https_origin():
     script = (ROOT / "scripts" / "write_pages_redirects.mjs").read_text(encoding="utf-8")
     assert "PROTEUS_API_ORIGIN" in script
