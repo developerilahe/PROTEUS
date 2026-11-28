@@ -1,0 +1,53 @@
+{
+  "checkpoint": "DIE-01",
+  "baseline_sha": "08e697694a11c9b1a4439ef2595bad592e4a2b40",
+  "execution_environment": {
+    "database": "none / Mode A (offline); shared Neon not accessed",
+    "live_network_collection": false,
+    "provider_activation": false
+  },
+  "backend": {
+    "command": "python -m pytest -p no:cacheprovider -q --tb=short",
+    "exit_code": 0,
+    "passed": 835,
+    "failed": 0,
+    "skipped": 432,
+    "subtests_passed": 8,
+    "note": "432 skips are database/browser/experimental/live-provider guards with no test database configured"
+  },
+  "frontend": {
+    "tests": {"exit_code": 0, "passed": 105, "failed": 0, "skipped": 2},
+    "lint": {"exit_code": 0},
+    "build": {"exit_code": 0}
+  },
+  "offline_experiments": {
+    "script": "scripts/audit/die01_offline_experiments.py",
+    "network_calls": 0,
+    "database_calls": 0,
+    "artifacts": [
+      "docs/intelligence/artifacts/die01_offline_metrics.json",
+      "docs/intelligence/artifacts/die01_normalization_cases.csv"
+    ]
+  },
+  "historical_benchmark_reproduction": {
+    "status": "REPRODUCED OFFLINE",
+    "method": "run_offline() in memory, sockets blocked, no writes; approved snapshots outside the repository with matching hashes",
+    "results": {
+      "cp92a_generation_recall_at_250": 0.022727272727272728,
+      "cp92a_hits": "1/44",
+      "cp92a_mrr": 0.02040816326530612,
+      "cp92a_classification_recall": 0.0,
+      "cp92c_production_strict_recall_at_250": 0.0,
+      "cp92c_strict_hits": "0/22"
+    },
+    "remaining_blocked": "maliciousness precision/recall, real passive-discovery coverage, 2026 effectiveness",
+    "available_result_artifacts": [
+      "tests/cp92a/data/baseline_results.json",
+      "tests/cp92b/data/benchmark_results.json",
+      "tests/cp92c/data/benchmark_results.json",
+      "tests/cp92d/data/benchmark_results.json",
+      "tests/cp92e/data/benchmark_results.json",
+      "tests/cp92f/data/benchmark_results.json"
+    ]
+  }
+}

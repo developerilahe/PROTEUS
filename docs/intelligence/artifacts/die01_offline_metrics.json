@@ -1,0 +1,286 @@
+{
+  "scope": "DIE-01 controlled offline experiments; synthetic names only",
+  "network_calls": 0,
+  "database_calls": 0,
+  "budget_experiment": {
+    "brand": "acme-finance.example",
+    "generation_time_ms": 30.45,
+    "generated_unique": 378,
+    "technique_counts": {
+      "brand_abbreviation": 4,
+      "brand_geography": 22,
+      "brand_service": 8,
+      "brand_typo_keyword": 37,
+      "character_insertion": 123,
+      "character_omission": 12,
+      "character_repetition": 5,
+      "character_substitution": 5,
+      "character_transposition": 11,
+      "combosquatting": 50,
+      "homoglyph": 15,
+      "homoglyph_context": 24,
+      "hyphenation": 9,
+      "idn_punycode": 2,
+      "prefix_addition": 10,
+      "subdomain_impersonation": 4,
+      "suffix_addition": 8,
+      "tld_substitution": 29
+    },
+    "budget_behavior": {
+      "25": {
+        "unique_domains": 25,
+        "technique_count": 4,
+        "overlap_with_discovery_order_top_k": 0
+      },
+      "50": {
+        "unique_domains": 50,
+        "technique_count": 4,
+        "overlap_with_discovery_order_top_k": 12
+      },
+      "100": {
+        "unique_domains": 100,
+        "technique_count": 7,
+        "overlap_with_discovery_order_top_k": 16
+      },
+      "250": {
+        "unique_domains": 250,
+        "technique_count": 16,
+        "overlap_with_discovery_order_top_k": 127
+      },
+      "500": {
+        "unique_domains": 378,
+        "technique_count": 18,
+        "overlap_with_discovery_order_top_k": 378
+      },
+      "1000": {
+        "unique_domains": 378,
+        "technique_count": 18,
+        "overlap_with_discovery_order_top_k": 378
+      },
+      "2000": {
+        "unique_domains": 378,
+        "technique_count": 18,
+        "overlap_with_discovery_order_top_k": 378
+      }
+    },
+    "discovery_order_top_10": [
+      "4cme-finance-login.example",
+      "4cme-finance-secure.example",
+      "4cme-finance-verify.example",
+      "acem-finance-secure.example",
+      "acem-finance-verify.example",
+      "acm-efinance-secure.example",
+      "acm-efinance-verify.example",
+      "acm3-finance-login.example",
+      "acm3-finance-secure.example",
+      "acm3-finance-verify.example"
+    ],
+    "similarity_rank_top_10": [
+      "асме-fіnance.example",
+      "acмe-finance.example",
+      "acmе-finance.example",
+      "acmε-finance.example",
+      "acme-financε.example",
+      "acme-financе.example",
+      "acme-finanсe.example",
+      "acme-finаnce.example",
+      "acme-finαnce.example",
+      "acme-fіnance.example"
+    ]
+  },
+  "normalization": [
+    {
+      "case": "uppercase",
+      "input": "EXAMPLE.COM",
+      "normalize": "example.com",
+      "to_ascii": "example.com",
+      "registrable_domain": "example.com",
+      "is_valid_domain": true
+    },
+    {
+      "case": "trailing_dot",
+      "input": "example.com.",
+      "normalize": "example.com",
+      "to_ascii": "example.com",
+      "registrable_domain": "example.com",
+      "is_valid_domain": true
+    },
+    {
+      "case": "unicode_nfc",
+      "input": "exämple.com",
+      "normalize": "exämple.com",
+      "to_ascii": "xn--exmple-cua.com",
+      "registrable_domain": "xn--exmple-cua.com",
+      "is_valid_domain": true
+    },
+    {
+      "case": "unicode_nfd",
+      "input": "éxample.com",
+      "normalize": "éxample.com",
+      "to_ascii": "xn--xample-9ua.com",
+      "registrable_domain": "xn--xample-9ua.com",
+      "is_valid_domain": true
+    },
+    {
+      "case": "punycode_input",
+      "input": "xn--exmple-cua.com",
+      "normalize": "xn--exmple-cua.com",
+      "to_ascii": "xn--exmple-cua.com",
+      "registrable_domain": "xn--exmple-cua.com",
+      "is_valid_domain": true
+    },
+    {
+      "case": "mixed_script",
+      "input": "exampлe.com",
+      "normalize": "exampлe.com",
+      "to_ascii": "xn--exampe-fqf.com",
+      "registrable_domain": "xn--exampe-fqf.com",
+      "is_valid_domain": true
+    },
+    {
+      "case": "multi_label_suffix",
+      "input": "shop.example.co.uk",
+      "normalize": "shop.example.co.uk",
+      "to_ascii": "shop.example.co.uk",
+      "registrable_domain": "example.co.uk",
+      "is_valid_domain": true
+    },
+    {
+      "case": "private_suffix",
+      "input": "app.example.github.io",
+      "normalize": "app.example.github.io",
+      "to_ascii": "app.example.github.io",
+      "registrable_domain": "github.io",
+      "is_valid_domain": true
+    },
+    {
+      "case": "fqdn_host",
+      "input": "login.example.com",
+      "normalize": "login.example.com",
+      "to_ascii": "login.example.com",
+      "registrable_domain": "example.com",
+      "is_valid_domain": true
+    },
+    {
+      "case": "wildcard",
+      "input": "*.example.com",
+      "normalize": "*.example.com",
+      "to_ascii": "*.example.com",
+      "registrable_domain": "example.com",
+      "is_valid_domain": false
+    },
+    {
+      "case": "url_with_path",
+      "input": "https://example.com/login?next=/admin",
+      "normalize": "https://example.com/login?next=/admin",
+      "to_ascii": "https://example.com/login?next=/admin",
+      "registrable_domain": "https://example.com/login?next=/admin",
+      "is_valid_domain": false
+    },
+    {
+      "case": "invalid_hyphen",
+      "input": "-bad.example.com",
+      "normalize": "-bad.example.com",
+      "to_ascii": "-bad.example.com",
+      "registrable_domain": "example.com",
+      "is_valid_domain": false
+    },
+    {
+      "case": "empty",
+      "input": "",
+      "normalize": "",
+      "to_ascii": "",
+      "registrable_domain": "",
+      "is_valid_domain": false
+    },
+    {
+      "case": "ascii_label_roundtrip",
+      "input": "bücher",
+      "normalize": "bücher",
+      "to_ascii": "xn--bcher-kva",
+      "from_ascii_label": "bücher",
+      "is_valid_domain": true
+    }
+  ],
+  "scoring_sensitivity": {
+    "brand": "acme-finance.example",
+    "candidate_count": 25,
+    "variants": {
+      "none": {
+        "findings": 25,
+        "tiers": {
+          "HIGH": 14,
+          "WATCH": 11
+        },
+        "signal_key_counts": {
+          "technique_baseline": 25,
+          "homoglyph_clone": 16,
+          "punycode_label": 14,
+          "tld_swap_same_label": 9,
+          "risky_tld": 6
+        }
+      },
+      "nxdomain": {
+        "findings": 25,
+        "tiers": {
+          "HIGH": 14,
+          "WATCH": 11
+        },
+        "signal_key_counts": {
+          "technique_baseline": 25,
+          "homoglyph_clone": 16,
+          "punycode_label": 14,
+          "tld_swap_same_label": 9,
+          "risky_tld": 6
+        }
+      },
+      "timeout": {
+        "findings": 25,
+        "tiers": {
+          "HIGH": 14,
+          "WATCH": 11
+        },
+        "signal_key_counts": {
+          "technique_baseline": 25,
+          "homoglyph_clone": 16,
+          "punycode_label": 14,
+          "tld_swap_same_label": 9,
+          "risky_tld": 6
+        }
+      },
+      "resolved_no_mail": {
+        "findings": 25,
+        "tiers": {
+          "HIGH": 16,
+          "WATCH": 9
+        },
+        "signal_key_counts": {
+          "technique_baseline": 25,
+          "a_record": 25,
+          "homoglyph_clone": 16,
+          "punycode_label": 14,
+          "tld_swap_same_label": 9,
+          "risky_tld": 6
+        }
+      },
+      "resolved_with_mail_and_new": {
+        "findings": 25,
+        "tiers": {
+          "CRITICAL": 14,
+          "HIGH": 11
+        },
+        "signal_key_counts": {
+          "technique_baseline": 25,
+          "a_record": 25,
+          "mx_present": 25,
+          "spf_absent": 25,
+          "dmarc_absent": 25,
+          "fresh_domain": 25,
+          "homoglyph_clone": 16,
+          "punycode_label": 14,
+          "tld_swap_same_label": 9
+        }
+      }
+    }
+  }
+}

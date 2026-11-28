@@ -1,0 +1,141 @@
+# DIE-01 — Prioritized Gap Register
+
+Unique IDs are preserved from the specialized audit tracks. Severity is taken from the source track where present; where a source omitted severity, it was assigned during consolidation from the stated impact (IDs 104/106/111/112/118 and 400-426). Evidence, impact and remediation detail remain in the cited track documents.
+
+Top weaknesses are marked by track ranking; see `DIE_01_CORE_INTELLIGENCE_AUDIT.md` for the ten highest-value priorities and `PROTEUS_INTELLIGENCE_EXCELLENCE_ROADMAP.md` for promotion gates.
+
+| ID | Severity | Gap (short title) | Source |
+|---|---|---|---|
+| DIE-GAP-001 | CRITICAL | Live IP infrastructure (ASN/org/country/netblock/role/rDNS/abuse/past IPs) is collected into `DomainEnrichment.infrastructure` but never copied into `DnsFacts` by `_live_facts`. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-002 | CRITICAL | Website inspection runs after the finding-emission gate and `assess_verification` is called without `inspection`. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-003 | HIGH | Scan inspections use a private `BrowserService`; `/api/screenshot` uses the global one. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-004 | HIGH | Threat intel disabled by default (no API keys) and URLhaus hit counts are never converted to reputation signals; URL evaluator ignores reputation. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-005 | CRITICAL | Ownership verification is not consulted by the scan funnel; only client-supplied `allowlist` is used. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-006 | HIGH | Passive brand-wide CT / SSLMate / CZDS discovery is not wired into production. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-007 | HIGH | Offline fixture resolver synthesize rich infrastructure/TLS/past-IP data and only 18 `acmecorp*` domains exist; default `online_enrich=False`. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-008 | MEDIUM | Scoring cap semantics inconsistent: `core.scoring._cap` drops overflow signals while `risk._cap_category_signals` truncates points; `extract_registration_signals` (RDAP age/TLD/lure) is not in the active path; `enrichmen | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-009 | HIGH | Hard 8-request budget verifies only the top 8 ranked candidates; remainder become INCONCLUSIVE discovery candidates and only the first 250 are retained. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-010 | HIGH | No visual intelligence: no brand-logo/screenshot comparison; `logo_match`/`visual_match` are hash-generated display values. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-011 | HIGH | No continuous monitoring, scheduled alerting, recurring scans or automated takedown. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-012 | MEDIUM | PSL is a partial hardcoded list; `.az`/`.ru` multi-label suffixes removed; `load_psl` unwired. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-013 | MEDIUM | Live TLS is CT-log metadata only; no fingerprint; staleness threshold 7 d; stale intel excluded from scoring but retained as historical observation. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-014 | MEDIUM | Reputation provider selection is mutually exclusive (VirusTotal preferred; URLhaus only fallback) and URLhaus `matched_url_count` is discarded. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-015 | MEDIUM | Inspection navigates `http://{domain}` only; failures suppress all form/redirect signals. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-016 | MEDIUM | Domain ownership live verification is blocked pending authorized domain and TXT permission; DB-backed/E2E guarantees not re-executed locally. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-017 | LOW | Demo scan id `demo-example-com` bypasses API and renders bundled sample data. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-018 | LOW | `bootstrap.py` duplicates an obsolete engine and writes `findings.csv`/`findings.json` at repo root; `demo.py` does the same. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-019 | MEDIUM | `build_osint_matrix` hard-codes `OFFLINE FIXTURE` tags and modeled conclusions even when `online=True`; `get_osint_intel` returns modeled "news" only offline. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-020 | MEDIUM | Scan creation accepts arbitrary `brand` with no length/charset validation; normalization happens only during generation. | DIE_01_CAPABILITY_MATRIX.md |
+| DIE-GAP-100 | HIGH | Benchmark reproduction blocked: raw datasets absent | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-101 | HIGH | Generated domains presented as detection recall | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-102 | HIGH | Small, historical, brand-poor benchmark used as effectiveness evidence | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-103 | HIGH | CP9.2A/B cohort used for diagnosis then reported as benchmark | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-104 | HIGH | CP9.2C eligibility/brand map authored after dataset discovery; strict cohort one brand | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-105 | MEDIUM | Benign hard negatives selected by lexical similarity | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-106 | HIGH | Incomplete PSL / private-suffix handling | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-107 | MEDIUM | Lenient `to_ascii` vs strict `is_valid_domain`; no URL parsing in domain path | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-108 | MEDIUM | UTS#39 only partial; mixed-script IDNs generated and top-ranked | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-109 | MEDIUM | Skeleton aggressiveness differs between ranking and scoring | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-110 | LOW | Multiple trailing root dots silently accepted | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-111 | HIGH | Benchmark budget (2000) and verification budget (8) not modeled end-to-end | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-112 | MEDIUM | Benign-overlap metric definition drift across harnesses | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-113 | LOW | Documentation drift: CP9.1A report describes stale technique count and fixed defects | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-114 | MEDIUM | `bootstrap.py` embeds divergent older copies of normalization/confusables/permutations | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-115 | MEDIUM | No per-candidate funnel instrumentation beyond coarse 3-stage attribution | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-116 | LOW | Synthetic demo outputs at repo root can be mistaken for labeled data | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-117 | LOW | Dedup keeps one canonical technique label although provenance merges several | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-118 | MEDIUM | Independent broader cohort denominator differs between harnesses | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
+| DIE-GAP-200 | MEDIUM | CNAME and SOA records are never queried or stored; alias chains/authoritative metadata invisible | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-201 | MEDIUM | DNS TTL is never captured; cache TTL (300s/60s) is unrelated to record TTL | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-202 | MEDIUM | Raw RCODE not preserved; only a string derived from exception class names/detail | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-203 | HIGH | SERVFAIL/REFUSED collapse to generic `lookup_failed` with real dnspython (`NoNameservers`, `NoAnswer`); partial render of authoritative-vs-transport failure | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-204 | MEDIUM | `no TXT` and `TXT without SPF/DMARC` both become `no_records` | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-205 | HIGH | NXDOMAIN plus any found record collapses to `dns_status="resolved"` | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-206 | HIGH | `dns_status="resolved"` from NS/TXT only while `is_live=False`; verification says RESOLVING but inspection is skipped | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-207 | HIGH | Live DNS facts do not block private/reserved/loopback addresses; they can be persisted/plotted/correlated | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-208 | MEDIUM | IPv4-mapped IPv6 normalized only in SSRF policy, not in DNS facts | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-209 | MEDIUM | DNS rebinding TOCTOU remains; relies on deployment egress controls not evidenced in repo | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-210 | MEDIUM | No first-seen/last-seen timestamps for DNS answers; single `checked_at` only | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-211 | LOW | Multiple IPs deduplicated but not ranked; no distinction primary/secondary/alias | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-212 | HIGH | RDAP ignores `last changed`/transfer events, registrant/abuse entities and redaction; only registrar/creation/expiry/status/NS parsed | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-213 | MEDIUM | RDAP expiration date is collected but has no effect on risk/confidence or ownership expiry in the main scan | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-214 | MEDIUM | Unsupported TLDs/bootstrap failures become `source_unavailable`, which yields no registration signal and cannot be distinguished from outage in the UI | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-215 | HIGH | Live CT has no fingerprint/serial/chain/log ID; shared-certificate clustering is effectively fixture-only | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-216 | HIGH | Expired/self-signed certificates are not interpreted; a 235-day-expired cert produced a valid TLS observation in the probe | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-217 | HIGH | Historical CT observations receive the "current observation available" confidence bonus despite `freshness=HISTORICAL` | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-218 | HIGH | SSLMate can only enrich known domains; no unknown-domain discovery; experiment query limited to `example.com` | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-219 | MEDIUM | A reputation no-match increases legacy confidence (+5) relative to no provider at all | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-220 | MEDIUM | Reputation outage/no-key is `None` in the API payload, so a consumer cannot distinguish "not queried" from "no report" without `verification`/evidence fields | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-221 | MEDIUM | External TI is domain/host-scoped only; URL-level reputation is not integrated into scan findings | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-222 | LOW | Geo map silently drops countries outside a hardcoded 19-country table | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-223 | HIGH | JS/console/page errors are never collected (`navigation_errors` never appended; no event handlers); schema `errors` is misleading on successful pages | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-224 | MEDIUM | Main HTTP status is not collected; only 3xx hop codes are stored | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-225 | MEDIUM | Screenshots are process-local (`_screenshot_refs`) and not persisted; references break after restart/replica | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-226 | MEDIUM | Partial renders at DOMContentLoaded miss delayed JS content; no full-load wait or stability heuristic | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-227 | HIGH | No perceptual hash, favicon hash, OCR, logo/OCR/layout/DOM/HTML fuzzy hash or brand reference data; `dna` fields are hash-generated display-only | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-228 | MEDIUM | Brand mentions are case-insensitive substring matches; form classification and logo heuristics produce known misclassifications/false positives | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-229 | HIGH | Live drift/history cannot work: `past_ips` is fixture-only, so `get_drift_status` always returns false for live findings; no cross-scan first/last-seen | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-230 | MEDIUM | No analyst disposition/annotation history on findings; `disposition` is only a discovery-candidate discriminator | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-231 | LOW | No cross-scan join by observation fingerprint; history requires manual JSONB diffing | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-232 | MEDIUM | No independent flag to disable DNS/RDAP/CT; only whole-scan `online_enrich` and API-key presence gate providers | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-233 | MEDIUM | `build_correlation_index`/`cluster_campaigns`/`compare_history`/`verify_registration`/`search_ct_domains` exist but are not wired into `app.py` | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-234 | LOW | Global enrichment cache is process-wide and can serve stale observations across scans with original `checked_at` | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-235 | HIGH | Fixture synthesis can fabricate a complete-looking intelligence profile (ASN, org, country, role, rDNS, TLS issuer/fingerprint/SANs) from an empty fixture entry | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-236 | MEDIUM | `osint_matrix` conclusions are hard-coded fixture strings even when live enrichment was used; users may read them as current checks | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-237 | MEDIUM | CP9.2E/CP9.2F CT pipeline remains experimental/unmeasured; no production integration or coverage evidence exists | DIE_01_INFORMATION_GATHERING_MATRIX.md |
+| DIE-GAP-300 | HIGH | Legacy heuristic score (0–100, thresholds 75/55/35) is persisted and rendered alongside the evidence-aware tier; no single unambiguous analyst-facing number. | scoring_clustering_ai_findings.md |
+| DIE-GAP-301 | HIGH | All scoring weights/thresholds are uncalibrated policy values; no labeled dataset, precision/recall, or confidence intervals. | scoring_clustering_ai_findings.md |
+| DIE-GAP-302 | HIGH | Evidence-free candidate can reach WATCH/HIGH; `technique_baseline` and lexical signals require no observation. | scoring_clustering_ai_findings.md |
+| DIE-GAP-303 | HIGH | Ranking-before-enrichment: lexical top-2000 → 8 live checks; rest never enriched and capped at 250 stored. | scoring_clustering_ai_findings.md |
+| DIE-GAP-304 | HIGH | Conflicting `missing=absent` treatment in infra signals; SPF/DMARC "absent" when enrichment absent. | scoring_clustering_ai_findings.md |
+| DIE-GAP-305 | MEDIUM | Two divergent capping algorithms (`_cap` drops; `_cap_category_signals` partially fills) and two divergent signal vocabularies (active vs standalone extractors). | scoring_clustering_ai_findings.md |
+| DIE-GAP-306 | MEDIUM | Score saturation at 100 destroys ranking resolution; ties fall back to alphabetical registrable. | scoring_clustering_ai_findings.md |
+| DIE-GAP-307 | MEDIUM | Infrastructure presence (A/MX) adds legacy risk points despite being pure existence evidence. | scoring_clustering_ai_findings.md |
+| DIE-GAP-308 | MEDIUM | `subdomain_impersonation` lowers CRITICAL threshold to 60 regardless of evidence. | scoring_clustering_ai_findings.md |
+| DIE-GAP-309 | MEDIUM | Cluster size (`related_domains_count ≥3`) from co-location escalates impact/takedown advice. | scoring_clustering_ai_findings.md |
+| DIE-GAP-310 | MEDIUM | Business-impact dollar/triage-hour figures are invented formulas displayed as exposure estimates. | scoring_clustering_ai_findings.md |
+| DIE-GAP-311 | MEDIUM | Verified/authorized organization domains are not auto-allowlisted in scans. | scoring_clustering_ai_findings.md |
+| DIE-GAP-312 | MEDIUM | UI status labels mislead: "Active Site" = A/AAAA/MX present; "Sudden Change" = any IP change. | scoring_clustering_ai_findings.md |
+| DIE-GAP-313 | MEDIUM | Raw `relationship_level="strong_evidence_of_common_control"` shown from infrastructure-only edges. | scoring_clustering_ai_findings.md |
+| DIE-GAP-314 | MEDIUM | Parallel unused clusterer with hard-coded weights 40/25/35/10 may confuse future maintainers/tests. | scoring_clustering_ai_findings.md |
+| DIE-GAP-315 | MEDIUM | Cluster identity is a SHA of mutable payload; no stable cross-scan cluster entity. | scoring_clustering_ai_findings.md |
+| DIE-GAP-316 | HIGH | AI accepts caller-supplied `finding` with unverified provenance when `scan_id` omitted; snapshot fields are not cross-checked. | scoring_clustering_ai_findings.md |
+| DIE-GAP-317 | HIGH | Untrusted website text (title, errors, brand mentions, form destination, signal evidence) reaches prompts; injection regex covers only question/message, not history or telemetry; no delimiter escaping. | scoring_clustering_ai_findings.md |
+| DIE-GAP-318 | MEDIUM | No post-generation fact validation; hallucinated IPs/registrars can be emitted as prose, constrained only by system prompt + UI disclaimer. | scoring_clustering_ai_findings.md |
+| DIE-GAP-319 | MEDIUM | User question/history sent to provider without secret redaction. | scoring_clustering_ai_findings.md |
+| DIE-GAP-320 | MEDIUM | Three inconsistent freshness policies (TTL per type, 7-day confidence/intel, 7-day cluster) with no shared clock/policy object. | scoring_clustering_ai_findings.md |
+| DIE-GAP-321 | MEDIUM | Observation detail beyond 20 per finding and evidence correlation temporal chains are lost on persistence. | scoring_clustering_ai_findings.md |
+| DIE-GAP-322 | LOW | `geoThreatLevel` fallback (`threats>3 → CRITICAL`) is an undocumented heuristic using legacy tier counts. | scoring_clustering_ai_findings.md |
+| DIE-GAP-323 | LOW | `DnsFacts.is_live` ignores NS-only presence; status `UNRESOLVED` can coexist with a registered domain. | scoring_clustering_ai_findings.md |
+| DIE-GAP-324 | MEDIUM | Parked domains have no explicit status; only an `infra_role`/cluster marker, so they can appear as generic findings. | scoring_clustering_ai_findings.md |
+| DIE-GAP-325 | MEDIUM | Evidence graph not modeled: no normalized nodes/edges/evidence-item tables; no stable temporal relationship identity. | scoring_clustering_ai_findings.md |
+| DIE-GAP-326 | LOW | `high_priority_technique` (+5) and standalone registration/DNS extractor signals are dead in the authoritative path, leaving documentation drift. | scoring_clustering_ai_findings.md |
+| DIE-GAP-400 | HIGH | No defensible precision/recall on representative real-world data; 2.27% recall on 44 scoped lookalikes. | product_market_findings.md |
+| DIE-GAP-401 | HIGH | No continuous monitoring: no watchlist, scheduler, alerts, dedup, ack or alert history. | product_market_findings.md |
+| DIE-GAP-402 | HIGH | CT/registration/history discovery modules are backend-only; main API uses `generate()` only. | product_market_findings.md |
+| DIE-GAP-403 | MEDIUM | Marketing copy overstates capability (SSO/API/SIEM, STIX, 17 vectors, "88% noise dropped", daily pulse, takedown dossier). | product_market_findings.md |
+| DIE-GAP-404 | HIGH | Brand association alone is unsafe (reserved sibling TLDs labelled STRONG). | product_market_findings.md |
+| DIE-GAP-405 | HIGH | No authoritative owned/authorized domain inventory. | product_market_findings.md |
+| DIE-GAP-406 | HIGH | No licensed unknown-domain discovery source; incremental discovery coverage "NOT MEASURABLE". | product_market_findings.md |
+| DIE-GAP-407 | MEDIUM | OSINT/news fixture-derived; Brand DNA synthetic; CT evidence offline. | product_market_findings.md |
+| DIE-GAP-408 | MEDIUM | Screenshots ephemeral; evidence links can break after restart. | product_market_findings.md |
+| DIE-GAP-409 | HIGH | No decision lifecycle, notes, assignment, FP flag, resolution, reopen or audit log. | product_market_findings.md |
+| DIE-GAP-410 | MEDIUM | No scan/domain diff endpoint; "Check for Changes" triggers a rescan, not a stored diff. | product_market_findings.md |
+| DIE-GAP-411 | HIGH | No versioned evidence store, lineage or checkpoint/replay for pipeline state. | product_market_findings.md |
+| DIE-GAP-412 | MEDIUM | No pipeline-wide idempotency; refresh could create duplicate scans. | product_market_findings.md |
+| DIE-GAP-413 | MEDIUM | Freshness/staleness boundaries not operationalized across sources. | product_market_findings.md |
+| DIE-GAP-414 | HIGH | Benchmark lacks negative population and ground-truth timestamps. | product_market_findings.md |
+| DIE-GAP-415 | HIGH | No true held-out set: strict cohort 1 brand/22 samples; eligibility authored after dataset discovery. | product_market_findings.md |
+| DIE-GAP-416 | HIGH | Live-provider licensing/cost for commercial use unresolved (Google Safe Browsing public, VT public, OpenPhish, crt.sh licence UNKNOWN). | product_market_findings.md |
+| DIE-GAP-417 | LOW | AI analysis not reproducible/saved; no structured "recommended next action" artifact. | product_market_findings.md |
+| DIE-GAP-418 | MEDIUM | Exports limited to CSV/JSON/MISP/takedown text; no PDF/executive report or report library. | product_market_findings.md |
+| DIE-GAP-419 | LOW | No SIEM/SOAR/ticket/email/webhook integrations. | product_market_findings.md |
+| DIE-GAP-420 | MEDIUM | Multi-tenancy validated for org roles only; MSSP/tenant relevance and PMF unvalidated. | product_market_findings.md |
+| DIE-GAP-421 | MEDIUM | No full unit-cost model (storage/processing UNKNOWN); cost predictability unproven. | product_market_findings.md |
+| DIE-GAP-422 | MEDIUM | Single-process scheduler limits monitoring scale; silent multi-worker risk. | product_market_findings.md |
+| DIE-GAP-423 | LOW | Hosted Playwright/sandbox on Fly.io not verified. | product_market_findings.md |
+| DIE-GAP-424 | MEDIUM | Provenance labels must survive report export and AI summarization; not yet tested end-to-end. | product_market_findings.md |
+| DIE-GAP-425 | MEDIUM | Permutation transformation coverage gaps (letter-to-letter, multi-edit, affixes, TLDs). | product_market_findings.md |
+| DIE-GAP-426 | MEDIUM | No scan deletion/retention policy and no documented AI data-handling policy for deployments. | product_market_findings.md |
+
+Total registered gaps: 131
