@@ -460,10 +460,9 @@ export function createVoxelTypingScene(
   }
   updateLiquidFrustumScale();
 
-  // Subtle grounded telemetry-wave mesh (no oversized flat disc/platter)
-
-  const WAVE_COLS = isSoftwareGl ? 28 : 42;
-  const WAVE_ROWS = isSoftwareGl ? 10 : 14;
+  // High-craft grounded reactive lattice mesh inside lower hero band
+  const WAVE_COLS = isSoftwareGl ? 32 : 56;
+  const WAVE_ROWS = isSoftwareGl ? 12 : 18;
   const waveVertexCount = WAVE_COLS * WAVE_ROWS;
   const wavePositions = new Float32Array(waveVertexCount * 3);
   const waveColors = new Float32Array(waveVertexCount * 3);
@@ -471,19 +470,19 @@ export function createVoxelTypingScene(
 
   for (let r = 0; r < WAVE_ROWS; r++) {
     const rz = r / (WAVE_ROWS - 1);
-    const zPos = -14 - rz * 58;
+    const zPos = -12 - rz * 64;
     for (let c = 0; c < WAVE_COLS; c++) {
       const idx = r * WAVE_COLS + c;
       const rx = c / (WAVE_COLS - 1) - 0.5;
-      const xPos = rx * 136;
+      const xPos = rx * 148;
       waveBaseXZ[idx * 2] = xPos;
       waveBaseXZ[idx * 2 + 1] = zPos;
       wavePositions[idx * 3] = xPos;
       wavePositions[idx * 3 + 1] = -11.4;
       wavePositions[idx * 3 + 2] = zPos;
-      waveColors[idx * 3] = 0.12;
-      waveColors[idx * 3 + 1] = 0.42;
-      waveColors[idx * 3 + 2] = 0.68;
+      waveColors[idx * 3] = 0.08;
+      waveColors[idx * 3 + 1] = 0.36;
+      waveColors[idx * 3 + 2] = 0.58;
     }
   }
 
@@ -522,18 +521,18 @@ export function createVoxelTypingScene(
   const waveLineMat = new THREE.LineBasicMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: prefersReducedMotion ? 0.16 : 0,
+    opacity: prefersReducedMotion ? 0.18 : 0,
     depthWrite: false,
   });
   const waveLines = new THREE.LineSegments(waveLineGeo, waveLineMat);
   backdropGroup.add(waveLines);
 
   const wavePointMat = new THREE.PointsMaterial({
-    size: 0.4,
+    size: 0.42,
     map: glowTex ?? undefined,
     vertexColors: true,
     transparent: true,
-    opacity: prefersReducedMotion ? 0.32 : 0,
+    opacity: prefersReducedMotion ? 0.34 : 0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     sizeAttenuation: true,
@@ -542,6 +541,7 @@ export function createVoxelTypingScene(
   backdropGroup.add(wavePoints);
 
   let hoveredActorId: number | null = null;
+  let waveScrollGain = 0;
 
   // Pre-allocated zero-GC ring buffer of keystroke / glyph arrival impulses into telemetry wave
   const MAX_WAVE_IMPULSES = 6;
@@ -563,40 +563,61 @@ export function createVoxelTypingScene(
   }
 
   const updateTelemetryWave = (t: number) => {
+    const ptrWorldX = (_liquidPointerSmooth.x - 0.5) * 96;
+    const ptrWorldZ = -16 - (1 - _liquidPointerSmooth.y) * 48;
+    const ptrEnergy = 0.35 + liquidRippleSmooth * 1.45;
+    const scrollAmp = 1 + waveScrollGain * 0.42;
+
     for (let r = 0; r < WAVE_ROWS; r++) {
       const depthNorm = r / (WAVE_ROWS - 1);
-      const depthFade = 1 - depthNorm * 0.58;
+      const depthFade = 1 - depthNorm * 0.54;
       for (let c = 0; c < WAVE_COLS; c++) {
         const idx = r * WAVE_COLS + c;
         const x = waveBaseXZ[idx * 2];
         const z = waveBaseXZ[idx * 2 + 1];
         const normX = (c / (WAVE_COLS - 1) - 0.5) * 2;
-        const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(normX), 1.85) * 0.92);
+        const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(normX), 1.9) * 0.9);
 
-        const w1 = Math.sin(x * 0.075 + t * 0.85) * 1.4;
-        const w2 = Math.cos(z * 0.1 - t * 0.62 + x * 0.03) * 0.95;
+        const w1 = Math.sin(x * 0.082 + t * 0.9) * 1.28;
+        const w2 = Math.cos(z * 0.115 - t * 0.68 + x * 0.032) * 0.92;
+        const harmonic = Math.sin((x * 0.045 - z * 0.065) + t * 0.52) * 0.46;
+
+        const dxPtr = x - ptrWorldX;
+        const dzPtr = z - ptrWorldZ;
+        const ptrDistSq = dxPtr * dxPtr + dzPtr * dzPtr;
+        const ptrProx = Math.exp(-ptrDistSq / 420);
+        const ptrWave =
+          ptrProx *
+          (1.25 + Math.cos(Math.sqrt(ptrDistSq) * 0.36 - t * 3.2) * 0.85) *
+          ptrEnergy;
 
         let impulseLift = 0;
         for (let k = 0; k < MAX_WAVE_IMPULSES; k++) {
           const imp = waveImpulses[k];
           const age = t - imp.startTime;
-          if (age < 0 || age > 1.8 || imp.strength <= 0) continue;
-          const radius = age * 28;
+          if (age < 0 || age > 1.85 || imp.strength <= 0) continue;
+          const radius = age * 30;
           const dist = Math.abs(Math.hypot((x - imp.x) * 0.72, z + 26) - radius);
-          const env = Math.exp(-age * 1.85) * Math.exp(-(dist * dist) / 22);
-          impulseLift += Math.cos(dist * 0.55) * env * imp.strength * 1.75;
+          const env = Math.exp(-age * 1.8) * Math.exp(-(dist * dist) / 22);
+          impulseLift += Math.cos(dist * 0.55) * env * imp.strength * 1.85;
         }
 
-        const crest = (w1 + w2) * 0.5 + 1.2 + Math.max(0, impulseLift) * 0.6;
-        const normCrest = Math.max(0, Math.min(1, crest / 2.5));
+        const crest =
+          (w1 + w2 + harmonic) * 0.44 + 1.05 + Math.max(0, impulseLift) * 0.55 + ptrProx * 0.65;
+        const normCrest = Math.max(0, Math.min(1, crest / 2.45));
+        const amberPeak = Math.max(0, impulseLift * 0.28 + ptrProx * liquidRippleSmooth * 0.45);
 
         wavePositions[idx * 3 + 1] =
-          -12.8 + depthNorm * 4.2 + (w1 + w2) * 0.82 + impulseLift;
+          -12.5 +
+          depthNorm * (4.1 - waveScrollGain * 1.35) +
+          (w1 + w2 + harmonic) * 0.76 * scrollAmp +
+          ptrWave +
+          impulseLift;
 
-        const intensity = (0.22 + normCrest * 0.58) * depthFade * edgeFade;
-        waveColors[idx * 3] = (0.04 + normCrest * 0.14) * intensity;
-        waveColors[idx * 3 + 1] = (0.12 + normCrest * 0.44) * intensity;
-        waveColors[idx * 3 + 2] = (0.20 + normCrest * 0.58) * intensity;
+        const intensity = (0.24 + normCrest * 0.62 + ptrProx * 0.28) * depthFade * edgeFade;
+        waveColors[idx * 3] = Math.min(1, (0.04 + normCrest * 0.16 + amberPeak * 0.45) * intensity);
+        waveColors[idx * 3 + 1] = Math.min(1, (0.14 + normCrest * 0.52 + amberPeak * 0.22) * intensity);
+        waveColors[idx * 3 + 2] = Math.min(1, (0.24 + normCrest * 0.66 - amberPeak * 0.12) * intensity);
       }
     }
     wavePosAttr.needsUpdate = true;
@@ -1222,8 +1243,9 @@ export function createVoxelTypingScene(
     backdropGroup.position.y = -camera.position.y * 0.12 - scrollProgress * 2.4;
     backdropGroup.rotation.y = camera.position.x * 0.008;
 
-    waveLineMat.opacity = 0.18 * entranceEase;
-    wavePointMat.opacity = 0.34 * entranceEase;
+    waveScrollGain = THREE.MathUtils.damp(waveScrollGain, scrollProgress, 5.5, dt);
+    waveLineMat.opacity = 0.22 * entranceEase;
+    wavePointMat.opacity = 0.38 * entranceEase;
 
     if (!prefersReducedMotion) {
       updateTelemetryWave(elapsedTotal);

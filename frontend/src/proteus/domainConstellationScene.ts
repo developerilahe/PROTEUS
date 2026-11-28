@@ -128,6 +128,22 @@ const PIVOT_COLORS: Record<Exclude<NodeKind, 'root' | 'lookalike'>, string> = {
   mx: '#f59e0b',
 };
 
+const NODE_GLOW_OUTER: Record<string, string> = {
+  '#f43f5e': 'rgba(244, 63, 94, 0.11)',
+  '#f59e0b': 'rgba(245, 158, 11, 0.1)',
+  '#38bdf8': 'rgba(56, 189, 248, 0.1)',
+  '#7dd3fc': 'rgba(125, 211, 252, 0.1)',
+  '#64748b': 'rgba(100, 116, 139, 0.08)',
+};
+
+const NODE_GLOW_INNER: Record<string, string> = {
+  '#f43f5e': 'rgba(244, 63, 94, 0.24)',
+  '#f59e0b': 'rgba(245, 158, 11, 0.22)',
+  '#38bdf8': 'rgba(56, 189, 248, 0.22)',
+  '#7dd3fc': 'rgba(125, 211, 252, 0.2)',
+  '#64748b': 'rgba(100, 116, 139, 0.16)',
+};
+
 function hashString(input: string): number {
   let h = 2166136261;
   for (let i = 0; i < input.length; i++) {
@@ -153,9 +169,7 @@ function createIconPaths(): Record<NodeKind, Path2D | null> {
   }
   return {
     root: new Path2D('M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M12 8v4 M12 15h.01'),
-    lookalike: new Path2D(
-      'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'
-    ),
+    lookalike: new Path2D('M12 3l9 9-9 9-9-9 9-9z M12 8v8 M8 12h8'),
     ip: new Path2D('M3 4h18v6H3z M3 14h18v6H3z M7 7h.01 M7 17h.01'),
     asn: new Path2D(
       'M12 6a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z M5.5 21a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z M18.5 21a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z M12 6v5 M12 11l-5.2 6 M12 11l5.2 6'
@@ -253,6 +267,15 @@ export function createDomainConstellationScene(
   const activeBranchNodes = new Set<string>();
   const activeBranchEdges = new Set<number>();
 
+  // Cached hero-matched backdrop gradients (zero per-frame allocations in steady state)
+  let cachedBgCyan: CanvasGradient | null = null;
+  let cachedBgAmber: CanvasGradient | null = null;
+  let cachedBgW = 0;
+  let cachedBgH = 0;
+  let cachedBgCx = Number.NaN;
+  let cachedBgCy = Number.NaN;
+  let cachedBgScale = Number.NaN;
+
   // Pointer state
   let dragMode: 'none' | 'node' | 'pan' = 'none';
   let draggedNodeId: string | null = null;
@@ -271,10 +294,13 @@ export function createDomainConstellationScene(
   let elapsedSec = 0;
   let lastFrameMs = 0;
 
-  const getScaleFactor = () => {
-    const minDim = Math.min(width, height);
-    return clamp(minDim / 640, 0.78, 1.24) * zoom;
+  const computeScaleForZoom = (zVal: number) => {
+    const safeCenterW = width >= 1040 ? Math.max(460, width - Math.min(680, width * 0.42)) : width;
+    const baseSpan = Math.min(safeCenterW / 660, height / 640);
+    return clamp(baseSpan, 0.72, 1.2) * zVal;
   };
+
+  const getScaleFactor = () => computeScaleForZoom(zoom);
 
   const worldToScreenX = (wx: number) => width * 0.5 + panX + wx * getScaleFactor();
   const worldToScreenY = (wy: number) => height * 0.5 + panY + wy * getScaleFactor();
@@ -719,6 +745,42 @@ export function createDomainConstellationScene(
     return null;
   };
 
+  const tracePolygonPath = (cxPos: number, cyPos: number, r: number, sides: number, rotOffset = 0) => {
+    ctx.beginPath();
+    for (let s = 0; s < sides; s++) {
+      const a = rotOffset + (s / sides) * Math.PI * 2;
+      const px = cxPos + Math.cos(a) * r;
+      const py = cyPos + Math.sin(a) * r;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  };
+
+  const traceChamferSquarePath = (cxPos: number, cyPos: number, r: number, chamfer: number) => {
+    const c = Math.min(chamfer, r * 0.45);
+    ctx.beginPath();
+    ctx.moveTo(cxPos - r + c, cyPos - r);
+    ctx.lineTo(cxPos + r - c, cyPos - r);
+    ctx.lineTo(cxPos + r, cyPos - r + c);
+    ctx.lineTo(cxPos + r, cyPos + r - c);
+    ctx.lineTo(cxPos + r - c, cyPos + r);
+    ctx.lineTo(cxPos - r + c, cyPos + r);
+    ctx.lineTo(cxPos - r, cyPos + r - c);
+    ctx.lineTo(cxPos - r, cyPos - r + c);
+    ctx.closePath();
+  };
+
+  const tracePivotShape = (kind: Exclude<NodeKind, 'root' | 'lookalike'>, sx: number, sy: number, r: number) => {
+    if (kind === 'ip') {
+      tracePolygonPath(sx, sy, r * 1.12, 4, 0);
+    } else if (kind === 'asn') {
+      tracePolygonPath(sx, sy, r * 1.06, 6, Math.PI / 6);
+    } else {
+      traceChamferSquarePath(sx, sy, r * 0.96, r * 0.36);
+    }
+  };
+
   const renderFrame = (dtSec: number) => {
     elapsedSec += dtSec;
 
@@ -754,25 +816,78 @@ export function createDomainConstellationScene(
       }
     }
 
-    // 1. Flat Deep Obsidian Background (#07080A) — zero radial blobs or particle fog
-    ctx.fillStyle = '#07080A';
-    ctx.fillRect(0, 0, width, height);
-
     const cx = worldToScreenX(0);
     const cy = worldToScreenY(0);
     const scale = getScaleFactor();
 
-    // Subtle architectural concentric orbit rings & crosshair axes on #07080A obsidian
+    // 1. Hero-Matched Obsidian Background (#050608) + Restrained Radial Sky-Cyan & Amber Depth
+    ctx.fillStyle = '#050608';
+    ctx.fillRect(0, 0, width, height);
+
+    if (
+      !cachedBgCyan ||
+      !cachedBgAmber ||
+      cachedBgW !== width ||
+      cachedBgH !== height ||
+      Math.abs(cachedBgCx - cx) > 0.5 ||
+      Math.abs(cachedBgCy - cy) > 0.5 ||
+      Math.abs(cachedBgScale - scale) > 0.004
+    ) {
+      const cyanR = Math.max(width, height) * 0.52;
+      const gCyan = ctx.createRadialGradient(cx, cy, 12 * scale, cx, cy, cyanR);
+      gCyan.addColorStop(0, 'rgba(56, 189, 248, 0.085)');
+      gCyan.addColorStop(0.38, 'rgba(12, 25, 36, 0.24)');
+      gCyan.addColorStop(1, 'rgba(5, 6, 8, 0)');
+      cachedBgCyan = gCyan;
+
+      const ax = width * 0.82;
+      const ay = height * 0.78;
+      const amberR = Math.max(width, height) * 0.44;
+      const gAmber = ctx.createRadialGradient(ax, ay, 8, ax, ay, amberR);
+      gAmber.addColorStop(0, 'rgba(245, 158, 11, 0.05)');
+      gAmber.addColorStop(0.55, 'rgba(245, 158, 11, 0.014)');
+      gAmber.addColorStop(1, 'rgba(5, 6, 8, 0)');
+      cachedBgAmber = gAmber;
+
+      cachedBgW = width;
+      cachedBgH = height;
+      cachedBgCx = cx;
+      cachedBgCy = cy;
+      cachedBgScale = scale;
+    }
+
+    ctx.fillStyle = cachedBgCyan;
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = cachedBgAmber;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle architectural concentric orbit rings, degree ticks & crosshair axes
     const ringRadii = [152, 220, 294];
     for (let rIdx = 0; rIdx < ringRadii.length; rIdx++) {
       ctx.strokeStyle =
-        rIdx === 1 ? 'rgba(56, 189, 248, 0.075)' : 'rgba(148, 163, 184, 0.05)';
+        rIdx === 1 ? 'rgba(56, 189, 248, 0.095)' : 'rgba(148, 163, 184, 0.055)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, ringRadii[rIdx] * scale, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.035)';
+
+    // Precision degree tick marks on middle reticle ring
+    const tickRIn = 216 * scale;
+    const tickROut = 224 * scale;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let tIdx = 0; tIdx < 24; tIdx++) {
+      const a = (tIdx / 24) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      ctx.moveTo(cx + ca * tickRIn, cy + sa * tickRIn);
+      ctx.lineTo(cx + ca * tickROut, cy + sa * tickROut);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.04)';
     ctx.beginPath();
     ctx.moveTo(cx - 310 * scale, cy);
     ctx.lineTo(cx + 310 * scale, cy);
@@ -800,14 +915,13 @@ export function createDomainConstellationScene(
         ctx.arc(cx, cy, scanRadius, sweepAngle - 1.05, sweepAngle);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.32)';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.34)';
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.arc(cx, cy, 220 * scale, -sweepAngle * 0.7 - 0.55, -sweepAngle * 0.7);
         ctx.stroke();
       }
 
-      // Live progress arc around core
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -835,20 +949,24 @@ export function createDomainConstellationScene(
         ctx.lineTo(px, py);
         ctx.stroke();
 
-        ctx.fillStyle = '#07080A';
+        ctx.fillStyle = '#070b11';
         ctx.strokeStyle = locked ? (i === 0 ? '#f59e0b' : '#38bdf8') : '#475569';
         ctx.lineWidth = 1.7;
-        ctx.beginPath();
-        ctx.arc(px, py, (locked ? 10 : 8) * scale, 0, Math.PI * 2);
+        tracePolygonPath(px, py, (locked ? 10.5 : 8) * scale, locked ? 4 : 8, locked ? 0 : Math.PI / 8);
         ctx.fill();
         ctx.stroke();
+
+        if (locked) {
+          ctx.fillStyle = i === 0 ? '#f59e0b' : '#7dd3fc';
+          tracePolygonPath(px, py, 3.2 * scale, 4, 0);
+          ctx.fill();
+        }
       }
 
-      ctx.fillStyle = '#0b1622';
+      tracePolygonPath(cx, cy, 25 * scale, 8, Math.PI / 8);
+      ctx.fillStyle = '#08121d';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 24 * scale, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       drawIcon('root', null, cx, cy, 22 * scale, '#7dd3fc');
@@ -862,7 +980,7 @@ export function createDomainConstellationScene(
 
     const revealScale = 0.25 + 0.75 * topologyReveal;
 
-    // 3. OSINT Spider Edges (curves route around root label; no boxed edge labels; legible non-active edges)
+    // 3. OSINT Spider Edges (curved spline routing + glowing comet signal pulses)
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
       const fromNode = nodeById.get(e.fromId);
@@ -886,8 +1004,7 @@ export function createDomainConstellationScene(
       const ux = dxRaw / len;
       const uy = dyRaw / len;
 
-      // Start cleanly at the perimeter of the origin node so edges never pierce the center icon
-      const startPad = fromNode.radius * scale + 3;
+      const startPad = fromNode.radius * scale + 4;
       x1 += ux * startPad;
       y1 += uy * startPad;
 
@@ -896,7 +1013,6 @@ export function createDomainConstellationScene(
       const nx = -uy;
       const ny = ux;
 
-      // Keep cluster curves arching outward away from (cx, cy) so they never strike across center root label
       let curveOffset = e.curveOffset;
       if (e.kind === 'cluster') {
         const dotOut = nx * (mx - cx) + ny * (my - cy);
@@ -910,48 +1026,70 @@ export function createDomainConstellationScene(
       const cpy = my + ny * curveOffset * scale;
 
       const isLit = activeBranchEdges.has(i);
+      const isPrimaryThreatEdge =
+        e.kind === 'vector' && (toNode.tier === 'CRITICAL' || toNode.tier === 'HIGH');
 
       ctx.save();
-      ctx.globalAlpha = (isLit ? 0.96 : 0.36) * topologyReveal;
-      ctx.strokeStyle = isLit ? e.color : e.kind === 'cluster' ? '#f59e0b' : e.color;
-      ctx.lineWidth = isLit ? 2.3 : 1.25;
+      ctx.strokeStyle = e.color;
       if (e.dashed) ctx.setLineDash([5, 5]);
+
+      // Subtle wide under-glow beam on active or high-threat links
+      if (isLit || isPrimaryThreatEdge) {
+        ctx.globalAlpha = (isLit ? 0.16 : 0.08) * topologyReveal;
+        ctx.lineWidth = isLit ? 5.2 : 3.6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(cpx, cpy, x2, y2);
+        ctx.stroke();
+      }
+
+      // Crisp inner spline trace
+      ctx.globalAlpha = (isLit ? 0.94 : isPrimaryThreatEdge ? 0.52 : 0.34) * topologyReveal;
+      ctx.lineWidth = isLit ? 2.1 : 1.25;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.quadraticCurveTo(cpx, cpy, x2, y2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Directional arrowhead near target node
+      // Directional chevron pointer near target node
       const targetAngle = Math.atan2(y2 - cpy, x2 - cpx);
-      const arrowStop = toNode.radius * scale + 5;
+      const arrowStop = toNode.radius * scale + 6;
       const ax = x2 - Math.cos(targetAngle) * arrowStop;
       const ay = y2 - Math.sin(targetAngle) * arrowStop;
-      ctx.fillStyle = ctx.strokeStyle;
+      ctx.fillStyle = e.color;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
-      ctx.lineTo(ax - Math.cos(targetAngle - 0.42) * 6.5, ay - Math.sin(targetAngle - 0.42) * 6.5);
-      ctx.lineTo(ax - Math.cos(targetAngle + 0.42) * 6.5, ay - Math.sin(targetAngle + 0.42) * 6.5);
+      ctx.lineTo(ax - Math.cos(targetAngle - 0.38) * 7, ay - Math.sin(targetAngle - 0.38) * 7);
+      ctx.lineTo(ax - Math.cos(targetAngle) * 4.2, ay - Math.sin(targetAngle) * 4.2);
+      ctx.lineTo(ax - Math.cos(targetAngle + 0.38) * 7, ay - Math.sin(targetAngle + 0.38) * 7);
       ctx.closePath();
       ctx.fill();
 
-      // Subtle flow pulse on active traced branch
-      if (isLit && !prefersReducedMotion && topologyReveal > 0.85) {
-        const t = (elapsedSec * 0.55 + i * 0.21) % 1;
-        const omt = 1 - t;
-        const px = omt * omt * x1 + 2 * omt * t * cpx + t * t * x2;
-        const py = omt * omt * y1 + 2 * omt * t * cpy + t * t * y2;
-        ctx.globalAlpha = 0.95;
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-        ctx.fill();
+      // Smooth multi-segment tapered signal pulse along active & priority threat splines
+      if ((isLit || isPrimaryThreatEdge) && !prefersReducedMotion && topologyReveal > 0.85) {
+        const speed = isLit ? 0.56 : 0.34;
+        const tHead = (elapsedSec * speed + i * 0.21) % 1;
+        for (let step = 3; step >= 0; step--) {
+          const ts = tHead - step * 0.024;
+          if (ts < 0) continue;
+          const omt = 1 - ts;
+          const px = omt * omt * x1 + 2 * omt * ts * cpx + ts * ts * x2;
+          const py = omt * omt * y1 + 2 * omt * ts * cpy + ts * ts * y2;
+          const pulseScale = isLit ? 1 : 0.72;
+          ctx.globalAlpha = (step === 0 ? 0.96 : step === 1 ? 0.55 : step === 2 ? 0.28 : 0.12) * pulseScale;
+          ctx.fillStyle = step === 0 ? '#f8fafc' : e.color;
+          ctx.beginPath();
+          ctx.arc(px, py, (2.7 - step * 0.45) * pulseScale, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       ctx.restore();
     }
 
-    // 4. OSINT Graph Nodes (ALL nodes remain crisp and legible >= 0.88 opacity)
+    // 4. Bespoke Faceted Obsidian OSINT Nodes (Zero generic plain circles)
+    const selectPulse = prefersReducedMotion ? 0 : 0.5 + 0.5 * Math.sin(elapsedSec * 3.2);
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
       if (filterTier !== 'ALL' && n.kind === 'lookalike' && n.tier !== filterTier) continue;
@@ -964,33 +1102,111 @@ export function createDomainConstellationScene(
       const isHovered = hoveredNodeId === n.id;
       const inBranch = activeBranchNodes.has(n.id);
 
+      const outerGlow = NODE_GLOW_OUTER[n.color] ?? 'rgba(56, 189, 248, 0.1)';
+      const innerGlow = NODE_GLOW_INNER[n.color] ?? 'rgba(56, 189, 248, 0.2)';
+
       ctx.save();
       ctx.globalAlpha =
-        (isSelected || isHovered || inBranch || n.kind === 'root' ? 1 : 0.9) *
+        (isSelected || isHovered || inBranch || n.kind === 'root' ? 1 : 0.92) *
         (n.kind === 'root' ? 1 : 0.2 + 0.8 * topologyReveal);
 
+      // Soft multi-layer faceted aura halo matching node geometry
+      if (n.kind === 'root' || n.kind === 'lookalike' || isSelected || isHovered) {
+        const auraExtra = isSelected ? 10 + selectPulse * 2.5 : n.kind === 'root' ? 13 : 8;
+        ctx.fillStyle = outerGlow;
+        if (isPivotKind(n.kind)) {
+          tracePivotShape(n.kind, sx, sy, r + auraExtra);
+        } else {
+          tracePolygonPath(sx, sy, r + auraExtra, 8, Math.PI / 8);
+        }
+        ctx.fill();
+
+        ctx.fillStyle = innerGlow;
+        if (isPivotKind(n.kind)) {
+          tracePivotShape(n.kind, sx, sy, r + 4.5);
+        } else {
+          tracePolygonPath(sx, sy, r + 4.5, 8, Math.PI / 8);
+        }
+        ctx.fill();
+      }
+
+      // Active / hovered chamfered focus bracket frame
       if (isSelected || isHovered) {
         ctx.strokeStyle = n.color;
-        ctx.lineWidth = isSelected ? 2 : 1.4;
-        ctx.beginPath();
-        ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
+        ctx.lineWidth = isSelected ? 1.85 : 1.25;
+        traceChamferSquarePath(sx, sy, r + 6.5, (r + 6.5) * 0.34);
         ctx.stroke();
       }
 
-      ctx.fillStyle = n.kind === 'root' ? '#0b1824' : '#090d13';
-      ctx.strokeStyle = n.color;
-      ctx.lineWidth = n.kind === 'root' ? 2.2 : isSelected ? 2.1 : 1.6;
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
       if (n.kind === 'root') {
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(sx, sy, r - 4.5, 0, Math.PI * 2);
+        // Multi-layered octagonal obsidian anchor + precision cardinal ticks
+        tracePolygonPath(sx, sy, r, 8, Math.PI / 8);
+        ctx.fillStyle = '#07121e';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.3;
         ctx.stroke();
+
+        tracePolygonPath(sx, sy, r - 5, 8, Math.PI / 8);
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.72)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx - r - 3, sy);
+        ctx.lineTo(sx - r + 2, sy);
+        ctx.moveTo(sx + r - 2, sy);
+        ctx.lineTo(sx + r + 3, sy);
+        ctx.moveTo(sx, sy - r - 3);
+        ctx.lineTo(sx, sy - r + 2);
+        ctx.moveTo(sx, sy + r - 2);
+        ctx.lineTo(sx, sy + r + 3);
+        ctx.stroke();
+      } else if (isPivotKind(n.kind)) {
+        // Multi-layer faceted obsidian infrastructure modules (IP = diamond, ASN = hexagon, MX = chamfered plate)
+        tracePivotShape(n.kind, sx, sy, r);
+        ctx.fillStyle = '#070b11';
+        ctx.fill();
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = isSelected ? 2.1 : 1.65;
+        ctx.stroke();
+
+        tracePivotShape(n.kind, sx, sy, Math.max(4, r - 3.6));
+        ctx.strokeStyle = innerGlow;
+        ctx.lineWidth = 0.95;
+        ctx.stroke();
+      } else {
+        // Bespoke faceted chamfered-octagon obsidian threat core + severity bevel
+        tracePolygonPath(sx, sy, r * 1.04, 8, Math.PI / 8);
+        ctx.fillStyle = '#070b11';
+        ctx.fill();
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = isSelected ? 2.2 : 1.85;
+        ctx.stroke();
+
+        if (n.tier === 'CRITICAL' || n.tier === 'HIGH') {
+          tracePolygonPath(sx, sy, Math.max(4, r * 0.78), 8, Math.PI / 8);
+          ctx.strokeStyle = innerGlow;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          // Diagonal severity corner ticks
+          const tickIn = r * 0.96;
+          const tickOut = r * 1.18;
+          ctx.strokeStyle = n.color;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          for (let q = 0; q < 4; q++) {
+            const qa = Math.PI * 0.25 + q * Math.PI * 0.5;
+            const ca = Math.cos(qa);
+            const sa = Math.sin(qa);
+            ctx.moveTo(sx + ca * tickIn, sy + sa * tickIn);
+            ctx.lineTo(sx + ca * tickOut, sy + sa * tickOut);
+          }
+          ctx.stroke();
+        }
       }
 
       const iconStroke = isSelected || n.kind === 'root' ? '#f8fafc' : n.color;
@@ -1049,6 +1265,17 @@ export function createDomainConstellationScene(
               ? '#f1f5f9'
               : '#cbd5e1';
       ctx.fillText(labelText, sx, labelY);
+
+      if (isSelected) {
+        const lineW = Math.min(84, ctx.measureText(labelText).width);
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx - lineW * 0.5, labelY + 14);
+        ctx.lineTo(sx + lineW * 0.5, labelY + 14);
+        ctx.stroke();
+      }
+
       ctx.restore();
     }
   };
@@ -1233,6 +1460,7 @@ export function createDomainConstellationScene(
       options.onSelectPivot?.(null);
       options.onSelectDomain?.(hit.domain);
     } else if (isPivotKind(hit.kind)) {
+      options.onSelectDomain?.(null);
       options.onSelectPivot?.({
         id: hit.id,
         kind: hit.kind,
@@ -1240,11 +1468,9 @@ export function createDomainConstellationScene(
         sublabel: hit.sublabel,
         connectedDomains: [...hit.connectedDomains],
       });
-      if (hit.connectedDomains[0]) {
-        options.onSelectDomain?.(hit.connectedDomains[0]);
-      }
     } else if (hit.kind === 'root') {
       options.onSelectPivot?.(null);
+      options.onSelectDomain?.(null);
     }
     options.onInspectNode?.(buildInspectInfo(hit));
   };
@@ -1264,6 +1490,10 @@ export function createDomainConstellationScene(
       if (hit) {
         applyNodeSelection(hit);
       } else {
+        selectedNodeId = null;
+        recomputeHighlights();
+        options.onSelectPivot?.(null);
+        options.onSelectDomain?.(null);
         options.onInspectNode?.(null);
       }
       if (prefersReducedMotion) renderStatic();
@@ -1292,7 +1522,7 @@ export function createDomainConstellationScene(
 
     const factor = e.deltaY < 0 ? 1.12 : 0.89;
     const nextZoom = clamp(targetZoom * factor, 0.55, 2.2);
-    const nextScale = clamp(Math.min(width, height) / 580, 0.72, 1.15) * nextZoom;
+    const nextScale = computeScaleForZoom(nextZoom);
 
     targetZoom = nextZoom;
     targetPanX = sx - width * 0.5 - beforeWx * nextScale;
@@ -1395,6 +1625,12 @@ export function createDomainConstellationScene(
       if (prefersReducedMotion) renderStatic();
     },
     setSelectedDomain(domain) {
+      if (domain === null) {
+        selectedNodeId = null;
+        recomputeHighlights();
+        if (prefersReducedMotion) renderStatic();
+        return;
+      }
       if (domain && nodeById.has(domain)) {
         selectedNodeId = domain;
         recomputeHighlights();

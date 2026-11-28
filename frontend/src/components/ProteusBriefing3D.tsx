@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -53,6 +53,7 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
   const [autoplay, setAutoplay] = useState<boolean>(true);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [traceExpanded, setTraceExpanded] = useState<boolean>(false);
+  const [signalsEntered, setSignalsEntered] = useState<boolean>(false);
   const traceExpandedRef = useRef<boolean>(false);
   traceExpandedRef.current = traceExpanded;
   const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
@@ -65,6 +66,7 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
 
   const brand = BRAND_PROFILES[brandKey];
   const step = WALKTHROUGH_STEPS[stepIndex];
+  const isScoringPhase = stepIndex === 4 || step.id === 'step-5';
   const activeLabels = step.labels(brand);
   const constantMetrics = step.constantMetrics(brand);
   const trace = step.traceCard(brand);
@@ -221,6 +223,112 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
     syncProjectedPositions(true);
   }, [stepIndex, brandKey, syncProjectedPositions]);
 
+  const signalCount = trace.signals?.length ?? 0;
+  useEffect(() => {
+    if (!traceExpanded || signalCount === 0) {
+      setSignalsEntered(false);
+      return;
+    }
+
+    const reducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      setSignalsEntered(true);
+      return;
+    }
+
+    setSignalsEntered(false);
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setSignalsEntered(true);
+      });
+    });
+
+    return () => {
+      if (raf1 !== 0) window.cancelAnimationFrame(raf1);
+      if (raf2 !== 0) window.cancelAnimationFrame(raf2);
+    };
+  }, [traceExpanded, stepIndex, brandKey, signalCount]);
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
+
+    if (!isScoringPhase) {
+      sectionEl.style.removeProperty('--pb-amber-pulse');
+      return;
+    }
+
+    let rafId = 0;
+    let disposed = false;
+    const motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let reducedMotion = motionQuery?.matches ?? false;
+    let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
+    const startMs = typeof performance !== 'undefined' ? performance.now() : 0;
+
+    const stopPulseLoop = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tickAmberPulse = (now: number) => {
+      rafId = 0;
+      if (disposed || isDocHidden || reducedMotion) return;
+      const elapsedSec = Math.max(0, (now - startMs) * 0.001);
+      const pulse = 0.5 + 0.5 * Math.sin(elapsedSec * 4.2);
+      sectionEl.style.setProperty('--pb-amber-pulse', pulse.toFixed(4));
+      rafId = window.requestAnimationFrame(tickAmberPulse);
+    };
+
+    const startPulseLoop = () => {
+      if (disposed || isDocHidden || rafId !== 0) return;
+      if (reducedMotion) {
+        sectionEl.style.setProperty('--pb-amber-pulse', '0.65');
+        return;
+      }
+      rafId = window.requestAnimationFrame(tickAmberPulse);
+    };
+
+    const onVisibilityChange = () => {
+      isDocHidden = document.hidden;
+      if (isDocHidden) {
+        stopPulseLoop();
+      } else {
+        startPulseLoop();
+      }
+    };
+
+    const onMotionChange = (ev: MediaQueryListEvent) => {
+      reducedMotion = ev.matches;
+      if (reducedMotion) {
+        stopPulseLoop();
+        sectionEl.style.setProperty('--pb-amber-pulse', '0.65');
+      } else {
+        startPulseLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    motionQuery?.addEventListener?.('change', onMotionChange);
+    startPulseLoop();
+
+    return () => {
+      disposed = true;
+      stopPulseLoop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      motionQuery?.removeEventListener?.('change', onMotionChange);
+      sectionEl.style.removeProperty('--pb-amber-pulse');
+    };
+  }, [isScoringPhase]);
+
   useEffect(() => {
     if (!autoplay || commandFocusActive) return;
     const timer = window.setInterval(() => {
@@ -284,6 +392,7 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
     <section
       ref={sectionRef}
       id="proteus-briefing"
+      data-phase={isScoringPhase ? 'scoring' : step.id}
       aria-label="PROTEUS — How It Works"
     >
       {/* Full-Bleed 3D Architectural Canvas */}
@@ -474,11 +583,15 @@ export function ProteusBriefing3D({ onBackHome }: ProteusBriefing3DProps) {
               )}
 
               {trace.signals && trace.signals.length > 0 && (
-                <div className="pb-trace-signals">
-                  {trace.signals.map((sig) => {
+                <div className={`pb-trace-signals${signalsEntered ? ' is-entered' : ''}`}>
+                  {trace.signals.map((sig, idx) => {
                     const sigTone = normalizeTone(sig.tone);
                     return (
-                      <div key={sig.label} className="pb-trace-signal-row">
+                      <div
+                        key={`${step.id}-${brandKey}-${sig.label}`}
+                        className="pb-trace-signal-row pb-signal-slide-enter"
+                        style={{ '--sig-idx': idx } as CSSProperties}
+                      >
                         <span>{sig.label}</span>
                         <strong className={sigTone ? `is-${sigTone}` : ''}>{sig.weight}</strong>
                       </div>

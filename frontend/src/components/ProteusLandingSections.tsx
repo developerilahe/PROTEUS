@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { apiFetch } from '../api/client.ts';
 import { buildScanRequest } from '../api/normalize.ts';
 import { navigate } from '../app/router.tsx';
@@ -630,8 +631,12 @@ const EDITION_TIERS: EditionTier[] = [
 
 interface EvidenceStageDescriptor {
   index: string;
+  stageKey: 'permutations' | 'resolution' | 'scoring' | 'dossier';
   navLabel: string;
   title: string;
+  summary: string;
+  metricValue: string;
+  metricLabel: string;
   tags: readonly string[];
   accentHex: string;
 }
@@ -639,48 +644,166 @@ interface EvidenceStageDescriptor {
 const EA_STAGES: readonly EvidenceStageDescriptor[] = [
   {
     index: '01',
+    stageKey: 'permutations',
     navLabel: 'Permutations',
-    title: 'Domain & Lookalike Generation',
+    title: 'Permutation Synthesis',
+    summary:
+      '17 deterministic typosquat, homoglyph, and combo vectors ranked against the root brand.',
+    metricValue: '1,420+',
+    metricLabel: 'Candidates Ranked',
     tags: ['HOMOGLYPHS', 'TYPOSQUATS', '17 VECTORS'],
     accentHex: '#38bdf8',
   },
   {
     index: '02',
+    stageKey: 'resolution',
     navLabel: 'Resolution',
-    title: 'Live DNS, RDAP & TLS Gate',
+    title: 'DNS, RDAP & TLS Gate',
+    summary:
+      'Drops NXDOMAIN noise; extracts live A/AAAA records, domain age, and active certificates.',
+    metricValue: '88%',
+    metricLabel: 'Noise Filtered',
     tags: ['DNS A/AAAA', 'RDAP AGE', 'TLS CERT'],
     accentHex: '#38bdf8',
   },
   {
     index: '03',
+    stageKey: 'scoring',
     navLabel: 'Scoring',
-    title: 'Weighted Risk & Cluster Rings',
+    title: 'Infrastructure Attribution',
+    summary:
+      'Correlates hosting IPs, BGP ASNs, and mail posture into deterministic risk scores.',
+    metricValue: '74 / 100',
+    metricLabel: 'Early-Warning Score',
     tags: ['ASN GRAPH', 'MX / SPF', 'WEIGHTS'],
     accentHex: '#f59e0b',
   },
   {
     index: '04',
+    stageKey: 'dossier',
     navLabel: 'Dossier',
-    title: 'Evidence Lock & Takedown',
+    title: 'Takedown Dossier',
+    summary:
+      'Locks verified DNS, TLS, and registrar proof into ready-to-file CSV and STIX briefs.',
+    metricValue: 'CSV · STIX',
+    metricLabel: 'Evidence Export',
     tags: ['REGISTRAR', 'ABUSE PKG', 'JSON / STIX'],
     accentHex: '#38bdf8',
   },
 ];
 
-const EA_BLADE_COUNT = 24;
-const EA_PIER_COUNT = 4;
-const EA_BRACKET_COUNT = 4;
-const _eaPos = new THREE.Vector3();
-const _eaScale = new THREE.Vector3();
-const _eaQuat = new THREE.Quaternion();
-const _eaEuler = new THREE.Euler();
-const _eaMat = new THREE.Matrix4();
-const _eaCol = new THREE.Color();
+const MARBLE_BUST_CDN_URL =
+  'https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/marble_bust_01/marble_bust_01_1k.gltf';
+
+function createEaContactShadowTexture(): THREE.CanvasTexture | null {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const grad = ctx.createRadialGradient(
+    size * 0.5,
+    size * 0.5,
+    size * 0.08,
+    size * 0.5,
+    size * 0.5,
+    size * 0.5
+  );
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.92)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.45)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildProceduralObsidianBust(
+  primaryMat: THREE.Material
+): {
+  primaryGroup: THREE.Group;
+  geometries: THREE.BufferGeometry[];
+} {
+  const geometries: THREE.BufferGeometry[] = [];
+
+  // Draped classical chest & shoulders profile
+  const torsoPts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.38, 0.0),
+    new THREE.Vector2(0.42, 0.16),
+    new THREE.Vector2(0.32, 0.34),
+    new THREE.Vector2(0.78, 0.58),
+    new THREE.Vector2(0.98, 0.92),
+    new THREE.Vector2(0.92, 1.32),
+    new THREE.Vector2(0.54, 1.56),
+    new THREE.Vector2(0.27, 1.68),
+    new THREE.Vector2(0.0, 1.7),
+  ];
+  const torsoGeo = new THREE.LatheGeometry(torsoPts, 28);
+  torsoGeo.scale(1.06, 1.0, 0.64);
+  torsoGeo.computeVertexNormals();
+  geometries.push(torsoGeo);
+
+  // Sculpted neck & classical cranium profile
+  const headPts = [
+    new THREE.Vector2(0.0, 1.62),
+    new THREE.Vector2(0.24, 1.66),
+    new THREE.Vector2(0.21, 1.88),
+    new THREE.Vector2(0.26, 2.04),
+    new THREE.Vector2(0.34, 2.24),
+    new THREE.Vector2(0.38, 2.52),
+    new THREE.Vector2(0.35, 2.82),
+    new THREE.Vector2(0.22, 3.04),
+    new THREE.Vector2(0.0, 3.12),
+  ];
+  const headGeo = new THREE.LatheGeometry(headPts, 28);
+  headGeo.scale(0.92, 1.0, 1.08);
+  headGeo.computeVertexNormals();
+  geometries.push(headGeo);
+
+  // Carved brow & nasal bridge relief
+  const ridgeShape = new THREE.Shape();
+  ridgeShape.moveTo(-0.08, 0.0);
+  ridgeShape.lineTo(0.08, 0.0);
+  ridgeShape.lineTo(0.055, 0.42);
+  ridgeShape.lineTo(0.14, 0.54);
+  ridgeShape.lineTo(-0.14, 0.54);
+  ridgeShape.lineTo(-0.055, 0.42);
+  ridgeShape.closePath();
+  const ridgeGeo = new THREE.ExtrudeGeometry(ridgeShape, {
+    depth: 0.12,
+    bevelEnabled: true,
+    bevelThickness: 0.032,
+    bevelSize: 0.026,
+    bevelSegments: 2,
+  });
+  ridgeGeo.computeVertexNormals();
+  geometries.push(ridgeGeo);
+
+  const primaryGroup = new THREE.Group();
+  const torso = new THREE.Mesh(torsoGeo, primaryMat);
+  const head = new THREE.Mesh(headGeo, primaryMat);
+  const ridge = new THREE.Mesh(ridgeGeo, primaryMat);
+  ridge.position.set(0, 2.16, 0.28);
+  ridge.rotation.x = -0.06;
+  primaryGroup.add(torso, head, ridge);
+
+  return {
+    primaryGroup,
+    geometries,
+  };
+}
 
 function createEvidenceArchitectureScene(
   mountEl: HTMLElement,
-  initialStage = 0
-): { setStage: (idx: number) => void; dispose: () => void } | null {
+  initialStage = 0,
+  initialCalloutVisible = false
+): { setStage: (idx: number, calloutVisible?: boolean) => void; dispose: () => void } | null {
   const width = Math.max(mountEl.clientWidth, 320);
   const height = Math.max(mountEl.clientHeight, 320);
 
@@ -713,7 +836,7 @@ function createEvidenceArchitectureScene(
   renderer.setPixelRatio(dpr);
   renderer.setSize(width, height, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = 1.18;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -721,12 +844,13 @@ function createEvidenceArchitectureScene(
   mountEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x07080a);
-  scene.fog = new THREE.FogExp2(0x07080a, 0.042);
+  scene.background = new THREE.Color(0x050608);
+  scene.fog = new THREE.FogExp2(0x050608, 0.048);
 
-  const camera = new THREE.PerspectiveCamera(37, width / height, 0.1, 80);
-  camera.position.set(0, 2.15, 9.5);
-  camera.lookAt(0, -0.22, 0);
+  const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
+  camera.position.set(0, 0.48, 6.25);
+  const _lookAtTarget = new THREE.Vector3(0, 0.12, 0);
+  camera.lookAt(_lookAtTarget);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const roomEnv = new RoomEnvironment();
@@ -734,388 +858,309 @@ function createEvidenceArchitectureScene(
   roomEnv.dispose();
   pmrem.dispose();
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.56;
 
-  // Obsidian Architectural 3-Point + Sky-Cyan / Restrained Amber Rim Rig
-  const hemiFill = new THREE.HemisphereLight(0x93c5fd, 0x07080a, 0.52);
-  const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.45);
-  keyLight.position.set(4.8, 8.6, 5.4);
-  const cyanRim = new THREE.PointLight(0x38bdf8, 5.4, 22, 1.45);
-  cyanRim.position.set(-4.8, 2.3, 3.0);
-  const amberRim = new THREE.PointLight(0xf59e0b, 3.8, 18, 1.55);
-  amberRim.position.set(4.8, 1.1, -3.2);
-  const coreBounce = new THREE.PointLight(0x38bdf8, 2.0, 11, 1.7);
-  coreBounce.position.set(0, -1.2, 1.8);
-  scene.add(hemiFill, keyLight, cyanRim, amberRim, coreBounce);
+  // Dramatic Cyber-Editorial Rim Rig (#38BDF8 sky-cyan + #F59E0B amber / #F43F5E critical edge rim)
+  const hemiFill = new THREE.HemisphereLight(0x93c5fd, 0x050608, 0.24);
+  const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
+  keyLight.position.set(2.4, 5.4, 4.8);
+  const cyanRim = new THREE.DirectionalLight(0x38bdf8, 4.6);
+  cyanRim.position.set(-5.6, 2.2, -1.6);
+  const amberRim = new THREE.DirectionalLight(0xf59e0b, 2.8);
+  amberRim.position.set(5.4, 1.6, -1.9);
+  const scanBounce = new THREE.PointLight(0x38bdf8, 1.8, 8.6, 1.55);
+  scanBounce.position.set(0, 0.25, 1.9);
+  scene.add(hemiFill, keyLight, cyanRim, amberRim, scanBounce);
 
   const stageGroup = new THREE.Group();
-  stageGroup.position.y = 0.08;
+  stageGroup.position.set(0, -0.1, 0);
   scene.add(stageGroup);
 
-  // Shared Obsidian & Anodized Titanium Materials (>= 0.25 roughness contrast between adjacent parts)
-  const obsidianArchitecturalMat = new THREE.MeshPhysicalMaterial({
+  // Dark Matte Obsidian Plinth & Grounding Shadow (Zero stray rings, zero ghost bust)
+  const plinthMat = new THREE.MeshPhysicalMaterial({
     color: 0x080b10,
-    metalness: 0.92,
-    roughness: 0.16,
-    clearcoat: 0.95,
-    clearcoatRoughness: 0.1,
+    metalness: 0.72,
+    roughness: 0.32,
+    clearcoat: 0.68,
+    clearcoatRoughness: 0.22,
   });
-  const brushedTitaniumMat = new THREE.MeshPhysicalMaterial({
-    color: 0x111a26,
-    metalness: 0.68,
-    roughness: 0.44,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.32,
+  const plinthBaseGeo = new THREE.CylinderGeometry(1.72, 1.94, 0.26, 8);
+  const plinthUpperGeo = new THREE.CylinderGeometry(1.18, 1.32, 0.22, 8);
+  const plinthBase = new THREE.Mesh(plinthBaseGeo, plinthMat);
+  plinthBase.position.y = -1.78;
+  plinthBase.rotation.y = Math.PI / 8;
+  const plinthUpper = new THREE.Mesh(plinthUpperGeo, plinthMat);
+  plinthUpper.position.y = -1.56;
+  plinthUpper.rotation.y = Math.PI / 8;
+
+  const contactShadowTex = createEaContactShadowTexture();
+  const contactShadowGeo = new THREE.PlaneGeometry(6.8, 6.8);
+  const contactShadowMat = contactShadowTex
+    ? new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+      })
+    : null;
+  let contactShadowMesh: THREE.Mesh | null = null;
+  if (contactShadowMat) {
+    contactShadowMesh = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+    contactShadowMesh.rotation.x = -Math.PI / 2;
+    contactShadowMesh.position.y = -1.91;
+    stageGroup.add(contactShadowMesh);
+  }
+  stageGroup.add(plinthBase, plinthUpper);
+
+  // Primary Carved Obsidian Sculpture (Pure sculptural silhouette, zero bust wireframe cage)
+  const primaryHost = new THREE.Group();
+  primaryHost.position.set(0, -1.45, 0);
+  stageGroup.add(primaryHost);
+
+  const obsidianBustMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0a0d13,
+    metalness: 0.28,
+    roughness: 0.3,
+    clearcoat: 0.68,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.08,
   });
 
-  // 1. Grounded Architectural Orthographic Datum Grid (Straight Lines Only — Zero Circles)
-  const floorSegs: number[] = [];
-  const gridHalf = 5.4;
-  const gridStep = 1.35;
-  for (let g = -gridHalf; g <= gridHalf + 0.001; g += gridStep) {
-    floorSegs.push(-gridHalf, -2.06, g, gridHalf, -2.06, g);
-    floorSegs.push(g, -2.06, -gridHalf, g, -2.06, gridHalf);
-  }
-  const floorGridGeo = new THREE.BufferGeometry();
-  floorGridGeo.setAttribute('position', new THREE.Float32BufferAttribute(floorSegs, 3));
-  const floorGridMat = new THREE.LineBasicMaterial({
+  const fallbackBust = buildProceduralObsidianBust(obsidianBustMat);
+  primaryHost.add(fallbackBust.primaryGroup);
+  let fallbackActive = true;
+
+  // Faceted Diamond Geometric Wireframe Lattice Framing the Obsidian Sculpture
+  const diamondLatticeGroup = new THREE.Group();
+  diamondLatticeGroup.position.set(0, 1.58, 0);
+
+  const diamondOuterSourceGeo = new THREE.OctahedronGeometry(1.76, 1);
+  diamondOuterSourceGeo.scale(0.76, 1.32, 0.76);
+  const diamondWireGeo = new THREE.WireframeGeometry(diamondOuterSourceGeo);
+  const diamondWireMat = new THREE.LineBasicMaterial({
     color: 0x38bdf8,
     transparent: true,
-    opacity: 0.075,
-  });
-  const floorGridLines = new THREE.LineSegments(floorGridGeo, floorGridMat);
-  stageGroup.add(floorGridLines);
-
-  // 2. Grounded Multi-Tiered Octagonal Architectural Plinth + Straight Inlay Light Strips (Zero Circular Rings)
-  const plinthGroup = new THREE.Group();
-  plinthGroup.position.y = -1.94;
-  const plinthBaseGeo = new THREE.CylinderGeometry(3.85, 4.12, 0.18, 8);
-  const plinthUpperGeo = new THREE.CylinderGeometry(2.58, 2.82, 0.16, 8);
-  const plinthHubGeo = new THREE.CylinderGeometry(1.22, 1.38, 0.2, 8);
-
-  const plinthBaseMesh = new THREE.Mesh(plinthBaseGeo, obsidianArchitecturalMat);
-  plinthBaseMesh.position.y = -0.14;
-  plinthBaseMesh.rotation.y = Math.PI / 8;
-  const plinthUpperMesh = new THREE.Mesh(plinthUpperGeo, brushedTitaniumMat);
-  plinthUpperMesh.position.y = -0.01;
-  plinthUpperMesh.rotation.y = Math.PI / 8;
-  const plinthHubMesh = new THREE.Mesh(plinthHubGeo, obsidianArchitecturalMat);
-  plinthHubMesh.position.y = 0.12;
-  plinthHubMesh.rotation.y = Math.PI / 8;
-  plinthGroup.add(plinthBaseMesh, plinthUpperMesh, plinthHubMesh);
-
-  const deckBarGeo = new THREE.BoxGeometry(1.48, 0.022, 0.042);
-  const deckBarCyanMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.68,
-  });
-  const deckBarAmberMat = new THREE.MeshBasicMaterial({
-    color: 0xf59e0b,
-    transparent: true,
-    opacity: 0.52,
-  });
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2;
-    const bar = new THREE.Mesh(deckBarGeo, i % 2 === 0 ? deckBarCyanMat : deckBarAmberMat);
-    bar.position.set(Math.cos(a) * 3.12, -0.04, Math.sin(a) * 3.12);
-    bar.rotation.y = -a + Math.PI * 0.5;
-    plinthGroup.add(bar);
-  }
-  stageGroup.add(plinthGroup);
-
-  // 3. Central Faceted Monolith Core (Shroud, Optical Filament & Crown Prism)
-  const shroudGeo = new THREE.CylinderGeometry(0.46, 0.58, 2.24, 6);
-  const shroudMesh = new THREE.Mesh(shroudGeo, brushedTitaniumMat);
-  shroudMesh.position.y = -0.62;
-
-  const spireGeo = new THREE.CylinderGeometry(0.2, 0.34, 2.86, 8);
-  const spireMesh = new THREE.Mesh(spireGeo, obsidianArchitecturalMat);
-  spireMesh.position.y = -0.24;
-
-  const coreBeamGeo = new THREE.CylinderGeometry(0.052, 0.052, 3.18, 8);
-  const coreBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.94,
-  });
-  const coreBeamMesh = new THREE.Mesh(coreBeamGeo, coreBeamMat);
-  coreBeamMesh.position.y = -0.08;
-
-  const coreCollarGeo = new THREE.BoxGeometry(0.84, 0.065, 0.84);
-  const coreCollarMesh = new THREE.Mesh(coreCollarGeo, obsidianArchitecturalMat);
-  coreCollarMesh.position.y = 0.54;
-  coreCollarMesh.rotation.y = Math.PI * 0.25;
-
-  const capPrismGeo = new THREE.OctahedronGeometry(0.26, 0);
-  const capPrismMesh = new THREE.Mesh(capPrismGeo, coreBeamMat);
-  capPrismMesh.position.y = 1.62;
-  capPrismMesh.scale.set(0.86, 1.48, 0.86);
-  stageGroup.add(shroudMesh, spireMesh, coreCollarMesh, coreBeamMesh, capPrismMesh);
-
-  // 4. Four Split Beveled ExtrudeGeometry Obsidian Monolith Piers with Brushed Flanges & Edge Lights
-  const pierShape = new THREE.Shape();
-  pierShape.moveTo(-0.24, -0.34);
-  pierShape.lineTo(0.28, -0.22);
-  pierShape.lineTo(0.36, 0.22);
-  pierShape.lineTo(-0.24, 0.34);
-  pierShape.closePath();
-  const pierGeo = new THREE.ExtrudeGeometry(pierShape, {
-    depth: 2.38,
-    bevelEnabled: true,
-    bevelThickness: 0.05,
-    bevelSize: 0.045,
-    bevelSegments: 2,
-  });
-  pierGeo.rotateX(-Math.PI * 0.5);
-  pierGeo.translate(0, -1.19, 0);
-
-  const pierSpineGeo = new THREE.BoxGeometry(0.14, 2.08, 0.26);
-  const pierRailGeo = new THREE.BoxGeometry(0.036, 2.34, 0.036);
-  const pierRailMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.88,
-  });
-
-  interface PierState {
-    group: THREE.Group;
-    px: number;
-    py: number;
-    pz: number;
-    ry: number;
-    rz: number;
-  }
-  const piers: PierState[] = [];
-  for (let i = 0; i < EA_PIER_COUNT; i++) {
-    const group = new THREE.Group();
-    const slab = new THREE.Mesh(pierGeo, obsidianArchitecturalMat);
-    const spine = new THREE.Mesh(pierSpineGeo, brushedTitaniumMat);
-    spine.position.set(-0.24, 0, 0);
-    const rail = new THREE.Mesh(pierRailGeo, pierRailMat);
-    rail.position.set(0.34, 0, 0);
-    group.add(slab, spine, rail);
-    stageGroup.add(group);
-    piers.push({ group, px: 0, py: 0, pz: 0, ry: 0, rz: 0 });
-  }
-
-  // 5. Four Articulated Rectilinear Gantry Brackets (Crisp Structural Geometry — Zero Stray Orbital Circles)
-  const bracketVertGeo = new THREE.BoxGeometry(0.085, 1.32, 0.14);
-  const bracketHorizGeo = new THREE.BoxGeometry(0.92, 0.085, 0.14);
-  const bracketAccentGeo = new THREE.BoxGeometry(0.86, 0.024, 0.03);
-  const bracketAmberMat = new THREE.MeshBasicMaterial({
-    color: 0xf59e0b,
-    transparent: true,
-    opacity: 0.82,
-  });
-
-  interface BracketState {
-    group: THREE.Group;
-    px: number;
-    py: number;
-    pz: number;
-    ry: number;
-    rz: number;
-    scale: number;
-  }
-  const brackets: BracketState[] = [];
-  for (let i = 0; i < EA_BRACKET_COUNT; i++) {
-    const group = new THREE.Group();
-    const vertArm = new THREE.Mesh(bracketVertGeo, brushedTitaniumMat);
-    vertArm.position.set(0.42, -0.62, 0);
-    const horizArm = new THREE.Mesh(bracketHorizGeo, obsidianArchitecturalMat);
-    horizArm.position.set(0, 0, 0);
-    const accentRail = new THREE.Mesh(bracketAccentGeo, i % 2 === 0 ? pierRailMat : bracketAmberMat);
-    accentRail.position.set(0, 0.056, 0);
-    group.add(vertArm, horizArm, accentRail);
-    stageGroup.add(group);
-    brackets.push({ group, px: 0, py: 0, pz: 0, ry: 0, rz: 0, scale: 1 });
-  }
-
-  // 6. 24 Grounded Architectural Telemetry Blades (Obsidian Body + Crisp Cyan/Amber/Critical Crest Tip)
-  const bladeBodyGeo = new THREE.BoxGeometry(0.072, 1.0, 0.25);
-  const bladeBodyMat = new THREE.MeshPhysicalMaterial({
-    color: 0x0b121b,
-    metalness: 0.88,
-    roughness: 0.22,
-    clearcoat: 0.86,
-    clearcoatRoughness: 0.14,
-  });
-  const bladeMeshes = new THREE.InstancedMesh(bladeBodyGeo, bladeBodyMat, EA_BLADE_COUNT);
-  bladeMeshes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  bladeMeshes.frustumCulled = false;
-
-  const bladeTipGeo = new THREE.BoxGeometry(0.08, 0.082, 0.26);
-  const bladeTipMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const bladeTips = new THREE.InstancedMesh(bladeTipGeo, bladeTipMat, EA_BLADE_COUNT);
-  bladeTips.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  bladeTips.frustumCulled = false;
-  stageGroup.add(bladeMeshes, bladeTips);
-
-  // Pre-computed target arrays for the 24 architectural blades across 4 stages (zero frame alloc)
-  const targetBladePos = new Float32Array(4 * EA_BLADE_COUNT * 3);
-  const targetBladeRot = new Float32Array(4 * EA_BLADE_COUNT * 3);
-  const targetBladeScale = new Float32Array(4 * EA_BLADE_COUNT * 3);
-  const targetTipCol = new Float32Array(4 * EA_BLADE_COUNT * 3);
-
-  const curBladePos = new Float32Array(EA_BLADE_COUNT * 3);
-  const curBladeRot = new Float32Array(EA_BLADE_COUNT * 3);
-  const curBladeScale = new Float32Array(EA_BLADE_COUNT * 3);
-  const curTipCol = new Float32Array(EA_BLADE_COUNT * 3);
-
-  const cCyan = new THREE.Color(0x38bdf8);
-  const cAmber = new THREE.Color(0xf59e0b);
-  const cCritical = new THREE.Color(0xf43f5e);
-
-  const writeBladeTarget = (
-    stageIdx: number,
-    i: number,
-    px: number,
-    py: number,
-    pz: number,
-    rx: number,
-    ry: number,
-    rz: number,
-    sx: number,
-    sy: number,
-    sz: number,
-    col: THREE.Color
-  ) => {
-    const k = (stageIdx * EA_BLADE_COUNT + i) * 3;
-    targetBladePos[k] = px;
-    targetBladePos[k + 1] = py;
-    targetBladePos[k + 2] = pz;
-    targetBladeRot[k] = rx;
-    targetBladeRot[k + 1] = ry;
-    targetBladeRot[k + 2] = rz;
-    targetBladeScale[k] = sx;
-    targetBladeScale[k + 1] = sy;
-    targetBladeScale[k + 2] = sz;
-    targetTipCol[k] = col.r;
-    targetTipCol[k + 1] = col.g;
-    targetTipCol[k + 2] = col.b;
-  };
-
-  for (let i = 0; i < EA_BLADE_COUNT; i++) {
-    const angle = (i / EA_BLADE_COUNT) * Math.PI * 2;
-    const isOuter = i % 2 === 0;
-
-    // Stage 0: Permutations — Radial Permutation Array anchored cleanly on stepped octagonal tiers
-    const r0 = isOuter ? 3.16 : 2.18;
-    const h0 = isOuter ? 1.24 : 1.68;
-    const col0 = i % 8 === 0 ? cAmber : cCyan;
-    writeBladeTarget(
-      0,
-      i,
-      Math.cos(angle) * r0,
-      -1.78 + h0 * 0.5,
-      Math.sin(angle) * r0,
-      0,
-      -angle,
-      0,
-      1,
-      h0,
-      1.12,
-      col0
-    );
-
-    // Stage 1: Resolution — Twin Opposing DNS/TLS Gate Banks bridging toward central conduit
-    const side = i < 12 ? -1 : 1;
-    const slot = i % 12;
-    const row = slot % 3;
-    const colIdx = Math.floor(slot / 3);
-    const z1 = (colIdx - 1.5) * 0.9;
-    const y1 = (row - 1) * 0.72 - 0.14;
-    const x1 = side * (1.72 + row * 0.42);
-    const col1 = slot % 5 === 0 ? cAmber : cCyan;
-    writeBladeTarget(1, i, x1, y1, z1, 0, side > 0 ? 0 : Math.PI, Math.PI * 0.5, 1, 1.18, 0.92, col1);
-
-    // Stage 2: Scoring — Weighted Telemetry Matrix (stepped 3D height bar architecture)
-    const r2 = 2.68;
-    const weightNorm = ((i * 7 + 3) % 11) / 10;
-    const h2 = 0.72 + weightNorm * 1.98;
-    const col2 = i === 3 || i === 15 ? cCritical : weightNorm > 0.62 ? cAmber : cCyan;
-    writeBladeTarget(
-      2,
-      i,
-      Math.cos(angle) * r2,
-      -1.68 + h2 * 0.5,
-      Math.sin(angle) * r2,
-      0.12,
-      -angle,
-      0,
-      1.18,
-      h2,
-      1.24,
-      col2
-    );
-
-    // Stage 3: Dossier — Locked Sentinel Columns guarding converged monolith vault
-    const r3 = 1.62;
-    const y3 = isOuter ? -0.82 : 0.14;
-    const col3 = i % 6 === 0 ? cAmber : cCyan;
-    writeBladeTarget(
-      3,
-      i,
-      Math.cos(angle) * r3,
-      y3,
-      Math.sin(angle) * r3,
-      0,
-      -angle,
-      0,
-      1.12,
-      0.96,
-      1.08,
-      col3
-    );
-  }
-
-  // Pier stage formations (4 beveled obsidian monolith wings)
-  const pierTargets = [
-    { radius: 1.44, y: -0.54, tilt: 0.16 },
-    { radius: 1.6, y: -0.44, tilt: 0 },
-    { radius: 1.14, y: -0.34, tilt: -0.14 },
-    { radius: 0.58, y: -0.44, tilt: 0 },
-  ];
-
-  // Rectilinear gantry bracket stage formations (strictly linear structural frames — zero circles)
-  const bracketTargets = [
-    { radius: 2.38, y: 0.92, tilt: 0, scale: 1.05 },
-    { radius: 1.95, y: 1.24, tilt: Math.PI * 0.5, scale: 1.0 },
-    { radius: 2.08, y: 0.86, tilt: -0.24, scale: 1.08 },
-    { radius: 1.12, y: 1.06, tilt: 0, scale: 0.88 },
-  ];
-
-  // 7. Dynamic Architectural Conduit Rays (Straight LineSegments with pre-allocated Float32Arrays)
-  const rayPositions = new Float32Array(EA_BLADE_COUNT * 2 * 3);
-  const rayColors = new Float32Array(EA_BLADE_COUNT * 2 * 3);
-  const rayGeo = new THREE.BufferGeometry();
-  const rayPosAttr = new THREE.BufferAttribute(rayPositions, 3);
-  rayPosAttr.setUsage(THREE.DynamicDrawUsage);
-  const rayColAttr = new THREE.BufferAttribute(rayColors, 3);
-  rayColAttr.setUsage(THREE.DynamicDrawUsage);
-  rayGeo.setAttribute('position', rayPosAttr);
-  rayGeo.setAttribute('color', rayColAttr);
-  const rayMat = new THREE.LineBasicMaterial({
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.54,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.24,
     depthWrite: false,
   });
-  const rayLines = new THREE.LineSegments(rayGeo, rayMat);
-  stageGroup.add(rayLines);
+  const diamondWireLines = new THREE.LineSegments(diamondWireGeo, diamondWireMat);
+
+  const diamondInnerSourceGeo = new THREE.OctahedronGeometry(1.42, 0);
+  diamondInnerSourceGeo.scale(0.74, 1.24, 0.74);
+  const diamondEdgeGeo = new THREE.EdgesGeometry(diamondInnerSourceGeo);
+  const diamondEdgeMat = new THREE.LineBasicMaterial({
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.32,
+    depthWrite: false,
+  });
+  const diamondInnerEdges = new THREE.LineSegments(diamondEdgeGeo, diamondEdgeMat);
+  diamondInnerEdges.rotation.y = Math.PI / 4;
+
+  const diamondPointsMat = new THREE.PointsMaterial({
+    size: 0.048,
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.56,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+  const diamondVertices = new THREE.Points(diamondOuterSourceGeo, diamondPointsMat);
+
+  diamondLatticeGroup.add(diamondWireLines, diamondInnerEdges, diamondVertices);
+  primaryHost.add(diamondLatticeGroup);
+
+  // Grounded Architectural Reactive Lattice Wave (Reusing Hero Wave Motif Under Plinth)
+  const EA_WAVE_COLS = isSoftwareGl ? 24 : 44;
+  const EA_WAVE_ROWS = isSoftwareGl ? 10 : 16;
+  const eaWaveCount = EA_WAVE_COLS * EA_WAVE_ROWS;
+  const eaWavePositions = new Float32Array(eaWaveCount * 3);
+  const eaWaveColors = new Float32Array(eaWaveCount * 3);
+  const eaWaveBaseXZ = new Float32Array(eaWaveCount * 2);
+
+  for (let r = 0; r < EA_WAVE_ROWS; r++) {
+    const rz = r / (EA_WAVE_ROWS - 1);
+    const zPos = 2.9 - rz * 8.6;
+    for (let c = 0; c < EA_WAVE_COLS; c++) {
+      const idx = r * EA_WAVE_COLS + c;
+      const rx = c / (EA_WAVE_COLS - 1) - 0.5;
+      const xPos = rx * 11.4;
+      eaWaveBaseXZ[idx * 2] = xPos;
+      eaWaveBaseXZ[idx * 2 + 1] = zPos;
+      eaWavePositions[idx * 3] = xPos;
+      eaWavePositions[idx * 3 + 1] = -1.94;
+      eaWavePositions[idx * 3 + 2] = zPos;
+      eaWaveColors[idx * 3] = 0.08;
+      eaWaveColors[idx * 3 + 1] = 0.36;
+      eaWaveColors[idx * 3 + 2] = 0.56;
+    }
+  }
+
+  const eaWaveGeo = new THREE.BufferGeometry();
+  const eaWavePosAttr = new THREE.BufferAttribute(eaWavePositions, 3);
+  eaWavePosAttr.setUsage(THREE.DynamicDrawUsage);
+  const eaWaveColAttr = new THREE.BufferAttribute(eaWaveColors, 3);
+  eaWaveColAttr.setUsage(THREE.DynamicDrawUsage);
+  eaWaveGeo.setAttribute('position', eaWavePosAttr);
+  eaWaveGeo.setAttribute('color', eaWaveColAttr);
+
+  const eaRowSegs = EA_WAVE_ROWS * (EA_WAVE_COLS - 1);
+  const eaColSegs = (EA_WAVE_ROWS - 1) * EA_WAVE_COLS;
+  const eaWaveIndices = new Uint16Array((eaRowSegs + eaColSegs) * 2);
+  let eaIdxPtr = 0;
+  for (let r = 0; r < EA_WAVE_ROWS; r++) {
+    const rowStart = r * EA_WAVE_COLS;
+    for (let c = 0; c < EA_WAVE_COLS - 1; c++) {
+      eaWaveIndices[eaIdxPtr++] = rowStart + c;
+      eaWaveIndices[eaIdxPtr++] = rowStart + c + 1;
+    }
+  }
+  for (let r = 0; r < EA_WAVE_ROWS - 1; r++) {
+    const rowStart = r * EA_WAVE_COLS;
+    const nextStart = (r + 1) * EA_WAVE_COLS;
+    for (let c = 0; c < EA_WAVE_COLS; c++) {
+      eaWaveIndices[eaIdxPtr++] = rowStart + c;
+      eaWaveIndices[eaIdxPtr++] = nextStart + c;
+    }
+  }
+  const eaWaveLineGeo = new THREE.BufferGeometry();
+  eaWaveLineGeo.setAttribute('position', eaWavePosAttr);
+  eaWaveLineGeo.setAttribute('color', eaWaveColAttr);
+  eaWaveLineGeo.setIndex(new THREE.BufferAttribute(eaWaveIndices, 1));
+
+  const eaWaveLineMat = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+  });
+  const eaWaveLines = new THREE.LineSegments(eaWaveLineGeo, eaWaveLineMat);
+  stageGroup.add(eaWaveLines);
+
+  const eaWavePointMat = new THREE.PointsMaterial({
+    size: 0.055,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.48,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+  const eaWavePoints = new THREE.Points(eaWaveGeo, eaWavePointMat);
+  stageGroup.add(eaWavePoints);
+
+  const updateEaWaveLattice = (
+    t: number,
+    focalX: number,
+    ptrX: number,
+    ptrY: number,
+    stageIdx: number
+  ) => {
+    const isPerm = stageIdx === 0;
+    const isRes = stageIdx === 1;
+    const isScore = stageIdx === 2;
+    const freqMul = isRes ? 1.55 : isPerm ? 1.15 : 0.92;
+    const amp = isScore ? 0.14 : isPerm ? 0.13 : isRes ? 0.11 : 0.085;
+    const ptrWorldX = ptrX * 2.8;
+    const ptrWorldZ = -1.2 + ptrY * 2.2;
+
+    for (let r = 0; r < EA_WAVE_ROWS; r++) {
+      const depthNorm = r / (EA_WAVE_ROWS - 1);
+      const depthFade = 1 - depthNorm * 0.45;
+      for (let c = 0; c < EA_WAVE_COLS; c++) {
+        const idx = r * EA_WAVE_COLS + c;
+        const x = eaWaveBaseXZ[idx * 2];
+        const z = eaWaveBaseXZ[idx * 2 + 1];
+        const normX = (c / (EA_WAVE_COLS - 1) - 0.5) * 2;
+        const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(normX), 1.95) * 0.92);
+
+        const distPlinth = Math.hypot(x - focalX, z);
+        const plinthSuppress = Math.min(1, Math.max(0.12, (distPlinth - 1.35) / 1.15));
+
+        const w1 = Math.sin(x * 1.25 * freqMul + t * 1.35) * amp;
+        const w2 = Math.cos(z * 1.45 * freqMul - t * 1.05 + x * 0.35) * amp * 0.8;
+        const radial = Math.sin(distPlinth * 2.2 - t * 2.4) * Math.exp(-distPlinth * 0.28) * amp * 0.9;
+
+        const ptrDx = x - ptrWorldX;
+        const ptrDz = z - ptrWorldZ;
+        const ptrProx = Math.exp(-(ptrDx * ptrDx + ptrDz * ptrDz) / 2.2);
+
+        eaWavePositions[idx * 3 + 1] = -1.94 + (w1 + w2 + radial + ptrProx * 0.11) * plinthSuppress;
+
+        const crest = Math.max(0, Math.min(1, 0.42 + (w1 + w2) * 3.2 + ptrProx * 0.65));
+        const intensity = (0.28 + crest * 0.68) * depthFade * edgeFade * (0.35 + 0.65 * plinthSuppress);
+
+        if (isScore) {
+          eaWaveColors[idx * 3] = (0.72 + crest * 0.26) * intensity;
+          eaWaveColors[idx * 3 + 1] = (0.28 + crest * 0.34) * intensity;
+          eaWaveColors[idx * 3 + 2] = (0.04 + crest * 0.08) * intensity;
+        } else {
+          eaWaveColors[idx * 3] = (0.04 + crest * 0.16) * intensity;
+          eaWaveColors[idx * 3 + 1] = (0.22 + crest * 0.54) * intensity;
+          eaWaveColors[idx * 3 + 2] = (0.38 + crest * 0.62) * intensity;
+        }
+      }
+    }
+    eaWavePosAttr.needsUpdate = true;
+    eaWaveColAttr.needsUpdate = true;
+  };
+  updateEaWaveLattice(0, 0, 0, 0, initialStage);
+
+  // Track GLTF resources for clean disposal
+  const gltfGeometries: THREE.BufferGeometry[] = [];
+  const gltfMaterials: THREE.Material[] = [];
+  const gltfTextures: THREE.Texture[] = [];
+
+  const disposeObjectTextures = (mat: THREE.Material, keepA?: THREE.Texture | null, keepB?: THREE.Texture | null) => {
+    const m = mat as unknown as Record<string, unknown>;
+    const mapKeys = [
+      'map',
+      'normalMap',
+      'roughnessMap',
+      'metalnessMap',
+      'aoMap',
+      'emissiveMap',
+      'bumpMap',
+      'displacementMap',
+      'alphaMap',
+    ];
+    for (const key of mapKeys) {
+      const val = m[key];
+      if (val && val instanceof THREE.Texture) {
+        if (val !== keepA && val !== keepB) {
+          val.dispose();
+        }
+      }
+    }
+  };
 
   if (!isSoftwareGl) {
     renderer.compile(scene, camera);
   }
 
   let activeStage = Math.max(0, Math.min(EA_STAGES.length - 1, initialStage));
-  const initOff = activeStage * EA_BLADE_COUNT * 3;
-  curBladePos.set(targetBladePos.subarray(initOff, initOff + EA_BLADE_COUNT * 3));
-  curBladeRot.set(targetBladeRot.subarray(initOff, initOff + EA_BLADE_COUNT * 3));
-  curBladeScale.set(targetBladeScale.subarray(initOff, initOff + EA_BLADE_COUNT * 3));
-  curTipCol.set(targetTipCol.subarray(initOff, initOff + EA_BLADE_COUNT * 3));
+  let showCallout = initialCalloutVisible;
+  let curPrimaryX = 0;
+  let curPrimaryRotY = 0.18;
+  let curScanY = 0.25;
+  let curKeyIntensity = 1.35;
+  let curCyanIntensity = 4.6;
+  let curAmberBase = 2.6;
+  let curAmberR = 0.96;
+  let curAmberG = 0.62;
+  let curAmberB = 0.04;
+  let curClearcoat = 0.68;
+  let curRoughness = 0.3;
+  let curDiamondWireOp = 0.24;
+  let curDiamondEdgeOp = 0.32;
+  let curDiamondScale = 1.0;
+  let curCamX = 0;
+  let curCamY = 0.48;
+  let curCamZ = 6.25;
+  let curLookX = 0;
+  let curLookY = 0.12;
+  let curLookZ = 0;
 
   let pointerX = 0;
   let pointerY = 0;
@@ -1142,228 +1187,336 @@ function createEvidenceArchitectureScene(
     timer.connect(document);
   }
 
-  const syncAssemblies = (dt: number, snap: boolean) => {
-    const stageOff = activeStage * EA_BLADE_COUNT * 3;
-    const dampRate = 6.2;
-
-    // Update 4 beveled monolith piers
-    const pCfg = pierTargets[activeStage];
-    for (let i = 0; i < EA_PIER_COUNT; i++) {
-      const p = piers[i];
-      const baseAngle =
-        activeStage === 1
-          ? i < 2
-            ? (i === 0 ? 0 : Math.PI) + (i % 2 === 0 ? 0.25 : -0.25)
-            : (i === 2 ? 0.25 : Math.PI - 0.25)
-          : (i / EA_PIER_COUNT) * Math.PI * 2 + Math.PI * 0.25;
-      const tx = Math.cos(baseAngle) * pCfg.radius;
-      const tz = Math.sin(baseAngle) * pCfg.radius;
-      const ty = pCfg.y;
-      const tryRot = -baseAngle;
-      const trzRot = pCfg.tilt;
-
-      if (snap || dt === 0 || reducedMotion) {
-        p.px = tx;
-        p.py = ty;
-        p.pz = tz;
-        p.ry = tryRot;
-        p.rz = trzRot;
-      } else {
-        p.px = THREE.MathUtils.damp(p.px, tx, dampRate, dt);
-        p.py = THREE.MathUtils.damp(p.py, ty, dampRate, dt);
-        p.pz = THREE.MathUtils.damp(p.pz, tz, dampRate, dt);
-        p.ry = THREE.MathUtils.damp(p.ry, tryRot, dampRate, dt);
-        p.rz = THREE.MathUtils.damp(p.rz, trzRot, dampRate, dt);
-      }
-      p.group.position.set(p.px, p.py, p.pz);
-      p.group.rotation.set(0, p.ry, p.rz);
-    }
-
-    // Update 4 articulated rectilinear gantry brackets
-    const bCfg = bracketTargets[activeStage];
-    for (let i = 0; i < EA_BRACKET_COUNT; i++) {
-      const b = brackets[i];
-      const bAngle =
-        activeStage === 1
-          ? i < 2
-            ? i * Math.PI
-            : Math.PI * 0.5 + (i === 2 ? -0.35 : 0.35)
-          : (i / EA_BRACKET_COUNT) * Math.PI * 2 + Math.PI * 0.25;
-      const tx = Math.cos(bAngle) * bCfg.radius;
-      const tz = Math.sin(bAngle) * bCfg.radius;
-      const ty = bCfg.y + (activeStage === 2 ? (i % 2 === 0 ? 0.16 : -0.16) : 0);
-      const tryRot = -bAngle;
-      const trzRot = bCfg.tilt;
-
-      if (snap || dt === 0 || reducedMotion) {
-        b.px = tx;
-        b.py = ty;
-        b.pz = tz;
-        b.ry = tryRot;
-        b.rz = trzRot;
-        b.scale = bCfg.scale;
-      } else {
-        b.px = THREE.MathUtils.damp(b.px, tx, dampRate, dt);
-        b.py = THREE.MathUtils.damp(b.py, ty, dampRate, dt);
-        b.pz = THREE.MathUtils.damp(b.pz, tz, dampRate, dt);
-        b.ry = THREE.MathUtils.damp(b.ry, tryRot, dampRate, dt);
-        b.rz = THREE.MathUtils.damp(b.rz, trzRot, dampRate, dt);
-        b.scale = THREE.MathUtils.damp(b.scale, bCfg.scale, dampRate, dt);
-      }
-      b.group.position.set(b.px, b.py, b.pz);
-      b.group.rotation.set(0, b.ry, b.rz);
-      b.group.scale.setScalar(b.scale);
-    }
-
-    // Update 24 architectural blades & crest tips + conduit rays
-    for (let i = 0; i < EA_BLADE_COUNT; i++) {
-      const k = i * 3;
-      const tk = stageOff + k;
-
-      if (snap || dt === 0 || reducedMotion) {
-        curBladePos[k] = targetBladePos[tk];
-        curBladePos[k + 1] = targetBladePos[tk + 1];
-        curBladePos[k + 2] = targetBladePos[tk + 2];
-        curBladeRot[k] = targetBladeRot[tk];
-        curBladeRot[k + 1] = targetBladeRot[tk + 1];
-        curBladeRot[k + 2] = targetBladeRot[tk + 2];
-        curBladeScale[k] = targetBladeScale[tk];
-        curBladeScale[k + 1] = targetBladeScale[tk + 1];
-        curBladeScale[k + 2] = targetBladeScale[tk + 2];
-        curTipCol[k] = targetTipCol[tk];
-        curTipCol[k + 1] = targetTipCol[tk + 1];
-        curTipCol[k + 2] = targetTipCol[tk + 2];
-      } else {
-        curBladePos[k] = THREE.MathUtils.damp(curBladePos[k], targetBladePos[tk], dampRate, dt);
-        curBladePos[k + 1] = THREE.MathUtils.damp(curBladePos[k + 1], targetBladePos[tk + 1], dampRate, dt);
-        curBladePos[k + 2] = THREE.MathUtils.damp(curBladePos[k + 2], targetBladePos[tk + 2], dampRate, dt);
-        curBladeRot[k] = THREE.MathUtils.damp(curBladeRot[k], targetBladeRot[tk], dampRate, dt);
-        curBladeRot[k + 1] = THREE.MathUtils.damp(curBladeRot[k + 1], targetBladeRot[tk + 1], dampRate, dt);
-        curBladeRot[k + 2] = THREE.MathUtils.damp(curBladeRot[k + 2], targetBladeRot[tk + 2], dampRate, dt);
-        curBladeScale[k] = THREE.MathUtils.damp(curBladeScale[k], targetBladeScale[tk], dampRate, dt);
-        curBladeScale[k + 1] = THREE.MathUtils.damp(curBladeScale[k + 1], targetBladeScale[tk + 1], dampRate, dt);
-        curBladeScale[k + 2] = THREE.MathUtils.damp(curBladeScale[k + 2], targetBladeScale[tk + 2], dampRate, dt);
-        curTipCol[k] = THREE.MathUtils.damp(curTipCol[k], targetTipCol[tk], dampRate, dt);
-        curTipCol[k + 1] = THREE.MathUtils.damp(curTipCol[k + 1], targetTipCol[tk + 1], dampRate, dt);
-        curTipCol[k + 2] = THREE.MathUtils.damp(curTipCol[k + 2], targetTipCol[tk + 2], dampRate, dt);
-      }
-
-      const px = curBladePos[k];
-      const py = curBladePos[k + 1];
-      const pz = curBladePos[k + 2];
-      const sx = curBladeScale[k];
-      const sy = curBladeScale[k + 1];
-      const sz = curBladeScale[k + 2];
-
-      _eaPos.set(px, py, pz);
-      _eaEuler.set(curBladeRot[k], curBladeRot[k + 1], curBladeRot[k + 2]);
-      _eaQuat.setFromEuler(_eaEuler);
-      _eaScale.set(sx, sy, sz);
-      _eaMat.compose(_eaPos, _eaQuat, _eaScale);
-      bladeMeshes.setMatrixAt(i, _eaMat);
-
-      _eaScale.set(0, sy * 0.5 + 0.045, 0).applyQuaternion(_eaQuat);
-      _eaPos.set(px + _eaScale.x, py + _eaScale.y, pz + _eaScale.z);
-      _eaScale.set(1, 1, 1);
-      _eaMat.compose(_eaPos, _eaQuat, _eaScale);
-      bladeTips.setMatrixAt(i, _eaMat);
-      _eaCol.setRGB(curTipCol[k], curTipCol[k + 1], curTipCol[k + 2]);
-      bladeTips.setColorAt(i, _eaCol);
-
-      const rk = i * 6;
-      if (activeStage === 1) {
-        rayPositions[rk] = 0;
-        rayPositions[rk + 1] = py;
-        rayPositions[rk + 2] = 0;
-        rayPositions[rk + 3] = px;
-        rayPositions[rk + 4] = py;
-        rayPositions[rk + 5] = pz;
-      } else if (activeStage === 3) {
-        rayPositions[rk] = px;
-        rayPositions[rk + 1] = py + sy * 0.5;
-        rayPositions[rk + 2] = pz;
-        rayPositions[rk + 3] = 0;
-        rayPositions[rk + 4] = 0.54;
-        rayPositions[rk + 5] = 0;
-      } else {
-        const nextIdx = (i + 1) % EA_BLADE_COUNT;
-        const nk = nextIdx * 3;
-        rayPositions[rk] = px;
-        rayPositions[rk + 1] = py + sy * 0.5;
-        rayPositions[rk + 2] = pz;
-        rayPositions[rk + 3] = curBladePos[nk];
-        rayPositions[rk + 4] = curBladePos[nk + 1] + curBladeScale[nk + 1] * 0.5;
-        rayPositions[rk + 5] = curBladePos[nk + 2];
-      }
-
-      rayColors[rk] = curTipCol[k] * 0.55;
-      rayColors[rk + 1] = curTipCol[k + 1] * 0.55;
-      rayColors[rk + 2] = curTipCol[k + 2] * 0.55;
-      rayColors[rk + 3] = curTipCol[k];
-      rayColors[rk + 4] = curTipCol[k + 1];
-      rayColors[rk + 5] = curTipCol[k + 2];
-    }
-
-    bladeMeshes.instanceMatrix.needsUpdate = true;
-    bladeTips.instanceMatrix.needsUpdate = true;
-    if (bladeTips.instanceColor) bladeTips.instanceColor.needsUpdate = true;
-    rayPosAttr.needsUpdate = true;
-    rayColAttr.needsUpdate = true;
-  };
-
   const renderFrame = (dt: number, snap = false) => {
     if (disposed || contextLost) return;
     if (!reducedMotion && !snap) {
       elapsed += dt;
     }
 
-    syncAssemblies(dt, snap || reducedMotion);
+    const dampK = 5.4;
+    const camDampK = 4.8;
+    const isPerm = activeStage === 0;
+    const isRes = activeStage === 1;
+    const isScore = activeStage === 2;
+    const isDossier = activeStage === 3;
 
-    const isScoring = activeStage === 2;
-    const beamTargetR = isScoring ? 0.96 : 0.22;
-    const beamTargetG = isScoring ? 0.62 : 0.74;
-    const beamTargetB = isScoring ? 0.04 : 0.97;
+    // 4 Distinct Hollywood Camera Framings, Angles & Surface Modes
+    const targetPrimaryX = !showCallout
+      ? 0
+      : activeStage % 2 === 0
+        ? -1.04
+        : 0.96;
+
+    const targetPrimaryRotY = !showCallout
+      ? 0.18
+      : isPerm
+        ? 0.46
+        : isRes
+          ? -0.78
+          : isScore
+            ? 1.32
+            : -0.32;
+
+    const targetCamX =
+      pointerX * 0.22 +
+      (!showCallout
+        ? 0
+        : isPerm
+          ? 0.46
+          : isRes
+            ? -0.52
+            : isScore
+              ? 0.68
+              : -0.18);
+
+    const targetCamY =
+      -pointerY * 0.12 +
+      (!showCallout
+        ? 0.48
+        : isPerm
+          ? 0.56
+          : isRes
+            ? 0.96
+            : isScore
+              ? -0.46
+              : 0.42);
+
+    const targetCamZ = !showCallout
+      ? 6.25
+      : isPerm
+        ? 5.45
+        : isRes
+          ? 3.85
+          : isScore
+            ? 4.45
+            : 4.65;
+
+    const targetLookX = !showCallout
+      ? 0
+      : isPerm
+        ? -0.26
+        : isRes
+          ? 0.46
+          : isScore
+            ? -0.36
+            : 0.24;
+
+    const targetLookY = !showCallout
+      ? 0.12
+      : isPerm
+        ? 0.22
+        : isRes
+          ? 0.68
+          : isScore
+            ? 0.46
+            : 0.34;
+
+    const targetLookZ = 0;
+
+    // 02 Resolution facial sweep vs 03 Scoring amber/critical edge rim vs 04 Dossier specular lock
+    const scanWave = reducedMotion
+      ? 0.62
+      : isRes
+        ? 0.72 + Math.sin(elapsed * 2.15) * 0.46
+        : isDossier
+          ? 0.35
+          : 0.22 + Math.sin(elapsed * 1.15) * 0.48;
+    const targetScanY = isRes ? scanWave : isDossier ? 0.35 : scanWave;
+
+    const targetKeyIntensity = isDossier ? 1.88 : isScore ? 0.95 : isRes ? 1.25 : 1.38;
+    const targetCyanIntensity = isScore ? 1.45 : isRes ? 6.2 : isDossier ? 4.8 : 4.4;
+    const targetAmberBase = isScore ? 7.8 : isDossier ? 2.1 : isRes ? 1.6 : 2.5;
+    const scoreCritMix = isScore && !reducedMotion ? 0.5 + 0.5 * Math.sin(elapsed * 3.1) : 0;
+    const tAmbR = isScore ? 0.96 - scoreCritMix * 0.01 : 0.96;
+    const tAmbG = isScore ? 0.62 - scoreCritMix * 0.37 : 0.62;
+    const tAmbB = isScore ? 0.04 + scoreCritMix * 0.32 : 0.04;
+    const targetClearcoat = isDossier ? 0.88 : isScore ? 0.76 : 0.66;
+    const targetRoughness = isDossier ? 0.21 : isScore ? 0.27 : 0.31;
+    const targetDiamondWireOp = isPerm ? 0.28 : isRes ? 0.18 : isScore ? 0.26 : 0.16;
+    const targetDiamondEdgeOp = isPerm ? 0.4 : isRes ? 0.32 : isScore ? 0.44 : 0.26;
+    const targetDiamondScale = isPerm ? 1.02 : isRes ? 0.94 : isScore ? 0.98 : 0.96;
+
     if (snap || dt === 0 || reducedMotion) {
-      coreBeamMat.color.setRGB(beamTargetR, beamTargetG, beamTargetB);
-      pierRailMat.color.setRGB(beamTargetR, beamTargetG, beamTargetB);
-    } else {
-      coreBeamMat.color.r = THREE.MathUtils.damp(coreBeamMat.color.r, beamTargetR, 5, dt);
-      coreBeamMat.color.g = THREE.MathUtils.damp(coreBeamMat.color.g, beamTargetG, 5, dt);
-      coreBeamMat.color.b = THREE.MathUtils.damp(coreBeamMat.color.b, beamTargetB, 5, dt);
-      pierRailMat.color.copy(coreBeamMat.color);
-    }
-
-    if (!reducedMotion) {
-      capPrismMesh.rotation.y = elapsed * 0.55;
-      capPrismMesh.position.y = 1.62 + Math.sin(elapsed * 2.1) * 0.05;
-      coreCollarMesh.rotation.y = Math.PI * 0.25 + elapsed * 0.12;
-    }
-
-    if (snap || dt === 0 || reducedMotion) {
+      curPrimaryX = targetPrimaryX;
+      curPrimaryRotY = targetPrimaryRotY;
+      curScanY = targetScanY;
+      curKeyIntensity = targetKeyIntensity;
+      curCyanIntensity = targetCyanIntensity;
+      curAmberBase = targetAmberBase;
+      curAmberR = tAmbR;
+      curAmberG = tAmbG;
+      curAmberB = tAmbB;
+      curClearcoat = targetClearcoat;
+      curRoughness = targetRoughness;
+      curDiamondWireOp = targetDiamondWireOp;
+      curDiamondEdgeOp = targetDiamondEdgeOp;
+      curDiamondScale = targetDiamondScale;
       dragYaw = targetDragYaw;
       dragPitch = targetDragPitch;
+      curCamX = targetCamX;
+      curCamY = targetCamY;
+      curCamZ = targetCamZ;
+      curLookX = targetLookX;
+      curLookY = targetLookY;
+      curLookZ = targetLookZ;
     } else {
-      dragYaw = THREE.MathUtils.damp(dragYaw, targetDragYaw, 7, dt);
-      dragPitch = THREE.MathUtils.damp(dragPitch, targetDragPitch, 7, dt);
+      curPrimaryX = THREE.MathUtils.damp(curPrimaryX, targetPrimaryX, dampK, dt);
+      curPrimaryRotY = THREE.MathUtils.damp(curPrimaryRotY, targetPrimaryRotY, 4.8, dt);
+      curScanY = THREE.MathUtils.damp(curScanY, targetScanY, isRes ? 9.0 : 5.5, dt);
+      curKeyIntensity = THREE.MathUtils.damp(curKeyIntensity, targetKeyIntensity, 5.2, dt);
+      curCyanIntensity = THREE.MathUtils.damp(curCyanIntensity, targetCyanIntensity, 5.2, dt);
+      curAmberBase = THREE.MathUtils.damp(curAmberBase, targetAmberBase, 5.2, dt);
+      curAmberR = THREE.MathUtils.damp(curAmberR, tAmbR, 5.2, dt);
+      curAmberG = THREE.MathUtils.damp(curAmberG, tAmbG, 5.2, dt);
+      curAmberB = THREE.MathUtils.damp(curAmberB, tAmbB, 5.2, dt);
+      curClearcoat = THREE.MathUtils.damp(curClearcoat, targetClearcoat, 5.2, dt);
+      curRoughness = THREE.MathUtils.damp(curRoughness, targetRoughness, 5.2, dt);
+      curDiamondWireOp = THREE.MathUtils.damp(curDiamondWireOp, targetDiamondWireOp, 5.2, dt);
+      curDiamondEdgeOp = THREE.MathUtils.damp(curDiamondEdgeOp, targetDiamondEdgeOp, 5.2, dt);
+      curDiamondScale = THREE.MathUtils.damp(curDiamondScale, targetDiamondScale, 5.2, dt);
+      dragYaw = THREE.MathUtils.damp(dragYaw, targetDragYaw, 7.0, dt);
+      dragPitch = THREE.MathUtils.damp(dragPitch, targetDragPitch, 7.0, dt);
+      curCamX = THREE.MathUtils.damp(curCamX, targetCamX, camDampK, dt);
+      curCamY = THREE.MathUtils.damp(curCamY, targetCamY, camDampK, dt);
+      curCamZ = THREE.MathUtils.damp(curCamZ, targetCamZ, camDampK, dt);
+      curLookX = THREE.MathUtils.damp(curLookX, targetLookX, camDampK, dt);
+      curLookY = THREE.MathUtils.damp(curLookY, targetLookY, camDampK, dt);
+      curLookZ = THREE.MathUtils.damp(curLookZ, targetLookZ, camDampK, dt);
     }
 
-    stageGroup.rotation.y = (reducedMotion ? 0 : elapsed * 0.075) + dragYaw + pointerX * 0.14;
-    stageGroup.rotation.x = dragPitch + pointerY * 0.055;
+    const idleBreathYaw = reducedMotion ? 0 : Math.sin(elapsed * 0.28) * 0.06;
+    primaryHost.position.x = curPrimaryX;
+    primaryHost.rotation.y = curPrimaryRotY + idleBreathYaw;
 
-    const camTargetX = pointerX * 0.38;
-    const camTargetY = 2.15 - pointerY * 0.22;
-    const camTargetZ = activeStage === 3 ? 8.75 : 9.5;
-    if (snap || dt === 0 || reducedMotion) {
-      camera.position.set(camTargetX, camTargetY, camTargetZ);
+    diamondLatticeGroup.scale.setScalar(curDiamondScale);
+    diamondLatticeGroup.rotation.y = reducedMotion ? 0 : elapsed * 0.14;
+    diamondInnerEdges.rotation.y = Math.PI / 4 - (reducedMotion ? 0 : elapsed * 0.22);
+    diamondWireMat.opacity = curDiamondWireOp;
+    diamondEdgeMat.opacity = curDiamondEdgeOp;
+    diamondPointsMat.opacity = curDiamondEdgeOp * 1.35;
+    if (isScore) {
+      diamondWireMat.color.setRGB(curAmberR, curAmberG, curAmberB);
+      diamondEdgeMat.color.setRGB(curAmberR, curAmberG, curAmberB);
+      diamondPointsMat.color.setRGB(curAmberR, curAmberG, curAmberB);
     } else {
-      camera.position.x = THREE.MathUtils.damp(camera.position.x, camTargetX, 5.2, dt);
-      camera.position.y = THREE.MathUtils.damp(camera.position.y, camTargetY, 5.2, dt);
-      camera.position.z = THREE.MathUtils.damp(camera.position.z, camTargetZ, 5.2, dt);
+      diamondWireMat.color.setHex(0x38bdf8);
+      diamondEdgeMat.color.setHex(0x7dd3fc);
+      diamondPointsMat.color.setHex(0x7dd3fc);
     }
-    camera.lookAt(0, -0.22, 0);
+
+    updateEaWaveLattice(elapsed, curPrimaryX, pointerX, pointerY, activeStage);
+
+    obsidianBustMat.clearcoat = curClearcoat;
+    obsidianBustMat.roughness = curRoughness;
+    for (let i = 0; i < gltfMaterials.length; i++) {
+      const gm = gltfMaterials[i] as THREE.MeshPhysicalMaterial;
+      gm.clearcoat = curClearcoat;
+      gm.roughness = curRoughness;
+    }
+
+    plinthBase.position.x = curPrimaryX;
+    plinthUpper.position.x = curPrimaryX;
+    if (contactShadowMesh) {
+      contactShadowMesh.position.x = curPrimaryX;
+    }
+
+    // Dynamic lighting choreography per camera framing
+    if (isRes && !reducedMotion) {
+      cyanRim.position.set(
+        -4.2 + Math.sin(elapsed * 1.35) * 3.4,
+        2.55,
+        -0.9 + Math.cos(elapsed * 1.35) * 2.1
+      );
+    } else {
+      cyanRim.position.set(-5.6, 2.2, -1.6);
+    }
+
+    if (isScore) {
+      amberRim.position.set(-4.6, 1.45, -2.5);
+    } else {
+      amberRim.position.set(5.4, 1.6, -1.9);
+    }
+
+    const amberPulse = reducedMotion
+      ? 0
+      : isScore
+        ? Math.sin(elapsed * 4.2) * 2.45 + Math.sin(elapsed * 8.4) * 0.55
+        : Math.sin(elapsed * 2.1) * 0.36;
+
+    if (isScore) {
+      scanBounce.color.setRGB(curAmberR, curAmberG, curAmberB);
+      scanBounce.intensity = reducedMotion ? 2.8 : 2.9 + Math.sin(elapsed * 4.2) * 1.15;
+    } else {
+      scanBounce.color.setRGB(0.22, 0.74, 0.97);
+      scanBounce.intensity = isRes ? 3.8 : isDossier ? 2.1 : 1.75;
+    }
+    scanBounce.position.x = curPrimaryX + (isRes && !reducedMotion ? Math.sin(elapsed * 1.8) * 0.55 : 0);
+    scanBounce.position.y = curScanY;
+
+    keyLight.intensity = curKeyIntensity;
+    cyanRim.intensity = curCyanIntensity;
+    amberRim.intensity = Math.max(0.85, curAmberBase + amberPulse);
+    amberRim.color.setRGB(curAmberR, curAmberG, curAmberB);
+
+    stageGroup.rotation.y = dragYaw + pointerX * 0.09;
+    stageGroup.rotation.x = dragPitch + pointerY * 0.04;
+
+    camera.position.set(curCamX, curCamY, curCamZ);
+    _lookAtTarget.set(curLookX, curLookY, curLookZ);
+    camera.lookAt(_lookAtTarget);
 
     renderer.render(scene, camera);
   };
+
+  // Load marble_bust_01 directly from Poly Haven's public CC0 CDN
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setCrossOrigin('anonymous');
+  gltfLoader.load(
+    MARBLE_BUST_CDN_URL,
+    (gltf) => {
+      if (disposed) {
+        gltf.scene.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          mesh.geometry?.dispose();
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          for (const mat of mats) {
+            if (!mat) continue;
+            disposeObjectTextures(mat);
+            mat.dispose();
+          }
+        });
+        return;
+      }
+
+      const rawRoot = gltf.scene;
+      rawRoot.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(rawRoot);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const safeH = size.y > 0.001 ? size.y : 1;
+      const normScale = 3.16 / safeH;
+
+      const gltfPrimary = new THREE.Group();
+
+      rawRoot.position.set(-center.x * normScale, -box.min.y * normScale, -center.z * normScale);
+      rawRoot.scale.setScalar(normScale);
+
+      rawRoot.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.geometry) return;
+        gltfGeometries.push(mesh.geometry);
+
+        const origRaw = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        const origStd = origRaw as THREE.MeshStandardMaterial | undefined;
+        const normalTex = origStd?.normalMap ?? null;
+        const roughTex = origStd?.roughnessMap ?? null;
+        if (normalTex) gltfTextures.push(normalTex);
+        if (roughTex && roughTex !== normalTex) gltfTextures.push(roughTex);
+
+        if (origRaw) {
+          disposeObjectTextures(origRaw, normalTex, roughTex);
+          origRaw.dispose();
+        }
+
+        const carvedMat = new THREE.MeshPhysicalMaterial({
+          color: 0x0a0d13,
+          metalness: 0.26,
+          roughness: curRoughness,
+          clearcoat: curClearcoat,
+          clearcoatRoughness: 0.2,
+          normalMap: normalTex,
+          normalScale: new THREE.Vector2(1.45, 1.45),
+          roughnessMap: roughTex,
+          envMapIntensity: 1.08,
+        });
+        gltfMaterials.push(carvedMat);
+        mesh.material = carvedMat;
+      });
+
+      gltfPrimary.add(rawRoot);
+
+      if (fallbackActive) {
+        primaryHost.remove(fallbackBust.primaryGroup);
+        for (const g of fallbackBust.geometries) g.dispose();
+        fallbackActive = false;
+      }
+
+      primaryHost.add(gltfPrimary);
+
+      if (!isSoftwareGl && !contextLost) {
+        renderer.compile(scene, camera);
+      }
+      renderFrame(0, true);
+    },
+    undefined,
+    () => {
+      // Keep clean procedural obsidian bust fallback silently if offline/CDN blocked
+    }
+  );
 
   const loop = () => {
     if (disposed || contextLost || !isVisible || isDocHidden || reducedMotion) {
@@ -1415,7 +1568,7 @@ function createEvidenceArchitectureScene(
       lastClientX = ev.clientX;
       lastClientY = ev.clientY;
       targetDragYaw += dx * 0.008;
-      targetDragPitch = Math.max(-0.42, Math.min(0.42, targetDragPitch + dy * 0.006));
+      targetDragPitch = Math.max(-0.36, Math.min(0.36, targetDragPitch + dy * 0.006));
       if (reducedMotion) renderFrame(0, true);
     }
   };
@@ -1511,10 +1664,11 @@ function createEvidenceArchitectureScene(
   }
 
   return {
-    setStage(nextIndex: number) {
+    setStage(nextIndex: number, nextCalloutVisible = true) {
       const bounded = Math.max(0, Math.min(EA_STAGES.length - 1, nextIndex));
-      if (bounded === activeStage) return;
+      if (bounded === activeStage && nextCalloutVisible === showCallout) return;
       activeStage = bounded;
+      showCallout = nextCalloutVisible;
       if (reducedMotion) {
         renderFrame(0, true);
       }
@@ -1536,38 +1690,30 @@ function createEvidenceArchitectureScene(
       mountEl.removeEventListener('pointercancel', onPointerUp);
       mountEl.removeEventListener('pointerleave', onPointerLeave);
 
-      floorGridGeo.dispose();
-      floorGridMat.dispose();
       plinthBaseGeo.dispose();
       plinthUpperGeo.dispose();
-      plinthHubGeo.dispose();
-      obsidianArchitecturalMat.dispose();
-      brushedTitaniumMat.dispose();
-      deckBarGeo.dispose();
-      deckBarCyanMat.dispose();
-      deckBarAmberMat.dispose();
-      shroudGeo.dispose();
-      spireGeo.dispose();
-      coreCollarGeo.dispose();
-      coreBeamGeo.dispose();
-      coreBeamMat.dispose();
-      capPrismGeo.dispose();
-      pierGeo.dispose();
-      pierSpineGeo.dispose();
-      pierRailGeo.dispose();
-      pierRailMat.dispose();
-      bracketVertGeo.dispose();
-      bracketHorizGeo.dispose();
-      bracketAccentGeo.dispose();
-      bracketAmberMat.dispose();
-      bladeBodyGeo.dispose();
-      bladeBodyMat.dispose();
-      bladeMeshes.dispose();
-      bladeTipGeo.dispose();
-      bladeTipMat.dispose();
-      bladeTips.dispose();
-      rayGeo.dispose();
-      rayMat.dispose();
+      plinthMat.dispose();
+      contactShadowGeo.dispose();
+      contactShadowMat?.dispose();
+      contactShadowTex?.dispose();
+      obsidianBustMat.dispose();
+      diamondOuterSourceGeo.dispose();
+      diamondWireGeo.dispose();
+      diamondWireMat.dispose();
+      diamondInnerSourceGeo.dispose();
+      diamondEdgeGeo.dispose();
+      diamondEdgeMat.dispose();
+      diamondPointsMat.dispose();
+      eaWaveGeo.dispose();
+      eaWaveLineGeo.dispose();
+      eaWaveLineMat.dispose();
+      eaWavePointMat.dispose();
+      if (fallbackActive) {
+        for (const g of fallbackBust.geometries) g.dispose();
+      }
+      for (const g of gltfGeometries) g.dispose();
+      for (const m of gltfMaterials) m.dispose();
+      for (const t of gltfTextures) t.dispose();
       scene.environment = null;
       envTarget.dispose();
       scene.clear();
@@ -1582,25 +1728,29 @@ function createEvidenceArchitectureScene(
 
 interface EvidenceArchitectureStageProps {
   onOpenWalkthrough: () => void;
-  onStartScan: () => void;
 }
 
-function EvidenceArchitectureStage({
-  onOpenWalkthrough,
-  onStartScan,
-}: EvidenceArchitectureStageProps) {
+const EA_BEAT_CENTERS = [0.2, 0.43, 0.66, 0.89] as const;
+
+function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureStageProps) {
   const [activeIdx, setActiveIdx] = useState<number>(0);
+  const [calloutVisible, setCalloutVisible] = useState<boolean>(false);
   const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const sceneRef = useRef<{ setStage: (idx: number) => void; dispose: () => void } | null>(null);
+  const sceneRef = useRef<{
+    setStage: (idx: number, calloutVisible?: boolean) => void;
+    dispose: () => void;
+  } | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const manualOverrideUntilRef = useRef<number>(0);
   const disposal = useThreeDisposal();
 
   useEffect(() => {
     const mountEl = mountRef.current;
     if (!mountEl) return;
 
-    const handle = createEvidenceArchitectureScene(mountEl, 0);
+    const handle = createEvidenceArchitectureScene(mountEl, 0, false);
     if (!handle) {
       setWebglUnavailable(true);
       return;
@@ -1615,8 +1765,100 @@ function EvidenceArchitectureStage({
   }, [disposal]);
 
   useEffect(() => {
-    sceneRef.current?.setStage(activeIdx);
-  }, [activeIdx]);
+    const trackEl = trackRef.current;
+    if (!trackEl) return;
+
+    let rafPending = false;
+    const reducedQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    const narrowQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(max-width: 900px)')
+        : null;
+
+    const syncFromScroll = () => {
+      rafPending = false;
+      if (reducedQuery?.matches || narrowQuery?.matches) {
+        setCalloutVisible(true);
+        return;
+      }
+      if (performance.now() < manualOverrideUntilRef.current) return;
+
+      const rect = trackEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const scrollSpan = Math.max(1, rect.height - vh * 0.82);
+      const rawProgress = (vh * 0.14 - rect.top) / scrollSpan;
+      const p = Math.max(0, Math.min(1, rawProgress));
+
+      if (p <= 0.08) {
+        setCalloutVisible(false);
+        setActiveIdx(0);
+      } else if (p <= 0.31) {
+        setCalloutVisible(true);
+        setActiveIdx(0);
+      } else if (p <= 0.54) {
+        setCalloutVisible(true);
+        setActiveIdx(1);
+      } else if (p <= 0.77) {
+        setCalloutVisible(true);
+        setActiveIdx(2);
+      } else {
+        setCalloutVisible(true);
+        setActiveIdx(3);
+      }
+    };
+
+    const onScrollOrResize = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(syncFromScroll);
+    };
+
+    syncFromScroll();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    sceneRef.current?.setStage(activeIdx, calloutVisible);
+  }, [activeIdx, calloutVisible]);
+
+  const selectStageBeat = useCallback((idx: number, scrollTrack = true) => {
+    setActiveIdx(idx);
+    setCalloutVisible(true);
+
+    if (!scrollTrack) return;
+    const trackEl = trackRef.current;
+    const isReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isNarrow =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 900px)').matches;
+
+    if (!trackEl || isNarrow) return;
+
+    const rect = trackEl.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    const scrollSpan = Math.max(1, rect.height - vh * 0.82);
+    const trackTopDoc = rect.top + window.scrollY;
+    const targetScrollY = Math.max(
+      0,
+      trackTopDoc - vh * 0.14 + EA_BEAT_CENTERS[idx] * scrollSpan
+    );
+
+    manualOverrideUntilRef.current = performance.now() + (isReduced ? 80 : 650);
+    window.scrollTo({
+      top: targetScrollY,
+      behavior: isReduced ? 'auto' : 'smooth',
+    });
+  }, []);
 
   const handleStageKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
@@ -1627,109 +1869,121 @@ function EvidenceArchitectureStage({
       else if (e.key === 'End') nextIdx = EA_STAGES.length - 1;
       if (nextIdx === null) return;
       e.preventDefault();
-      setActiveIdx(nextIdx);
+      selectStageBeat(nextIdx, true);
       tabRefs.current[nextIdx]?.focus();
     },
-    []
+    [selectStageBeat]
   );
 
   const stage = EA_STAGES[activeIdx];
   const gliderStyle = { '--arch-idx': activeIdx } as CSSProperties;
+  const popupSideClass = activeIdx % 2 === 0 ? 'is-side-right' : 'is-side-left';
 
   return (
-    <div className="ea-architecture-shell">
-      <div className="proteus-arch-rail">
-        <div
-          className="proteus-arch-stops"
-          role="tablist"
-          aria-label="Evidence architecture stages"
-        >
-          {EA_STAGES.map((item, idx) => {
-            const isSelected = idx === activeIdx;
-            return (
-              <button
-                key={item.index}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`ea-tab-${item.index}`}
-                aria-selected={isSelected}
-                aria-controls={`ea-panel-${item.index}`}
-                tabIndex={isSelected ? 0 : -1}
-                className={`proteus-arch-stop${isSelected ? ' is-active' : ''}`}
-                onClick={() => setActiveIdx(idx)}
-                onMouseEnter={() => setActiveIdx(idx)}
-                onKeyDown={(e) => handleStageKeyDown(e, idx)}
-              >
-                <span className="proteus-arch-stop-num">{item.index}</span>
-                <span className="proteus-arch-stop-label">{item.navLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="proteus-arch-track" aria-hidden="true">
-          <div className="proteus-arch-glider" style={gliderStyle} />
-        </div>
-      </div>
-
-      <div
-        id={`ea-panel-${stage.index}`}
-        role="tabpanel"
-        aria-labelledby={`ea-tab-${stage.index}`}
-        className="ea-stage-frame"
-      >
-        <div
-          ref={mountRef}
-          className={`ea-canvas-mount${webglUnavailable ? ' is-hidden' : ''}`}
-          aria-hidden={webglUnavailable}
-        />
-
-        {webglUnavailable && (
-          <div className="hiw-canvas-fallback" aria-hidden="true">
-            <span className="hiw-fallback-index">{stage.index}</span>
-            <span className="hiw-fallback-label">{stage.title}</span>
+    <div ref={trackRef} className="ea-scroll-track">
+      <div className="ea-sticky-viewport">
+        <div className="proteus-section-head">
+          <div className="proteus-head-direct">
+            <h2 className="proteus-section-title">Evidence Architecture</h2>
+            <p className="proteus-section-sub">
+              Permutation synthesis to registrar takedown.
+            </p>
           </div>
-        )}
+          <button
+            type="button"
+            className="studio-btn-obsidian"
+            onClick={onOpenWalkthrough}
+          >
+            <span>Open 3D Walkthrough</span>
+            <ArrowUpRight size={15} className="studio-btn-icon" aria-hidden="true" />
+          </button>
+        </div>
 
-        <div className="ea-hud-overlay">
-          <div className="ea-hud-bl" key={stage.index}>
-            <span className="ea-stage-index" style={{ color: stage.accentHex }}>
-              {stage.index} / 04
-            </span>
-            <h3 className="ea-stage-title">{stage.title}</h3>
-            <div className="ea-stage-tags" aria-label="Stage pipeline telemetry">
-              {stage.tags.map((tag, i) => (
-                <span key={tag} className="ea-stage-tag">
-                  {i > 0 && (
-                    <span className="ea-tag-sep" aria-hidden="true">
-                      /
-                    </span>
-                  )}
-                  {tag}
-                </span>
-              ))}
+        <div className="ea-architecture-shell">
+          <div className="proteus-arch-rail">
+            <div
+              className="proteus-arch-stops"
+              role="tablist"
+              aria-label="Evidence architecture stages"
+            >
+              {EA_STAGES.map((item, idx) => {
+                const isSelected = idx === activeIdx;
+                return (
+                  <button
+                    key={item.index}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`ea-tab-${item.index}`}
+                    aria-selected={isSelected}
+                    aria-controls={`ea-panel-${item.index}`}
+                    tabIndex={isSelected ? 0 : -1}
+                    className={`proteus-arch-stop${isSelected ? ' is-active' : ''}`}
+                    onClick={() => selectStageBeat(idx, true)}
+                    onKeyDown={(e) => handleStageKeyDown(e, idx)}
+                  >
+                    <span className="proteus-arch-stop-num">{item.index}</span>
+                    <span className="proteus-arch-stop-label">{item.navLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="proteus-arch-track" aria-hidden="true">
+              <div className="proteus-arch-glider" style={gliderStyle} />
             </div>
           </div>
 
-          <div className="ea-hud-br">
-            <button
-              type="button"
-              className="studio-btn-obsidian"
-              onClick={onOpenWalkthrough}
-            >
-              <span>Open Full Walkthrough</span>
-              <ArrowUpRight size={14} className="studio-btn-icon" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="studio-btn-primary"
-              onClick={onStartScan}
-            >
-              <span>Scan Domain</span>
-              <ArrowRight size={14} className="studio-btn-icon" aria-hidden="true" />
-            </button>
+          <div
+            id={`ea-panel-${stage.index}`}
+            role="tabpanel"
+            aria-labelledby={`ea-tab-${stage.index}`}
+            className="ea-stage-frame"
+          >
+            <div
+              ref={mountRef}
+              className={`ea-canvas-mount${webglUnavailable ? ' is-hidden' : ''}`}
+              aria-hidden={webglUnavailable}
+            />
+
+            {webglUnavailable && (
+              <div className="hiw-canvas-fallback" aria-hidden="true">
+                <span className="hiw-fallback-index">{stage.index}</span>
+                <span className="hiw-fallback-label">{stage.title}</span>
+              </div>
+            )}
+
+            {calloutVisible ? (
+              <aside
+                key={stage.index}
+                className={`ea-callout-popup ${popupSideClass}`}
+                data-stage={stage.stageKey}
+                style={{ zIndex: 9999 }}
+                aria-label={`Phase ${stage.index} details`}
+              >
+                <span
+                  className="ea-callout-rule"
+                  style={{ backgroundColor: stage.accentHex }}
+                  aria-hidden="true"
+                />
+                <span className="ea-stage-index" style={{ color: stage.accentHex }}>
+                  {stage.index} / 04 · {stage.navLabel.toUpperCase()}
+                </span>
+                <h3 className="ea-callout-title">{stage.title}</h3>
+                <p className="ea-callout-summary">{stage.summary}</p>
+              </aside>
+            ) : (
+              <div className="ea-hud-overlay">
+                <div className="ea-hud-bl" key={stage.index}>
+                  <span className="ea-stage-index" style={{ color: stage.accentHex }}>
+                    {stage.index} / 04 · {stage.navLabel.toUpperCase()}
+                  </span>
+                  <h3 className="ea-stage-title">{stage.title}</h3>
+                  <p className="ea-callout-summary">{stage.summary}</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -1766,6 +2020,8 @@ export function ProteusLandingSections({
   const constellationRef = useRef<DomainConstellationHandle | null>(null);
   const selectedDomainRef = useRef<string>('');
   selectedDomainRef.current = selectedDomain;
+  const inspectedNodeRef = useRef<DomainInspectSelectionInfo | null>(null);
+  inspectedNodeRef.current = inspectedNode;
   const constellationDisposal = useThreeDisposal();
 
   const clearScanTimers = useCallback(() => {
@@ -1820,7 +2076,7 @@ export function ProteusLandingSections({
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const popupDelay = reduced || immediatePopup ? 0 : 190;
         const inspectTimerId = window.setTimeout(() => {
-          if (scanRunIdRef.current !== runId) return;
+          if (scanRunIdRef.current !== runId || inspectedNodeRef.current) return;
           constellationRef.current?.selectNodeById(primaryDomain);
         }, popupDelay);
         timersRef.current.push(inspectTimerId);
@@ -2082,6 +2338,7 @@ export function ProteusLandingSections({
       },
       onInspectNode: (info) => {
         setInspectedNode(info);
+        setSelectedDomain(info?.kind === 'lookalike' && info.domain ? info.domain : '');
       },
       onError: () => {
         setGraphUnavailable(true);
@@ -2137,21 +2394,22 @@ export function ProteusLandingSections({
     );
   }, [scanState, activeClusterEdges]);
 
-  useEffect(() => {
-    if (scanState.phase !== 'results') return;
-    constellationRef.current?.setSelectedDomain(selectedDomain || null);
-  }, [scanState.phase, selectedDomain]);
+  const clearInspectedNode = useCallback(() => {
+    setInspectedNode(null);
+    setSelectedDomain('');
+    constellationRef.current?.setSelectedDomain(null);
+  }, []);
 
   useEffect(() => {
     if (!inspectedNode) return;
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
-        setInspectedNode(null);
+        clearInspectedNode();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inspectedNode]);
+  }, [inspectedNode, clearInspectedNode]);
 
   const outerPopupTelemetry = useMemo(() => {
     if (scanState.phase !== 'results' || !inspectedNode) return null;
@@ -2162,7 +2420,7 @@ export function ProteusLandingSections({
       const top = findings[0];
       const facts = top.facts;
       const mxCount = facts?.mx_records?.length ?? 0;
-      const pivotLinks = inspectedNode.connectedPivots.slice(0, 3).map((p) => ({
+      const pivotLinks = inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
         id: p.id,
         label: p.label,
       }));
@@ -2171,15 +2429,15 @@ export function ProteusLandingSections({
         title: scanState.brand,
         score: top.score,
         tier: top.tier,
-        metaLine: `${findings.length} lookalike candidates · ${scanState.results.clusters.length} shared cluster`,
-        signals: top.signals.slice(0, 3),
-        ip: facts?.a_records?.[0]
-          ? `${facts.a_records[0]}${facts.country ? ` · ${facts.country}` : ''}`
-          : 'NXDOMAIN',
+        metaLine: `${findings.length} lookalikes · ${scanState.results.clusters.length} shared cluster`,
+        signals: top.signals.slice(0, 5),
+        ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
+        region: facts?.country ?? 'Unassigned',
         asn: facts?.asn
           ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
           : 'Unregistered',
         tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
+        registrar: facts?.registrar ?? 'Pending RDAP',
         related: pivotLinks,
       };
     }
@@ -2199,8 +2457,9 @@ export function ProteusLandingSections({
         score: primary?.score ?? 50,
         tier: primary?.tier ?? ('WATCH' as Tier),
         metaLine: `${pivot.sublabel} · ${pivot.connectedDomains.length} linked domain${pivot.connectedDomains.length === 1 ? '' : 's'}`,
-        signals: primary?.signals.slice(0, 3) ?? [],
+        signals: primary?.signals.slice(0, 5) ?? [],
         ip: pivot.kind === 'ip' ? pivot.label : facts?.a_records?.[0] ?? 'NXDOMAIN',
+        region: facts?.country ?? 'Unknown',
         asn:
           pivot.kind === 'asn'
             ? `${pivot.label} · ${pivot.sublabel}`
@@ -2208,7 +2467,8 @@ export function ProteusLandingSections({
               ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
               : 'Unregistered',
         tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-        related: pivot.connectedDomains.slice(0, 3).map((d) => ({ id: d, label: d })),
+        registrar: facts?.registrar ?? 'Pending RDAP',
+        related: pivot.connectedDomains.slice(0, 5).map((d) => ({ id: d, label: d })),
       };
     }
 
@@ -2216,24 +2476,24 @@ export function ProteusLandingSections({
       findings.find((f) => f.domain === inspectedNode.domain) ?? activeFinding ?? findings[0];
     const facts = finding.facts;
     const mxCount = facts?.mx_records?.length ?? 0;
-    const ageLabel =
-      typeof facts?.created_days_ago === 'number' ? ` · ${facts.created_days_ago}d old` : '';
+    const ageText =
+      typeof facts?.created_days_ago === 'number' ? `${facts.created_days_ago}d old` : 'Unknown';
 
     return {
       key: finding.domain,
       title: finding.domain,
       score: finding.score,
       tier: finding.tier,
-      metaLine: `${finding.mutation_type} · ${finding.similarity_pct}% match${ageLabel}`,
-      signals: finding.signals.slice(0, 3),
-      ip: facts?.a_records?.[0]
-        ? `${facts.a_records[0]}${facts.country ? ` · ${facts.country}` : ''}`
-        : 'NXDOMAIN',
+      metaLine: `${finding.mutation_type} · ${finding.similarity_pct}% match · ${ageText}`,
+      signals: finding.signals.slice(0, 5),
+      ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
+      region: facts?.country ?? 'Unknown',
       asn: facts?.asn
         ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
         : 'Unregistered',
       tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-      related: inspectedNode.connectedPivots.slice(0, 3).map((p) => ({
+      registrar: facts?.registrar ?? 'Pending RDAP',
+      related: inspectedNode.connectedPivots.slice(0, 5).map((p) => ({
         id: p.id,
         label: p.label,
       })),
@@ -2244,7 +2504,7 @@ export function ProteusLandingSections({
     isPortalActive && portalEl
       ? createPortal(
           <div className={`scanner-spider-shell${outerPopupTelemetry ? ' has-outer-popups' : ''}`}>
-            {/* Outer Left Flank Telemetry Popup: Domain, Score/Tier & Concise Signals */}
+            {/* Outer Left Flank Borderless Editorial Telemetry: Domain, Risk & Signals */}
             {outerPopupTelemetry && (
               <aside
                 className="scanner-outer-popup scanner-outer-popup-left"
@@ -2252,41 +2512,46 @@ export function ProteusLandingSections({
                 aria-label="Selected node risk and signals"
               >
                 <div key={outerPopupTelemetry.key} className="scanner-outer-popup-body">
-                  <div className="scanner-outer-header">
-                    <div className="scanner-outer-popup-top">
-                      <h3 className="scanner-outer-title">{outerPopupTelemetry.title}</h3>
-                      <button
-                        type="button"
-                        className="scanner-outer-close"
-                        aria-label="Close telemetry popup"
-                        onClick={() => setInspectedNode(null)}
-                      >
-                        <X size={14} aria-hidden="true" />
-                      </button>
+                  <div className="scanner-outer-top-stack">
+                    <div className="scanner-outer-header">
+                      <div className="scanner-outer-popup-top">
+                        <h3 className="scanner-outer-title">{outerPopupTelemetry.title}</h3>
+                        <button
+                          type="button"
+                          className="scanner-outer-close"
+                          aria-label="Close telemetry popup"
+                          onClick={clearInspectedNode}
+                        >
+                          <X size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="scanner-outer-risk-line" data-tier={outerPopupTelemetry.tier}>
+                        <span className="scanner-outer-score">{outerPopupTelemetry.score}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="scanner-outer-tier">{outerPopupTelemetry.tier}</span>
+                      </div>
+                      <div className="scanner-outer-meta-line">{outerPopupTelemetry.metaLine}</div>
                     </div>
-                    <div className="scanner-outer-risk-line" data-tier={outerPopupTelemetry.tier}>
-                      <span className="scanner-outer-score">{outerPopupTelemetry.score}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="scanner-outer-tier">{outerPopupTelemetry.tier}</span>
-                    </div>
-                    <div className="scanner-outer-meta-line">{outerPopupTelemetry.metaLine}</div>
-                  </div>
 
-                  {outerPopupTelemetry.signals.length > 0 && (
-                    <ul className="scanner-outer-signals">
-                      {outerPopupTelemetry.signals.map((sig) => (
-                        <li key={sig.key} className="scanner-outer-signal-row">
-                          <span className="scanner-outer-signal-label">{sig.label}</span>
-                          <strong
-                            className="scanner-outer-signal-pts"
-                            data-tier={outerPopupTelemetry.tier}
-                          >
-                            +{sig.points}
-                          </strong>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                    {outerPopupTelemetry.signals.length > 0 && (
+                      <div className="scanner-outer-block">
+                        <div className="scanner-outer-block-label">Risk Signals</div>
+                        <ul className="scanner-outer-signals">
+                          {outerPopupTelemetry.signals.map((sig) => (
+                            <li key={sig.key} className="scanner-outer-signal-row">
+                              <span className="scanner-outer-signal-label">{sig.label}</span>
+                              <strong
+                                className="scanner-outer-signal-pts"
+                                data-tier={outerPopupTelemetry.tier}
+                              >
+                                +{sig.points}
+                              </strong>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </aside>
             )}
@@ -2315,9 +2580,19 @@ export function ProteusLandingSections({
 
               {/* Minimal Borderless Corner HUD Overlays Inside Spider Stage */}
               <div className="scanner-hud-overlay">
-                {/* Top-Left: Root domain title only */}
+                {/* Top-Left: Synchronized Root Anchor & Active Node Indicator */}
                 <div className="scanner-hud-tl">
+                  <div className="scanner-hud-kicker">
+                    {scanState.phase === 'scanning' ? 'SCANNING TARGET' : 'ROOT ANCHOR'}
+                  </div>
                   <h2 className="scanner-hud-target">{scanState.brand}</h2>
+                  {outerPopupTelemetry && (
+                    <div className="scanner-hud-active" data-tier={outerPopupTelemetry.tier}>
+                      <span>ACTIVE</span>
+                      <span aria-hidden="true">·</span>
+                      <strong>{outerPopupTelemetry.title}</strong>
+                    </div>
+                  )}
                 </div>
 
                 {/* Top-Right: Skip (during scan) or Reset Layout (in results) + New Scan */}
@@ -2354,68 +2629,38 @@ export function ProteusLandingSections({
                   </div>
                 </div>
 
-                {/* Bottom-Left: Staged scan telemetry progression ONLY during active scan (JetBrains Mono steps) */}
+                {/* Bottom-Left: Borderless staged scan telemetry progression ONLY during active scan */}
                 {scanState.phase === 'scanning' && (
                   <div className="scanner-hud-bl">
                     <div className="scanner-kinetic-hud" aria-live="polite">
-                      <div className="scanner-orbital-meter">
-                        <svg
-                          className="scanner-orbital-svg"
-                          viewBox="0 0 64 64"
-                          width="52"
-                          height="52"
-                          aria-hidden="true"
-                        >
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="26"
-                            fill="none"
-                            stroke="rgba(56, 189, 248, 0.16)"
-                            strokeWidth="2"
-                          />
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="26"
-                            fill="none"
-                            stroke="#38bdf8"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeDasharray={163.36}
-                            strokeDashoffset={163.36 * (1 - scanState.progressPct / 100)}
-                            transform="rotate(-90 32 32)"
-                          />
-                        </svg>
+                      <div className="scanner-kinetic-top">
                         <span className="scanner-orbital-pct">{scanState.progressPct}%</span>
+                        <span className="scanner-kinetic-step-label">{scanState.stepLabel}</span>
                       </div>
-                      <div className="scanner-kinetic-stages">
-                        <div className="scanner-kinetic-step-label">{scanState.stepLabel}</div>
-                        <div className="scanner-kinetic-progress-bar" aria-hidden="true">
-                          <span
-                            className="scanner-kinetic-progress-fill"
-                            style={{ transform: `scaleX(${scanState.progressPct / 100})` }}
-                          />
-                        </div>
-                        <div className="scanner-kinetic-phases" aria-hidden="true">
-                          {[
-                            { idx: 0, label: '01 PERMUTATIONS' },
-                            { idx: 1, label: '02 DNS / RDAP' },
-                            { idx: 2, label: '03 INFRASTRUCTURE GRAPH' },
-                          ].map((ph) => {
-                            const stateClass =
-                              scanState.activeStepIdx > ph.idx
-                                ? ' is-done'
-                                : scanState.activeStepIdx === ph.idx
-                                  ? ' is-active'
-                                  : '';
-                            return (
-                              <span key={ph.label} className={`scanner-kinetic-phase${stateClass}`}>
-                                {ph.label}
-                              </span>
-                            );
-                          })}
-                        </div>
+                      <div className="scanner-kinetic-progress-bar" aria-hidden="true">
+                        <span
+                          className="scanner-kinetic-progress-fill"
+                          style={{ transform: `scaleX(${scanState.progressPct / 100})` }}
+                        />
+                      </div>
+                      <div className="scanner-kinetic-phases" aria-hidden="true">
+                        {[
+                          { idx: 0, label: '01 PERMUTATIONS' },
+                          { idx: 1, label: '02 DNS / RDAP' },
+                          { idx: 2, label: '03 INFRASTRUCTURE GRAPH' },
+                        ].map((ph) => {
+                          const stateClass =
+                            scanState.activeStepIdx > ph.idx
+                              ? ' is-done'
+                              : scanState.activeStepIdx === ph.idx
+                                ? ' is-active'
+                                : '';
+                          return (
+                            <span key={ph.label} className={`scanner-kinetic-phase${stateClass}`}>
+                              {ph.label}
+                            </span>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -2423,7 +2668,7 @@ export function ProteusLandingSections({
               </div>
             </div>
 
-            {/* Outer Right Flank Telemetry Popup: IP, ASN, TLS / MX & Related Pivots */}
+            {/* Outer Right Flank Borderless Editorial Telemetry: IP, ASN, TLS/MX & Pivots */}
             {outerPopupTelemetry && (
               <aside
                 className="scanner-outer-popup scanner-outer-popup-right"
@@ -2431,37 +2676,52 @@ export function ProteusLandingSections({
                 aria-label="Selected node infrastructure and pivots"
               >
                 <div key={outerPopupTelemetry.key} className="scanner-outer-popup-body">
-                  <dl className="scanner-outer-infra-list">
-                    <div className="scanner-outer-infra-row">
-                      <dt>IP</dt>
-                      <dd>{outerPopupTelemetry.ip}</dd>
+                  <div className="scanner-outer-top-stack">
+                    <div className="scanner-outer-block-label">
+                      Infrastructure · {outerPopupTelemetry.title}
                     </div>
-                    <div className="scanner-outer-infra-row">
-                      <dt>ASN</dt>
-                      <dd>{outerPopupTelemetry.asn}</dd>
-                    </div>
-                    <div className="scanner-outer-infra-row">
-                      <dt>TLS / MX</dt>
-                      <dd>{outerPopupTelemetry.tlsMx}</dd>
-                    </div>
-                    {outerPopupTelemetry.related.length > 0 && (
+
+                    <dl className="scanner-outer-infra-list">
                       <div className="scanner-outer-infra-row">
-                        <dt>Pivots</dt>
-                        <dd className="scanner-outer-pivots">
-                          {outerPopupTelemetry.related.map((rel) => (
-                            <button
-                              key={rel.id}
-                              type="button"
-                              className="scanner-outer-pivot-link"
-                              onClick={() => constellationRef.current?.selectNodeById(rel.id)}
-                            >
-                              {rel.label}
-                            </button>
-                          ))}
-                        </dd>
+                        <dt>IP</dt>
+                        <dd>{outerPopupTelemetry.ip}</dd>
                       </div>
-                    )}
-                  </dl>
+                      <div className="scanner-outer-infra-row">
+                        <dt>Region</dt>
+                        <dd>{outerPopupTelemetry.region}</dd>
+                      </div>
+                      <div className="scanner-outer-infra-row">
+                        <dt>ASN</dt>
+                        <dd>{outerPopupTelemetry.asn}</dd>
+                      </div>
+                      <div className="scanner-outer-infra-row">
+                        <dt>TLS / MX</dt>
+                        <dd>{outerPopupTelemetry.tlsMx}</dd>
+                      </div>
+                      <div className="scanner-outer-infra-row">
+                        <dt>Registrar</dt>
+                        <dd>{outerPopupTelemetry.registrar}</dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  {outerPopupTelemetry.related.length > 0 && (
+                    <div className="scanner-outer-block scanner-outer-pivots-block">
+                      <div className="scanner-outer-block-label">Pivots</div>
+                      <div className="scanner-outer-pivots">
+                        {outerPopupTelemetry.related.map((rel) => (
+                          <button
+                            key={rel.id}
+                            type="button"
+                            className="scanner-outer-pivot-link"
+                            onClick={() => constellationRef.current?.selectNodeById(rel.id)}
+                          >
+                            {rel.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </aside>
             )}
@@ -2473,38 +2733,14 @@ export function ProteusLandingSections({
   return (
     <div className="proteus-landing-flow">
       {previewNode}
-      {/* Chapter 04 — Evidence Architecture: Direct Obsidian Architectural 3D Stage */}
+      {/* Chapter 04 — Evidence Architecture: Scroll-Driven Alternating Obsidian 3D Stage */}
       <section
         id="overview"
         className="proteus-band proteus-band-charcoal"
         aria-label="Evidence Architecture"
       >
         <div className="proteus-band-inner">
-          <Reveal>
-            <div className="proteus-section-head">
-              <div className="proteus-head-direct">
-                <h2 className="proteus-section-title">Evidence Architecture</h2>
-                <p className="proteus-section-sub">
-                  Four deterministic phases from permutation synthesis to registrar takedown.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="studio-btn-obsidian"
-                onClick={onOpenHowItWorks}
-              >
-                <span>Open 3D Walkthrough</span>
-                <ArrowUpRight size={15} className="studio-btn-icon" aria-hidden="true" />
-              </button>
-            </div>
-          </Reveal>
-
-          <Reveal delayMs={60}>
-            <EvidenceArchitectureStage
-              onOpenWalkthrough={onOpenHowItWorks}
-              onStartScan={onSelectScanner}
-            />
-          </Reveal>
+          <EvidenceArchitectureStage onOpenWalkthrough={onOpenHowItWorks} />
         </div>
       </section>
 
