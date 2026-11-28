@@ -1,6 +1,6 @@
 # DIE-01 — Prioritized Gap Register
 
-Overlaps are intentional and do not represent 131 independent implementation tasks: shared root causes include the unwired discovery pipeline (001/005/006/402/406), uncalibrated dual scoring (300-311), absent evidence contracts (411-413), and missing product workflows (401/409/410/418/419). DIE-02 must group symptoms by root cause before promotion decisions. Unique IDs are preserved from the specialized audit tracks. Severity is taken from the source track where present; where a source omitted severity, it was assigned during consolidation from the stated impact (IDs 104/106/111/112/118 and 400-426). Evidence, impact and remediation detail remain in the cited track documents.
+Unique IDs are preserved from the specialized audit tracks. Severity is taken from the source track where present; where a source omitted severity, it was assigned during consolidation from the stated impact (IDs 104/106/111/112/118 and 400-426). Evidence, impact and remediation detail remain in the cited track documents.
 
 Top weaknesses are marked by track ranking; see `DIE_01_CORE_INTELLIGENCE_AUDIT.md` for the ten highest-value priorities and `PROTEUS_INTELLIGENCE_EXCELLENCE_ROADMAP.md` for promotion gates.
 
@@ -21,12 +21,12 @@ Top weaknesses are marked by track ranking; see `DIE_01_CORE_INTELLIGENCE_AUDIT.
 | DIE-GAP-013 | MEDIUM | Live TLS is CT-log metadata only; no fingerprint; staleness threshold 7 d; stale intel excluded from scoring but retained as historical observation. | DIE_01_CAPABILITY_MATRIX.md |
 | DIE-GAP-014 | MEDIUM | Reputation provider selection is mutually exclusive (VirusTotal preferred; URLhaus only fallback) and URLhaus `matched_url_count` is discarded. | DIE_01_CAPABILITY_MATRIX.md |
 | DIE-GAP-015 | MEDIUM | Inspection navigates `http://{domain}` only; failures suppress all form/redirect signals. | DIE_01_CAPABILITY_MATRIX.md |
-| DIE-GAP-016 | MEDIUM | **Partially reconciled:** live public DNS validation still blocked pending authorized domain/TXT permission; Gate A-R executed isolated PostgreSQL migration/RLS/concurrency and controlled-fixture browser E2E successfully (not re-executed during DIE-01). | DIE_01_CAPABILITY_MATRIX.md; CP9_2I_AR_POST_RECOVERY_REVALIDATION_REPORT.md |
+| DIE-GAP-016 | MEDIUM | Domain ownership live verification is blocked pending authorized domain and TXT permission; DB-backed/E2E guarantees not re-executed locally. | DIE_01_CAPABILITY_MATRIX.md |
 | DIE-GAP-017 | LOW | Demo scan id `demo-example-com` bypasses API and renders bundled sample data. | DIE_01_CAPABILITY_MATRIX.md |
 | DIE-GAP-018 | LOW | `bootstrap.py` duplicates an obsolete engine and writes `findings.csv`/`findings.json` at repo root; `demo.py` does the same. | DIE_01_CAPABILITY_MATRIX.md |
 | DIE-GAP-019 | MEDIUM | `build_osint_matrix` hard-codes `OFFLINE FIXTURE` tags and modeled conclusions even when `online=True`; `get_osint_intel` returns modeled "news" only offline. | DIE_01_CAPABILITY_MATRIX.md |
 | DIE-GAP-020 | MEDIUM | Scan creation accepts arbitrary `brand` with no length/charset validation; normalization happens only during generation. | DIE_01_CAPABILITY_MATRIX.md |
-| DIE-GAP-100 | HIGH | **Reconciled:** initial reproduction blocked because raw snapshots were absent from the repo; final DIE-01 reproduced CP9.2A/CP9.2C offline from hash-matching local snapshots (sockets blocked, no writes). No new effectiveness data obtained. | DIE_01_CORE_INTELLIGENCE_AUDIT.md; DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md (reconciliation note) |
+| DIE-GAP-100 | HIGH | Benchmark reproduction blocked: raw datasets absent | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
 | DIE-GAP-101 | HIGH | Generated domains presented as detection recall | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
 | DIE-GAP-102 | HIGH | Small, historical, brand-poor benchmark used as effectiveness evidence | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
 | DIE-GAP-103 | HIGH | CP9.2A/B cohort used for diagnosis then reported as benchmark | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
@@ -44,7 +44,7 @@ Top weaknesses are marked by track ranking; see `DIE_01_CORE_INTELLIGENCE_AUDIT.
 | DIE-GAP-115 | MEDIUM | No per-candidate funnel instrumentation beyond coarse 3-stage attribution | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
 | DIE-GAP-116 | LOW | Synthetic demo outputs at repo root can be mistaken for labeled data | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
 | DIE-GAP-117 | LOW | Dedup keeps one canonical technique label although provenance merges several | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
-| DIE-GAP-118 | MEDIUM | **Resolved:** 411 accepted samples minus one `github.com` benign overlap with CP9.2A = 410 evaluation samples; cp92c JSON keeps the pre-exclusion count. No published metric changes (both denominators yield 0). | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md §3.3 |
+| DIE-GAP-118 | MEDIUM | Independent broader cohort denominator differs between harnesses | DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md |
 | DIE-GAP-200 | MEDIUM | CNAME and SOA records are never queried or stored; alias chains/authoritative metadata invisible | DIE_01_INFORMATION_GATHERING_MATRIX.md |
 | DIE-GAP-201 | MEDIUM | DNS TTL is never captured; cache TTL (300s/60s) is unrelated to record TTL | DIE_01_INFORMATION_GATHERING_MATRIX.md |
 | DIE-GAP-202 | MEDIUM | Raw RCODE not preserved; only a string derived from exception class names/detail | DIE_01_INFORMATION_GATHERING_MATRIX.md |
