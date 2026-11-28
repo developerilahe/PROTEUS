@@ -792,7 +792,7 @@
           "input_bytes": 70284,
           "output_bytes": 0,
           "records": 2001,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -1521,7 +1521,7 @@
           "input_bytes": 1210248,
           "output_bytes": 0,
           "records": 1708,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -2264,7 +2264,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -3010,7 +3010,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -3455,7 +3455,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -3740,7 +3740,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -4485,7 +4485,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -4830,7 +4830,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -5441,7 +5441,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -6187,7 +6187,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -6572,7 +6572,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -7318,7 +7318,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -8061,7 +8061,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -8807,7 +8807,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -9553,7 +9553,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -10298,7 +10298,7 @@
           "input_bytes": 1280532,
           "output_bytes": 0,
           "records": 3709,
-          "runtime_seconds": 0.0,
+          "runtime_seconds": "normalized:platform-dependent",
           "verification_selections": 8
         },
         "limits": {
@@ -11039,6 +11039,7 @@
       "verification_requests_are_live": false
     }
   },
+  "runtime_values_normalized_for_cross_platform_comparison": true,
   "schema": "die05b-strategy-metrics-v1",
   "versions": {
     "benchmark_policy_version": "die05b-benchmark-v1",

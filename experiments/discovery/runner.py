@@ -1234,6 +1234,27 @@ def _module_sha256(module: Any) -> str:
     return hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else ""
 
 
+def _normalize_volatile_metrics(value: Any) -> Any:
+    """Keep cross-platform artifacts deterministic.
+
+    Wall-clock values are measured locally for the performance report but are
+    not stable across CI platforms, so the committed comparison artifact
+    records their presence with a normalized token instead of raw numbers.
+    """
+    if isinstance(value, dict):
+        return {
+            key: (
+                "normalized:platform-dependent"
+                if key in {"runtime_seconds", "cpu_seconds", "wall_seconds"}
+                else _normalize_volatile_metrics(item)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return [_normalize_volatile_metrics(item) for item in value]
+    return value
+
+
 def build_die05b_artifact() -> dict[str, Any]:
     benchmark = run_die05b_benchmark()
     generated_sha = hashlib.sha256(
@@ -1270,7 +1291,7 @@ def build_die05b_artifact() -> dict[str, Any]:
         "generation": dict(benchmark["generation"], generated_sha256=generated_sha),
         "corpus": benchmark["corpus"],
         "configs": benchmark["configs"],
-        "results": benchmark["runs"],
+        "results": _normalize_volatile_metrics(benchmark["runs"]),
         "crowding": benchmark["crowding"],
         "mutation_tests": benchmark["mutations"],
         "benchmark_pass": benchmark["benchmark_pass"],
@@ -1283,6 +1304,7 @@ def build_die05b_artifact() -> dict[str, Any]:
         "production_change": False,
         "rank_49_tuning": False,
         "deterministic_except_module_sha": True,
+        "runtime_values_normalized_for_cross_platform_comparison": True,
         "limitations": [
             "Fully synthetic offline corpus on reserved suffixes; no licensed source, provider, "
             "live network, DNS resolution, Neon or production change is involved.",
