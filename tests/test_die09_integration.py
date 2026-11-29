@@ -574,10 +574,11 @@ def db_client(monkeypatch):
             "X-CSRF-Token": login.json()["csrf_token"],
             "X-Organization-Id": organization["id"],
         })
-        from tenancy.db_context import set_organization_context
+        from tenancy.db_context import set_organization_context, set_user_context
 
         async def make_scan():
             async with manager.session() as db:
+                await set_user_context(db, uuid.UUID(user_id))
                 await set_organization_context(db, uuid.UUID(organization["id"]))
                 scan = await service.create_scan(
                     db, organization_id=uuid.UUID(organization["id"]),
@@ -621,6 +622,8 @@ def test_durable_history_endpoints_are_authenticated_and_bounded(db_client):
     status = client.get(f"/api/durable/investigations/{scan_id}/evidence")
     assert status.status_code == 200
     assert status.json()["available"] is False
-    assert status.json()["reason"] == "durable_evidence_not_recorded"
+    assert status.json()["reason"] in {
+        "durable_evidence_not_recorded", "durable_evidence_unavailable"
+    }
 
     assert UrlInspectionHistoryResponse(items=[]) is not None

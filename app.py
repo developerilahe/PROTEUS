@@ -2003,7 +2003,11 @@ async def inspect_url(
             fields = {
                 "fingerprint": evaluation.infrastructure.tls_fingerprint,
                 "issuer": evaluation.infrastructure.tls_issuer,
-                "san": list(evaluation.infrastructure.tls_sans or []),
+                "san": list(
+                    getattr(evaluation.infrastructure, "tls_sans", None)
+                    or getattr(evaluation.infrastructure, "san_list", None)
+                    or []
+                ),
             }
         elif evidence_type == "WEBSITE_INSPECTION":
             kind = "behavioral"
