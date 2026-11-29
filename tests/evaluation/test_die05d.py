@@ -31,6 +31,19 @@ from experiments.discovery import whoisds as w  # noqa: E402
 ARTIFACTS = _ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts"
 NAMES = exp.ARTIFACT_NAMES
 
+# The real WhoisDS snapshot is internal-use only and lives outside Git. CI is
+# deliberately offline and credential-free, so these tests skip cleanly when
+# that frozen input is not present on the machine.
+_RAW_AVAILABLE = (
+    exp.ZIP_PATH.is_file()
+    and exp.TEXT_PATH.is_file()
+    and exp.APPROVED_TEMP.is_dir()
+)
+pytestmark = pytest.mark.skipif(
+    not _RAW_AVAILABLE,
+    reason="requires the internal WhoisDS snapshot outside Git (offline CI has none)",
+)
+
 
 @pytest.fixture(scope="module")
 def config() -> dict[str, Any]:
