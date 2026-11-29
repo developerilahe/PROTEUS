@@ -1,0 +1,30 @@
+[
+  {
+    "endpoint": "unknown_family",
+    "provider_record_id": "wf-fail-000001",
+    "status": "ok",
+    "result": {"domain": "unsupported.example.com"},
+    "source_metadata": {"provider": "synthetic-whois-freaks-shape"}
+  },
+  {
+    "endpoint": "nrd_sample",
+    "provider_record_id": "wf-fail-000002",
+    "status": "ok",
+    "result": null,
+    "source_metadata": {"provider": "synthetic-whois-freaks-shape"}
+  },
+  {
+    "endpoint": "nrd_sample",
+    "provider_record_id": "wf-fail-000003",
+    "observed_at": "not-a-timestamp",
+    "result": {"domain": "badtime.example.com"},
+    "source_metadata": {"provider": "synthetic-whois-freaks-shape"}
+  },
+  {
+    "endpoint": "reverse_dns",
+    "provider_record_id": "wf-fail-000004",
+    "failure_reason": "SyntheticQuotaExceeded",
+    "result": [],
+    "source_metadata": {"provider": "synthetic-whois-freaks-shape"}
+  }
+]

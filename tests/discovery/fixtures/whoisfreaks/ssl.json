@@ -1,0 +1,32 @@
+[
+  {
+    "endpoint": "ssl",
+    "provider_record_id": "wf-ssl-000001",
+    "observed_at": "2026-11-28T00:00:00Z",
+    "result": {
+      "url": "https://secure.example.net/checkout?session=secret-value",
+      "not_before": "2024-01-01T00:00:00Z",
+      "not_after": "2025-01-01T00:00:00Z",
+      "fingerprint_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "source_metadata": {
+      "provider": "synthetic-whois-freaks-shape",
+      "feed": "ssl-certificate-history"
+    }
+  },
+  {
+    "endpoint": "ssl_certificate",
+    "provider_record_id": "wf-ssl-000002",
+    "observed_at": "2026-11-28T00:00:00Z",
+    "result": {
+      "domain": "active.example.net",
+      "not_before": "2026-01-01T00:00:00Z",
+      "not_after": "2027-01-01T00:00:00Z",
+      "fingerprint_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "source_metadata": {
+      "provider": "synthetic-whois-freaks-shape",
+      "feed": "ssl-certificate-history"
+    }
+  }
+]

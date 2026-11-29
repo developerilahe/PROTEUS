@@ -1,6 +1,6 @@
 # DIE-05B — Discovery Engine Performance Report (Stage 1)
 
-**Status:** documentation only. No code, test, CI, provider account, download, network collection, Neon access or production integration was performed by this document. All figures below are either (a) read from committed artifacts, (b) read from the working tree on **2026-11-29** at `C:\Users\hm\AppData\Local\Temp\opencode\security-restore-main`, or (c) from the two read-only diagnostics recorded in §2–§4. Concurrent implementation work is active: final post-optimization benchmark and test results are **PENDING**. Nothing here claims real-world discovery effectiveness or internet-scale capacity.
+**Status:** documentation / artifact metadata only. No code, test, CI, provider account, download, network collection, live request, Neon access or production integration was performed by this document. All figures below are either (a) read from committed artifacts, (b) read from the working tree on **2026-11-29** at `C:\Users\hm\AppData\Local\Temp\opencode\security-restore-main`, or (c) from read-only diagnostics recorded in §2–§4 and §7. The Stage 2 reporting corrections in §7 supersede the earlier summary wording; they reconcile figures already present in the committed artifacts and do not change any measurement. Nothing here claims real-world discovery effectiveness or internet-scale capacity.
 
 **Governing boundary:** DIE-05 remains **E only** under Gate G3 (`PROTEUS_INTELLIGENCE_EXCELLENCE_ROADMAP.md:17,28`). Production caps are unchanged: 2,000 generated / 8 live requests / 250 retained discovery candidates / 20 inspections / 20 observations.
 
@@ -17,7 +17,7 @@ Source: `docs/intelligence/benchmarks/artifacts/die05a_scaling_metrics.json` (co
 | **10,000** | **16** | **166.1057** | **60.2** | **20,756,199** | **2,294,575** | **0** |
 | 100,000 | 16 | **BLOCKED** | — | — | — | — |
 
-The requested baseline is the last measured row: **10,000 records × 16 brands = 166.1 s (~60 records/s, 20.8 MB peak, 2.29 MB input)**, matching `DIE_05A_IMPLEMENTATION_REPORT.md:27`. 100,000 records were not executed: the legacy adapter enforces `MAX_RECORDS=10000` / `MAX_SNAPSHOT_BYTES` and must not be silently truncated as complete (`die05a_scaling_metrics.json:72-74`).
+The requested baseline is the last measured row: **10,000 records × 16 brands = 166.1057 s (~60.2 records/s, 20,756,199 B traced peak, 2,294,575 B input)**, matching `DIE_05A_IMPLEMENTATION_REPORT.md:27`. This is a full parse → normalize → multi-brand matching workload under `tracemalloc`; it is the DIE-05A figure (166.1 s) and is **not** comparable to the 12.83 s optimized result in §7, which ran only **2,000** records. 100,000 records were not executed by this legacy path: the adapter enforces `MAX_RECORDS=10000` / `MAX_SNAPSHOT_BYTES` and must not be silently truncated as complete (`die05a_scaling_metrics.json:72-74`). The 100k figure that does exist is a bounded **streaming ingestion** result (§7), not matching.
 
 Two interpretation caveats: (1) all timings are **tracemalloc-instrumented wall time**, not uninstrumented throughput (§2); (2) the 16- and 64-brand rows are *non-matching* workloads (fixture names `acmebank-*` vs brand tokens `brand0…`), so they measure exhaustive all-brand scanning with no similarity hits; a match-heavy workload may cost more.
 
@@ -75,11 +75,36 @@ The streaming path permits explicitly configured runs up to 1,000,000 records / 
 - **Stage 1 verdict: design and diagnostic evidence support the optimization; acceptance is PENDING final equivalence, mutation, benchmark and CI results.** Final SHA, test counts and artifacts: `DIE_05B_IMPLEMENTATION_REPORT.md`.
 
 
-## Final measured results (DIE-05B Stage 1)
+## 7. Final measured results and Stage 2 reporting corrections
 
-- Bottleneck: brand representation recomputation (`_brand_terms` 25.28 s / 27.6 s profiled; 32,000 calls) and repeated IDNA/confusable processing, not similarity (1.54 s).
-- Optimization: frozen, hashed brand representations plus sound indexed prefilter; exhaustive reference retained.
-- Comparable workload: `match()` 35.07 s → 1.88 s (18.7×); wall 45.32 s → 12.83 s (3.53×); throughput 44.1 → 155.8 records/s; peak memory ~10 MB; no matching loss (400/400 identical across M1–M4).
-- Streaming: 1k 958.7 rec/s, 10k 1,524.1 rec/s, 100k 1,095.5 rec/s (17.7 MB peak, 50 batches, complete/source-complete, zero truncations). 1M run stopped at 427.3 s after 424,264 records and is explicitly INCOMPLETE; no extrapolation claimed.
-- Artifacts: `die05b_matching_equivalence.json`, `die05b_streaming_metrics.json`, `die05b_strategy_metrics.json`.
+Bottleneck: brand representation recomputation (`_brand_terms` 25.281 s / 27.605 s profiled; 32,000 calls) and repeated IDNA/confusable processing, not lexical similarity (1.543 s). Optimization: frozen, hashed brand representations plus a sound indexed prefilter; exhaustive `match_reference` retained.
+
+### 7.1 Exact matching workload — 2,000 records, not 10,000
+
+From `die05b_matching_equivalence.json`: the optimized `after` measurement is **2,000 records × 16 brands**, wall **12.8335 s**, CPU 10.6406 s, `match()` stage 1.8756 s, **155.8 records/s**, 10,263,094 B traced peak, 680 matches / 971 groups / 1,029 duplicates, 78,306 B serialized. Its like-for-like `before` row is **also 2,000 × 16**: wall **45.3238 s**, `match()` 35.0657 s, **44.1 records/s**. The 18.7× / 3.53× speedups compare those two 2,000-record rows only. Equivalence is 400/400 identical across M1–M4 with zero prefilter false negatives.
+
+Do **not** attach 12.83 s to 10,000 records. The separate 10,000 × 16 matching rows are: DIE-05A `die05a_scaling_metrics.json` **166.1057 s / 60.2 rec/s** (tracemalloc-instrumented), and the `before.10000` diagnostic in `die05b_matching_equivalence.json` **213.9799 s / 46.7 rec/s**. No optimized 10,000-record matching measurement exists.
+
+### 7.2 Two different throughputs — keep them separate
+
+| Mode | Workload | Throughput | Source |
+|---|---|---:|---|
+| Streaming **ingestion** (bounded NDJSON flush, no brand matching) | 100,000 records, 50 batches | **1,095.5 rec/s** (91.2851 s) | `die05b_streaming_metrics.json` `measurements.100000` |
+| Full parse+normalize+**multi-brand matching** (M4, 16 brands) | 2,000 records | **155.8 rec/s** (12.8335 s) | `die05b_matching_equivalence.json` `after` |
+
+The 1k/10k streaming rows are 958.7 / 1,524.1 rec/s respectively. Streaming and matching are different pipelines; neither number substitutes for the other.
+
+### 7.3 Partial 1M accounting — 993 rec/s processed, INCOMPLETE, no extrapolation
+
+`die05b_streaming_metrics.json` `measurements.1000000` records `records_requested=1000000` but `observations_written=424264`, `runtime_seconds=427.3107`, `status=INCOMPLETE`, and an `output_bytes` truncation. Its `records_per_second=2340.2` divides the **requested** 1,000,000 by elapsed time and is not processed throughput. The measured processed rate is **424,264 / 427.3107 = 992.87 ≈ 993 rec/s**. The run is **INCOMPLETE** (not source-complete, `silently_truncated=false`) and no 1M projection is claimed; the only complete large-scale evidence is the 100k row.
+
+### 7.4 Storage amplification
+
+At 100,000 records, input is **15,888,891 B (15.89 MB decimal)** and NDJSON output is **127,266,670 B (127.27 MB decimal)** — a **~8.01× normalized storage amplification** inherent in expanding each source record into a canonical observation. The 1M partial run hit the 512 MiB output ceiling (536,870,912 B), consistent with this ratio.
+
+### 7.5 Artifact/SHA attribution (no false attribution)
+
+Final implementation SHA is `6526d1fb373019d99c71358bf6b5f86021573a35` (current `HEAD`). The DIE-05A re-execution artifact `die05b_die05a_reexecution_9b848509...json` was generated from clean SHA `9b8485093fabaec59758052ba1477e64182bfade` (2026-11-29T02:14:16+04:00) and records hashes of the artifacts present at that time. `die05b_matching_equivalence.json` and `die05b_streaming_metrics.json` are byte-identical to those recorded hashes (last committed at `4e823e40`, carried unchanged through `9b848509`), so they were executed against the earlier implementation and merely carried forward. `die05b_strategy_metrics.json` current SHA-256 (`d3ddbea6…`) **differs** from the hash recorded at `9b848509` (`287a08c1…`): it was generated from the earlier implementation and later normalized at `eb7fcae4` and `6526d1fb`. No artifact is attributed to a SHA it was not executed against. See `die05b_benchmark_metadata.json`.
+
+- Artifacts: `die05b_matching_equivalence.json`, `die05b_streaming_metrics.json`, `die05b_strategy_metrics.json`, `die05b_benchmark_metadata.json`.
 

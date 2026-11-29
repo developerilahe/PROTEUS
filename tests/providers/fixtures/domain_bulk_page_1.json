@@ -1,0 +1,25 @@
+{
+  "_replay": {
+    "status_code": 200,
+    "collected_at": "2026-11-29T00:00:00Z",
+    "headers": {"content-type": "application/json"}
+  },
+  "status": "SUCCESS",
+  "total": 4,
+  "next": "cursor-page-2",
+  "credits_charged": 3,
+  "domains": [
+    {
+      "domain": "bulkone.example.com",
+      "registration_date": "2026-11-28T01:00:00Z",
+      "collected_at": "2026-11-29T00:00:00Z",
+      "source_record_id": "wf-bulk-000001"
+    },
+    {
+      "domain": "bulktwo.example.org",
+      "registration_date": "2026-11-28T02:00:00Z",
+      "collected_at": "2026-11-29T00:00:00Z",
+      "source_record_id": "wf-bulk-000002"
+    }
+  ]
+}

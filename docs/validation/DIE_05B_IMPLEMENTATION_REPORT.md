@@ -1,6 +1,6 @@
 # DIE-05B — Stage 1 Implementation Report
 
-**Status:** documentation only; no code, test, CI, provider, dataset, network or Neon change was made by this document. It records the repository state observed on **2026-11-29** at `C:\Users\hm\AppData\Local\Temp\opencode\security-restore-main`. A concurrent implementation agent is editing code; **final SHA, test counts, benchmark artifacts and G3 decisions are PENDING**. No real-world discovery effectiveness is claimed.
+**Status:** documentation / artifact metadata only; no code, test, CI, provider, dataset, network, live request or Neon change was made by this document. It records the repository state observed on **2026-11-29** at `C:\Users\hm\AppData\Local\Temp\opencode\security-restore-main`. Stage 2 corrections below reconcile already-recorded results (§5, §8) against committed artifacts; they change no measurement. No real-world discovery effectiveness is claimed.
 
 ## 1. SHA / state
 
@@ -8,8 +8,10 @@
 |---|---|
 | Initial SHA (DIE-04 wiring baseline) | `e32f720c019bdd5eac931f70b4b96ea9b166913d` (`DIE_05A_IMPLEMENTATION_REPORT.md:3`) |
 | DIE-05A commit / observed `HEAD` | `9d19b20f8683e199c725370d280b9b01d0fc4043` — "feat: add offline independent domain discovery experiments" (2026-11-29 01:24:02 +0400) |
-| DIE-05B final SHA | **PENDING** — working tree had uncommitted DIE-05B edits at documentation time |
+| DIE-05B final SHA | `6526d1fb373019d99c71358bf6b5f86021573a35` (current `HEAD`, 2026-11-29T05:43:42Z) — supersedes the authoring-time PENDING marker |
 | DIE-05B authored docs | this report plus the four `docs/intelligence/DIE_05B_*.md` files; acquisition package and gap/roadmap status updated |
+| DIE-05A re-execution SHA | `9b8485093fabaec59758052ba1477e64182bfade` — artifact generated from this clean commit, **not** from `6526d1fb` |
+| Earlier implementation SHA | `4e823e40620176e8cb5adf222de65c4616f1c0ac` — origin of `die05b_matching_equivalence.json` / `die05b_streaming_metrics.json` / the strategy artifact; normalization commits `eb7fcae4` and `6526d1fb` followed |
 
 ## 2. Files observed in the working tree (not owned by this document)
 
@@ -35,7 +37,15 @@
 
 ## 5. Benchmarks
 
-Reproduced synthetic baseline from `die05a_scaling_metrics.json`: 10,000 records × 16 brands = **166.1057 s**, 60.2 rec/s, 20,756,199 B traced peak, 2,294,575 B input; 100,000 records blocked by `MAX_RECORDS=10000`. Read-only profiling (2026-11-29) attributed 14.335 s of a 16.960 s cProfile run to repeated `_brand_terms`; tracemalloc A/B showed 15.7936 s traced vs 2.8011 s untraced on 1k×16. In-memory hoist diagnostic: identical scores, 2.4438 s → 0.3965 s (6.16×) untraced. **Final DIE-05B benchmark values and `match` vs `match_reference` equivalence: PENDING.**
+Reproduced synthetic baseline from `die05a_scaling_metrics.json`: 10,000 records × 16 brands = **166.1057 s**, 60.2 rec/s, 20,756,199 B traced peak, 2,294,575 B input; 100,000 records blocked by `MAX_RECORDS=10000`. Read-only profiling (2026-11-29) attributed 14.335 s of a 16.960 s cProfile run to repeated `_brand_terms`; tracemalloc A/B showed 15.7936 s traced vs 2.8011 s untraced on 1k×16. In-memory hoist diagnostic: identical scores, 2.4438 s → 0.3965 s (6.16×) untraced.
+
+**Corrected final benchmark accounting (Stage 2):**
+
+- **Matching workload = 2,000 records × 16 brands, not 10,000.** `die05b_matching_equivalence.json` `after`: wall **12.8335 s**, CPU 10.6406 s, `match()` stage 1.8756 s, **155.8 rec/s**, 10,263,094 B peak. Its like-for-like `before.2000` row: 45.3238 s, `match()` 35.0657 s, 44.1 rec/s (18.7× / 3.53×). The **166.1057 s / 60.2 rec/s** DIE-05A figure is the 10,000 × 16 instrumented full multi-brand matching baseline; the separate `before.10000` diagnostic is 213.9799 s / 46.7 rec/s. No optimized 10,000-record matching run exists. Equivalence: 400/400 identical across M1–M4, zero prefilter false negatives.
+- **Throughputs are different pipelines.** Streaming ingestion: 1k 958.7, 10k 1,524.1, **100k 1,095.5 rec/s** (`die05b_streaming_metrics.json`). Full multi-brand matching: **155.8 rec/s** at 2,000 records. Do not interchange them.
+- **Partial 1M:** `observations_written=424264`, `runtime_seconds=427.3107`. Processed rate = **424,264 / 427.3107 ≈ 993 rec/s**. The artifact's `records_per_second=2340.2` is 1,000,000 **requested** / elapsed and is not processed throughput. Status **INCOMPLETE** (`output_bytes` truncation, `complete=false`, `source_complete=false`, `silently_truncated=false`); **no extrapolation** — only the 100k row is complete.
+- **Storage amplification:** 100k input 15,888,891 B (15.89 MB) → NDJSON output 127,266,670 B (127.27 MB), **~8.01×**.
+- **Attribution:** final implementation `6526d1fb…`; DIE-05A re-execution from clean `9b848509…`; matching/streaming artifacts carried forward unchanged from `4e823e40…`; strategy artifact regenerated/normalized at `eb7fcae4` / `6526d1fb`. Full hashes/timestamps: `docs/intelligence/benchmarks/artifacts/die05b_benchmark_metadata.json`.
 
 ## 6. Tests and CI
 
@@ -56,5 +66,7 @@ Experimental only; synthetic controlled data; no provider activation, download, 
 
 ## Final results and decisions
 
-Implementation SHA: `9b8485093fabaec59758052ba1477e64182bfade`. Benchmark re-execution artifact: `die05b_die05a_reexecution_9b8485093fabaec59758052ba1477e64182bfade.json`. Backend offline suite 1,212 passed, 432 skipped, 8 subtests; discovery 139 passed, 1 skipped; evaluation 110 passed; backend with verified disposable PostgreSQL 100 targeted ownership/browser tests passed; frontend 105 passed / 0 failed / 2 skipped, lint 0, build 0. Stage 1 engineering readiness: PASS WITH LIMITATIONS (1M streaming incomplete; no real data). Stage 2 real observation pilot: BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED. Empirical discovery effectiveness: NOT DEMONSTRATED. Product effectiveness: NOT DEMONSTRATED.
+Final implementation SHA: `6526d1fb373019d99c71358bf6b5f86021573a35`. The DIE-05A re-execution artifact `die05b_die05a_reexecution_9b8485093fabaec59758052ba1477e64182bfade.json` was generated from clean SHA `9b8485093fabaec59758052ba1477e64182bfade` and is **not** an execution against `6526d1fb`. Backend offline suite 1,212 passed, 432 skipped, 8 subtests; discovery 139 passed, 1 skipped; evaluation 110 passed; backend with verified disposable PostgreSQL 100 targeted ownership/browser tests passed; frontend 105 passed / 0 failed / 2 skipped, lint 0, build 0. Stage 1 engineering readiness: PASS WITH LIMITATIONS (1M streaming incomplete at ~993 rec/s processed; no real data). Stage 2 real observation pilot: BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED. Empirical discovery effectiveness: NOT DEMONSTRATED. Product effectiveness: NOT DEMONSTRATED.
+
+Stage 2 reporting corrections (no measurement changes): generation-only D0 has **zero independent observations and no hidden source** (`observed_pool=0`, `by_source={}`); its `observed_entities=18` is frozen-reference overlap. The recorded 2,001 generated entities are the six-brand deduplicated union under a **per-brand** 2,000 cap (read-only re-execution: `[326, 303, 330, 330, 349, 373]` per brand, 10 cross-brand duplicates), with retention separately capped at 250. `NO_THREAT_VERDICT` means **absence of threat classification, not benignness**. Discovered names remain eligible for hard-negative sampling and false-positive burden measurement; the exclusion clause at `DIE_05B_SOURCE_ACQUISITION_APPROVAL_PACKAGE.md:55` is superseded and must be removed by its owner (agent A). Details: `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md` and `die05b_benchmark_metadata.json`.
 

@@ -1,0 +1,17 @@
+[
+  {
+    "endpoint": "reverse_whois",
+    "provider_record_id": "wf-rwhois-000001",
+    "observed_at": "2026-11-27T00:00:00Z",
+    "upstream_record_id": "shared-reverse-query-1",
+    "results": [
+      {"domain": "reverse-one.example.com"},
+      {"domain": "reverse-two.example.com"},
+      {"domain": "reverse-one.example.com"}
+    ],
+    "source_metadata": {
+      "provider": "synthetic-whois-freaks-shape",
+      "feed": "reverse-whois"
+    }
+  }
+]
