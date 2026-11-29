@@ -94,3 +94,6 @@ owner lacks CREATEROLE and therefore could not create the narrow SECURITY
 DEFINER role. Added `deploy/dev/init/03_die07b_role.sh` to the authorized
 superuser bootstrap and wired it into backend CI; the migration remains
 idempotent and now runs with a pre-provisioned role and SET ROLE membership.
+A second CI run exposed that the controlled integration fixture requested the
+uninstalled `pg8000` driver; it now uses the installed `psycopg` driver, with
+9/9 integration tests passing locally against the verified disposable database.

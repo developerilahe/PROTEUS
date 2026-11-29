@@ -71,13 +71,10 @@ NOW = "2026-11-29T00:00:00+00:00"
 DB_PORT = int(os.environ.get("DIE07B_DISPOSABLE_DB_PORT", "55434"))
 
 ARTIFACT_NOTES = (
-    "Harness shims (tests only): (1) core.provider_accounting.text is wrapped to "
-    "rewrite ':limits::jsonb' as CAST(:limits AS jsonb) because SQLAlchemy does "
-    "not bind the double-colon form with pg8000; (2) a datetime-normalizing "
-    "facade adapts the adapter's float clock to ProviderAccountant.reserve(now) "
-    "and namespaces the adapter's global provider|IP request key per controlled "
-    "investigation (the unqualified key collides across tenants). No production "
-    "file is modified."
+    "Historical harness shims are retained for reproducibility but are no "
+    "longer required: the SQL CAST, datetime coercion and per-investigation "
+    "request-key namespacing defects were fixed in production source. The "
+    "synchronous driver used here is psycopg. No live provider request is made."
 )
 
 LITE = {
@@ -363,7 +360,7 @@ def controlled(monkeypatch, tenant):
             )
 
         monkeypatch.setattr(accounting_mod, "text", text_shim)
-        sync_url = tenant.app_url.replace("+asyncpg", "+pg8000", 1)
+        sync_url = tenant.app_url.replace("+asyncpg", "+psycopg", 1)
         accounting_mod.validate_database_url(sync_url)
         accountant = accounting_mod.ProviderAccountant(sync_url)
         accountant.set_organization_context(tenant.org_id)

@@ -10,7 +10,7 @@ path; otherwise an in-process, explicitly non-durable stand-in is used.
 Run:
   PYTHONDONTWRITEBYTECODE=1 python scripts/bench/die07b_benchmark.py \
       --output docs/intelligence/benchmarks/artifacts/die07b_performance.json \
-      [--database-url postgresql+pg8000://...]
+      [--database-url postgresql+psycopg://...]
 """
 from __future__ import annotations
 
