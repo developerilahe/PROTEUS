@@ -1,0 +1,88 @@
+{
+  "candidate_sources": [
+    {
+      "category": "certificate_transparency",
+      "license_status": "UNRESOLVED",
+      "offline_only": true,
+      "source_id": "ct_observation",
+      "status": "CANDIDATE_ONLY"
+    },
+    {
+      "category": "newly_registered_domain",
+      "license_status": "UNRESOLVED",
+      "offline_only": true,
+      "source_id": "nrd_sample",
+      "status": "CANDIDATE_ONLY"
+    },
+    {
+      "category": "passive_dns",
+      "license_status": "UNRESOLVED",
+      "offline_only": true,
+      "source_id": "passive_dns",
+      "status": "CANDIDATE_ONLY"
+    },
+    {
+      "category": "external_threat_report",
+      "license_status": "UNRESOLVED",
+      "offline_only": true,
+      "source_id": "threat_report",
+      "status": "CANDIDATE_ONLY"
+    },
+    {
+      "category": "registry_zone",
+      "license_status": "UNRESOLVED",
+      "offline_only": true,
+      "source_id": "zone_observation",
+      "status": "CANDIDATE_ONLY"
+    }
+  ],
+  "classification": "NO_THREAT_VERDICT",
+  "data_restrictions": {
+    "credential_use": false,
+    "dnsniffer_raw_data_reuse": false,
+    "live_provider_acquisition": false,
+    "neon": false,
+    "production_integration": false,
+    "scoring_or_weight_changes": false
+  },
+  "decision": "NO_SELECTION",
+  "decision_reasons": [
+    "no licensed source for the exact intended use (G3-B not passed)",
+    "no independent label set; precision/recall and incremental labelled coverage UNKNOWN",
+    "equal-budget comparison is synthetic-controlled only, not a production improvement",
+    "no production discovery integration and no lineage/idempotency gate evidence",
+    "DNSniffer raw data reuse not permitted and not used"
+  ],
+  "empirical_status": "BLOCKED",
+  "evidence_artifacts": [
+    "die05c_frozen_config",
+    "die05c_candidate_funnel",
+    "die05c_per_brand_metrics",
+    "die05c_source_ablations",
+    "die05c_scheduler_ablations",
+    "die05c_performance",
+    "die05c_source_selection"
+  ],
+  "frozen_config_sha256": "b64b247e616ea6c56aef602cee333441023f1ab05086bc0a7b60824cab2892bf",
+  "gates": {
+    "G3-B": {
+      "meaning": "source/license approval (licensed source and exact permission cell)",
+      "reason": "all source rights UNRESOLVED; no written exact-use permission",
+      "status": "NOT_PASSED"
+    },
+    "G3-C": {
+      "meaning": "incremental coverage measured with independent labels",
+      "reason": "independent labels blocked; unknown metrics never reported as zero",
+      "status": "NOT_PASSED"
+    },
+    "G4": {
+      "meaning": "equal-budget production improvement (and lineage/idempotency)",
+      "reason": "synthetic equal-budget ablation only; no production improvement measured",
+      "status": "NOT_PASSED"
+    }
+  },
+  "owner_decisions": "PENDING",
+  "policy_version": "die05c-runner-v1",
+  "result_kind": "synthetic",
+  "schema": "die05c-source-selection-v1"
+}

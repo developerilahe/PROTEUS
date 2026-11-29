@@ -1,0 +1,116 @@
+{
+  "artifact": "die05c_correction_record",
+  "checkpoint": "DIE-05C follow-up review of DIE-07C benchmark artifacts",
+  "reviewed_on": "2026-11-29",
+  "scope": "Read-only correction record. No historical artifact is rewritten; values below are transcribed from committed artifacts and qualified, not re-measured.",
+  "verification_method": {
+    "source_sha256": "SHA-256 of committed bytes obtained with 'git cat-file blob HEAD:<path>'. Worktree files use CRLF and hash differently; where an artifact itself records a hash, the recorded value is labelled as reported, not verified.",
+    "repository_head_at_review": "379eaacffb62f15de4345247645a0d4f2abf1661",
+    "relevant_commits": [
+      "9043f0b77179d0b11f133a0e5ab6ddf116137eb2 (browser E2E run HEAD)",
+      "97d5753b (reduced-motion frontend fix)",
+      "379eaacf (browser artifact hash refresh)"
+    ]
+  },
+  "source_sha256": {
+    "docs/intelligence/benchmarks/artifacts/die07c_clean_validation.json": "ec2897601f2de8dbf582cc4960b857da42f00ee4bae453b640ce495d68dda94a",
+    "docs/intelligence/benchmarks/artifacts/die07c_clean_performance.json": "f10250b72a90cda2db69feb06a561683e6959d43d676cb35237f23b42a60316b",
+    "docs/intelligence/benchmarks/artifacts/die07c_browser_e2e.json": "599fd2b8043bc8b49a542e01da56098036369b8aeb6e809b83256a1075b0ac1e",
+    "docs/intelligence/benchmarks/artifacts/die07b_validation.json": "867fb938989770b512e760f9d4aa381e6aa44d5a59d4759726827b1bda4fc4ca",
+    "docs/intelligence/benchmarks/artifacts/die07b_performance.json": "c45e1ed0e0eade1ce3443812347ced902bd7e048716dfc3cf0dc65285d9f2c2a",
+    "docs/intelligence/benchmarks/artifacts/baseline_historical_reproduction.json": "53407b32c85b174b396af147f3e117ad6dade0ae2cba744058adb2ae922f586e",
+    "docs/intelligence/benchmarks/artifacts/die07c_budget_reconciliation.json": "2d3d66e86bcfbc894d7bb586410c8257f93d2409d9b6531da177a7bf0534b26c"
+  },
+  "discrepancies": [
+    {
+      "id": "DIE05C-C1",
+      "topic": "128 concurrent charges vs 32 shared-ledger debits",
+      "source_sha256": "f10250b72a90cda2db69feb06a561683e6959d43d676cb35237f23b42a60316b",
+      "reported": {
+        "before_after_comparison.scenarios.concurrent_scans.die07c.charged_minute_delta": 128,
+        "before_after_comparison.scenarios.concurrent_scans.die07c.provider_calls": 32,
+        "scenarios.concurrent_scans.reconciliation.charged_debits": 32
+      },
+      "verified": "The same committed artifact reports both numbers: a 128 scenario charge delta and 32 ledger-reconciled debits with 32 requests holding reservations and 32 visible reservation rows.",
+      "disposition": "Report 32 as the ledger-reconciled concurrent debit count. 128 is a scenario counter delta and must not be restated as 128 ledger charges.",
+      "status": "PARTIALLY_CORRECTED"
+    },
+    {
+      "id": "DIE05C-C2",
+      "topic": "Zero reservation summary despite visible reservation rows",
+      "source_sha256": "ec2897601f2de8dbf582cc4960b857da42f00ee4bae453b640ce495d68dda94a",
+      "reported": {
+        "before_after_comparison.scenarios.<every scenario>.die07c.reservations": 0
+      },
+      "verified": "All eight before/after scenarios record reservations=0, while the paired performance artifact (SHA-256 f10250b7...) records per-scenario reservation_rows_visible of 3/32/8/8/8/4/8/2 and measured_totals.ledger_reservation_rows_visible=74.",
+      "disposition": "Treat the scenario 'reservations' summary as an unpopulated harness field, not as evidence that no reservation occurred. Ledger rows supersede that summary.",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "DIE05C-C3",
+      "topic": "63 charged vs summary 80",
+      "source_sha256": "f10250b72a90cda2db69feb06a561683e6959d43d676cb35237f23b42a60316b",
+      "reported": {
+        "measured_totals.ledger_delta.windows.{minute,day,month}.charged": 63,
+        "measured_totals.ledger_charged_for_reconciled_requests": 80,
+        "measured_totals.requests_reconciled_to_ledger": 80
+      },
+      "verified": "63 is the charged debit delta in every window (58 succeeded, 4 uncertain, 1 cancelled out of 74 attempted rows). 80 is the count of reconciled request outcomes, not charges; the validation artifact (SHA-256 ec289760...) repeats the same 63/80 pair.",
+      "disposition": "Quote 63 charged debits and 80 reconciled requests separately. '80 charged' is superseded.",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "DIE05C-C4",
+      "topic": "Contradictory shim metadata",
+      "source_sha256": "ec2897601f2de8dbf582cc4960b857da42f00ee4bae453b640ce495d68dda94a",
+      "reported": {
+        "before_after_comparison.baseline_shims_declared": true,
+        "before_after_comparison.clean_shims_declared": true,
+        "shim_scan.shims_required": [],
+        "post_fix_resolution.remaining_harness_shims in die07b_validation.json": "harnesses retain harmless compatibility wrappers"
+      },
+      "verified": "The clean artifacts declare shims on both sides of the comparison while their shim_scan reports no shims required and no monkey-patching, SQL rewriting, timestamp wrapping or key namespacing. The earlier validation artifact explicitly says wrappers remain.",
+      "disposition": "Do not claim a shim-free clean run on this metadata alone; the declaration and the scan disagree.",
+      "status": "UNRESOLVED"
+    },
+    {
+      "id": "DIE05C-C5",
+      "topic": "Baseline SHA mislabelled as implementation SHA",
+      "source_sha256": "53407b32c85b174b396af147f3e117ad6dade0ae2cba744058adb2ae922f586e",
+      "reported": {
+        "die07c_clean_validation.json.implementation_sha": "452529e557a3ee9b9881e88e2fec135aacbd1483",
+        "baseline_historical_reproduction.json.environment.baseline_sha": "8618fcc37b233a6475e05dfc2132dec42cec4dcc"
+      },
+      "verified": "452529e5... is documented elsewhere as the repository HEAD at writing, not an implementation content hash; 8618fcc3... is the DIE-02 baseline/repository SHA. Both are commit identifiers.",
+      "disposition": "Relabel 'implementation_sha' as a repository commit pointer; use the per-file implementation_sha256 maps for implementation hashes. Keep both commit identifiers distinct.",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "DIE05C-C6",
+      "topic": "Browser artifact execution SHA vs final integrated SHA",
+      "source_sha256": "599fd2b8043bc8b49a542e01da56098036369b8aeb6e809b83256a1075b0ac1e",
+      "reported": {
+        "execution_sha256": "ca6f42f6f6ce9fae63388e29525dc2df6b17cf161dccbe9eebb729b4c1434f3e",
+        "git_head_sha": "9043f0b77179d0b11f133a0e5ab6ddf116137eb2",
+        "implementation_sha256_entries": 18,
+        "status": "PASSED"
+      },
+      "verified": "The execution payload belongs to the run at commit 9043f0b7. Commit 379eaacf refreshed implementation_sha256 entries to the final integrated code but left git_head_sha and execution_sha256 pointing at that earlier run. The artifact also recorded an uncaught pageerror ('Cannot access loopGate before initialization') while marked PASSED.",
+      "disposition": "The browser artifact proves a run at 9043f0b7, not at final HEAD 379eaacf. Its PASSED status is superseded for JavaScript-error acceptance until the runtime fix is re-run.",
+      "status": "PARTIALLY_CORRECTED"
+    }
+  ],
+  "corrected_or_superseded": [
+    "Ledger rows supersede zero-valued scenario reservation summaries.",
+    "Charged debits are 63; 80 is reconciled request outcomes and is no longer reported as charges.",
+    "Concurrent ledger debits are 32; the 128 counter delta is not a ledger charge count.",
+    "implementation_sha is a repository commit pointer, not an implementation SHA-256.",
+    "The browser PASSED status is superseded for JS-error acceptance by the DIE-07C loopGate fix."
+  ],
+  "unresolved": [
+    "Why the concurrent scenario counter delta is 128 while the ledger shows 32 debits; no committed artifact reconciles the difference.",
+    "Whether compatibility shims were active in the clean run: declarations and shim_scan contradict each other.",
+    "No committed browser E2E artifact records a full run at final integrated HEAD 379eaacf.",
+    "Line-ending convention differs: reported SHA-256 values in some artifacts are CRLF worktree hashes while committed blobs are LF; both are labelled in this record."
+  ]
+}

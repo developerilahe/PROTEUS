@@ -1,0 +1,4767 @@
+{
+  "arms": {
+    "D2_BASELINE": {
+      "at_k": {
+        "100": {
+          "displacement_vs_baseline": {
+            "denominator": 100,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 100
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.0
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 100,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "k": 100,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 100,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0544069640914037
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.02824858757062147
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 100.0
+            }
+          },
+          "retained": 100,
+          "verification_slots": 8
+        },
+        "20": {
+          "displacement_vs_baseline": {
+            "denominator": 20,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 20
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.0
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 20,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "k": 20,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 20,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.01088139281828074
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.005649717514124294
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 20.0
+            }
+          },
+          "retained": 20,
+          "verification_slots": 8
+        },
+        "250": {
+          "displacement_vs_baseline": {
+            "denominator": 250,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 250
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.0
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 250,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "k": 250,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 250,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.13601741022850924
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.07062146892655367
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 250.0
+            }
+          },
+          "retained": 250,
+          "verification_slots": 8
+        },
+        "50": {
+          "displacement_vs_baseline": {
+            "denominator": 50,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 50
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.0
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 50,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "k": 50,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 50,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.02720348204570185
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.014124293785310734
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 50.0
+            }
+          },
+          "retained": 50,
+          "verification_slots": 8
+        },
+        "8": {
+          "displacement_vs_baseline": {
+            "denominator": 8,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 8
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.0
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 8,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "k": 8,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 8,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "production_relevant": true,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.004352557127312296
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.0022598870056497176
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 8.0
+            }
+          },
+          "retained": 8,
+          "verification_slots": 8
+        }
+      },
+      "definition": "same source-neutral key as the source-contribution arms",
+      "identical_effective_budgets": {
+        "generation": 2000,
+        "inspection": 20,
+        "ip": 4,
+        "observation": 20,
+        "retention": 250,
+        "verification": 8
+      },
+      "identical_union_sha256": "4c21d652fa6e02a3a5788c7356f311f6a5f8432c311f783a6f379972094dee33",
+      "scheduler": "D2_BASELINE",
+      "selected_for_verification": [
+        "lumenpay-official.example",
+        "northstar-official.example",
+        "solara-labs-official.example",
+        "solara-pay-official.example",
+        "vertexpay-official.example",
+        "vortexpay-official.example",
+        "lumen-pay.example",
+        "lumenpay.az"
+      ]
+    },
+    "D3_SOURCE_DIVERSE": {
+      "at_k": {
+        "100": {
+          "displacement_vs_baseline": {
+            "denominator": 100,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 100
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 70,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.7
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 100,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 70,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.7
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 70,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.7
+            },
+            "k": 100,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 170,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 30,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.17647058823529413
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0544069640914037
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.02824858757062147
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 100.0
+            }
+          },
+          "retained": 100,
+          "verification_slots": 8
+        },
+        "20": {
+          "displacement_vs_baseline": {
+            "denominator": 20,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 20
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 12,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.6
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 20,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 12,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.6
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 12,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.6
+            },
+            "k": 20,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 32,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.25
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.01088139281828074
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.005649717514124294
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 20.0
+            }
+          },
+          "retained": 20,
+          "verification_slots": 8
+        },
+        "250": {
+          "displacement_vs_baseline": {
+            "denominator": 250,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 250
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 190,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.76
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 250,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 190,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.76
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 190,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.76
+            },
+            "k": 250,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 440,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 60,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.13636363636363635
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.13601741022850924
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.07062146892655367
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 250.0
+            }
+          },
+          "retained": 250,
+          "verification_slots": 8
+        },
+        "50": {
+          "displacement_vs_baseline": {
+            "denominator": 50,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 50
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 33,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.66
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 50,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 33,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.66
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 33,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.66
+            },
+            "k": 50,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 83,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 17,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.20481927710843373
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.02720348204570185
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.014124293785310734
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 50.0
+            }
+          },
+          "retained": 50,
+          "verification_slots": 8
+        },
+        "8": {
+          "displacement_vs_baseline": {
+            "denominator": 8,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 8
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 4,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.5
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 8,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.5
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.5
+            },
+            "k": 8,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 12,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.3333333333333333
+            },
+            "production_relevant": true,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.004352557127312296
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.0022598870056497176
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 8.0
+            }
+          },
+          "retained": 8,
+          "verification_slots": 8
+        }
+      },
+      "definition": "deterministic round-robin over source_id buckets (generated included), bucket order by (-bucket_size, source_id), members by source-neutral key",
+      "identical_effective_budgets": {
+        "generation": 2000,
+        "inspection": 20,
+        "ip": 4,
+        "observation": 20,
+        "retention": 250,
+        "verification": 8
+      },
+      "identical_union_sha256": "4c21d652fa6e02a3a5788c7356f311f6a5f8432c311f783a6f379972094dee33",
+      "scheduler": "D3_SOURCE_DIVERSE",
+      "selected_for_verification": [
+        "lumen-pay.example",
+        "lumenpay-official.example",
+        "lumenpay.net",
+        "lumenpay3.example",
+        "lumenpay1.example",
+        "lumenpay.az",
+        "northstar-official.example",
+        "northstar.live"
+      ]
+    },
+    "D4_EVIDENCE_AWARE": {
+      "at_k": {
+        "100": {
+          "displacement_vs_baseline": {
+            "denominator": 100,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 100
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 90,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.9
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 100,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 90,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.9
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 90,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.9
+            },
+            "k": 100,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 190,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 10,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.05263157894736842
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0544069640914037
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.02824858757062147
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 100.0
+            }
+          },
+          "retained": 100,
+          "verification_slots": 8
+        },
+        "20": {
+          "displacement_vs_baseline": {
+            "denominator": 20,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 20
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 20,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 1.0
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 20,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "k": 20,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 40,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.01088139281828074
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.005649717514124294
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 20.0
+            }
+          },
+          "retained": 20,
+          "verification_slots": 8
+        },
+        "250": {
+          "displacement_vs_baseline": {
+            "denominator": 250,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 250
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 240,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.96
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 250,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 240,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.96
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 240,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.96
+            },
+            "k": 250,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 490,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 10,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.02040816326530612
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.13601741022850924
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.07062146892655367
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 250.0
+            }
+          },
+          "retained": 250,
+          "verification_slots": 8
+        },
+        "50": {
+          "displacement_vs_baseline": {
+            "denominator": 50,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 50
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 43,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.86
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 50,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 43,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.86
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 43,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.86
+            },
+            "k": 50,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 93,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 7,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.07526881720430108
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.02720348204570185
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.014124293785310734
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 50.0
+            }
+          },
+          "retained": 50,
+          "verification_slots": 8
+        },
+        "8": {
+          "displacement_vs_baseline": {
+            "denominator": 8,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 8
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 8,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 1.0
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 8,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 1.0
+            },
+            "k": 8,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 16,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0
+            },
+            "production_relevant": true,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.004352557127312296
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.0022598870056497176
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 8.0
+            }
+          },
+          "retained": 8,
+          "verification_slots": 8
+        }
+      },
+      "definition": "rank by (-independent lineage count, -M4 relevance, canonical_entity); generated candidates have zero lineages and use the same key",
+      "identical_effective_budgets": {
+        "generation": 2000,
+        "inspection": 20,
+        "ip": 4,
+        "observation": 20,
+        "retention": 250,
+        "verification": 8
+      },
+      "identical_union_sha256": "4c21d652fa6e02a3a5788c7356f311f6a5f8432c311f783a6f379972094dee33",
+      "scheduler": "D4_EVIDENCE_AWARE",
+      "selected_for_verification": [
+        "lumenpay1.test",
+        "lumenpay2.test",
+        "lumenpay3.test",
+        "lumenpay4.test",
+        "lumenpay5.test",
+        "lumenpay6.test",
+        "lumenpay7.test",
+        "lumenpay8.test"
+      ]
+    },
+    "D5_HYBRID": {
+      "at_k": {
+        "100": {
+          "displacement_vs_baseline": {
+            "denominator": 100,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 100
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 4,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.04
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 100,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.04
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 100,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.04
+            },
+            "k": 100,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 100
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 104,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 96,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.9230769230769231
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.0544069640914037
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.02824858757062147
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 100,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 100.0
+            }
+          },
+          "retained": 100,
+          "verification_slots": 8
+        },
+        "20": {
+          "displacement_vs_baseline": {
+            "denominator": 20,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 20
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 4,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.2
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 20,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.2
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 20,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.2
+            },
+            "k": 20,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 20
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 24,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 16,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.6666666666666666
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.01088139281828074
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.005649717514124294
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 20,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 20.0
+            }
+          },
+          "retained": 20,
+          "verification_slots": 8
+        },
+        "250": {
+          "displacement_vs_baseline": {
+            "denominator": 250,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 250
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 4,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.016
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 250,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.016
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 250,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.016
+            },
+            "k": 250,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 250
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 254,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 246,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.968503937007874
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.13601741022850924
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.07062146892655367
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 250,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 250.0
+            }
+          },
+          "retained": 250,
+          "verification_slots": 8
+        },
+        "50": {
+          "displacement_vs_baseline": {
+            "denominator": 50,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 50
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 4,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.08
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 50,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.08
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 50,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.08
+            },
+            "k": 50,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 50
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 54,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 46,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.8518518518518519
+            },
+            "production_relevant": false,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.02720348204570185
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.014124293785310734
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 50,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 50.0
+            }
+          },
+          "retained": 50,
+          "verification_slots": 8
+        },
+        "8": {
+          "displacement_vs_baseline": {
+            "denominator": 8,
+            "denominator_policy": "D2 baseline entities retained at this K",
+            "extra": {
+              "k": 8
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "displacement_vs_baseline",
+            "numerator": 4,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.5
+          },
+          "metrics": {
+            "abstention": {
+              "denominator": 3540,
+              "denominator_policy": "distinct candidates considered by the frozen matcher",
+              "extra": {
+                "k": 8,
+                "stage": "matcher"
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "abstention",
+              "numerator": 1702,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.4807909604519774
+            },
+            "displacement": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "displacement",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.5
+            },
+            "duplicate_inflation": {
+              "denominator": 3709,
+              "denominator_policy": "raw source records for the arm",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "duplicate_inflation",
+              "numerator": 169,
+              "undefined_reason": "",
+              "unit": "source-record",
+              "value": 0.04556484227554597
+            },
+            "incremental_volume": {
+              "denominator": 8,
+              "denominator_policy": "entities retained by the comparison arm at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_volume",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.5
+            },
+            "k": 8,
+            "label_dependent_metrics": {
+              "cost_per_labelled_true_positive": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "cost_per_labelled_true_positive",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "false_positive_burden": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "false_positive_burden",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "incremental_labelled_coverage": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "incremental_labelled_coverage",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_precision": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_precision",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "independent_label_recall": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "independent_label_recall",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              },
+              "novel_brand_count": {
+                "denominator": null,
+                "denominator_policy": "independent, held-out labels are required; denominator is not available",
+                "extra": {
+                  "k": 8
+                },
+                "metric_version": "die05a-metrics-v1",
+                "name": "novel_brand_count",
+                "numerator": null,
+                "status": "UNKNOWN",
+                "undefined_reason": "independent_labels_blocked",
+                "unit": "labelled-entity",
+                "value": null
+              }
+            },
+            "overlap_jaccard": {
+              "denominator": 12,
+              "denominator_policy": "union of the two compared retained sets at this K",
+              "extra": {
+                "comparison_provided": true,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "overlap_jaccard",
+              "numerator": 4,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.3333333333333333
+            },
+            "production_relevant": true,
+            "retention_rate": {
+              "denominator": 1838,
+              "denominator_policy": "distinct matched and deduplicated candidates before ranking",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "retention_rate",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 0.004352557127312296
+            },
+            "source_coverage": {
+              "denominator": 3540,
+              "denominator_policy": "distinct source-population entities of the arm at this K",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "source_coverage",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "source-entity",
+              "value": 0.0022598870056497176
+            },
+            "unfilled_slots": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "counted_as_false_positive": false,
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "unfilled_slots",
+              "numerator": 0,
+              "undefined_reason": "",
+              "unit": "requested-slot",
+              "value": 0.0
+            },
+            "volume": {
+              "denominator": null,
+              "denominator_policy": "count; no ratio denominator",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "volume",
+              "numerator": 8,
+              "undefined_reason": "",
+              "unit": "candidate-entity",
+              "value": 8.0
+            }
+          },
+          "retained": 8,
+          "verification_slots": 8
+        }
+      },
+      "definition": "reserve four slots for evidence-backed candidates by evidence-aware key, then fill by source-neutral key; duplicates removed deterministically",
+      "identical_effective_budgets": {
+        "generation": 2000,
+        "inspection": 20,
+        "ip": 4,
+        "observation": 20,
+        "retention": 250,
+        "verification": 8
+      },
+      "identical_union_sha256": "4c21d652fa6e02a3a5788c7356f311f6a5f8432c311f783a6f379972094dee33",
+      "scheduler": "D5_HYBRID",
+      "selected_for_verification": [
+        "lumenpay1.test",
+        "lumenpay2.test",
+        "lumenpay3.test",
+        "lumenpay4.test",
+        "lumenpay-official.example",
+        "northstar-official.example",
+        "solara-labs-official.example",
+        "solara-pay-official.example"
+      ]
+    }
+  },
+  "classification": "NO_THREAT_VERDICT",
+  "data_kind": "SYNTHETIC_CONTROLLED",
+  "frozen_config_sha256": "b64b247e616ea6c56aef602cee333441023f1ab05086bc0a7b60824cab2892bf",
+  "held_out_labels_used_in_selection": false,
+  "label_dependent_metrics": {
+    "cost_per_labelled_true_positive": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "cost_per_labelled_true_positive",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "false_positive_burden": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "false_positive_burden",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "incremental_labelled_coverage": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "incremental_labelled_coverage",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "independent_label_precision": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "independent_label_precision",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "independent_label_recall": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "independent_label_recall",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "novel_brand_count": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "novel_brand_count",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    }
+  },
+  "policy_version": "die05c-runner-v1",
+  "schema": "die05c-scheduler-ablations-v1",
+  "selection_projection": "entity, source_id, origin, M4 relevance, evidence lineage count",
+  "union_entities": 3540,
+  "union_sha256": "4c21d652fa6e02a3a5788c7356f311f6a5f8432c311f783a6f379972094dee33"
+}

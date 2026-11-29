@@ -1,0 +1,210 @@
+{
+  "brand_profiles": {
+    "brand_ids": [
+      "northstar",
+      "lumenpay",
+      "vertexpay",
+      "vortexpay",
+      "solara_pay",
+      "solara_labs"
+    ],
+    "count": 6,
+    "sha256": "a6ab9ed09214527236926c0825ef2d1ef7049cf3ced0406d941b36762c6fc49d"
+  },
+  "budgets": {
+    "budget_limits": {
+      "max_brands": 64,
+      "max_candidates": 250,
+      "max_input_bytes": 1000000,
+      "max_output_bytes": 2000000,
+      "max_records": 20000,
+      "max_runtime_seconds": 30.0,
+      "max_verification_selections": 8
+    },
+    "effective": {
+      "generation": 2000,
+      "inspection": 20,
+      "ip": 4,
+      "observation": 20,
+      "retention": 250,
+      "verification": 8
+    },
+    "ranking_depths_do_not_raise_budgets": true
+  },
+  "cutoffs": {
+    "future_timestamp": "2026-12-15T00:00:00Z",
+    "snapshot_cutoff": "2026-11-30T00:00:00Z",
+    "window_start": "2026-11-01T00:00:00Z"
+  },
+  "data_kinds": [
+    "SYNTHETIC_CONTROLLED",
+    "PERMITTED_HISTORICAL_REGRESSION"
+  ],
+  "dataset_versions": {
+    "corpus_sha256": "11be73147a4890f2e57e4e3748ac1fcada816b409a443600d70568b289305dbe",
+    "data_kind": "SYNTHETIC_CONTROLLED",
+    "observation_records": 1708,
+    "observation_records_sha256": "cc492ab607eb51625fc81d065c16e8eda8a06c0895bd747b823074d5ca6fe6fe",
+    "unique_observed_entities": 1587
+  },
+  "freeze_order": [
+    "freeze_config",
+    "assert_frozen_hash",
+    "evaluate",
+    "write_artifacts"
+  ],
+  "freeze_precedes_evaluation": true,
+  "generator": {
+    "max_candidates": 2000,
+    "population_count": 2001,
+    "population_sha256": "ea2edb718c8f196c3d2e9aea9e19ea99df5bfd0f58fb0b59b4b3ee64eb2758e4"
+  },
+  "identity_layers": [
+    "raw_records",
+    "observations",
+    "canonical_hostnames",
+    "icann_registrable_domains",
+    "hosted_tenants",
+    "urls"
+  ],
+  "matcher": {
+    "fingerprint": "327de406fc1bba99d84241fe0376980aba1ca535fbff169d56c09b29128ab096",
+    "path": "experiments.discovery.brand_matching.match (sound prefilter)",
+    "reference_cross_check": "experiments.discovery.brand_matching.match_reference",
+    "strategies": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+    ],
+    "strategy": "M4"
+  },
+  "metric_definitions": {
+    "denominator_policies": {
+      "abstention": "distinct candidates considered by the frozen matcher",
+      "displacement": "entities retained by the comparison arm at this K",
+      "duplicate_inflation": "raw source records for the arm",
+      "incremental_volume": "entities retained by the comparison arm at this K",
+      "overlap_jaccard": "union of the two compared retained sets at this K",
+      "retention_rate": "distinct matched and deduplicated candidates before ranking",
+      "source_coverage": "distinct source-population entities of the arm at this K",
+      "unfilled_slots": "requested offline ranking depth K",
+      "volume": "count; no ratio denominator"
+    },
+    "diagnostic_k_values": [
+      20,
+      50,
+      100,
+      250
+    ],
+    "k_values": [
+      8,
+      20,
+      50,
+      100,
+      250
+    ],
+    "label_dependent": [
+      "independent_label_precision",
+      "independent_label_recall",
+      "incremental_labelled_coverage",
+      "cost_per_labelled_true_positive",
+      "false_positive_burden",
+      "novel_brand_count"
+    ],
+    "measured": [
+      "source_coverage",
+      "overlap_jaccard",
+      "volume",
+      "retention_rate",
+      "displacement",
+      "abstention",
+      "unfilled_slots",
+      "incremental_volume",
+      "duplicate_inflation"
+    ],
+    "production_relevant_k": 8,
+    "unfilled_slots_are_false_positives": false
+  },
+  "partition": {
+    "held_out_labels_present": false,
+    "salt": "die05c-synthetic-partition-v1",
+    "scope": "synthetic controlled corpus only; no external cohort"
+  },
+  "policy_version": "die05c-config-v1",
+  "restrictions": {
+    "credential_use": false,
+    "dnsniffer_raw_data_reuse": false,
+    "live_provider_acquisition": false,
+    "neon": false,
+    "production_integration": false,
+    "scoring_or_weight_changes": false
+  },
+  "scheduler": {
+    "scheduling_arms": [
+      "D2_BASELINE",
+      "D3_SOURCE_DIVERSE",
+      "D4_EVIDENCE_AWARE",
+      "D5_HYBRID"
+    ],
+    "source_contribution_arms": [
+      "D0_GENERATION_ONLY",
+      "D1_OBSERVATION_ONLY",
+      "D2_UNION"
+    ],
+    "source_neutral_representation": "All candidates, generated or observed, are scored by the frozen M4 matcher on their canonical entity and ranked by (-score, canonical_entity). Generator weights, observation-origin bonuses, relevance labels and held-out data are never ranking inputs. A scheduler that cannot rank a source type uses this same key for that type; no arm receives a stronger scheduler.",
+    "tie_break": "canonical_entity ascending",
+    "use_held_out_labels_in_selection": false
+  },
+  "schema": "die05c-frozen-config-v1",
+  "sha256": "b64b247e616ea6c56aef602cee333441023f1ab05086bc0a7b60824cab2892bf",
+  "versions": {
+    "budget_policy_version": "die05a-budgets-v1",
+    "corpus_policy_version": "die05b-corpus-v1",
+    "generation": {
+      "brands": [
+        "northstar.example",
+        "lumenpay.example",
+        "vertexpay.example",
+        "vortexpay.example",
+        "solara-pay.example",
+        "solara-labs.example"
+      ],
+      "context_candidate_cap": 24,
+      "function": "core.permutations.generate",
+      "global_candidate_cap": 2000,
+      "max_candidates_requested": 2000,
+      "module": "core.permutations",
+      "rank_by_similarity": false,
+      "signature": "(brand: 'str', max_candidates: 'int' = 2000, *, rank_by_similarity: 'bool' = False) -> 'list[Candidate]'",
+      "source_sha256": "9a8406ed77d6cde0aa9bd66d0190a4a52aa0dc55dc8358dbf3a3ecf601369cbb",
+      "technique_candidate_cap": 250,
+      "technique_count": 18,
+      "techniques": [
+        "brand_abbreviation",
+        "brand_geography",
+        "brand_service",
+        "brand_typo_keyword",
+        "character_insertion",
+        "character_omission",
+        "character_repetition",
+        "character_substitution",
+        "character_transposition",
+        "combosquatting",
+        "homoglyph",
+        "homoglyph_context",
+        "hyphenation",
+        "idn_punycode",
+        "prefix_addition",
+        "subdomain_impersonation",
+        "suffix_addition",
+        "tld_substitution"
+      ],
+      "tld_candidate_cap": 32
+    },
+    "matching_algorithm_fingerprint": "327de406fc1bba99d84241fe0376980aba1ca535fbff169d56c09b29128ab096",
+    "matching_version": "die05b-matching-v1",
+    "metric_version": "die05a-metrics-v1",
+    "runner_policy_version": "die05a-runner-v1"
+  }
+}

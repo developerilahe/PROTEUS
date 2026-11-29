@@ -259,6 +259,10 @@ export interface EvidenceObservationDto {
   independence?: string;
   error_class?: string | null;
   freshness?: string;
+  /** DIE-07C: observation-level lineage; absent for legacy observations. */
+  license_ref?: string | null;
+  attribution?: string | null;
+  data_use_restrictions?: string[] | null;
 }
 
 export interface EvidenceCorrelationDto {

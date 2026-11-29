@@ -57,11 +57,30 @@ IPINFO_LITE_ATTRIBUTION = (
     "(https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/."
 )
 _IPINFO_MARKER = "ipinfo"
+# Conditions already verified for IPinfo Lite in core/providers/policy.py. They
+# are derived from the explicit licence identifier, never from a provider name.
+IPINFO_LITE_DATA_USE_RESTRICTIONS: tuple[str, ...] = (
+    "ATTRIBUTION_REQUIRED",
+    "SHARE_ALIKE_SA_4.0",
+)
 _IP_LABEL_KEYS = frozenset({
     "ip", "asn", "asn_org", "as_name", "asn_domain", "as_domain",
     "country", "country_code", "continent", "source", "observed_at",
     "collected_at", "license_ref", "attribution", "provenance",
 })
+
+
+def _data_use_restrictions(
+    license_ref: str | None, explicit: Any = None
+) -> tuple[str, ...]:
+    """Read explicit restrictions; otherwise reduce the verified licence id."""
+    if explicit:
+        values = explicit if isinstance(explicit, (list, tuple, set)) else (explicit,)
+        return tuple(dict.fromkeys(str(item) for item in values if item))
+    marker = str(license_ref or "").lower()
+    if "-by-sa" in marker:
+        return IPINFO_LITE_DATA_USE_RESTRICTIONS
+    return ()
 
 _UNVERIFIED_ORG = "unverified: IP registration name is not an ASN organization"
 _UNVERIFIED_COUNTRY = "unverified: IP registration country is not a physical server location"
@@ -127,6 +146,8 @@ class ProviderIpLabels:
     collected_at: str | None = None
     license_ref: str | None = None
     attribution: str | None = None
+    content_fingerprint: str | None = None
+    data_use_restrictions: tuple[str, ...] = ()
 
 
 def provider_labels_from(value: Any) -> ProviderIpLabels | None:
@@ -140,7 +161,7 @@ def provider_labels_from(value: Any) -> ProviderIpLabels | None:
     provenance = _read(value, "provenance")
     record = _read(value, "record")
     source = (
-        _read(value, "source", "provider_id", "upstream_source")
+        _read(value, "source", "provider_id", "upstream_source", "source_id")
         or ("ipinfo:lite" if record is not None else None)
     )
     license_ref = (
@@ -152,6 +173,12 @@ def provider_labels_from(value: Any) -> ProviderIpLabels | None:
         or _read(record, "attribution")
     )
     is_ipinfo = _IPINFO_MARKER in str(source or "").lower()
+    resolved_license = license_ref or (IPINFO_LITE_LICENSE_REF if is_ipinfo else None)
+    explicit_restrictions = (
+        _read(value, "data_use_restrictions")
+        or _read(provenance, "data_use_restrictions")
+        or _read(record, "data_use_restrictions")
+    )
     return ProviderIpLabels(
         ip=_read(value, "ip") or _read(record, "ip"),
         source=source,
@@ -177,8 +204,12 @@ def provider_labels_from(value: Any) -> ProviderIpLabels | None:
         ),
         observed_at=_read(value, "observed_at", "provider_observed_at"),
         collected_at=_read(value, "collected_at", "provider_collected_at"),
-        license_ref=license_ref or (IPINFO_LITE_LICENSE_REF if is_ipinfo else None),
+        license_ref=resolved_license,
         attribution=attribution or (IPINFO_LITE_ATTRIBUTION if is_ipinfo else None),
+        content_fingerprint=(
+            _read(value, "content_fingerprint") or _read(record, "content_fingerprint")
+        ),
+        data_use_restrictions=_data_use_restrictions(resolved_license, explicit_restrictions),
     )
 
 
@@ -379,6 +410,53 @@ def _observation(
             outcome.reason_code
         ),
         current_observation_credit=False,
+    )
+
+
+def _provider_label_observation(
+    *, address: str, labels: ProviderIpLabels, collected_at: str
+) -> EvidenceObservation:
+    """Normalize explicitly supplied provider labels as one observation.
+
+    Only projected label values are summarized; no raw provider body is stored.
+    IPinfo Lite supplies no observation time, so it stays unknown and never
+    earns current-observation credit.
+    """
+    parts: list[str] = []
+    for label, name in (
+        ("ASN", "asn"),
+        ("ASN organization", "asn_org"),
+        ("ASN domain", "asn_domain"),
+        ("country code", "country_code"),
+        ("country", "country"),
+        ("continent", "continent"),
+    ):
+        value = getattr(labels, name, None)
+        if value:
+            parts.append(f"{label}={value}")
+    summary = "; ".join(parts)
+    if summary:
+        summary += " (observation time unknown)"
+    source = labels.source or "unknown"
+    return make_observation(
+        domain=address,
+        evidence_type=EvidenceType.IP_INFRASTRUCTURE,
+        dimension=VerificationDimension.DNS,
+        provider_id=source.split(":")[0],
+        upstream_source=source,
+        observed_at=labels.observed_at,
+        collected_at=labels.collected_at or collected_at,
+        polarity=EvidencePolarity.POSITIVE,
+        value=summary[:256] or None,
+        status=CollectionStatus.OBSERVED,
+        observation_identity=labels.content_fingerprint,
+        provenance=Provenance.PROVIDER_REPORTED,
+        entity_scope=EntityScope.IP_ADDRESS,
+        scope_key=address,
+        current_observation_credit=False,
+        license_ref=labels.license_ref,
+        attribution=labels.attribution,
+        data_use_restrictions=labels.data_use_restrictions,
     )
 
 
@@ -720,6 +798,23 @@ def project_infrastructure(
             "semantics": "different fields; not reconciled",
         })
 
+    provider_observations: tuple[EvidenceObservation, ...] = ()
+    address = primary.address if primary is not None else (labels.ip if labels else None)
+    if (
+        labels is not None
+        and address
+        and any((
+            labels.asn, labels.asn_org, labels.asn_domain, labels.country,
+            labels.country_code, labels.continent, labels.license_ref,
+            labels.attribution,
+        ))
+    ):
+        provider_observations = (
+            _provider_label_observation(
+                address=address, labels=labels, collected_at=collected
+            ),
+        )
+
     field_basis = (
         ("asn", asn_basis),
         ("asn_org", asn_basis),
@@ -737,7 +832,10 @@ def project_infrastructure(
         country_code=registration_country,  # legacy key: registration country only
         netblock=value("registration_range", "netblock"),
         rdns=value("primary_ptr", "rdns"),
-        observations=tuple(item for row in projected for item in row.observations),
+        observations=(
+            tuple(item for row in projected for item in row.observations)
+            + provider_observations
+        ),
         ip=primary.address if primary is not None else None,
         ip_version=primary.version if primary is not None else None,
         network_registration_name=registration_name,

@@ -40,6 +40,10 @@ import core.resolver as resolver_mod
 import tenancy.rate_limit as tenancy_rate_limit
 import tests.conftest as root_conftest
 from auth.service import create_user
+from core.enrichment.infrastructure import (
+    IPINFO_LITE_ATTRIBUTION,
+    IPINFO_LITE_LICENSE_REF,
+)
 from core.enrichment.models import (
     DnsEnrichment,
     IpInfrastructure,
@@ -48,8 +52,10 @@ from core.enrichment.models import (
     NetworkRegistration,
     Registration,
 )
+from core.intelligence.adapters import observations_from_enrichment
 from core.providers import ipinfo as ipinfo_mod
 from core.providers.orchestration import IpinfoProviderEnricher
+from core.schemas import EvidenceObservationSchema
 from playwright.sync_api import sync_playwright
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
@@ -273,6 +279,7 @@ def _write_artifact(state: dict[str, Any], status: str, not_run: list[str] | Non
         "api_events": state.get("api_events", []),
         "api_summaries": state.get("api_summaries", {}),
         "browser_events": state.get("browser_events", []),
+        "browser_error_assessment": state.get("browser_error_assessment", {}),
         "timings_ms": state.get("timings_ms", {}),
         "blocked_external_browser_requests": state.get("blocked_external_browser_requests", []),
         "blocked_external_socket_attempts": state.get("blocked_external_socket_attempts", []),
@@ -326,6 +333,7 @@ def _write_artifact(state: dict[str, Any], status: str, not_run: list[str] | Non
         "api_events": state.get("api_events", []),
         "api_summaries": state.get("api_summaries", {}),
         "browser_events": state.get("browser_events", []),
+        "browser_error_assessment": state.get("browser_error_assessment", {}),
         "timings_ms": state.get("timings_ms", {}),
         "blocked_external_browser_requests": state.get("blocked_external_browser_requests", []),
         "blocked_external_socket_attempts": state.get("blocked_external_socket_attempts", []),
@@ -453,6 +461,40 @@ def _attach_events(page: Any, state: dict[str, Any], label: str) -> None:
     page.on("response", on_response)
     page.on("console", on_console)
     page.on("pageerror", on_page_error)
+
+
+def _unexpected_browser_errors(state: dict[str, Any]) -> list[dict[str, Any]]:
+    """Separate real JavaScript failures from intentionally provoked responses.
+
+    Allowed: pre-session 401s, loopback-routing aborts (net::ERR_FAILED) and a
+    foreign tenant's denied scan request. A pageerror is never expected: an
+    uncaught exception is a defect even if the surrounding workflow still
+    completes (see the DIE-07C loopGate TDZ regression).
+    """
+    foreign_denied = any(
+        event["context"] == "foreign"
+        and f"/scan/" in event["path"]
+        and event["status"] in (403, 404)
+        for event in state["api_events"]
+    )
+    unexpected: list[dict[str, Any]] = []
+    for event in state["browser_events"]:
+        if event.get("type") == "pageerror":
+            unexpected.append(event)
+            continue
+        if event.get("type") != "console" or event.get("level") != "error":
+            continue
+        text = str(event.get("text", "")).lower()
+        if "401 (unauthorized)" in text or "net::err_failed" in text:
+            continue
+        if (
+            "404 (not found)" in text
+            and event.get("context") == "foreign"
+            and foreign_denied
+        ):
+            continue
+        unexpected.append(event)
+    return unexpected
 
 
 def _block_external(route: Any, state: dict[str, Any], label: str) -> None:
@@ -999,6 +1041,24 @@ def test_die07c_browser_e2e(harness: Any) -> None:
         state["screenshots"].append("die07c_browser_foreign_denied.png (denial status; sanitized)")
         _record(state, "browser", "foreign_tenant_denial_confirmed", scan_id=scan_id)
 
+        unexpected_errors = _unexpected_browser_errors(state)
+        state["browser_error_assessment"] = {
+            "pageerror_count": sum(
+                1 for item in state["browser_events"] if item.get("type") == "pageerror"
+            ),
+            "console_error_count": sum(
+                1 for item in state["browser_events"]
+                if item.get("type") == "console" and item.get("level") == "error"
+            ),
+            "unexpected": unexpected_errors,
+        }
+        _check(
+            state,
+            "no_unexpected_browser_javascript_errors",
+            not unexpected_errors,
+            f"browser_events={len(state['browser_events'])}, unexpected={unexpected_errors}",
+        )
+
         blocked = state["blocked_external_browser_requests"]
         _check(
             state,
@@ -1029,3 +1089,78 @@ def test_die07c_browser_e2e(harness: Any) -> None:
         assert not failed_checks, (
             "DIE-07C browser E2E found unresolved gaps: " + ", ".join(failed_checks)
         )
+
+
+def test_observation_lineage_via_controlled_resolver(monkeypatch) -> None:
+    """Resolver -> normalized evidence -> API DTO, with controlled transports only.
+
+    This is the non-browser half of the DIE-07C provenance gap: provider labels
+    must appear as normalized observations, not only in flat display facts.
+    """
+    transport = ControlledTransport(LITE)
+    dns = ControlledDNS()
+    infra = ControlledInfrastructure()
+    adapter = ipinfo_mod.IpinfoLiteAdapter(
+        enabled=True,
+        owner_authorization=OWNER_AUTHORIZATION,
+        transport=transport,
+        accountant=None,
+        account_request_ceiling=4,
+        environment="experimental",
+    )
+    inner = IpinfoProviderEnricher(enabled=True)
+    inner.enabled = True
+    inner._adapter = adapter
+    enricher = RecordingEnricher(inner)
+
+    monkeypatch.setattr(resolver_mod, "lookup_dns", dns)
+    monkeypatch.setattr(resolver_mod, "lookup_rdap", lambda *a, **k: LookupResult(
+        LookupStatus.FOUND,
+        data=Registration(registrar="Controlled Registrar", registration_date=NOW),
+        source="RDAP:controlled", checked_at=NOW,
+    ))
+    monkeypatch.setattr(resolver_mod, "lookup_certificates", lambda *a, **k: LookupResult(
+        LookupStatus.NO_RECORDS, source="CT:controlled", checked_at=NOW
+    ))
+    monkeypatch.setattr(resolver_mod, "lookup_reputation", lambda *a, **k: LookupResult(
+        LookupStatus.NO_RECORDS, source="Reputation:controlled", checked_at=NOW
+    ))
+    monkeypatch.setattr(resolver_mod, "lookup_ip", infra.lookup_ip)
+
+    resolver = resolver_mod.DynamicResolver(
+        "unused-fixtures.json", online=True, provider_enricher=enricher
+    )
+    facts, enrichment = resolver.resolve("example.com", "example.com")
+    assert facts is not None and transport.calls and dns.calls and infra.calls
+
+    observations = observations_from_enrichment(
+        "example.com", enrichment=enrichment, facts=facts, collected_at=NOW
+    )
+    provider_observations = [
+        obs for obs in observations if obs.provider_id == "ipinfo"
+    ]
+    assert len(provider_observations) == 1
+    obs = provider_observations[0]
+    assert obs.license_ref == IPINFO_LITE_LICENSE_REF
+    assert IPINFO_LITE_ATTRIBUTION in (obs.attribution or "")
+    assert obs.data_use_restrictions == ("ATTRIBUTION_REQUIRED", "SHARE_ALIKE_SA_4.0")
+    assert obs.observed_at is None  # Lite never supplies an observation time
+    assert obs.provenance.value == "PROVIDER_REPORTED"
+    assert obs.current_observation_credit is False
+    assert obs.evidence_type.value == "IP_INFRASTRUCTURE"
+    assert not any("NO_THREAT_VERDICT" in str(item.value) for item in observations)
+
+    payload = obs.to_dict()
+    dto = EvidenceObservationSchema.from_observation(obs).model_dump(mode="json")
+    for key in ("license_ref", "attribution", "data_use_restrictions"):
+        assert dto[key] == payload[key]
+    # Serialization round trip through the API schema is lossless.
+    assert EvidenceObservationSchema.model_validate(dto).model_dump(mode="json") == dto
+    # Legacy observations keep empty lineage rather than invented attribution.
+    native = next(item for item in observations if item.provider_id != "ipinfo")
+    assert native.to_dict()["license_ref"] is None
+    assert native.to_dict()["data_use_restrictions"] == []
+    # Flat display facts remain unchanged and still carry the explicit lineage.
+    facts_dto = app_module._to_dns_facts_schema(facts)
+    assert facts_dto.license_ref == IPINFO_LITE_LICENSE_REF
+    assert IPINFO_LITE_ATTRIBUTION in (facts_dto.attribution or "")

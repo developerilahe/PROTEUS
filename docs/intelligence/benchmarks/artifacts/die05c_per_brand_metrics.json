@@ -1,0 +1,767 @@
+{
+  "brands": {
+    "lumenpay": {
+      "abstention": {
+        "denominator": 285,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "abstention",
+        "numerator": 63,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.22105263157894736
+      },
+      "brand_profile_sha256": "9087ce850f5e83132fe80f53a744013c8e3235c2e7708a8ec27d2285e9e8f940",
+      "candidate_volume": 285,
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "lumenpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "lumenpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "lumenpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "lumenpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "lumenpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "lumenpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "note": "relevant_fixture_entities are synthetic controlled reference labels from the frozen corpus, NOT independent held-out labels; they are never used for precision/recall or selection",
+      "relevant_fixture_entities": 196,
+      "source_coverage_at_8": {
+        "denominator": 285,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "source_coverage_at_8",
+        "numerator": 2,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.007017543859649123
+      }
+    },
+    "northstar": {
+      "abstention": {
+        "denominator": 287,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "abstention",
+        "numerator": 66,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.22996515679442509
+      },
+      "brand_profile_sha256": "1d4335e03b16757c464eefaf82825b120b484daf844d48781384fe1e0dd36f56",
+      "candidate_volume": 287,
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "northstar"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "northstar"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "northstar"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "northstar"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "northstar"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "northstar"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "note": "relevant_fixture_entities are synthetic controlled reference labels from the frozen corpus, NOT independent held-out labels; they are never used for precision/recall or selection",
+      "relevant_fixture_entities": 196,
+      "source_coverage_at_8": {
+        "denominator": 287,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "source_coverage_at_8",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.003484320557491289
+      }
+    },
+    "solara_labs": {
+      "abstention": {
+        "denominator": 287,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "abstention",
+        "numerator": 66,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.22996515679442509
+      },
+      "brand_profile_sha256": "73193fd652c49c3080c4a81be936708d780e3adfd492ec3689b8dfbd101d054d",
+      "candidate_volume": 287,
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_labs"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_labs"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_labs"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_labs"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_labs"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_labs"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "note": "relevant_fixture_entities are synthetic controlled reference labels from the frozen corpus, NOT independent held-out labels; they are never used for precision/recall or selection",
+      "relevant_fixture_entities": 196,
+      "source_coverage_at_8": {
+        "denominator": 287,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "source_coverage_at_8",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.003484320557491289
+      }
+    },
+    "solara_pay": {
+      "abstention": {
+        "denominator": 288,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "abstention",
+        "numerator": 67,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.2326388888888889
+      },
+      "brand_profile_sha256": "c4fa6ef551053654cb9ec5a521023e45cfd083cfd852da39dcbee223bc0de396",
+      "candidate_volume": 288,
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_pay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_pay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_pay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_pay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_pay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "solara_pay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "note": "relevant_fixture_entities are synthetic controlled reference labels from the frozen corpus, NOT independent held-out labels; they are never used for precision/recall or selection",
+      "relevant_fixture_entities": 196,
+      "source_coverage_at_8": {
+        "denominator": 288,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "source_coverage_at_8",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.003472222222222222
+      }
+    },
+    "vertexpay": {
+      "abstention": {
+        "denominator": 288,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "abstention",
+        "numerator": 104,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.3611111111111111
+      },
+      "brand_profile_sha256": "3a8eef13808170ed671aabaf442bd7dc70e14b3c405957369c57859e35712833",
+      "candidate_volume": 288,
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vertexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vertexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vertexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vertexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vertexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vertexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "note": "relevant_fixture_entities are synthetic controlled reference labels from the frozen corpus, NOT independent held-out labels; they are never used for precision/recall or selection",
+      "relevant_fixture_entities": 196,
+      "source_coverage_at_8": {
+        "denominator": 288,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "source_coverage_at_8",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.003472222222222222
+      }
+    },
+    "vortexpay": {
+      "abstention": {
+        "denominator": 288,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "abstention",
+        "numerator": 104,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.3611111111111111
+      },
+      "brand_profile_sha256": "3e2524d88f68096fe2a30234c3bd98b8c4b6490556987d6746dc6bbbcf46e458",
+      "candidate_volume": 288,
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vortexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vortexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vortexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vortexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vortexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "vortexpay"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "note": "relevant_fixture_entities are synthetic controlled reference labels from the frozen corpus, NOT independent held-out labels; they are never used for precision/recall or selection",
+      "relevant_fixture_entities": 196,
+      "source_coverage_at_8": {
+        "denominator": 288,
+        "denominator_policy": "distinct D2 candidates attributed to this brand core",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "source_coverage_at_8",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.003472222222222222
+      }
+    }
+  },
+  "classification": "NO_THREAT_VERDICT",
+  "data_kind": "SYNTHETIC_CONTROLLED",
+  "frozen_config_sha256": "b64b247e616ea6c56aef602cee333441023f1ab05086bc0a7b60824cab2892bf",
+  "label_dependent_metrics": {
+    "cost_per_labelled_true_positive": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "cost_per_labelled_true_positive",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "false_positive_burden": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "false_positive_burden",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "incremental_labelled_coverage": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "incremental_labelled_coverage",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "independent_label_precision": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "independent_label_precision",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "independent_label_recall": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "independent_label_recall",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "novel_brand_count": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "novel_brand_count",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    }
+  },
+  "policy_version": "die05c-runner-v1",
+  "schema": "die05c-per-brand-metrics-v1"
+}

@@ -1,0 +1,123 @@
+{
+  "data_classification": {
+    "dnsniffer_raw_data_reused": false,
+    "historical_regression_cohort": "PERMITTED_HISTORICAL_REGRESSION",
+    "primary_corpus": "SYNTHETIC_CONTROLLED",
+    "resume_fixture": "SYNTHETIC_CONTROLLED"
+  },
+  "deterministic_view": {
+    "canonicalize": {
+      "cache_state": "as-executed",
+      "records": 3540,
+      "records_per_second_local": "normalized:platform-dependent",
+      "seconds_local": "normalized:platform-dependent"
+    },
+    "data_sizes": {
+      "generated_entities": 2001,
+      "observation_records": 1708,
+      "union_entities": 3540
+    },
+    "historical_regression_replay": {
+      "candidates": 1,
+      "classification": "NO_THREAT_VERDICT",
+      "data_kind": "PERMITTED_HISTORICAL_REGRESSION",
+      "fixture": "committed DIE-05A snapshot and frozen generated regression cohort",
+      "pass": true,
+      "source_records": 1
+    },
+    "input_bytes": 1284386,
+    "match": {
+      "cache_state": "cold",
+      "records": 3540,
+      "records_per_second_local": "normalized:platform-dependent",
+      "seconds_local": "normalized:platform-dependent"
+    },
+    "output_bytes": 263821,
+    "parse": {
+      "cache_state": "as-executed",
+      "records": 1708,
+      "records_per_second_local": "normalized:platform-dependent",
+      "seconds_local": "normalized:platform-dependent"
+    },
+    "peak_memory_bytes_local": "normalized:platform-dependent",
+    "rank": {
+      "cache_state": "as-executed",
+      "note": "one ranking pass per scheduling arm including label-free view construction",
+      "records": 4,
+      "records_per_second_local": "normalized:platform-dependent",
+      "seconds_local": "normalized:platform-dependent"
+    },
+    "resume_correctness": {
+      "bad_checkpoint_status": "FAILED",
+      "data_kind": "SYNTHETIC_CONTROLLED",
+      "full_candidates": 7,
+      "full_status": "COMPLETE",
+      "input_records": 7,
+      "pass": true,
+      "resumed_lines": 1,
+      "resumed_records_consumed": 7,
+      "resumed_status": "COMPLETE"
+    }
+  },
+  "extrapolation": "NOT_PERFORMED",
+  "frozen_config_sha256": "b64b247e616ea6c56aef602cee333441023f1ab05086bc0a7b60824cab2892bf",
+  "incomplete_runs": [],
+  "measured_local": {
+    "canonicalize": {
+      "cache_state": "as-executed",
+      "records": 3540,
+      "records_per_second_local": 1036.686,
+      "seconds_local": 3.414727
+    },
+    "data_sizes": {
+      "generated_entities": 2001,
+      "observation_records": 1708,
+      "union_entities": 3540
+    },
+    "historical_regression_replay": {
+      "candidates": 1,
+      "classification": "NO_THREAT_VERDICT",
+      "data_kind": "PERMITTED_HISTORICAL_REGRESSION",
+      "fixture": "committed DIE-05A snapshot and frozen generated regression cohort",
+      "pass": true,
+      "source_records": 1
+    },
+    "input_bytes": 1284386,
+    "match": {
+      "cache_state": "cold",
+      "records": 3540,
+      "records_per_second_local": 670.689,
+      "seconds_local": 5.278153
+    },
+    "output_bytes": 263821,
+    "parse": {
+      "cache_state": "as-executed",
+      "records": 1708,
+      "records_per_second_local": 681.593,
+      "seconds_local": 2.505894
+    },
+    "peak_memory_bytes_local": 5146219,
+    "rank": {
+      "cache_state": "as-executed",
+      "note": "one ranking pass per scheduling arm including label-free view construction",
+      "records": 4,
+      "records_per_second_local": 15.898,
+      "seconds_local": 0.25161
+    },
+    "resume_correctness": {
+      "bad_checkpoint_status": "FAILED",
+      "data_kind": "SYNTHETIC_CONTROLLED",
+      "full_candidates": 7,
+      "full_status": "COMPLETE",
+      "input_records": 7,
+      "pass": true,
+      "resumed_lines": 1,
+      "resumed_records_consumed": 7,
+      "resumed_status": "COMPLETE"
+    }
+  },
+  "note": "Timings and peak memory are local measurements on the available synthetic corpus only; no production volume, provider latency or cost is inferred. Resume correctness is measured on a bounded synthetic NRD-shaped fixture.",
+  "policy_version": "die05c-runner-v1",
+  "runs_complete": true,
+  "schema": "die05c-performance-v1"
+}

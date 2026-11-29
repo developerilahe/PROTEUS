@@ -251,6 +251,12 @@ class EvidenceObservation:
     # Freshness alone cannot grant current-observation credit: a historical
     # certificate, a stale report or a failed lookup never grants it.
     current_observation_credit: bool = False
+    # DIE-07C: downstream lineage travels with the observation itself. Optional
+    # with empty defaults so every legacy caller and payload stays valid; a
+    # missing licence is never inferred from a provider name.
+    license_ref: str | None = None
+    attribution: str | None = None
+    data_use_restrictions: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.value is not None and len(self.value) > MAX_VALUE_CHARS:
@@ -298,6 +304,9 @@ class EvidenceObservation:
             "negative_kind": self.negative_kind.value if self.negative_kind else None,
             "reason_code": self.reason_code,
             "current_observation_credit": self.current_observation_credit,
+            "license_ref": self.license_ref,
+            "attribution": self.attribution,
+            "data_use_restrictions": list(self.data_use_restrictions),
         }
 
 
@@ -361,6 +370,9 @@ def make_observation(
     reason_code: str | None = None,
     from_cache: bool = False,
     current_observation_credit: bool | None = None,
+    license_ref: str | None = None,
+    attribution: str | None = None,
+    data_use_restrictions: tuple[str, ...] = (),
 ) -> EvidenceObservation:
     """Build an observation; omitted DIE-03 dimensions use safe legacy defaults."""
     fingerprint = compute_fingerprint(
@@ -444,6 +456,9 @@ def make_observation(
         # A cache hit records how data was obtained; it never refreshes age.
         reason_code=reason_code or ("CACHE_HIT" if from_cache else None),
         current_observation_credit=credit,
+        license_ref=license_ref,
+        attribution=attribution,
+        data_use_restrictions=tuple(data_use_restrictions),
     )
 
 

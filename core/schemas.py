@@ -167,6 +167,11 @@ class EvidenceObservationSchema(BaseModel):
     derived_at: str | None = None
     input_scope: str | list[str] | None = None
     tenant_id: str | None = None
+    # DIE-07C: observation-level downstream lineage. Optional so historical
+    # payloads remain readable without inventing rights or attribution.
+    license_ref: str | None = None
+    attribution: str | None = None
+    data_use_restrictions: list[str] | None = None
 
     @classmethod
     def from_observation(cls, observation) -> "EvidenceObservationSchema":

@@ -1140,6 +1140,9 @@ export function createVoxelTypingScene(
   let disposed = false;
   let frameId = 0;
   let canAnimate = true;
+  // createWebGLLoopGate() reconciles synchronously and invokes onStateChange
+  // before it returns, while the `loopGate` const below is still in its TDZ.
+  let gateReady = false;
   const timer = new THREE.Timer();
   if (typeof document !== 'undefined') {
     timer.connect(document);
@@ -1158,6 +1161,7 @@ export function createVoxelTypingScene(
     role: 'foreground',
     threshold: 0.02,
     onStateChange: (state) => {
+      if (!gateReady) return; // initial state is applied explicitly below
       prefersReducedMotion = state.reducedMotion;
       canAnimate = state.canAnimate;
       if (!canAnimate) {
@@ -1170,6 +1174,7 @@ export function createVoxelTypingScene(
       }
     },
   });
+  gateReady = true;
 
   prefersReducedMotion = loopGate.isReducedMotion();
   canAnimate = loopGate.canAnimate();

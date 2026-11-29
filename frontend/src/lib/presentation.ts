@@ -401,6 +401,8 @@ interface ObservationPresentationLike {
   observed_at?: string | null;
   provenance?: string | null;
   license_ref?: string | null;
+  attribution?: string | null;
+  data_use_restrictions?: string[] | null;
 }
 
 const COLLECTION_FAILURE_STATUSES = [
@@ -436,7 +438,13 @@ function observationRows(finding: FindingDto): string[] {
     const observed = observation.observed_at
       ? ` observed ${formatTimestamp(observation.observed_at)}`
       : '';
-    return `${provider} · source: ${source} · provenance: ${provenance} · status: ${status}${observed}`;
+    const licence = observation.license_ref
+      ? ` · licence: ${observation.license_ref}`
+      : '';
+    const restrictions = observation.data_use_restrictions?.length
+      ? ` · use: ${observation.data_use_restrictions.join(', ')}`
+      : '';
+    return `${provider} · source: ${source} · provenance: ${provenance} · status: ${status}${observed}${licence}${restrictions}`;
   });
 }
 
@@ -572,6 +580,8 @@ export function attributionNotice(finding: FindingDto): string | null {
     String(observation.provider_id ?? '').toLowerCase(),
     String(observation.upstream_source ?? '').toLowerCase(),
     String(observation.license_ref ?? '').toLowerCase(),
+    String(observation.attribution ?? '').toLowerCase(),
+    ...(observation.data_use_restrictions ?? []).map((item) => String(item).toLowerCase()),
   ]);
   const facts = finding.facts as { license_ref?: string | null; attribution?: string | null } | null | undefined;
   sources.push(String(facts?.license_ref ?? '').toLowerCase());
