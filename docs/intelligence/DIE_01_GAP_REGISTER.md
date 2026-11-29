@@ -192,3 +192,17 @@ Status updates only. Experimental identity/eligibility, performance and streamin
 | Stage 3 follow-up (comparative real-data evaluation) | **NOT STARTED** | Requires G3-B source/licence approval, independent labels and G3-C measured incremental coverage. |
 
 Evidence: `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md`, `DIE_05B_DISCOVERY_PERFORMANCE_REPORT.md`, `DIE_05B_REAL_OBSERVATION_RESULTS.md`, `docs/validation/DIE_05B_IMPLEMENTATION_REPORT.md`.
+
+## DIE-05BR status annotations (documentation-only licensing/governance review)
+
+Status updates only. This review verified official licence facts and recorded PENDING results; it adds no code, provider activation, measurement or gate pass, and **no row above is reclassified as REMEDIATED**.
+
+| Gap(s) | Status | Note |
+|---|---|---|
+| DIE-GAP-406, DIE-GAP-416 | **OPEN — rights UNRESOLVED / REQUIRES AGREEMENT** | DNSniffer display/redistribution/derived rights unresolved beyond "legitimate business purposes"; WhoisJSON OEM/resale requires written agreement (basic commercial use permitted with conditions); IPinfo Lite CC BY-SA 4.0 commercial use permitted with attribution, resale/OEM written consent; no licensed broad discovery source authorized. Full matrix: `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md`. |
+| DIE-GAP-006, 237, 402 | **OPEN / DEFERRED — G3-B/C** | Provider permission architecture and DIE-07 handoff are documentation only; no production discovery integration, no real-provider result. `DIE_05BR_REAL_PROVIDER_EVALUATION.md` and `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md` are PENDING/UNKNOWN. |
+| DIE-GAP-016, 405 | **OPEN** | Owner-signed inventory and G2 safety sign-off still outstanding; no provider authorization granted by this review. |
+| DIE-GAP-001, 002, 003, 005, 219 | **PRESERVED** | DIE-04 remediations retained; no regression claimed (no code change). |
+| Stage 2 acquisition / G3-B | **BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED** | WhoisFreaks remains deferred at credits 0; Google Web Risk excluded; all owner decisions OD-01…OD-08 PENDING. |
+
+Evidence: `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md`, `DIE_05BR_REAL_PROVIDER_EVALUATION.md`, `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md`, `DIE_05BR_PROVIDER_POLICY_ARCHITECTURE.md`, `DIE_07_ENRICHMENT_IMPLEMENTATION_HANDOFF.md`, `docs/validation/DIE_05BR_IMPLEMENTATION_REPORT.md`.

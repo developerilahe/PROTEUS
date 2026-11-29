@@ -23,6 +23,66 @@ def _workers() -> str | None:
     return None
 
 
+# Optional provider opt-ins. Absent flags mean disabled; these flags never turn
+# a provider on by themselves — they only permit an explicitly configured
+# provider to be checked against its registered production policy below.
+_PROVIDER_ENABLE_FLAGS: dict[str, str] = {
+    "dnsniffer": "PROTEUS_ENABLE_DNSNIFFER",
+    "whoisjson": "PROTEUS_ENABLE_WHOISJSON",
+    "ipinfo_lite": "PROTEUS_ENABLE_IPINFO_LITE",
+    "whoisfreaks": "PROTEUS_ENABLE_WHOISFREAKS",
+    "google_web_risk": "PROTEUS_ENABLE_GOOGLE_WEB_RISK",
+    "virustotal": "PROTEUS_ENABLE_VIRUSTOTAL",
+    "urlhaus": "PROTEUS_ENABLE_URLHAUS",
+    "threatfox": "PROTEUS_ENABLE_THREATFOX",
+    "abuseipdb": "PROTEUS_ENABLE_ABUSEIPDB",
+    "otx": "PROTEUS_ENABLE_OTX",
+    "sslmate": "PROTEUS_ENABLE_SSLMATE",
+}
+_TRUE_FLAG_VALUES = frozenset({"1", "true", "yes", "on"})
+
+
+def _flag_enabled(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in _TRUE_FLAG_VALUES
+
+
+def provider_production_enabled(provider_id: str) -> bool:
+    """Explicit opt-in only; a missing flag never enables a provider."""
+    flag = _PROVIDER_ENABLE_FLAGS.get(provider_id.strip().lower())
+    return flag is not None and _flag_enabled(flag)
+
+
+def _provider_policy_errors() -> list[str]:
+    """Reject explicit production opt-ins that the policy registry denies."""
+    from core.providers import Environment, Operation, ProviderPolicyRegistry
+
+    registry = ProviderPolicyRegistry()
+    errors: list[str] = []
+    for provider_id in _PROVIDER_ENABLE_FLAGS:
+        if not provider_production_enabled(provider_id):
+            continue
+        policies = registry.policies_for(provider_id)
+        if not policies:
+            errors.append(
+                f"provider '{provider_id}' has no registered policy for production"
+            )
+            continue
+        for policy in policies:
+            decision = registry.permit(
+                provider_id,
+                policy.capability,
+                Operation.COLLECT,
+                environment=Environment.PRODUCTION,
+            )
+            if not decision.allow:
+                errors.append(
+                    f"provider '{provider_id}' cannot be enabled in production "
+                    f"({decision.reason_code.value})"
+                )
+                break
+    return errors
+
+
 def validate_production_config() -> None:
     """Fail closed when mandatory production security settings are missing."""
     if os.environ.get("PROTEUS_ENV", "development").strip().lower() != "production":
@@ -63,6 +123,8 @@ def validate_production_config() -> None:
     ).strip()
     if fixture:
         errors.append("DNS verification fixtures are not allowed in production")
+
+    errors.extend(_provider_policy_errors())
 
     workers = _workers()
     if workers is not None and workers != "1":

@@ -50,6 +50,20 @@ No gate is passed or bypassed by this status record. Production discovery gaps r
 | DIE-05B Stage 3 / DIE-05C (comparative real-data evaluation and source selection) | **NOT STARTED** | G3-C incremental coverage with independent labels not measured | No real data, no labels, no empirical metrics; `UNKNOWN`, never 0 |
 | DIE-06 (production discovery architecture) | **DEFERRED** | G4 equal-budget production improvement | Requires G3-C evidence; caps unchanged at 2,000 generated / 8 requests / 250 retained candidates |
 
+## 3c. DIE-05BR documentation status (2026-11-29; status updates only)
+
+No gate is passed or bypassed by this status record. All results and owner decisions remain PENDING.
+
+| Item | Status | Gate / boundary | Evidence |
+|---|---|---|---|
+| Provider commercial licensing matrix | **COMPLETE — documentation only** | No provider activated; `UNRESOLVED` rights block the named activity | `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md` |
+| Real-provider evaluation | **PENDING — no live requests** | G3-B source/licence approval not passed; 0 requests by this review | `DIE_05BR_REAL_PROVIDER_EVALUATION.md` |
+| Incremental intelligence results | **PENDING / UNKNOWN** | G3-C incremental coverage not measured; no labels, no real data | `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md` |
+| Provider permission architecture / DIE-07 handoff | **PROPOSED — not implemented** | No code/test/CI change; offline-by-default and fail-closed policy only | `DIE_05BR_PROVIDER_POLICY_ARCHITECTURE.md`, `DIE_07_ENRICHMENT_IMPLEMENTATION_HANDOFF.md` |
+| WhoisFreaks | **DEFERRED — credits 0, licensing insufficient** | No account, key, credit, sample or agreement | `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md §4` (OD-06) |
+| Google Web Risk | **EXCLUDED** | No entitlement asserted | same matrix §2 |
+| G3-B / G3-C / G4 | **PENDING / DEFERRED** | Licensed source and measured incremental coverage required before any claim | `docs/validation/DIE_05BR_IMPLEMENTATION_REPORT.md` |
+
 ## 4. Provisional targets (not approved industry standards)
 
 At least 60% held-out recall, at least 50% precision in the highest-risk tier, and 1–2 false high-priority alerts per brand per day. Each requires an explicit denominator, population definition and business context from DIE-02 before use. Production scoring must not be tuned against these numbers before the benchmark exists.
