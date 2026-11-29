@@ -1230,8 +1230,12 @@ def run_die05b_benchmark() -> dict[str, Any]:
 
 
 def _module_sha256(module: Any) -> str:
+    """Hash source with CRLF normalized to LF (checkout line endings are not code)."""
     source = Path(inspect.getsourcefile(module) or "")
-    return hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else ""
+    if not source.is_file():
+        return ""
+    data = source.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def _normalize_volatile_metrics(value: Any) -> Any:
