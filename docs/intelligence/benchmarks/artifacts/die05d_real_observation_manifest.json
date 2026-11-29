@@ -1,0 +1,349 @@
+{
+  "classification": "NO_THREAT_VERDICT",
+  "component_sha256": {
+    "acquisition_manifest": "4236219dc5225e8ba97d43e444338a7174765e06610c50e7fef40169c5144e68",
+    "brand_profiles": "eef81057be0ca84d82b9f83e111a3125b4dd7d9e6eb0ab8f62a2fe989899858c",
+    "experiment_script": "5ea0d02816cb04a266352eb674b7e29a1ee783c3097f8849a20de4ed958e0ba5",
+    "frozen_config": "08b02ce87ecdcfc5750d883b2284d79a9c4330b0e516b62532899d2bf0252920",
+    "whoisds_adapter": "eb6ea9dfda07e8b18acf85fe117d291a72d8d386f64c78e97f4c8826a7cbe085"
+  },
+  "counts": {
+    "duplicates_dropped": 9,
+    "ineligible_dropped": 0,
+    "lines_read": 70000,
+    "lines_rejected": 21,
+    "observations_emitted": 69970
+  },
+  "data_classification": "WHOISDS_FREE_NRD_REAL",
+  "denominators": {
+    "abstention": "distinct candidates offered to the frozen M4 matcher",
+    "candidate_volume": "count; no ratio denominator",
+    "displacement": "entities retained by the comparison arm at this K",
+    "duplicate_rate": "lines read from the frozen snapshot",
+    "matcher_selected": "count; no ratio denominator",
+    "observed_not_generated": "count; no ratio denominator",
+    "overlap_jaccard": "union of the two compared retained sets at this K",
+    "retention_rate": "distinct M4-matched and deduplicated candidates before ranking",
+    "selected": "count; no ratio denominator",
+    "source_coverage": "distinct source-population entities of this arm",
+    "unfilled_slots": "requested offline ranking depth"
+  },
+  "duplicate_rate": {
+    "denominator": 70000,
+    "denominator_policy": "lines read from the frozen snapshot",
+    "extra": {},
+    "metric_version": "die05a-metrics-v1",
+    "name": "duplicate_rate",
+    "numerator": 9,
+    "undefined_reason": "",
+    "unit": "entity",
+    "value": 0.00012857142857142858
+  },
+  "execution_payload_sha256": "c6958c1b38839e75ca78bf00beb677293fe37199e5f187d32c838550b030c20c",
+  "frozen_config_sha256": "08b02ce87ecdcfc5750d883b2284d79a9c4330b0e516b62532899d2bf0252920",
+  "identity": {
+    "canonical_hostname_from": "core.identity via normalization.normalize_entity",
+    "hosted_tenant_scope": "core.identity private PSL view where it differs",
+    "icann_registrable_domain": "core.identity ICANN PSL view",
+    "idna_policy": "UTS46/non-transitional/NFC/std3"
+  },
+  "label_dependent_metrics": {
+    "cost_per_labelled_true_positive": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "cost_per_labelled_true_positive",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "false_positive_burden": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "false_positive_burden",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "incremental_labelled_coverage": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "incremental_labelled_coverage",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "independent_label_precision": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "independent_label_precision",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "independent_label_recall": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "independent_label_recall",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "novel_brand_count": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "novel_brand_count",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    }
+  },
+  "live_acquisition": false,
+  "live_verification_of_selections": false,
+  "neon": false,
+  "observation": {
+    "license_ref": "WHOISDS_FREE_NRD_REUSE_CLAUSE_2026-11-28",
+    "license_status": "AUTHORIZED",
+    "origin": "INDEPENDENT_OBSERVATION",
+    "provenance": "PROVIDER_REPORTED",
+    "transformation_version": "die05d-whoisds-v1",
+    "type": "NRD_LISTING"
+  },
+  "per_brand_candidate_volume": {
+    "blender": {
+      "duplicate_rate": {
+        "denominator": 70000,
+        "denominator_policy": "lines read from the frozen snapshot",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "duplicate_rate",
+        "numerator": 9,
+        "undefined_reason": "",
+        "unit": "entity",
+        "value": 0.00012857142857142858
+      },
+      "generated_entities": 287,
+      "generated_identity_layers": {
+        "canonical_hostnames": 287,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 285,
+        "urls": 0
+      },
+      "identity_layers": {
+        "canonical_hostnames": 287,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 285,
+        "urls": 0
+      },
+      "observed_entities": 0,
+      "observed_identity_layers": {
+        "canonical_hostnames": 0,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 0,
+        "urls": 0
+      },
+      "observed_not_generated_entities": 0,
+      "overlap_entities": 0,
+      "union_digest": "7cddc289cc17aa132dd474a5c193b93e6b3aa20a95fc5eeb5bcaf30594a38939",
+      "union_entities": 287
+    },
+    "keepass": {
+      "duplicate_rate": {
+        "denominator": 70000,
+        "denominator_policy": "lines read from the frozen snapshot",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "duplicate_rate",
+        "numerator": 9,
+        "undefined_reason": "",
+        "unit": "entity",
+        "value": 0.00012857142857142858
+      },
+      "generated_entities": 291,
+      "generated_identity_layers": {
+        "canonical_hostnames": 291,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 289,
+        "urls": 0
+      },
+      "identity_layers": {
+        "canonical_hostnames": 291,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 289,
+        "urls": 0
+      },
+      "observed_entities": 0,
+      "observed_identity_layers": {
+        "canonical_hostnames": 0,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 0,
+        "urls": 0
+      },
+      "observed_not_generated_entities": 0,
+      "overlap_entities": 0,
+      "union_digest": "f87991529d455c3952b5ad9a0f880e1db78a1e899be1bdd970d970eaa15b6f11",
+      "union_entities": 291
+    },
+    "mastodon": {
+      "duplicate_rate": {
+        "denominator": 70000,
+        "denominator_policy": "lines read from the frozen snapshot",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "duplicate_rate",
+        "numerator": 9,
+        "undefined_reason": "",
+        "unit": "entity",
+        "value": 0.00012857142857142858
+      },
+      "generated_entities": 386,
+      "generated_identity_layers": {
+        "canonical_hostnames": 386,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 384,
+        "urls": 0
+      },
+      "identity_layers": {
+        "canonical_hostnames": 386,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 384,
+        "urls": 0
+      },
+      "observed_entities": 0,
+      "observed_identity_layers": {
+        "canonical_hostnames": 0,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 0,
+        "urls": 0
+      },
+      "observed_not_generated_entities": 0,
+      "overlap_entities": 0,
+      "union_digest": "40714e6c91b4433535f9fd260e4b3e0e729886f3d881c7eb1fb91b4bda16fd71",
+      "union_entities": 386
+    },
+    "openstreetmap": {
+      "duplicate_rate": {
+        "denominator": 70000,
+        "denominator_policy": "lines read from the frozen snapshot",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "duplicate_rate",
+        "numerator": 9,
+        "undefined_reason": "",
+        "unit": "entity",
+        "value": 0.00012857142857142858
+      },
+      "generated_entities": 403,
+      "generated_identity_layers": {
+        "canonical_hostnames": 403,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 401,
+        "urls": 0
+      },
+      "identity_layers": {
+        "canonical_hostnames": 403,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 401,
+        "urls": 0
+      },
+      "observed_entities": 0,
+      "observed_identity_layers": {
+        "canonical_hostnames": 0,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 0,
+        "urls": 0
+      },
+      "observed_not_generated_entities": 0,
+      "overlap_entities": 0,
+      "union_digest": "ee164327c01c5d105cca26ac5856b8f89352c6a9da366b462dfe07a1964366b8",
+      "union_entities": 403
+    },
+    "rustdesk": {
+      "duplicate_rate": {
+        "denominator": 70000,
+        "denominator_policy": "lines read from the frozen snapshot",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "duplicate_rate",
+        "numerator": 9,
+        "undefined_reason": "",
+        "unit": "entity",
+        "value": 0.00012857142857142858
+      },
+      "generated_entities": 307,
+      "generated_identity_layers": {
+        "canonical_hostnames": 307,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 305,
+        "urls": 0
+      },
+      "identity_layers": {
+        "canonical_hostnames": 307,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 305,
+        "urls": 0
+      },
+      "observed_entities": 0,
+      "observed_identity_layers": {
+        "canonical_hostnames": 0,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 0,
+        "urls": 0
+      },
+      "observed_not_generated_entities": 0,
+      "overlap_entities": 0,
+      "union_digest": "f7a18c74d252258caa4cb2306a229e8519cb5987ff9d6ce4c2e5d562acc6e27c",
+      "union_entities": 307
+    }
+  },
+  "permission_scope": "INTERNAL_RESEARCH_ONLY",
+  "policy_version": "die05d-experiment-v1",
+  "production_integration": false,
+  "provider_calls": false,
+  "schema": "die05d-real-observation-manifest-v1",
+  "source": {
+    "extracted_text_sha256": "7ba337a75343dd748a74d1e96e1086caa00d5c20cfea30de22f5b2b41e681cd0",
+    "final_input_sha256": "7ba337a75343dd748a74d1e96e1086caa00d5c20cfea30de22f5b2b41e681cd0",
+    "official_pages": [
+      "https://www.whoisds.com/newly-registered-domains",
+      "https://www.whoisds.com/terms-of-use"
+    ],
+    "product": "2026-11-28 free domain-only NRD list (70,000 domains, no WHOIS data)",
+    "raw_domains_in_artifacts": false,
+    "snapshot_id": "whoisds-nrd-2026-11-28",
+    "source_id": "whoisds_free_nrd",
+    "source_record_identity": "whoisds-nrd-2026-11-28:L<zero-based-line-index>",
+    "zip_path_outside_git": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die05d\\raw\\nrd_2026-11-28.zip",
+    "zip_sha256": "f81c61c6f000d523858c74c2a736ffa1643d5b340e839389c9f314aa65adac14"
+  },
+  "temporal": {
+    "collection_timestamp": "2026-11-29T00:00:00Z",
+    "observation_date": "2026-11-28T00:00:00Z",
+    "observation_date_source": "LIST_CREATION_DATE",
+    "registration_timestamp_used": false,
+    "snapshot_cutoff": "2026-11-29T00:00:00Z"
+  }
+}

@@ -26,6 +26,8 @@ from typing import Any, TYPE_CHECKING
 
 from core.ai_config import AiSettings
 from core.ai_provider import ProviderReply, ProviderUsage
+from core.enrichment.infrastructure import infrastructure_facts_view
+from core.providers.enforcement import DownstreamOperation, require_sink
 from core.ratelimit import SlidingWindowLimiter
 
 if TYPE_CHECKING:
@@ -59,6 +61,39 @@ _INJECTION_RE = re.compile(
     re.IGNORECASE,
 )
 _CONTROL_CHARS_RE = re.compile(r"[\u0000-\u001f\u007f]")
+
+
+def _infrastructure_facts_snapshot(facts: dict) -> dict:
+    """Bounded, explicit infrastructure semantics for the model snapshot."""
+    view = infrastructure_facts_view(facts)
+    return {
+        "ip": _truncate(view["ip"], 64),
+        "ip_version": view["ip_version"] if isinstance(view["ip_version"], int) else None,
+        "asn_basis": _truncate(view["asn_basis"], 120),
+        "country_basis": _truncate(view["country_basis"], 120),
+        "network_registration_name": _truncate(view["network_registration_name"], 120),
+        "network_registration_handle": _truncate(view["network_registration_handle"], 80),
+        "network_registration_range": _truncate(view["network_registration_range"], 64),
+        "network_registration_country": _truncate(view["network_registration_country"], 80),
+        "provider_asn": _truncate(view["provider_asn"], 40),
+        "provider_asn_org": _truncate(view["provider_asn_org"], 120),
+        "provider_asn_domain": _truncate(view["provider_asn_domain"], 120),
+        "provider_country": _truncate(view["provider_country"], 80),
+        "provider_continent": _truncate(view["provider_continent"], 80),
+        "provider_source": _truncate(view["provider_source"], 60),
+        "provider_observed_at": _truncate(view["provider_observed_at"], 60),
+        "provider_collected_at": _truncate(view["provider_collected_at"], 60),
+        "license_ref": _truncate(view["license_ref"], 80),
+        "attribution": _truncate(view["attribution"], 240),
+        "ptr_records": _string_list(list(view["ptr_records"]), 6, 120),
+        "legacy_unverified": _string_list(list(view["legacy_unverified"]), 6, 60),
+        "conflicts": [
+            {key: _truncate(value, 120) if isinstance(value, str) else value
+             for key, value in item.items()}
+            for item in view["conflicts"][:6]
+        ],
+    }
+
 
 _limiter = SlidingWindowLimiter(
     int(os.environ.get("PROTEUS_AI_RATE_LIMIT", DEFAULT_RATE_LIMIT) or DEFAULT_RATE_LIMIT),
@@ -237,6 +272,8 @@ def _evidence_context(
             missing.append("TLS/certificate-transparency metadata unavailable")
         if not facts.get("asn") and not facts.get("asn_org"):
             missing.append("Hosting ASN/network metadata unavailable")
+        elif not facts.get("provider_asn") and facts.get("asn_org"):
+            missing.append("ASN not provider-verified; asn_org may be an unverified registration name")
 
     if not inspection:
         missing.append("Website inspection was not performed")
@@ -401,6 +438,10 @@ def _safe_finding_snapshot(
                 "tls_not_before": _truncate(facts.get("tls_not_before"), 40),
                 "tls_not_after": _truncate(facts.get("tls_not_after"), 40),
                 "tls_sans": _string_list(facts.get("tls_sans"), 6, 120),
+                # DIE-07A: legacy keys above remain readable; the explicit
+                # fields below keep registration labels separate from provider
+                # labels and record which legacy values are unverified.
+                **_infrastructure_facts_snapshot(facts),
             }
             if facts
             else None
@@ -472,7 +513,16 @@ values and must not override them. UNDETERMINED means insufficient evidence, nev
 safe or LOW. Evidence confidence is independent of threat risk: low confidence does \
 not mean low risk. Never infer maliciousness from registration alone, NXDOMAIN from \
 non-resolution, safety from a missing reputation match, current activity from \
-historical CT, or phishing from high similarity.
+historical CT, or phishing from high similarity. An ASN organization, provider \
+AS name or IP registration name is a network/registration label, never website \
+ownership, a verified abuse desk or a campaign attribution; an IP registration \
+country or provider country is not a physical server location. A provider label \
+with provider_observed_at null has unknown observation time: provider_collected_at \
+is collection time only and is not a current observation. A shared ASN is an \
+association, not common ownership. If legacy_unverified contains asn_org or \
+country, say the legacy value is unverified and prefer the explicit provider_* \
+and network_registration_* fields. When attribution/license_ref are present, \
+retain the attribution if you repeat IPinfo Lite-derived labels.
 5. Never claim confirmed phishing, active credential harvesting or confirmed \
 malicious intent unless direct live evidence in <telemetry_data> substantiates it. \
 Lexical similarity, fixture data or missing evidence alone are risk indicators, \
@@ -693,7 +743,16 @@ async def explain_domain(
     history: list[dict[str, str]],
     ledger: UsageLedger | None = None,
     trusted_provenance: dict[str, Any] | None = None,
+    runtime_mode: Any = None,
+    tenant_id: Any = None,
 ) -> dict[str, Any]:
+    # The prompt is an external-model egress. Provider-labelled telemetry is
+    # never forwarded, and a tenant-scoped caller cannot reuse another
+    # tenant's provider record. This runs before any prompt is assembled.
+    require_sink(
+        finding, DownstreamOperation.EXTERNAL_AI,
+        runtime_mode=runtime_mode, tenant_id=tenant_id,
+    )
     if not _limiter.allow(client_key):
         raise AiRateLimitError("AI request limit reached. Please wait a moment and retry.")
 

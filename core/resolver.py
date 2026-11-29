@@ -12,8 +12,21 @@ from pathlib import Path
 from typing import Any
 
 from .enrichment.cache import EnrichmentCache
-from .enrichment.certificates import collect_live_certificate, lookup_certificates
-from .enrichment.dns import LIMITS, collect_native_dns, lookup_dns
+try:
+    from .enrichment.certificates import collect_live_certificate, lookup_certificates
+except ImportError:  # integrated tree may expose CT lookups only
+    from .enrichment.certificates import lookup_certificates
+
+    collect_live_certificate = None
+try:
+    from .enrichment.dns import LIMITS, collect_native_dns, lookup_dns
+except ImportError:  # integrated tree may expose only the bounded DNS lookup
+    from .enrichment.dns import lookup_dns
+
+    LIMITS = None
+    collect_native_dns = None
+
+_MAX_CNAME_CHAIN = 8 if LIMITS is None else LIMITS.max_cname_chain
 from .enrichment.infrastructure import lookup_ip, project_infrastructure
 from .enrichment.models import (
     DnsEnrichment,
@@ -24,7 +37,12 @@ from .enrichment.models import (
     Registration,
 )
 from .enrichment.names import ascii_hostname
-from .enrichment.rdap import collect_domain_evidence, lookup_rdap
+try:
+    from .enrichment.rdap import collect_domain_evidence, lookup_rdap
+except ImportError:  # integrated tree may expose only the bounded RDAP lookup
+    from .enrichment.rdap import lookup_rdap
+
+    collect_domain_evidence = None
 from .enrichment.reputation import lookup_reputation
 from .models import DnsFacts, Resolver
 from .normalize import from_ascii, registrable_domain, to_ascii
@@ -114,7 +132,7 @@ def _merge_native_dns(basic: DnsEnrichment, native: DnsEnrichment) -> DnsEnrichm
     # custom collector cannot widen the scan's fan-out.
     base = native if type(native) is not DnsEnrichment else basic
     if hasattr(base, "cname_chain"):
-        merged["cname_chain"] = tuple(base.cname_chain)[: LIMITS.max_cname_chain]
+        merged["cname_chain"] = tuple(base.cname_chain)[: _MAX_CNAME_CHAIN]
     if hasattr(base, "answer_addresses"):
         merged["answer_addresses"] = tuple(base.answer_addresses)[: DynamicResolver.IP_CAP]
     return replace(base, **merged)
@@ -546,32 +564,38 @@ class DynamicResolver:
         provider_labels = dict(basic.provider_labels or {})
 
         if "EXTENDED_DNS" in executed and ledger.record("dns_queries"):
-            try:
-                native = self._native_dns_collector(
-                    hostname, timeout=2, cache=self._cache
-                )
-                dns = _merge_native_dns(dns, native)
-                # Account for the collector's real bounded query count, not just
-                # the one reservation made above; a custom collector cannot
-                # exceed the ledger's ceiling.
-                actual = getattr(native, "queries_used", 0)
-                extra = max(0, int(actual) - 1)
-                room = ledger.limit("dns_queries") - ledger.used("dns_queries")
-                if extra and room > 0:
-                    ledger.record("dns_queries", min(extra, room))
-            except Exception:  # noqa: BLE001 - contained collector failure
-                decision = _with_extra_reason(decision, "EXTENDED_DNS_FAILED")
+            if self._native_dns_collector is None:
+                decision = _with_extra_reason(decision, "EXTENDED_DNS_UNAVAILABLE")
+            else:
+                try:
+                    native = self._native_dns_collector(
+                        hostname, timeout=2, cache=self._cache
+                    )
+                    dns = _merge_native_dns(dns, native)
+                    # Account for the collector's real bounded query count, not just
+                    # the one reservation made above; a custom collector cannot
+                    # exceed the ledger's ceiling.
+                    actual = getattr(native, "queries_used", 0)
+                    extra = max(0, int(actual) - 1)
+                    room = ledger.limit("dns_queries") - ledger.used("dns_queries")
+                    if extra and room > 0:
+                        ledger.record("dns_queries", min(extra, room))
+                except Exception:  # noqa: BLE001 - contained collector failure
+                    decision = _with_extra_reason(decision, "EXTENDED_DNS_FAILED")
 
         if "IMPROVED_RDAP" in executed and ledger.record("rdap_requests"):
-            try:
-                attempt = self._native_rdap_collector(base, timeout=2)
-                improved = attempt.as_lookup_result()
-                if improved.data is not None or rdap.status != LookupStatus.FOUND:
-                    rdap = improved
-                rdap_outcome = getattr(attempt, "outcome", None)
-                rdap_outcome = getattr(rdap_outcome, "value", rdap_outcome)
-            except Exception:  # noqa: BLE001 - contained collector failure
-                decision = _with_extra_reason(decision, "IMPROVED_RDAP_FAILED")
+            if self._native_rdap_collector is None:
+                decision = _with_extra_reason(decision, "IMPROVED_RDAP_UNAVAILABLE")
+            else:
+                try:
+                    attempt = self._native_rdap_collector(base, timeout=2)
+                    improved = attempt.as_lookup_result()
+                    if improved.data is not None or rdap.status != LookupStatus.FOUND:
+                        rdap = improved
+                    rdap_outcome = getattr(attempt, "outcome", None)
+                    rdap_outcome = getattr(rdap_outcome, "value", rdap_outcome)
+                except Exception:  # noqa: BLE001 - contained collector failure
+                    decision = _with_extra_reason(decision, "IMPROVED_RDAP_FAILED")
 
         if "IP_RDAP_PTR" in executed and addresses:
             # Improve infrastructure rows the bounded basic pass could not
@@ -603,7 +627,9 @@ class DynamicResolver:
                     decision = _with_extra_reason(decision, "IP_RDAP_PTR_FAILED")
 
         if "NATIVE_TLS" in executed and ledger.record("tls_connections"):
-            if config.cancelled():
+            if self._tls_collector is None:
+                decision = _with_extra_reason(decision, "NATIVE_TLS_UNAVAILABLE")
+            elif config.cancelled():
                 decision = _with_extra_reason(decision, "COLLECTION_CANCELLED")
             else:
                 try:

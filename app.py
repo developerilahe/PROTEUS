@@ -37,8 +37,11 @@ from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
 from core.analysis.evidence_finding import finding_from_evidence_assessment
-from core.inspection.browser import load_inspection_fixture
-from core.inspection.orchestrator import InspectionCandidate
+try:
+    from core.inspection.browser import load_inspection_fixture
+except ImportError:  # integrated tree enforces eligibility in the orchestrator
+    load_inspection_fixture = None
+
 from domain_ownership.integration import (
     EvidenceState, load_ownership_context, ownership_adjustment,
 )
@@ -876,21 +879,19 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     if req.inspect_websites and inspection_orchestrator is not None and planned_state:
         await progress(step="inspecting websites", force=True)
         try:
-            fixture_targets = load_inspection_fixture()
+            fixture_targets = (
+                load_inspection_fixture() if load_inspection_fixture is not None else None
+            )
+            # The integrated orchestrator accepts prioritized Finding objects
+            # and enforces live-address/SSRF eligibility and its own cap.
             items = [
-                InspectionCandidate(
-                    candidate=state["candidate"], facts=state["facts"],
-                    context={"inspection_enabled": True,
-                             "verification": state["assessment"]},
-                )
+                state["finding"]
                 for state in planned_state.values()
-                # The orchestrator enforces canonical identity, live-address,
-                # SSRF and budget eligibility; do not pre-filter here.
-                # In controlled fixture mode, only explicitly mapped domains
-                # may be navigated; never fall back to live third-party hosts.
-                if not fixture_targets or state["candidate"].domain in fixture_targets
+                if state["finding"] is not None
+                # Controlled fixture mode, when available, restricts targets.
+                and (not fixture_targets or state["candidate"].domain in fixture_targets)
             ]
-            inspection_results = await inspection_orchestrator.inspect_candidates(
+            inspection_results = await inspection_orchestrator.inspect_findings(
                 items, req.brand
             )
         except Exception:  # noqa: BLE001 - inspection failure must not kill scan

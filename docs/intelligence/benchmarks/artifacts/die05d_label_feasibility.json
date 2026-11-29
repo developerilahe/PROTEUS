@@ -1,0 +1,146 @@
+{
+  "schema": "die05d-label-feasibility-v1",
+  "checkpoint": "DIE-05D",
+  "created": "2026-11-29T14:28:11.704222+00:00",
+  "execution_sha256": "7da29c106198284204418fee588f382089c6d67e91c8ad0807a3fe138e0cae5a",
+  "source_hashes": {
+    "per_brand_results": {
+      "file": "die05d_per_brand_results.json",
+      "sha256": "f8967d5110c1447cbe086e1ad196e568a0293ab05d6fe498f5d79ebef77aebad",
+      "bytes": 469740
+    },
+    "p0_production_reference": {
+      "file": "die05d_p0_production_reference.json",
+      "sha256": "9cac679ce4aca0957612fe68fb2bd37438a90b9267536568361dfcd85f71ef9b",
+      "bytes": 20649
+    },
+    "scheduler_results": {
+      "file": "die05d_scheduler_results.json",
+      "sha256": "fde464caa4aa75fd802f97c8c56709cf68cd3cd62900726894eaef6f034df1c7",
+      "bytes": 157472
+    },
+    "acquisition_manifest": {
+      "file": "die05d_acquisition_manifest.json",
+      "sha256": "2e5ba163104af9b00ac40e9163ec82dad071628a994cec25c0f94f9365ffc729",
+      "bytes": 2319
+    },
+    "brand_profiles": {
+      "file": "die05d_brand_profiles.json",
+      "sha256": "3aa291058af0431027c59d58230ff542232ce4160d5fe482b32ee3846d56fb14",
+      "bytes": 1235
+    },
+    "die05c_dataset_manifest": {
+      "file": "die05c_dataset_manifest.json",
+      "sha256": "2a8bccf95f8ddff877d6de860183e674229bc871594dea75e39f5f95a2f46b96",
+      "bytes": 30417
+    },
+    "die05c_source_manifest": {
+      "file": "die05c_source_manifest.json",
+      "sha256": "82205163098e930a71f65d230bb5da648bc903b2b8257cf63295710881d765da",
+      "bytes": 17985
+    },
+    "die05c_leakage_checks": {
+      "file": "die05c_leakage_checks.json",
+      "sha256": "bff14cfce3456493a9ccd417078eb943202624ef376fb2d934f67b8f8181dba6",
+      "bytes": 7966
+    },
+    "die05c_label_partitions": {
+      "file": "die05c_label_partitions.json",
+      "sha256": "6519d09ca5f8c6a1270f56eca2879c8145e0a3ba89b2026d8656690c027f8bd9",
+      "bytes": 9446
+    }
+  },
+  "package_sha256": "0f408ee4c57036f5cde8b684493c91773ab78c8f7f2b49c715815fa8358420e7",
+  "row_count": 100,
+  "completed_annotations": 0,
+  "status": {
+    "L2": "AWAITING_HUMAN_ANNOTATION",
+    "L3": "BLOCKED"
+  },
+  "method": {
+    "sources_considered": [
+      "PhishTank",
+      "PhreshPhish v1.0.1",
+      "OpenPhish",
+      "PhishBench-External"
+    ],
+    "evidence": "Official publisher pages and licence/period metadata already recorded and verified in DIE-05C artifacts; no live fetch, no website visit, no new dataset search, no LLM ground truth.",
+    "no_broad_search": true,
+    "no_live_provider_calls": true
+  },
+  "snapshot_observation_date": "2026-11-28",
+  "decision": {
+    "overall": "BLOCKED",
+    "independent_verdict_dataset_for_snapshot": "NONE",
+    "temporal_overlap_with_snapshot": "NONE_DEFENSIBLE",
+    "reason": "No permitted independent verdict dataset covers the 2026-11-28 snapshot. The two datasets with defensible dates (PhreshPhish v1.0.1: 2026-02-07; PhishBench-External: July 2025) precede the snapshot; PhishTank and OpenPhish have no verified coverage period and are licence-blocked. Even if a verdict feed covered the snapshot, none of the four supplies brand relationship plus owner-signed authorization plus an independent verdict for the same entities. Therefore no independent label layer can be attached without leakage or fabrication. Human annotation remains the only defensible path and is itself gated on owner decisions; label-dependent metrics stay UNKNOWN."
+  },
+  "dimensions": {
+    "brand_relationship": {
+      "status": "BLOCKED_FOR_INDEPENDENT_LABELS",
+      "detail": "Frozen research brands have official-domain tokens but no owner-signed asset inventory; publisher-derived brand tokens (PhreshPhish) are not ownership truth. Only a blinded human reviewer can assign ASSOCIATED/NOT_ASSOCIATED/AMBIGUOUS with evidence."
+    },
+    "security_verdict": {
+      "status": "BLOCKED_FOR_INDEPENDENT_LABELS",
+      "detail": "No permitted verdict dataset overlaps 2026-11-28 without leakage; all four sources are verdict-only or upstream-derived and licence-restricted. DIE-05D NRD listings are observations, not verdicts."
+    },
+    "authorization": {
+      "status": "BLOCKED_FOR_INDEPENDENT_LABELS",
+      "detail": "No source among the four contains authorization fields; owner-signed authorization inventory (B-06/B-08) is outstanding. Ownership_state in die05d_brand_profiles.json is UNKNOWN."
+    }
+  },
+  "per_source": {
+    "PhishTank": {
+      "official_page": "https://phishtank.net/terms.php",
+      "recorded_status": "CONDITIONALLY QUALIFIED (evaluation labels only)",
+      "collection_period_in_die05c": "UNKNOWN",
+      "max_defensible_cutoff": "UNKNOWN",
+      "overlaps_2026_11_28": "NOT_ESTABLISHED",
+      "verdict_dimension": "community verdict only; no brand or ownership truth",
+      "blocking_reason": "Cisco EULA / derived-data and display rights unreviewed; no key requested; no data acquired.",
+      "basis": "die05c_source_manifest.json (SRC-LABEL-PHISHTANK) and die05c_dataset_manifest.json (phishtank)"
+    },
+    "PhreshPhish v1.0.1": {
+      "official_page": "https://huggingface.co/datasets/phreshphish/phreshphish",
+      "recorded_status": "CONDITIONALLY QUALIFIED (evaluation-only, research use)",
+      "collection_period_in_die05c": "published 2026-02-07; prior version 2025-05-14",
+      "max_defensible_cutoff": "2026-02-07 (dataset publication)",
+      "overlaps_2026_11_28": "NO (publication precedes snapshot by ~9.7 months)",
+      "verdict_dimension": "publisher HTML-URL phish/benign pairs; target is a pipeline-derived 335-class brand token, not ownership; no audited label-noise figure",
+      "blocking_reason": "Temporal cutoff precedes snapshot; anti-phishing-research-only clause; brand target is not an authorization dimension.",
+      "basis": "die05c_dataset_manifest.json (phreshphish-v1.0.1) and die05c_source_manifest.json (SRC-LABEL-PHRESHPHISH)"
+    },
+    "OpenPhish": {
+      "official_page": "https://openphish.com/terms.html",
+      "recorded_status": "BLOCKED - LICENSING",
+      "collection_period_in_die05c": "UNKNOWN; academic access 60 days",
+      "max_defensible_cutoff": "UNKNOWN",
+      "overlaps_2026_11_28": "NOT_ESTABLISHED",
+      "verdict_dimension": "curated known-bad URLs, 'as is'; no accuracy warranty; no brand or ownership truth",
+      "blocking_reason": "Personal/academic use only; written consent required; terms prohibit security operations, detection, enrichment, product development, automation and third-party disclosure.",
+      "basis": "die05c_source_manifest.json (SRC-LABEL-OPENPHISH) and die05c_dataset_manifest.json (openphish-com)"
+    },
+    "PhishBench-External": {
+      "official_page": "https://data.mendeley.com/datasets/2ctjcnm9kn/1",
+      "recorded_status": "PROPOSED_NOT_ACQUIRED / NOT_SUITABLE_NO_AUTHORIZATION_DIMENSION",
+      "collection_period_in_die05c": "collection July 2025",
+      "max_defensible_cutoff": "July 2025 (collection)",
+      "overlaps_2026_11_28": "NO (~16 months before snapshot)",
+      "verdict_dimension": "1000 URLs (500 phishing/500 benign); labels copied from PhishTank/Tranco source lists, not independent analysis; no brand or ownership fields",
+      "blocking_reason": "Verdict is upstream-derived, not independent; no authorization dimension; upstream PhishTank terms unresolved; not acquired.",
+      "basis": "die05c_dataset_manifest.json (phishbench-external-d4v)"
+    }
+  },
+  "leakage_basis": {
+    "artifact": "die05c_leakage_checks.json",
+    "status": "NOT_RUN - NO ELIGIBLE POPULATION",
+    "pass_asserted": false,
+    "checks_pending": 12,
+    "unblock_condition": "Owner decisions B-01/B-06/B-07/B-08/B-09/B-10/B-13/B-14/B-15 written; one licensed exact-use source; hashed freeze; brand-held-out/campaign-grouped/temporal population."
+  },
+  "limitations": [
+    "Determination is from already-recorded official metadata only; periods marked UNKNOWN remain UNKNOWN rather than assumed.",
+    "Inclusion probabilities are design-time selection fractions for a non-probability, purposively stratified sample, not unbiased full-population estimates.",
+    "No completed annotations exist; all label fields in the blinded CSV are UNKNOWN by construction."
+  ]
+}

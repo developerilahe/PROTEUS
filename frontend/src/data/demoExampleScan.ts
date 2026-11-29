@@ -306,7 +306,7 @@ export const DEMO_EXAMPLE_SCAN: ScanResultsDto = {
         visual_match: true,
         matched_phrases: ['Sign in to your account', 'Example Portal Verification'],
         scan_pass: 2,
-        basis: 'Live DOM inspection',
+        basis: 'Synthetic DOM inspection (demo only)',
       },
       drift: true,
       drift_data: {

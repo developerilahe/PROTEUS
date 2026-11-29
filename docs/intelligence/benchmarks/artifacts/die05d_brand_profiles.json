@@ -1,0 +1,52 @@
+{
+  "schema": "die05d-brand-profiles-v1",
+  "checkpoint": "DIE-05D",
+  "frozen_at": "2026-11-29T14:01:30.453670+00:00",
+  "freeze_precedes_acquisition": true,
+  "ownership_state": "UNKNOWN",
+  "brand_profiles": [
+    {
+      "id": "blender",
+      "name": "Blender",
+      "official_domain": "blender.org",
+      "aliases": [],
+      "products": [],
+      "exclusions": []
+    },
+    {
+      "id": "keepass",
+      "name": "KeePass",
+      "official_domain": "keepass.info",
+      "aliases": [],
+      "products": [],
+      "exclusions": []
+    },
+    {
+      "id": "mastodon",
+      "name": "Mastodon",
+      "official_domain": "joinmastodon.org",
+      "aliases": [],
+      "products": [],
+      "exclusions": []
+    },
+    {
+      "id": "openstreetmap",
+      "name": "OpenStreetMap",
+      "official_domain": "openstreetmap.org",
+      "aliases": [
+        "OSM"
+      ],
+      "products": [],
+      "exclusions": []
+    },
+    {
+      "id": "rustdesk",
+      "name": "RustDesk",
+      "official_domain": "rustdesk.com",
+      "aliases": [],
+      "products": [],
+      "exclusions": []
+    }
+  ],
+  "sha256": "eef81057be0ca84d82b9f83e111a3125b4dd7d9e6eb0ab8f62a2fe989899858c"
+}

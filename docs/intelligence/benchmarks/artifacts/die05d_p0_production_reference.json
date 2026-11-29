@@ -1,0 +1,542 @@
+{
+  "brands": {
+    "blender": {
+      "classification": "NO_THREAT_VERDICT",
+      "generated": 287,
+      "identity_layers": {
+        "canonical_hostnames": 8,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 8,
+        "urls": 0
+      },
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "blender"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "blender"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "blender"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "blender"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "blender"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "blender"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "no_live_verification": true,
+      "official_domain": "blender.org",
+      "ranked": 287,
+      "retained": 250,
+      "selected": 8,
+      "selection_digest": "dc824e30620169f4a03a022c82cd08cd8982deeff3c5e0b146418f22cdcdf908",
+      "selection_source": "core.permutations.generate + core.discovery.similarity.rank_candidates"
+    },
+    "keepass": {
+      "classification": "NO_THREAT_VERDICT",
+      "generated": 291,
+      "identity_layers": {
+        "canonical_hostnames": 8,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 8,
+        "urls": 0
+      },
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "keepass"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "keepass"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "keepass"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "keepass"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "keepass"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "keepass"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "no_live_verification": true,
+      "official_domain": "keepass.info",
+      "ranked": 291,
+      "retained": 250,
+      "selected": 8,
+      "selection_digest": "b0db3f0778f628abe2df12ab2145d8a62bf5bf37dfcb3583de9d6a804e849acf",
+      "selection_source": "core.permutations.generate + core.discovery.similarity.rank_candidates"
+    },
+    "mastodon": {
+      "classification": "NO_THREAT_VERDICT",
+      "generated": 386,
+      "identity_layers": {
+        "canonical_hostnames": 8,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 8,
+        "urls": 0
+      },
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "mastodon"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "mastodon"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "mastodon"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "mastodon"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "mastodon"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "mastodon"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "no_live_verification": true,
+      "official_domain": "joinmastodon.org",
+      "ranked": 386,
+      "retained": 250,
+      "selected": 8,
+      "selection_digest": "14b8ff9a85b265d88a934b9f92ecda65e4d647ecb0e8612ac60308b39d8cdcd9",
+      "selection_source": "core.permutations.generate + core.discovery.similarity.rank_candidates"
+    },
+    "openstreetmap": {
+      "classification": "NO_THREAT_VERDICT",
+      "generated": 403,
+      "identity_layers": {
+        "canonical_hostnames": 8,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 8,
+        "urls": 0
+      },
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "openstreetmap"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "openstreetmap"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "openstreetmap"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "openstreetmap"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "openstreetmap"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "openstreetmap"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "no_live_verification": true,
+      "official_domain": "openstreetmap.org",
+      "ranked": 403,
+      "retained": 250,
+      "selected": 8,
+      "selection_digest": "ae8f2ed7ebbe864c389b204d46b88decb21b2a816fb285375738a283acd15c32",
+      "selection_source": "core.permutations.generate + core.discovery.similarity.rank_candidates"
+    },
+    "rustdesk": {
+      "classification": "NO_THREAT_VERDICT",
+      "generated": 307,
+      "identity_layers": {
+        "canonical_hostnames": 8,
+        "hosted_tenants": 0,
+        "icann_registrable_domains": 8,
+        "urls": 0
+      },
+      "label_dependent_metrics": {
+        "cost_per_labelled_true_positive": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "rustdesk"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "cost_per_labelled_true_positive",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "false_positive_burden": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "rustdesk"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "false_positive_burden",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "incremental_labelled_coverage": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "rustdesk"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_labelled_coverage",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_precision": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "rustdesk"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_precision",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "independent_label_recall": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "rustdesk"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "independent_label_recall",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        },
+        "novel_brand_count": {
+          "denominator": null,
+          "denominator_policy": "independent, held-out labels are required; denominator is not available",
+          "extra": {
+            "brand_id": "rustdesk"
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "novel_brand_count",
+          "numerator": null,
+          "status": "UNKNOWN",
+          "undefined_reason": "independent_labels_blocked",
+          "unit": "labelled-entity",
+          "value": null
+        }
+      },
+      "no_live_verification": true,
+      "official_domain": "rustdesk.com",
+      "ranked": 307,
+      "retained": 250,
+      "selected": 8,
+      "selection_digest": "7d1fdb52375e7f600b79b93bf3516cf0cf06b8f9c066e05cc52ce14eb5eabe47",
+      "selection_source": "core.permutations.generate + core.discovery.similarity.rank_candidates"
+    }
+  },
+  "budgets": {
+    "generation": 2000,
+    "investigation_selection": 8,
+    "retention": 250
+  },
+  "classification": "NO_THREAT_VERDICT",
+  "data_classification": "WHOISDS_FREE_NRD_REAL",
+  "frozen_config_sha256": "08b02ce87ecdcfc5750d883b2284d79a9c4330b0e516b62532899d2bf0252920",
+  "generation": {
+    "function": "core.permutations.generate",
+    "max_candidates_requested": 2000,
+    "rank_by_similarity": true,
+    "source_sha256": "9a8406ed77d6cde0aa9bd66d0190a4a52aa0dc55dc8358dbf3a3ecf601369cbb"
+  },
+  "live_verification_of_selections": false,
+  "permission_scope": "INTERNAL_RESEARCH_ONLY",
+  "policy_version": "die05d-experiment-v1",
+  "ranking": {
+    "function": "core.discovery.similarity.rank_candidates",
+    "source_sha256": "e6a31bf3112cce1b2fc73b853132b6652f09da16e54a764a97bdd7ec89ebf995"
+  },
+  "raw_domains_in_artifacts": false,
+  "schema": "die05d-p0-production-reference-v1"
+}

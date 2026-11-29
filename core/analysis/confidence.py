@@ -139,9 +139,15 @@ def calculate_confidence(
         observed = threat_intel.get("checked_at") or "unknown time"
         factors.append(f"Threat-intelligence hit reported by {source} at {observed}")
     else:
-        intel_observed = True
-        score += 5
-        factors.append("Threat-intelligence queried (no reports observed)")
+        # DIE-04 / DIE-GAP-219: a successful no-match is an explicit negative
+        # observation in the provider's narrow scope, not positive corroboration
+        # and not benignness. It must not raise confidence or create an
+        # independent-corroboration bonus.
+        intel_observed = False
+        factors.append(
+            "Threat-intelligence queried; no matching report (not benignness)"
+        )
+        missing.append("No corroborating external threat report observed")
 
     # 5. Independence-aware corroboration:
     # DNS and page inspection are different observation channels of the same

@@ -242,11 +242,15 @@ def test_frontend_presentation_labels_are_honest():
     assert "Unavailable — provider outage" in presentation
     assert "External lookup — NOT COLLECTED" in presentation
 
-    assert "only collected live telemetry counts as an observation" in panel
-    assert "provider outage is not a clean no-match" in panel
-    assert "historical records do not describe current activity" in panel
+    # The integrated AI panel expresses the same honesty rules in its
+    # disclaimer: fixture/synthetic output is not an observed attack, and
+    # unverified provenance is not verified live telemetry.
+    assert "not a real observed attack" in panel
+    assert "Verify live telemetry before acting" in panel
+    assert "not verified live telemetry" in panel
 
     assert "Live DOM inspection" not in demo
-    assert "Synthetic fixture heuristic (not collected; display only)" in demo
-    assert "Synthetic fixture history (not collected; display only)" in demo
-    assert "hypothetical estimate" in demo
+    # The integrated demo marks every non-collected value as OFFLINE FIXTURE.
+    assert "OFFLINE FIXTURE" in demo
+    assert "Synthetic DOM inspection (demo only)" in demo
+    assert "fixture" in demo

@@ -6,19 +6,20 @@ Status: proposed. No checkpoint after DIE-01 is authorized by this document. All
 
 This section is authoritative for checkpoint order. The DIE-01…DIE-12 table in §2 and the earlier label mappings in `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md §§1–3` are retained as historical records; where labels conflict, the owner-specified sequence below applies.
 
-**Immediate order: DIE-07C → DIE-05C → DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16.**
+**Immediate order: DIE-07C → DIE-05C → DIE-05D → DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16.** (After completed DIE-05D: DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16; DIE-06 promotion gated on G3-B/C/G4.)
 
 | Order | Checkpoint | Current status |
 |---|---|---|
 | 1 | DIE-07C | Operational closure documentation; live validation BLOCKED — 0 requests. See `docs/validation/DIE_07C_OPERATIONAL_CLOSURE_REPORT.md`. |
 | 2 | DIE-05C | Comparative independent discovery / source selection; **NO SELECTION**, no licensed source, independent labels or gated comparison. G3-B/C/G4 not passed. See `DIE_05C_COMPARATIVE_DISCOVERY_RESULTS.md`, `DIE_05C_RESUMPTION_HANDOFF.md`, §3f. |
-| 3 | DIE-06 | Production independent discovery/scheduling — DEFERRED; promotion gated on licensing (G3-B), independently labelled incremental coverage (G3-C) and measured equal-budget value (G4). |
-| 4 | DIE-08 | Visual/behavioural — not started. |
-| 5 | DIE-09 | Temporal evidence — not started. |
-| 6 | DIE-10 | Unified risk/calibration — not started. |
-| 7 | DIE-11 | Campaign — not started. |
-| 8 | DIE-12 | Continuous monitoring — not started. |
-| 9 | DIE-13–16 | Evidence-grounded AI → analyst lifecycle → reports/SOC → acceptance pilot — not started. |
+| 3 | DIE-05D | Bounded WhoisDS free domain-only NRD **FURTHER RESEARCH** only — L1 discovery coverage measurable from real observations (awaiting artifact re-read); L2 AWAITING_HUMAN_ANNOTATION; L3/L4 BLOCKED; commercial activation blocked. G3-B/C/G4 not passed. See `DIE_05D_SOURCE_ACQUISITION_AND_RESULTS.md`, `DIE_05D_ANNOTATION_PROTOCOL.md`, §3g. |
+| 4 | DIE-06 | Production independent discovery/scheduling — DEFERRED; promotion gated on licensing (G3-B), independently labelled incremental coverage (G3-C) and measured equal-budget value (G4). |
+| 5 | DIE-08 | Visual/behavioural — not started. |
+| 6 | DIE-09 | Temporal evidence — not started. |
+| 7 | DIE-10 | Unified risk/calibration — not started. |
+| 8 | DIE-11 | Campaign — not started. |
+| 9 | DIE-12 | Continuous monitoring — not started. |
+| 10 | DIE-13–16 | Evidence-grounded AI → analyst lifecycle → reports/SOC → acceptance pilot — not started. |
 
 No empirical discovery gap (DIE-GAP-006/237/402/406/416), detection-effectiveness gap or promotion gate is closed by DIE-07C. DIE-07B status corrections are recorded in §3e; the DIE-05B Stage 1 correction in §3b is status-only and does not rewrite historical artifacts.
 
@@ -138,3 +139,19 @@ Status-only correction following documentary closure of DIE-07C. Historical gate
 | Empirical maliciousness accuracy | **UNKNOWN — NO CLAIM** | Labelled true positives 0 / 0 independent threat labels; precision/recall, cost per labelled true positive, novel-brand count and false-positive burden UNKNOWN, never 0. `NO_THREAT_VERDICT` ≠ benign. | comparative results §4, §7 |
 | DIE-06 research handoff | **RESEARCH HANDOFF — NOT A PROMOTION** | Conditional sources only, exact permitted use, default-off adapters, unchanged caps (2,000/8/250/20/20), replica NOT MEASURED, live validation BLOCKED — 0 requests; rollback/feature-disable documented. G4 owned by DIE-06. | `DIE_06_PRODUCTION_DISCOVERY_HANDOFF.md` |
 | Empirical discovery / effectiveness gaps | **OPEN** | DIE-GAP-006/237/402/406/416 and DIE-GAP-400/414/415 remain open; DIE-06 promotion deferred on G3-B/C/G4. | `DIE_01_GAP_REGISTER.md` DIE-05C annotations |
+
+## 3g. DIE-05D status (2026-11-29; status-only; no gate pass)
+
+Status-only insertion following documentary closure of DIE-05C. Historical gate meanings in §§2–3 and `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md §3` are preserved verbatim. Final SHA / tests / CI were verified by the parent on the final integrated SHA and are recorded in the parent's final owner response (see `docs/validation/DIE_05D_IMPLEMENTATION_REPORT.md`). DIE-06 owns G4 and is **not** promoted by DIE-05D.
+
+| Item | Status | Gate / boundary | Evidence |
+|---|---|---|---|
+| Frozen inputs | **FROZEN — READ DIRECTLY** | 1 WhoisDS free domain-only NRD snapshot (2026-11-28, 70,000 domains, no WHOIS), ≤100,000 records / ≤100 MiB / 5 real research brands / $0 / 7-day raw retention / 0 site visits / 0 enrichment calls; brand profiles SHA `eef81057…`, acquisition manifest SHA `4236219d…`. DIE-05C synthetic reference corpus has **6** frozen profiles (`b64b247e6…`), not 3. | `die05d_acquisition_manifest.json`, `die05d_brand_profiles.json`, `die05c_frozen_config.json` |
+| Exact WhoisDS permission | **INTERNAL RESEARCH MAY QUALIFY — COMMERCIAL ACTIVATION BLOCKED** | Explicit "may be reused, including for commercial purposes" clause; ToS "NO REDISTRIBUTION"; customer display, customer-facing reports and persistent derived findings `UNRESOLVED_BLOCKED`; raw redistribution `PROHIBITED`; retention-window inconsistency unresolved (OD-D1). No authorizations granted (0 of OD-D1…OD-D7 and B-01…B-15). | `DIE_05D_SOURCE_ACQUISITION_AND_RESULTS.md §1`; `DIE_05C_DISCOVERY_SOURCE_QUALIFICATION.md §3` |
+| L1 discovery coverage | **MEASURABLE FROM REAL OBSERVATIONS — AWAITING ARTIFACT RE-READ** | Source-layer counts with explicit denominators; no synthetic value substituted; canonical hostnames (1,248 / 1,250 in DIE-05C) are not ranking-depth results; per-brand 8-slot production budget, not a global 8-slot budget. | `DIE_05D_ANNOTATION_PROTOCOL.md §§2–3` |
+| L2 brand association | **AWAITING_HUMAN_ANNOTATION** | 0 annotation records / 5 frozen brands; annotator identity and adjudication rule required; matcher relevance is not a label. | `DIE_05D_ANNOTATION_PROTOCOL.md §4` |
+| L3 threat detection | **BLOCKED — NO INDEPENDENT LABELS** | 0 / 0 independent threat labels; precision/recall `UNKNOWN`, never 0; `NO_THREAT_VERDICT` ≠ benign. | `DIE_05D_ANNOTATION_PROTOCOL.md §5` |
+| L4 customer protection | **BLOCKED — NO OWNERSHIP INVENTORY AND NO DISPLAY RIGHT** | Owner-signed inventory 0 / 1; customer display and persistent-derived rights unresolved; no product effectiveness claim. | `DIE_05D_ANNOTATION_PROTOCOL.md §6` |
+| G3-B / G3-C / G4 | **NOT PASSED / LIKELY NOT PASSED / NOT PASSED BY DIE-05D** | G3-C pass requires independent labels **and** equal per-brand budgets (0 labels, 0 labelled arms); G4 owned by DIE-06; DIE-06 promotion DEFERRED. | `DIE_05D_SOURCE_ACQUISITION_AND_RESULTS.md §5` |
+| DIE-05C discrepancy corrections | **SCOPED — HISTORICAL ARTIFACTS PRESERVED** | Six synthetic brands (not 3); per-brand 8-slot budget; hostname counts not tied to K; source-neutral M4 is an offline control, not the production scheduler; browser E2E execution evidence exists (`PASSED` artifact + JS-error classifier) subject to preserved DIE05C-C6 qualification. | `DIE_05D_IMPLEMENTATION_REPORT.md §4` |
+| Empirical discovery / effectiveness gaps | **OPEN** | DIE-GAP-006/237/402/406/416 and DIE-GAP-400/414/415 not closed. | `DIE_01_GAP_REGISTER.md` DIE-05D annotations |
