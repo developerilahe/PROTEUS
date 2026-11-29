@@ -13,3 +13,7 @@ alembic>=1.14
 argon2-cffi>=23.1
 python-dotenv>=1.0
 idna>=3.7
+# Experimental provider clients (out of production import paths) use requests.
+requests>=2.31
+# DIE-07B durable provider accounting uses a synchronous app-role connection.
+psycopg[binary]>=3.1
