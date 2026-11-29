@@ -88,3 +88,9 @@ app-compatibility edit (the two affected persistence tests and the
 orphan-browser check were then verified in isolation). Benchmark numbers are
 unchanged because the controlled transports and frozen inputs were identical.
 No live provider request was made and no deployment occurred.
+
+CI on the first integrated SHA failed during bootstrap because the Alembic
+owner lacks CREATEROLE and therefore could not create the narrow SECURITY
+DEFINER role. Added `deploy/dev/init/03_die07b_role.sh` to the authorized
+superuser bootstrap and wired it into backend CI; the migration remains
+idempotent and now runs with a pre-provisioned role and SET ROLE membership.

@@ -92,7 +92,7 @@ jobs:
           PROTEUS_DB_OPERATOR_PASSWORD: ci-operator-password
         run: |
           set -eu
-          for script in deploy/dev/init/01_roles.sh deploy/dev/init/02_cp5_roles.sh; do
+          for script in deploy/dev/init/01_roles.sh deploy/dev/init/02_cp5_roles.sh deploy/dev/init/03_die07b_role.sh; do
             tr -d '\r' < "$script" | sh -s
           done
 
