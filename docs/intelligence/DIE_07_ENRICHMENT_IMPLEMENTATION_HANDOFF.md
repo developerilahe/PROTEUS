@@ -1,10 +1,10 @@
 # DIE-07 — Enrichment Implementation Handoff (provider governance)
 
-**Status:** handoff documentation only. No code, test, CI, provider activation, account, purchase or live request was made by this document. Baseline SHA: `65ff68efbef339b845bab42714710fcd6005ab4a`. Official-source access date: **2026-11-29**.
+**Status:** handoff documentation only. This document makes no code/test/CI change, provider activation, account, purchase or live request; bounded real-provider experiments were executed by other agents and are now committed at HEAD `82f914d895e608715ec56871d137ba0d74357176` (baseline during authoring: `65ff68efbef339b845bab42714710fcd6005ab4a`). Official-source access date: **2026-11-29**.
 
-DIE-07 is correlation and dedup with source attribution (`PROTEUS_INTELLIGENCE_EXCELLENCE_ROADMAP.md §2`). This handoff transfers **permission constraints and evidence rules**, not an authorization to implement a provider. All owner decisions remain **PENDING**. Repo states below refer to baseline SHA `65ff68ef…`; offline adapters added concurrently by other agents are outside this document's ownership and grant no licence right.
+DIE-07 is correlation and dedup with source attribution (`PROTEUS_INTELLIGENCE_EXCELLENCE_ROADMAP.md §2`). This handoff transfers **permission constraints and evidence rules**, not an authorization to implement a provider. Owner decisions OD-01…OD-08 remain **PENDING**; the experiments are completed but do not pass G3-B/G3-C or authorize production wiring. Repo states in §1 below are the pre-execution baseline snapshot and are superseded by §6; corrections are itemized in `docs/intelligence/benchmarks/artifacts/die05br_report_corrections.json`.
 
-## 1. What DIE-07 may and may not consume
+## 1. Pre-execution provider state (historical baseline; superseded by §6)
 
 | Source | Current repo state | What DIE-07 may use | What DIE-07 must not do |
 |---|---|---|---|
@@ -15,9 +15,9 @@ DIE-07 is correlation and dedup with source attribution (`PROTEUS_INTELLIGENCE_E
 | AlienVault OTX | OSINT links/fixture labels in `core/intel.py:257,372`. | Fixture-labelled links only, clearly marked `OFFLINE FIXTURE`. | Present fixture conclusions as live provider evidence. |
 | SSLMate CT Search | Experimental spike in `tests/cp92*`; evaluation-only allowance recorded in DIE-05A docs. | Bounded evaluation evidence already in artifacts, with its original label. | Redistribute, publish or productize CT results without OD-07. |
 | Native DNS / RDAP / TLS | Existing native collection. | Observations with provenance and freshness; public-protocol data. | Ignore GDPR/ICANN duties, retention rules or personal-data minimization. |
-| IPinfo (`core/intel.py:230`) | **At baseline: external link only; no API integration.** | The link as an analyst convenience. | Claim IPinfo Lite data is collected, or use Lite as city/VPN/proxy data (OD-04/OD-05 PENDING). |
-| DNSniffer | No adapter at baseline; terms verified. | **Nothing yet** — rights beyond "legitimate business purposes" unresolved (OD-01). | Customer display, storage, export, derived use, scraping/harvesting. |
-| WhoisJSON | No adapter at baseline; terms verified. | **Nothing yet** — ToS acceptance and quota decision pending (OD-02). | Bulk harvesting, duplicate accounts, OEM/resale without written agreement (OD-03). |
+| IPinfo (`core/intel.py:230`) | **At baseline: external link only; no API integration.** A bounded experimental adapter now exists at HEAD. | The link as an analyst convenience; bounded experiment results with attribution. | Claim production collection, or use Lite as city/VPN/proxy data (OD-04/OD-05 PENDING). |
+| DNSniffer | No adapter at baseline; terms verified. Bounded experiment completed at HEAD. | Experimental observations with provenance, restricted access and no reuse/redistribution; **no production consumption** while OD-01 is unresolved. | Customer display, storage, export, derived use, scraping/harvesting. |
+| WhoisJSON | No adapter at baseline; terms verified. Bounded experiment completed at HEAD. | Experimental observations as WHOIS fallback / on-demand NSLOOKUP evidence, not production activation (OD-02). | Bulk harvesting, duplicate accounts, OEM/resale without written agreement (OD-03). |
 | WhoisFreaks | Experimental client committed, offline by default, credits 0. | Offline replay and deterministic tests only. | Live transport, credit spend, sample download, procurement (OD-06). |
 | Google Web Risk | Excluded. | Nothing. | Any entitlement claim. |
 
@@ -36,9 +36,9 @@ DIE-07 is correlation and dedup with source attribution (`PROTEUS_INTELLIGENCE_E
 
 | Gate | Requirement | Status |
 |---|---|---|
-| G3-B | Licensed source + resolved permission cell for the exact activity. | **PENDING** — no source approved |
-| G3-C | Measured incremental coverage with independent labels. | **PENDING** — no real data, no labels |
-| G4 | Equal-budget production improvement evidence. | **DEFERRED** |
+| G3-B | Licensed source + resolved permission cell for the exact activity. | **PENDING** — bounded experiments executed, but display/derived/retention rights (OD-01) and storage/transformation permissions remain UNRESOLVED; no source approved for production |
+| G3-C | Measured incremental coverage with independent labels. | **PENDING** — matcher-relevance coverage measured (113 M1–M4 candidates, 1,248 observed canonical hostnames); independent labels still absent |
+| G4 | Equal-budget production improvement evidence. | **DEFERRED** — D0/D1/D2 used different schedulers; strategy-level comparison only |
 | OD-01…OD-08 | Owner decisions in `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md §4`. | **PENDING** |
 | DIE-06 | Versioned evidence store / lineage prerequisite (roadmap §2). | **DEFERRED** |
 
@@ -59,3 +59,9 @@ DIE-07 feeds DIE-02 effectiveness metrics; it does not pass them. No detection o
 - No account creation, key issuance, credit use, purchase, download or live request.
 - No change to scoring, budgets (2,000 generated / 8 requests / 250 retained) or production schema.
 - No claim that production discovery gaps `DIE-GAP-006/237/402/406` are closed.
+
+## 6. Corrected experimental status for DIE-07 consumers (2026-11-29)
+
+Real-provider experiments are **completed, not pending**: DNSniffer brand-conditioned discovery (24 brands; 1,250 source records; 1,248 unique canonical hostnames observed-and-not-generated; 113 matcher-relevant candidates, **not** independently validated; 26 response envelopes + 4 diagnostics, 1 AUTH failure, 30/30 ceiling; D1 250 = retention cap, not lost records), WhoisJSON enrichment (37/60 requests, 1 cache hit, 0 failures), and IPinfo Lite labels (12 reported + 18 aborted = 30/30, 0 errors). These results are experimental evidence with provenance; they are **not** production activation and **not** clean source-only ablations (D0/D1/D2 used `existing_lexical`, `evidence_aware_relevance` and `combined_allocation` respectively).
+
+For correlation edges: canonical hostname, ICANN registrable domain and private hosted-tenant identity are distinct; a hostname under a private suffix is a tenant identity, not an independently registrable domain, and matcher `hosted_subdomain_ambiguous` is scored 0.0. Do not upgrade matcher relevance to ownership or threat relevance. DNSniffer temporary storage/transformation permissions remain **UNRESOLVED**; retained raw data is outside Git under restricted access with no reuse/redistribution without permission and unverified deletion status. IPinfo CC BY-SA 4.0 attribution must travel with any derived value; WhoisJSON "where feasible" attribution likewise. Implementation hashes verified against HEAD: DNSniffer `7d5fe787…` (all 12 per-file values match after CRLF→LF normalization), WhoisJSON `7d0b68b9…`, IPinfo `eaf5a716…`; the artifacts' `git_head_sha` still names the pre-commit baseline `65ff68ef…`. Evidence details: `DIE_05BR_REAL_PROVIDER_EVALUATION.md §5`, `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md §6`, and `docs/intelligence/benchmarks/artifacts/die05br_report_corrections.json`.

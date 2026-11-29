@@ -5,7 +5,12 @@ import { apiFetch } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
-import { formatPrimaryTier } from '../lib/presentation.ts';
+import {
+  INTELLIGENCE_SCOPE_NOTE,
+  attributionNotice,
+  buildIntelligenceCategories,
+  formatPrimaryTier,
+} from '../lib/presentation.ts';
 import type {
   DomainAiExplanationDto,
   FindingDto,
@@ -228,6 +233,9 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
       evidenceContext?.data_origin === 'unresolved' ||
       evidenceContext?.data_origin === 'partial_or_unspecified');
 
+  const intelligenceCategories = buildIntelligenceCategories(finding);
+  const intelligenceAttribution = attributionNotice(finding);
+
   const handleAskSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (loading || !questionInput.trim()) return;
@@ -286,6 +294,28 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
         not collected results; a provider outage is not a clean no-match, and
         historical records do not describe current activity.
       </p>
+      <div className="ai-result-card" aria-label="Collected intelligence by source">
+        <div className="ai-block">
+          <div className="ai-block-title">Collected Intelligence (by source)</div>
+          <p className="ai-disclaimer" role="note">{INTELLIGENCE_SCOPE_NOTE}</p>
+        </div>
+        {intelligenceCategories.map((category) => (
+          <div className="ai-block" key={category.key}>
+            <div className="ai-block-title">{category.label}</div>
+            <ul className="ai-bullet-list">
+              {category.rows.map((row, rowIndex) => (
+                <li key={`${category.key}-${rowIndex}`}>
+                  {row.label}: {row.value}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {intelligenceAttribution && (
+          <p className="ai-disclaimer" role="note">{intelligenceAttribution}</p>
+        )}
+      </div>
+
       <div className="ai-quick-chips" role="group" aria-label="Suggested security questions">        {quickQuestions.map((prompt) => (
           <button
             key={prompt}

@@ -193,7 +193,9 @@ def observations_from_enrichment(
         # IP registration/PTR evidence uses the same collected-only projection
         # as the resolver and the URL path, with IP-scoped DIE-03 lineage.
         projected = project_infrastructure(
-            enrichment.infrastructure, collected_at=collected
+            enrichment.infrastructure,
+            collected_at=collected,
+            provider_labels=enrichment.provider_labels or None,
         )
         out.extend(projected.observations)
 

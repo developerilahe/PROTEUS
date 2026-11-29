@@ -10,6 +10,7 @@ from .lures import lures_in
 from .models import Finding
 from .resolver import COUNTRY_INFO
 from core.analysis.confidence import _is_stale
+from core.enrichment.infrastructure import infrastructure_facts_view
 
 
 def _h(value: str, mod: int) -> int:
@@ -222,13 +223,15 @@ def _osint_links(brand: str, finding: Finding) -> dict[str, list[dict]]:
     domain = finding.candidate.registrable
     q = quote(domain)
     ip = finding.facts.a_records[0] if finding.facts and finding.facts.a_records else None
-    asn = finding.facts.asn if finding.facts else None
+    view = infrastructure_facts_view(finding.facts)
+    asn = view["asn"]
     infra: list[dict] = []
     if ip:
         infra.append({"source": "Shodan", "url": f"https://www.shodan.io/host/{quote(ip)}",
                       "desc": "Observed services on hosting IP"})
         infra.append({"source": "ipinfo.io", "url": f"https://ipinfo.io/{quote(ip)}",
-                      "desc": "ASN, geo, and rDNS"})
+                      "desc": "External ASN/geo lookup (not collected by PROTEUS); "
+                              "geo labels are not physical server locations"})
     if asn:
         infra.append({"source": "Hurricane Electric BGP", "url": f"https://bgp.he.net/{quote(asn)}",
                       "desc": "ASN routing and peers"})
@@ -291,10 +294,11 @@ def get_osint_intel(brand: str, finding: Finding, online: bool) -> dict:
 def build_osint_matrix(brand: str, finding: Finding) -> dict:
     """Return source-by-source coverage + PROTEUS conclusions."""
     facts = finding.facts
+    view = infrastructure_facts_view(facts)
     domain = finding.candidate.registrable
     q = quote(domain)
     ip = facts.a_records[0] if facts and facts.a_records else None
-    asn = facts.asn if facts else None
+    asn = view["provider_asn"] or view["asn"]
 
     registered = bool(facts and facts.registrar and facts.registrar != "N/A")
     resolves = bool(facts and facts.is_live)
@@ -325,7 +329,7 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
                                 f"{facts.created_days_ago if facts and facts.created_days_ago is not None else 'N/A'}d"},
                 {"name": "Whois.com", "tag": "OFFLINE FIXTURE",
                  "link": f"https://www.whois.com/whois/{q}",
-                 "conclusion": "Abuse contact: " + (facts.abuse_contact if facts and facts.abuse_contact else "N/A")},
+                 "conclusion": "Contact hint (verify independently; not a confirmed abuse desk): " + (facts.abuse_contact if facts and facts.abuse_contact else "N/A")},
             ],
         },
         {
@@ -383,14 +387,21 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
                  "conclusion": f"IP: {ip or 'N/A'}"},
                 {"name": "Censys", "tag": "OFFLINE FIXTURE",
                  "link": f"https://search.censys.io/search?resource=hosts&q={q}",
-                 "conclusion": f"ASN: {asn or 'N/A'} ({facts.asn_org if facts else 'N/A'})"},
+                 "conclusion": (
+                     f"ASN (provider): {view['provider_asn'] or asn or 'N/A'}; "
+                     f"ASN org (provider): {view['provider_asn_org'] or 'N/A'}; "
+                     f"registration name (unverified, not ASN org): "
+                     f"{view['network_registration_name'] or 'N/A'}"
+                     + (f"; {view['attribution']}" if view["attribution"] else "")
+                 )},
                 {"name": "Netlas", "tag": "OFFLINE FIXTURE",
                  "link": f"https://app.netlas.io/responses/?q=domain%3A%22{q}%22",
                  "conclusion": f"Infra role: {facts.infra_role if facts else 'N/A'}"},
                 {"name": "Robtex", "tag": "OFFLINE FIXTURE",
                  "link": f"https://www.robtex.com/dns-lookup/{q}",
                  "conclusion": "Shared hosting/CDN caveat: " + (
-                     "yes — co-location is not common ownership" if shared_infra else "not indicated")},
+                     "yes — co-location/shared ASN is not common ownership, site ownership or a campaign"
+                     if shared_infra else "not indicated")},
                 {"name": "crt.sh", "tag": "OFFLINE FIXTURE",
                  "link": f"https://crt.sh/?q={q}",
                  "conclusion": "HTTPS cert: " + (facts.tls_issuer if https else "none observed")},
@@ -459,6 +470,7 @@ def build_geo_data(
         facts = f.facts
         if not facts or not facts.country or facts.country not in COUNTRY_INFO:
             continue
+        view = infrastructure_facts_view(facts)
         code = facts.country
         name, lat, lon = COUNTRY_INFO[code]
         g = agg.setdefault(code, {
@@ -467,7 +479,14 @@ def build_geo_data(
             "count": 0, "threats": 0, "asns": set(), "domains": [],
             "evidence_tier_counts": {}, "assessment_versions": set(),
             "modern_tiers": [], "sources": set(),
+            "registration_countries": set(), "provider_countries": set(),
+            "provider_continents": set(), "attributions": set(),
         })
+        g["registration_countries"].add(view["network_registration_country"] or "N/A")
+        g["provider_countries"].add(view["provider_country"] or view["provider_country_code"] or "N/A")
+        g["provider_continents"].add(view["provider_continent"] or "N/A")
+        if view["attribution"]:
+            g["attributions"].add(view["attribution"])
         g["count"] += 1
         g["sources"].add(facts.source or "UNKNOWN")
         if f.tier in ("CRITICAL", "HIGH"):
@@ -489,7 +508,7 @@ def build_geo_data(
             if primary_tier != "UNDETERMINED":
                 g["modern_tiers"].append(primary_tier)
         if facts.asn:
-            g["asns"].add(facts.asn)
+            g["asns"].add(view["provider_asn"] or facts.asn)
         g["domains"].append(f.candidate.domain)
 
     return sorted(
@@ -509,10 +528,22 @@ def build_geo_data(
                 # OFFLINE FIXTURE facts; it is not a collected geolocation.
                 "country_provenance": (
                     FIXTURE_PROVENANCE if g["sources"] == {"OFFLINE FIXTURE"}
-                    else OBSERVED_PROVENANCE if g["sources"] == {"LIVE PUBLIC"}
+                    else "provider label / observation time unknown"
+                    if g["provider_countries"] != {"N/A"} else
+                    "IP registration country / not observed geolocation"
+                    if g["sources"] == {"LIVE PUBLIC"}
                     else "mixed fixture/live sources"
                 ),
                 "synthetic_country": g["sources"] == {"OFFLINE FIXTURE"},
+                # Registration country is a registry label, not a physical
+                # hosting location; provider country is a provider label.
+                "registration_country": sorted(g["registration_countries"])[:6],
+                "provider_country": sorted(g["provider_countries"])[:6],
+                "provider_continent": sorted(g["provider_continents"])[:6],
+                "physical_server_location": None,
+                "location_basis": "registration/provider label only; no physical server location claim",
+                "asn_org_is_site_owner": False,
+                "attribution": sorted(g["attributions"])[:4] or None,
                 "threat_tier_basis": (
                     "evidence_aware"
                     if g["assessment_versions"] == {"cp91d-1"}
@@ -553,6 +584,7 @@ def _record_view(item) -> dict:
     if isinstance(item, dict):
         cand = item.get("candidate") or {}
         facts = item.get("facts") or {}
+        view = infrastructure_facts_view(facts)
         return {
             "domain": cand.get("domain") or item.get("domain") or "",
             "tier": item.get("tier") or "LOW",
@@ -561,15 +593,18 @@ def _record_view(item) -> dict:
             "aaaa": list(facts.get("aaaa_records") or ()),
             "ns": [str(n).lower() for n in (facts.get("ns_records") or ())],
             "tls": facts.get("tls_fingerprint"),
-            "asn": facts.get("asn"),
-            "org": facts.get("asn_org"),
-            "country": facts.get("country"),
+            "asn": view["provider_asn"] or view["asn"],
+            "org": view["provider_asn_org"] or view["asn_org"],
+            "org_basis": view["asn_basis"],
+            "country": view["provider_country"] or view["country"],
+            "country_basis": view["country_basis"],
             "role": facts.get("infra_role"),
             "source": facts.get("source"),
             "dns_status": facts.get("dns_status"),
             "observed_at": facts.get("observed_at"),
             "tls_observed_at": facts.get("tls_observed_at"),
         }
+    view = infrastructure_facts_view(item.facts)
     facts = item.facts
     return {
         "domain": item.candidate.domain,
@@ -579,9 +614,11 @@ def _record_view(item) -> dict:
         "aaaa": list(facts.aaaa_records) if facts else [],
         "ns": [str(n).lower() for n in (facts.ns_records if facts else ())],
         "tls": facts.tls_fingerprint if facts else None,
-        "asn": facts.asn if facts else None,
-        "org": facts.asn_org if facts else None,
-        "country": facts.country if facts else None,
+        "asn": view["provider_asn"] or view["asn"],
+        "org": view["provider_asn_org"] or view["asn_org"],
+        "org_basis": view["asn_basis"],
+        "country": view["provider_country"] or view["country"],
+        "country_basis": view["country_basis"],
         "role": facts.infra_role if facts else None,
         "source": facts.source if facts else None,
         "dns_status": facts.dns_status if facts else None,
@@ -681,6 +718,7 @@ def _pair_edges(a: dict, b: dict) -> list[dict]:
             "indicator": "asn", "value": a["asn"], "weight": 3,
             "strength": "shared_provider",
             "provenance": dns_provenance,
+            "basis": "shared network label is an association, not common ownership or a campaign",
         })
     return edges
 
@@ -1094,8 +1132,12 @@ def build_campaign_clusters(findings: list) -> list[dict]:
             "ips": all_ips,
             "asn": _common("asn"),
             "org": _common("org"),
+            "org_basis": _common("org_basis"),
             "country": _common("country"),
+            "country_basis": _common("country_basis"),
             "role": _common("role"),
+            "asn_org_is_site_owner": False,
+            "country_is_physical_server_location": False,
             "members": [
                 {
                     "domain": m["domain"], "tier": m["tier"], "score": m["score"],

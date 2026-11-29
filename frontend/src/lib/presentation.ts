@@ -377,3 +377,188 @@ export function describeHistoricalStatus(
   const status = event.temporal_status || 'historical observation';
   return event.source ? `${status} (source: ${event.source})` : status;
 }
+
+// --- DIE-07A: targeted intelligence presentation ---------------------------
+// Additive helpers only: they do not redesign or restyle the workbench. Each
+// category is a separate block so a value from one source is never presented
+// as a fact from another. Missing values stay explicitly unavailable.
+
+export interface IntelligenceRow {
+  label: string;
+  value: string;
+}
+
+export interface IntelligenceCategory {
+  key: string;
+  label: string;
+  rows: IntelligenceRow[];
+}
+
+interface ObservationPresentationLike {
+  provider_id?: string | null;
+  upstream_source?: string | null;
+  status?: string | null;
+  observed_at?: string | null;
+  provenance?: string | null;
+  license_ref?: string | null;
+}
+
+const COLLECTION_FAILURE_STATUSES = [
+  'timeout', 'servfail', 'refused', 'error', 'failed', 'unavailable',
+  'lookup_failed', 'rate_limited', 'not_collected', 'policy_blocked',
+  'budget_exhausted', 'source_unavailable',
+];
+
+/** Honesty note: neither field is a claim about site ownership or hosting. */
+export const INTELLIGENCE_SCOPE_NOTE =
+  'ASN organizations identify network operators, not website owners. Country / region fields are provider-reported and are not physical hosting locations.';
+
+function presentValue(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === '') return NOT_COLLECTED;
+  return String(value);
+}
+
+function presentList(values: string[] | null | undefined): string {
+  if (!values || !values.length) return NOT_COLLECTED;
+  return values.join(', ');
+}
+
+function observationRows(finding: FindingDto): string[] {
+  const observations = (finding.evidence_observations ?? []) as ObservationPresentationLike[];
+  if (!observations.length) {
+    return ['Provider observations: No evidence observations supplied by the backend'];
+  }
+  return observations.slice(0, 8).map((observation) => {
+    const provider = presentValue(observation.provider_id);
+    const source = presentValue(observation.upstream_source);
+    const provenance = presentValue(observation.provenance);
+    const status = presentValue(observation.status);
+    const observed = observation.observed_at
+      ? ` observed ${formatTimestamp(observation.observed_at)}`
+      : '';
+    return `${provider} · source: ${source} · provenance: ${provenance} · status: ${status}${observed}`;
+  });
+}
+
+function collectionFailureRows(finding: FindingDto): string[] {
+  const failures = (finding.confidence_missing ?? []).slice(0, 5);
+  for (const observation of (finding.evidence_observations ?? []) as ObservationPresentationLike[]) {
+    const status = (observation.status ?? '').toLowerCase();
+    if (COLLECTION_FAILURE_STATUSES.includes(status)) {
+      failures.push(`${presentValue(observation.provider_id)}: ${status} (no result collected)`);
+    }
+  }
+  if (!failures.length) {
+    return ['No collection failures reported (not proof of complete coverage)'];
+  }
+  return [...new Set(failures)].slice(0, 8);
+}
+
+/**
+ * Seven separated, read-only groups. Registration, DNS and email security are
+ * not merged with infrastructure or ASN identity; a failed lookup is never
+ * rendered as a clean no-match.
+ */
+export function buildIntelligenceCategories(finding: FindingDto): IntelligenceCategory[] {
+  const facts = finding.facts;
+  const rows = (entries: Array<[string, string]>): IntelligenceRow[] =>
+    entries.map(([label, value]) => ({ label, value }));
+
+  const country = presentValue(facts?.country);
+  const region = presentValue(facts?.region);
+  const location = country === NOT_COLLECTED
+    ? region
+    : region === NOT_COLLECTED
+      ? country
+      : `${country} / ${region}`;
+
+  const tlsValidity = facts?.tls_not_before || facts?.tls_not_after
+    ? `${presentValue(facts?.tls_not_before)} → ${presentValue(facts?.tls_not_after)}`
+    : NOT_COLLECTED;
+
+  return [
+    {
+      key: 'registration',
+      label: 'Registration',
+      rows: rows([
+        ['Registrar', presentValue(facts?.registrar)],
+        ['Registration age', facts?.created_days_ago == null
+          ? NOT_COLLECTED
+          : `${facts.created_days_ago} days`],
+        ['Country / region (provider-reported, not a hosting location)', location],
+      ]),
+    },
+    {
+      key: 'dns',
+      label: 'DNS',
+      rows: rows([
+        ['A records', presentList(facts?.a_records)],
+        ['AAAA records', presentList(facts?.aaaa_records)],
+        ['Nameservers', presentList(facts?.ns_records)],
+        ['DNS freshness', describeDnsFreshness(facts)],
+      ]),
+    },
+    {
+      key: 'email_security',
+      label: 'Email security',
+      rows: rows([
+        ['MX records', presentList(facts?.mx_records)],
+        ['SPF', presentValue(facts?.spf)],
+        ['DMARC', presentValue(facts?.dmarc)],
+      ]),
+    },
+    {
+      key: 'ip_infrastructure',
+      label: 'IP infrastructure',
+      rows: rows([
+        ['ASN', presentValue(facts?.asn)],
+        ['ASN organization (network operator, not website owner)', presentValue(facts?.asn_org)],
+        ['Netblock', presentValue(facts?.netblock)],
+        ['Reverse DNS', presentValue(facts?.rdns)],
+        ['Infrastructure role', presentValue(facts?.infra_role)],
+        ['Abuse contact', presentValue(facts?.abuse_contact)],
+        ['Historical IPs', describeHistoricalIp(facts)],
+      ]),
+    },
+    {
+      key: 'certificates',
+      label: 'Certificates',
+      rows: rows([
+        ['Issuer', presentValue(facts?.tls_issuer)],
+        ['Subject', presentValue(facts?.tls_subject)],
+        ['Subject alternative names', presentList(facts?.tls_sans)],
+        ['Validity', tlsValidity],
+        ['Fingerprint', presentValue(facts?.tls_fingerprint)],
+        ['TLS freshness', describeTlsFreshness(facts)],
+      ]),
+    },
+    {
+      key: 'source_provenance',
+      label: 'Source provenance',
+      rows: observationRows(finding).map((text) => ({ label: 'Observation', value: text })),
+    },
+    {
+      key: 'collection_failures',
+      label: 'Collection failures',
+      rows: collectionFailureRows(finding).map((text) => ({ label: 'Failure / gap', value: text })),
+    },
+  ];
+}
+
+/** Attribution that must travel with displayed provider data, when required. */
+export function attributionNotice(finding: FindingDto): string | null {
+  const observations = (finding.evidence_observations ?? []) as ObservationPresentationLike[];
+  const sources = observations.flatMap((observation) => [
+    String(observation.provider_id ?? '').toLowerCase(),
+    String(observation.upstream_source ?? '').toLowerCase(),
+    String(observation.license_ref ?? '').toLowerCase(),
+  ]);
+  const notices: string[] = [];
+  if (sources.some((source) => source.includes('ipinfo') || source.includes('cc-by-sa'))) {
+    notices.push('IPinfo Lite data: CC BY-SA 4.0 — attribution and share-alike apply.');
+  }
+  if (sources.some((source) => source.includes('whoisjson'))) {
+    notices.push('WhoisJSON data: attribute where feasible.');
+  }
+  return notices.length ? notices.join(' ') : null;
+}

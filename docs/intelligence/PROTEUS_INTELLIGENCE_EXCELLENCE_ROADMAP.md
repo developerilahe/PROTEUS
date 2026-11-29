@@ -16,7 +16,7 @@ Detection effectiveness and software correctness are separate properties. The se
 | DIE-04 | Ownership safety and authoritative domain inventory: promote experimental eligibility logic; reserved/verified-owned names never auto-trigger. | DIE-02, DIE-03 | Inventory adapter, eligibility rules, zero-false-suppression tests. | Reserved sibling TLDs ineligible; verified-owned never auto-flagged; cross-tenant safety preserved. | Owner-provided inventory; no lexical-only ownership claims. | **E→P. Gate G2:** owner signs inventory and safety review. |
 | DIE-05 | Independent discovery experiments: licensed broad CT observation or zone-file/ND feeds; measure incremental coverage over generation. | DIE-03, DIE-04 | Adapter spikes, coverage/cost notes, no live default. | A domain enters without being generated first; unique contribution and overlap measured; licensing verified. | No account/purchase without owner approval; throttling; no raw feed committed. | **E only. Gate G3:** licensed source and measured incremental coverage before any discovery claim. |
 | DIE-06 | Versioned evidence store and checkpoint/replay; append-only observations, TTL/freshness, content-hash screenshots, durable artifacts. | DIE-03 | Store design in experimental namespace, replay test. | Replay reproduces DIE-02 metrics; stale evidence labelled; screenshots durable in test. | RLS tenant key; no shared Neon; no destructive migration. | **E. Gate G4:** lineage/idempotency verified. |
-| DIE-07 | Correlation and dedup with source attribution, explainable clusters; separate infrastructure relationship from common control. | DIE-06 | Cluster module, experiments, provenance-preserving edges. | Every edge traces to named observations; association never presented as maliciousness; overlap measured. | No new external calls. | **E**, feeds DIE-02 effectiveness metrics. |
+| DIE-07 | Correlation and dedup with source attribution, explainable clusters; separate infrastructure relationship from common control. | DIE-06 | Cluster module, experiments, provenance-preserving edges. | Every edge traces to named observations; association never presented as maliciousness; overlap measured. | No new external calls. | **E — documentation handoff + bounded provider experiments reported; no production wiring**, feeds DIE-02 effectiveness metrics. |
 | DIE-08 | Analyst decision lifecycle: status, notes, actor, append-only audit, reopen, false-positive flag. | DIE-01 scope; DIE-04 for eligibility | Migration (owner-approved), API, dossier UI, tests. | Cross-tenant denial; invalid transitions blocked; risk tier unchanged; immutable audit. | RLS/FORCE RLS; no app-level DELETE; CSRF; tenant ID mandatory. | **P. Gate G5:** closed-loop pilot ready. |
 | DIE-09 | Watchlist and stored scan/domain diff; on-demand change summary; single-worker guard. | DIE-08 | Watchlist API/UI, diff endpoint, tests. | Deterministic diff; no duplicate scans on refresh; fails closed if multi-worker. | No automatic external writes. | **P.** Not "continuous monitoring" until DIE-11. |
 | DIE-10 | Provenance-preserving investigation report (HTML/PDF + JSON provenance). | DIE-08 | Report endpoint, preview/download, escaping tests. | Report matches UI evidence; fixture/live labels intact; no secrets. | Tenant auth; no untrusted HTML; no live calls unless authorized. | **P. Gate G6:** pilot-acceptable format. |
@@ -47,22 +47,22 @@ No gate is passed or bypassed by this status record. Production discovery gaps r
 | DIE-05A (experimental engine) | **COMPLETE — experimental only** | G3-A experimental readiness; no empirical effectiveness claim | D0/D1/D2 synthetic demonstration, 11/11 mutations rejected; B2/B5 blocked, B7 controlled helper only |
 | DIE-05B Stage 1 (performance, integrity, bounded streaming/NRD adapter) | **IN PROGRESS** | G3-A acceptance **PENDING** final SHA, suite, `match`/`match_reference` equivalence and benchmark artifact | `DIE_05B_DISCOVERY_PERFORMANCE_REPORT.md`, `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md`, `docs/validation/DIE_05B_IMPLEMENTATION_REPORT.md`; no production wiring |
 | DIE-05B Stage 2 (owner-authorized acquisition) | **BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED** | G3-B source/licence approval not passed | Staged recommendation: free WhoisFreaks daily gTLD NRD sample first (one ≤10k snapshot, $0, 20–30 unseen brands, independent labels, 7-day raw retention); ICANN CZDS secondary only after Stage 1 scalability review. `DIE_05B_SOURCE_ACQUISITION_APPROVAL_PACKAGE.md`, `DIE_05B_REAL_OBSERVATION_PILOT_PROTOCOL.md`, `DIE_05B_REAL_OBSERVATION_RESULTS.md` |
-| DIE-05B Stage 3 / DIE-05C (comparative real-data evaluation and source selection) | **NOT STARTED** | G3-C incremental coverage with independent labels not measured | No real data, no labels, no empirical metrics; `UNKNOWN`, never 0 |
+| DIE-05B Stage 3 / DIE-05C (comparative real-data evaluation and source selection) | **BOUNDED EXPERIMENTS COMPLETED — NOT GATED** | G3-C with independent labels not met | DNSniffer/WhoisJSON/IPinfo bounded experiments executed and committed at `82f914d8…`; 113 matcher-relevant candidates (not independently validated), 1,248 observed canonical hostnames, 0 overlap; D0/D1/D2 used different schedulers; precision/recall still `UNKNOWN`, never 0 |
 | DIE-06 (production discovery architecture) | **DEFERRED** | G4 equal-budget production improvement | Requires G3-C evidence; caps unchanged at 2,000 generated / 8 requests / 250 retained candidates |
 
 ## 3c. DIE-05BR documentation status (2026-11-29; status updates only)
 
-No gate is passed or bypassed by this status record. All results and owner decisions remain PENDING.
+No gate is passed or bypassed by this status record. Bounded real-provider experiments are now complete; owner decisions and production rights remain PENDING / UNRESOLVED.
 
 | Item | Status | Gate / boundary | Evidence |
 |---|---|---|---|
 | Provider commercial licensing matrix | **COMPLETE — documentation only** | No provider activated; `UNRESOLVED` rights block the named activity | `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md` |
-| Real-provider evaluation | **PENDING — no live requests** | G3-B source/licence approval not passed; 0 requests by this review | `DIE_05BR_REAL_PROVIDER_EVALUATION.md` |
-| Incremental intelligence results | **PENDING / UNKNOWN** | G3-C incremental coverage not measured; no labels, no real data | `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md` |
-| Provider permission architecture / DIE-07 handoff | **PROPOSED — not implemented** | No code/test/CI change; offline-by-default and fail-closed policy only | `DIE_05BR_PROVIDER_POLICY_ARCHITECTURE.md`, `DIE_07_ENRICHMENT_IMPLEMENTATION_HANDOFF.md` |
+| Real-provider evaluation | **BOUNDED EXPERIMENTS COMPLETE — not gated** | Results by other agents, committed at `82f914d8…`; display/derived/retention rights (OD-01) unresolved; no production activation | `DIE_05BR_REAL_PROVIDER_EVALUATION.md §5` |
+| Incremental intelligence results | **MEASURED WITHOUT LABELS — coverage only** | 1,248 observed canonical hostnames absent from generation, 0 overlap, 113 matcher-relevant candidates; no independent labels, so precision/recall `UNKNOWN` | `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md §6` |
+| Provider permission architecture / DIE-07 handoff | **PROPOSED — not implemented for production** | Experimental adapters/artifacts committed; offline-by-default and fail-closed policy only; no production wiring | `DIE_05BR_PROVIDER_POLICY_ARCHITECTURE.md`, `DIE_07_ENRICHMENT_IMPLEMENTATION_HANDOFF.md §6` |
 | WhoisFreaks | **DEFERRED — credits 0, licensing insufficient** | No account, key, credit, sample or agreement | `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md §4` (OD-06) |
 | Google Web Risk | **EXCLUDED** | No entitlement asserted | same matrix §2 |
-| G3-B / G3-C / G4 | **PENDING / DEFERRED** | Licensed source and measured incremental coverage required before any claim | `docs/validation/DIE_05BR_IMPLEMENTATION_REPORT.md` |
+| G3-B / G3-C / G4 | **PENDING / DEFERRED** | Licensed source and independently labelled incremental coverage still required; bounded experiments are not a gate pass | `docs/validation/DIE_05BR_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die05br_report_corrections.json` |
 
 ## 4. Provisional targets (not approved industry standards)
 
@@ -74,3 +74,17 @@ At least 60% held-out recall, at least 50% precision in the highest-risk tier, a
 - **Substantial redesign:** discovery boundary (generation is one input, not the discovery limit), evidence contracts and temporal storage, dual scoring model unification after calibration, clustering edge semantics.
 - **Incremental improvement:** normalization/PSL versioning, budget scheduler to use cached evidence before lexical truncation, inspection placement relative to the eligibility gate, screenshot service routing, stale/missing-value semantics.
 - **Postpone:** automated takedown, continuous monitoring claims, graph database, broad feed ingestion without licensing, new permutation algorithms until held-out evidence justifies them.
+
+
+## 3d. DIE-07A implementation status (2026-11-29)
+
+Enrichment foundation implemented in production paths; provider capabilities remain disabled by default and no new live provider requests were made. This is not a gate pass and does not close independent discovery or empirical effectiveness gaps.
+
+| Item | Status | Boundary | Evidence |
+|---|---|---|---|
+| Native DNS/RDAP/TLS improvements | **IMPLEMENTED** | Controlled fixtures; extended DNS collection is opt-in and bounded | `DIE_07A_NATIVE_INTELLIGENCE_IMPROVEMENTS.md` |
+| Infrastructure semantic corrections | **IMPLEMENTED** | Legacy fields preserved and marked unverified; historical data untouched | `DIE_07A_EVIDENCE_PROJECTION_MATRIX.md` |
+| IPinfo Lite adapter | **READY FOR AUTHORIZED VALIDATION - DEFAULT OFF** | Owner authorization plus explicit enablement required | `DIE_07A_PROVIDER_INTEGRATION_REPORT.md` |
+| WhoisJSON fallback | **IMPLEMENTED - LIVE BLOCKED** | Durable quota migration not authorized | same report |
+| Provider policy enforcement | **IMPLEMENTED** | Eleven downstream operations fail closed | `docs/security/DIE_07A_PROVIDER_POLICY_ENFORCEMENT_REPORT.md` |
+| G3-B / G3-C / G4 | **PENDING** | Licensed source, owner decisions and independent labels required | `docs/validation/DIE_07A_IMPLEMENTATION_REPORT.md` |

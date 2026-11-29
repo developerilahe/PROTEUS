@@ -4,9 +4,11 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 from .enrichment.cache import EnrichmentCache
 from .enrichment.certificates import lookup_certificates
@@ -184,11 +186,20 @@ class DynamicResolver:
     IP_CAP = 4
 
     def __init__(
-        self, fixture_path: str | Path, online: bool = False, *, cache: EnrichmentCache | None = None
+        self,
+        fixture_path: str | Path,
+        online: bool = False,
+        *,
+        cache: EnrichmentCache | None = None,
+        provider_enricher: Callable[[tuple[str, ...]], Mapping[str, Mapping[str, Any]]] | None = None,
     ):
         self.online = bool(online)
         self._fixture = None if self.online else FixtureResolver(fixture_path)
         self._cache = cache if cache is not None else EnrichmentCache()
+        # DIE-07A: optional, policy-gated provider hook. None by default: no
+        # external provider is activated by constructing a resolver, and a
+        # configured credential alone never enables collection.
+        self._provider_enricher = provider_enricher
         self._live_attempts = 0
         self._live_deadline: float | None = None
 
@@ -343,6 +354,23 @@ class DynamicResolver:
                         for ip in addresses
                     ]
 
+            # DIE-07A: provider enrichment is an injected, default-off seam.
+            # The enricher is responsible for its own policy, quota and cache
+            # decisions; a provider failure must never fail the scan or create
+            # a synthetic fallback.
+            provider_labels: dict[str, dict[str, Any]] = {}
+            if self._provider_enricher is not None and addresses:
+                try:
+                    supplied = self._provider_enricher(tuple(dict.fromkeys(addresses)))
+                    if isinstance(supplied, Mapping):
+                        provider_labels = {
+                            str(ip): dict(labels)
+                            for ip, labels in supplied.items()
+                            if isinstance(ip, str) and isinstance(labels, Mapping)
+                        }
+                except Exception:  # noqa: BLE001 - optional provider never kills a scan
+                    provider_labels = {}
+
             return DomainEnrichment(
                 hostname,
                 base,
@@ -357,6 +385,7 @@ class DynamicResolver:
                     _timed_out_lookup("Certificates"),
                 ),
                 infrastructure=tuple(infrastructure),
+                provider_labels=provider_labels,
             )
         finally:
             # Do not wait for a provider that ignored its own timeout. Hung
@@ -439,7 +468,9 @@ def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
     # validity metadata, never a collection time, and no TLS fingerprint is
     # available from a CT log.
     infrastructure = project_infrastructure(
-        enrichment.infrastructure, collected_at=_now().isoformat()
+        enrichment.infrastructure,
+        collected_at=_now().isoformat(),
+        provider_labels=enrichment.provider_labels or None,
     )
     facts = DnsFacts(
         a_records=dns.a.data or (),

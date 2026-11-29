@@ -136,5 +136,8 @@ def test_no_production_module_imports_the_ipinfo_experiment():
         path.read_text(encoding="utf-8") for path in (_ROOT / "core").rglob("*.py")
     )
     for text in sources:
+        # Production must not import the experimental provider package. The
+        # documented Lite endpoint URL itself is allowed in the production
+        # adapter's allowlist.
         assert "experiments.providers.ipinfo" not in text
-        assert "api.ipinfo.io" not in text
+        assert "from experiments" not in text and "import experiments" not in text

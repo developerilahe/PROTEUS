@@ -1,0 +1,185 @@
+{
+  "schema": "die07a-whoisjson-adapter-metrics-v1",
+  "checkpoint": "DIE-07A",
+  "generated_at_utc": "2026-11-29T00:00:00Z",
+  "classification": "OFFLINE_CONTRACT_TEST_EVIDENCE",
+  "empirical_status": "NOT_MEASURED_NO_LIVE_REQUESTS",
+  "production_integration": false,
+  "production_equivalent": false,
+  "network": "none",
+  "live_requests": 0,
+  "neon_or_db_access": false,
+  "migration": false,
+  "scoring_changes": false,
+  "owned_files": [
+    "core/providers/whoisjson.py",
+    "tests/test_whoisjson_production.py",
+    "docs/intelligence/benchmarks/artifacts/die07a_whoisjson_adapter_metrics.json"
+  ],
+  "policy": {
+    "policy_version": "die07a-whoisjson-adapter-v1",
+    "gate_module": "core.providers.policy (defensive import; unmodified)",
+    "gate_available": true,
+    "provider_id": "whoisjson",
+    "default_environment": "production",
+    "capability_mapping": {
+      "whois_fallback": "WHOIS_LOOKUP",
+      "conditional_dns": "DNS_LOOKUP",
+      "certificate_fallback": "TLS_CERTIFICATE"
+    },
+    "current_registry_effect": "WHOIS collection permitted with conditions; DNS_LOOKUP and TLS_CERTIFICATE for whoisjson are unregistered and therefore fail closed",
+    "license_reference": "WhoisJSON pricing/ToS: Basic $0 commercial use with attribution, GDPR/ICANN duties, no OEM/resale without written agreement; verified 2026-11-29"
+  },
+  "capabilities": {
+    "supported": [
+      "WHOIS_FALLBACK",
+      "CONDITIONAL_DNS",
+      "CERTIFICATE_FALLBACK"
+    ],
+    "whois_fallback_default": "enabled_when_policy_permits_no_live_transport",
+    "conditional_dns_default": "enabled_by_flag_policy_gated_currently_denied",
+    "certificate_fallback_default": "disabled",
+    "explicitly_not_implemented": [
+      "active_subdomain_enumeration",
+      "reverse_whois",
+      "email_intelligence",
+      "monitoring",
+      "paid_upgrade",
+      "forced_refresh_live_use"
+    ]
+  },
+  "conditional_trigger_matrix": {
+    "rdap_found_complete": {
+      "query_provider": false,
+      "reason": "RDAP_SUCCESS_COMPLETE"
+    },
+    "rdap_failed_or_unsupported": {
+      "query_provider": true,
+      "reason": "RDAP_FAILED_OR_UNSUPPORTED"
+    },
+    "rdap_missing_important_field": {
+      "query_provider": true,
+      "reason": "RDAP_INCOMPLETE",
+      "fields": [
+        "registration_date",
+        "expiration_date",
+        "registrar",
+        "domain_statuses",
+        "nameservers"
+      ]
+    },
+    "authoritative_rdap_no_records": {
+      "query_provider": false,
+      "reason": "RDAP_AUTHORITATIVE_NEGATIVE"
+    },
+    "corroboration_requested_without_permit": {
+      "query_provider": false,
+      "reason": "CORROBORATION_NOT_PERMITTED"
+    },
+    "corroboration_requested_with_permit": {
+      "query_provider": true,
+      "reason": "CORROBORATION_REQUESTED"
+    }
+  },
+  "evidence_contract": {
+    "provenance": "PROVIDER_REPORTED",
+    "observed_at_when_not_supplied": "UNKNOWN",
+    "observed_at_status_example": "UTC_UNVERIFIED",
+    "collection_time": "UTC ISO-8601 of the collection attempt or preserved cache entry",
+    "collection_outcomes": [
+      "success",
+      "no_match",
+      "not_requested",
+      "blocked_policy",
+      "blocked_capability",
+      "blocked_quota",
+      "blocked_rate_limit",
+      "blocked_transport",
+      "failure"
+    ],
+    "conflict_resolution": "PRESERVED_BOTH_native_values_never_overwritten",
+    "no_match_is_authoritative_negative": false,
+    "threat_verdict": "NO_THREAT_VERDICT",
+    "certificate_proves_current_live_https": false,
+    "personal_registrant_fields": "discarded_before_validation"
+  },
+  "dns_semantics": {
+    "ttl_absence": "NOT_SUPPLIED",
+    "provider_cache_seconds": 10800,
+    "original_observation_time": "UNKNOWN when the provider supplies none",
+    "nxdomain": "PROVIDER_NXDOMAIN, ambiguous, not authoritative",
+    "nodata": "PROVIDER_NODATA, ambiguous, not authoritative",
+    "servfail_refused": "provider failure, not a negative answer"
+  },
+  "quota": {
+    "plan": "Basic $0",
+    "monthly_request_ceiling": 1000,
+    "accounting_scope": "shared_across_all_allowlisted_endpoints",
+    "accounting_durability": "in_memory_only_not_restart_safe",
+    "rate_limit_per_minute": 20,
+    "min_request_interval_seconds": 3.1,
+    "cache_ttl_seconds": 10800,
+    "forced_refresh_cost": 2,
+    "forced_refresh_enabled": false,
+    "concurrency_protection": "lock_guarded_reservation_and_cache",
+    "remaining_requests_reconciliation": "conservative_minimum_of_local_and_provider_reported",
+    "stop_on_exhaustion": true,
+    "hidden_retries": false,
+    "paid_upgrade": false,
+    "requires_durable_quota": true,
+    "durable_quota_available": false,
+    "live_transport_effect": "blocked_until_restart_safe_accounting_exists"
+  },
+  "secure_transport": {
+    "base_url": "https://whoisjson.com/api/v1",
+    "allowlisted_paths": [
+      "/whois",
+      "/nslookup",
+      "/ssl-cert-check"
+    ],
+    "tls_verify": true,
+    "timeouts": {
+      "connect_seconds": 5.0,
+      "read_seconds": 10.0
+    },
+    "response_byte_cap": 1000000,
+    "credential_header": "Authorization: TOKEN=... (header only; never URL, log, error or artifact)",
+    "redirects": "not_followed",
+    "parameter_validation": "domain-only, strict ASCII shape and length bounds",
+    "secret_redaction": "Secret repr/str redacted; key-shaped strings and known secrets scrubbed from messages"
+  },
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 <ci2-clean-venv>/Scripts/python.exe -m pytest tests/test_whoisjson_production.py -q",
+    "result": "20 passed",
+    "policy_regression_command": "PYTHONDONTWRITEBYTECODE=1 <ci2-clean-venv>/Scripts/python.exe -m pytest tests/test_provider_policy.py tests/test_whoisjson_production.py -q",
+    "policy_regression_result": "29 passed",
+    "scenarios": [
+      "RDAP success no fallback",
+      "RDAP failure fallback",
+      "missing-field fallback",
+      "policy denial",
+      "cache and dedup semantics",
+      "ambiguous negative and no authoritative no-match",
+      "quota exhaustion and Remaining-Requests reconciliation",
+      "authentication failure with secret redaction",
+      "rate limit without hidden retries",
+      "invalid response fail-closed",
+      "forced refresh disabled",
+      "no network and durable-quota live block",
+      "secure transport configuration and endpoint allowlist",
+      "registration conflict preservation",
+      "redaction preservation",
+      "capability gating for DNS and certificate",
+      "no experiments import in production module"
+    ],
+    "network_calls_during_verification": 0
+  },
+  "limitations": [
+    "Offline deterministic tests only; no incremental coverage or product improvement is measured.",
+    "Quota accounting is in-memory and deliberately non-durable; live execution remains blocked.",
+    "DNS and certificate collection are fail-closed under the current policy registry; no policy change was authorized.",
+    "The 3-hour provider cache and unknown observation times are recorded as caveats, not resolved.",
+    "No owner decision (OD-02/OD-03), account, key issuance, credit spend or written OEM agreement is implied.",
+    "No scoring, retention, display, export or production wiring change was made."
+  ]
+}

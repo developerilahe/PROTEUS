@@ -195,14 +195,29 @@ Evidence: `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md`, `DIE_05B_DISCOVERY_PERFORMAN
 
 ## DIE-05BR status annotations (documentation-only licensing/governance review)
 
-Status updates only. This review verified official licence facts and recorded PENDING results; it adds no code, provider activation, measurement or gate pass, and **no row above is reclassified as REMEDIATED**.
+Status updates only. This review verified official licence facts; bounded real-provider experiments were subsequently executed by other agents and reported in `DIE_05BR_REAL_PROVIDER_EVALUATION.md §5` and `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md §6`. No row above is reclassified as REMEDIATED: there is no independent labeling, no resolved commercial display/derived/retention right, no production integration and no gate pass.
 
 | Gap(s) | Status | Note |
 |---|---|---|
 | DIE-GAP-406, DIE-GAP-416 | **OPEN — rights UNRESOLVED / REQUIRES AGREEMENT** | DNSniffer display/redistribution/derived rights unresolved beyond "legitimate business purposes"; WhoisJSON OEM/resale requires written agreement (basic commercial use permitted with conditions); IPinfo Lite CC BY-SA 4.0 commercial use permitted with attribution, resale/OEM written consent; no licensed broad discovery source authorized. Full matrix: `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md`. |
-| DIE-GAP-006, 237, 402 | **OPEN / DEFERRED — G3-B/C** | Provider permission architecture and DIE-07 handoff are documentation only; no production discovery integration, no real-provider result. `DIE_05BR_REAL_PROVIDER_EVALUATION.md` and `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md` are PENDING/UNKNOWN. |
+| DIE-GAP-006, 237, 402 | **OPEN / DEFERRED — G3-B/C** | Provider permission architecture and DIE-07 handoff are documentation only; bounded DNSniffer/WhoisJSON/IPinfo experiments are complete but there is no production discovery integration, no independent labels and no gate pass. Matcher relevance (113) is not validated relevance; D0/D1/D2 used different schedulers. `DIE_05BR_REAL_PROVIDER_EVALUATION.md` and `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md` are corrected in §5/§6. |
 | DIE-GAP-016, 405 | **OPEN** | Owner-signed inventory and G2 safety sign-off still outstanding; no provider authorization granted by this review. |
 | DIE-GAP-001, 002, 003, 005, 219 | **PRESERVED** | DIE-04 remediations retained; no regression claimed (no code change). |
 | Stage 2 acquisition / G3-B | **BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED** | WhoisFreaks remains deferred at credits 0; Google Web Risk excluded; all owner decisions OD-01…OD-08 PENDING. |
 
-Evidence: `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md`, `DIE_05BR_REAL_PROVIDER_EVALUATION.md`, `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md`, `DIE_05BR_PROVIDER_POLICY_ARCHITECTURE.md`, `DIE_07_ENRICHMENT_IMPLEMENTATION_HANDOFF.md`, `docs/validation/DIE_05BR_IMPLEMENTATION_REPORT.md`.
+Evidence: `DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md`, `DIE_05BR_REAL_PROVIDER_EVALUATION.md`, `DIE_05BR_INCREMENTAL_INTELLIGENCE_RESULTS.md`, `DIE_05BR_PROVIDER_POLICY_ARCHITECTURE.md`, `DIE_07_ENRICHMENT_IMPLEMENTATION_HANDOFF.md`, `docs/validation/DIE_05BR_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die05br_report_corrections.json`.
+
+
+## DIE-07A status annotations (implementation, not gate pass)
+
+Production-capable enrichment foundation implemented; no new provider activated and no live provider quota consumed.
+
+| Gap(s) | Status | Note |
+|---|---|---|
+| DIE-GAP-006, 237, 402, 406, 416 | **OPEN - rights UNRESOLVED** | DNSniffer/WhoisFreaks/Web Rights unchanged; provider adapters exist but are default-disabled and policy-gated. No production independent discovery. |
+| DIE-GAP-101, 102, 103, 104, 115, 414, 415 | **PARTIALLY REMEDIATED - implementation** | Native DNS/RDAP/TLS semantics and infrastructure field separation corrected; no independent labels, so empirical precision/recall remain UNKNOWN. |
+| New: restart-safe provider quota | **BLOCKED PENDING MIGRATION** | WhoisJSON live transport blocked until durable accounting migration is separately approved. |
+| New: IPinfo projection/attribution | **IMPLEMENTED - READY FOR AUTHORIZED VALIDATION** | Default-off adapter, upstream header and projection defects corrected; commercial activation awaits owner approval. |
+| DIE-GAP-016, 405 | **OPEN** | Owner inventory/G2 sign-off still outstanding. |
+
+Evidence: `DIE_07A_ENRICHMENT_ARCHITECTURE.md`, `DIE_07A_NATIVE_INTELLIGENCE_IMPROVEMENTS.md`, `DIE_07A_PROVIDER_INTEGRATION_REPORT.md`, `DIE_07A_EVIDENCE_PROJECTION_MATRIX.md`, `docs/security/DIE_07A_PROVIDER_POLICY_ENFORCEMENT_REPORT.md`, `docs/validation/DIE_07A_IMPLEMENTATION_REPORT.md`.

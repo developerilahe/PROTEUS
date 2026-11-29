@@ -1,0 +1,248 @@
+{
+  "adapter": {
+    "attempts_per_fetch": 1,
+    "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+    "cancellation": "cooperative, checked before transport and during reads",
+    "default_enabled": false,
+    "endpoint_allowlist": [
+      "https://api.ipinfo.io/lite/{canonical_public_ipv4}",
+      "https://api.ipinfo.io/lite/{canonical_public_ipv6}"
+    ],
+    "forbidden_inferences": [
+      "abuse",
+      "anycast",
+      "city",
+      "cursor",
+      "hosting",
+      "ip_version",
+      "ip_version_int",
+      "latitude",
+      "locale",
+      "longitude",
+      "postal",
+      "privacy",
+      "proxy",
+      "region",
+      "residential",
+      "timezone",
+      "vpn"
+    ],
+    "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+    "max_cache_entries": 64,
+    "max_requests_per_minute": 60,
+    "max_requests_per_scan": 20,
+    "max_response_bytes": 200000,
+    "module": "core.providers.ipinfo",
+    "observed_at": null,
+    "policy_version": "ipinfo-production-v1",
+    "returned_fields": [
+      "as_domain",
+      "as_name",
+      "asn",
+      "continent",
+      "continent_code",
+      "country",
+      "country_code",
+      "ip"
+    ],
+    "timeout_seconds": {
+      "connect": 3.0,
+      "read": 5.0,
+      "total": 10.0
+    },
+    "tls_verification": "required",
+    "token_alone_activates": false,
+    "token_placement_alternative": "query (never logged, recorded or cached)",
+    "token_placement_default": "header",
+    "version": "1.0.0"
+  },
+  "checkpoint": "DIE-07A",
+  "classification": "SYNTHETIC_CONTROLLED_EVIDENCE",
+  "classification_notes": "All values below were produced by an offline, deterministic run against in-memory synthetic Lite payloads with a frozen clock. No live request, credential, database, migration or scoring change was involved. This is not evidence of provider availability or of production field coverage.",
+  "evidence": {
+    "blocked_network_attempts": 0,
+    "credentials_loaded_from_environment": false,
+    "database_access": false,
+    "frozen_clock": 1000000.0,
+    "live_requests": 0,
+    "migration": false,
+    "mode": "offline_synthetic",
+    "network": "none",
+    "production_equivalent": false,
+    "scoring_changes": false,
+    "source": "in-memory controlled fixtures in gen_ipinfo_metrics.py",
+    "token": "***REDACTED***"
+  },
+  "policy_gate": {
+    "allowed": true,
+    "conditions": [
+      "ATTRIBUTION_REQUIRED",
+      "SHARE_ALIKE"
+    ],
+    "environment": "production",
+    "reason_code": "ALLOWED",
+    "source": "core.providers.policy"
+  },
+  "scenarios": [
+    {
+      "expected": "record with only allowed fields; city/vpn discarded",
+      "name": "valid_lite_response",
+      "observed": {
+        "asn": "AS15169",
+        "country_code": "US",
+        "discarded_fields": 2,
+        "field_names": [
+          "as_domain",
+          "as_name",
+          "asn",
+          "attribution",
+          "collected_at",
+          "content_fingerprint",
+          "continent",
+          "continent_code",
+          "country",
+          "country_code",
+          "discarded_fields",
+          "ip",
+          "license_ref",
+          "source_id"
+        ],
+        "status": "collected"
+      },
+      "passed": true
+    },
+    {
+      "expected": "MALFORMED, no record",
+      "name": "wrong_returned_ip",
+      "observed": {
+        "error_kind": "MALFORMED",
+        "record": null
+      },
+      "passed": true
+    },
+    {
+      "expected": "missing ASN is None; invalid ASN rejected",
+      "name": "asn_missing_and_invalid",
+      "observed": {
+        "invalid_rejected": true,
+        "missing_asn": null
+      },
+      "passed": true
+    },
+    {
+      "expected": "InvalidAddress before transport",
+      "name": "private_address_rejection",
+      "observed": {
+        "raised": true,
+        "transport_calls": 0
+      },
+      "passed": true
+    },
+    {
+      "expected": "observed_at=None; collection_time separate; not a current observation",
+      "name": "unknown_observation_time",
+      "observed": {
+        "collection_time": "1970-01-12T13:46:40+00:00",
+        "freshness_uncertainty": "UNKNOWN_OBSERVATION_TIME_NO_FRESHNESS_GUARANTEE",
+        "is_current_observation": false,
+        "observed_at": null
+      },
+      "passed": true
+    },
+    {
+      "expected": "license_ref and attribution present; policy conditions carried",
+      "name": "attribution_and_license",
+      "observed": {
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "policy_conditions": [
+          "ATTRIBUTION_REQUIRED",
+          "SHARE_ALIKE"
+        ],
+        "policy_source": "core.providers.policy"
+      },
+      "passed": true
+    },
+    {
+      "expected": "second distinct target blocked at cap=1",
+      "name": "request_quota",
+      "observed": {
+        "raised": true,
+        "requests_used": 1,
+        "transport_calls": 1
+      },
+      "passed": true
+    },
+    {
+      "expected": "second identical target is a cache hit with lineage, no transport",
+      "name": "cache_dedup",
+      "observed": {
+        "cache_lineage_length": 2,
+        "first_status": "collected",
+        "second_status": "cache_hit",
+        "transport_calls": 1
+      },
+      "passed": true
+    },
+    {
+      "expected": "configured token alone does not activate the adapter",
+      "name": "disabled_by_default",
+      "observed": {
+        "enabled": false,
+        "raised": true,
+        "transport_calls": 0
+      },
+      "passed": true
+    },
+    {
+      "expected": "IPv4/IPv6 Lite endpoints allowed; other schemes, hosts, paths rejected",
+      "name": "endpoint_allowlist",
+      "observed": {
+        "allowed": true,
+        "ipv4": "https://api.ipinfo.io/lite/8.8.8.8",
+        "ipv6": "https://api.ipinfo.io/lite/2001:4860:4860::8888"
+      },
+      "passed": true
+    },
+    {
+      "expected": "cancelled before transport",
+      "name": "cancellation",
+      "observed": {
+        "raised": true,
+        "transport_calls": 0
+      },
+      "passed": true
+    },
+    {
+      "expected": "RESPONSE_TOO_LARGE; AUTH, RATE_LIMIT, SERVER_ERROR",
+      "name": "response_cap_and_error_classes",
+      "observed": {
+        "oversize": "RESPONSE_TOO_LARGE",
+        "status_kinds": [
+          "AUTH",
+          "RATE_LIMIT",
+          "SERVER_ERROR"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "expected": "token absent from results, reports and recorded requests in both placements",
+      "name": "secret_redaction",
+      "observed": {
+        "query_mode_contains_secret": false,
+        "report_token": "***REDACTED***"
+      },
+      "passed": true
+    }
+  ],
+  "schema": "die07a-ipinfo-production-metrics-v1",
+  "summary": {
+    "scenarios_failed": 0,
+    "scenarios_passed": 13,
+    "scenarios_total": 13,
+    "synthetic_cache_hits": 1,
+    "synthetic_failures_classified": 5,
+    "synthetic_transport_calls": 9
+  }
+}
