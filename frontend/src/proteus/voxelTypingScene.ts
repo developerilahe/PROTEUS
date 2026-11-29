@@ -222,6 +222,8 @@ export function createVoxelTypingScene(
   const glCaps = getWebGLCapabilities();
   if (!glCaps.available) return null;
   const isSoftwareGl = glCaps.software;
+  // Declared before any closure that reads it; assigned once state is known.
+  let prefersReducedMotion = false;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -1137,7 +1139,6 @@ export function createVoxelTypingScene(
 
   let disposed = false;
   let frameId = 0;
-  let prefersReducedMotion = false;
   let canAnimate = true;
   const timer = new THREE.Timer();
   if (typeof document !== 'undefined') {
