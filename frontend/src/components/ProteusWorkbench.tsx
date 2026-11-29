@@ -56,12 +56,26 @@ export interface ExternalBrandScanRequest {
   nonce: number;
 }
 
+export type WorkbenchScanLaunchStatus = 'idle' | 'scanning' | 'results' | 'error';
+
 interface ProteusWorkbenchProps {
   onScanStart?: (scanId: string) => void;
   onExitDashboard?: () => void;
   onBackTo3D?: () => void;
   externalBrandRequest?: ExternalBrandScanRequest | null;
   initialScanId?: string;
+  /** Controlled launch scanner state shared with HomePage / ScannerCenterpiece. */
+  target?: string;
+  onTargetChange?: (nextTarget: string) => void;
+  onStartScan?: (payload: {
+    target: string;
+    pass: 1 | 2;
+    online: boolean;
+    inspect: boolean;
+  }) => void;
+  scanStatus?: WorkbenchScanLaunchStatus;
+  validationError?: string | null;
+  focusInputNonce?: number;
   /** Controlled URL state (CP6.1 F-2); omitted on public launch pages. */
   view?: MainView;
   filter?: FindingFilter;
@@ -77,6 +91,12 @@ export function ProteusWorkbench({
   onBackTo3D,
   externalBrandRequest,
   initialScanId,
+  target: controlledTarget,
+  onTargetChange,
+  onStartScan,
+  scanStatus = 'idle',
+  validationError = null,
+  focusInputNonce = 0,
   view: controlledView,
   filter: controlledFilter,
   onViewChange,
@@ -89,6 +109,15 @@ export function ProteusWorkbench({
 
   const [hasStartedScan, setHasStartedScan] = useState<boolean>(Boolean(initialScanId));
   const [brandInput, setBrandInput] = useState<string>('');
+  const effectiveBrandInput =
+    controlledTarget !== undefined ? controlledTarget : brandInput;
+  const setEffectiveBrandInput = useCallback(
+    (next: string) => {
+      if (controlledTarget === undefined) setBrandInput(next);
+      onTargetChange?.(next);
+    },
+    [controlledTarget, onTargetChange]
+  );
   const [scanPass, setScanPass] = useState<1 | 2>(1);
   const [onlineEnrich, setOnlineEnrich] = useState<boolean>(false);
   const [inspectWebsites, setInspectWebsites] = useState<boolean>(false);
@@ -146,6 +175,13 @@ export function ProteusWorkbench({
   const pollTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const filterPopoverRef = useRef<HTMLDivElement | null>(null);
+  const launchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (focusInputNonce > 0) {
+      launchInputRef.current?.focus();
+    }
+  }, [focusInputNonce]);
 
   const clearPoll = useCallback(() => {
     if (pollTimerRef.current !== null) {
@@ -215,11 +251,11 @@ export function ProteusWorkbench({
     prefsLoadedFor.current = organizationId;
     const prefs = loadLaunchPrefs(organizationId) ?? launchPrefs;
     if (!prefs) return;
-    setBrandInput(prefs.brand);
+    setEffectiveBrandInput(prefs.brand);
     setScanPass(prefs.pass);
     setOnlineEnrich(prefs.online);
     setInspectWebsites(prefs.inspect);
-  }, [organizationId, initialScanId, launchPrefs]);
+  }, [organizationId, initialScanId, launchPrefs, setEffectiveBrandInput]);
 
   const executeScan = useCallback(
     async (
@@ -372,9 +408,9 @@ export function ProteusWorkbench({
     if (!externalBrandRequest || externalBrandRequest.nonce === 0) return;
     const requested = externalBrandRequest.brand.trim().toLowerCase();
     if (!requested) return;
-    setBrandInput(requested);
+    setEffectiveBrandInput(requested);
     void executeScan(requested, scanPass, onlineEnrich, inspectWebsites);
-  }, [externalBrandRequest, executeScan, scanPass, onlineEnrich, inspectWebsites]);
+  }, [externalBrandRequest, executeScan, scanPass, onlineEnrich, inspectWebsites, setEffectiveBrandInput]);
 
   /**
    * Restore a scan addressed by the URL (`/scan/{id}`).
@@ -625,8 +661,8 @@ export function ProteusWorkbench({
 
   const triggerDriftCheck = () => {
     setScanPass(2);
-    if (!scanning && brandInput.trim()) {
-      void executeScan(brandInput, 2, onlineEnrich, inspectWebsites);
+    if (!scanning && effectiveBrandInput.trim()) {
+      void executeScan(effectiveBrandInput, 2, onlineEnrich, inspectWebsites);
     }
   };
 
@@ -649,8 +685,18 @@ export function ProteusWorkbench({
 
   const handleLaunchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!brandInput.trim() || scanning) return;
-    void executeScan(brandInput, scanPass, onlineEnrich, inspectWebsites);
+    if (onStartScan) {
+      if (scanStatus === 'scanning' || scanning) return;
+      onStartScan({
+        target: effectiveBrandInput,
+        pass: scanPass,
+        online: onlineEnrich,
+        inspect: inspectWebsites,
+      });
+      return;
+    }
+    if (!effectiveBrandInput.trim() || scanning) return;
+    void executeScan(effectiveBrandInput, scanPass, onlineEnrich, inspectWebsites);
   };
 
   return (
@@ -664,22 +710,31 @@ export function ProteusWorkbench({
            MINIMALIST CENTERED LAUNCH BLOCK (BEFORE SCAN RUNS)
            ============================================================ */
         <div className="wb-launch-screen">
-          <form className="wb-launch-card" onSubmit={handleLaunchSubmit}>
+          <form className="wb-launch-card" onSubmit={handleLaunchSubmit} noValidate>
             <h2 className="wb-launch-title">Enter Your Domain</h2>
 
-            <div className="wb-launch-input-wrap">
+            <div className={`wb-launch-input-wrap${validationError ? ' has-error' : ''}`}>
               <Search size={16} className="wb-launch-icon" aria-hidden="true" />
               <input
+                ref={launchInputRef}
                 type="text"
                 id="brand-input"
                 aria-label="Domain to scan"
+                aria-invalid={Boolean(validationError)}
+                aria-describedby={validationError ? 'brand-input-error' : undefined}
                 placeholder="example.com"
-                value={brandInput}
-                onChange={(e) => setBrandInput(e.target.value)}
+                value={effectiveBrandInput}
+                onChange={(e) => setEffectiveBrandInput(e.target.value)}
                 autoComplete="off"
                 spellCheck={false}
               />
             </div>
+
+            {validationError && (
+              <p id="brand-input-error" className="wb-launch-error" role="alert">
+                {validationError}
+              </p>
+            )}
 
             <div
               className="wb-launch-options"
@@ -709,9 +764,9 @@ export function ProteusWorkbench({
               type="submit"
               id="scan-btn"
               className="wb-launch-submit"
-              disabled={!brandInput.trim() || scanning || !user || !organizationId}
+              disabled={onStartScan ? scanStatus === 'scanning' || scanning : !effectiveBrandInput.trim() || scanning || !user || !organizationId}
             >
-              Start Scan
+              {scanStatus === 'scanning' || scanning ? 'Starting Scan…' : 'Start Scan'}
             </button>
           </form>
 
@@ -755,8 +810,8 @@ export function ProteusWorkbench({
                 className="wb-dash-search-form"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!scanning && brandInput.trim()) {
-                    void executeScan(brandInput, scanPass, onlineEnrich, inspectWebsites);
+                  if (!scanning && effectiveBrandInput.trim()) {
+                    void executeScan(effectiveBrandInput, scanPass, onlineEnrich, inspectWebsites);
                   }
                 }}
               >
@@ -766,14 +821,14 @@ export function ProteusWorkbench({
                   id="brand-input"
                   aria-label="Target domain"
                   placeholder="Enter domain"
-                  value={brandInput}
-                  onChange={(e) => setBrandInput(e.target.value)}
+                  value={effectiveBrandInput}
+                  onChange={(e) => setEffectiveBrandInput(e.target.value)}
                 />
                 <button
                   type="submit"
                   id="scan-btn"
                   className="wb-btn-compact"
-                  disabled={!brandInput.trim() || scanning}
+                  disabled={!effectiveBrandInput.trim() || scanning}
                 >
                   {scanning ? 'Scanning…' : 'Scan'}
                 </button>

@@ -5,6 +5,10 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createThreeDisposalService } from '../hooks/useThreeDisposal.ts';
+import {
+  createWebGLLoopGate,
+  getWebGLCapabilities,
+} from './webglLifecycle.ts';
 
 // Pre-allocated scratch helpers (zero-GC in animation loop)
 const _vA = new THREE.Vector3();
@@ -15,48 +19,27 @@ const _pointerNdc = new THREE.Vector2();
 const _hoverHits: THREE.Intersection[] = [];
 
 const PALETTE = {
-  bg: 0x07080a,
-  face: 0xf8fafc,
-  subFace: 0x7dd3fc,
-  extrudeTop: 0x38bdf8,
-  extrudeMid: 0x0a1622,
-  extrudeBottom: 0x07080a,
+  bg: 0x090b0e,
+  graphite: 0x151a20,
+  face: 0xd8d9d3,
+  subFace: 0xb9a06a,
+  highlightFace: 0x38bdf8,
+  extrudeTop: 0xb9a06a,
+  extrudeMid: 0x151a20,
+  extrudeBottom: 0x090b0e,
   cursor: 0x38bdf8,
-  obsidian: 0x07080a,
-  titanium: 0x0c1926,
-  collar: 0x102230,
+  obsidian: 0x090b0e,
+  titanium: 0x151a20,
+  collar: 0x151a20,
   halo: 0x38bdf8,
 };
 
-const FONT_SPEC_BOLD = '800 172px "Syne", "Manrope", system-ui, sans-serif';
-const FONT_SPEC_SUB = '500 172px "Manrope", system-ui, sans-serif';
+const FONT_SPEC_BOLD = '800 164px "Syne", "Manrope", system-ui, sans-serif';
+const FONT_SPEC_SUB = '500 164px "JetBrains Mono", "Manrope", system-ui, sans-serif';
 const SUBLINE_SCALE = 0.36;
 const WORLD_PER_PX = 1 / 26;
 const EXTRUDE_LAYERS = 4;
 const EXTRUDE_STEP_Z = 0.24;
-
-interface WebGLCaps {
-  available: boolean;
-  software: boolean;
-}
-
-function detectWebGLCaps(): WebGLCaps {
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    if (!gl) return { available: false, software: true };
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param) || '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return {
-      available: true,
-      software: /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu),
-    };
-  } catch {
-    return { available: false, software: true };
-  }
-}
 
 /**
  * Restrained architectural spring-settle curve with tactile overshoot.
@@ -153,11 +136,11 @@ function createGlyphAsset(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  // Consistent, restrained sky-cyan ambient luminescence across hero display headlines
+  // Restrained forensic edge separation in paper contrast & signal amber
   ctx.save();
-  ctx.shadowColor = variant === 'bold' ? 'rgba(56, 189, 248, 0.34)' : 'rgba(125, 211, 252, 0.24)';
-  ctx.shadowBlur = variant === 'bold' ? 11 : 7;
-  ctx.fillStyle = 'rgba(224, 242, 254, 0.26)';
+  ctx.shadowColor = variant === 'bold' ? 'rgba(185, 160, 106, 0.28)' : 'rgba(56, 189, 248, 0.24)';
+  ctx.shadowBlur = variant === 'bold' ? 9 : 7;
+  ctx.fillStyle = 'rgba(216, 217, 211, 0.24)';
   ctx.fillText(ch, canvasW * 0.5, canvasH * 0.66);
   ctx.restore();
 
@@ -205,6 +188,7 @@ interface LetterActor {
   hoverTiltX: number;
   hoverTiltY: number;
   hoverGlow: number;
+  isHighlighted: boolean;
   exiting: boolean;
   isNewline: boolean;
   tiltX: number;
@@ -218,7 +202,8 @@ interface WaveImpulse {
 }
 
 export interface KineticTypingHandle {
-  setText: (text: string) => void;
+  setText: (text: string, highlightIndices?: number[]) => void;
+  setHighlightIndices: (highlightIndices: number[]) => void;
   refreshFont: () => void;
   setScrollProgress: (progress: number) => void;
   dispose: () => void;
@@ -234,14 +219,9 @@ export function createVoxelTypingScene(
   initialText = '',
   options: KineticSceneOptions = {}
 ): KineticTypingHandle | null {
-  const glCaps = detectWebGLCaps();
+  const glCaps = getWebGLCapabilities();
   if (!glCaps.available) return null;
   const isSoftwareGl = glCaps.software;
-
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -255,7 +235,7 @@ export function createVoxelTypingScene(
 
   const disposal = createThreeDisposalService();
   const getCappedDpr = () =>
-    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, glCaps.maxDpr);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.bg);
@@ -289,19 +269,19 @@ export function createVoxelTypingScene(
   scene.environmentIntensity = 0.28;
   pmrem.dispose();
 
-  // Dark obsidian lighting (#07080A) with soft sky-cyan volumetric focal rim and restrained amber warmth
-  const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x07080a, 0.1);
+  // Restrained forensic obsidian lighting (#090B0E / #151A20) + paper key + signal amber & selective cyan rim
+  const hemiLight = new THREE.HemisphereLight(0xd8d9d3, 0x090b0e, 0.16);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.24);
+  const keyLight = new THREE.DirectionalLight(0xd8d9d3, 1.24);
   keyLight.position.set(14, 24, 28);
   scene.add(keyLight);
 
-  const cyanRimLight = new THREE.PointLight(0x38bdf8, 8.8, 115, 1.45);
+  const cyanRimLight = new THREE.PointLight(0x38bdf8, 4.4, 105, 1.45);
   cyanRimLight.position.set(0, 4, -14);
   scene.add(cyanRimLight);
 
-  const indigoRimLight = new THREE.PointLight(0xf59e0b, 1.4, 85, 1.6);
+  const indigoRimLight = new THREE.PointLight(0xb9a06a, 3.2, 90, 1.5);
   indigoRimLight.position.set(-20, -6, -18);
   scene.add(indigoRimLight);
 
@@ -420,16 +400,16 @@ export function createVoxelTypingScene(
         float ptrDist = length(st - ptr);
         float ptrInfluence = exp(-ptrDist * ptrDist * 8.5) * (0.35 + uRippleStrength * 0.65);
 
-        vec3 pureBlack = vec3(0.02745, 0.03137, 0.03922);  // #07080A
-        vec3 focalDeep = vec3(0.03922, 0.09020, 0.13333);  // #0A1722
+        vec3 pureBlack = vec3(0.03529, 0.04314, 0.05490);  // #090B0E
+        vec3 focalDeep = vec3(0.08235, 0.10196, 0.12549);  // #151A20
         vec3 skyCyan = vec3(0.21961, 0.74118, 0.97255);    // #38BDF8
-        vec3 amberEdge = vec3(0.96078, 0.61961, 0.04314);  // #F59E0B
+        vec3 amberEdge = vec3(0.72549, 0.62745, 0.41569);  // #B9A06A
 
-        vec3 col = mix(pureBlack, focalDeep, singleLight * 0.48);
-        col += skyCyan * (coreHalo * 0.058 + singleLight * 0.02 + ptrInfluence * 0.012);
-        col += amberEdge * (coreHalo * singleLight * 0.0055);
+        vec3 col = mix(pureBlack, focalDeep, singleLight * 0.56);
+        col += skyCyan * (coreHalo * 0.028 + ptrInfluence * 0.014);
+        col += amberEdge * (coreHalo * 0.022 + singleLight * 0.012);
 
-        // Anchor outer perimeter strictly to #07080A obsidian
+        // Anchor outer perimeter strictly to #090B0E obsidian
         float edgeMask = smoothstep(0.04, 0.28, vUv.y) * smoothstep(0.96, 0.72, vUv.y);
         col = mix(pureBlack, col, edgeMask);
 
@@ -614,10 +594,10 @@ export function createVoxelTypingScene(
           ptrWave +
           impulseLift;
 
-        const intensity = (0.24 + normCrest * 0.62 + ptrProx * 0.26) * depthFade * edgeFade;
-        waveColors[idx * 3] = Math.min(1, (0.04 + normCrest * 0.16 + amberPeak * 0.44) * intensity);
-        waveColors[idx * 3 + 1] = Math.min(1, (0.15 + normCrest * 0.53 + amberPeak * 0.22) * intensity);
-        waveColors[idx * 3 + 2] = Math.min(1, (0.25 + normCrest * 0.67 - amberPeak * 0.12) * intensity);
+        const intensity = (0.2 + normCrest * 0.54 + ptrProx * 0.22) * depthFade * edgeFade;
+        waveColors[idx * 3] = Math.min(1, (0.14 + normCrest * 0.24 + amberPeak * 0.42) * intensity);
+        waveColors[idx * 3 + 1] = Math.min(1, (0.18 + normCrest * 0.28 + amberPeak * 0.34) * intensity);
+        waveColors[idx * 3 + 2] = Math.min(1, (0.21 + normCrest * 0.32 - amberPeak * 0.1) * intensity);
       }
     }
     wavePosAttr.needsUpdate = true;
@@ -650,6 +630,7 @@ export function createVoxelTypingScene(
   let nextActorId = 1;
   let activeText = '';
   let activeActors: LetterActor[] = [];
+  let activeHighlightSet = new Set<number>();
   const exitingActors: LetterActor[] = [];
 
   let targetCamX = 0;
@@ -665,6 +646,7 @@ export function createVoxelTypingScene(
   const extrudeColorTop = new THREE.Color(PALETTE.extrudeTop);
   const extrudeColorMid = new THREE.Color(PALETTE.extrudeMid);
   const extrudeColorBottom = new THREE.Color(PALETTE.extrudeBottom);
+  const highlightExtrudeColor = new THREE.Color(PALETTE.highlightFace);
 
   function buildLetterActor(
     ch: string,
@@ -699,6 +681,7 @@ export function createVoxelTypingScene(
         hoverTiltX: 0,
         hoverTiltY: 0,
         hoverGlow: 0,
+        isHighlighted: false,
         exiting: false,
         isNewline: true,
         tiltX: 0,
@@ -739,6 +722,7 @@ export function createVoxelTypingScene(
         hoverTiltX: 0,
         hoverTiltY: 0,
         hoverGlow: 0,
+        isHighlighted: false,
         exiting: false,
         isNewline: false,
         tiltX: 0,
@@ -826,6 +810,7 @@ export function createVoxelTypingScene(
       hoverTiltX: 0,
       hoverTiltY: 0,
       hoverGlow: 0,
+      isHighlighted: false,
       exiting: false,
       isNewline: false,
       tiltX: -0.15,
@@ -843,7 +828,7 @@ export function createVoxelTypingScene(
       }
     }
 
-    const isProteusLockup = activeText.startsWith('PROTEUS');
+    const isProteusLockup = activeText.includes('\n');
     const lineHeight = 6.8;
     const totalLines = lines.length;
     const startY = isProteusLockup
@@ -896,7 +881,7 @@ export function createVoxelTypingScene(
 
     const aspect = Math.max(0.5, viewportW / Math.max(1, viewportH));
     const fovRad = THREE.MathUtils.degToRad(camera.fov * 0.5);
-    const targetWidthFill = viewportW < 640 ? 0.76 : 0.46;
+    const targetWidthFill = viewportW < 640 ? 0.8 : 0.54;
     const targetHeightFill = totalLines > 1 ? 0.32 : 0.21;
     const desiredSpan = Math.max(28, maxLineWidth);
     const desiredHeight = totalLines > 1 ? 14.5 : 7.5;
@@ -919,11 +904,43 @@ export function createVoxelTypingScene(
     exitingActors.push(actor);
   }
 
-  function setText(nextRaw: string) {
-    const next = (nextRaw || '').slice(0, 48);
-    if (next === activeText) return;
+  function applyHighlightsToActors() {
+    for (let i = 0; i < activeActors.length; i++) {
+      const actor = activeActors[i];
+      const highlighted = activeHighlightSet.has(i);
+      actor.isHighlighted = highlighted;
+      if (actor.frontMat) {
+        actor.frontMat.color.setHex(
+          highlighted
+            ? PALETTE.highlightFace
+            : actor.variant === 'sub'
+              ? PALETTE.subFace
+              : PALETTE.face
+        );
+      }
+      const frontExtrude = actor.extrudeMats[actor.extrudeMats.length - 1];
+      if (frontExtrude) {
+        frontExtrude.emissive.copy(highlighted ? highlightExtrudeColor : extrudeColorTop);
+      }
+    }
+  }
 
-    const isProteusLockup = next.startsWith('PROTEUS');
+  function setHighlightIndices(indices: number[]) {
+    activeHighlightSet = new Set(indices);
+    applyHighlightsToActors();
+  }
+
+  function setText(nextRaw: string, highlightIndices?: number[]) {
+    const next = (nextRaw || '').slice(0, 48);
+    if (highlightIndices) {
+      activeHighlightSet = new Set(highlightIndices);
+    }
+    if (next === activeText) {
+      applyHighlightsToActors();
+      return;
+    }
+
+    const isProteusLockup = next.includes('\n');
     const oldActors = activeActors;
     const newActors: LetterActor[] = [];
     const maxLen = Math.max(oldActors.length, next.length);
@@ -958,6 +975,7 @@ export function createVoxelTypingScene(
 
     activeActors = newActors;
     activeText = next;
+    applyHighlightsToActors();
     layoutActors();
 
     if (spawnedAny) {
@@ -982,7 +1000,7 @@ export function createVoxelTypingScene(
     activeActors = [];
     activeText = '';
     if (prev) {
-      const isProteusLockup = prev.startsWith('PROTEUS');
+      const isProteusLockup = prev.includes('\n');
       let prevChar: string | null = null;
       let lineIndex = 0;
       const rebuilt: LetterActor[] = [];
@@ -1008,6 +1026,7 @@ export function createVoxelTypingScene(
       }
       activeActors = rebuilt;
       activeText = prev;
+      applyHighlightsToActors();
       layoutActors();
       for (const a of activeActors) {
         if (a.group) {
@@ -1117,9 +1136,9 @@ export function createVoxelTypingScene(
   }
 
   let disposed = false;
-  let contextLost = false;
   let frameId = 0;
-  let isVisible = true;
+  let prefersReducedMotion = false;
+  let canAnimate = true;
   const timer = new THREE.Timer();
   if (typeof document !== 'undefined') {
     timer.connect(document);
@@ -1133,21 +1152,57 @@ export function createVoxelTypingScene(
     }
   }
 
+  const loopGate = createWebGLLoopGate({
+    element: mountEl,
+    role: 'foreground',
+    threshold: 0.02,
+    onStateChange: (state) => {
+      prefersReducedMotion = state.reducedMotion;
+      canAnimate = state.canAnimate;
+      if (!canAnimate) {
+        cancelScheduledLoop();
+        if (!disposed && !state.isDocHidden && state.isVisible) {
+          renderStaticFrame();
+        }
+      } else {
+        startLoop();
+      }
+    },
+  });
+
+  prefersReducedMotion = loopGate.isReducedMotion();
+  canAnimate = loopGate.canAnimate();
+
+  function renderStaticFrame() {
+    if (disposed || loopGate.isDocHidden()) return;
+    if (composer) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
+  }
+
   function startLoop() {
-    if (disposed || contextLost || isDocHidden || !isVisible || frameId) return;
+    if (disposed || frameId) return;
+    if (!loopGate.canAnimate()) {
+      if (!loopGate.isDocHidden() && loopGate.isVisible()) {
+        renderStaticFrame();
+      }
+      return;
+    }
     timer.reset();
     frameId = requestAnimationFrame(tick);
   }
 
   function handleContextLost(e: Event) {
     e.preventDefault();
-    contextLost = true;
+    loopGate.setContextLost(true);
     cancelScheduledLoop();
     options.onContextLost?.();
   }
 
   function handleContextRestored() {
-    contextLost = false;
+    loopGate.setContextLost(false);
     options.onContextRestored?.();
     startLoop();
   }
@@ -1156,13 +1211,13 @@ export function createVoxelTypingScene(
   renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
   function afterDraw(cb: () => void) {
-    if (disposed || contextLost || isDocHidden || !isVisible) return;
+    if (disposed || !loopGate.canAnimate()) return;
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
     if (sync && gl.flush) {
       gl.flush();
       const poll = () => {
-        if (disposed || contextLost || isDocHidden || !isVisible) {
+        if (disposed || !loopGate.canAnimate()) {
           gl.deleteSync(sync);
           frameId = 0;
           return;
@@ -1182,7 +1237,7 @@ export function createVoxelTypingScene(
 
   function tick(timestamp?: number) {
     frameId = 0;
-    if (disposed || contextLost || isDocHidden || !isVisible) return;
+    if (disposed || !loopGate.canAnimate()) return;
     timer.update(timestamp);
     const dt = Math.min(0.033, Math.max(0.001, timer.getDelta()));
     elapsedTotal += dt;
@@ -1301,7 +1356,8 @@ export function createVoxelTypingScene(
 
       const frontExtrudeMat = actor.extrudeMats[actor.extrudeMats.length - 1];
       if (frontExtrudeMat) {
-        frontExtrudeMat.emissiveIntensity = 0.24 + actor.hoverGlow * 0.44;
+        frontExtrudeMat.emissiveIntensity =
+          (actor.isHighlighted ? 0.56 : 0.18) + actor.hoverGlow * 0.44;
       }
 
       if (actor.progress < 1) {
@@ -1380,7 +1436,7 @@ export function createVoxelTypingScene(
     );
     cursorMesh.visible = Math.floor(elapsedTotal * 2.2) % 2 === 0;
 
-    if (isVisible && !isDocHidden && !disposed && !contextLost) {
+    if (!disposed && loopGate.canAnimate()) {
       if (composer) {
         composer.render();
       } else {
@@ -1388,7 +1444,7 @@ export function createVoxelTypingScene(
       }
       if (isSoftwareGl) {
         afterDraw(() => {
-          if (!disposed && isVisible && !isDocHidden && !contextLost) {
+          if (!disposed && loopGate.canAnimate()) {
             frameId = requestAnimationFrame(tick);
           }
         });
@@ -1422,39 +1478,11 @@ export function createVoxelTypingScene(
   });
   resizeObserver.observe(mountEl);
 
-  const intersectionObserver = new IntersectionObserver(
-    (entries) => {
-      const nextVisible = entries[0]?.isIntersecting ?? true;
-      if (nextVisible === isVisible) return;
-      isVisible = nextVisible;
-      if (!isVisible) {
-        cancelScheduledLoop();
-      } else {
-        startLoop();
-      }
-    },
-    { threshold: 0.02 }
-  );
-  intersectionObserver.observe(mountEl);
-
-  let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
-  function onVisibilityChange() {
-    isDocHidden = document.hidden;
-    if (isDocHidden) {
-      cancelScheduledLoop();
-    } else {
-      startLoop();
-    }
-  }
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', onVisibilityChange);
-  }
-
-  // Pre-warm glyph textures for headline characters
-  for (const ch of 'PROTEUSDECPIONHASAT. ') {
+  // Pre-warm glyph textures for domain glyph-swap characters
+  for (const ch of 'example.com1acrnepashbаnkz0PROTEUS') {
     createGlyphAsset(ch, maxAnisotropy, 'bold');
   }
-  for (const ch of 'by entropy.') {
+  for (const ch of 'l->1 m->rn a->а [HOMOGLYPH]TYPOSQUAT ') {
     createGlyphAsset(ch, maxAnisotropy, 'sub');
   }
 
@@ -1484,18 +1512,16 @@ export function createVoxelTypingScene(
 
   return {
     setText,
+    setHighlightIndices,
     refreshFont,
     setScrollProgress,
     dispose() {
       disposed = true;
       cancelScheduledLoop();
+      loopGate.dispose();
       timer.disconnect();
       timer.dispose();
       resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      if (typeof document !== 'undefined') {
-        document.removeEventListener('visibilitychange', onVisibilityChange);
-      }
       if (typeof window !== 'undefined') {
         window.removeEventListener('scroll', invalidateRect);
       }

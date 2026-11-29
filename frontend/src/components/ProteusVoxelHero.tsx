@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import {
   createVoxelTypingScene,
   type KineticTypingHandle,
@@ -7,52 +7,84 @@ import {
 import { useThreeDisposal } from '../hooks/useThreeDisposal.ts';
 
 interface ProteusVoxelHeroProps {
-  onScrollToSpecimen?: () => void;
+  onInvestigateDomain?: () => void;
+  onInspectSampleCase?: () => void;
 }
 
-interface HeroSlide {
+interface GlyphSwapCase {
   id: string;
-  headline: string;
-  holdMs: number;
-  typeMs: number;
-  appendFromPrev?: boolean;
-  wordFrames?: string[];
+  ruleLabel: string;
+  vectorTag: string;
+  baseDomain: string;
+  lookalikeDomain: string;
+  highlightIndices: number[];
+  asciiForm: string;
+  note: string;
 }
 
-const HERO_SLIDES: HeroSlide[] = [
+const GLYPH_SWAP_CASES: readonly GlyphSwapCase[] = [
   {
-    id: '01',
-    headline: 'PROTEUS',
-    holdMs: 700,
-    typeMs: 52,
+    id: 'homoglyph-l1',
+    ruleLabel: 'l -> 1',
+    vectorTag: 'HOMOGLYPH',
+    baseDomain: 'example.com',
+    lookalikeDomain: 'examp1e.com',
+    highlightIndices: [5],
+    asciiForm: 'examp1e.com',
+    note: 'Digit 1 replaces lowercase l inside primary token.',
   },
   {
-    id: '02',
-    headline: 'PROTEUS\nby entropy.',
-    holdMs: 1950,
-    typeMs: 44,
-    appendFromPrev: true,
+    id: 'kerning-mrn',
+    ruleLabel: 'm -> rn',
+    vectorTag: 'VISUAL DIGRAPH',
+    baseDomain: 'acmecorp.com',
+    lookalikeDomain: 'acrnecorp.com',
+    highlightIndices: [2, 3],
+    asciiForm: 'acrnecorp.com',
+    note: 'Adjacent r+n pair imitates m at standard UI font sizes.',
   },
   {
-    id: '03',
-    headline: 'DECEPTION HAS\nA PATTERN.',
-    holdMs: 2150,
-    typeMs: 145,
-    wordFrames: ['DECEPTION', 'DECEPTION HAS', 'DECEPTION HAS\nA', 'DECEPTION HAS\nA PATTERN.'],
+    id: 'idn-cyrillic',
+    ruleLabel: 'a -> а (U+0430)',
+    vectorTag: 'IDN HOMOGRAPH',
+    baseDomain: 'pashabank.az',
+    lookalikeDomain: 'pashabаnk.az',
+    highlightIndices: [6],
+    asciiForm: 'xn--pashabnk-u8a.az',
+    note: 'Cyrillic small letter а triggers punycode resolution.',
   },
 ];
 
-export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) {
+function renderDomainWithHighlights(domain: string, indices: number[]) {
+  const set = new Set(indices);
+  return Array.from(domain).map((ch, idx) =>
+    set.has(idx) ? (
+      <span key={`${idx}-${ch}`} className="voxel-glyph-confusable">
+        {ch}
+      </span>
+    ) : (
+      <span key={`${idx}-${ch}`}>{ch}</span>
+    )
+  );
+}
+
+export function ProteusVoxelHero({
+  onInvestigateDomain,
+  onInspectSampleCase,
+}: ProteusVoxelHeroProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<KineticTypingHandle | null>(null);
   const timeoutRef = useRef<number | null>(null);
   const runIdRef = useRef<number>(0);
-  const activeSlideIdxRef = useRef<number>(0);
+  const activeCaseIdxRef = useRef<number>(0);
   const heroVisibleRef = useRef<boolean>(true);
+  const manualPinnedRef = useRef<boolean>(false);
   const disposal = useThreeDisposal();
 
   const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
+  const [activeCaseIdx, setActiveCaseIdx] = useState<number>(0);
+  const [phase, setPhase] = useState<'base' | 'decomposed'>('decomposed');
 
   const clearScheduled = useCallback(() => {
     if (timeoutRef.current !== null) {
@@ -61,10 +93,34 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
     }
   }, []);
 
-  const playFromSlide = useCallback(
+  const syncSceneCase = useCallback((idx: number, mode: 'base' | 'decomposed') => {
+    const item = GLYPH_SWAP_CASES[idx] ?? GLYPH_SWAP_CASES[0];
+    if (mode === 'base') {
+      sceneRef.current?.setText(`${item.baseDomain}\n${item.ruleLabel}`, []);
+    } else {
+      sceneRef.current?.setText(
+        `${item.lookalikeDomain}\n${item.ruleLabel}`,
+        item.highlightIndices
+      );
+    }
+  }, []);
+
+  const playFromCase = useCallback(
     (startIdx: number) => {
       clearScheduled();
       const myRun = ++runIdRef.current;
+
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      if (reducedMotion || manualPinnedRef.current) {
+        activeCaseIdxRef.current = startIdx;
+        setActiveCaseIdx(startIdx);
+        setPhase('decomposed');
+        syncSceneCase(startIdx, 'decomposed');
+        return;
+      }
 
       const schedule = (fn: () => void, ms: number) => {
         timeoutRef.current = window.setTimeout(() => {
@@ -73,68 +129,29 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
         }, ms);
       };
 
-      const runSlide = (idx: number, prevHeadline: string) => {
+      const runCycle = (idx: number) => {
         if (runIdRef.current !== myRun) return;
-        activeSlideIdxRef.current = idx;
+        activeCaseIdxRef.current = idx;
         if (!heroVisibleRef.current || (typeof document !== 'undefined' && document.hidden)) {
           return;
         }
-        const slide = HERO_SLIDES[idx];
+        setActiveCaseIdx(idx);
+        setPhase('base');
+        syncSceneCase(idx, 'base');
 
-        const typeStep = (len: number) => {
-          if (runIdRef.current !== myRun) return;
-          const next = slide.headline.slice(0, len);
-          sceneRef.current?.setText(next);
-
-          if (len < slide.headline.length) {
-            const ch = slide.headline[len];
-            const delay = ch === '\n' ? 95 : slide.typeMs;
-            schedule(() => typeStep(len + 1), delay);
-          } else {
-            schedule(() => {
-              const nextIdx = (idx + 1) % HERO_SLIDES.length;
-              runSlide(nextIdx, slide.headline);
-            }, slide.holdMs);
-          }
-        };
-
-        const runWordFrames = (frameIdx: number) => {
-          if (runIdRef.current !== myRun) return;
-          const frames = slide.wordFrames;
-          if (!frames || frameIdx >= frames.length) {
-            schedule(() => {
-              const nextIdx = (idx + 1) % HERO_SLIDES.length;
-              runSlide(nextIdx, slide.headline);
-            }, slide.holdMs);
-            return;
-          }
-          sceneRef.current?.setText(frames[frameIdx]);
-          schedule(() => runWordFrames(frameIdx + 1), slide.typeMs);
-        };
-
-        if (
-          slide.appendFromPrev &&
-          prevHeadline &&
-          slide.headline.startsWith(prevHeadline)
-        ) {
-          const startLen = Math.min(slide.headline.length, prevHeadline.length + 1);
-          typeStep(startLen);
-        } else if (slide.wordFrames && slide.wordFrames.length > 0) {
-          runWordFrames(0);
-        } else {
-          // Lock up the full wide-extended PROTEUS wordmark immediately without collapsing to 'P'
-          sceneRef.current?.setText(slide.headline);
+        schedule(() => {
+          setPhase('decomposed');
+          syncSceneCase(idx, 'decomposed');
           schedule(() => {
-            const nextIdx = (idx + 1) % HERO_SLIDES.length;
-            runSlide(nextIdx, slide.headline);
-          }, slide.holdMs);
-        }
+            const nextIdx = (idx + 1) % GLYPH_SWAP_CASES.length;
+            runCycle(nextIdx);
+          }, 2600);
+        }, 900);
       };
 
-      sceneRef.current?.setText(HERO_SLIDES[startIdx].headline);
-      runSlide(startIdx, '');
+      runCycle(startIdx);
     },
-    [clearScheduled]
+    [clearScheduled, syncSceneCase]
   );
 
   // Subtle GPU-composited mouse-tracking parallax on overlay & hero stage layers
@@ -233,7 +250,9 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
         clearScheduled();
       } else if (inViewport) {
         onScroll();
-        if (sceneRef.current) playFromSlide(activeSlideIdxRef.current);
+        if (sceneRef.current && !manualPinnedRef.current) {
+          playFromCase(activeCaseIdxRef.current);
+        }
       }
     };
 
@@ -253,7 +272,9 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
             clearScheduled();
           } else if (!docHidden) {
             onScroll();
-            if (sceneRef.current) playFromSlide(activeSlideIdxRef.current);
+            if (sceneRef.current && !manualPinnedRef.current) {
+              playFromCase(activeCaseIdxRef.current);
+            }
           }
         },
         { threshold: 0.01 }
@@ -281,18 +302,24 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
         document.removeEventListener('visibilitychange', onVisibilityChange);
       }
     };
-  }, [clearScheduled, playFromSlide]);
+  }, [clearScheduled, playFromCase]);
 
   useEffect(() => {
     const el = mountRef.current;
     if (!el) return;
 
+    const initial = GLYPH_SWAP_CASES[0];
     let handle: KineticTypingHandle | null = null;
     try {
-      handle = createVoxelTypingScene(el, 'PROTEUS', {
-        onContextLost: () => setWebglUnavailable(true),
-        onContextRestored: () => setWebglUnavailable(false),
-      });
+      handle = createVoxelTypingScene(
+        el,
+        `${initial.lookalikeDomain}\n${initial.ruleLabel}`,
+        {
+          onContextLost: () => setWebglUnavailable(true),
+          onContextRestored: () => setWebglUnavailable(false),
+        }
+      );
+      handle?.setHighlightIndices(initial.highlightIndices);
     } catch {
       handle = null;
     }
@@ -316,7 +343,7 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
 
     void readyPromise.then(() => {
       if (!cancelled) {
-        playFromSlide(0);
+        playFromCase(0);
       }
     });
 
@@ -335,11 +362,31 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
       unregisterHandle();
       sceneRef.current = null;
     };
-  }, [playFromSlide, clearScheduled, disposal]);
+  }, [playFromCase, clearScheduled, disposal]);
 
-  const handleScrollCue = () => {
-    if (onScrollToSpecimen) {
-      onScrollToSpecimen();
+  const handleSelectCase = (idx: number) => {
+    manualPinnedRef.current = true;
+    runIdRef.current += 1;
+    clearScheduled();
+    activeCaseIdxRef.current = idx;
+    setActiveCaseIdx(idx);
+    setPhase('decomposed');
+    syncSceneCase(idx, 'decomposed');
+  };
+
+  const handleInvestigate = () => {
+    if (onInvestigateDomain) {
+      onInvestigateDomain();
+      return;
+    }
+    document
+      .getElementById('proteus-workbench')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const handleInspectSample = () => {
+    if (onInspectSampleCase) {
+      onInspectSampleCase();
       return;
     }
     document
@@ -347,13 +394,14 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const activeCase = GLYPH_SWAP_CASES[activeCaseIdx] ?? GLYPH_SWAP_CASES[0];
+
   return (
     <section
       id="proteus-intro"
       className="voxel-hero"
-      aria-label="PROTEUS Brand Intelligence Hero"
+      aria-label="PROTEUS Domain Impersonation Investigation"
     >
-      <h1 className="sr-only">PROTEUS — Deception has a pattern.</h1>
       <div ref={stageRef} className="voxel-stage">
         <div className="voxel-stage-atmosphere" aria-hidden="true" />
         <div
@@ -363,27 +411,91 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
 
         {webglUnavailable && (
           <div className="voxel-fallback-wordmark" aria-hidden="true">
-            <span>DECEPTION HAS</span>
-            <span>A PATTERN.</span>
+            <span className="voxel-fallback-domain">
+              {phase === 'base'
+                ? activeCase.baseDomain
+                : renderDomainWithHighlights(
+                    activeCase.lookalikeDomain,
+                    activeCase.highlightIndices
+                  )}
+            </span>
+            <span className="voxel-fallback-rule">{activeCase.ruleLabel}</span>
           </div>
         )}
 
-        <div className="voxel-hero-eyebrow" aria-hidden="true">
-          <span className="voxel-eyebrow-rule" />
-          <span className="voxel-eyebrow-text">BRAND IMPERSONATION INTELLIGENCE</span>
-          <span className="voxel-eyebrow-rule" />
-        </div>
+        <div className="voxel-hero-grid">
+          <div className="voxel-hero-copy">
+            <h1 className="voxel-hero-title">
+              Find the domains impersonating your brand.
+            </h1>
+            <p className="voxel-hero-subhead">
+              Generate lookalike permutations, verify live DNS/RDAP/TLS evidence, and trace shared infrastructure.
+            </p>
+            <div className="voxel-hero-actions">
+              <button
+                type="button"
+                className="studio-btn-primary"
+                onClick={handleInvestigate}
+              >
+                <span>Investigate a domain</span>
+                <ArrowRight size={15} className="studio-btn-icon" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="studio-btn-obsidian"
+                onClick={handleInspectSample}
+              >
+                <span>Inspect sample case</span>
+                <ArrowDown size={14} className="studio-btn-icon" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          className="voxel-scroll-cue"
-          onClick={handleScrollCue}
-          aria-label="Explore example.com specimen section"
-        >
-          <span className="voxel-scroll-cue-stem" aria-hidden="true" />
-          <span className="voxel-scroll-cue-label">Explore Specimen</span>
-          <ArrowDown size={13} className="voxel-scroll-cue-icon" aria-hidden="true" />
-        </button>
+          <div
+            className="voxel-glyph-telemetry"
+            aria-label="Interactive glyph-swap permutation examples"
+          >
+            <div className="voxel-glyph-readout">
+              <span className="voxel-glyph-vector">{activeCase.vectorTag}</span>
+              <div className="voxel-glyph-transform">
+                <span className="voxel-glyph-base">{activeCase.baseDomain}</span>
+                <span className="voxel-glyph-arrow" aria-hidden="true">
+                  →
+                </span>
+                <span className="voxel-glyph-variant">
+                  {renderDomainWithHighlights(
+                    activeCase.lookalikeDomain,
+                    activeCase.highlightIndices
+                  )}
+                </span>
+              </div>
+              <div className="voxel-glyph-meta">
+                <span>{activeCase.asciiForm}</span>
+                <span aria-hidden="true">·</span>
+                <span>{activeCase.note}</span>
+              </div>
+            </div>
+
+            <div className="voxel-glyph-tabs" role="tablist" aria-label="Glyph substitution examples">
+              {GLYPH_SWAP_CASES.map((item, idx) => {
+                const isSelected = idx === activeCaseIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`voxel-glyph-tab${isSelected ? ' is-active' : ''}`}
+                    onClick={() => handleSelectCase(idx)}
+                  >
+                    <span className="voxel-glyph-tab-rule">{item.ruleLabel}</span>
+                    <span className="voxel-glyph-tab-domain">{item.lookalikeDomain}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -8,3 +8,5 @@ data/screenshots/
 .env
 data/dev-mail/
 discovery_history.json
+!frontend/dist/
+!frontend/dist/**

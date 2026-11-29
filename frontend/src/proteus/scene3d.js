@@ -1,15 +1,13 @@
 /**
- * PROTEUS — Obsidian Sculpture & Telemetry Pipeline 3D Walkthrough
- * Centered on Poly Haven CC0 `marble_bust_01` with dark carved obsidian shading,
+ * PROTEUS — Forensic Infrastructure & Telemetry Pipeline 3D Walkthrough
+ * Centered on faceted obsidian monoliths & glyph-prism columns with
  * #38BDF8 sky-cyan & #F59E0B amber rim lighting, horizontal laser scan plane,
- * twin lookalike silhouettes, procedural bust offline fallback, THREE.Timer,
- * zero floating cubes/wireframes/stray orbital rings, and deterministic disposal.
+ * twin lookalike silhouettes, THREE.Timer, and deterministic disposal.
  */
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -35,9 +33,6 @@ import {
 } from './sceneMath.js';
 
 export { NODE_ANCHORS } from './scenario-data.js';
-
-const MARBLE_BUST_CDN_URL =
-  'https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/marble_bust_01/marble_bust_01_1k.gltf';
 
 // Pre-allocated scratch helpers (Zero-GC inside render/projection loops)
 const _vA = new THREE.Vector3();
@@ -288,25 +283,6 @@ function createNoopHandle() {
   };
 }
 
-function disposeObjectTextures(mat, keepA = null, keepB = null) {
-  const keys = [
-    'map',
-    'normalMap',
-    'roughnessMap',
-    'metalnessMap',
-    'aoMap',
-    'emissiveMap',
-    'bumpMap',
-    'displacementMap',
-    'alphaMap',
-  ];
-  for (let i = 0; i < keys.length; i++) {
-    const tex = mat[keys[i]];
-    if (tex && tex.isTexture && tex !== keepA && tex !== keepB) {
-      tex.dispose();
-    }
-  }
-}
 
 export function createProteusScene3D(mountEl, options = {}) {
   if (!mountEl) throw new Error('createProteusScene3D requires a mount element.');
@@ -674,76 +650,32 @@ export function createProteusScene3D(mountEl, options = {}) {
   );
 
   // =========================================================================
-  // SCULPTURAL FALLBACK GEOMETRY (Normalized 1.0 unit tall, bottom y = 0)
+  // ARCHITECTURAL FORENSIC MONOLITH GEOMETRY (Normalized 1.0 unit tall, y = 0)
   // =========================================================================
-  const fallbackTorsoPts = [
-    new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.13, 0.0),
-    new THREE.Vector2(0.14, 0.05),
-    new THREE.Vector2(0.11, 0.11),
-    new THREE.Vector2(0.25, 0.19),
-    new THREE.Vector2(0.32, 0.3),
-    new THREE.Vector2(0.3, 0.43),
-    new THREE.Vector2(0.17, 0.51),
-    new THREE.Vector2(0.088, 0.55),
-    new THREE.Vector2(0.0, 0.56),
-  ];
-  const fallbackTorsoGeo = trackG(new THREE.LatheGeometry(fallbackTorsoPts, 24));
-  fallbackTorsoGeo.scale(1.06, 1.0, 0.64);
-  fallbackTorsoGeo.computeVertexNormals();
+  const monolithTierGeo = trackG(new THREE.CylinderGeometry(0.22, 0.28, 0.14, 6));
+  monolithTierGeo.computeVertexNormals();
 
-  const fallbackHeadPts = [
-    new THREE.Vector2(0.0, 0.53),
-    new THREE.Vector2(0.08, 0.54),
-    new THREE.Vector2(0.072, 0.61),
-    new THREE.Vector2(0.086, 0.66),
-    new THREE.Vector2(0.11, 0.73),
-    new THREE.Vector2(0.122, 0.81),
-    new THREE.Vector2(0.112, 0.9),
-    new THREE.Vector2(0.072, 0.97),
-    new THREE.Vector2(0.0, 1.0),
-  ];
-  const fallbackHeadGeo = trackG(new THREE.LatheGeometry(fallbackHeadPts, 24));
-  fallbackHeadGeo.scale(0.92, 1.0, 1.08);
-  fallbackHeadGeo.computeVertexNormals();
+  const monolithShaftGeo = trackG(new THREE.CylinderGeometry(0.115, 0.18, 0.64, 6));
+  monolithShaftGeo.computeVertexNormals();
 
-  const fallbackRidgeShape = new THREE.Shape();
-  fallbackRidgeShape.moveTo(-0.025, 0.0);
-  fallbackRidgeShape.lineTo(0.025, 0.0);
-  fallbackRidgeShape.lineTo(0.018, 0.13);
-  fallbackRidgeShape.lineTo(0.045, 0.17);
-  fallbackRidgeShape.lineTo(-0.045, 0.17);
-  fallbackRidgeShape.lineTo(-0.018, 0.13);
-  fallbackRidgeShape.closePath();
-  const fallbackRidgeGeo = trackG(
-    new THREE.ExtrudeGeometry(fallbackRidgeShape, {
-      depth: 0.036,
-      bevelEnabled: true,
-      bevelThickness: 0.01,
-      bevelSize: 0.008,
-      bevelSegments: 2,
-    })
-  );
-  fallbackRidgeGeo.computeVertexNormals();
+  const monolithCrownGeo = trackG(new THREE.OctahedronGeometry(0.145, 0));
+  monolithCrownGeo.scale(0.95, 1.35, 0.72);
+  monolithCrownGeo.computeVertexNormals();
 
-  const bustSlots = [];
   function attachSculptureSlot(parent, scaleHeight, mat, yaw = 0) {
     const slotGroup = new THREE.Group();
     slotGroup.scale.setScalar(scaleHeight);
     slotGroup.rotation.y = yaw;
     parent.add(slotGroup);
 
-    const fbGroup = new THREE.Group();
-    const torso = new THREE.Mesh(fallbackTorsoGeo, mat);
-    const head = new THREE.Mesh(fallbackHeadGeo, mat);
-    const ridge = new THREE.Mesh(fallbackRidgeGeo, mat);
-    ridge.position.set(0, 0.69, 0.088);
-    ridge.rotation.x = -0.06;
-    fbGroup.add(torso, head, ridge);
-    slotGroup.add(fbGroup);
+    const tier = new THREE.Mesh(monolithTierGeo, mat);
+    tier.position.y = 0.07;
+    const shaft = new THREE.Mesh(monolithShaftGeo, mat);
+    shaft.position.y = 0.45;
+    const crown = new THREE.Mesh(monolithCrownGeo, mat);
+    crown.position.y = 0.87;
+    slotGroup.add(tier, shaft, crown);
 
-    const slot = { slotGroup, fbGroup, mat };
-    bustSlots.push(slot);
     return slotGroup;
   }
 
@@ -1362,114 +1294,7 @@ export function createProteusScene3D(mountEl, options = {}) {
     }
   }
 
-  // =========================================================================
-  // LOAD `marble_bust_01` FROM POLY HAVEN CC0 CDN (SHARED NORMALIZED GEOMETRY)
-  // =========================================================================
-  {
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.setCrossOrigin('anonymous');
-    gltfLoader.load(
-      MARBLE_BUST_CDN_URL,
-      (gltf) => {
-        if (disposed) {
-          gltf.scene.traverse((obj) => {
-            if (!obj.isMesh) return;
-            obj.geometry?.dispose();
-            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-            for (let i = 0; i < mats.length; i++) {
-              if (!mats[i]) continue;
-              disposeObjectTextures(mats[i]);
-              mats[i].dispose();
-            }
-          });
-          return;
-        }
-
-        const rawRoot = gltf.scene;
-        rawRoot.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(rawRoot);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
-
-        const safeH = size.y > 0.001 ? size.y : 1;
-        const normScale = 1.0 / safeH;
-        const offsetX = -center.x * normScale;
-        const offsetY = -box.min.y * normScale;
-        const offsetZ = -center.z * normScale;
-
-        const meshTemplates = [];
-        rawRoot.traverse((obj) => {
-          if (!obj.isMesh || !obj.geometry) return;
-          trackG(obj.geometry);
-          const origRaw = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-          const normalTex = origRaw?.normalMap ?? null;
-          const roughTex = origRaw?.roughnessMap ?? null;
-          if (normalTex) trackT(normalTex);
-          if (roughTex && roughTex !== normalTex) trackT(roughTex);
-          if (origRaw) {
-            disposeObjectTextures(origRaw, normalTex, roughTex);
-            origRaw.dispose();
-          }
-
-          meshTemplates.push({
-            geometry: obj.geometry,
-            normalTex,
-            roughTex,
-            pos: obj.position.clone(),
-            rot: obj.rotation.clone(),
-            scale: obj.scale.clone(),
-          });
-        });
-
-        // Apply carved GLTF normal/roughness maps to obsidian sculpture materials
-        if (meshTemplates.length > 0) {
-          const primaryTmpl = meshTemplates[0];
-          if (primaryTmpl.normalTex) {
-            carvedObsidianSculptMat.normalMap = primaryTmpl.normalTex;
-            carvedObsidianSculptMat.normalScale.set(1.4, 1.4);
-            carvedObsidianSculptMat.needsUpdate = true;
-            if (animHandles.driftBustMat) {
-              animHandles.driftBustMat.normalMap = primaryTmpl.normalTex;
-              animHandles.driftBustMat.normalScale.set(1.2, 1.2);
-              animHandles.driftBustMat.needsUpdate = true;
-            }
-          }
-          if (primaryTmpl.roughTex) {
-            carvedObsidianSculptMat.roughnessMap = primaryTmpl.roughTex;
-            carvedObsidianSculptMat.needsUpdate = true;
-          }
-
-          for (let s = 0; s < bustSlots.length; s++) {
-            const slot = bustSlots[s];
-            slot.slotGroup.remove(slot.fbGroup);
-            const cloneContainer = new THREE.Group();
-            cloneContainer.position.set(offsetX, offsetY, offsetZ);
-            cloneContainer.scale.setScalar(normScale);
-            for (let m = 0; m < meshTemplates.length; m++) {
-              const t = meshTemplates[m];
-              const cloneMesh = new THREE.Mesh(t.geometry, slot.mat);
-              cloneMesh.position.copy(t.pos);
-              cloneMesh.rotation.copy(t.rot);
-              cloneMesh.scale.copy(t.scale);
-              cloneContainer.add(cloneMesh);
-            }
-            slot.slotGroup.add(cloneContainer);
-          }
-
-          if (!isSoftwareGl) {
-            renderer.compile(scene, camera);
-          }
-          requestRender();
-        }
-      },
-      undefined,
-      () => {
-        // Keep clean procedural sculpted obsidian busts if offline or CDN unreachable
-      }
-    );
-  }
+  // Architectural forensic monoliths are fully procedural obsidian geometries (zero external CDN fetches).
 
   // =========================================================================
   // 3D CATMULL-ROM TUBE PATHWAYS (Clean luminous spline conduits — Zero floating dots/cones)

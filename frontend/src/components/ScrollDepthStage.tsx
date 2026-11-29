@@ -116,7 +116,7 @@ export function ScrollDepthStage() {
     const refreshObservedWebglTargets = () => {
       if (!sectionObserver) return;
       const targets = document.querySelectorAll(
-        '#proteus-intro, #demo-workbench-shell .geo-globe-mount, .hiw-canvas-mount'
+        '#proteus-intro, #demo-workbench-shell .geo-globe-mount, .hiw-canvas-mount, .ea-canvas-mount'
       );
       const nextSet = new Set(targets);
       for (const el of Array.from(observedEls)) {
@@ -138,10 +138,12 @@ export function ScrollDepthStage() {
     refreshObservedWebglTargets();
 
     let domObserver: MutationObserver | null = null;
-    const demoSection = document.getElementById('demo-dashboard');
-    if (demoSection && typeof MutationObserver !== 'undefined') {
+    const observeRoot =
+      document.querySelector('.proteus-home-canvas') ??
+      document.getElementById('demo-dashboard');
+    if (observeRoot && typeof MutationObserver !== 'undefined') {
       domObserver = new MutationObserver(refreshObservedWebglTargets);
-      domObserver.observe(demoSection, { childList: true, subtree: true });
+      domObserver.observe(observeRoot, { childList: true, subtree: true });
     }
 
     flush();

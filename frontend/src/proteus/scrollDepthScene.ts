@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { createThreeDisposalService } from '../hooks/useThreeDisposal.ts';
+import {
+  createWebGLLoopGate,
+  getWebGLCapabilities,
+} from './webglLifecycle.ts';
 
 export interface ScrollDepthHandle {
   setScrollState: (progress: number, visibility: number) => void;
@@ -52,64 +56,16 @@ const INSTANCE_SPECS: readonly InstanceSpec[] = [
   },
 ];
 
-interface FrontSpec {
-  baseX: number;
-  startY: number;
-  yTravel: number;
-  z: number;
-  scale: number;
-  phase: number;
-  rotX: number;
-  rotY: number;
-  rotZ: number;
-}
-
-const FRONT_SPECS: readonly FrontSpec[] = [
-  {
-    baseX: 5.0,
-    startY: -2.4,
-    yTravel: 5.2,
-    z: 1.1,
-    scale: 1.05,
-    phase: 0.7,
-    rotX: 0.16,
-    rotY: -0.22,
-    rotZ: 0.1,
-  },
-  {
-    baseX: -5.1,
-    startY: 2.3,
-    yTravel: -4.9,
-    z: 1.4,
-    scale: 0.92,
-    phase: 2.4,
-    rotX: -0.14,
-    rotY: 0.19,
-    rotZ: -0.09,
-  },
-];
-
-function detectSoftwareWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2') || c.getContext('webgl');
-    if (!gl) return true;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param) || '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-  } catch {
-    return true;
-  }
-}
-
 export function createScrollDepthStage(
   backContainer: HTMLElement,
   frontContainer?: HTMLElement | null
 ): ScrollDepthHandle | null {
-  const swGl = detectSoftwareWebGL();
-  const maxDpr = swGl ? 1 : 1.5;
+  const glCaps = getWebGLCapabilities();
+  if (!glCaps.available) {
+    return null;
+  }
+  const swGl = glCaps.software;
+  const maxDpr = glCaps.maxDpr;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -141,7 +97,6 @@ export function createScrollDepthStage(
   const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 60);
   camera.position.set(0, 0, 8);
 
-  // Calm dark-obsidian lighting with subtle sky-cyan rim depth
   const ambient = new THREE.AmbientLight(0x64748b, 0.55);
   const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.25);
   keyLight.position.set(-5, 7, 6);
@@ -172,95 +127,6 @@ export function createScrollDepthStage(
   instancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(instancedMesh);
 
-  // Selective, low-opacity foreground depth pass along viewport outer margins (skips when swGl)
-  let frontRenderer: THREE.WebGLRenderer | null = null;
-  let frontScene: THREE.Scene | null = null;
-  let frontCamera: THREE.PerspectiveCamera | null = null;
-  let frontEdgeGeo: THREE.EdgesGeometry | null = null;
-  let frontWireMat: THREE.LineBasicMaterial | null = null;
-  let frontCoreMat: THREE.MeshStandardMaterial | null = null;
-  const frontPrisms: THREE.Group[] = [];
-
-  if (frontContainer && !swGl) {
-    try {
-      frontRenderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: 'high-performance',
-        stencil: false,
-        depth: true,
-      });
-      frontRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-      frontRenderer.outputColorSpace = THREE.SRGBColorSpace;
-      frontRenderer.setClearColor(0x000000, 0);
-
-      const fCanvas = frontRenderer.domElement;
-      fCanvas.style.width = '100%';
-      fCanvas.style.height = '100%';
-      fCanvas.style.display = 'block';
-      fCanvas.setAttribute('aria-hidden', 'true');
-      frontContainer.appendChild(fCanvas);
-
-      frontScene = new THREE.Scene();
-      frontCamera = new THREE.PerspectiveCamera(40, 1, 0.5, 40);
-      frontCamera.position.set(0, 0, 8);
-
-      const fAmbient = new THREE.AmbientLight(0x94a3b8, 0.45);
-      const fRim = new THREE.DirectionalLight(0x38bdf8, 1.35);
-      fRim.position.set(5, 4, 6);
-      frontScene.add(fAmbient, fRim);
-
-      frontEdgeGeo = new THREE.EdgesGeometry(geometry, 12);
-      frontWireMat = new THREE.LineBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: 0.24,
-        depthWrite: false,
-      });
-      frontCoreMat = new THREE.MeshStandardMaterial({
-        color: 0x0b1526,
-        roughness: 0.24,
-        metalness: 0.84,
-        transparent: true,
-        opacity: 0.16,
-        flatShading: true,
-        depthWrite: false,
-      });
-
-      for (let i = 0; i < FRONT_SPECS.length; i++) {
-        const g = new THREE.Group();
-        const solid = new THREE.Mesh(geometry, frontCoreMat);
-        const wire = new THREE.LineSegments(frontEdgeGeo, frontWireMat);
-        g.add(solid, wire);
-        frontScene.add(g);
-        frontPrisms.push(g);
-      }
-    } catch {
-      frontRenderer?.dispose();
-      frontRenderer = null;
-      frontScene = null;
-      frontCamera = null;
-      frontEdgeGeo?.dispose();
-      frontEdgeGeo = null;
-      frontWireMat?.dispose();
-      frontWireMat = null;
-      frontCoreMat?.dispose();
-      frontCoreMat = null;
-      frontPrisms.length = 0;
-    }
-  }
-
-  let reducedMotion =
-    typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false;
-  const motionMq =
-    typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)')
-      : null;
-
-  let docHidden = typeof document !== 'undefined' ? document.hidden : false;
-  let isStageIntersecting = true;
   let suppressed = false;
   let targetScroll = 0;
   let currentScroll = 0;
@@ -274,7 +140,11 @@ export function createScrollDepthStage(
   let elapsed = 0;
   let rafId = 0;
   let disposed = false;
-  let lastTime = performance.now();
+
+  const timer = new THREE.Timer();
+  if (typeof document !== 'undefined') {
+    timer.connect(document);
+  }
 
   let width = 1;
   let height = 1;
@@ -293,13 +163,6 @@ export function createScrollDepthStage(
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
-
-    if (frontRenderer && frontCamera) {
-      frontCamera.aspect = aspect;
-      frontCamera.updateProjectionMatrix();
-      frontRenderer.setPixelRatio(dpr);
-      frontRenderer.setSize(width, height, false);
-    }
   };
   resize();
 
@@ -313,12 +176,15 @@ export function createScrollDepthStage(
 
   const effectiveTargetVis = () => (suppressed ? 0 : targetVis);
 
+  let gateReducedMotion = false;
+  let gateCanAnimate = false;
+
   const renderFrame = (dt: number) => {
     if (disposed) return;
 
     const goalVis = effectiveTargetVis();
 
-    if (!reducedMotion) {
+    if (!gateReducedMotion) {
       elapsed += dt;
       currentScroll = THREE.MathUtils.damp(currentScroll, targetScroll, 5.8, dt);
       currentVis = THREE.MathUtils.damp(currentVis, goalVis, 7.0, dt);
@@ -352,10 +218,10 @@ export function createScrollDepthStage(
 
     for (let i = 0; i < INSTANCE_SPECS.length; i++) {
       const spec = INSTANCE_SPECS[i];
-      const swayX = reducedMotion
+      const swayX = gateReducedMotion
         ? 0
         : Math.sin(elapsed * 0.24 + spec.phase) * 0.32;
-      const swayY = reducedMotion
+      const swayY = gateReducedMotion
         ? 0
         : Math.cos(elapsed * 0.2 + spec.phase) * 0.22;
 
@@ -380,39 +246,7 @@ export function createScrollDepthStage(
     instancedMesh.instanceMatrix.needsUpdate = true;
 
     renderer.render(scene, camera);
-
-    // Render subtle foreground outer-margin geometric pass in the same RAF frame
-    if (frontRenderer && frontScene && frontCamera && frontPrisms.length > 0 && width >= 640) {
-      frontCamera.position.set(currentNx * 0.65, -currentNy * 0.45, 8);
-      frontCamera.lookAt(0, 0, 0);
-
-      for (let i = 0; i < FRONT_SPECS.length; i++) {
-        const spec = FRONT_SPECS[i];
-        const prism = frontPrisms[i];
-        if (!prism) continue;
-
-        const swayX = reducedMotion ? 0 : Math.sin(elapsed * 0.28 + spec.phase) * 0.24;
-        const swayY = reducedMotion ? 0 : Math.cos(elapsed * 0.22 + spec.phase) * 0.18;
-        const fx =
-          spec.baseX * aspectFactor +
-          swayX +
-          (i === 0 ? -currentScroll * 0.9 : currentScroll * 0.85);
-        const fy = spec.startY + currentScroll * spec.yTravel + swayY;
-
-        prism.position.set(fx, fy, spec.z);
-        prism.rotation.set(
-          spec.phase + elapsed * spec.rotX + currentScroll * 2.1 + currentNy * 0.24,
-          spec.phase + elapsed * spec.rotY + currentScroll * 2.4 + currentNx * 0.28,
-          elapsed * spec.rotZ
-        );
-        prism.scale.setScalar(spec.scale * responsiveScale);
-      }
-
-      frontRenderer.render(frontScene, frontCamera);
-    }
   };
-
-  renderFrame(0);
 
   const hasActiveMotion = () => {
     const goalVis = effectiveTargetVis();
@@ -420,11 +254,7 @@ export function createScrollDepthStage(
   };
 
   const shouldRun = () =>
-    !disposed &&
-    !docHidden &&
-    !reducedMotion &&
-    isStageIntersecting &&
-    hasActiveMotion();
+    !disposed && gateCanAnimate && hasActiveMotion();
 
   const stopLoop = () => {
     if (rafId) {
@@ -433,14 +263,14 @@ export function createScrollDepthStage(
     }
   };
 
-  const tick = (now: number) => {
+  const tick = (timestamp: number) => {
     rafId = 0;
     if (!shouldRun()) {
       renderFrame(0);
       return;
     }
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
-    lastTime = now;
+    timer.update(timestamp);
+    const dt = Math.min(0.05, Math.max(0.001, timer.getDelta()));
     renderFrame(dt);
     if (shouldRun()) {
       rafId = window.requestAnimationFrame(tick);
@@ -449,52 +279,37 @@ export function createScrollDepthStage(
 
   const startLoop = () => {
     if (!shouldRun() || rafId) return;
-    lastTime = performance.now();
+    timer.reset();
     rafId = window.requestAnimationFrame(tick);
   };
 
-  let intersectionObserver: IntersectionObserver | null = null;
-  if (typeof IntersectionObserver !== 'undefined') {
-    intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        isStageIntersecting = entries[0]?.isIntersecting ?? true;
-        if (!isStageIntersecting) {
-          stopLoop();
-        } else {
-          startLoop();
+  const loopGate = createWebGLLoopGate({
+    element: backContainer,
+    role: 'background',
+    threshold: 0.01,
+    onStateChange: (state) => {
+      gateReducedMotion = state.reducedMotion;
+      gateCanAnimate = state.canAnimate;
+      if (!state.canAnimate) {
+        stopLoop();
+        if (state.reducedMotion && !state.isDocHidden && !disposed) {
+          renderFrame(0);
         }
-      },
-      { threshold: 0.01 }
-    );
-    intersectionObserver.observe(backContainer);
-  }
+      } else {
+        startLoop();
+      }
+    },
+  });
 
-  const onMotionChange = (e: MediaQueryListEvent) => {
-    reducedMotion = e.matches;
-    if (reducedMotion) {
-      stopLoop();
-      renderFrame(0);
-    } else {
-      startLoop();
-    }
-  };
-  motionMq?.addEventListener('change', onMotionChange);
-
-  const onVisibilityChange = () => {
-    docHidden = document.hidden;
-    if (docHidden) {
-      stopLoop();
-    } else {
-      startLoop();
-    }
-  };
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  gateReducedMotion = loopGate.isReducedMotion();
+  gateCanAnimate = loopGate.canAnimate();
+  renderFrame(0);
 
   return {
     setScrollState(progress: number, visibility: number) {
       targetScroll = Math.max(0, Math.min(1, progress));
       targetVis = Math.max(0, Math.min(1, visibility));
-      if (reducedMotion && !disposed && !docHidden) {
+      if (gateReducedMotion && !disposed && !loopGate.isDocHidden()) {
         renderFrame(0);
       } else if (shouldRun()) {
         startLoop();
@@ -507,6 +322,7 @@ export function createScrollDepthStage(
     setSuppressed(nextSuppressed: boolean) {
       if (suppressed === nextSuppressed) return;
       suppressed = nextSuppressed;
+      loopGate.setPaused(suppressed);
       if (suppressed) {
         currentVis = 0;
         if (lastAppliedOp !== 0) {
@@ -517,7 +333,7 @@ export function createScrollDepthStage(
           lastAppliedOp = 0;
         }
         stopLoop();
-      } else if (reducedMotion && !disposed && !docHidden) {
+      } else if (gateReducedMotion && !disposed && !loopGate.isDocHidden()) {
         renderFrame(0);
       } else {
         startLoop();
@@ -526,9 +342,9 @@ export function createScrollDepthStage(
     dispose() {
       disposed = true;
       stopLoop();
-      intersectionObserver?.disconnect();
-      motionMq?.removeEventListener('change', onMotionChange);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      loopGate.dispose();
+      timer.disconnect();
+      timer.dispose();
       if (resizeObserver) {
         resizeObserver.disconnect();
       } else {
@@ -544,16 +360,6 @@ export function createScrollDepthStage(
         mountEl: backContainer,
         loseContextOnDispose: true,
       });
-      if (frontRenderer && frontScene) {
-        disposal.registerSceneTarget({
-          scene: frontScene,
-          renderer: frontRenderer,
-          geometries: frontEdgeGeo ? [frontEdgeGeo] : [],
-          materials: [frontWireMat, frontCoreMat],
-          mountEl: frontContainer ?? undefined,
-          loseContextOnDispose: true,
-        });
-      }
       instancedMesh.dispose();
       disposal.disposeAll();
     },

@@ -4,6 +4,7 @@ export interface DomainConstellationNodeInput {
   domain: string;
   tier: Tier;
   score: number;
+  badgeText?: string | null;
   asn?: string | null;
   asnOrg?: string | null;
   ip?: string | null;
@@ -491,7 +492,7 @@ export function createDomainConstellationScene(
     nodeById.set(rootNode.id, rootNode);
 
     // 2. Inner Ring: Lookalike & Candidate Domains grouped by shared cluster for non-crossing branches
-    const limitedDomains = inputNodes.slice(0, 6);
+    const limitedDomains = inputNodes.slice(0, 8);
 
     const clusterKeyFor = (item: DomainConstellationNodeInput): string => {
       if (item.ip) return `ip:${item.ip}`;
@@ -536,7 +537,12 @@ export function createDomainConstellationScene(
 
       const tierColor = TIER_COLOR[item.tier];
       const displayLabel = truncateEntityLabel(item.domain, 18);
-      const scoreToken = ` ${Math.round(item.score)}`;
+      const scoreToken =
+        item.badgeText !== undefined
+          ? item.badgeText
+            ? ` ${item.badgeText}`
+            : ''
+          : ` ${Math.round(item.score)}`;
       const metrics = measureLabel('lookalike', displayLabel, scoreToken);
       const radius = item.tier === 'CRITICAL' ? 8.2 : item.tier === 'HIGH' ? 7.2 : 6.2;
 

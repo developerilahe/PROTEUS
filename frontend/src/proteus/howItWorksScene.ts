@@ -5,6 +5,10 @@ import {
   createThreeDisposalService,
   disposeThreeObjectTree,
 } from '../hooks/useThreeDisposal.ts';
+import {
+  createWebGLLoopGate,
+  getWebGLCapabilities,
+} from './webglLifecycle.ts';
 
 export interface HowItWorksStageMeta {
   index: string;
@@ -69,21 +73,6 @@ const _camTargetPos = new THREE.Vector3();
 const _camTargetLook = new THREE.Vector3();
 const _camCurrentLook = new THREE.Vector3(0, 0.25, 0);
 
-function detectSoftwareWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2') || c.getContext('webgl');
-    if (!gl) return true;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param) || '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-  } catch {
-    return true;
-  }
-}
-
 function createExtrudedHexGeo(radius: number, height: number): THREE.ExtrudeGeometry {
   const shape = new THREE.Shape();
   for (let i = 0; i < 6; i++) {
@@ -133,8 +122,10 @@ export function createHowItWorksScene(
   mountEl: HTMLElement,
   options: HowItWorksSceneOptions = {}
 ): HowItWorksSceneHandle | null {
-  const swGl = detectSoftwareWebGL();
-  const maxDpr = swGl ? 1 : 1.5;
+  const glCaps = getWebGLCapabilities();
+  if (!glCaps.available) return null;
+  const swGl = glCaps.software;
+  const maxDpr = glCaps.maxDpr;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -592,12 +583,8 @@ export function createHowItWorksScene(
   if (typeof document !== 'undefined') {
     timer.connect(document);
   }
-  let isVisible = true;
-  let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
-  let reducedMotion =
-    typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false;
+  let reducedMotion = false;
+  let canAnimate = true;
 
   const setStage = (nextIndex: number) => {
     const bounded = Math.max(0, Math.min(HOW_IT_WORKS_STAGES.length - 1, nextIndex));
@@ -678,7 +665,7 @@ export function createHowItWorksScene(
     }
   };
 
-  const shouldRun = () => !disposed && isVisible && !isDocHidden && !reducedMotion;
+  const shouldRun = () => !disposed && canAnimate;
 
   const tick = (timestamp?: number) => {
     rafId = 0;
@@ -696,6 +683,27 @@ export function createHowItWorksScene(
     timer.reset();
     rafId = window.requestAnimationFrame(tick);
   };
+
+  const loopGate = createWebGLLoopGate({
+    element: mountEl,
+    role: 'foreground',
+    threshold: 0.02,
+    onStateChange: (state) => {
+      reducedMotion = state.reducedMotion;
+      canAnimate = state.canAnimate;
+      if (!canAnimate) {
+        stopLoop();
+        if (reducedMotion && !state.isDocHidden && !disposed) {
+          renderFrame(0);
+        }
+      } else {
+        startLoop();
+      }
+    },
+  });
+
+  reducedMotion = loopGate.isReducedMotion();
+  canAnimate = loopGate.canAnimate();
 
   let cachedRect: DOMRect | null = null;
   const onPointerMove = (e: PointerEvent) => {
@@ -734,37 +742,6 @@ export function createHowItWorksScene(
   });
   resizeObserver.observe(mountEl);
 
-  const intersectionObserver = new IntersectionObserver(
-    (entries) => {
-      const next = entries[0]?.isIntersecting ?? true;
-      if (next === isVisible) return;
-      isVisible = next;
-      if (isVisible) startLoop();
-      else stopLoop();
-    },
-    { threshold: 0.02 }
-  );
-  intersectionObserver.observe(mountEl);
-
-  const onVisibilityChange = () => {
-    isDocHidden = document.hidden;
-    if (isDocHidden) stopLoop();
-    else startLoop();
-  };
-  document.addEventListener('visibilitychange', onVisibilityChange);
-
-  const motionMq = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
-  const onMotionChange = (e: MediaQueryListEvent) => {
-    reducedMotion = e.matches;
-    if (reducedMotion) {
-      stopLoop();
-      renderFrame(0);
-    } else {
-      startLoop();
-    }
-  };
-  motionMq?.addEventListener('change', onMotionChange);
-
   disposal.registerSceneTarget({
     scene,
     renderer,
@@ -782,12 +759,10 @@ export function createHowItWorksScene(
       disposed = true;
       loadAbort.abort();
       stopLoop();
+      loopGate.dispose();
       timer.disconnect();
       timer.dispose();
       resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      motionMq?.removeEventListener('change', onMotionChange);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('scroll', invalidateRect);
       mountEl.removeEventListener('pointermove', onPointerMove);
       mountEl.removeEventListener('pointerleave', onPointerLeave);
