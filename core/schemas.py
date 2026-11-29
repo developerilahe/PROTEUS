@@ -364,6 +364,21 @@ class BehavioralEvidenceSchema(BaseModel):
     redirects: list[dict[str, Any]] = Field(default_factory=list)
 
 
+class HistoricalIntelligenceSchema(BaseModel):
+    """Scan-level durable evidence projected onto a finding for display.
+
+    All fields are additive and optional; legacy payloads deserialize with
+    defaults. Only permitted, bounded data is included here.
+    """
+
+    status: str = "unavailable"
+    reason: str = "durable_store_unavailable"
+    timeline: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    change_summary: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    visual_history: dict[str, Any] | None = None
+    reference_management: dict[str, Any] | None = None
+
+
 class FindingSchema(BaseModel):
     brand: str
     candidate: CandidateSchema
@@ -384,6 +399,10 @@ class FindingSchema(BaseModel):
     # CP9.1E: the single authoritative analyst-facing classification.
     primary_threat_tier: str = ""
     assessment_basis: str = "legacy"
+    # DIE-09: additive durable-evidence projection for the history views.
+    historical_intelligence: HistoricalIntelligenceSchema = Field(
+        default_factory=HistoricalIntelligenceSchema
+    )
     osint: dict[str, Any] = {}
     osint_matrix: dict[str, Any] = {}
     timeline: list[dict[str, Any]] = []
@@ -429,6 +448,150 @@ class ScanProgress(BaseModel):
     started_at: datetime
     updated_at: datetime
     error: str | None = None
+
+
+# ============================================================================
+# DIE-09: durable evidence / change detection (additive, fail-closed contracts)
+# ============================================================================
+
+
+class TemporalEvidenceSchema(BaseModel):
+    """Explicit time axes. A missing source time stays null, never inferred."""
+
+    proteus_first_observed_at: str | None = None
+    proteus_last_observed_at: str | None = None
+    source_reported_first_seen_at: str | None = None
+    source_reported_last_seen_at: str | None = None
+    source_observed_at: str | None = None
+    registration_created_at: str | None = None
+    certificate_issuance_at: str | None = None
+    collected_at: str | None = None
+    unknown_source_times: list[str] = Field(default_factory=list)
+
+
+class ProviderLineageSchema(BaseModel):
+    """Lineage that must survive normalization, hashing and aggregation."""
+
+    provenance: list[str] = Field(default_factory=list)
+    license_refs: list[str] = Field(default_factory=list)
+    attribution: list[str] = Field(default_factory=list)
+    data_use_restrictions: list[str] = Field(default_factory=list)
+    temporal: TemporalEvidenceSchema = Field(default_factory=TemporalEvidenceSchema)
+
+
+class DurableEvidenceStatusSchema(BaseModel):
+    """Explicit outcome of a durable write/change-detection attempt.
+
+    ``available=False`` always means no durable evidence was fabricated: the
+    observation/artifact was not written or a comparison could not be computed.
+    """
+
+    available: bool = False
+    reason: str = "durable_store_unavailable"
+    accepted_observations: int = 0
+    observation_ids: list[str] = Field(default_factory=list, max_length=20)
+    artifact_ids: list[str] = Field(default_factory=list, max_length=20)
+    denied: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    temporal: TemporalEvidenceSchema = Field(default_factory=TemporalEvidenceSchema)
+    lineage: ProviderLineageSchema = Field(default_factory=ProviderLineageSchema)
+    comparison: dict[str, Any] | None = None
+
+
+class DurableEvidenceRecordSchema(BaseModel):
+    """A bounded history record. Never carries a raw filesystem path."""
+
+    observation_id: str
+    domain: str | None = None
+    entity_type: str = "domain"
+    evidence_type: str
+    investigation_id: str | None = None
+    observed_at: str | None = None
+    collected_at: str | None = None
+    source_reported_first_seen_at: str | None = None
+    source_reported_last_seen_at: str | None = None
+    registration_created_at: str | None = None
+    certificate_issuance_at: str | None = None
+    provenance: str | None = None
+    license_ref: str | None = None
+    attribution: str | None = None
+    data_use_restrictions: list[str] = Field(default_factory=list)
+    status: str | None = None
+    fingerprint: str | None = None
+
+
+class DurableHistoryResponse(BaseModel):
+    items: list[DurableEvidenceRecordSchema] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "durable_store_unavailable"
+    next_offset: int | None = None
+
+
+class InvestigationHistoryItem(BaseModel):
+    investigation_id: str
+    entity_type: str = "scan"
+    investigation_type: str = "scan"
+    status: str | None = None
+    created_at: str | None = None
+    observation_count: int | None = None
+    available: bool = True
+
+
+class InvestigationHistoryResponse(BaseModel):
+    items: list[InvestigationHistoryItem] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "durable_store_unavailable"
+    next_offset: int | None = None
+
+
+class InvestigationComparisonResponse(BaseModel):
+    investigation_a: str
+    investigation_b: str
+    available: bool = False
+    reason: str = "comparison_unavailable"
+    changes: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    temporal: TemporalEvidenceSchema = Field(default_factory=TemporalEvidenceSchema)
+    lineage: ProviderLineageSchema = Field(default_factory=ProviderLineageSchema)
+
+
+class LatestObservationResponse(BaseModel):
+    entity_type: str
+    entity: str
+    evidence_type: str
+    available: bool = False
+    reason: str = "comparable_observation_unavailable"
+    observation: DurableEvidenceRecordSchema | None = None
+
+
+class HistoricalArtifactResponse(BaseModel):
+    artifact_id: str
+    available: bool = False
+    reason: str = "artifact_unavailable"
+    content_type: str | None = None
+    content_base64: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    data_use_restrictions: list[str] = Field(default_factory=list)
+
+
+class ReferenceVersionResponse(BaseModel):
+    reference_id: str
+    brand: str | None = None
+    available: bool = False
+    reason: str = "reference_registry_unavailable"
+    versions: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+
+
+class DurableEvidenceContextItemSchema(BaseModel):
+    observation_id: str
+    domain: str | None = None
+    evidence_type: str
+    observed_at: str | None = None
+    collected_at: str | None = None
+    source_reported_first_seen_at: str | None = None
+    source_reported_last_seen_at: str | None = None
+    provenance: str | None = None
+    license_ref: str | None = None
+    attribution: str | None = None
+    data_use_restrictions: list[str] = Field(default_factory=list)
 
 
 class ScanResults(BaseModel):
@@ -701,6 +864,7 @@ class UrlRiskEvaluation(BaseModel):
     business_impact: dict[str, Any]
     evaluated_at: datetime
     inspection_id: UUID | None = None
+    durable_evidence: DurableEvidenceStatusSchema | None = None
 
 
 class UrlInspectionHistoryItem(BaseModel):

@@ -1,0 +1,25 @@
+{
+  "artifact": "die09_replay_idempotency",
+  "database_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "server_address": "127.0.0.1/32",
+    "verified_role": "proteus_owner"
+  },
+  "distinct_digests": 1,
+  "generated_at": "2026-11-29T18:42:32.858486+00:00",
+  "idempotent": true,
+  "replay_count": 2,
+  "request_key": "die09-controlled-replay-key",
+  "rows_after_first": 1,
+  "rows_after_second": 1,
+  "schema_version": "die09-controlled-storage-v1",
+  "scope": "short-lived controlled table with UNIQUE(request_key); no production idempotency table touched",
+  "status": "MEASURED",
+  "total_rows": 1
+}

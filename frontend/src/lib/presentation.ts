@@ -3,7 +3,10 @@ import type {
   DnsFactsDto,
   FindingDto,
   FindingStatus,
+  HistoricalIntelligenceDto,
+  HistoricalScreenshotRefDto,
   VisualEvidenceDto,
+  VisualHistoryDto,
 } from '../types/proteus-api.ts';
 
 const FRESHNESS_DAYS = 7;
@@ -712,4 +715,284 @@ export function attributionNotice(finding: FindingDto): string | null {
     notices.push('WhoisJSON data: attribute where feasible.');
   }
   return notices.length ? notices.join(' ') : null;
+}
+
+// --- DIE-09: durable historical / temporal intelligence -------------------
+// Additive, read-only presentation. PROTEUS investigation and first-seen /
+// last-seen times are kept separate from source-reported times. A failed,
+// unavailable or expired observation is never rendered as a removal, a clean
+// result or proof of safety; change labels are not attack claims.
+
+export const HISTORICAL_INTELLIGENCE_SCOPE_NOTE =
+  'Historical views show stored observations and deterministic comparisons. PROTEUS investigation / first-seen / last-seen times are distinct from source-reported times. Unavailable, expired, stale and conflicted observations are never removals or proof of safety; change labels are not attack claims, and visual similarity is not a threat probability.';
+
+const HISTORICAL_UNAVAILABLE_STATES = [
+  'unavailable', 'not_collected', 'expired', 'timeout', 'servfail', 'refused',
+  'error', 'failed', 'lookup_failed', 'rate_limited', 'policy_blocked',
+  'budget_exhausted', 'source_unavailable',
+];
+
+function isHistoricalUnavailable(status: string | null | undefined): boolean {
+  return HISTORICAL_UNAVAILABLE_STATES.includes(String(status ?? '').trim().toLowerCase());
+}
+
+function historicalValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return NOT_COLLECTED;
+  if (Array.isArray(value)) return value.length ? value.join(', ') : NOT_COLLECTED;
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+/**
+ * Only an opaque reference token is ever rendered. Anything path-like or
+ * URL-like is withheld, so raw filesystem paths and tenant identifiers cannot
+ * leak through a screenshot or asset reference.
+ */
+export function opaqueReferenceId(value: string | null | undefined): string {
+  const id = historicalValue(value);
+  if (id === NOT_COLLECTED) return id;
+  if (/[/\\]|[a-z]+:\/\//i.test(id) || /file:/i.test(id) || id.includes('..')) {
+    return 'WITHHELD — opaque reference only';
+  }
+  return id;
+}
+
+function historicalTimestamp(value: string | null | undefined, label: string): string {
+  return value ? `${label} ${formatTimestamp(value)}` : `${label} ${NOT_COLLECTED}`;
+}
+
+function historicalStatus(
+  status: string | null | undefined,
+  reason: string | null | undefined
+): string {
+  const state = historicalValue(status);
+  if (isHistoricalUnavailable(status)) {
+    return `${state} — no result collected, not a removal or safety finding${reason ? ` (${reason})` : ''}`;
+  }
+  return reason ? `${state} — ${reason}` : state;
+}
+
+function historicalIntelligence(finding: FindingDto): HistoricalIntelligenceDto | null {
+  return finding.historical_intelligence ?? null;
+}
+
+/** PROTEUS-side times only; source-reported times are display-only. */
+function timelineOrderKey(entry: {
+  investigation_timestamp?: string | null;
+  first_seen_at?: string | null;
+  last_seen_at?: string | null;
+}): string | null {
+  return entry.investigation_timestamp || entry.first_seen_at || entry.last_seen_at || null;
+}
+
+const CHANGE_OUTCOME_LABELS: Record<string, string> = {
+  ADDED: 'Added (observed)',
+  REMOVED_AUTHORITATIVE: 'Removed — authoritative evidence',
+  CHANGED: 'Changed',
+  UNCHANGED: 'Unchanged',
+  UNAVAILABLE: 'Unavailable — not a clean result',
+  INCOMPARABLE: 'Incomparable — no conclusion',
+  STALE: 'Stale — not current',
+  CONFLICTED: 'Conflicted — sources disagree',
+};
+
+export function formatChangeOutcome(outcome: string | null | undefined): string {
+  const key = String(outcome ?? '').trim().toUpperCase();
+  return CHANGE_OUTCOME_LABELS[key] ?? `Unclassified outcome (${historicalValue(outcome)})`;
+}
+
+export function buildHistoricalTimeline(finding: FindingDto): IntelligenceCategory[] {
+  const entries = [...(historicalIntelligence(finding)?.timeline ?? [])];
+  if (!entries.length) {
+    return [{
+      key: 'historical_timeline',
+      label: 'Evidence timeline',
+      rows: [{ label: 'Timeline', value: `${NOT_COLLECTED} (no stored investigation observations)` }],
+    }];
+  }
+  const ordered = entries
+    .map((entry, index) => ({ entry, index, key: timelineOrderKey(entry) }))
+    .sort((a, b) => {
+      const aTime = a.key ? Date.parse(a.key) : Number.NaN;
+      const bTime = b.key ? Date.parse(b.key) : Number.NaN;
+      const aValid = Number.isFinite(aTime);
+      const bValid = Number.isFinite(bTime);
+      if (aValid && bValid && aTime !== bTime) return bTime - aTime;
+      if (aValid !== bValid) return aValid ? -1 : 1;
+      return a.index - b.index;
+    });
+  const rows = ordered.map(({ entry, index }, rank) => {
+    const availability = historicalValue(entry.availability);
+    const availabilityNote = isHistoricalUnavailable(entry.availability)
+      ? ' (no result collected; not a removal)'
+      : '';
+    const observation = historicalValue(entry.observation_type);
+    const source = historicalValue(entry.source);
+    const provenance = historicalValue(entry.provenance);
+    const status = entry.status ? ` · status ${historicalValue(entry.status)}` : '';
+    const uncertainty = entry.uncertainty ? ` · uncertainty: ${entry.uncertainty}` : '';
+    const synthetic = entry.synthetic ? ' · SYNTHETIC — not an observation' : '';
+    const when = entry.investigation_timestamp
+      ? historicalTimestamp(entry.investigation_timestamp, 'at')
+      : entry.first_seen_at
+        ? historicalTimestamp(entry.first_seen_at, 'first-seen')
+        : historicalTimestamp(entry.last_seen_at, 'last-seen');
+    return {
+      label: `#${rank + 1} Investigation ${when}`,
+      value: [
+        observation,
+        `availability ${availability}${availabilityNote}`,
+        historicalTimestamp(entry.first_seen_at, 'PROTEUS first-seen'),
+        historicalTimestamp(entry.last_seen_at, 'PROTEUS last-seen'),
+        historicalTimestamp(entry.source_reported_at, 'source-reported'),
+        `source ${source}`,
+        `provenance ${provenance}`,
+      ].join(' · ') + status + uncertainty + synthetic,
+    };
+  });
+  return [{ key: 'historical_timeline', label: 'Evidence timeline', rows }];
+}
+
+export function buildChangeSummary(finding: FindingDto): IntelligenceCategory[] {
+  const changes = historicalIntelligence(finding)?.change_summary ?? [];
+  const rows: IntelligenceRow[] = changes.length
+    ? changes.map((change, index) => {
+        const outcome = formatChangeOutcome(change.outcome);
+        const uncertainty = historicalValue(change.uncertainty) === NOT_COLLECTED
+          ? ' · uncertainty: none stated'
+          : ` · uncertainty: ${historicalValue(change.uncertainty)}`;
+        const reason = change.reason ? ` · reason: ${change.reason}` : '';
+        const sources = change.sources?.length
+          ? historicalValue(change.sources)
+          : `${historicalValue(change.previous_source)} → ${historicalValue(change.current_source)}`;
+        const source = change.source ? ` · source: ${change.source}` : '';
+        return {
+          label: `${index + 1}. ${historicalValue(change.field)} — ${outcome}`,
+          value: [
+            historicalValue(change.previous_value),
+            historicalValue(change.current_value),
+          ].join(' → ') +
+            ` · timestamps ${historicalValue(change.previous_timestamp ?? change.previous_at)} → ${historicalValue(change.current_timestamp ?? change.current_at)}` +
+            ` · sources ${sources}` +
+            source + reason + uncertainty,
+        };
+      })
+    : [{ label: 'Change summary', value: `${NOT_COLLECTED} (no stored comparison available)` }];
+  const status = historicalIntelligence(finding)?.status;
+  if (status) {
+    rows.unshift({
+      label: 'Comparison status',
+      value: historicalStatus(status, historicalIntelligence(finding)?.reason),
+    });
+  }
+  return [{ key: 'historical_change_summary', label: 'Change summary', rows }];
+}
+
+function screenshotRefRow(ref: HistoricalScreenshotRefDto | null | undefined, label: string): IntelligenceRow {
+  if (!ref) return { label, value: `${NOT_COLLECTED} (no screenshot reference supplied)` };
+  const parts = [
+    `reference ${opaqueReferenceId(ref.reference_id)}`,
+    historicalTimestamp(ref.captured_at, 'captured'),
+    `status ${historicalValue(ref.status)}${isHistoricalUnavailable(ref.status) ? ' (no result collected; not a removal)' : ''}`,
+  ];
+  if (ref.expires_at) parts.push(historicalTimestamp(ref.expires_at, 'expires'));
+  if (ref.sha256) parts.push(`sha256 ${ref.sha256}`);
+  if (ref.reason) parts.push(`reason: ${ref.reason}`);
+  return { label, value: parts.join(' · ') };
+}
+
+export function buildVisualHistory(finding: FindingDto): IntelligenceCategory[] {
+  const history: VisualHistoryDto | null = historicalIntelligence(finding)?.visual_history ?? null;
+  if (!history) {
+    return [{
+      key: 'historical_visual_history',
+      label: 'Visual history',
+      rows: [{ label: 'Evidence status', value: `${NOT_COLLECTED} (backend supplied no visual history)` }],
+    }];
+  }
+  const previousAvailable = history.previous?.status === 'AVAILABLE';
+  const currentAvailable = history.current?.status === 'AVAILABLE';
+  const comparable = previousAvailable && currentAvailable && history.comparable !== false;
+  const differences = comparable && history.comparable_differences?.length
+    ? history.comparable_differences.join('; ')
+    : `${NOT_COLLECTED} (comparison requires two AVAILABLE captures; descriptive differences only, not a threat probability)`;
+  const profile = history.reference_profile;
+  const availability = [
+    `previous ${historicalValue(history.previous?.status)}`,
+    `current ${historicalValue(history.current?.status)}`,
+  ].join(' · ');
+  const rows: IntelligenceRow[] = [
+    { label: 'Evidence status', value: historicalStatus(history.status, history.reason) },
+    screenshotRefRow(history.previous, 'Previous screenshot reference'),
+    screenshotRefRow(history.current, 'Current screenshot reference'),
+    {
+      label: 'Reference profile version',
+      value: profile
+        ? `${opaqueReferenceId(profile.reference_id)} · version ${historicalValue(profile.version)} (${historicalValue(profile.brand)})`
+        : `${NOT_COLLECTED} (no registered reference profile selected)`,
+    },
+    { label: 'Comparable visual differences', value: differences },
+    { label: 'Availability / expiry', value: `${availability}${history.reason ? ` · reason: ${history.reason}` : ''}` },
+  ];
+  return [{ key: 'historical_visual_history', label: 'Visual history', rows }];
+}
+
+export function buildReferenceManagement(finding: FindingDto): IntelligenceCategory[] {
+  const management = historicalIntelligence(finding)?.reference_management ?? null;
+  if (!management) {
+    return [{
+      key: 'historical_reference_management',
+      label: 'Reference management',
+      rows: [{ label: 'Active profile', value: `${NOT_COLLECTED} (backend supplied no reference management data)` }],
+    }];
+  }
+  const profile = management.active_profile;
+  const versions = (management.available_versions ?? []).map((version) => {
+    const details = [
+      `version ${historicalValue(version.version)}`,
+      `created ${historicalValue(version.created_at)}`,
+      `source ${historicalValue(version.source)}`,
+      `permission ${historicalValue(version.permission)}`,
+      `asset hash ${historicalValue(version.asset_hash)}`,
+      version.approved ? 'approved' : 'approval not recorded',
+    ];
+    return details.join(' · ');
+  });
+  const asset = management.approved_asset;
+  const approved = asset
+    ? [
+        `asset ${opaqueReferenceId(asset.asset_id)}`,
+        `sha256 ${historicalValue(asset.sha256)}`,
+        `approved ${historicalValue(asset.approved_at)}`,
+        `approver ${historicalValue(asset.approved_by)}`,
+        `licence ${historicalValue(asset.license_ref)}`,
+        `permission ${historicalValue(asset.permission)}`,
+      ].join(' · ')
+    : `${NOT_COLLECTED} (no approved asset metadata supplied)`;
+  const rows: IntelligenceRow[] = [
+    {
+      label: 'Active profile',
+      value: profile
+        ? `${opaqueReferenceId(profile.reference_id)} · version ${historicalValue(profile.version)} (${historicalValue(profile.brand)})`
+        : `${NOT_COLLECTED} (no active profile selected)`,
+    },
+    {
+      label: 'Available versions',
+      value: versions.length ? versions.join('; ') : `${NOT_COLLECTED} (no other versions available)`,
+    },
+    { label: 'Approved asset metadata', value: approved },
+    { label: 'Selection basis', value: historicalValue(management.selection_basis) },
+    { label: 'Status', value: historicalStatus(management.status, management.reason) },
+  ];
+  return [{ key: 'historical_reference_management', label: 'Reference management', rows }];
+}
+
+/** Four separated, read-only groups for the Historical tab and AI panel. */
+export function buildHistoricalIntelligence(finding: FindingDto): IntelligenceCategory[] {
+  return [
+    ...buildHistoricalTimeline(finding),
+    ...buildChangeSummary(finding),
+    ...buildVisualHistory(finding),
+    ...buildReferenceManagement(finding),
+  ];
 }

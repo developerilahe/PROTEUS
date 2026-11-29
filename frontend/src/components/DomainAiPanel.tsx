@@ -6,8 +6,10 @@ import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
 import {
+  HISTORICAL_INTELLIGENCE_SCOPE_NOTE,
   VISUAL_EVIDENCE_SCOPE_NOTE,
   buildBehavioralIntelligence,
+  buildHistoricalIntelligence,
   buildVisualIntelligence,
   formatPrimaryTier,
 } from '../lib/presentation.ts';
@@ -380,6 +382,26 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
           ...buildVisualIntelligence(finding),
           ...buildBehavioralIntelligence(finding),
         ].map((category) => (
+          <div className="ai-block" key={category.key}>
+            <div className="ai-block-title">{category.label}</div>
+            <ul className="ai-bullet-list">
+              {category.rows.map((row) => (
+                <li key={`${category.key}-${row.label}`}>
+                  <strong>{row.label}:</strong> {row.value}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className="ai-result-card"
+        role="group"
+        aria-label="Historical intelligence"
+      >
+        <p className="ai-disclaimer">{HISTORICAL_INTELLIGENCE_SCOPE_NOTE}</p>
+        {buildHistoricalIntelligence(finding).map((category) => (
           <div className="ai-block" key={category.key}>
             <div className="ai-block-title">{category.label}</div>
             <ul className="ai-bullet-list">

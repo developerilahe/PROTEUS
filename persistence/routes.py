@@ -4,9 +4,16 @@ from __future__ import annotations
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from core.schemas import (
+    DurableEvidenceStatusSchema,
+    DurableHistoryResponse,
+    HistoricalArtifactResponse,
+    InvestigationComparisonResponse,
+    InvestigationHistoryResponse,
+    LatestObservationResponse,
+    ReferenceVersionResponse,
     ScanHistoryItem,
     ScanHistoryResponse,
     ScanStatus,
@@ -130,3 +137,130 @@ async def get_url_inspection(
         failure_message=inspection.failure_message,
         result=record.evaluation,
     )
+
+
+# ---------------------------------------------------------------------------
+# DIE-09: durable evidence history. Every route requires the existing tenant
+# context (organization header + active membership) and stays bounded/stable.
+# ---------------------------------------------------------------------------
+
+
+def _durable_manager(request: Request):
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    return manager
+
+
+@router.get("/durable/observations", response_model=DurableHistoryResponse)
+async def durable_observations(
+    request: Request,
+    entity: str = Query(default="", max_length=253),
+    entity_type: str = Query(default="domain", max_length=32),
+    evidence_type: str | None = Query(default=None, max_length=64),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> DurableHistoryResponse:
+    if not entity:
+        raise HTTPException(status_code=400, detail="entity is required")
+    return DurableHistoryResponse(**await service.entity_observation_history(
+        _durable_manager(request),
+        organization_id=tenant.organization.id,
+        entity_type=entity_type, entity=entity,
+        evidence_type=evidence_type, limit=limit, offset=offset,
+    ))
+
+
+@router.get("/durable/observations/latest", response_model=LatestObservationResponse)
+async def durable_latest_observation(
+    request: Request,
+    entity: str = Query(default="", max_length=253),
+    entity_type: str = Query(default="domain", max_length=32),
+    evidence_type: str = Query(default="", max_length=64),
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> LatestObservationResponse:
+    if not entity or not evidence_type:
+        raise HTTPException(
+            status_code=400, detail="entity and evidence_type are required"
+        )
+    return LatestObservationResponse(**await service.latest_comparable_observation(
+        _durable_manager(request),
+        organization_id=tenant.organization.id,
+        entity_type=entity_type, entity=entity, evidence_type=evidence_type,
+    ))
+
+
+@router.get("/durable/investigations", response_model=InvestigationHistoryResponse)
+async def durable_investigations(
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> InvestigationHistoryResponse:
+    return InvestigationHistoryResponse(**await service.investigation_history(
+        _durable_manager(request),
+        organization_id=tenant.organization.id,
+        db=tenant.db, limit=limit, offset=offset,
+    ))
+
+
+@router.get(
+    "/durable/investigations/compare", response_model=InvestigationComparisonResponse
+)
+async def durable_compare_investigations(
+    request: Request,
+    a: uuid.UUID,
+    b: uuid.UUID,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> InvestigationComparisonResponse:
+    return InvestigationComparisonResponse(**await service.compare_investigations(
+        _durable_manager(request),
+        organization_id=tenant.organization.id, db=tenant.db,
+        investigation_a=str(a), investigation_b=str(b),
+    ))
+
+
+@router.get(
+    "/durable/investigations/{investigation_id}/evidence",
+    response_model=DurableEvidenceStatusSchema,
+)
+async def durable_investigation_evidence(
+    request: Request,
+    investigation_id: uuid.UUID,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> DurableEvidenceStatusSchema:
+    return DurableEvidenceStatusSchema(**await service.investigation_evidence_status(
+        _durable_manager(request),
+        organization_id=tenant.organization.id, db=tenant.db,
+        investigation_id=str(investigation_id),
+    ))
+
+
+@router.get("/durable/artifacts/{artifact_id}", response_model=HistoricalArtifactResponse)
+async def durable_artifact(
+    request: Request,
+    artifact_id: uuid.UUID,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> HistoricalArtifactResponse:
+    return HistoricalArtifactResponse(**await service.get_historical_artifact(
+        _durable_manager(request),
+        organization_id=tenant.organization.id, artifact_id=str(artifact_id),
+    ))
+
+
+@router.get(
+    "/durable/references/{reference_id}/versions",
+    response_model=ReferenceVersionResponse,
+)
+async def durable_reference_versions(
+    request: Request,
+    reference_id: str,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    brand: str | None = Query(default=None, max_length=120),
+) -> ReferenceVersionResponse:
+    return ReferenceVersionResponse(**await service.reference_profile_versions(
+        _durable_manager(request),
+        organization_id=tenant.organization.id,
+        reference_id=reference_id[:128], brand=brand,
+    ))

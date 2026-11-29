@@ -1,0 +1,690 @@
+{
+  "api_events": [
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/a44d4e43-8471-4c5f-aa0b-86097397fafb/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status",
+      "status": 404
+    }
+  ],
+  "api_summaries": {
+    "statuses": [
+      "running",
+      "running",
+      "running",
+      "running",
+      "complete",
+      "complete",
+      "complete",
+      "running",
+      "running",
+      "running",
+      "running",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete",
+      "complete"
+    ]
+  },
+  "artifact": "die09_browser_e2e",
+  "blockers": [],
+  "browser": "Playwright Chromium; real FastAPI subprocess; real Vite React frontend",
+  "browser_error_assessment": {
+    "console_error_count": 16,
+    "pageerror_count": 0,
+    "unexpected": []
+  },
+  "browser_events": [
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "warning",
+      "text": "[.WebGL-0x3cf406513600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "warning",
+      "text": "[.WebGL-0x3cf4084a2c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "warning",
+      "text": "[.WebGL-0x3cf4084a2c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "warning",
+      "text": "[.WebGL-0x3cf406513600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    }
+  ],
+  "checks": [
+    {
+      "evidence": "addressable /scan/877e17f9-02c4-4629-af3b-3f4bf370daa1; AI Analyst tab visible",
+      "name": "initial_investigation_in_browser",
+      "result": "PASS"
+    },
+    {
+      "evidence": "body length=5441",
+      "name": "refresh_preserves_persisted_results",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{'context': 'foreign', 'path': '/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status', 'status': 404}, {'context': 'foreign', 'path': '/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status', 'status': 404}, {'context': 'foreign', 'path': '/api/scan/877e17f9-02c4-4629-af3b-3f4bf370daa1/status', 'status': 404}]",
+      "name": "foreign_tenant_denied_in_real_browser",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[]",
+      "name": "zero_unexpected_javascript_errors",
+      "result": "PASS"
+    }
+  ],
+  "database_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "server_address": "127.0.0.1/32",
+    "verified_role": "proteus_owner"
+  },
+  "generated_at": "2026-11-29T19:09:53.570182+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "network_policy": {
+    "external_browser_requests_blocked": 10,
+    "live_provider_requests": 0
+  },
+  "run_id": "acf6f6c694d7",
+  "schema_version": "die09-controlled-storage-v1",
+  "seams": {
+    "app_history_api": {
+      "available": true,
+      "reason": ""
+    },
+    "core.artifacts.storage": {
+      "available": true,
+      "reason": ""
+    },
+    "core.temporal.engine": {
+      "available": true,
+      "reason": ""
+    },
+    "frontend_history_views": {
+      "available": false,
+      "reason": "scan history exists; DIE-09 timeline/comparison view not authored"
+    },
+    "migration_0013": {
+      "available": true,
+      "reason": ""
+    },
+    "persistent.durable_store": {
+      "available": true,
+      "reason": ""
+    }
+  },
+  "status": "PARTIAL",
+  "steps": [
+    {
+      "backend_port": 21338,
+      "frontend_port": 21339,
+      "name": "real_backend_and_frontend_ready"
+    },
+    {
+      "context": "owner",
+      "name": "authenticated_via_real_ui"
+    },
+    {
+      "name": "initial_investigation_created",
+      "scan_id": "877e17f9-02c4-4629-af3b-3f4bf370daa1"
+    },
+    {
+      "name": "initial_investigation_result_displayed",
+      "statuses": [
+        "running",
+        "running",
+        "complete",
+        "complete",
+        "complete"
+      ]
+    },
+    {
+      "name": "second_investigation_with_changed_brand",
+      "scan_id": "a44d4e43-8471-4c5f-aa0b-86097397fafb"
+    },
+    {
+      "name": "refresh_preserves_investigation",
+      "scan_id_present": true
+    },
+    {
+      "name": "timeline",
+      "reason": "no frontend timeline view authored yet",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "name": "screenshot_comparison",
+      "reason": "no screenshot-comparison UI/API seam authored yet; artifact backend available",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "name": "reference_version",
+      "reason": "durable reference store exists but no timeline/version UI seam is wired",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "name": "unavailable_states",
+      "reason": "requires DIE-09 temporal comparison UI",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "name": "process_restart_preservation",
+      "reason": "covered by test_real_process_restart_validation",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "context": "foreign",
+      "name": "authenticated_via_real_ui"
+    }
+  ],
+  "timings_ms": {
+    "initial_investigation": 7243.8,
+    "login": 570.5
+  }
+}

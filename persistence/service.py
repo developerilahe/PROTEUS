@@ -5,14 +5,16 @@ the duration of one execution; nothing important is stored solely in process.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
+import inspect
 import json
 import logging
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Iterable, Mapping
 
 from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,6 +38,40 @@ from db.models import (
 from tenancy.db_context import set_organization_context
 
 from .config import PAYLOAD_VERSION, PersistenceSettings
+
+# DIE-09: parallel-authored modules may not exist yet. Import defensively and
+# fail closed to explicit unavailable outcomes; never fabricate durable state.
+try:
+    from persistence.durable_store import DurableEvidenceStore  # type: ignore
+except Exception:  # noqa: BLE001 - authored in parallel; absence is unavailable
+    DurableEvidenceStore = None  # type: ignore
+try:
+    from core.artifacts import ArtifactStorage  # type: ignore
+except Exception:  # noqa: BLE001
+    ArtifactStorage = None  # type: ignore
+try:
+    from core.temporal.engine import ChangeEngine  # type: ignore
+except Exception:  # noqa: BLE001
+    ChangeEngine = None  # type: ignore
+
+from core.intelligence.adapters import (
+    derived_lineage,
+    observation_temporal_view,
+    observations_from_url_evaluation,
+    temporal_index,
+)
+from core.providers.enforcement import (
+    DownstreamOperation,
+    EnforcementDecision,
+    RuntimeMode,
+    classify_runtime,
+    enforce_sink,
+    provider_identity_views,
+)
+try:
+    from core.temporal.change import wrap_value
+except Exception:  # noqa: BLE001 - comparison stays explicitly unavailable
+    wrap_value = None  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -628,3 +664,1344 @@ async def recover_on_startup(
             )
         ).all()
     return [(row[0], row[1]) for row in rows]
+
+
+# ===========================================================================
+# DIE-09: durable evidence, provenance policy and change detection
+# ===========================================================================
+
+MAX_DURABLE_ITEMS = 20
+MAX_DURABLE_BYTES = 1_048_576
+
+# Explicitly never enter a durable production store or a customer-facing
+# surface. Collection rights are checked separately and never imply these.
+_DURABLE_BLOCKED_PROVIDERS = frozenset({"whoisds", "google_web_risk"})
+_CUSTOMER_FACING_BLOCKED = frozenset({"dnsniffer", "whoisfreaks"})
+# Experimental discovery datasets (DIE-05A/05B/05C) are never promoted into
+# durable production evidence, even when hashed or aggregated.
+_EXPERIMENTAL_DATASET_TOKENS = frozenset({
+    "RESEARCH_ONLY", "EXPERIMENTAL_ONLY", "NO_PERSISTENCE", "NO_DERIVED",
+    "NO_CUSTOMER_DISPLAY", "NO_EXPORT", "EXPERIMENTAL_DISCOVERY",
+})
+
+_RECORD_KEYS = frozenset({
+    "observation_id", "domain", "evidence_type", "dimension", "provider_id",
+    "provider_record_id", "source_id", "upstream_source", "source", "source_times",
+    "observed_at", "collected_at", "available_at", "expires_at", "derived_at",
+    "polarity", "value", "status", "fingerprint", "request_id", "reliability",
+    "error_class", "independence", "freshness", "collection_outcome",
+    "evidence_polarity", "observation_freshness", "provenance", "entity_scope",
+    "scope_key", "tenant_id", "transform_id", "transformation_version",
+    "derived_from", "input_scope", "negative_kind", "reason_code",
+    "current_observation_credit", "license_ref", "attribution",
+    "data_use_restrictions", "observation_source_group", "correlated_with",
+    "comparison_parameters", "algorithm_version", "reference_version",
+    "uncertainty", "capability", "entity_type", "investigation_id",
+    "artifact_id", "content_type", "metadata", "canonical_entity",
+    "source_record_id", "content_fingerprint", "source_observed_at",
+    "comparison_fields", "comparison_kind", "artifact_metadata", "permission",
+    "reference", "schema_version", "lifecycle_status",
+})
+
+_HISTORY_METHODS = ("list_history", "history", "get_history")
+_INVESTIGATION_METHODS = (
+    "list_investigations", "list_investigation_history", "list_history",
+)
+_OBSERVATION_WRITE_METHODS = (
+    "put_observation", "record_observation", "add_observation",
+)
+_ARTIFACT_READ_METHODS = ("get_artifact", "read_artifact")
+_ARTIFACT_WRITE_METHODS = ("put_artifact", "write_artifact", "store_artifact")
+_REFERENCE_METHODS = (
+    "list_reference_versions", "get_reference_versions", "reference_versions",
+    "list_profiles", "get_reference_profile",
+)
+_RETENTION_METHODS = ("retention_apply", "apply_retention", "retention_dry_run", "cleanup")
+_COMPARISON_METHODS = ("compare", "compare_observations", "detect_changes", "evaluate")
+
+
+@dataclass(frozen=True)
+class DurableOutcome:
+    """Fail-closed result of one durable write attempt."""
+
+    available: bool
+    reason: str
+    accepted_observations: int = 0
+    observation_ids: tuple[str, ...] = ()
+    artifact_ids: tuple[str, ...] = ()
+    denied: tuple[dict[str, Any], ...] = ()
+    temporal: dict[str, Any] = field(default_factory=dict)
+    lineage: dict[str, Any] = field(default_factory=dict)
+    comparison: dict[str, Any] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "available": self.available,
+            "reason": self.reason,
+            "accepted_observations": self.accepted_observations,
+            "observation_ids": list(self.observation_ids)[:MAX_DURABLE_ITEMS],
+            "artifact_ids": list(self.artifact_ids)[:MAX_DURABLE_ITEMS],
+            "denied": list(self.denied)[:MAX_DURABLE_ITEMS],
+            "temporal": self.temporal,
+            "lineage": self.lineage,
+            "comparison": self.comparison,
+        }
+
+
+def _construct_component(cls, manager) -> Any:
+    """Construct a parallel-authored component without guessing a live config."""
+    if cls is None:
+        return None
+    factory = getattr(cls, "from_manager", None)
+    if callable(factory):
+        try:
+            constructed = factory(manager)
+            if constructed is not None:
+                return constructed
+        except Exception:  # noqa: BLE001 - constructed component must be usable
+            pass
+    for args in ((manager,), ()):  # no kwargs: never invent configuration
+        try:
+            return cls(*args)
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+def durable_components(manager, *, store=None, artifacts_storage=None, engine=None):
+    """Resolve optional durable components; absent components stay unavailable."""
+    if store is not None or artifacts_storage is not None or engine is not None:
+        return store, artifacts_storage, engine
+    cached = getattr(manager, "_die09_components", None)
+    if cached is None:
+        cached = (
+            _construct_component(DurableEvidenceStore, manager),
+            # Artifact bytes are written by the store's injected ArtifactStorage;
+            # constructing a second backend here would duplicate durable bytes.
+            None,
+            _construct_component(ChangeEngine, manager),
+        )
+        try:
+            setattr(manager, "_die09_components", cached)
+        except Exception:  # noqa: BLE001 - manager may be a lightweight fake
+            pass
+    return cached
+
+
+async def _invoke(obj, names: Iterable[str], payload: dict[str, Any], *,
+                  positional: tuple[Any, ...] = ()) -> tuple[Any, str | None]:
+    """Call the first available duck-typed method with only accepted kwargs."""
+    fn = None
+    for name in names:
+        candidate = getattr(obj, name, None)
+        if callable(candidate):
+            fn = candidate
+            break
+    if fn is None:
+        return None, "method_unavailable"
+    try:
+        signature = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return None, "signature_unavailable"
+    accepts_extra = any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        for parameter in signature.parameters.values()
+    )
+    kwargs = {
+        key: value for key, value in payload.items()
+        if accepts_extra or key in signature.parameters
+    }
+    missing = [
+        parameter.name for parameter in signature.parameters.values()
+        if parameter.default is inspect.Parameter.empty
+        and parameter.kind in (
+            inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY
+        )
+        and parameter.name not in kwargs
+    ]
+    if missing:
+        if not positional or len(missing) > len(positional):
+            return None, "signature_mismatch"
+        kwargs.update(zip(missing, positional))
+    try:
+        result = fn(**kwargs)
+        if inspect.isawaitable(result):
+            result = await result
+        return result, None
+    except Exception as exc:  # noqa: BLE001 - surface an explicit reason only
+        return None, type(exc).__name__
+
+
+def _safe_value(value: Any, depth: int = 0) -> Any:
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    if isinstance(value, str):
+        return value[:256]
+    if depth > 2:
+        return None
+    if isinstance(value, Mapping):
+        return {
+            str(key)[:64]: _safe_value(item, depth + 1)
+            for key, item in list(value.items())[:16]
+        }
+    if isinstance(value, (list, tuple, set)):
+        return [_safe_value(item, depth + 1) for item in list(value)[:16]]
+    return str(value)[:256]
+
+
+def _record_dict(value: Any) -> dict[str, Any] | None:
+    """Normalize one record without exposing raw references or paths."""
+    if isinstance(value, Mapping):
+        raw = dict(value)
+    elif hasattr(value, "model_dump"):
+        raw = value.model_dump(mode="json")
+    elif hasattr(value, "to_dict"):
+        raw = value.to_dict()
+    elif hasattr(value, "__dict__"):
+        raw = {key: getattr(value, key) for key in _RECORD_KEYS}
+    else:
+        return None
+    # `raw_ref` / `path` can be a process-local filesystem path. It is never
+    # copied into durable or API records.
+    return {
+        key: _safe_value(raw.get(key))
+        for key in _RECORD_KEYS
+        if key in raw and key not in {"raw_ref", "path", "file_path"}
+    }
+
+
+def _record_list(result: Any) -> list[dict[str, Any]]:
+    if result is None:
+        return []
+    if isinstance(result, (list, tuple)) and result and all(
+        isinstance(item, Mapping) and "canonical_entity" in item
+        for item in list(result)[:MAX_DURABLE_ITEMS * 2]
+    ):
+        normalized = [
+            _normalize_durable_row(item)
+            for item in result[:MAX_DURABLE_ITEMS * 2]
+        ]
+        return [record for record in normalized if record is not None]
+    if isinstance(result, Mapping):
+        for key in ("items", "observations", "records", "history", "results"):
+            value = result.get(key)
+            if isinstance(value, (list, tuple)):
+                return [record for record in
+                        (_record_dict(item) for item in value[:MAX_DURABLE_ITEMS * 2])
+                        if record is not None]
+        record = _record_dict(result)
+        return [record] if record else []
+    if isinstance(result, (list, tuple)):
+        return [record for record in
+                (_record_dict(item) for item in result[:MAX_DURABLE_ITEMS * 2])
+                if record is not None]
+    return []
+
+
+def _opaque_id(result: Any) -> str | None:
+    if isinstance(result, Mapping):
+        for key in ("artifact_id", "observation_id", "id", "key", "record_id"):
+            value = result.get(key)
+            if isinstance(value, (str, int)) and str(value).strip():
+                return str(value).strip()[:128]
+        return None
+    for name in ("artifact_id", "observation_id", "id", "key"):
+        value = getattr(result, name, None)
+        if isinstance(value, (str, int)) and str(value).strip():
+            return str(value).strip()[:128]
+    if isinstance(result, str) and result.strip():
+        return result.strip()[:128]
+    return None
+
+
+def _normalize_durable_row(row: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Translate a DurableEvidenceStore row into the normalized record shape.
+
+    Durable rows store the caller's normalized payload plus explicit identity
+    columns. No value is invented: a missing timestamp or lineage stays absent.
+    """
+    if not isinstance(row, Mapping) or "canonical_entity" not in row:
+        return None
+    payload = row.get("payload") if isinstance(row.get("payload"), Mapping) else {}
+    merged: dict[str, Any] = dict(payload)
+    provenance = row.get("provenance")
+    lineage = provenance if isinstance(provenance, Mapping) else {}
+    merged.update({
+        "observation_id": row.get("id"),
+        "domain": row.get("canonical_entity"),
+        "canonical_entity": row.get("canonical_entity"),
+        "evidence_type": row.get("observation_type"),
+        "investigation_id": row.get("investigation_id"),
+        "observed_at": row.get("source_observed_at"),
+        "collected_at": row.get("collected_at"),
+        "fingerprint": row.get("content_fingerprint"),
+        "tenant_id": row.get("organization_id"),
+        "source": row.get("source"),
+        "source_record_id": row.get("source_record_id"),
+        "status": row.get("lifecycle_status"),
+        "provenance": lineage.get("provenance") or payload.get("provenance"),
+        "license_ref": lineage.get("license_ref") or payload.get("license_ref"),
+        "attribution": lineage.get("attribution") or payload.get("attribution"),
+        "data_use_restrictions": row.get("restrictions") or [],
+        "comparison_fields": payload.get("comparison_fields") or {},
+        "comparison_kind": payload.get("comparison_kind"),
+        "schema_version": row.get("schema_version"),
+    })
+    return _record_dict(merged)
+
+
+def _content_fingerprint(record: Mapping[str, Any]) -> str | None:
+    """64-hex content fingerprint required by the durable identity contract.
+
+    A 32-hex normalized observation fingerprint is re-hashed deterministically;
+    this is a derivation of an existing identifier, never a new observation.
+    """
+    raw = str(record.get("fingerprint") or record.get("observation_id") or "").strip()
+    if not raw:
+        return None
+    if len(raw) == 64 and all(char in "0123456789abcdef" for char in raw.lower()):
+        return raw.lower()
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+_KIND_BY_TYPE = {
+    "DNS_A": "dns", "DNS_AAAA": "dns", "DNS_MX": "dns", "DNS_NS": "dns",
+    "RDAP_REGISTRATION": "rdap", "CERTIFICATE_OBSERVATION": "tls",
+    "VISUAL_ANALYSIS": "visual", "IP_INFRASTRUCTURE": "infrastructure",
+    "WEBSITE_INSPECTION": "behavioral",
+}
+
+
+def _comparison_kind(record: Mapping[str, Any]) -> str | None:
+    explicit = str(record.get("comparison_kind") or "").strip().lower()
+    if explicit:
+        return explicit if ChangeEngine is None or explicit in ChangeEngine.KINDS else None
+    return _KIND_BY_TYPE.get(str(record.get("evidence_type") or "").upper())
+
+
+def _comparison_mapping(record: Mapping[str, Any], kind: str) -> dict[str, Any] | None:
+    """Build the field-level mapping consumed by the temporal ChangeEngine."""
+    if wrap_value is None:
+        return None
+    fields = record.get("comparison_fields")
+    if not isinstance(fields, Mapping) or not fields:
+        return None
+    at = record.get("source_observed_at") or record.get("observed_at") or record.get("collected_at")
+    if not at:
+        return None
+    values: dict[str, Any] = {}
+    for name, value in dict(fields).items():
+        values[str(name)[:64]] = wrap_value(
+            _safe_value(value), observed_at=at,
+            sources=[str(record.get("source") or record.get("provider_id") or "unknown")[:128]],
+            status=record.get("status") or "OBSERVED",
+        )
+    if not values:
+        return None
+    mapping: dict[str, Any] = {
+        "entity_key": str(record.get("canonical_entity") or record.get("domain") or "")[:253],
+        "observation_id": str(record.get("observation_id") or "")[:128],
+        "observed_at": at,
+        "sources": [str(record.get("source") or record.get("provider_id") or "unknown")[:128]],
+        "method": str(record.get("transform_id") or "durable-observation")[:128],
+        "version": str(record.get("schema_version") or "1")[:32],
+        "values": values,
+    }
+    artifact = record.get("artifact_metadata")
+    if isinstance(artifact, Mapping):
+        mapping["artifact"] = {
+            "sha256": artifact.get("sha256"),
+            "available": artifact.get("available", False),
+        }
+    reference = record.get("reference")
+    if isinstance(reference, Mapping):
+        mapping["reference"] = reference
+    if record.get("permission"):
+        mapping["permission"] = record["permission"]
+    return mapping
+
+
+def _comparison_result_dict(result: Any) -> dict[str, Any]:
+    if result is None:
+        return {}
+    if isinstance(result, Mapping):
+        return dict(result)
+    if hasattr(result, "model_dump"):
+        return result.model_dump(mode="json")
+    if hasattr(result, "__dict__"):
+        value = asdict(result) if hasattr(result, "__dataclass_fields__") else dict(result.__dict__)
+        return {
+            key: (item.value if hasattr(item, "value") else _safe_value(item))
+            for key, item in value.items()
+        }
+    return {}
+
+
+async def _engine_comparison(
+    engine, *, prior: list[dict[str, Any]], current: list[dict[str, Any]],
+    lineage: dict[str, Any], temporal: dict[str, Any],
+) -> dict[str, Any]:
+    """Pure change detection over explicit durable field values only."""
+    if engine is None:
+        return {"available": False, "reason": "change_engine_unavailable", "changes": []}
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for record in list(prior) + list(current):
+        kind = _comparison_kind(record)
+        if kind is not None:
+            grouped.setdefault(kind, []).append(record)
+    if not grouped:
+        return {"available": False, "reason": "no_comparable_observation_kind", "changes": []}
+    changes: list[dict[str, Any]] = []
+    compared: list[str] = []
+    for kind, records in sorted(grouped.items()):
+        newest = _ordered(records)[-1]
+        oldest = _ordered(records)[0]
+        before = _comparison_mapping(oldest, kind)
+        after = _comparison_mapping(newest, kind)
+        if before is None or after is None:
+            continue
+        try:
+            result = engine.compare(before, after, kind=kind)
+            if inspect.isawaitable(result):
+                result = await result
+        except Exception as exc:  # noqa: BLE001 - surface an explicit reason
+            return {"available": False, "reason": f"comparison_failed:{type(exc).__name__}",
+                    "changes": []}
+        compared.append(kind)
+        for item in list(result or [])[:MAX_DURABLE_ITEMS]:
+            change = _comparison_result_dict(item)
+            if change:
+                changes.append(change)
+    return {
+        "available": bool(compared),
+        "reason": "comparison_computed" if compared else "no_comparable_fields",
+        "changes": changes[:MAX_DURABLE_ITEMS],
+        "kinds": compared[:MAX_DURABLE_ITEMS],
+        "lineage": lineage,
+        "temporal": temporal,
+    }
+
+
+def _decision_reason(decision: EnforcementDecision) -> str:
+    value = getattr(decision.reason_code, "value", decision.reason_code)
+    return str(value)[:64]
+
+
+def _is_customer_facing(runtime_mode: Any) -> bool:
+    mode = classify_runtime(runtime_mode)
+    return mode is None or mode in (RuntimeMode.STAGING, RuntimeMode.COMMERCIAL_PRODUCTION)
+
+
+def _operation_allowed(
+    record: Mapping[str, Any], operation: DownstreamOperation, *,
+    runtime_mode: Any = None, tenant_id: str | None = None,
+) -> tuple[bool, str]:
+    """All durable sinks: distinct, independently checked provider rights."""
+    texts = [
+        str(record.get(key) or "").lower()
+        for key in ("provider_id", "source_id", "license_ref", "upstream_source",
+                    "source", "attribution")
+    ]
+    joined = " ".join(texts)
+    blocked = {name for name in _DURABLE_BLOCKED_PROVIDERS if name in joined}
+    if blocked:
+        return False, "provider_blocked:" + ",".join(sorted(blocked))
+    if _is_customer_facing(runtime_mode):
+        customer_blocked = {
+            name for name in _CUSTOMER_FACING_BLOCKED if name in joined
+        }
+        if customer_blocked:
+            return False, "runtime_mode_denied:" + ",".join(sorted(customer_blocked))
+    restrictions = {
+        str(value).strip().upper()[:64]
+        for value in (record.get("data_use_restrictions") or ())
+        if str(value).strip()
+    }
+    if restrictions & _EXPERIMENTAL_DATASET_TOKENS:
+        return False, "experimental_dataset_not_durable"
+    if str(record.get("provenance") or "").upper() in {
+        "GENERATED_HYPOTHESIS", "SYNTHETIC_DISPLAY"
+    }:
+        return False, "experimental_dataset_not_durable"
+    decision = enforce_sink(
+        record, operation, runtime_mode=runtime_mode, tenant_id=tenant_id
+    )
+    return decision.allow, _decision_reason(decision)
+
+
+def _comparison_dict(result: Any) -> dict[str, Any]:
+    value = _record_dict(result)
+    if value is None:
+        return {"available": False, "reason": "comparison_result_unreadable"}
+    changes = value.get("changes") or value.get("observations") or []
+    if not isinstance(changes, (list, tuple)):
+        changes = []
+    value["changes"] = [
+        change for change in (_record_dict(item) for item in changes[:MAX_DURABLE_ITEMS])
+        if change is not None
+    ]
+    value["available"] = bool(value.get("available", True))
+    value.setdefault("reason", "comparison_computed" if value["available"] else "comparison_unavailable")
+    return value
+
+
+async def prepare_durable_evidence(
+    manager,
+    *,
+    organization_id: Any,
+    investigation_id: str,
+    entity: str,
+    records: Iterable[Any] = (),
+    artifacts: Iterable[Mapping[str, Any]] = (),
+    reference: Mapping[str, Any] | None = None,
+    store=None,
+    artifacts_storage=None,
+    engine=None,
+    runtime_mode: Any = None,
+    tenant_id: str | None = None,
+    limit: int = MAX_DURABLE_ITEMS,
+) -> DurableOutcome:
+    """Normalize -> policy -> durable writes -> versioned observation -> compare.
+
+    Collection alone never grants a durable sink. Existing assessment/scoring
+    is untouched; a missing component or permission yields an explicit
+    unavailable/denied outcome with no fabricated evidence.
+    """
+    active_store, active_artifacts, active_engine = durable_components(
+        manager, store=store, artifacts_storage=artifacts_storage, engine=engine
+    )
+    if active_store is None:
+        return DurableOutcome(False, "durable_store_unavailable")
+    cap = max(1, min(int(limit), MAX_DURABLE_ITEMS))
+    tenant = tenant_id or str(organization_id)
+    safe_records: list[dict[str, Any]] = []
+    denied: list[dict[str, Any]] = []
+    for raw in list(records)[:cap * 2]:
+        record = _record_dict(raw)
+        if record is None:
+            continue
+        record.setdefault("tenant_id", tenant)
+        if not (record.get("observation_id") or record.get("fingerprint")):
+            denied.append({"reason": "missing_observation_identity"})
+            continue
+        temp_ok, temp_reason = _operation_allowed(
+            record, DownstreamOperation.IN_MEMORY_CACHE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not temp_ok:
+            denied.append({
+                "observation_id": record.get("observation_id"),
+                "reason": temp_reason,
+                "operation": DownstreamOperation.IN_MEMORY_CACHE.value,
+            })
+            continue
+        allowed, reason = _operation_allowed(
+            record, DownstreamOperation.POSTGRES_PERSISTENCE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not allowed:
+            denied.append({
+                "observation_id": record.get("observation_id"),
+                "provider_id": record.get("provider_id"),
+                "reason": reason,
+                "operation": DownstreamOperation.PERSISTENT_CACHE.value,
+            })
+            continue
+        safe_records.append(record)
+        if len(safe_records) >= cap:
+            break
+
+    prior_result, prior_error = await _invoke(active_store, _HISTORY_METHODS, {
+        "tenant_id": tenant, "entity_key": entity, "entity": entity,
+        "domain": entity, "entity_type": "domain", "limit": cap, "offset": 0,
+    })
+    prior_records = _record_list(prior_result)
+    temporal = temporal_index(safe_records, prior=prior_records)
+    lineage = derived_lineage(safe_records + prior_records)
+
+    observation_ids: list[str] = []
+    accepted = 0
+    for record in safe_records:
+        fingerprint = _content_fingerprint(record)
+        observed_at = (
+            record.get("source_observed_at") or record.get("observed_at")
+            or record.get("collected_at")
+        )
+        if not fingerprint or not observed_at:
+            denied.append({
+                "observation_id": record.get("observation_id"),
+                "reason": "missing_identity_or_source_time",
+                "operation": "put_observation",
+            })
+            continue
+        source = str(record.get("source") or record.get("provider_id") or "local")
+        payload = {
+            "normalized": record,
+            "comparison_fields": record.get("comparison_fields") or {},
+            "comparison_kind": record.get("comparison_kind"),
+        }
+        proof: dict[str, Any] = {
+            "provider_id": record.get("provider_id"),
+            "license_ref": record.get("license_ref"),
+            "attribution": record.get("attribution"),
+            "provenance": record.get("provenance"),
+        }
+        result, error = await _invoke(active_store, _OBSERVATION_WRITE_METHODS, {
+            "tenant_id": tenant, "investigation_id": str(investigation_id),
+            "canonical_entity": entity, "source": source[:128],
+            "source_record_id": str(
+                record.get("source_record_id") or record.get("observation_id") or fingerprint
+            )[:255],
+            "content_fingerprint": fingerprint,
+            "source_observed_at": observed_at,
+            "scope": str(record.get("entity_scope") or "entity")[:64],
+            "observation_type": str(record.get("evidence_type") or "unknown")[:128],
+            "collected_at": record.get("collected_at"),
+            "ingested_at": datetime.now(timezone.utc).isoformat(),
+            "payload": payload,
+            "freshness": {"state": record.get("freshness"),
+                          "observed_at": observed_at,
+                          "expires_at": record.get("expires_at")},
+            "outcome": {"collection_outcome": record.get("collection_outcome"),
+                        "status": record.get("status")},
+            "provenance": proof,
+            "restrictions": [
+                str(value)[:64] for value in (record.get("data_use_restrictions") or ())[:16]
+            ],
+            "artifact_refs": record.get("artifact_refs") or [],
+            "uncertainty": {"values": record.get("uncertainty") or []},
+            "schema_version": str(record.get("schema_version") or "1")[:32],
+            "transformation_version": str(record.get("transformation_version") or "1")[:32],
+            "algorithm_version": str(record.get("algorithm_version") or "1")[:32],
+            "reference_version": str(record.get("reference_version") or "1")[:32],
+        })
+        if error is None:
+            accepted += 1
+            identifier = _opaque_id(result)
+            if identifier:
+                observation_ids.append(identifier)
+        else:
+            denied.append({
+                "observation_id": record.get("observation_id"), "reason": error,
+                "operation": "put_observation",
+            })
+
+    artifact_ids: list[str] = []
+    for item in list(artifacts)[:cap]:
+        metadata = _record_dict(item) or {}
+        temp_ok, temp_reason = _operation_allowed(
+            metadata, DownstreamOperation.IN_MEMORY_CACHE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not temp_ok:
+            denied.append({"artifact_id": metadata.get("artifact_id"),
+                           "reason": temp_reason,
+                           "operation": DownstreamOperation.IN_MEMORY_CACHE.value})
+            continue
+        allowed, reason = _operation_allowed(
+            metadata, DownstreamOperation.PERSISTENT_CACHE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not allowed:
+            denied.append({"artifact_id": metadata.get("artifact_id"), "reason": reason})
+            continue
+        content = item.get("data") if isinstance(item, Mapping) else None
+        # A process-local screenshot reference has no durable bytes. It is never
+        # read from its path or represented as a stored artifact.
+        if not isinstance(content, (bytes, bytearray)) or len(content) > MAX_DURABLE_BYTES:
+            denied.append({
+                "artifact_id": metadata.get("artifact_id"),
+                "reason": "artifact_bytes_not_durable", "operation": "put_artifact",
+            })
+            continue
+        stored_artifact, error = await _invoke(active_store, _ARTIFACT_WRITE_METHODS, {
+            "tenant_id": tenant, "data": bytes(content),
+            "media_type": str(metadata.get("content_type") or "application/octet-stream")[:128],
+            "purpose": str(metadata.get("purpose") or "evidence")[:64],
+            "provenance": {
+                "provider_id": metadata.get("provider_id"),
+                "license_ref": metadata.get("license_ref"),
+            },
+            "restrictions": [
+                str(value)[:64] for value in (metadata.get("data_use_restrictions") or ())[:16]
+            ],
+        })
+        if error is None:
+            identifier = _opaque_id(stored_artifact)
+            if identifier:
+                artifact_ids.append(identifier)
+        else:
+            denied.append({
+                "artifact_id": metadata.get("artifact_id"), "reason": error,
+                "operation": "put_artifact",
+            })
+
+    comparable = [record for record in safe_records if _comparable(record)]
+    derived_ok, derived_reason = True, "allowed"
+    for record in comparable:
+        derived_ok, derived_reason = _operation_allowed(
+            record, DownstreamOperation.DERIVED_INTELLIGENCE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not derived_ok:
+            break
+    if not derived_ok:
+        comparison: dict[str, Any] = {
+            "available": False, "reason": derived_reason, "changes": [],
+            "lineage": lineage, "temporal": temporal,
+        }
+    else:
+        comparison = await _engine_comparison(
+            active_engine, prior=prior_records, current=comparable,
+            lineage=lineage, temporal=temporal,
+        )
+
+    if reference is not None:
+        profile_tenant = str(reference.get("tenant_id") or "")
+        if profile_tenant and profile_tenant != str(organization_id):
+            denied.append({"reason": "reference_tenant_mismatch",
+                           "operation": "put_reference_version"})
+        else:
+            profile_id, error = await _invoke(active_store, ("put_reference_profile",), {
+                "tenant_id": tenant, "brand": str(reference.get("brand") or "")[:120],
+                "source": str(reference.get("source") or "")[:128],
+                "permission": str(reference.get("permission") or "")[:128],
+                "created_by": reference.get("created_by"),
+                "asset_metadata": {"version": str(reference.get("version") or "")[:32]},
+                "restrictions": [
+                    str(value)[:64] for value in (reference.get("data_use_restrictions") or ())[:16]
+                ],
+            })
+            if error is not None:
+                denied.append({"reason": error, "operation": "put_reference_profile"})
+            else:
+                _, error = await _invoke(active_store, ("put_reference_version",), {
+                    "tenant_id": tenant,
+                    "profile_id": _opaque_id(profile_id) or str(reference.get("reference_id") or "")[:128],
+                    "source": str(reference.get("source") or "")[:128],
+                    "permission": str(reference.get("permission") or "")[:128],
+                    "asset_metadata": {
+                        "version": str(reference.get("version") or "")[:32],
+                        "asset_hashes": dict(reference.get("asset_hashes") or {}),
+                    },
+                    "brand": str(reference.get("brand") or "")[:120],
+                })
+                if error is not None:
+                    denied.append({"reason": error, "operation": "put_reference_version"})
+
+    reason = "durable_evidence_recorded" if (accepted or artifact_ids) else (
+        "no_permitted_evidence" if denied else "no_evidence_collected"
+    )
+    if prior_error is not None:
+        reason += ";history_unavailable"
+    outcome = DurableOutcome(
+        available=True, reason=reason, accepted_observations=accepted,
+        observation_ids=tuple(observation_ids[:cap]),
+        artifact_ids=tuple(artifact_ids[:cap]), denied=tuple(denied[:cap]),
+        temporal=temporal, lineage=lineage, comparison=comparison,
+    )
+    # Investigation index: a tenant-scoped lookup key carrying the outcome for
+    # the API. It is metadata, not a new evidence claim, and is idempotent.
+    index_key = str(investigation_id)
+    await _invoke(active_store, _OBSERVATION_WRITE_METHODS, {
+        "tenant_id": tenant, "investigation_id": index_key,
+        "canonical_entity": index_key, "source": "investigation-index",
+        "source_record_id": index_key,
+        "content_fingerprint": hashlib.sha256(index_key.encode("utf-8")).hexdigest(),
+        "source_observed_at": datetime.now(timezone.utc).isoformat(),
+        "observation_type": "INVESTIGATION_INDEX",
+        "payload": {"investigation_id": index_key, "entity": entity,
+                    "observation_count": accepted,
+                    "durable_evidence": outcome.to_dict()},
+    })
+    return outcome
+
+
+def _comparable(record: Mapping[str, Any]) -> bool:
+    """Legacy/incomplete records are not reclassified as comparable."""
+    return bool(
+        record.get("fingerprint") or record.get("observation_id")
+    ) and bool(record.get("collected_at") or record.get("observed_at"))
+
+
+def _history_item(record: Mapping[str, Any]) -> dict[str, Any]:
+    view = observation_temporal_view(record)
+    return {
+        "observation_id": str(record.get("observation_id") or record.get("fingerprint") or "")[:128],
+        "domain": record.get("domain"),
+        "entity_type": str(record.get("entity_type") or "domain")[:64],
+        "evidence_type": str(record.get("evidence_type") or "UNKNOWN")[:64],
+        "investigation_id": record.get("investigation_id"),
+        "observed_at": view["source_observed_at"],
+        "collected_at": view["collected_at"],
+        "source_reported_first_seen_at": view["source_reported_first_seen_at"],
+        "source_reported_last_seen_at": view["source_reported_last_seen_at"],
+        "registration_created_at": view["registration_created_at"],
+        "certificate_issuance_at": view["certificate_issuance_at"],
+        "provenance": record.get("provenance"),
+        "license_ref": record.get("license_ref"),
+        "attribution": record.get("attribution"),
+        "data_use_restrictions": [
+            str(value)[:64] for value in (record.get("data_use_restrictions") or ())[:8]
+        ],
+        "status": record.get("status"),
+        "fingerprint": record.get("fingerprint"),
+    }
+
+
+def _ordered(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(
+        records,
+        key=lambda item: (
+            str(item.get("collected_at") or item.get("observed_at") or ""),
+            str(item.get("observation_id") or item.get("fingerprint") or ""),
+        ),
+    )
+
+
+def _paginated(items: list[dict[str, Any]], limit: int, offset: int) -> tuple[list[dict[str, Any]], int | None]:
+    cap = max(1, min(int(limit), MAX_DURABLE_ITEMS))
+    start = max(0, int(offset))
+    page = items[start:start + cap]
+    return page, start + cap if len(items) > start + cap else None
+
+
+async def entity_observation_history(
+    manager, *, organization_id: Any, entity_type: str, entity: str,
+    evidence_type: str | None = None, limit: int = 20, offset: int = 0,
+    store=None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    """Bounded, stable, tenant-scoped entity observation history."""
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return {"items": [], "available": False,
+                "reason": "durable_store_unavailable", "next_offset": None}
+    tenant = tenant_id or str(organization_id)
+    result, error = await _invoke(active_store, _HISTORY_METHODS, {
+        "tenant_id": tenant, "entity_key": entity,
+        "entity": entity, "domain": entity, "entity_type": entity_type,
+        "evidence_type": evidence_type, "limit": MAX_DURABLE_ITEMS * 2,
+        "offset": 0,
+    })
+    if error is not None:
+        return {"items": [], "available": False, "reason": error, "next_offset": None}
+    records = _record_list(result)
+    if evidence_type:
+        records = [record for record in records
+                   if str(record.get("evidence_type") or "").upper()
+                   == evidence_type.upper()]
+    # No cross-tenant correlation: a mismatched tenant marker is discarded.
+    records = [record for record in records
+               if not record.get("tenant_id")
+               or str(record["tenant_id"]) == tenant]
+    page, next_offset = _paginated(
+        [_history_item(record) for record in _ordered(records)], limit, offset
+    )
+    return {"items": page[:MAX_DURABLE_ITEMS], "available": True,
+            "reason": "history_available", "next_offset": next_offset}
+
+
+async def verify_investigations(
+    db, *, organization_id: Any, investigation_ids: Iterable[Any]
+) -> bool:
+    """Both investigations must belong to the requesting organization."""
+    targets = {str(value) for value in investigation_ids if str(value)}
+    if not targets or len(targets) > 2:
+        return False
+    from sqlalchemy import select
+    from db.models import Scan, UrlInspection
+
+    found: set[str] = set()
+    for model in (Scan, UrlInspection):
+        rows = (await db.execute(
+            select(model.id).where(
+                model.id.in_([value for value in targets if _is_uuid(value)]),
+                model.organization_id == organization_id,
+            )
+        )).scalars().all()
+        found.update(str(row) for row in rows)
+    return targets.issubset(found)
+
+
+def _is_uuid(value: Any) -> bool:
+    try:
+        uuid.UUID(str(value))
+        return True
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
+async def investigation_history(
+    manager, *, organization_id: Any, db, limit: int = 20, offset: int = 0,
+    store=None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return {"items": [], "available": False,
+                "reason": "durable_store_unavailable", "next_offset": None}
+    tenant = tenant_id or str(organization_id)
+    # Authoritative investigation list comes from the organization's own rows;
+    # durable index rows only enrich observation counts. No cross-tenant lookup.
+    from sqlalchemy import select
+    from db.models import Scan, UrlInspection
+
+    cap = max(1, min(int(limit), MAX_DURABLE_ITEMS))
+    start = max(0, int(offset))
+    rows = []
+    for model, kind in ((Scan, "scan"), (UrlInspection, "url_inspection")):
+        for row in (await db.execute(
+            select(model.id, model.created_at, model.status)
+            .where(model.organization_id == organization_id)
+            .order_by(model.created_at.desc(), model.id)
+            .limit(start + cap + 1)
+        )).all():
+            rows.append((kind, row))
+    rows.sort(key=lambda item: (
+        str(item[1].created_at or ""), str(item[1].id)
+    ), reverse=True)
+    selected = rows[start:start + cap]
+    items: list[dict[str, Any]] = []
+    for kind, row in selected:
+        investigation_id = str(row.id)
+        count = None
+        index_result, error = await _invoke(active_store, _HISTORY_METHODS, {
+            "tenant_id": tenant, "entity_key": investigation_id,
+            "limit": 1, "offset": 0,
+        })
+        if error is None:
+            for record in _record_list(index_result):
+                if str(record.get("investigation_id") or "") == investigation_id:
+                    count = record.get("observation_count")
+                    break
+        items.append({
+            "investigation_id": investigation_id,
+            "entity_type": "scan" if kind == "scan" else "url",
+            "investigation_type": kind,
+            "status": row.status,
+            "created_at": str(row.created_at) if row.created_at else None,
+            "observation_count": count,
+            "available": True,
+        })
+    next_offset = start + cap if len(rows) > start + cap else None
+    return {"items": items[:MAX_DURABLE_ITEMS], "available": True,
+            "reason": "history_available", "next_offset": next_offset}
+
+
+async def investigation_evidence_status(
+    manager, *, organization_id: Any, db, investigation_id: str,
+    store=None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    """Read back the explicit durable outcome of one authorized investigation."""
+    base = {"available": False, "reason": "durable_evidence_unavailable",
+            "accepted_observations": 0, "observation_ids": [], "artifact_ids": [],
+            "denied": [], "temporal": {}, "lineage": {}, "comparison": None}
+    investigation_id = str(investigation_id)
+    if not await verify_investigations(
+        db, organization_id=organization_id, investigation_ids=(investigation_id,)
+    ):
+        return {**base, "reason": "investigation_not_authorized"}
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return base
+    tenant = tenant_id or str(organization_id)
+    result, error = await _invoke(active_store, _HISTORY_METHODS, {
+        "tenant_id": tenant, "entity_key": investigation_id, "limit": 1, "offset": 0,
+    })
+    if error is not None:
+        return {**base, "reason": error}
+    rows = result if isinstance(result, (list, tuple)) else []
+    for row in rows:
+        if not isinstance(row, Mapping) or str(row.get("investigation_id") or "") != investigation_id:
+            continue
+        if row.get("organization_id") and str(row["organization_id"]) != tenant:
+            continue
+        stored = row.get("payload")
+        if not isinstance(stored, Mapping) or not isinstance(
+            stored.get("durable_evidence"), Mapping
+        ):
+            return {**base, "reason": "durable_evidence_not_recorded"}
+        outcome = dict(stored["durable_evidence"])
+        return {**base, **outcome}
+    return base
+
+
+async def compare_investigations(
+    manager, *, organization_id: Any, db, investigation_a: str,
+    investigation_b: str, store=None, engine=None,
+    runtime_mode: Any = None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    """Compare only two authorized investigations of the same organization."""
+    tenant = tenant_id or str(organization_id)
+    left, right = sorted([str(investigation_a), str(investigation_b)])
+    base = {"investigation_a": left, "investigation_b": right, "available": False,
+            "reason": "comparison_unavailable", "changes": []}
+    if left == right:
+        return {**base, "reason": "identical_investigations"}
+    if not await verify_investigations(
+        db, organization_id=organization_id, investigation_ids=(left, right)
+    ):
+        return {**base, "reason": "investigation_not_authorized"}
+    active_store, _, active_engine = durable_components(
+        manager, store=store, engine=engine
+    )
+    if active_store is None or active_engine is None:
+        return {**base, "reason": "comparison_components_unavailable"}
+    histories: list[list[dict[str, Any]]] = []
+    for investigation_id in (left, right):
+        index_result, error = await _invoke(active_store, _HISTORY_METHODS, {
+            "tenant_id": tenant, "entity_key": investigation_id,
+            "limit": 1, "offset": 0,
+        })
+        if error is not None:
+            return {**base, "reason": error}
+        index_records = [
+            record for record in _record_list(index_result)
+            if str(record.get("investigation_id") or "") == investigation_id
+            and (not record.get("tenant_id") or str(record["tenant_id"]) == tenant)
+        ]
+        if not index_records:
+            histories.append([])
+            continue
+        entity = str(index_records[0].get("entity") or index_records[0].get("domain") or "")
+        result, error = await _invoke(active_store, _HISTORY_METHODS, {
+            "tenant_id": tenant, "entity_key": entity,
+            "limit": MAX_DURABLE_ITEMS, "offset": 0,
+        })
+        if error is not None:
+            return {**base, "reason": error}
+        histories.append([
+            record for record in _record_list(result)
+            if str(record.get("investigation_id") or "") == investigation_id
+            and (not record.get("tenant_id") or str(record["tenant_id"]) == tenant)
+        ])
+    prior, current = histories
+    if not prior and not current:
+        return {**base, "reason": "no_durable_observations"}
+    permitted: list[dict[str, Any]] = []
+    for record in current + prior:
+        allowed, _reason = _operation_allowed(
+            record, DownstreamOperation.DERIVED_INTELLIGENCE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if allowed and _comparable(record):
+            permitted.append(record)
+    lineage = derived_lineage(prior + permitted)
+    comparison = await _engine_comparison(
+        active_engine, prior=prior, current=permitted,
+        lineage=lineage, temporal=temporal_index(permitted, prior=prior),
+    )
+    comparison.update({
+        "investigation_a": left, "investigation_b": right,
+        "temporal": temporal_index(permitted, prior=prior), "lineage": lineage,
+    })
+    return comparison
+
+
+async def latest_comparable_observation(
+    manager, *, organization_id: Any, entity_type: str, entity: str,
+    evidence_type: str, store=None, runtime_mode: Any = None,
+    tenant_id: str | None = None,
+) -> dict[str, Any]:
+    base = {"entity_type": entity_type, "entity": entity,
+            "evidence_type": evidence_type, "available": False,
+            "reason": "comparable_observation_unavailable", "observation": None}
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return base
+    tenant = tenant_id or str(organization_id)
+    result, error = await _invoke(active_store, _HISTORY_METHODS, {
+        "tenant_id": tenant, "entity_key": entity,
+        "entity": entity, "domain": entity, "entity_type": entity_type,
+        "evidence_type": evidence_type, "limit": MAX_DURABLE_ITEMS, "offset": 0,
+    })
+    if error is not None:
+        return {**base, "reason": error}
+    for record in _ordered(_record_list(result))[::-1]:
+        if str(record.get("evidence_type") or "").upper() != evidence_type.upper():
+            continue
+        if record.get("tenant_id") and str(record["tenant_id"]) != tenant:
+            continue
+        if not _comparable(record):
+            continue
+        allowed, reason = _operation_allowed(
+            record, DownstreamOperation.DERIVED_INTELLIGENCE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not allowed:
+            continue
+        return {**base, "available": True, "reason": "observation_available",
+                "observation": _history_item(record)}
+    return base
+
+
+async def get_historical_artifact(
+    manager, *, organization_id: Any, artifact_id: str, store=None,
+    runtime_mode: Any = None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    base = {"artifact_id": str(artifact_id)[:128], "available": False,
+            "reason": "artifact_unavailable", "content_type": None,
+            "content_base64": None, "metadata": {},
+            "data_use_restrictions": []}
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return base
+    tenant = tenant_id or str(organization_id)
+    result, error = await _invoke(active_store, _ARTIFACT_READ_METHODS, {
+        "artifact_id": str(artifact_id)[:128], "id": str(artifact_id)[:128],
+        "organization_id": str(organization_id), "tenant_id": tenant,
+    }, positional=(str(artifact_id)[:128],))
+    if error is not None:
+        return {**base, "reason": error}
+    if result is None:
+        return {**base, "reason": "artifact_not_found"}
+    record = _record_dict(result) if isinstance(result, Mapping) else {}
+    if record.get("tenant_id") and str(record["tenant_id"]) != tenant:
+        return {**base, "reason": "tenant_mismatch"}
+    allowed, reason = _operation_allowed(
+        record, DownstreamOperation.CUSTOMER_DISPLAY,
+        runtime_mode=runtime_mode, tenant_id=tenant,
+    )
+    if not allowed:
+        return {**base, "reason": reason}
+    metadata = {
+        key: value for key, value in record.items()
+        if key not in {"data", "content", "bytes", "content_base64"}
+    }
+    content = result if isinstance(result, (bytes, bytearray)) else next(
+        (record.get(key) for key in ("data", "content", "bytes")
+         if isinstance(record.get(key), (bytes, bytearray))), None
+    )
+    encoded = record.get("content_base64")
+    if content is not None and len(content) <= MAX_DURABLE_BYTES:
+        encoded = base64.b64encode(bytes(content)).decode("ascii")
+    if not isinstance(encoded, str) or not encoded:
+        return {**base, "reason": "artifact_content_missing", "metadata": metadata,
+                "content_type": record.get("content_type"),
+                "data_use_restrictions": list(record.get("data_use_restrictions") or [])[:8]}
+    if len(encoded) > MAX_DURABLE_BYTES * 2:
+        return {**base, "reason": "artifact_too_large", "metadata": metadata}
+    return {**base, "available": True, "reason": "artifact_available",
+            "content_type": record.get("content_type"), "content_base64": encoded,
+            "metadata": metadata,
+            "data_use_restrictions": [
+                str(value)[:64] for value in (record.get("data_use_restrictions") or ())[:8]
+            ]}
+
+
+async def reference_profile_versions(
+    manager, *, organization_id: Any, reference_id: str, brand: str | None = None,
+    store=None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return {"reference_id": reference_id, "brand": brand, "available": False,
+                "reason": "reference_registry_unavailable", "versions": []}
+    result, error = await _invoke(active_store, _REFERENCE_METHODS, {
+        "profile_id": str(reference_id)[:128], "reference_id": str(reference_id)[:128],
+        "brand": brand, "organization_id": str(organization_id),
+        "tenant_id": tenant_id or str(organization_id), "limit": MAX_DURABLE_ITEMS,
+    }, positional=(str(reference_id)[:128],))
+    if error is not None:
+        return {"reference_id": reference_id, "brand": brand, "available": False,
+                "reason": error, "versions": []}
+    values = result if isinstance(result, (list, tuple)) else [result]
+    versions: list[dict[str, Any]] = []
+    for value in list(values)[:MAX_DURABLE_ITEMS]:
+        raw = dict(value) if isinstance(value, Mapping) else {}
+        if not isinstance(value, Mapping):
+            record = _record_dict(value) or {}
+        else:
+            record = {
+                "reference_id": raw.get("profile_id") or raw.get("reference_id"),
+                "brand": raw.get("brand"), "version": raw.get("version"),
+                "registered_at": raw.get("created_at"), "status": raw.get("status"),
+            }
+        identity = str(record.get("reference_id") or "")
+        if identity and identity != str(reference_id) and not brand:
+            continue
+        versions.append({
+            key: value for key, value in record.items()
+            if key in ("reference_id", "brand", "version", "registered_at", "status")
+            and value is not None
+        })
+    return {"reference_id": reference_id, "brand": brand,
+            "available": bool(versions),
+            "reason": "versions_available" if versions else "reference_version_unavailable",
+            "versions": versions[:MAX_DURABLE_ITEMS]}
+
+
+async def run_durable_retention(
+    manager, *, organization_id: Any, store=None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return {"available": False, "reason": "durable_store_unavailable", "removed": 0}
+    tenant = tenant_id or str(organization_id)
+    result, error = await _invoke(active_store, _RETENTION_METHODS, {
+        "organization_id": str(organization_id), "tenant_id": tenant,
+    })
+    if error is not None:
+        return {"available": False, "reason": error, "removed": 0}
+    removed = result.get("removed") if isinstance(result, Mapping) else result
+    return {"available": True, "reason": "retention_applied",
+            "removed": removed if isinstance(removed, int) else 0}
+
+
+def permitted_durable_context(
+    records: Iterable[Any], *, operation: DownstreamOperation,
+    runtime_mode: Any = None, tenant_id: str | None = None,
+) -> list[dict[str, Any]]:
+    """Permitted evidence only, with source times, provenance and restrictions.
+
+    Used by report/export/AI context builders. Restricted provider records are
+    dropped rather than forwarded; hashing or aggregation never removes rights.
+    """
+    out: list[dict[str, Any]] = []
+    for raw in list(records)[:MAX_DURABLE_ITEMS * 2]:
+        record = _record_dict(raw)
+        if record is None:
+            continue
+        allowed, _ = _operation_allowed(
+            record, operation, runtime_mode=runtime_mode, tenant_id=tenant_id
+        )
+        if not allowed:
+            continue
+        view = observation_temporal_view(record)
+        out.append({
+            "observation_id": str(record.get("observation_id") or record.get("fingerprint") or "")[:128],
+            "domain": record.get("domain"),
+            "evidence_type": str(record.get("evidence_type") or "UNKNOWN")[:64],
+            "observed_at": view["source_observed_at"],
+            "collected_at": view["collected_at"],
+            "source_reported_first_seen_at": view["source_reported_first_seen_at"],
+            "source_reported_last_seen_at": view["source_reported_last_seen_at"],
+            "registration_created_at": view["registration_created_at"],
+            "certificate_issuance_at": view["certificate_issuance_at"],
+            "provenance": record.get("provenance"),
+            "license_ref": record.get("license_ref"),
+            "attribution": record.get("attribution"),
+            "data_use_restrictions": [
+                str(value)[:64] for value in (record.get("data_use_restrictions") or ())[:8]
+            ],
+        })
+        if len(out) >= MAX_DURABLE_ITEMS:
+            break
+    return out
+
+
+_REMOVE = object()
+
+
+def external_ai_safe_finding(payload: Any, *, runtime_mode: Any = None,
+                             tenant_id: str | None = None) -> dict[str, Any] | None:
+    """Drop provider-restricted nodes before an external AI provider is called."""
+    if not isinstance(payload, dict):
+        return None
+    cleaned = _safe_value(payload)
+    if not isinstance(cleaned, dict):
+        return None
+
+    def walk(node: Any, depth: int = 0) -> Any:
+        if depth > 6:
+            return _REMOVE
+        if isinstance(node, list):
+            return [item for item in (walk(value, depth + 1) for value in node[:32])
+                    if item is not _REMOVE]
+        if not isinstance(node, dict):
+            return node
+        allowed, _reason = _operation_allowed(
+            node, DownstreamOperation.EXTERNAL_AI,
+            runtime_mode=runtime_mode, tenant_id=tenant_id,
+        )
+        explicit_identity = any(
+            isinstance(node.get(key), str) and node[key].strip()
+            for key in ("provider_id", "source_id", "license_ref", "upstream_source",
+                        "provider_source", "attribution")
+        )
+        if not allowed and (explicit_identity or provider_identity_views(node)):
+            return _REMOVE
+        for key in list(node):
+            result = walk(node[key], depth + 1)
+            if result is _REMOVE:
+                node.pop(key, None)
+            else:
+                node[key] = result
+        return node
+
+    result = walk(cleaned)
+    return result if isinstance(result, dict) else None
+
+
+async def backfill_durable_history(
+    manager, *, organization_id: Any, scan_id: Any, store=None,
+    runtime_mode: Any = None, tenant_id: str | None = None,
+    limit: int = MAX_DURABLE_ITEMS,
+) -> DurableOutcome:
+    """Bounded, idempotent backfill from authoritative persisted scan state.
+
+    Never runs globally or at startup and never uses shared mutable state; the
+    caller supplies one authorized scan for one organization.
+    """
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return DurableOutcome(False, "durable_store_unavailable")
+    from sqlalchemy import select
+    from db.models import Scan
+
+    async with manager.session() as db:
+        await set_organization_context(db, organization_id)
+        scan = (await db.execute(
+            select(Scan).where(
+                Scan.id == scan_id, Scan.organization_id == organization_id,
+                Scan.status == "completed",
+            )
+        )).scalar_one_or_none()
+        if scan is None:
+            return DurableOutcome(False, "scan_not_authorized")
+        try:
+            results = await load_results(db, scan)
+        except PersistenceError:
+            return DurableOutcome(False, "persisted_results_unreadable")
+    records: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for finding in results.findings:
+        for observation in finding.evidence_observations:
+            record = _record_dict(observation)
+            if record is None:
+                continue
+            key = str(record.get("observation_id") or record.get("fingerprint") or "")
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            records.append(record)
+            if len(records) >= max(1, min(int(limit), MAX_DURABLE_ITEMS)):
+                break
+        if len(records) >= max(1, min(int(limit), MAX_DURABLE_ITEMS)):
+            break
+    marker = "backfill:" + str(scan_id) + ":" + str(PAYLOAD_VERSION)
+    tenant = tenant_id or str(organization_id)
+    existing, error = await _invoke(active_store, _HISTORY_METHODS, {
+        "tenant_id": tenant, "entity_key": marker, "limit": 1, "offset": 0,
+    })
+    if error is None and _record_list(existing):
+        return DurableOutcome(True, "backfill_already_applied")
+    if error is not None:
+        return DurableOutcome(False, "backfill_marker_unreadable")
+    outcome = await prepare_durable_evidence(
+        manager, organization_id=organization_id, investigation_id=str(scan_id),
+        entity=results.brand, records=records, store=active_store,
+        runtime_mode=runtime_mode, tenant_id=tenant_id,
+        limit=max(1, min(int(limit), MAX_DURABLE_ITEMS)),
+    )
+    if outcome.accepted_observations:
+        await _invoke(active_store, _OBSERVATION_WRITE_METHODS, {
+            "tenant_id": tenant, "investigation_id": str(scan_id),
+            "canonical_entity": marker, "source": "backfill-index",
+            "source_record_id": marker,
+            "content_fingerprint": hashlib.sha256(marker.encode("utf-8")).hexdigest(),
+            "source_observed_at": datetime.now(timezone.utc).isoformat(),
+            "observation_type": "BACKFILL_MARKER",
+            "payload": {"scan_id": str(scan_id), "payload_version": PAYLOAD_VERSION,
+                        "observation_count": outcome.accepted_observations},
+        })
+    return outcome

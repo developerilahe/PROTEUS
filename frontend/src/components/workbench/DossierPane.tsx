@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
 import type { FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
-import { describeDnaMatch } from '../../lib/presentation.ts';
+import {
+  HISTORICAL_INTELLIGENCE_SCOPE_NOTE,
+  buildHistoricalIntelligence,
+  describeDnaMatch,
+} from '../../lib/presentation.ts';
 import { DomainAiPanel } from '../DomainAiPanel.tsx';
 import { RiskTrendChart } from './RiskTrendChart.tsx';
 import {
@@ -27,6 +31,7 @@ export type DossierTab =
   | 'tab-ai'
   | 'tab-infra'
   | 'tab-dna'
+  | 'tab-history'
   | 'tab-osint';
 
 interface DossierPaneProps {
@@ -298,6 +303,7 @@ export function DossierPane({
             ['tab-ai', 'AI Analyst'],
             ['tab-infra', 'Server & DNS'],
             ['tab-dna', 'Brand Check'],
+            ['tab-history', 'History'],
             ['tab-osint', 'Actions & Links'],
           ] as Array<[DossierTab, string]>
         ).map(([tabId, label]) => (
@@ -1006,6 +1012,25 @@ export function DossierPane({
                 </p>
               )}
             </section>
+          </div>
+        )}
+
+        {dossierTab === 'tab-history' && (
+          <div className="dossier-stack">
+            <p className="quiet-note">{HISTORICAL_INTELLIGENCE_SCOPE_NOTE}</p>
+            {buildHistoricalIntelligence(activeFinding).map((category) => (
+              <section key={category.key}>
+                <div className="section-title">{category.label}</div>
+                <div className="data-block">
+                  {category.rows.map((row) => (
+                    <div className="data-row" key={`${category.key}-${row.label}`}>
+                      <span className="data-label">{row.label}</span>
+                      <span>{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
         )}
 

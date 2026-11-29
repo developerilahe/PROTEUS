@@ -1,5 +1,8 @@
 import asyncio
+import base64
+import hashlib
 import inspect
+import json
 import logging
 import os
 import time
@@ -45,7 +48,10 @@ except ImportError:  # integrated tree enforces eligibility in the orchestrator
 from domain_ownership.integration import (
     EvidenceState, load_ownership_context, ownership_adjustment,
 )
-from core.intelligence.adapters import observations_from_enrichment
+from core.intelligence.adapters import (
+    observations_from_enrichment,
+    observations_from_url_evaluation,
+)
 from core.intelligence.assessment import (
     ASSESSMENT_VERSION,
     assess_evidence,
@@ -76,6 +82,8 @@ from core.exporters import (
 )
 from core.inspection.orchestrator import create_inspection_orchestrator
 from core.schemas import (
+    DurableEvidenceStatusSchema,
+    HistoricalIntelligenceSchema,
     ScanRequest,
     ScanResponse,
     ScanProgress,
@@ -126,6 +134,7 @@ from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
 from tenancy.routes import router as tenancy_router
 from persistence import service as persistence_service
+from core.providers.enforcement import DownstreamOperation
 from persistence.config import PersistenceSettings
 from persistence.deps import (
     get_header_tenant_context,
@@ -814,6 +823,174 @@ def _evidence_assessment_for(finding: FindingSchema, threat_intel: dict[str, Any
     )
 
 
+def _durable_comparison_fields(finding: FindingSchema, evidence_type: str):
+    """Structured, previously collected values for the temporal engine.
+
+    Only explicit fields are supplied: display strings and source-reported
+    times are never parsed into a new value. The engine makes no scoring change.
+    """
+    kind = {
+        "DNS_A": "dns", "DNS_AAAA": "dns", "DNS_MX": "dns", "DNS_NS": "dns",
+        "RDAP_REGISTRATION": "rdap", "CERTIFICATE_OBSERVATION": "tls",
+        "IP_INFRASTRUCTURE": "infrastructure",
+        "WEBSITE_INSPECTION": "behavioral",
+    }.get(str(evidence_type).upper())
+    if kind is None:
+        return None, {}
+    facts = finding.facts
+    if kind == "dns":
+        values = {} if facts is None else {
+            "A": list(facts.a_records), "AAAA": list(facts.aaaa_records),
+            "MX": list(facts.mx_records), "NS": list(facts.ns_records),
+        }
+    elif kind == "rdap":
+        values = {} if facts is None else {"registrar": facts.registrar}
+    elif kind == "tls":
+        values = {} if facts is None else {
+            "fingerprint": facts.tls_fingerprint, "issuer": facts.tls_issuer,
+            "san": list(facts.tls_sans),
+        }
+    elif kind == "infrastructure":
+        values = {} if facts is None else {
+            "asn": facts.asn, "asn_org": facts.asn_org,
+            "country": facts.country, "network": facts.netblock,
+            "ips": list(facts.a_records),
+        }
+    else:
+        inspection = finding.inspection
+        payload = (
+            inspection.model_dump(mode="json")
+            if inspection is not None and hasattr(inspection, "model_dump") else {}
+        )
+        values = {
+            "form_categories": [
+                form.get("form_type") for form in payload.get("forms", [])
+                if form.get("form_type")
+            ],
+            "external_destinations": [
+                form.get("destination_domain") for form in payload.get("forms", [])
+                if form.get("destination_domain")
+            ],
+            "redirect_count": len(payload.get("redirects") or []),
+        }
+    return kind, {key: value for key, value in values.items() if value not in (None, "", [])}
+
+
+def _durable_records_from_findings(findings, *, organization_id, cap=20):
+    records: list[dict[str, Any]] = []
+    artifacts: list[dict[str, Any]] = []
+    for finding in findings:
+        for observation in finding.evidence_observations[:4]:
+            if len(records) >= cap:
+                break
+            record = observation.model_dump(mode="json")
+            record["tenant_id"] = str(organization_id)
+            kind, fields = _durable_comparison_fields(
+                finding, record.get("evidence_type") or ""
+            )
+            record["comparison_kind"] = kind
+            record["comparison_fields"] = fields
+            records.append(record)
+        if len(records) >= cap:
+            break
+        # A process-local screenshot reference is metadata only: no filesystem
+        # path and no bytes are handed to durable artifact storage.
+        screenshots = (
+            finding.inspection.screenshots
+            if finding.inspection is not None
+            and hasattr(finding.inspection, "screenshots") else {}
+        )
+        for _kind, ref in list(screenshots.items())[:1]:
+            item = {
+                "artifact_id": str(getattr(ref, "path", "") or "")[:128],
+                "content_type": "image/png",
+                "purpose": "screenshot",
+                "status": "DURABLE_CANDIDATE",
+                "data_use_restrictions": [
+                    "NO_THREAT_VERDICT", "PASSIVE_OBSERVATION_ONLY",
+                ],
+            }
+            # Process-local screenshot bytes are metadata-only until they are
+            # copied into the durable artifact store. Read them here, within
+            # the existing screenshot-directory authorization, and never expose
+            # the filesystem path itself.
+            path = (
+                browser_service.get_screenshot_path(getattr(ref, "path", "") or "")
+                if browser_service is not None else None
+            )
+            try:
+                if path is not None and path.is_file():
+                    screenshot_dir = Path(browser_service._config.screenshot_dir).resolve()
+                    path.resolve().relative_to(screenshot_dir)
+                    if path.stat().st_size <= 8 * 1024 * 1024:
+                        item["data"] = path.read_bytes()
+                    else:
+                        item["status"] = "TOO_LARGE"
+            except (OSError, ValueError):
+                item["status"] = "PROCESS_LOCAL_ONLY"
+            artifacts.append(item)
+    return records, artifacts[:2]
+
+
+def _durable_reference(registry, brand: str, organization_id):
+    if registry is None:
+        return None
+    try:
+        profile = registry.get(brand)
+    except Exception:  # noqa: BLE001 - missing reference stays unavailable
+        return None
+    if profile is None or not getattr(profile, "permission", ""):
+        return None
+    if getattr(profile, "tenant_id", "") and str(profile.tenant_id) != str(organization_id):
+        return None
+    return {
+        "brand": profile.brand, "reference_id": profile.reference_id,
+        "version": profile.version, "tenant_id": str(organization_id),
+        "source": getattr(profile, "source", ""),
+        "permission": profile.permission,
+        "asset_hashes": dict(getattr(profile, "asset_hashes", {}) or {}),
+    }
+
+
+def _durable_context(findings, *, operation: DownstreamOperation, tenant_id: str):
+    records = [
+        observation.model_dump(mode="json")
+        for finding in findings
+        for observation in finding.evidence_observations[:4]
+    ]
+    return persistence_service.permitted_durable_context(
+        records, operation=operation, tenant_id=tenant_id
+    )
+
+
+def _json_with_durable_context(payload: str, context: list[dict[str, Any]]) -> str:
+    """Add permitted historical evidence to a JSON export without re-scoring."""
+    if not context:
+        return payload
+    try:
+        document = json.loads(payload)
+        if not isinstance(document, dict):
+            return payload
+        document["durable_evidence_context"] = context[:20]
+        return json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return payload
+
+
+def _external_ai_safe_finding(finding: dict[str, Any], *, tenant_id: str):
+    safe = persistence_service.external_ai_safe_finding(
+        finding, tenant_id=tenant_id
+    )
+    if safe is None:
+        return None
+    context = persistence_service.permitted_durable_context(
+        [finding], operation=DownstreamOperation.EXTERNAL_AI, tenant_id=tenant_id
+    )
+    if context:
+        safe["durable_evidence_context"] = context
+    return safe
+
+
 def apply_primary_classification(finding: FindingSchema) -> str:
     """Single policy point for the analyst-facing threat classification."""
     if finding.threat_assessment.assessment_version == "legacy":
@@ -1311,6 +1488,66 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         completed_at=datetime.now(timezone.utc),
     )
 
+    # DIE-09: durable evidence is additive. The assessment above is already
+    # final; no durable write or comparison changes tier, score or confidence.
+    durable_records, durable_artifacts = _durable_records_from_findings(
+        finding_schemas, organization_id=organization_id
+    )
+    try:
+        durable_outcome = await persistence_service.prepare_durable_evidence(
+            app.state.db,
+            organization_id=organization_id,
+            investigation_id=str(scan_id),
+            entity=req.brand,
+            records=durable_records,
+            artifacts=durable_artifacts,
+            reference=_durable_reference(
+                reference_registry, req.brand, organization_id
+            ),
+            tenant_id=str(organization_id),
+        )
+    except Exception:  # noqa: BLE001 - durable failure never fails a scan
+        logger.exception("Durable evidence write failed for scan %s", scan_id)
+        durable_outcome = persistence_service.DurableOutcome(
+            False, "durable_write_unavailable"
+        )
+    # Project the bounded durable outcome onto each finding so the existing
+    # investigation UI can show history without widening persistence contracts.
+    historical = HistoricalIntelligenceSchema(
+        status="available" if durable_outcome.available else "unavailable",
+        reason=durable_outcome.reason,
+        timeline=[
+            {
+                "time": getattr(durable_outcome.temporal, "proteus_first_observed_at", None),
+                "kind": "durable_observation",
+                "event": "observation persisted",
+                "source": "PROTEUS",
+            }
+        ] if durable_outcome.available else [],
+        change_summary=[durable_outcome.comparison] if durable_outcome.comparison else [],
+        reference_management=(
+            {
+                "status": "available",
+                "active_profile": {
+                    "profile_id": _durable_reference(
+                        reference_registry, req.brand, organization_id
+                    ).get("reference_id"),
+                    "version": _durable_reference(
+                        reference_registry, req.brand, organization_id
+                    ).get("version"),
+                },
+            }
+            if _durable_reference(reference_registry, req.brand, organization_id)
+            else {"status": "unavailable", "reason": "no approved reference profile"}
+        ),
+    )
+    for finding in finding_schemas:
+        finding.historical_intelligence = historical
+    logger.info(
+        "DIE-09 outcome for scan %s: %s (%s observations)",
+        scan_id, durable_outcome.reason, durable_outcome.accepted_observations,
+    )
+
     await progress(step="persisting results", pct=99, force=True)
     await persistence_service.persist_results(
         app.state.db,
@@ -1471,8 +1708,15 @@ async def get_csv(scan_ctx=Depends(get_scan_context_query)):
 @app.get("/api/export/json")
 async def get_json(scan_ctx=Depends(get_scan_context_query)):
     results = await _completed_results(scan_ctx)
+    context = _durable_context(
+        results.findings, operation=DownstreamOperation.EXPORT,
+        tenant_id=str(scan_ctx.scan.organization_id),
+    )
     return Response(
-        export_json(results.findings, results.brand, clusters=results.clusters),
+        _json_with_durable_context(
+            export_json(results.findings, results.brand, clusters=results.clusters),
+            context,
+        ),
         media_type="application/json",
         headers={
             "Content-Disposition": f"attachment; filename=proteus_triage_{scan_ctx.scan.id}.json"
@@ -1520,9 +1764,14 @@ async def get_takedown(
                 return {"error": "No active hosting observed. Takedown not applicable."}
             # CP9.1E: use the persisted finding so reports carry the same
             # verification, provenance and assessment version as the API.
+            context = _durable_context(
+                [f], operation=DownstreamOperation.REPORT_GENERATION,
+                tenant_id=str(scan_ctx.scan.organization_id),
+            )
             return {
                 "report": generate_takedown_report(f, channel),
                 "misp": generate_misp_event(f),
+                "durable_evidence_context": context[:20],
             }
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
 
@@ -1544,6 +1793,39 @@ async def get_screenshot(reference_id: str, scan_ctx=Depends(get_scan_context)):
     )
     if not authorized:
         raise HTTPException(status_code=404, detail="Screenshot not found")
+
+    # DIE-09: prefer a durable artifact so screenshots survive process restart.
+    # The caller still supplies the original opaque reference; derive the
+    # deterministic tenant-scoped artifact identity from its content digest.
+    tenant_id = str(scan_ctx.scan.organization_id)
+    lookup_id = reference_id
+    try:
+        from core.artifacts.storage import artifact_id_for
+
+        local_path = (
+            browser_service.get_screenshot_path(reference_id)
+            if browser_service is not None else None
+        )
+        if local_path is not None and local_path.is_file():
+            digest = hashlib.sha256(local_path.read_bytes()).hexdigest()
+            lookup_id = str(artifact_id_for(tenant_id, digest))
+    except Exception:  # noqa: BLE001 - fall back to the supplied reference
+        lookup_id = reference_id
+    try:
+        durable = await persistence_service.get_historical_artifact(
+            app.state.db,
+            organization_id=scan_ctx.scan.organization_id,
+            artifact_id=lookup_id,
+            tenant_id=tenant_id,
+        )
+        if durable.get("available") and durable.get("content_base64"):
+            return Response(
+                content=base64.b64decode(durable["content_base64"]),
+                media_type=str(durable.get("content_type") or "image/png"),
+                headers={"Cache-Control": "private, no-store"},
+            )
+    except Exception:  # noqa: BLE001 - fall back to process-local path
+        logger.debug("Durable screenshot retrieval unavailable", exc_info=True)
 
     if browser_service is None:
         raise HTTPException(status_code=503, detail="Inspection service unavailable")
@@ -1705,6 +1987,56 @@ async def inspect_url(
             status_code=500, detail="URL evaluation could not be saved"
         ) from None
 
+    # DIE-09: URL inspections use the same durable pipeline. The investigation
+    # id is the persisted inspection id, so history and comparison stay scoped.
+    durable_records = observations_from_url_evaluation(
+        evaluation, tenant_id=str(organization_id)
+    )
+    for record in durable_records:
+        evidence_type = str(record.get("evidence_type") or "").upper()
+        kind, fields = None, {}
+        if evidence_type == "RDAP_REGISTRATION":
+            kind = "rdap"
+            fields = {"registrar": evaluation.registration.registrar}
+        elif evidence_type == "CERTIFICATE_OBSERVATION":
+            kind = "tls"
+            fields = {
+                "fingerprint": evaluation.infrastructure.tls_fingerprint,
+                "issuer": evaluation.infrastructure.tls_issuer,
+                "san": list(evaluation.infrastructure.tls_sans or []),
+            }
+        elif evidence_type == "WEBSITE_INSPECTION":
+            kind = "behavioral"
+            fields = {
+                "form_categories": [
+                    form.form_type for form in evaluation.inspection.forms
+                    if form.form_type
+                ],
+                "redirect_count": len(evaluation.inspection.redirects or []),
+            }
+        record["comparison_kind"] = kind
+        record["comparison_fields"] = {
+            key: value for key, value in fields.items()
+            if value not in (None, "", [])
+        }
+    try:
+        durable_outcome = await persistence_service.prepare_durable_evidence(
+            manager,
+            organization_id=organization_id,
+            investigation_id=str(row.id),
+            entity=evaluation.hostname,
+            records=durable_records,
+            tenant_id=str(organization_id),
+        )
+    except Exception:  # noqa: BLE001 - durable failure never fails a URL result
+        logger.exception("Durable evidence write failed for inspection %s", row.id)
+        durable_outcome = persistence_service.DurableOutcome(
+            False, "durable_write_unavailable"
+        )
+    evaluation.durable_evidence = DurableEvidenceStatusSchema(
+        **durable_outcome.to_dict()
+    )
+
     try:
         await persistence_service.cleanup_url_inspections(
             manager, PERSISTENCE_SETTINGS
@@ -1772,6 +2104,16 @@ async def ai_explain_domain(
             inspection_ok=inspection_ok,
             observed_at=(finding.get("facts") or {}).get("observed_at"),
         )
+    safe_finding = _external_ai_safe_finding(
+        finding, tenant_id=str(getattr(ledger, "organization_id", "") or "")
+    )
+    if safe_finding is None:
+        # No permitted evidence may be forwarded, so no provider call is made
+        # and no external AI quota is consumed.
+        raise HTTPException(
+            status_code=422, detail="Finding has no externally shareable evidence"
+        )
+    finding = safe_finding
     try:
         return await explain_domain(
             client_key=_client_key(request),

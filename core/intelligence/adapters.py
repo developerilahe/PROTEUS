@@ -515,3 +515,278 @@ def observations_from_visual(
         )
         for obs in out
     ]
+
+
+# ---------------------------------------------------------------------------
+# DIE-09: time axes, lineage and durable-record normalization
+# ---------------------------------------------------------------------------
+
+# Keys are matched literally (case-insensitively) and only from explicit
+# source-time/provenance fields. Generic values (registrar names, IP strings,
+# ASN text or a provider value copied into another field) never become times.
+_SOURCE_FIRST_KEYS = (
+    "source_first_seen_at", "source_first_seen", "first_seen_at", "first_seen",
+    "firstseen", "available_at", "dataset_first_seen_at",
+)
+_SOURCE_LAST_KEYS = (
+    "source_last_seen_at", "source_last_seen", "last_seen_at", "last_seen",
+    "lastseen", "dataset_last_seen_at",
+)
+_SOURCE_OBSERVED_KEYS = (
+    "source_observed_at", "observed_at", "last_analysis_at", "checked_at",
+)
+_REGISTRATION_KEYS = (
+    "registration_created_at", "registration_date", "domain_created_at",
+)
+_CERTIFICATE_KEYS = (
+    "certificate_issuance_at", "certificate_not_before", "tls_not_before",
+)
+_LINEAGE_KEYS = (
+    "license_ref", "attribution", "provenance", "data_use_restrictions",
+)
+
+
+def _read_field(record: Any, name: str) -> Any:
+    if isinstance(record, Mapping):
+        return record.get(name)
+    return getattr(record, name, None)
+
+
+def _clean_time(value: Any) -> str | None:
+    """Return a valid ISO timestamp unchanged; unknown/invalid stays None."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    try:
+        datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return text[:64]
+
+
+def _first_time(record: Any, names: tuple[str, ...]) -> str | None:
+    for name in names:
+        value = _clean_time(_read_field(record, name))
+        if value is not None:
+            return value
+    return None
+
+
+def observation_temporal_view(observation: Any) -> dict[str, Any]:
+    """Expose the distinct time axes of one normalized observation.
+
+    PROTEUS collection time is never substituted for a source-reported time,
+    and a registration/certificate date is never presented as a first/last seen
+    value. Missing source times are reported by name as unknown.
+    """
+    source_times = _read_field(observation, "source_times")
+    if not isinstance(source_times, Mapping):
+        source_times = {}
+    names = (
+        "source_reported_first_seen_at", "source_reported_last_seen_at",
+        "source_observed_at", "registration_created_at", "certificate_issuance_at",
+    )
+    view: dict[str, Any] = {
+        "source_reported_first_seen_at": _clean_time(
+            _first_time(source_times, _SOURCE_FIRST_KEYS)
+            or _read_field(observation, "source_reported_first_seen_at")
+        ),
+        "source_reported_last_seen_at": _clean_time(
+            _first_time(source_times, _SOURCE_LAST_KEYS)
+            or _read_field(observation, "source_reported_last_seen_at")
+        ),
+        "source_observed_at": _clean_time(
+            _first_time(source_times, _SOURCE_OBSERVED_KEYS)
+            or _read_field(observation, "observed_at")
+        ),
+        "registration_created_at": _clean_time(
+            _first_time(source_times, _REGISTRATION_KEYS)
+            or _read_field(observation, "registration_created_at")
+        ),
+        "certificate_issuance_at": _clean_time(
+            _first_time(source_times, _CERTIFICATE_KEYS)
+            or _read_field(observation, "certificate_issuance_at")
+        ),
+        "collected_at": _clean_time(_read_field(observation, "collected_at")),
+    }
+    view["unknown_source_times"] = [
+        name for name in names if view.get(name) is None
+    ]
+    return view
+
+
+def temporal_index(
+    observations: Any, *, prior: Any = None
+) -> dict[str, Any]:
+    """Derive first/last PROTEUS observation times from collected records.
+
+    Historical evidence is read, never rewritten: repeated observations only
+    refresh this derived index. PROTEUS first/last observed uses collection
+    times only; an absent collection time stays unknown.
+    """
+    records = list(observations or []) + list(prior or [])
+    collected = sorted(
+        value for record in records
+        if (value := _clean_time(_read_field(record, "collected_at"))) is not None
+    )
+    views = [observation_temporal_view(record) for record in records]
+    index: dict[str, Any] = {
+        "proteus_first_observed_at": collected[0] if collected else None,
+        "proteus_last_observed_at": collected[-1] if collected else None,
+        "source_reported_first_seen_at": None,
+        "source_reported_last_seen_at": None,
+        "source_observed_at": None,
+        "registration_created_at": None,
+        "certificate_issuance_at": None,
+        "collected_at": collected[-1] if collected else None,
+    }
+    for name in (
+        "source_reported_first_seen_at", "source_reported_last_seen_at",
+        "source_observed_at", "registration_created_at", "certificate_issuance_at",
+    ):
+        values = sorted(
+            view[name] for view in views if view.get(name) is not None
+        )
+        if not values:
+            continue
+        earliest = "first" in name or name in (
+            "source_observed_at", "registration_created_at", "certificate_issuance_at"
+        )
+        index[name] = values[0] if earliest else values[-1]
+    unknown = set()
+    for view in views:
+        unknown.update(view.get("unknown_source_times") or ())
+    index["unknown_source_times"] = sorted(unknown)
+    return index
+
+
+def derived_lineage(observations: Any) -> dict[str, Any]:
+    """Carry source restrictions through any derived/hash/aggregate output."""
+    licenses, attributions, restrictions, provenance = set(), set(), set(), set()
+    for record in list(observations or []):
+        for name in ("license_ref", "attribution", "provenance"):
+            value = _read_field(record, name)
+            if isinstance(value, str) and value.strip():
+                text = value.strip()[:256]
+                (licenses if name == "license_ref" else
+                 attributions if name == "attribution" else provenance).add(text)
+        values = _read_field(record, "data_use_restrictions") or ()
+        if isinstance(values, (list, tuple, set)):
+            restrictions.update(
+                str(value).strip()[:128] for value in values if str(value).strip()
+            )
+    return {
+        "provenance": sorted(provenance)[:8],
+        "license_refs": sorted(licenses)[:8],
+        "attribution": sorted(attributions)[:8],
+        "data_use_restrictions": sorted(restrictions)[:16],
+        "temporal": temporal_index(observations),
+    }
+
+
+def observations_from_url_evaluation(
+    evaluation: Any, *, tenant_id: str | None = None
+) -> list[dict[str, Any]]:
+    """Normalize a URL inspection result without calling any provider.
+
+    Source-reported registration/certificate times are preserved in an explicit
+    ``source_times`` envelope; unknown times remain null. Local URL inspection
+    is not a third-party provider and is never labelled as one.
+    """
+    if evaluation is None:
+        return []
+    collected = _clean_time(_read_field(evaluation, "evaluated_at")) or _now()
+    host = str(_read_field(evaluation, "hostname") or "").strip()[:253]
+    if not host:
+        return []
+    inspection = _read_field(evaluation, "inspection")
+    inspection_payload = (
+        inspection.model_dump(mode="json")
+        if inspection is not None and hasattr(inspection, "model_dump")
+        else dict(inspection) if isinstance(inspection, Mapping) else {}
+    )
+    registration = _read_field(evaluation, "registration")
+    registration_payload = (
+        registration.model_dump(mode="json")
+        if registration is not None and hasattr(registration, "model_dump")
+        else dict(registration) if isinstance(registration, Mapping) else {}
+    )
+    infrastructure = _read_field(evaluation, "infrastructure")
+    infra_payload = (
+        infrastructure.model_dump(mode="json")
+        if infrastructure is not None and hasattr(infrastructure, "model_dump")
+        else dict(infrastructure) if isinstance(infrastructure, Mapping) else {}
+    )
+    collected_at = _clean_time(inspection_payload.get("timestamp")) or collected
+    out: list[dict[str, Any]] = []
+
+    if inspection_payload.get("final_url") or inspection_payload.get("title"):
+        obs = make_observation(
+            domain=host,
+            evidence_type=EvidenceType.WEBSITE_INSPECTION,
+            dimension=VerificationDimension.WEBSITE,
+            provider_id="local-url-inspection",
+            upstream_source="local-url-inspection",
+            observed_at=collected_at,
+            collected_at=collected,
+            freshness=ObservationFreshness.UNKNOWN.value,
+            polarity=EvidencePolarity.INCONCLUSIVE,
+            value=str(
+                inspection_payload.get("final_url") or inspection_payload.get("title")
+            )[:256],
+            status=CollectionStatus.OBSERVED,
+            tenant_id=tenant_id,
+            current_observation_credit=False,
+        )
+        out.append(obs.to_dict())
+
+    if any(registration_payload.get(key) for key in (
+        "registrar", "registration_date", "nameservers", "statuses"
+    )):
+        source_times = {
+            "registration_created_at": registration_payload.get("registration_date"),
+        }
+        obs = make_observation(
+            domain=host,
+            evidence_type=EvidenceType.RDAP_REGISTRATION,
+            dimension=VerificationDimension.REGISTRATION,
+            provider_id="local-url-inspection",
+            upstream_source="local-url-inspection",
+            observed_at=None,
+            collected_at=collected,
+            freshness=ObservationFreshness.UNKNOWN.value,
+            polarity=EvidencePolarity.INCONCLUSIVE,
+            value=str(registration_payload.get("registrar") or "recorded")[:256],
+            status=CollectionStatus.OBSERVED,
+            tenant_id=tenant_id,
+            current_observation_credit=False,
+        )
+        record = obs.to_dict()
+        record["source_times"] = source_times
+        out.append(record)
+
+    cert_fields = (
+        "tls_not_before", "tls_not_after", "tls_issuer", "tls_fingerprint"
+    )
+    if any(infra_payload.get(key) for key in cert_fields):
+        obs = make_observation(
+            domain=host,
+            evidence_type=EvidenceType.CERTIFICATE_OBSERVATION,
+            dimension=VerificationDimension.CERTIFICATE,
+            provider_id="local-url-inspection",
+            upstream_source="local-url-inspection",
+            observed_at=None,
+            collected_at=collected,
+            freshness=ObservationFreshness.UNKNOWN.value,
+            polarity=EvidencePolarity.INCONCLUSIVE,
+            value=str(infra_payload.get("tls_issuer") or "certificate recorded")[:256],
+            status=CollectionStatus.OBSERVED,
+            tenant_id=tenant_id,
+            current_observation_credit=False,
+        )
+        record = obs.to_dict()
+        record["source_times"] = {
+            "certificate_issuance_at": infra_payload.get("tls_not_before"),
+        }
+        out.append(record)
+    return out[:10]

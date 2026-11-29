@@ -30,6 +30,8 @@ CURRENT_FINDING_FIELDS = {
     "verification", "evidence_observations", "evidence_correlation", "verification_budget",
     # CP9.1D/E additive evidence-aware assessment fields.
     "threat_assessment", "primary_threat_tier", "assessment_basis",
+    # DIE-09 additive durable-evidence projection; all pre-existing fields retained.
+    "historical_intelligence",
 }
 
 CURRENT_SCAN_RESULTS_FIELDS = {

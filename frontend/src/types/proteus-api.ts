@@ -162,6 +162,125 @@ export interface BehavioralEvidenceDto {
   redirects?: RedirectHopDto[];
 }
 
+/* ------------------------------------------------------------------ */
+/* DIE-09: durable historical intelligence                             */
+/* ------------------------------------------------------------------ */
+
+/** Analyst-facing outcome of a stored, deterministic comparison. */
+export type HistoricalChangeOutcome =
+  | 'ADDED'
+  | 'REMOVED_AUTHORITATIVE'
+  | 'CHANGED'
+  | 'UNCHANGED'
+  | 'UNAVAILABLE'
+  | 'INCOMPARABLE'
+  | 'STALE'
+  | 'CONFLICTED';
+
+export interface HistoricalTimelineEntryDto {
+  /** Opaque PROTEUS investigation/scan identifier; never a filesystem path. */
+  investigation_id?: string | null;
+  /** When PROTEUS performed the investigation (not a source-reported time). */
+  investigation_timestamp?: string | null;
+  observation_type?: string | null;
+  /** AVAILABLE | UNAVAILABLE | EXPIRED | STALE | NOT COLLECTED */
+  availability?: string | null;
+  /** PROTEUS first/last seen, kept distinct from source-reported times. */
+  first_seen_at?: string | null;
+  last_seen_at?: string | null;
+  source_reported_at?: string | null;
+  source?: string | null;
+  provenance?: string | null;
+  status?: string | null;
+  uncertainty?: string | null;
+  synthetic?: boolean;
+}
+
+export interface HistoricalChangeDto {
+  outcome: HistoricalChangeOutcome | string;
+  field?: string | null;
+  previous_value?: string | string[] | null;
+  current_value?: string | string[] | null;
+  /** Timestamp aliases: the backend comparator emits *_at. */
+  previous_timestamp?: string | null;
+  current_timestamp?: string | null;
+  previous_at?: string | null;
+  current_at?: string | null;
+  previous_source?: string | null;
+  current_source?: string | null;
+  /** The backend comparator emits a single merged `sources` tuple. */
+  sources?: string[] | null;
+  source?: string | null;
+  uncertainty?: string | string[] | null;
+  reason?: string | null;
+}
+
+export interface HistoricalScreenshotRefDto {
+  /** Opaque, tenant-scoped reference id. Raw paths/URLs are never rendered. */
+  reference_id?: string | null;
+  sha256?: string | null;
+  captured_at?: string | null;
+  /** AVAILABLE | UNAVAILABLE | EXPIRED | STALE */
+  status?: string | null;
+  expires_at?: string | null;
+  reason?: string | null;
+  width?: number | null;
+  height?: number | null;
+}
+
+export interface HistoricalProfileRefDto {
+  reference_id?: string | null;
+  version?: string | null;
+  brand?: string | null;
+}
+
+export interface VisualHistoryDto {
+  status?: string | null;
+  reason?: string | null;
+  previous?: HistoricalScreenshotRefDto | null;
+  current?: HistoricalScreenshotRefDto | null;
+  reference_profile?: HistoricalProfileRefDto | null;
+  comparable_differences?: string[] | null;
+  /** Differences are shown only when both captures are AVAILABLE. */
+  comparable?: boolean | null;
+}
+
+export interface ApprovedAssetMetadataDto {
+  asset_id?: string | null;
+  sha256?: string | null;
+  approved_at?: string | null;
+  approved_by?: string | null;
+  license_ref?: string | null;
+  permission?: string | null;
+}
+
+export interface ReferenceProfileVersionDto {
+  version?: string | null;
+  created_at?: string | null;
+  source?: string | null;
+  permission?: string | null;
+  asset_hash?: string | null;
+  approved?: boolean | null;
+}
+
+export interface ReferenceManagementDto {
+  status?: string | null;
+  reason?: string | null;
+  active_profile?: HistoricalProfileRefDto | null;
+  available_versions?: ReferenceProfileVersionDto[] | null;
+  approved_asset?: ApprovedAssetMetadataDto | null;
+  selection_basis?: string | null;
+}
+
+export interface HistoricalIntelligenceDto {
+  status?: string | null;
+  reason?: string | null;
+  timeline?: HistoricalTimelineEntryDto[] | null;
+  change_summary?: HistoricalChangeDto[] | null;
+  visual_history?: VisualHistoryDto | null;
+  reference_management?: ReferenceManagementDto | null;
+}
+
 export interface DriftDataDto {
   before: string;
   after: string;
@@ -365,6 +484,8 @@ export interface FindingDto {
   evidence_observations?: EvidenceObservationDto[];
   evidence_correlation?: EvidenceCorrelationDto | null;
   verification_budget?: Record<string, number>;
+  /** DIE-09: durable historical intelligence; absent means not collected. */
+  historical_intelligence?: HistoricalIntelligenceDto | null;
   threat_assessment?: ThreatAssessmentDto;
   /** CP9.1E: authoritative analyst-facing tier for modern findings. */
   primary_threat_tier?: string;
