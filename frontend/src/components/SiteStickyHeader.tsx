@@ -100,10 +100,9 @@ export function SiteStickyHeader({
     let rafId = 0;
     const evaluateDock = () => {
       rafId = 0;
-      const secondSectionEl =
-        document.getElementById('overview') ?? document.getElementById('demo-dashboard');
-      if (secondSectionEl) {
-        const rect = secondSectionEl.getBoundingClientRect();
+      const specimenEl = document.getElementById('demo-dashboard');
+      if (specimenEl) {
+        const rect = specimenEl.getBoundingClientRect();
         // Settle cleanly as the second section rises into the upper half of the viewport
         setSettled(rect.top <= window.innerHeight * 0.58);
       } else {
@@ -184,12 +183,12 @@ export function SiteStickyHeader({
       return (
         <>
           <a
-            href="#overview"
+            href="#demo-dashboard"
             className={linkClass}
             style={!isMobile ? navDelay(0) : undefined}
             onClick={closeMenu}
           >
-            Pipeline
+            Specimen
           </a>
           <a
             href="#proteus-workbench"
@@ -197,35 +196,43 @@ export function SiteStickyHeader({
             style={!isMobile ? navDelay(1) : undefined}
             onClick={closeMenu}
           >
-            Investigate
+            Scanner
           </a>
           <a
-            href="#demo-dashboard"
+            href="#overview"
             className={linkClass}
             style={!isMobile ? navDelay(2) : undefined}
             onClick={closeMenu}
           >
-            Sample Case
+            Architecture
           </a>
           <a
-            href="#proof"
+            href="#capabilities"
             className={linkClass}
             style={!isMobile ? navDelay(3) : undefined}
             onClick={closeMenu}
           >
-            Proof &amp; Export
+            Capabilities
+          </a>
+          <a
+            href="#pricing"
+            className={linkClass}
+            style={!isMobile ? navDelay(4) : undefined}
+            onClick={closeMenu}
+          >
+            Editions
           </a>
           <a
             href="/how-it-works"
             className={linkClass}
-            style={!isMobile ? navDelay(4) : undefined}
+            style={!isMobile ? navDelay(5) : undefined}
             onClick={(e) => {
               e.preventDefault();
               closeMenu();
               onNavigateHowItWorks();
             }}
           >
-            3D Walkthrough
+            How It Works
           </a>
         </>
       );
@@ -315,15 +322,15 @@ export function SiteStickyHeader({
           <button
             type="button"
             className="voxel-cta-btn"
-            style={navDelay(5)}
+            style={navDelay(6)}
             onClick={() => {
               closeMenu();
               onScrollToScanner();
             }}
           >
-            Investigate a domain
+            Run Scan
           </button>
-          <div className="voxel-desktop-account" style={navDelay(6)}>
+          <div className="voxel-desktop-account" style={navDelay(7)}>
             <AccountControls />
           </div>
           <button

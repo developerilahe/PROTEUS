@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -6,43 +6,6 @@ import path from 'node:path';
 const frontendDir = import.meta.dirname;
 const frontendDistDir = path.resolve(frontendDir, 'dist');
 const rootDistDir = path.resolve(frontendDir, '..', 'dist');
-
-function runLogged(command, args, cwd, label) {
-  console.log(`[serve] ${label}: ${command} ${args.join(' ')} (cwd=${cwd})`);
-  const result = spawnSync(command, args, {
-    cwd,
-    encoding: 'utf8',
-    env: process.env,
-  });
-
-  if (result.stdout) {
-    process.stdout.write(result.stdout);
-  }
-  if (result.stderr) {
-    process.stderr.write(result.stderr);
-  }
-  if (result.error) {
-    console.error(`[serve] ${label} failed to spawn:`, result.error);
-    return false;
-  }
-  if (result.status !== 0) {
-    console.error(
-      `[serve] ${label} exited with code ${result.status}${result.signal ? ` (signal ${result.signal})` : ''}`
-    );
-    return false;
-  }
-  return true;
-}
-
-function findViteExecutable() {
-  const candidates = [
-    path.resolve(frontendDir, 'node_modules', '.bin', 'vite'),
-    path.resolve(frontendDir, 'node_modules', 'vite', 'bin', 'vite.js'),
-    path.resolve(frontendDir, '..', 'node_modules', '.bin', 'vite'),
-    path.resolve(frontendDir, '..', 'node_modules', 'vite', 'bin', 'vite.js'),
-  ];
-  return candidates.find((candidate) => fs.existsSync(candidate)) || null;
-}
 
 function resolveDistDir() {
   const candidates = [frontendDistDir, rootDistDir];
@@ -52,32 +15,15 @@ function resolveDistDir() {
     }
   }
 
-  console.warn('[serve] Built frontend distribution not found; attempting fallback build...');
-
-  try {
-    const localViteBin = path.resolve(frontendDir, 'node_modules', '.bin', 'vite');
-    let viteExecutable = findViteExecutable();
-
-    if (!fs.existsSync(localViteBin) && !viteExecutable) {
-      console.warn('[serve] Vite executable not found; installing frontend dependencies...');
-      runLogged(
-        'npm',
-        ['install', '--include=dev', '--no-audit', '--no-fund'],
-        frontendDir,
-        'install frontend dependencies'
-      );
-      viteExecutable = findViteExecutable();
-    }
-
-    if (viteExecutable && viteExecutable.endsWith('.js')) {
-      runLogged(process.execPath, [viteExecutable, 'build'], frontendDir, 'build frontend distribution');
-    } else if (viteExecutable) {
-      runLogged(viteExecutable, ['build'], frontendDir, 'build frontend distribution');
-    } else {
-      runLogged('npm', ['run', 'build'], frontendDir, 'build frontend distribution');
-    }
-  } catch (err) {
-    console.error('[serve] Unexpected error during fallback build:', err);
+  const viteBins = [
+    path.resolve(frontendDir, 'node_modules', 'vite', 'bin', 'vite.js'),
+    path.resolve(frontendDir, '..', 'node_modules', 'vite', 'bin', 'vite.js'),
+  ];
+  const viteBin = viteBins.find((binPath) => fs.existsSync(binPath));
+  if (viteBin) {
+    execFileSync(process.execPath, [viteBin, 'build'], { cwd: frontendDir, stdio: 'inherit' });
+  } else {
+    execFileSync('npm', ['run', 'build'], { cwd: frontendDir, stdio: 'inherit' });
   }
 
   for (const dir of candidates) {
@@ -85,18 +31,14 @@ function resolveDistDir() {
       return dir;
     }
   }
-
-  console.error(
-    `[serve] Failed to locate or build dist/index.html; starting HTTP server without static bundle (requests to / will return 503).`
-  );
   return frontendDistDir;
 }
 
 const distDir = resolveDistDir();
 const indexPath = path.join(distDir, 'index.html');
 const host = process.env.HOST || '0.0.0.0';
-const rawPort = Number(process.env.PORT);
-const port = Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 3000;
+const parsedPort = Number.parseInt(process.env.PORT || '3000', 10);
+const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',

@@ -7,385 +7,1973 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   ArrowUpRight,
-  Check,
   Compass,
-  Copy,
   RotateCcw,
   X,
 } from 'lucide-react';
-import { Link } from '../app/router.tsx';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { apiFetch } from '../api/client.ts';
+import { buildScanRequest } from '../api/normalize.ts';
+import { navigate } from '../app/router.tsx';
+import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
 import { useThreeDisposal } from '../hooks/useThreeDisposal.ts';
-import type {
-  ParsedDomain,
-  PermutationCandidate,
-  PermutationFamily,
-  PermutationResult,
-} from '../lib/permutations.ts';
 import {
   createDomainConstellationScene,
+  type DomainClusterEdgeInput,
   type DomainConstellationHandle,
-  type DomainConstellationNodeInput,
   type DomainInspectSelectionInfo,
 } from '../proteus/domainConstellationScene.ts';
-import type { ScanProgressDto } from '../types/proteus-api.ts';
+import type { FindingDto, GeoPointDto, ScanResultsDto, Tier } from '../types/proteus-api.ts';
 import { Reveal } from './Reveal.tsx';
 
-export type ScannerPreviewSession =
-  | { mode: 'idle' }
-  | {
-      mode: 'live-starting';
-      domain: ParsedDomain;
-      progress: ScanProgressDto;
-    }
-  | {
-      mode: 'preview';
-      result: PermutationResult;
-      provenanceReason: string;
-    };
-
-export interface ScannerPreviewStageProps {
-  session: ScannerPreviewSession;
-  onResetScan: () => void;
-}
-
-interface EvidenceArchitectureSectionProps {
-  onOpenHowItWorks: () => void;
-}
-
-interface EvidenceProofSectionProps {
-  onInvestigateDomain: () => void;
-}
-
-interface ProteusClosingSectionProps {
+interface ProteusLandingSectionsProps {
   onSelectScanner: () => void;
   onOpenHowItWorks: () => void;
 }
 
-interface PipelineTransformOutput {
-  label: string;
-  value: string;
-  tag: string;
-  accent?: 'cyan' | 'amber' | 'neutral';
+type PreviewScanState =
+  | { phase: 'idle' }
+  | {
+      phase: 'scanning';
+      brand: string;
+      progressPct: number;
+      activeStepIdx: 0 | 1 | 2;
+      stepLabel: string;
+    }
+  | {
+      phase: 'results';
+      brand: string;
+      results: ScanResultsDto;
+      fallbackNote: string;
+    };
+
+function readCookieValue(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  for (const part of document.cookie.split(';')) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(`${name}=`)) {
+      return decodeURIComponent(trimmed.slice(name.length + 1));
+    }
+  }
+  return null;
 }
 
-interface PipelineStageSpec {
+function normalizeTargetDomain(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+    .split(/[/?#]/)[0]
+    .split(':')[0]
+    .replace(/^www\./i, '')
+    .replace(/\.+$/, '');
+
+  if (!cleaned || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleaned)) {
+    return 'example.com';
+  }
+  return cleaned;
+}
+
+function setNativeInputValue(input: HTMLInputElement, value: string): void {
+  const setter = Object.getOwnPropertyDescriptor(
+    window.HTMLInputElement.prototype,
+    'value'
+  )?.set;
+  if (setter) {
+    setter.call(input, value);
+  } else {
+    input.value = value;
+  }
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function buildSimulatedFindings(brand: string): FindingDto[] {
+  const dotIdx = brand.indexOf('.');
+  const stem = (dotIdx > 0 ? brand.slice(0, dotIdx) : brand).replace(/[^a-z0-9-]/gi, '') || 'brand';
+  const tld = dotIdx > 0 ? brand.slice(dotIdx + 1) : 'com';
+
+  const homoglyphDomain = stem.includes('l')
+    ? `${stem.replace(/l/, '1')}-login.${tld}`
+    : stem.includes('o')
+      ? `${stem.replace(/o/, '0')}-auth.${tld}`
+      : `${stem}rn-login.${tld}`;
+
+  const typoRepeat =
+    stem.length > 2 ? `${stem}${stem[stem.length - 1]}.${tld}` : `${stem}-app.${tld}`;
+
+  const specs: Array<{
+    domain: string;
+    tier: Tier;
+    score: number;
+    similarity: number;
+    mutationType: string;
+    family: string;
+    technique: string;
+    ip: string;
+    asn: string;
+    org: string;
+    country: string;
+    registrar: string;
+    ageDays: number | null;
+    mx: string[];
+    tlsIssuer: string | null;
+    status: FindingDto['status'];
+    signals: FindingDto['signals'];
+    summary: string;
+  }> = [
+    {
+      domain: homoglyphDomain,
+      tier: 'CRITICAL',
+      score: 88,
+      similarity: 95,
+      mutationType: 'Homoglyph + Auth Lure',
+      family: 'homoglyph',
+      technique: 'Character substitution + credential path',
+      ip: '104.21.48.112',
+      asn: 'AS13335',
+      org: 'Cloudflare, Inc.',
+      country: 'US',
+      registrar: 'Namecheap, Inc.',
+      ageDays: 4,
+      mx: [`10 mail.${homoglyphDomain}`],
+      tlsIssuer: "Let's Encrypt R10",
+      status: 'FIXTURE',
+      signals: [
+        {
+          key: 'confusable_homoglyph',
+          label: 'CONFUSABLE + LOGIN LURE',
+          points: 38,
+          evidence: `${homoglyphDomain}`,
+          provenance: 'lexical',
+        },
+        {
+          key: 'fresh_registration_7d',
+          label: 'AGE 4D',
+          points: 26,
+          evidence: 'RDAP',
+          provenance: 'rdap',
+        },
+        {
+          key: 'active_tls_mx',
+          label: 'TLS + MX',
+          points: 24,
+          evidence: "Let's Encrypt R10",
+          provenance: 'tls',
+        },
+      ],
+      summary: `Credential lookalike targeting ${brand}.`,
+    },
+    {
+      domain: `${stem}-verify.net`,
+      tier: 'HIGH',
+      score: 74,
+      similarity: 81,
+      mutationType: 'Verification Lure',
+      family: 'combosquat',
+      technique: 'Verification keyword combosquat',
+      ip: '45.142.212.90',
+      asn: 'AS24940',
+      org: 'Hetzner Online GmbH',
+      country: 'DE',
+      registrar: 'Hostinger Operations, UAB',
+      ageDays: 19,
+      mx: [],
+      tlsIssuer: "Let's Encrypt E5",
+      status: 'DRIFT DETECTED',
+      signals: [
+        {
+          key: 'verify_lure',
+          label: 'VERIFY LURE',
+          points: 34,
+          evidence: `${stem}-verify.net`,
+          provenance: 'lexical',
+        },
+        {
+          key: 'infra_drift',
+          label: 'DNS + TLS DRIFT',
+          points: 40,
+          evidence: '45.142.212.90 (DE)',
+          provenance: 'dns',
+        },
+      ],
+      summary: `Staging lookalike with active A and TLS.`,
+    },
+    {
+      domain: `portal-${stem}.co`,
+      tier: 'HIGH',
+      score: 66,
+      similarity: 74,
+      mutationType: 'Prefix + TLD Swap',
+      family: 'tld_combo',
+      technique: 'Portal prefix + .co TLD substitution',
+      ip: '172.104.140.22',
+      asn: 'AS63949',
+      org: 'Akamai Connected Cloud',
+      country: 'GB',
+      registrar: 'GoDaddy.com, LLC',
+      ageDays: 43,
+      mx: [`10 mail.portal-${stem}.co`],
+      tlsIssuer: 'Sectigo RSA Domain Validation CA',
+      status: 'FIXTURE',
+      signals: [
+        {
+          key: 'portal_tld_swap',
+          label: 'PORTAL + .CO TLD',
+          points: 36,
+          evidence: `portal-${stem}.co`,
+          provenance: 'lexical',
+        },
+        {
+          key: 'mail_host_mx',
+          label: 'MX ROUTE',
+          points: 30,
+          evidence: `mail.portal-${stem}.co`,
+          provenance: 'dns',
+        },
+      ],
+      summary: `Portal lookalike with MX.`,
+    },
+    {
+      domain: `${stem}-support.org`,
+      tier: 'WATCH',
+      score: 56,
+      similarity: 70,
+      mutationType: 'Support Lure',
+      family: 'combosquat',
+      technique: 'Support desk lure on .org TLD',
+      ip: '13.228.194.15',
+      asn: 'AS16509',
+      org: 'Amazon.com, Inc.',
+      country: 'SG',
+      registrar: 'Porkbun LLC',
+      ageDays: 64,
+      mx: [],
+      tlsIssuer: 'Amazon RSA 2048 M02',
+      status: 'FIXTURE',
+      signals: [
+        {
+          key: 'support_keyword',
+          label: 'SUPPORT LURE',
+          points: 32,
+          evidence: `${stem}-support.org`,
+          provenance: 'lexical',
+        },
+        {
+          key: 'cloud_edge',
+          label: 'CLOUD COMPUTE',
+          points: 24,
+          evidence: 'AS16509 SG',
+          provenance: 'rdap',
+        },
+      ],
+      summary: `Support-themed domain.`,
+    },
+    {
+      domain: `${stem}-billing.io`,
+      tier: 'WATCH',
+      score: 52,
+      similarity: 68,
+      mutationType: 'Billing Lure',
+      family: 'combosquat',
+      technique: 'Billing keyword on shared reverse-proxy ASN',
+      ip: '104.21.48.112',
+      asn: 'AS13335',
+      org: 'Cloudflare, Inc.',
+      country: 'US',
+      registrar: 'Namecheap, Inc.',
+      ageDays: 9,
+      mx: [],
+      tlsIssuer: "Let's Encrypt R10",
+      status: 'FIXTURE',
+      signals: [
+        {
+          key: 'shared_edge_asn',
+          label: 'SHARED EDGE AS13335',
+          points: 30,
+          evidence: '104.21.48.112 (AS13335)',
+          provenance: 'rdap',
+        },
+        {
+          key: 'billing_lure',
+          label: 'BILLING LURE',
+          points: 22,
+          evidence: `${stem}-billing.io`,
+          provenance: 'lexical',
+        },
+      ],
+      summary: `Billing lookalike sharing edge IP.`,
+    },
+    {
+      domain: typoRepeat,
+      tier: 'LOW',
+      score: 18,
+      similarity: 91,
+      mutationType: 'Char Repeat',
+      family: 'typosquat',
+      technique: 'Single-character duplication typo',
+      ip: '',
+      asn: null as unknown as string,
+      org: '',
+      country: '',
+      registrar: '',
+      ageDays: null,
+      mx: [],
+      tlsIssuer: null,
+      status: 'UNRESOLVED',
+      signals: [
+        {
+          key: 'typo_edit_1',
+          label: 'TYPO EDIT-1',
+          points: 18,
+          evidence: `NXDOMAIN`,
+          provenance: 'lexical',
+        },
+      ],
+      summary: `Unresolved typo permutation.`,
+    },
+  ];
+
+  const nowIso = new Date().toISOString();
+  return specs.map((s) => ({
+    brand,
+    domain: s.domain,
+    candidate: {
+      domain: s.domain,
+      ascii_form: s.domain,
+      registrable: s.domain,
+      family: s.family,
+      rule: s.family,
+      technique: s.technique,
+      importance: s.tier === 'CRITICAL' ? 'Critical' : s.tier === 'HIGH' ? 'High' : 'Medium',
+      weight: s.score,
+      provenance: { generator: 'preview_permutation_fallback' },
+    },
+    facts: s.ip
+      ? {
+          a_records: [s.ip],
+          aaaa_records: [],
+          mx_records: s.mx,
+          ns_records: [`ns1.${stem}-edge.net`, `ns2.${stem}-edge.net`],
+          spf: s.mx.length > 0 ? `v=spf1 ip4:${s.ip} -all` : null,
+          dmarc: null,
+          created_days_ago: s.ageDays,
+          registrar: s.registrar,
+          asn: s.asn,
+          asn_org: s.org,
+          country: s.country,
+          region: s.country,
+          netblock: `${s.ip.split('.').slice(0, 3).join('.')}.0/24`,
+          infra_role: 'Simulated Edge / VPS Host',
+          rdns: null,
+          abuse_contact: 'abuse@example.net',
+          past_ips: [],
+          tls_issuer: s.tlsIssuer,
+          tls_subject: `CN=${s.domain}`,
+          tls_sans: [s.domain],
+          tls_not_before: nowIso,
+          tls_not_after: nowIso,
+          tls_fingerprint: '4E:9A:12:08:7C:B1:33:F0',
+          tls_observed_at: nowIso,
+          source: 'OFFLINE FIXTURE',
+          dns_status: 'fixture',
+          observed_at: nowIso,
+        }
+      : null,
+    signals: s.signals,
+    tier: s.tier,
+    score: s.score,
+    similarity_pct: s.similarity,
+    mutation_type: s.mutationType,
+    status: s.status,
+    osint: { intel: [], links: {} },
+    osint_matrix: { sections: [], conclusions: {} },
+    timeline: [],
+    dna: null,
+    drift: s.status === 'DRIFT DETECTED',
+    drift_data: null,
+    inspection: null,
+    confidence_score: s.ip ? 78 : 54,
+    confidence_level: s.ip ? 'MEDIUM' : 'LOW',
+    confidence_factors: ['Simulated preview telemetry (offline fallback)'],
+    confidence_missing: ['Live backend scan session not active'],
+    business_impact: {
+      impact_level: s.tier === 'CRITICAL' ? 'HIGH' : s.tier === 'HIGH' ? 'MEDIUM' : 'LOW',
+      harm_categories: ['Brand Impersonation'],
+      financial_exposure_level: s.tier === 'CRITICAL' ? 'HIGH' : 'MEDIUM',
+      reputation_damage_potential: s.tier === 'LOW' ? 'LOW' : 'HIGH',
+      affected_stakeholders: ['Security Operations'],
+      recommended_remediation: ['Review DNS registration and monitor certificate issuance'],
+      summary: s.summary,
+    },
+    signal_total: s.score,
+    score_capped: false,
+    initial_score: s.score,
+    initial_tier: s.tier,
+    initial_signals: null,
+  }));
+}
+
+const COUNTRY_GEO_COORDS: Record<string, { name: string; coords: [number, number] }> = {
+  US: { name: 'United States', coords: [0.228, 0.289] },
+  CA: { name: 'Canada', coords: [0.215, 0.205] },
+  BR: { name: 'Brazil', coords: [0.345, 0.565] },
+  GB: { name: 'United Kingdom', coords: [0.495, 0.200] },
+  NL: { name: 'Netherlands', coords: [0.514, 0.210] },
+  FR: { name: 'France', coords: [0.506, 0.242] },
+  DE: { name: 'Germany', coords: [0.529, 0.216] },
+  RU: { name: 'Russia', coords: [0.655, 0.165] },
+  SG: { name: 'Singapore', coords: [0.788, 0.493] },
+  JP: { name: 'Japan', coords: [0.885, 0.305] },
+  AU: { name: 'Australia', coords: [0.875, 0.695] },
+};
+
+function deriveGeoFromFindings(findings: FindingDto[]): GeoPointDto[] {
+  const buckets = new Map<string, GeoPointDto>();
+  for (const f of findings) {
+    const code = (f.facts?.country || '').toUpperCase();
+    const meta = COUNTRY_GEO_COORDS[code];
+    if (!meta) continue;
+    let entry = buckets.get(code);
+    if (!entry) {
+      entry = {
+        code,
+        name: meta.name,
+        coords: meta.coords,
+        count: 0,
+        threats: 0,
+        asns: [],
+        domains: [],
+      };
+      buckets.set(code, entry);
+    }
+    entry.count += 1;
+    if (f.tier === 'CRITICAL' || f.tier === 'HIGH') {
+      entry.threats += 1;
+    }
+    const asnLabel = f.facts?.asn
+      ? `${f.facts.asn}${f.facts.asn_org ? ` ${f.facts.asn_org}` : ''}`
+      : '';
+    if (asnLabel && !entry.asns.includes(asnLabel)) entry.asns.push(asnLabel);
+    if (!entry.domains.includes(f.domain)) entry.domains.push(f.domain);
+  }
+  return Array.from(buckets.values());
+}
+
+function generatePreviewScanResults(
+  brand: string,
+  scanPass: 1 | 2,
+  online: boolean,
+  inspect: boolean
+): ScanResultsDto {
+  if (brand === 'example.com') {
+    return {
+      ...DEMO_EXAMPLE_SCAN,
+      scan_id: 'preview-example-com',
+      brand,
+      scan_pass: scanPass,
+      online_enrich: online,
+      inspect_websites: inspect,
+    };
+  }
+
+  const findings = buildSimulatedFindings(brand);
+  const tiers: Record<Tier, number> = {
+    CRITICAL: 0,
+    HIGH: 0,
+    WATCH: 0,
+    LOW: 0,
+  };
+  for (const f of findings) {
+    tiers[f.tier] += 1;
+  }
+
+  const primaryClusterLead = findings[0]?.domain ?? '';
+  const sharedBillingNode = findings.find((f) => f.domain.endsWith('-billing.io'))?.domain ?? '';
+
+  return {
+    scan_id: `preview-${brand.replace(/[^a-z0-9]/gi, '-')}`,
+    brand,
+    scan_pass: scanPass,
+    online_enrich: online,
+    inspect_websites: inspect,
+    generated: findings.length,
+    tiers,
+    impact: {
+      harm_category: 'Credential Harvesting & Brand Impersonation (Preview Telemetry)',
+      triage_hours: 6,
+      exposure_low: '$80K',
+      exposure_high: '$420K',
+      defensive_cost: '$2.4K',
+      note: 'Simulated preview telemetry generated locally while backend scan API is unavailable.',
+    },
+    geo: deriveGeoFromFindings(findings),
+    clusters:
+      primaryClusterLead && sharedBillingNode
+        ? [
+            {
+              ip: '104.21.48.112',
+              ips: ['104.21.48.112'],
+              asn: 'AS13335',
+              org: 'Cloudflare, Inc.',
+              country: 'US',
+              role: 'CDN / Reverse Proxy',
+              members: [],
+              threats: 2,
+              highest_severity: 'CRITICAL',
+              confidence: 88,
+              core_confidence: 91,
+              relationship_level: 'Shared Edge Infrastructure',
+              caveat: 'Simulated cluster correlation.',
+              evidence: [],
+              edges: [
+                {
+                  from: primaryClusterLead,
+                  to: sharedBillingNode,
+                  indicator: 'ip',
+                  value: '104.21.48.112',
+                  weight: 30,
+                  strength: 'strong',
+                  provenance: 'rdap',
+                },
+              ],
+              cores: [],
+              bridges: [],
+              cohesion: {
+                confidence: 86,
+                level: 'HIGH',
+                method: 'shared-indicator',
+                core_count: 1,
+                bridge_count: 0,
+                bottleneck_strength: 0,
+              },
+              data_source: 'fixture',
+            },
+          ]
+        : [],
+    findings,
+    completed_at: new Date().toISOString(),
+  };
+}
+
+interface EditionTier {
+  id: string;
   index: string;
-  key: 'generation' | 'resolution' | 'correlation' | 'assessment';
-  navLabel: string;
+  name: string;
+  scopeTag: string;
+  ctaLabel: string;
+  featured?: boolean;
+}
+
+interface CapabilityItem {
+  num: string;
   title: string;
   summary: string;
-  inputLabel: string;
-  inputValue: string;
-  inputDetail: string;
-  outputs: readonly PipelineTransformOutput[];
+  scope: string;
 }
 
-const PIPELINE_STAGES: readonly PipelineStageSpec[] = [
+const CAPABILITIES: CapabilityItem[] = [
+  {
+    num: '01',
+    title: 'Lookalike Discovery',
+    summary: 'Homoglyphs · Typosquats · Bit-flips · TLD swaps',
+    scope: '17 vectors',
+  },
+  {
+    num: '02',
+    title: 'Evidence-Weighted Scoring',
+    summary: 'DNS A/AAAA · RDAP age · MX · TLS leaf',
+    scope: 'Signal weights',
+  },
+  {
+    num: '03',
+    title: 'State & Drift Diffing',
+    summary: 'IP pivots · NS shifts · Cert renewals',
+    scope: 'State delta',
+  },
+  {
+    num: '04',
+    title: 'Takedown Dossier',
+    summary: 'Registrar contacts · ASN clusters · STIX 2.1',
+    scope: 'JSON / STIX',
+  },
+];
+
+const EDITION_TIERS: EditionTier[] = [
+  {
+    id: 'growth',
+    index: '01',
+    name: 'Brand Watch',
+    scopeTag: '1 domain · Daily pulse',
+    ctaLabel: 'Run Scan',
+  },
+  {
+    id: 'enterprise',
+    index: '02',
+    name: 'Security Team',
+    scopeTag: '10 domains · Live DNS & dossier',
+    ctaLabel: 'Run Scan',
+    featured: true,
+  },
+  {
+    id: 'consortium',
+    index: '03',
+    name: 'Organization Workspace',
+    scopeTag: 'Unlimited · SSO, API & SIEM',
+    ctaLabel: 'Request Access',
+  },
+];
+
+interface EvidenceStageDescriptor {
+  index: string;
+  stageKey: 'permutations' | 'resolution' | 'scoring' | 'dossier';
+  navLabel: string;
+  title: string;
+  tokens: readonly [string, string, string];
+  accentHex: string;
+}
+
+const EA_STAGES: readonly EvidenceStageDescriptor[] = [
   {
     index: '01',
-    key: 'generation',
-    navLabel: 'Candidate Generation',
-    title: '01 Candidate Generation',
-    summary:
-      'Decompose the target domain into confusable homoglyphs, keyboard typosquats, bit-flips, and TLD swaps.',
-    inputLabel: 'TARGET DOMAIN INPUT',
-    inputValue: 'example.com',
-    inputDetail: 'Normalized label · ASCII + UTS #46 IDN Unicode mapping',
-    outputs: [
-      {
-        label: 'Homoglyph (l -> 1)',
-        value: 'examp1e.com',
-        tag: 'CONFUSABLE',
-        accent: 'cyan',
-      },
-      {
-        label: 'Visual digraph (m -> rn)',
-        value: 'exarnple.com',
-        tag: 'DIGRAPH',
-        accent: 'cyan',
-      },
-      {
-        label: 'Cyrillic homograph (e -> е)',
-        value: 'еxample.com (xn--xample-e1a.com)',
-        tag: 'IDN',
-        accent: 'cyan',
-      },
-      {
-        label: 'TLD & bit-flip variants',
-        value: 'example.co · exampme.com',
-        tag: 'LEXICAL',
-        accent: 'neutral',
-      },
-    ],
+    stageKey: 'permutations',
+    navLabel: 'Permutations',
+    title: 'PERMUTATION ENGINE',
+    tokens: ['17 VECTORS', 'HOMOGLYPHS', 'TLD SWAPS'],
+    accentHex: '#38bdf8',
   },
   {
     index: '02',
-    key: 'resolution',
-    navLabel: 'Public-Record Resolution',
-    title: '02 Public-Record Resolution',
-    summary:
-      'Query live DNS A/AAAA/MX/NS records, RDAP registration timestamps, and TLS leaf certificates.',
-    inputLabel: 'CANDIDATE TO VERIFY',
-    inputValue: 'examp1e.com',
-    inputDetail: 'Authenticated protocol probes · zero synthetic substitution',
-    outputs: [
-      {
-        label: 'DNS A / MX',
-        value: '185.199.108.153 · MX mail.examp1e.com',
-        tag: 'DNS LIVE',
-        accent: 'cyan',
-      },
-      {
-        label: 'RDAP creation age',
-        value: 'Registered 4 days ago · Namecheap',
-        tag: 'AGE <30D',
-        accent: 'amber',
-      },
-      {
-        label: 'TLS certificate leaf',
-        value: "Let's Encrypt E5 · SAN examp1e.com",
-        tag: 'TLS ACTIVE',
-        accent: 'cyan',
-      },
-      {
-        label: 'DMARC posture',
-        value: 'SPF permissive · no DMARC reject policy',
-        tag: 'MAIL RISK',
-        accent: 'amber',
-      },
-    ],
+    stageKey: 'resolution',
+    navLabel: 'Resolution',
+    title: 'LIVE RESOLUTION',
+    tokens: ['DNS A/AAAA', 'RDAP AGE', 'TLS CERT'],
+    accentHex: '#38bdf8',
   },
   {
     index: '03',
-    key: 'correlation',
-    navLabel: 'Infrastructure Correlation',
-    title: '03 Infrastructure Correlation',
-    summary:
-      'Pivot across IPv4/IPv6 addresses, ASNs, and authoritative nameservers to uncover shared operator clusters.',
-    inputLabel: 'INFRASTRUCTURE PIVOTS',
-    inputValue: '185.199.108.153 · AS20940',
-    inputDetail: 'Multi-record graph linking co-hosted lookalike domains',
-    outputs: [
-      {
-        label: 'Shared origin IP cluster',
-        value: 'examp1e.com + example-verify.net',
-        tag: '2 LINKED',
-        accent: 'amber',
-      },
-      {
-        label: 'Shared authoritative NS',
-        value: 'ns1.offshore-host.net · 3 domains',
-        tag: 'NS PIVOT',
-        accent: 'cyan',
-      },
-      {
-        label: 'Autonomous system & netblock',
-        value: 'AS20940 · 185.199.108.0/24',
-        tag: 'ASN',
-        accent: 'neutral',
-      },
-      {
-        label: 'Baseline state drift',
-        value: 'A record & TLS leaf rotated in last 48h',
-        tag: 'DRIFT',
-        accent: 'amber',
-      },
-    ],
+    stageKey: 'scoring',
+    navLabel: 'Scoring',
+    title: 'SIGNAL WEIGHTING',
+    tokens: ['ASN GRAPH', 'MX / SPF', 'RISK SCORE'],
+    accentHex: '#f59e0b',
   },
   {
     index: '04',
-    key: 'assessment',
-    navLabel: 'Evidence Assessment',
-    title: '04 Evidence Assessment',
-    summary:
-      'Compute additive deterministic signal scores and package verifiable records for STIX 2.1 or registrar takedowns.',
-    inputLabel: 'VERIFIED PROTOCOL SIGNALS',
-    inputValue: 'domain age +24 · MX +12 · TLS leaf +8',
-    inputDetail: 'Auditable arithmetic · every point traces to a recorded artifact',
-    outputs: [
-      {
-        label: 'Deterministic signal total',
-        value: '44 / 100 · WATCH (88 CRITICAL with login lure)',
-        tag: 'ADDITIVE',
-        accent: 'amber',
-      },
-      {
-        label: 'Provenance classification',
-        value: 'LIVE PUBLIC · timestamped observation ledger',
-        tag: 'VERIFIED',
-        accent: 'cyan',
-      },
-      {
-        label: 'Threat intel exchange',
-        value: 'STIX 2.1 Indicator + Infrastructure JSON',
-        tag: 'STIX 2.1',
-        accent: 'cyan',
-      },
-      {
-        label: 'Registrar abuse package',
-        value: 'Structured DNS/RDAP/TLS abuse notice',
-        tag: 'TAKEDOWN',
-        accent: 'neutral',
-      },
-    ],
+    stageKey: 'dossier',
+    navLabel: 'Dossier',
+    title: 'EVIDENCE LOCK',
+    tokens: ['REGISTRAR', 'CSV / STIX', 'ABUSE PKG'],
+    accentHex: '#38bdf8',
   },
 ];
 
-interface ScoringRuleItem {
-  id: string;
-  signal: string;
-  evidence: string;
-  points: number;
-  defaultEnabled: boolean;
+const MARBLE_BUST_CDN_URL =
+  'https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/marble_bust_01/marble_bust_01_1k.gltf';
+
+function createEaContactShadowTexture(): THREE.CanvasTexture | null {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const grad = ctx.createRadialGradient(
+    size * 0.5,
+    size * 0.5,
+    size * 0.08,
+    size * 0.5,
+    size * 0.5,
+    size * 0.5
+  );
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.92)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.45)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
 }
 
-const SCORING_RULES: readonly ScoringRuleItem[] = [
-  {
-    id: 'domain-age',
-    signal: 'domain age (< 30 days)',
-    evidence: 'RDAP created_at within 30-day window',
-    points: 24,
-    defaultEnabled: true,
-  },
-  {
-    id: 'mx-present',
-    signal: 'MX present',
-    evidence: 'Active MX priority 10 mail exchange without DMARC',
-    points: 12,
-    defaultEnabled: true,
-  },
-  {
-    id: 'tls-leaf',
-    signal: 'TLS leaf',
-    evidence: 'Valid X.509 leaf SAN issued for lookalike host',
-    points: 8,
-    defaultEnabled: true,
-  },
-  {
-    id: 'credential-lure',
-    signal: 'credential login form',
-    evidence: 'HTTP inspection observed password input targeting brand',
-    points: 44,
-    defaultEnabled: false,
-  },
-];
+function buildProceduralObsidianBust(
+  primaryMat: THREE.Material,
+  wireMat: THREE.Material
+): {
+  primaryGroup: THREE.Group;
+  geometries: THREE.BufferGeometry[];
+} {
+  const geometries: THREE.BufferGeometry[] = [];
 
-const STIX_SAMPLE_JSON = `{
-  "type": "bundle",
-  "id": "bundle--6f8b3c2a-9c41-4e7a-a8e2-202611290400",
-  "objects": [
-    {
-      "type": "indicator",
-      "spec_version": "2.1",
-      "id": "indicator--8d4e1f9b-2a10-4a8e-9c12-119044120001",
-      "name": "Lookalike domain examp1e.com targeting example.com",
-      "pattern": "[domain-name:value = 'examp1e.com']",
-      "pattern_type": "stix",
-      "valid_from": "2026-11-29T04:00:00Z",
-      "confidence": 82,
-      "labels": ["brand-impersonation", "homoglyph-l-to-1"],
-      "extensions": {
-        "x-proteus-score": {
-          "total": 44,
-          "tier": "WATCH",
-          "weights": {
-            "domain_age_lt_30d": 24,
-            "mx_present": 12,
-            "tls_leaf_observed": 8
-          }
+  // Draped classical chest & shoulders profile
+  const torsoPts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.38, 0.0),
+    new THREE.Vector2(0.42, 0.16),
+    new THREE.Vector2(0.32, 0.34),
+    new THREE.Vector2(0.78, 0.58),
+    new THREE.Vector2(0.98, 0.92),
+    new THREE.Vector2(0.92, 1.32),
+    new THREE.Vector2(0.54, 1.56),
+    new THREE.Vector2(0.27, 1.68),
+    new THREE.Vector2(0.0, 1.7),
+  ];
+  const torsoGeo = new THREE.LatheGeometry(torsoPts, 28);
+  torsoGeo.scale(1.06, 1.0, 0.64);
+  torsoGeo.computeVertexNormals();
+  geometries.push(torsoGeo);
+
+  // Sculpted neck & classical cranium profile
+  const headPts = [
+    new THREE.Vector2(0.0, 1.62),
+    new THREE.Vector2(0.24, 1.66),
+    new THREE.Vector2(0.21, 1.88),
+    new THREE.Vector2(0.26, 2.04),
+    new THREE.Vector2(0.34, 2.24),
+    new THREE.Vector2(0.38, 2.52),
+    new THREE.Vector2(0.35, 2.82),
+    new THREE.Vector2(0.22, 3.04),
+    new THREE.Vector2(0.0, 3.12),
+  ];
+  const headGeo = new THREE.LatheGeometry(headPts, 28);
+  headGeo.scale(0.92, 1.0, 1.08);
+  headGeo.computeVertexNormals();
+  geometries.push(headGeo);
+
+  // Carved brow & nasal bridge relief
+  const ridgeShape = new THREE.Shape();
+  ridgeShape.moveTo(-0.08, 0.0);
+  ridgeShape.lineTo(0.08, 0.0);
+  ridgeShape.lineTo(0.055, 0.42);
+  ridgeShape.lineTo(0.14, 0.54);
+  ridgeShape.lineTo(-0.14, 0.54);
+  ridgeShape.lineTo(-0.055, 0.42);
+  ridgeShape.closePath();
+  const ridgeGeo = new THREE.ExtrudeGeometry(ridgeShape, {
+    depth: 0.12,
+    bevelEnabled: true,
+    bevelThickness: 0.032,
+    bevelSize: 0.026,
+    bevelSegments: 2,
+  });
+  ridgeGeo.computeVertexNormals();
+  geometries.push(ridgeGeo);
+
+  const primaryGroup = new THREE.Group();
+  const torso = new THREE.Mesh(torsoGeo, primaryMat);
+  const head = new THREE.Mesh(headGeo, primaryMat);
+  const ridge = new THREE.Mesh(ridgeGeo, primaryMat);
+  ridge.position.set(0, 2.16, 0.28);
+  ridge.rotation.x = -0.06;
+
+  // Tight surface-hugging triangulated wireframe overlay (shares exact surface geometries)
+  const torsoWire = new THREE.Mesh(torsoGeo, wireMat);
+  torsoWire.renderOrder = 2;
+  const headWire = new THREE.Mesh(headGeo, wireMat);
+  headWire.renderOrder = 2;
+  const ridgeWire = new THREE.Mesh(ridgeGeo, wireMat);
+  ridgeWire.position.copy(ridge.position);
+  ridgeWire.rotation.copy(ridge.rotation);
+  ridgeWire.renderOrder = 2;
+
+  primaryGroup.add(torso, head, ridge, torsoWire, headWire, ridgeWire);
+
+  return {
+    primaryGroup,
+    geometries,
+  };
+}
+
+function createEvidenceArchitectureScene(
+  mountEl: HTMLElement,
+  initialStage = 0,
+  initialCalloutVisible = false
+): { setStage: (idx: number, calloutVisible?: boolean) => void; dispose: () => void } | null {
+  const width = Math.max(mountEl.clientWidth, 320);
+  const height = Math.max(mountEl.clientHeight, 320);
+
+  let renderer: THREE.WebGLRenderer;
+  let isSoftwareGl = false;
+  try {
+    const probeCanvas = document.createElement('canvas');
+    const probeGl =
+      probeCanvas.getContext('webgl2') ||
+      probeCanvas.getContext('webgl') ||
+      probeCanvas.getContext('experimental-webgl');
+    if (probeGl && typeof (probeGl as WebGLRenderingContext).getParameter === 'function') {
+      const dbg = (probeGl as WebGLRenderingContext).getExtension('WEBGL_debug_renderer_info');
+      const rendererStr = dbg
+        ? String((probeGl as WebGLRenderingContext).getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '')
+        : String((probeGl as WebGLRenderingContext).getParameter((probeGl as WebGLRenderingContext).RENDERER) || '');
+      isSoftwareGl = /swiftshader|llvmpipe|software|basic render|mesa offscreen/i.test(rendererStr);
+      (probeGl as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
+    }
+    renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    return null;
+  }
+
+  const dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(width, height, false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.display = 'block';
+  mountEl.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07080a);
+  scene.fog = new THREE.FogExp2(0x07080a, 0.044);
+
+  const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
+  camera.position.set(0, 0.48, 6.25);
+  const _lookAtTarget = new THREE.Vector3(0, 0.12, 0);
+  camera.lookAt(_lookAtTarget);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const roomEnv = new RoomEnvironment();
+  const envTarget = pmrem.fromScene(roomEnv, 0.04);
+  roomEnv.dispose();
+  pmrem.dispose();
+  scene.environment = envTarget.texture;
+  scene.environmentIntensity = 0.54;
+
+  // Hero-Matched Volumetric Obsidian & Sky-Cyan / Amber Shader Backdrop
+  const eaBackdropPointer = new THREE.Vector2(0.5, 0.5);
+  const eaBackdropGeo = new THREE.PlaneGeometry(2, 2);
+  const eaBackdropMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uAspect: { value: width / Math.max(1, height) },
+      uPointer: { value: eaBackdropPointer },
+      uFocalX: { value: 0 },
+      uAmberMix: { value: initialStage === 2 ? 1 : 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.999, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uAspect;
+      uniform vec2 uPointer;
+      uniform float uFocalX;
+      uniform float uAmberMix;
+      varying vec2 vUv;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      void main() {
+        vec2 st = (vUv - 0.5) * vec2(uAspect, 1.0);
+        vec2 ptr = (uPointer - 0.5) * vec2(uAspect, 1.0);
+
+        vec2 lightCenter = vec2(uFocalX * 0.14, 0.04) + ptr * 0.08;
+        vec2 delta = (st - lightCenter) * vec2(0.84, 1.15);
+        float dist = length(delta);
+        float breath = 1.0 + sin(uTime * 0.42) * 0.032;
+
+        float volumetric = exp(-(dist * dist) * (4.1 / breath));
+        float coreHalo = exp(-(dist * dist) * 12.5);
+
+        vec3 obsidian = vec3(0.02745, 0.03137, 0.03922);  // #07080A
+        vec3 focalDeep = vec3(0.03922, 0.09020, 0.13333); // #0A1722
+        vec3 skyCyan = vec3(0.21961, 0.74118, 0.97255);   // #38BDF8
+        vec3 amberRim = vec3(0.96078, 0.61961, 0.04314);  // #F59E0B
+
+        vec3 col = mix(obsidian, focalDeep, volumetric * 0.52);
+        vec3 primaryGlow = mix(skyCyan, amberRim, uAmberMix * 0.68);
+        col += primaryGlow * (coreHalo * 0.062 + volumetric * 0.024);
+        col += amberRim * (exp(-length(st - vec2(0.32 * uAspect, -0.22)) * 2.4) * 0.018);
+
+        float edgeMask = smoothstep(0.02, 0.26, vUv.y) * smoothstep(0.98, 0.74, vUv.y);
+        col = mix(obsidian, col, edgeMask);
+
+        float dither = (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
+        gl_FragColor = vec4(col + dither, 1.0);
+      }
+    `,
+    depthWrite: false,
+    depthTest: false,
+    transparent: false,
+  });
+  const eaBackdropMesh = new THREE.Mesh(eaBackdropGeo, eaBackdropMat);
+  eaBackdropMesh.frustumCulled = false;
+  eaBackdropMesh.renderOrder = -20;
+  scene.add(eaBackdropMesh);
+
+  // Dramatic Hero-Matched Rim Rig (#38BDF8 sky-cyan + #F59E0B restrained amber edge rim)
+  const hemiFill = new THREE.HemisphereLight(0x93c5fd, 0x07080a, 0.24);
+  const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
+  keyLight.position.set(2.4, 5.4, 4.8);
+  const cyanRim = new THREE.DirectionalLight(0x38bdf8, 4.6);
+  cyanRim.position.set(-5.6, 2.2, -1.6);
+  const amberRim = new THREE.DirectionalLight(0xf59e0b, 2.4);
+  amberRim.position.set(5.4, 1.6, -1.9);
+  const scanBounce = new THREE.PointLight(0x38bdf8, 1.8, 8.6, 1.55);
+  scanBounce.position.set(0, 0.25, 1.9);
+  scene.add(hemiFill, keyLight, cyanRim, amberRim, scanBounce);
+
+  const stageGroup = new THREE.Group();
+  stageGroup.position.set(0, -0.1, 0);
+  scene.add(stageGroup);
+
+  // Dark Matte Obsidian Plinth & Grounding Shadow (Zero stray rings, zero ghost bust)
+  const plinthMat = new THREE.MeshPhysicalMaterial({
+    color: 0x080b10,
+    metalness: 0.72,
+    roughness: 0.32,
+    clearcoat: 0.68,
+    clearcoatRoughness: 0.22,
+  });
+  const plinthBaseGeo = new THREE.CylinderGeometry(1.72, 1.94, 0.26, 8);
+  const plinthUpperGeo = new THREE.CylinderGeometry(1.18, 1.32, 0.22, 8);
+  const plinthBase = new THREE.Mesh(plinthBaseGeo, plinthMat);
+  plinthBase.position.y = -1.78;
+  plinthBase.rotation.y = Math.PI / 8;
+  const plinthUpper = new THREE.Mesh(plinthUpperGeo, plinthMat);
+  plinthUpper.position.y = -1.56;
+  plinthUpper.rotation.y = Math.PI / 8;
+
+  const contactShadowTex = createEaContactShadowTexture();
+  const contactShadowGeo = new THREE.PlaneGeometry(6.8, 6.8);
+  const contactShadowMat = contactShadowTex
+    ? new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false,
+      })
+    : null;
+  let contactShadowMesh: THREE.Mesh | null = null;
+  if (contactShadowMat) {
+    contactShadowMesh = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+    contactShadowMesh.rotation.x = -Math.PI / 2;
+    contactShadowMesh.position.y = -1.91;
+    stageGroup.add(contactShadowMesh);
+  }
+  stageGroup.add(plinthBase, plinthUpper);
+
+  // Primary Carved Obsidian Sculpture + Tight Surface-Hugging Triangulated Wireframe (Zero outer cage)
+  const primaryHost = new THREE.Group();
+  primaryHost.position.set(0, -1.45, 0);
+  stageGroup.add(primaryHost);
+
+  const obsidianBustMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0a0d13,
+    metalness: 0.28,
+    roughness: 0.3,
+    clearcoat: 0.68,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.08,
+  });
+
+  const bustWireMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+
+  const fallbackBust = buildProceduralObsidianBust(obsidianBustMat, bustWireMat);
+  primaryHost.add(fallbackBust.primaryGroup);
+  let fallbackActive = true;
+
+  // Grounded Architectural Reactive Lattice Wave (Reusing Hero Wave Motif Under Plinth)
+  const EA_WAVE_COLS = isSoftwareGl ? 24 : 44;
+  const EA_WAVE_ROWS = isSoftwareGl ? 10 : 16;
+  const eaWaveCount = EA_WAVE_COLS * EA_WAVE_ROWS;
+  const eaWavePositions = new Float32Array(eaWaveCount * 3);
+  const eaWaveColors = new Float32Array(eaWaveCount * 3);
+  const eaWaveBaseXZ = new Float32Array(eaWaveCount * 2);
+
+  for (let r = 0; r < EA_WAVE_ROWS; r++) {
+    const rz = r / (EA_WAVE_ROWS - 1);
+    const zPos = 2.9 - rz * 8.6;
+    for (let c = 0; c < EA_WAVE_COLS; c++) {
+      const idx = r * EA_WAVE_COLS + c;
+      const rx = c / (EA_WAVE_COLS - 1) - 0.5;
+      const xPos = rx * 11.4;
+      eaWaveBaseXZ[idx * 2] = xPos;
+      eaWaveBaseXZ[idx * 2 + 1] = zPos;
+      eaWavePositions[idx * 3] = xPos;
+      eaWavePositions[idx * 3 + 1] = -1.94;
+      eaWavePositions[idx * 3 + 2] = zPos;
+      eaWaveColors[idx * 3] = 0.08;
+      eaWaveColors[idx * 3 + 1] = 0.36;
+      eaWaveColors[idx * 3 + 2] = 0.56;
+    }
+  }
+
+  const eaWaveGeo = new THREE.BufferGeometry();
+  const eaWavePosAttr = new THREE.BufferAttribute(eaWavePositions, 3);
+  eaWavePosAttr.setUsage(THREE.DynamicDrawUsage);
+  const eaWaveColAttr = new THREE.BufferAttribute(eaWaveColors, 3);
+  eaWaveColAttr.setUsage(THREE.DynamicDrawUsage);
+  eaWaveGeo.setAttribute('position', eaWavePosAttr);
+  eaWaveGeo.setAttribute('color', eaWaveColAttr);
+
+  const eaRowSegs = EA_WAVE_ROWS * (EA_WAVE_COLS - 1);
+  const eaColSegs = (EA_WAVE_ROWS - 1) * EA_WAVE_COLS;
+  const eaWaveIndices = new Uint16Array((eaRowSegs + eaColSegs) * 2);
+  let eaIdxPtr = 0;
+  for (let r = 0; r < EA_WAVE_ROWS; r++) {
+    const rowStart = r * EA_WAVE_COLS;
+    for (let c = 0; c < EA_WAVE_COLS - 1; c++) {
+      eaWaveIndices[eaIdxPtr++] = rowStart + c;
+      eaWaveIndices[eaIdxPtr++] = rowStart + c + 1;
+    }
+  }
+  for (let r = 0; r < EA_WAVE_ROWS - 1; r++) {
+    const rowStart = r * EA_WAVE_COLS;
+    const nextStart = (r + 1) * EA_WAVE_COLS;
+    for (let c = 0; c < EA_WAVE_COLS; c++) {
+      eaWaveIndices[eaIdxPtr++] = rowStart + c;
+      eaWaveIndices[eaIdxPtr++] = nextStart + c;
+    }
+  }
+  const eaWaveLineGeo = new THREE.BufferGeometry();
+  eaWaveLineGeo.setAttribute('position', eaWavePosAttr);
+  eaWaveLineGeo.setAttribute('color', eaWaveColAttr);
+  eaWaveLineGeo.setIndex(new THREE.BufferAttribute(eaWaveIndices, 1));
+
+  const eaWaveLineMat = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+  });
+  const eaWaveLines = new THREE.LineSegments(eaWaveLineGeo, eaWaveLineMat);
+  stageGroup.add(eaWaveLines);
+
+  const eaWavePointMat = new THREE.PointsMaterial({
+    size: 0.055,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.48,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+  const eaWavePoints = new THREE.Points(eaWaveGeo, eaWavePointMat);
+  stageGroup.add(eaWavePoints);
+
+  const updateEaWaveLattice = (
+    t: number,
+    focalX: number,
+    ptrX: number,
+    ptrY: number,
+    stageIdx: number
+  ) => {
+    const isPerm = stageIdx === 0;
+    const isRes = stageIdx === 1;
+    const isScore = stageIdx === 2;
+    const freqMul = isRes ? 1.55 : isPerm ? 1.15 : 0.92;
+    const amp = isScore ? 0.14 : isPerm ? 0.13 : isRes ? 0.11 : 0.085;
+    const ptrWorldX = ptrX * 2.8;
+    const ptrWorldZ = -1.2 + ptrY * 2.2;
+
+    for (let r = 0; r < EA_WAVE_ROWS; r++) {
+      const depthNorm = r / (EA_WAVE_ROWS - 1);
+      const depthFade = 1 - depthNorm * 0.45;
+      for (let c = 0; c < EA_WAVE_COLS; c++) {
+        const idx = r * EA_WAVE_COLS + c;
+        const x = eaWaveBaseXZ[idx * 2];
+        const z = eaWaveBaseXZ[idx * 2 + 1];
+        const normX = (c / (EA_WAVE_COLS - 1) - 0.5) * 2;
+        const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(normX), 1.95) * 0.92);
+
+        const distPlinth = Math.hypot(x - focalX, z);
+        const plinthSuppress = Math.min(1, Math.max(0.12, (distPlinth - 1.35) / 1.15));
+
+        const w1 = Math.sin(x * 1.25 * freqMul + t * 1.35) * amp;
+        const w2 = Math.cos(z * 1.45 * freqMul - t * 1.05 + x * 0.35) * amp * 0.8;
+        const radial = Math.sin(distPlinth * 2.2 - t * 2.4) * Math.exp(-distPlinth * 0.28) * amp * 0.9;
+
+        const ptrDx = x - ptrWorldX;
+        const ptrDz = z - ptrWorldZ;
+        const ptrProx = Math.exp(-(ptrDx * ptrDx + ptrDz * ptrDz) / 2.2);
+
+        eaWavePositions[idx * 3 + 1] = -1.94 + (w1 + w2 + radial + ptrProx * 0.11) * plinthSuppress;
+
+        const crest = Math.max(0, Math.min(1, 0.42 + (w1 + w2) * 3.2 + ptrProx * 0.65));
+        const intensity = (0.28 + crest * 0.68) * depthFade * edgeFade * (0.35 + 0.65 * plinthSuppress);
+
+        if (isScore) {
+          eaWaveColors[idx * 3] = (0.72 + crest * 0.26) * intensity;
+          eaWaveColors[idx * 3 + 1] = (0.28 + crest * 0.34) * intensity;
+          eaWaveColors[idx * 3 + 2] = (0.04 + crest * 0.08) * intensity;
+        } else {
+          eaWaveColors[idx * 3] = (0.04 + crest * 0.16) * intensity;
+          eaWaveColors[idx * 3 + 1] = (0.22 + crest * 0.54) * intensity;
+          eaWaveColors[idx * 3 + 2] = (0.38 + crest * 0.62) * intensity;
         }
       }
-    },
-    {
-      "type": "infrastructure",
-      "spec_version": "2.1",
-      "id": "infrastructure--1c7a5e2d-5b89-42f0-8a11-119044120002",
-      "name": "185.199.108.153 (AS20940)",
-      "infrastructure_types": ["hosting-malware", "phishing"]
     }
-  ]
-}`;
+    eaWavePosAttr.needsUpdate = true;
+    eaWaveColAttr.needsUpdate = true;
+  };
+  updateEaWaveLattice(0, 0, 0, 0, initialStage);
 
-const TAKEDOWN_SAMPLE_TXT = `TO: abuse@registrar.example
-SUBJECT: Urgent Brand Impersonation Takedown Request — examp1e.com (Targeting example.com)
+  // Track GLTF resources for clean disposal
+  const gltfGeometries: THREE.BufferGeometry[] = [];
+  const gltfMaterials: THREE.Material[] = [];
+  const gltfTextures: THREE.Texture[] = [];
 
-1. IMPERSONATING DOMAIN
-   Domain:          examp1e.com (Homoglyph substitution: l -> 1)
-   Target Brand:    example.com
-   Risk Assessment: 44 / 100 (domain age +24, MX present +12, TLS leaf +8)
+  const disposeObjectTextures = (mat: THREE.Material, keepA?: THREE.Texture | null, keepB?: THREE.Texture | null) => {
+    const m = mat as unknown as Record<string, unknown>;
+    const mapKeys = [
+      'map',
+      'normalMap',
+      'roughnessMap',
+      'metalnessMap',
+      'aoMap',
+      'emissiveMap',
+      'bumpMap',
+      'displacementMap',
+      'alphaMap',
+    ];
+    for (const key of mapKeys) {
+      const val = m[key];
+      if (val && val instanceof THREE.Texture) {
+        if (val !== keepA && val !== keepB) {
+          val.dispose();
+        }
+      }
+    }
+  };
 
-2. VERIFIED INFRASTRUCTURE EVIDENCE (OBSERVED 2026-11-29T04:00:00Z)
-   DNS A Record:    185.199.108.153 (AS20940)
-   MX Record:       10 mail.examp1e.com (no DMARC reject policy)
-   Nameservers:     ns1.offshore-host.net, ns2.offshore-host.net
-   RDAP Age:        4 days since registration
-   TLS Leaf SAN:    examp1e.com (Issuer: Let's Encrypt E5)
+  if (!isSoftwareGl) {
+    renderer.compile(scene, camera);
+  }
 
-3. REQUESTED ACTION
-   Suspend DNS resolution and investigate associated accounts sharing 185.199.108.153.`;
+  let activeStage = Math.max(0, Math.min(EA_STAGES.length - 1, initialStage));
+  let showCallout = initialCalloutVisible;
+  let curPrimaryX = 0;
+  let curPrimaryRotY = 0.18;
+  let curScanY = 0.25;
+  let curKeyIntensity = 1.35;
+  let curCyanIntensity = 4.6;
+  let curAmberBase = 2.6;
+  let curAmberR = 0.96;
+  let curAmberG = 0.62;
+  let curAmberB = 0.04;
+  let curClearcoat = 0.68;
+  let curRoughness = 0.3;
+  let curWireOpacity = 0.22;
+  let curWireR = 0.22;
+  let curWireG = 0.74;
+  let curWireB = 0.97;
+  let curAmberBackdropMix = initialStage === 2 ? 1 : 0;
+  let curCamX = 0;
+  let curCamY = 0.48;
+  let curCamZ = 6.25;
+  let curLookX = 0;
+  let curLookY = 0.12;
+  let curLookZ = 0;
 
-export function EvidenceArchitectureSection({
-  onOpenHowItWorks,
-}: EvidenceArchitectureSectionProps) {
+  let pointerX = 0;
+  let pointerY = 0;
+  let dragYaw = 0;
+  let dragPitch = 0;
+  let targetDragYaw = 0;
+  let targetDragPitch = 0;
+  let isDragging = false;
+  let lastClientX = 0;
+  let lastClientY = 0;
+  let elapsed = 0;
+  let rafId = 0;
+  let disposed = false;
+  let contextLost = false;
+  let isVisible = true;
+  let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
+  let reducedMotion =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false;
+
+  const timer = new THREE.Timer();
+  if (typeof document !== 'undefined') {
+    timer.connect(document);
+  }
+
+  const renderFrame = (dt: number, snap = false) => {
+    if (disposed || contextLost) return;
+    if (!reducedMotion && !snap) {
+      elapsed += dt;
+    }
+
+    const dampK = 5.4;
+    const camDampK = 4.8;
+    const isPerm = activeStage === 0;
+    const isRes = activeStage === 1;
+    const isScore = activeStage === 2;
+    const isDossier = activeStage === 3;
+
+    // 4 Distinct Hollywood Camera Framings, Angles & Surface Modes
+    const targetPrimaryX = !showCallout
+      ? 0
+      : activeStage % 2 === 0
+        ? -1.04
+        : 0.96;
+
+    const targetPrimaryRotY = !showCallout
+      ? 0.18
+      : isPerm
+        ? 0.46
+        : isRes
+          ? -0.78
+          : isScore
+            ? 1.32
+            : -0.32;
+
+    const targetCamX =
+      pointerX * 0.22 +
+      (!showCallout
+        ? 0
+        : isPerm
+          ? 0.46
+          : isRes
+            ? -0.52
+            : isScore
+              ? 0.68
+              : -0.18);
+
+    const targetCamY =
+      -pointerY * 0.12 +
+      (!showCallout
+        ? 0.48
+        : isPerm
+          ? 0.56
+          : isRes
+            ? 0.96
+            : isScore
+              ? -0.46
+              : 0.42);
+
+    const targetCamZ = !showCallout
+      ? 6.25
+      : isPerm
+        ? 5.45
+        : isRes
+          ? 3.85
+          : isScore
+            ? 4.45
+            : 4.65;
+
+    const targetLookX = !showCallout
+      ? 0
+      : isPerm
+        ? -0.26
+        : isRes
+          ? 0.46
+          : isScore
+            ? -0.36
+            : 0.24;
+
+    const targetLookY = !showCallout
+      ? 0.12
+      : isPerm
+        ? 0.22
+        : isRes
+          ? 0.68
+          : isScore
+            ? 0.46
+            : 0.34;
+
+    const targetLookZ = 0;
+
+    // 02 Resolution facial sweep vs 03 Scoring amber/critical edge rim vs 04 Dossier specular lock
+    const scanWave = reducedMotion
+      ? 0.62
+      : isRes
+        ? 0.72 + Math.sin(elapsed * 2.15) * 0.46
+        : isDossier
+          ? 0.35
+          : 0.22 + Math.sin(elapsed * 1.15) * 0.48;
+    const targetScanY = isRes ? scanWave : isDossier ? 0.35 : scanWave;
+
+    const targetKeyIntensity = isDossier ? 1.88 : isScore ? 0.95 : isRes ? 1.25 : 1.38;
+    const targetCyanIntensity = isScore ? 1.45 : isRes ? 6.2 : isDossier ? 4.8 : 4.4;
+    const targetAmberBase = isScore ? 7.8 : isDossier ? 2.1 : isRes ? 1.6 : 2.5;
+    const scoreCritMix = isScore && !reducedMotion ? 0.5 + 0.5 * Math.sin(elapsed * 3.1) : 0;
+    const tAmbR = isScore ? 0.96 - scoreCritMix * 0.01 : 0.96;
+    const tAmbG = isScore ? 0.62 - scoreCritMix * 0.37 : 0.62;
+    const tAmbB = isScore ? 0.04 + scoreCritMix * 0.32 : 0.04;
+    const targetClearcoat = isDossier ? 0.88 : isScore ? 0.76 : 0.66;
+    const targetRoughness = isDossier ? 0.21 : isScore ? 0.27 : 0.31;
+    const resPulse = isRes && !reducedMotion ? 0.03 * Math.sin(elapsed * 2.4) : 0;
+    const dossierPulse = isDossier && !reducedMotion ? 0.015 * Math.sin(elapsed * 1.4) : 0;
+    const targetWireOpacity = isPerm
+      ? 0.25
+      : isRes
+        ? 0.21 + resPulse
+        : isScore
+          ? 0.23
+          : 0.12 + dossierPulse;
+    const targetWireR = isScore ? tAmbR : isRes ? 0.49 : 0.22;
+    const targetWireG = isScore ? tAmbG : isRes ? 0.83 : 0.74;
+    const targetWireB = isScore ? tAmbB : isRes ? 0.99 : 0.97;
+    const targetAmberBackdropMix = isScore ? 1 : 0;
+
+    if (snap || dt === 0 || reducedMotion) {
+      curPrimaryX = targetPrimaryX;
+      curPrimaryRotY = targetPrimaryRotY;
+      curScanY = targetScanY;
+      curKeyIntensity = targetKeyIntensity;
+      curCyanIntensity = targetCyanIntensity;
+      curAmberBase = targetAmberBase;
+      curAmberR = tAmbR;
+      curAmberG = tAmbG;
+      curAmberB = tAmbB;
+      curClearcoat = targetClearcoat;
+      curRoughness = targetRoughness;
+      curWireOpacity = targetWireOpacity;
+      curWireR = targetWireR;
+      curWireG = targetWireG;
+      curWireB = targetWireB;
+      curAmberBackdropMix = targetAmberBackdropMix;
+      dragYaw = targetDragYaw;
+      dragPitch = targetDragPitch;
+      curCamX = targetCamX;
+      curCamY = targetCamY;
+      curCamZ = targetCamZ;
+      curLookX = targetLookX;
+      curLookY = targetLookY;
+      curLookZ = targetLookZ;
+    } else {
+      curPrimaryX = THREE.MathUtils.damp(curPrimaryX, targetPrimaryX, dampK, dt);
+      curPrimaryRotY = THREE.MathUtils.damp(curPrimaryRotY, targetPrimaryRotY, 4.8, dt);
+      curScanY = THREE.MathUtils.damp(curScanY, targetScanY, isRes ? 9.0 : 5.5, dt);
+      curKeyIntensity = THREE.MathUtils.damp(curKeyIntensity, targetKeyIntensity, 5.2, dt);
+      curCyanIntensity = THREE.MathUtils.damp(curCyanIntensity, targetCyanIntensity, 5.2, dt);
+      curAmberBase = THREE.MathUtils.damp(curAmberBase, targetAmberBase, 5.2, dt);
+      curAmberR = THREE.MathUtils.damp(curAmberR, tAmbR, 5.2, dt);
+      curAmberG = THREE.MathUtils.damp(curAmberG, tAmbG, 5.2, dt);
+      curAmberB = THREE.MathUtils.damp(curAmberB, tAmbB, 5.2, dt);
+      curClearcoat = THREE.MathUtils.damp(curClearcoat, targetClearcoat, 5.2, dt);
+      curRoughness = THREE.MathUtils.damp(curRoughness, targetRoughness, 5.2, dt);
+      curWireOpacity = THREE.MathUtils.damp(curWireOpacity, targetWireOpacity, 5.4, dt);
+      curWireR = THREE.MathUtils.damp(curWireR, targetWireR, 5.4, dt);
+      curWireG = THREE.MathUtils.damp(curWireG, targetWireG, 5.4, dt);
+      curWireB = THREE.MathUtils.damp(curWireB, targetWireB, 5.4, dt);
+      curAmberBackdropMix = THREE.MathUtils.damp(curAmberBackdropMix, targetAmberBackdropMix, 4.5, dt);
+      dragYaw = THREE.MathUtils.damp(dragYaw, targetDragYaw, 7.0, dt);
+      dragPitch = THREE.MathUtils.damp(dragPitch, targetDragPitch, 7.0, dt);
+      curCamX = THREE.MathUtils.damp(curCamX, targetCamX, camDampK, dt);
+      curCamY = THREE.MathUtils.damp(curCamY, targetCamY, camDampK, dt);
+      curCamZ = THREE.MathUtils.damp(curCamZ, targetCamZ, camDampK, dt);
+      curLookX = THREE.MathUtils.damp(curLookX, targetLookX, camDampK, dt);
+      curLookY = THREE.MathUtils.damp(curLookY, targetLookY, camDampK, dt);
+      curLookZ = THREE.MathUtils.damp(curLookZ, targetLookZ, camDampK, dt);
+    }
+
+    const idleBreathYaw = reducedMotion ? 0 : Math.sin(elapsed * 0.28) * 0.06;
+    primaryHost.position.x = curPrimaryX;
+    primaryHost.rotation.y = curPrimaryRotY + idleBreathYaw;
+
+    // Morph tight surface-hugging triangulated wireframe across 01..04
+    bustWireMat.opacity = curWireOpacity;
+    bustWireMat.color.setRGB(curWireR, curWireG, curWireB);
+
+    // Sync Hero-matched atmospheric radial shader uniforms (zero allocations)
+    eaBackdropPointer.set(pointerX * 0.5 + 0.5, 0.5 - pointerY * 0.5);
+    eaBackdropMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
+    eaBackdropMat.uniforms.uFocalX.value = curPrimaryX;
+    eaBackdropMat.uniforms.uAmberMix.value = curAmberBackdropMix;
+
+    updateEaWaveLattice(elapsed, curPrimaryX, pointerX, pointerY, activeStage);
+
+    obsidianBustMat.clearcoat = curClearcoat;
+    obsidianBustMat.roughness = curRoughness;
+    for (let i = 0; i < gltfMaterials.length; i++) {
+      const gm = gltfMaterials[i] as THREE.MeshPhysicalMaterial;
+      gm.clearcoat = curClearcoat;
+      gm.roughness = curRoughness;
+    }
+
+    plinthBase.position.x = curPrimaryX;
+    plinthUpper.position.x = curPrimaryX;
+    if (contactShadowMesh) {
+      contactShadowMesh.position.x = curPrimaryX;
+    }
+
+    // Dynamic lighting choreography per camera framing
+    if (isRes && !reducedMotion) {
+      cyanRim.position.set(
+        -4.2 + Math.sin(elapsed * 1.35) * 3.4,
+        2.55,
+        -0.9 + Math.cos(elapsed * 1.35) * 2.1
+      );
+    } else {
+      cyanRim.position.set(-5.6, 2.2, -1.6);
+    }
+
+    if (isScore) {
+      amberRim.position.set(-4.6, 1.45, -2.5);
+    } else {
+      amberRim.position.set(5.4, 1.6, -1.9);
+    }
+
+    const amberPulse = reducedMotion
+      ? 0
+      : isScore
+        ? Math.sin(elapsed * 4.2) * 2.45 + Math.sin(elapsed * 8.4) * 0.55
+        : Math.sin(elapsed * 2.1) * 0.36;
+
+    if (isScore) {
+      scanBounce.color.setRGB(curAmberR, curAmberG, curAmberB);
+      scanBounce.intensity = reducedMotion ? 2.8 : 2.9 + Math.sin(elapsed * 4.2) * 1.15;
+    } else {
+      scanBounce.color.setRGB(0.22, 0.74, 0.97);
+      scanBounce.intensity = isRes ? 3.8 : isDossier ? 2.1 : 1.75;
+    }
+    scanBounce.position.x = curPrimaryX + (isRes && !reducedMotion ? Math.sin(elapsed * 1.8) * 0.55 : 0);
+    scanBounce.position.y = curScanY;
+
+    keyLight.intensity = curKeyIntensity;
+    cyanRim.intensity = curCyanIntensity;
+    amberRim.intensity = Math.max(0.85, curAmberBase + amberPulse);
+    amberRim.color.setRGB(curAmberR, curAmberG, curAmberB);
+
+    stageGroup.rotation.y = dragYaw + pointerX * 0.09;
+    stageGroup.rotation.x = dragPitch + pointerY * 0.04;
+
+    camera.position.set(curCamX, curCamY, curCamZ);
+    _lookAtTarget.set(curLookX, curLookY, curLookZ);
+    camera.lookAt(_lookAtTarget);
+
+    renderer.render(scene, camera);
+  };
+
+  // Load marble_bust_01 directly from Poly Haven's public CC0 CDN
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setCrossOrigin('anonymous');
+  gltfLoader.load(
+    MARBLE_BUST_CDN_URL,
+    (gltf) => {
+      if (disposed) {
+        gltf.scene.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          mesh.geometry?.dispose();
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          for (const mat of mats) {
+            if (!mat) continue;
+            disposeObjectTextures(mat);
+            mat.dispose();
+          }
+        });
+        return;
+      }
+
+      const rawRoot = gltf.scene;
+      rawRoot.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(rawRoot);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const safeH = size.y > 0.001 ? size.y : 1;
+      const normScale = 3.16 / safeH;
+
+      const gltfPrimary = new THREE.Group();
+
+      rawRoot.position.set(-center.x * normScale, -box.min.y * normScale, -center.z * normScale);
+      rawRoot.scale.setScalar(normScale);
+
+      const gltfMeshPairs: Array<{ host: THREE.Object3D; wireMesh: THREE.Mesh }> = [];
+
+      rawRoot.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.geometry) return;
+        gltfGeometries.push(mesh.geometry);
+
+        const origRaw = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        const origStd = origRaw as THREE.MeshStandardMaterial | undefined;
+        const normalTex = origStd?.normalMap ?? null;
+        const roughTex = origStd?.roughnessMap ?? null;
+        if (normalTex) gltfTextures.push(normalTex);
+        if (roughTex && roughTex !== normalTex) gltfTextures.push(roughTex);
+
+        if (origRaw) {
+          disposeObjectTextures(origRaw, normalTex, roughTex);
+          origRaw.dispose();
+        }
+
+        const carvedMat = new THREE.MeshPhysicalMaterial({
+          color: 0x0a0d13,
+          metalness: 0.26,
+          roughness: curRoughness,
+          clearcoat: curClearcoat,
+          clearcoatRoughness: 0.2,
+          normalMap: normalTex,
+          normalScale: new THREE.Vector2(1.45, 1.45),
+          roughnessMap: roughTex,
+          envMapIntensity: 1.08,
+        });
+        gltfMaterials.push(carvedMat);
+        mesh.material = carvedMat;
+
+        const wireOverlay = new THREE.Mesh(mesh.geometry, bustWireMat);
+        wireOverlay.name = 'bust-surface-wireframe';
+        wireOverlay.position.copy(mesh.position);
+        wireOverlay.rotation.copy(mesh.rotation);
+        wireOverlay.scale.copy(mesh.scale);
+        wireOverlay.renderOrder = 2;
+        if (mesh.parent) {
+          gltfMeshPairs.push({ host: mesh.parent, wireMesh: wireOverlay });
+        }
+      });
+
+      for (const pair of gltfMeshPairs) {
+        pair.host.add(pair.wireMesh);
+      }
+
+      gltfPrimary.add(rawRoot);
+
+      if (fallbackActive) {
+        primaryHost.remove(fallbackBust.primaryGroup);
+        for (const g of fallbackBust.geometries) g.dispose();
+        fallbackActive = false;
+      }
+
+      primaryHost.add(gltfPrimary);
+
+      if (!isSoftwareGl && !contextLost) {
+        renderer.compile(scene, camera);
+      }
+      renderFrame(0, true);
+    },
+    undefined,
+    () => {
+      // Keep clean procedural obsidian bust fallback silently if offline/CDN blocked
+    }
+  );
+
+  const loop = () => {
+    if (disposed || contextLost || !isVisible || isDocHidden || reducedMotion) {
+      rafId = 0;
+      return;
+    }
+    timer.update();
+    const dt = Math.min(timer.getDelta(), 0.05);
+    renderFrame(dt, false);
+    rafId = window.requestAnimationFrame(loop);
+  };
+
+  const startLoop = () => {
+    if (disposed || contextLost || rafId !== 0 || !isVisible || isDocHidden || reducedMotion) return;
+    timer.reset();
+    rafId = window.requestAnimationFrame(loop);
+  };
+
+  const stopLoop = () => {
+    if (rafId !== 0) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  const onContextLost = (ev: Event) => {
+    ev.preventDefault();
+    contextLost = true;
+    stopLoop();
+  };
+
+  const onContextRestored = () => {
+    contextLost = false;
+    renderFrame(0, true);
+    if (!reducedMotion) startLoop();
+  };
+
+  renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+  renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+  let cachedMountRect: DOMRect | null = null;
+  const invalidateMountRect = () => {
+    cachedMountRect = null;
+  };
+
+  const onPointerMove = (ev: PointerEvent) => {
+    if (!cachedMountRect) {
+      cachedMountRect = mountEl.getBoundingClientRect();
+    }
+    const rect = cachedMountRect;
+    if (rect.width <= 0 || rect.height <= 0) return;
+    pointerX = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerY = ((ev.clientY - rect.top) / rect.height) * 2 - 1;
+    if (isDragging) {
+      const dx = ev.clientX - lastClientX;
+      const dy = ev.clientY - lastClientY;
+      lastClientX = ev.clientX;
+      lastClientY = ev.clientY;
+      targetDragYaw += dx * 0.008;
+      targetDragPitch = Math.max(-0.36, Math.min(0.36, targetDragPitch + dy * 0.006));
+      if (reducedMotion) renderFrame(0, true);
+    }
+  };
+
+  const onPointerDown = (ev: PointerEvent) => {
+    isDragging = true;
+    lastClientX = ev.clientX;
+    lastClientY = ev.clientY;
+    mountEl.setPointerCapture?.(ev.pointerId);
+  };
+
+  const onPointerUp = (ev: PointerEvent) => {
+    isDragging = false;
+    try {
+      mountEl.releasePointerCapture?.(ev.pointerId);
+    } catch {
+      // Ignore if pointer capture was not active
+    }
+  };
+
+  const onPointerLeave = () => {
+    isDragging = false;
+    pointerX = 0;
+    pointerY = 0;
+  };
+
+  mountEl.addEventListener('pointermove', onPointerMove);
+  mountEl.addEventListener('pointerdown', onPointerDown);
+  mountEl.addEventListener('pointerup', onPointerUp);
+  mountEl.addEventListener('pointercancel', onPointerUp);
+  mountEl.addEventListener('pointerleave', onPointerLeave);
+  window.addEventListener('scroll', invalidateMountRect, { passive: true });
+
+  const onVisibilityChange = () => {
+    isDocHidden = document.hidden;
+    if (isDocHidden) {
+      stopLoop();
+    } else {
+      startLoop();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
+  const io =
+    typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            isVisible = entry.isIntersecting;
+            if (isVisible) {
+              startLoop();
+            } else {
+              stopLoop();
+            }
+          },
+          { threshold: 0.04 }
+        )
+      : null;
+  io?.observe(mountEl);
+
+  const ro =
+    typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (disposed) return;
+          invalidateMountRect();
+          const w = Math.max(mountEl.clientWidth, 280);
+          const h = Math.max(mountEl.clientHeight, 260);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          eaBackdropMat.uniforms.uAspect.value = w / Math.max(1, h);
+          renderer.setSize(w, h, false);
+          if (reducedMotion) renderFrame(0, true);
+        })
+      : null;
+  ro?.observe(mountEl);
+
+  const motionQuery =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+  const onMotionChange = (ev: MediaQueryListEvent) => {
+    reducedMotion = ev.matches;
+    if (reducedMotion) {
+      stopLoop();
+      renderFrame(0, true);
+    } else {
+      startLoop();
+    }
+  };
+  motionQuery?.addEventListener?.('change', onMotionChange);
+
+  renderFrame(0, true);
+  if (!reducedMotion) {
+    startLoop();
+  }
+
+  return {
+    setStage(nextIndex: number, nextCalloutVisible = true) {
+      const bounded = Math.max(0, Math.min(EA_STAGES.length - 1, nextIndex));
+      if (bounded === activeStage && nextCalloutVisible === showCallout) return;
+      activeStage = bounded;
+      showCallout = nextCalloutVisible;
+      if (reducedMotion) {
+        renderFrame(0, true);
+      }
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      stopLoop();
+      timer.dispose();
+      io?.disconnect();
+      ro?.disconnect();
+      motionQuery?.removeEventListener?.('change', onMotionChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      mountEl.removeEventListener('pointermove', onPointerMove);
+      mountEl.removeEventListener('pointerdown', onPointerDown);
+      mountEl.removeEventListener('pointerup', onPointerUp);
+      mountEl.removeEventListener('pointercancel', onPointerUp);
+      mountEl.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('scroll', invalidateMountRect);
+
+      eaBackdropGeo.dispose();
+      eaBackdropMat.dispose();
+      plinthBaseGeo.dispose();
+      plinthUpperGeo.dispose();
+      plinthMat.dispose();
+      contactShadowGeo.dispose();
+      contactShadowMat?.dispose();
+      contactShadowTex?.dispose();
+      obsidianBustMat.dispose();
+      bustWireMat.dispose();
+      eaWaveGeo.dispose();
+      eaWaveLineGeo.dispose();
+      eaWaveLineMat.dispose();
+      eaWavePointMat.dispose();
+      if (fallbackActive) {
+        for (const g of fallbackBust.geometries) g.dispose();
+      }
+      for (const g of gltfGeometries) g.dispose();
+      for (const m of gltfMaterials) m.dispose();
+      for (const t of gltfTextures) t.dispose();
+      scene.environment = null;
+      envTarget.dispose();
+      scene.clear();
+      renderer.renderLists?.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === mountEl) {
+        mountEl.removeChild(renderer.domElement);
+      }
+    },
+  };
+}
+
+interface EvidenceArchitectureStageProps {
+  onOpenWalkthrough: () => void;
+}
+
+const EA_BEAT_CENTERS = [0.2, 0.43, 0.66, 0.89] as const;
+
+function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureStageProps) {
   const [activeIdx, setActiveIdx] = useState<number>(0);
+  const [calloutVisible, setCalloutVisible] = useState<boolean>(false);
+  const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const sceneRef = useRef<{
+    setStage: (idx: number, calloutVisible?: boolean) => void;
+    dispose: () => void;
+  } | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const manualOverrideUntilRef = useRef<number>(0);
+  const disposal = useThreeDisposal();
+
+  useEffect(() => {
+    const mountEl = mountRef.current;
+    if (!mountEl) return;
+
+    const handle = createEvidenceArchitectureScene(mountEl, 0, false);
+    if (!handle) {
+      setWebglUnavailable(true);
+      return;
+    }
+
+    sceneRef.current = handle;
+    const unregister = disposal.registerHandle(handle);
+    return () => {
+      unregister();
+      sceneRef.current = null;
+    };
+  }, [disposal]);
+
+  useEffect(() => {
+    const trackEl = trackRef.current;
+    if (!trackEl) return;
+
+    let rafPending = false;
+    const reducedQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    const narrowQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(max-width: 900px)')
+        : null;
+
+    const syncFromScroll = () => {
+      rafPending = false;
+      if (reducedQuery?.matches || narrowQuery?.matches) {
+        setCalloutVisible(true);
+        return;
+      }
+      if (performance.now() < manualOverrideUntilRef.current) return;
+
+      const rect = trackEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const scrollSpan = Math.max(1, rect.height - vh * 0.82);
+      const rawProgress = (vh * 0.14 - rect.top) / scrollSpan;
+      const p = Math.max(0, Math.min(1, rawProgress));
+
+      if (p <= 0.08) {
+        setCalloutVisible(false);
+        setActiveIdx(0);
+      } else if (p <= 0.31) {
+        setCalloutVisible(true);
+        setActiveIdx(0);
+      } else if (p <= 0.54) {
+        setCalloutVisible(true);
+        setActiveIdx(1);
+      } else if (p <= 0.77) {
+        setCalloutVisible(true);
+        setActiveIdx(2);
+      } else {
+        setCalloutVisible(true);
+        setActiveIdx(3);
+      }
+    };
+
+    const onScrollOrResize = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(syncFromScroll);
+    };
+
+    syncFromScroll();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    sceneRef.current?.setStage(activeIdx, calloutVisible);
+  }, [activeIdx, calloutVisible]);
+
+  const selectStageBeat = useCallback((idx: number, scrollTrack = true) => {
+    setActiveIdx(idx);
+    setCalloutVisible(true);
+
+    if (!scrollTrack) return;
+    const trackEl = trackRef.current;
+    const isReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isNarrow =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 900px)').matches;
+
+    if (!trackEl || isNarrow) return;
+
+    const rect = trackEl.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    const scrollSpan = Math.max(1, rect.height - vh * 0.82);
+    const trackTopDoc = rect.top + window.scrollY;
+    const targetScrollY = Math.max(
+      0,
+      trackTopDoc - vh * 0.14 + EA_BEAT_CENTERS[idx] * scrollSpan
+    );
+
+    manualOverrideUntilRef.current = performance.now() + (isReduced ? 80 : 650);
+    window.scrollTo({
+      top: targetScrollY,
+      behavior: isReduced ? 'auto' : 'smooth',
+    });
+  }, []);
 
   const handleStageKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
       let nextIdx: number | null = null;
-      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % PIPELINE_STAGES.length;
-      else if (e.key === 'ArrowLeft')
-        nextIdx = (idx - 1 + PIPELINE_STAGES.length) % PIPELINE_STAGES.length;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % EA_STAGES.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + EA_STAGES.length) % EA_STAGES.length;
       else if (e.key === 'Home') nextIdx = 0;
-      else if (e.key === 'End') nextIdx = PIPELINE_STAGES.length - 1;
+      else if (e.key === 'End') nextIdx = EA_STAGES.length - 1;
       if (nextIdx === null) return;
       e.preventDefault();
-      setActiveIdx(nextIdx);
+      selectStageBeat(nextIdx, true);
       tabRefs.current[nextIdx]?.focus();
     },
-    []
+    [selectStageBeat]
   );
 
-  const stage = PIPELINE_STAGES[activeIdx] ?? PIPELINE_STAGES[0];
+  const stage = EA_STAGES[activeIdx];
   const gliderStyle = { '--arch-idx': activeIdx } as CSSProperties;
+  const popupSideClass = activeIdx % 2 === 0 ? 'is-side-right' : 'is-side-left';
 
   return (
-    <section
-      id="overview"
-      className="proteus-band proteus-band-charcoal"
-      aria-label="How Evidence Is Built"
-    >
-      <div className="proteus-band-inner">
-        <Reveal>
-          <div className="proteus-section-head">
-            <div className="proteus-head-direct">
-              <h2 className="proteus-section-title">How Evidence Is Built</h2>
-              <p className="proteus-section-sub">
-                Four deterministic stages from lexical permutation to verified infrastructure proof.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="studio-btn-obsidian"
-              onClick={onOpenHowItWorks}
-            >
-              <span>Open 3D Walkthrough</span>
-              <ArrowUpRight size={15} className="studio-btn-icon" aria-hidden="true" />
-            </button>
+    <div ref={trackRef} className="ea-scroll-track">
+      <div className="ea-sticky-viewport">
+        <div className="proteus-section-head">
+          <div className="proteus-head-direct">
+            <h2 className="proteus-section-title">Evidence Architecture</h2>
+            <p className="proteus-section-sub">
+              Permutation synthesis to registrar takedown.
+            </p>
           </div>
-        </Reveal>
+          <button
+            type="button"
+            className="studio-btn-obsidian"
+            onClick={onOpenWalkthrough}
+          >
+            <span>Open 3D Walkthrough</span>
+            <ArrowUpRight size={15} className="studio-btn-icon" aria-hidden="true" />
+          </button>
+        </div>
 
-        <div className="pipeline-shell">
+        <div className="ea-architecture-shell">
           <div className="proteus-arch-rail">
             <div
               className="proteus-arch-stops"
               role="tablist"
-              aria-label="Investigative pipeline stages"
+              aria-label="Evidence architecture stages"
             >
-              {PIPELINE_STAGES.map((item, idx) => {
+              {EA_STAGES.map((item, idx) => {
                 const isSelected = idx === activeIdx;
                 return (
                   <button
@@ -395,12 +1983,12 @@ export function EvidenceArchitectureSection({
                     }}
                     type="button"
                     role="tab"
-                    id={`pipeline-tab-${item.index}`}
+                    id={`ea-tab-${item.index}`}
                     aria-selected={isSelected}
-                    aria-controls={`pipeline-panel-${item.index}`}
+                    aria-controls={`ea-panel-${item.index}`}
                     tabIndex={isSelected ? 0 : -1}
                     className={`proteus-arch-stop${isSelected ? ' is-active' : ''}`}
-                    onClick={() => setActiveIdx(idx)}
+                    onClick={() => selectStageBeat(idx, true)}
                     onKeyDown={(e) => handleStageKeyDown(e, idx)}
                   >
                     <span className="proteus-arch-stop-num">{item.index}</span>
@@ -415,434 +2003,426 @@ export function EvidenceArchitectureSection({
           </div>
 
           <div
-            id={`pipeline-panel-${stage.index}`}
+            id={`ea-panel-${stage.index}`}
             role="tabpanel"
-            aria-labelledby={`pipeline-tab-${stage.index}`}
-            className="pipeline-transform-grid"
+            aria-labelledby={`ea-tab-${stage.index}`}
+            className="ea-stage-frame"
           >
-            <div className="pipeline-input-col">
-              <span className="pipeline-kicker">{stage.inputLabel}</span>
-              <div className="pipeline-input-value">{stage.inputValue}</div>
-              <p className="pipeline-input-detail">{stage.inputDetail}</p>
-              <div className="pipeline-stage-summary">
-                <h3 className="pipeline-stage-heading">{stage.title}</h3>
-                <p className="pipeline-stage-copy">{stage.summary}</p>
+            <div
+              ref={mountRef}
+              className={`ea-canvas-mount${webglUnavailable ? ' is-hidden' : ''}`}
+              aria-hidden={webglUnavailable}
+            />
+
+            {webglUnavailable && (
+              <div className="hiw-canvas-fallback" aria-hidden="true">
+                <span className="hiw-fallback-index">{stage.index}</span>
+                <span className="hiw-fallback-label">{stage.title}</span>
               </div>
-            </div>
+            )}
 
-            <div className="pipeline-output-col" aria-label="Stage transformation output">
-              <div className="pipeline-output-header">
-                <span>TRANSFORMATION OUTPUT</span>
-                <span>STAGE {stage.index} / 04</span>
-              </div>
-              <ul className="pipeline-output-list">
-                {stage.outputs.map((out) => (
-                  <li key={out.label} className="pipeline-output-row">
-                    <div className="pipeline-output-main">
-                      <span className="pipeline-output-label">{out.label}</span>
-                      <span
-                        className="pipeline-output-value"
-                        data-accent={out.accent ?? 'neutral'}
-                      >
-                        {out.value}
-                      </span>
-                    </div>
-                    <span
-                      className="pipeline-output-tag"
-                      data-accent={out.accent ?? 'neutral'}
-                    >
-                      {out.tag}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function EvidenceProofSection({
-  onInvestigateDomain,
-}: EvidenceProofSectionProps) {
-  const [enabledRuleIds, setEnabledRuleIds] = useState<Record<string, boolean>>(() => {
-    const init: Record<string, boolean> = {};
-    for (const rule of SCORING_RULES) {
-      init[rule.id] = rule.defaultEnabled;
-    }
-    return init;
-  });
-  const [exportFormat, setExportFormat] = useState<'stix' | 'takedown'>('stix');
-  const [copied, setCopied] = useState<boolean>(false);
-  const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  const toggleRule = (id: string) => {
-    setEnabledRuleIds((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
-  const activeRules = SCORING_RULES.filter((r) => enabledRuleIds[r.id]);
-  const totalScore = activeRules.reduce((acc, r) => acc + r.points, 0);
-  const riskTier =
-    totalScore >= 75
-      ? 'CRITICAL'
-      : totalScore >= 55
-        ? 'HIGH'
-        : totalScore >= 30
-          ? 'WATCH'
-          : 'LOW';
-
-  const activeSampleText =
-    exportFormat === 'stix' ? STIX_SAMPLE_JSON : TAKEDOWN_SAMPLE_TXT;
-
-  const handleCopySample = useCallback(async () => {
-    try {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        await navigator.clipboard.writeText(activeSampleText);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = activeSampleText;
-        ta.setAttribute('readonly', 'true');
-        ta.style.position = 'absolute';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      setCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopied(false);
-      }, 2200);
-    } catch {
-      setCopied(false);
-    }
-  }, [activeSampleText]);
-
-  return (
-    <section
-      id="proof"
-      className="proteus-band proteus-band-obsidian"
-      aria-label="Evidence and Proof"
-    >
-      <div className="proteus-band-inner">
-        <Reveal>
-          <div className="proteus-section-head">
-            <div className="proteus-head-direct">
-              <h2 className="proteus-section-title">Evidence &amp; Proof</h2>
-              <p className="proteus-section-sub">
-                Deterministic signal arithmetic paired with copyable STIX 2.1 and registrar abuse exports.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="studio-btn-primary"
-              onClick={onInvestigateDomain}
-            >
-              <span>Investigate a domain</span>
-              <ArrowRight size={15} className="studio-btn-icon" aria-hidden="true" />
-            </button>
-          </div>
-        </Reveal>
-
-        <div className="proof-split-grid">
-          <div className="proof-math-panel">
-            <div className="proof-panel-head">
-              <div>
-                <span className="proof-panel-kicker">DETERMINISTIC SCORING MATH</span>
-                <h3 className="proof-panel-title">examp1e.com · Additive Risk Formula</h3>
-              </div>
-              <div className="proof-score-summary" data-tier={riskTier}>
-                <span className="proof-score-number">{totalScore}</span>
-                <span className="proof-score-denom">/ 100 · {riskTier}</span>
-              </div>
-            </div>
-
-            <div className="proof-equation-bar" aria-live="polite">
-              <span className="proof-equation-expr">
-                {activeRules.length > 0
-                  ? activeRules.map((r) => `${r.signal.split(' (')[0]} +${r.points}`).join(' · ')
-                  : 'No signals selected'}
-              </span>
-              <span className="proof-equation-result">→ {totalScore}</span>
-            </div>
-
-            <ul className="proof-rules-list" aria-label="Toggle deterministic scoring signals">
-              {SCORING_RULES.map((rule) => {
-                const isChecked = Boolean(enabledRuleIds[rule.id]);
-                return (
-                  <li key={rule.id} className="proof-rule-item">
-                    <label className={`proof-rule-label${isChecked ? ' is-checked' : ''}`}>
-                      <input
-                        type="checkbox"
-                        className="proof-rule-checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleRule(rule.id)}
-                      />
-                      <span className="proof-rule-copy">
-                        <span className="proof-rule-name">{rule.signal}</span>
-                        <span className="proof-rule-evidence">{rule.evidence}</span>
-                      </span>
-                      <span className="proof-rule-points">+{rule.points}</span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className="proof-export-panel">
-            <div className="proof-export-bar">
-              <div className="proof-export-tabs" role="tablist" aria-label="Evidence export formats">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={exportFormat === 'stix'}
-                  className={`proof-export-tab${exportFormat === 'stix' ? ' is-active' : ''}`}
-                  onClick={() => {
-                    setExportFormat('stix');
-                    setCopied(false);
-                  }}
-                >
-                  STIX 2.1 Bundle
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={exportFormat === 'takedown'}
-                  className={`proof-export-tab${exportFormat === 'takedown' ? ' is-active' : ''}`}
-                  onClick={() => {
-                    setExportFormat('takedown');
-                    setCopied(false);
-                  }}
-                >
-                  Takedown Package
-                </button>
-              </div>
-
-              <button
-                type="button"
-                className="proof-copy-btn"
-                onClick={handleCopySample}
-                aria-label={
-                  exportFormat === 'stix'
-                    ? 'Copy STIX 2.1 bundle sample'
-                    : 'Copy takedown notice sample'
-                }
+            {calloutVisible ? (
+              <aside
+                key={stage.index}
+                className={`ea-callout-popup ${popupSideClass}`}
+                data-stage={stage.stageKey}
+                style={{ zIndex: 9999 }}
+                aria-label={`Phase ${stage.index} specification`}
               >
-                {copied ? (
-                  <>
-                    <Check size={13} aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={13} aria-hidden="true" />
-                    <span>Copy sample</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            <pre className="proof-code-pre">
-              <code>{activeSampleText}</code>
-            </pre>
+                <span className="ea-spec-index" style={{ color: stage.accentHex }}>
+                  {stage.index}
+                </span>
+                <h3 className="ea-spec-title">{stage.title}</h3>
+                <span
+                  className="ea-spec-rule"
+                  style={{ backgroundColor: stage.accentHex }}
+                  aria-hidden="true"
+                />
+                <div className="ea-spec-tokens">
+                  <span>{stage.tokens[0]}</span>
+                  <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                  <span>{stage.tokens[1]}</span>
+                  <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                  <span>{stage.tokens[2]}</span>
+                </div>
+              </aside>
+            ) : (
+              <div className="ea-hud-overlay">
+                <div className="ea-hud-bl" key={stage.index}>
+                  <span className="ea-spec-index" style={{ color: stage.accentHex }}>
+                    {stage.index}
+                  </span>
+                  <h3 className="ea-spec-title">{stage.title}</h3>
+                  <span
+                    className="ea-spec-rule"
+                    style={{ backgroundColor: stage.accentHex }}
+                    aria-hidden="true"
+                  />
+                  <div className="ea-spec-tokens">
+                    <span>{stage.tokens[0]}</span>
+                    <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                    <span>{stage.tokens[1]}</span>
+                    <span className="ea-spec-sep" aria-hidden="true"> · </span>
+                    <span>{stage.tokens[2]}</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-export function ProteusClosingSection({
-  onSelectScanner,
-  onOpenHowItWorks,
-}: ProteusClosingSectionProps) {
-  return (
-    <div className="proteus-landing-flow">
-      <section className="proteus-band proteus-closing-obsidian" aria-label="Investigate a domain">
-        <div className="proteus-band-inner">
-          <Reveal direction="scale">
-            <div className="proteus-closing-grid">
-              <h2 className="proteus-closing-title">
-                Trace every lookalike domain to verifiable infrastructure.
-              </h2>
-              <div className="proteus-closing-actions">
-                <button
-                  type="button"
-                  className="studio-btn-primary"
-                  onClick={onSelectScanner}
-                >
-                  <span className="studio-btn-label">Investigate a domain</span>
-                  <ArrowRight size={15} className="studio-btn-icon" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="studio-btn-obsidian"
-                  onClick={onOpenHowItWorks}
-                >
-                  <span>Open 3D Walkthrough</span>
-                  <ArrowUpRight size={15} className="studio-btn-icon" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <footer className="proteus-footer">
-        <div className="proteus-footer-inner">
-          <span className="proteus-footer-wordmark">PROTEUS</span>
-
-          <nav className="proteus-footer-links" aria-label="Footer navigation">
-            <a href="#overview">Pipeline</a>
-            <a href="#proteus-workbench">Investigate</a>
-            <a href="#demo-dashboard">Sample Case</a>
-            <a href="#proof">Proof &amp; Export</a>
-            <a
-              href="/how-it-works"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenHowItWorks();
-              }}
-            >
-              3D Walkthrough
-            </a>
-          </nav>
-
-          <div className="proteus-footer-legal">
-            &copy; {new Date().getFullYear()} PROTEUS
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
 
-type FamilyFilter = 'ALL' | PermutationFamily;
-
-const FAMILY_FILTER_OPTIONS: ReadonlyArray<{ id: FamilyFilter; label: string }> = [
-  { id: 'ALL', label: 'ALL' },
-  { id: 'homoglyph', label: 'HOMOGLYPH' },
-  { id: 'typosquat', label: 'TYPOSQUAT' },
-  { id: 'bit_flip', label: 'BIT-FLIP' },
-  { id: 'tld_swap', label: 'TLD-SWAP' },
-];
-
-function candidateVisualTier(candidate: PermutationCandidate): DomainConstellationNodeInput['tier'] {
-  if (candidate.family === 'homoglyph') return 'HIGH';
-  if (candidate.family === 'tld_swap') return 'WATCH';
-  return 'LOW';
-}
-
-export function ScannerPreviewStage({ session, onResetScan }: ScannerPreviewStageProps) {
+export function ProteusLandingSections({
+  onSelectScanner,
+  onOpenHowItWorks,
+}: ProteusLandingSectionsProps) {
+  const [activeCapIdx, setActiveCapIdx] = useState<number>(0);
+  const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
+  const [scanState, setScanState] = useState<PreviewScanState>({ phase: 'idle' });
   const [selectedDomain, setSelectedDomain] = useState<string>('');
-  const [familyFilter, setFamilyFilter] = useState<FamilyFilter>('ALL');
-  const [popupDismissed, setPopupDismissed] = useState<boolean>(false);
+  const [inspectedNode, setInspectedNode] = useState<DomainInspectSelectionInfo | null>(null);
   const [graphUnavailable, setGraphUnavailable] = useState<boolean>(false);
 
+  const scanRunIdRef = useRef<number>(0);
+  const phaseRef = useRef<PreviewScanState['phase']>('idle');
+  phaseRef.current = scanState.phase;
+  const timersRef = useRef<number[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+  const pendingLaunchRef = useRef<{
+    runId: number;
+    targetDomain: string;
+    passVal: 1 | 2;
+    onlineVal: boolean;
+    inspectVal: boolean;
+    fallbackNote: string;
+    liveScanId: string | null;
+  } | null>(null);
   const graphMountRef = useRef<HTMLDivElement | null>(null);
   const constellationRef = useRef<DomainConstellationHandle | null>(null);
+  const selectedDomainRef = useRef<string>('');
+  selectedDomainRef.current = selectedDomain;
+  const inspectedNodeRef = useRef<DomainInspectSelectionInfo | null>(null);
+  inspectedNodeRef.current = inspectedNode;
   const constellationDisposal = useThreeDisposal();
 
-  const targetUnicode =
-    session.mode === 'preview'
-      ? session.result.parsed.unicode
-      : session.mode === 'live-starting'
-        ? session.domain.unicode
-        : '';
-
-  const previewResult = session.mode === 'preview' ? session.result : null;
-
-  useEffect(() => {
-    setFamilyFilter('ALL');
-    setPopupDismissed(false);
-    setGraphUnavailable(false);
-    if (session.mode === 'preview') {
-      const first = session.result.featuredForGraph[0] ?? session.result.candidates[0] ?? null;
-      setSelectedDomain(first?.domain ?? '');
-    } else {
-      setSelectedDomain('');
+  const clearScanTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
     }
-  }, [session]);
+    timersRef.current = [];
+    abortRef.current?.abort();
+    abortRef.current = null;
+  }, []);
 
-  const filteredCandidates = useMemo(() => {
-    if (!previewResult) return [];
-    if (familyFilter === 'ALL') return previewResult.candidates;
-    return previewResult.candidates.filter((c) => c.family === familyFilter);
-  }, [previewResult, familyFilter]);
+  const syncHostClasses = useCallback((active: boolean) => {
+    const slot = document.querySelector<HTMLElement>('.scanner-workbench-slot');
+    const centerpiece = document.querySelector<HTMLElement>('.scanner-centerpiece');
+    if (slot) slot.classList.toggle('has-preview-scan', active);
+    if (centerpiece) centerpiece.classList.toggle('has-preview-scan', active);
+  }, []);
 
-  const graphCandidates = useMemo(() => {
-    if (!previewResult) return [];
-    const basePool =
-      familyFilter === 'ALL'
-        ? previewResult.featuredForGraph
-        : filteredCandidates.slice(0, 8);
+  const finalizeScanToResults = useCallback(
+    (runId: number, immediatePopup = false) => {
+      const pending = pendingLaunchRef.current;
+      if (!pending || pending.runId !== runId || scanRunIdRef.current !== runId) return;
 
-    const activeMatch =
-      selectedDomain
-        ? previewResult.candidates.find((c) => c.domain === selectedDomain) ?? null
-        : null;
+      clearScanTimers();
+      pendingLaunchRef.current = null;
 
-    if (!activeMatch || basePool.some((c) => c.domain === activeMatch.domain)) {
-      return basePool;
-    }
-    return [activeMatch, ...basePool.slice(0, 7)];
-  }, [previewResult, familyFilter, filteredCandidates, selectedDomain]);
+      if (pending.liveScanId) {
+        syncHostClasses(false);
+        setScanState({ phase: 'idle' });
+        navigate(`/scan/${encodeURIComponent(pending.liveScanId)}`);
+        return;
+      }
 
-  const activeCandidate = useMemo(() => {
-    if (!previewResult) return null;
-    if (selectedDomain) {
-      return (
-        previewResult.candidates.find((c) => c.domain === selectedDomain) ??
-        previewResult.candidates[0] ??
-        null
+      const results = generatePreviewScanResults(
+        pending.targetDomain,
+        pending.passVal,
+        pending.onlineVal,
+        pending.inspectVal
       );
-    }
-    return previewResult.featuredForGraph[0] ?? previewResult.candidates[0] ?? null;
-  }, [previewResult, selectedDomain]);
+      const primaryDomain = results.findings[0]?.domain ?? '';
+      setSelectedDomain(primaryDomain);
+      setScanState({
+        phase: 'results',
+        brand: pending.targetDomain,
+        results,
+        fallbackNote: pending.fallbackNote,
+      });
 
-  const isStageActive = session.mode !== 'idle';
+      if (primaryDomain) {
+        const reduced =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const popupDelay = reduced || immediatePopup ? 0 : 190;
+        const inspectTimerId = window.setTimeout(() => {
+          if (scanRunIdRef.current !== runId || inspectedNodeRef.current) return;
+          constellationRef.current?.selectNodeById(primaryDomain);
+        }, popupDelay);
+        timersRef.current.push(inspectTimerId);
+      }
+    },
+    [clearScanTimers, syncHostClasses]
+  );
+
+  const skipScannerLaunch = useCallback(() => {
+    const pending = pendingLaunchRef.current;
+    if (phaseRef.current !== 'scanning' || !pending) return;
+    finalizeScanToResults(pending.runId, true);
+  }, [finalizeScanToResults]);
+
+  const resetPreviewScan = useCallback(() => {
+    scanRunIdRef.current += 1;
+    pendingLaunchRef.current = null;
+    clearScanTimers();
+    syncHostClasses(false);
+    setScanState({ phase: 'idle' });
+    setSelectedDomain('');
+    setInspectedNode(null);
+    setGraphUnavailable(false);
+    window.requestAnimationFrame(() => {
+      const btn = document.querySelector<HTMLButtonElement>('#proteus-workbench #scan-btn');
+      if (btn) {
+        btn.disabled = false;
+        btn.removeAttribute('disabled');
+      }
+      document.querySelector<HTMLInputElement>('#proteus-workbench #brand-input')?.focus();
+    });
+  }, [clearScanTimers, syncHostClasses]);
+
+  const startScannerLaunch = useCallback(() => {
+    if (phaseRef.current === 'scanning') return;
+    const wb = document.querySelector<HTMLElement>('#proteus-workbench');
+    if (!wb || !wb.classList.contains('is-launch')) return;
+
+    const inputEl = wb.querySelector<HTMLInputElement>('#brand-input');
+    const rangeEl = wb.querySelector<HTMLInputElement>('#pass-range');
+    const onlineEl =
+      wb.querySelector<HTMLInputElement>('#online-toggle') ??
+      wb.querySelector<HTMLInputElement>('#opt-online');
+    const inspectEl =
+      wb.querySelector<HTMLInputElement>('#inspect-toggle') ??
+      wb.querySelector<HTMLInputElement>('#opt-inspect');
+
+    const rawInput = inputEl?.value ?? '';
+    const targetDomain = normalizeTargetDomain(rawInput);
+    if (inputEl && rawInput.trim() !== targetDomain) {
+      setNativeInputValue(inputEl, targetDomain);
+    }
+
+    const passVal: 1 | 2 = rangeEl?.value === '2' ? 2 : 1;
+    const onlineVal = onlineEl ? onlineEl.checked : true;
+    const inspectVal = inspectEl ? inspectEl.checked : false;
+
+    clearScanTimers();
+    const myRun = ++scanRunIdRef.current;
+    pendingLaunchRef.current = {
+      runId: myRun,
+      targetDomain,
+      passVal,
+      onlineVal,
+      inspectVal,
+      fallbackNote: 'LOCAL SIMULATED TELEMETRY',
+      liveScanId: null,
+    };
+
+    syncHostClasses(true);
+    setInspectedNode(null);
+    setGraphUnavailable(false);
+    setScanState({
+      phase: 'scanning',
+      brand: targetDomain,
+      progressPct: 26,
+      activeStepIdx: 0,
+      stepLabel: `01 PERMUTATIONS · Synthesizing vectors for ${targetDomain}`,
+    });
+
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    try {
+      const orgId = window.localStorage.getItem('proteus.activeOrganizationId');
+      if (orgId) headers['X-Organization-Id'] = orgId;
+    } catch {
+      // Ignore storage access restrictions in sandboxed iframes
+    }
+    const csrf = readCookieValue('proteus_csrf');
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), 1150);
+    timersRef.current.push(timeoutId);
+
+    void apiFetch('/api/scan', {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+      signal: controller.signal,
+      body: JSON.stringify(buildScanRequest(targetDomain, passVal, onlineVal, inspectVal)),
+    })
+      .then(async (res) => {
+        window.clearTimeout(timeoutId);
+        if (scanRunIdRef.current !== myRun || !pendingLaunchRef.current) return;
+        if (res.ok) {
+          const data = (await res.json()) as { scan_id?: string };
+          if (data && typeof data.scan_id === 'string' && data.scan_id.trim()) {
+            pendingLaunchRef.current.liveScanId = data.scan_id.trim();
+            return;
+          }
+        }
+        pendingLaunchRef.current.fallbackNote =
+          res.status === 401 || res.status === 403
+            ? 'UNAUTHENTICATED SESSION · SIMULATED TELEMETRY'
+            : `API HTTP ${res.status} · SIMULATED TELEMETRY`;
+      })
+      .catch(() => {
+        if (scanRunIdRef.current !== myRun || !pendingLaunchRef.current) return;
+        pendingLaunchRef.current.fallbackNote = 'OFFLINE PREVIEW · SIMULATED TELEMETRY';
+      });
+
+    const stages: Array<{ delay: number; pct: number; stepIdx: 0 | 1 | 2; label: string }> = [
+      {
+        delay: 400,
+        pct: 64,
+        stepIdx: 1,
+        label: '02 DNS / RDAP · Resolving live records & registration age',
+      },
+      {
+        delay: 820,
+        pct: 94,
+        stepIdx: 2,
+        label: '03 INFRASTRUCTURE GRAPH · Correlating ASN, MX & TLS clusters',
+      },
+    ];
+
+    for (const stage of stages) {
+      const tId = window.setTimeout(() => {
+        if (scanRunIdRef.current !== myRun) return;
+        setScanState({
+          phase: 'scanning',
+          brand: targetDomain,
+          progressPct: stage.pct,
+          activeStepIdx: stage.stepIdx,
+          stepLabel: stage.label,
+        });
+      }, stage.delay);
+      timersRef.current.push(tId);
+    }
+
+    const doneId = window.setTimeout(() => {
+      finalizeScanToResults(myRun, false);
+    }, 1220);
+    timersRef.current.push(doneId);
+  }, [clearScanTimers, finalizeScanToResults, syncHostClasses]);
 
   useEffect(() => {
-    if (!isStageActive) return;
+    const slot = document.querySelector<HTMLElement>('.scanner-workbench-slot');
+    if (!slot) return;
+
+    let portalNode = slot.querySelector<HTMLDivElement>('.scanner-preview-portal');
+    if (!portalNode) {
+      portalNode = document.createElement('div');
+      portalNode.className = 'scanner-preview-portal';
+      slot.appendChild(portalNode);
+    }
+    setPortalEl(portalNode);
+
+    const ensureButtonEnabled = () => {
+      const wb = slot.querySelector<HTMLElement>('#proteus-workbench');
+      const btn = wb?.querySelector<HTMLButtonElement>('#scan-btn');
+      if (wb?.classList.contains('is-launch') && btn && btn.disabled) {
+        btn.disabled = false;
+        btn.removeAttribute('disabled');
+      }
+    };
+
+    ensureButtonEnabled();
+
+    const observer = new MutationObserver(() => {
+      ensureButtonEnabled();
+    });
+    observer.observe(slot, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'class'],
+    });
+
+    const onClickCapture = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest('#scan-btn');
+      if (!btn || !slot.querySelector('#proteus-workbench.is-launch')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      startScannerLaunch();
+    };
+
+    const onSubmitCapture = (e: SubmitEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('form.wb-launch-card')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      startScannerLaunch();
+    };
+
+    slot.addEventListener('click', onClickCapture, true);
+    slot.addEventListener('submit', onSubmitCapture, true);
+
+    return () => {
+      observer.disconnect();
+      slot.removeEventListener('click', onClickCapture, true);
+      slot.removeEventListener('submit', onSubmitCapture, true);
+      clearScanTimers();
+      syncHostClasses(false);
+    };
+  }, [clearScanTimers, startScannerLaunch, syncHostClasses]);
+
+  const activeFinding = useMemo(() => {
+    if (scanState.phase !== 'results' || !selectedDomain) return null;
+    return (
+      scanState.results.findings.find((f) => f.domain === selectedDomain) ??
+      scanState.results.findings[0] ??
+      null
+    );
+  }, [scanState, selectedDomain]);
+
+  const activeClusterEdges = useMemo<DomainClusterEdgeInput[]>(() => {
+    if (scanState.phase !== 'results') return [];
+    const out: DomainClusterEdgeInput[] = [];
+    for (const c of scanState.results.clusters) {
+      for (const edge of c.edges) {
+        if (typeof edge.from === 'string' && typeof edge.to === 'string') {
+          out.push({
+            from: edge.from,
+            to: edge.to,
+            label: edge.value != null ? String(edge.value) : undefined,
+          });
+        }
+      }
+    }
+    return out;
+  }, [scanState]);
+
+  // Mount the OSINT Spider Map scene whenever scanning/results portal is active
+  const isPortalActive = Boolean(portalEl) && scanState.phase !== 'idle';
+  useEffect(() => {
+    if (!isPortalActive) return;
     const mountEl = graphMountRef.current;
     if (!mountEl) return;
 
     const handle = createDomainConstellationScene(mountEl, {
-      brand: targetUnicode,
+      brand: scanState.brand,
       mode: 'scanning',
       scanProgressPct: 18,
       onSelectDomain: (dom) => {
-        if (dom) {
-          setSelectedDomain(dom);
-          setPopupDismissed(false);
-        }
+        setSelectedDomain(dom ?? '');
       },
-      onInspectNode: (info: DomainInspectSelectionInfo | null) => {
-        if (!info) {
-          setPopupDismissed(true);
-          return;
-        }
-        setPopupDismissed(false);
-        if (info.domain) {
-          setSelectedDomain(info.domain);
-        }
+      onInspectNode: (info) => {
+        setInspectedNode(info);
+        setSelectedDomain(info?.kind === 'lookalike' && info.domain ? info.domain : '');
       },
       onError: () => {
         setGraphUnavailable(true);
@@ -861,337 +2441,574 @@ export function ScannerPreviewStage({ session, onResetScan }: ScannerPreviewStag
       unregister();
       constellationRef.current = null;
     };
-    // Mount once per active stage session; topology & scan updates are pushed via handle methods below
+    // Mount once per active scan session lifecycle; updates pushed via handle methods below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isStageActive, constellationDisposal]);
+  }, [isPortalActive, portalEl, constellationDisposal]);
 
+  // Push live scan stage / OSINT spider graph topology updates into existing canvas engine
   useEffect(() => {
     const handle = constellationRef.current;
-    if (!handle || session.mode === 'idle') return;
+    if (!handle || scanState.phase === 'idle') return;
 
-    if (session.mode === 'live-starting') {
-      handle.setScanState(session.domain.unicode, Math.max(8, session.progress.progress_pct));
+    if (scanState.phase === 'scanning') {
+      handle.setScanState(scanState.brand, scanState.progressPct);
       return;
     }
 
-    const nodes: DomainConstellationNodeInput[] = graphCandidates.map((c) => ({
-      domain: c.domain,
-      tier: candidateVisualTier(c),
-      score: c.similarityPct,
-      badgeText: c.shortTag,
-      ip: null,
-      asn: null,
-      asnOrg: null,
-      mxCount: 0,
-      tlsIssuer: null,
-      similarityPct: c.similarityPct,
-      mutationType: c.familyLabel,
+    const nodes = scanState.results.findings.map((f) => ({
+      domain: f.domain,
+      tier: f.tier,
+      score: f.score,
+      asn: f.facts?.asn ?? null,
+      asnOrg: f.facts?.asn_org ?? null,
+      ip: f.facts?.a_records?.[0] ?? null,
+      mutationType: f.mutation_type,
+      registrar: f.facts?.registrar ?? null,
+      createdDaysAgo: f.facts?.created_days_ago ?? null,
+      mxCount: f.facts?.mx_records?.length ?? 0,
+      country: f.facts?.country ?? null,
+      tlsIssuer: f.facts?.tls_issuer ?? null,
+      similarityPct: f.similarity_pct,
     }));
-
     handle.setTopology(
-      session.result.parsed.unicode,
+      scanState.brand,
       nodes,
-      [],
-      selectedDomain || nodes[0]?.domain || null
+      activeClusterEdges,
+      selectedDomainRef.current || nodes[0]?.domain || null
     );
-  }, [session, graphCandidates, selectedDomain]);
+  }, [scanState, activeClusterEdges]);
+
+  const clearInspectedNode = useCallback(() => {
+    setInspectedNode(null);
+    setSelectedDomain('');
+    constellationRef.current?.setSelectedDomain(null);
+  }, []);
 
   useEffect(() => {
-    if (popupDismissed) return;
+    if (!inspectedNode) return;
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
-        setPopupDismissed(true);
-        constellationRef.current?.setSelectedDomain(null);
+        clearInspectedNode();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [popupDismissed]);
+  }, [inspectedNode, clearInspectedNode]);
 
-  const handleSelectCandidate = useCallback((candidate: PermutationCandidate) => {
-    setSelectedDomain(candidate.domain);
-    setPopupDismissed(false);
-    constellationRef.current?.setSelectedDomain(candidate.domain);
-  }, []);
+  const outerPopupTelemetry = useMemo(() => {
+    if (scanState.phase !== 'results' || !inspectedNode) return null;
+    const findings = scanState.results.findings;
+    if (findings.length === 0) return null;
 
-  if (session.mode === 'idle') return null;
+    const formatTerseSignals = (
+      signals: FindingDto['signals'],
+      ageDays?: number | null
+    ) => {
+      const MAP: Record<string, string> = {
+        confusable_homoglyph: 'CONFUSABLE + LOGIN LURE',
+        fresh_registration_7d: typeof ageDays === 'number' ? `AGE ${ageDays}D` : 'AGE < 7D',
+        active_tls_mx: 'TLS + MX',
+        verify_lure: 'VERIFY LURE',
+        infra_drift: 'DNS + TLS DRIFT',
+        portal_tld_swap: 'PORTAL + .CO TLD',
+        mail_host_mx: 'MX ROUTE',
+        support_keyword: 'SUPPORT LURE',
+        cloud_edge: 'CLOUD COMPUTE',
+        shared_edge_asn: 'SHARED EDGE AS13335',
+        billing_lure: 'BILLING LURE',
+        typo_edit_1: 'TYPO EDIT-1',
+      };
+      return signals.slice(0, 3).map((sig) => ({
+        key: sig.key,
+        points: sig.points,
+        label:
+          MAP[sig.key] ??
+          (sig.label.length <= 26
+            ? sig.label.toUpperCase()
+            : sig.key.replace(/_/g, ' ').toUpperCase()),
+      }));
+    };
 
-  const showSideTelemetry = session.mode === 'preview' && !popupDismissed && activeCandidate !== null;
-  const activeTier = activeCandidate ? candidateVisualTier(activeCandidate) : 'WATCH';
+    if (inspectedNode.kind === 'root') {
+      const top = findings[0];
+      const facts = top.facts;
+      const mxCount = facts?.mx_records?.length ?? 0;
+      const pivotLinks = inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
+        id: p.id,
+        label: p.label,
+      }));
+      return {
+        key: inspectedNode.id,
+        title: scanState.brand,
+        score: top.score,
+        tier: top.tier,
+        metaLine: '',
+        signals: formatTerseSignals(top.signals, facts?.created_days_ago),
+        ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
+        region: facts?.country ?? 'Unassigned',
+        asn: facts?.asn
+          ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
+          : 'Unregistered',
+        tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
+        registrar: facts?.registrar ?? 'Pending RDAP',
+        related: pivotLinks,
+      };
+    }
 
-  const familyQuickLinks = previewResult
-    ? (['homoglyph', 'typosquat', 'bit_flip', 'tld_swap'] as const)
-        .map((fam) => previewResult.candidates.find((c) => c.family === fam))
-        .filter((item): item is PermutationCandidate => Boolean(item))
-    : [];
+    if (inspectedNode.pivot) {
+      const pivot = inspectedNode.pivot;
+      const linkedFindings = findings
+        .filter((f) => pivot.connectedDomains.includes(f.domain))
+        .sort((a, b) => b.score - a.score);
+      const primary = linkedFindings[0] ?? findings[0];
+      const facts = primary?.facts;
+      const mxCount = facts?.mx_records?.length ?? 0;
 
-  return (
-    <div className={`scanner-spider-shell${showSideTelemetry ? ' has-outer-popups' : ''}`}>
-      {showSideTelemetry && previewResult && activeCandidate && (
-        <aside
-          className="scanner-outer-popup scanner-outer-popup-left"
-          data-tier={activeTier}
-          aria-label="Selected permutation candidate details"
-        >
-          <div key={activeCandidate.id} className="scanner-outer-popup-body">
-            <div className="scanner-outer-top-stack">
-              <div className="scanner-outer-header">
-                <div className="scanner-outer-popup-top">
-                  <h3 className="scanner-outer-title">{activeCandidate.domain}</h3>
-                  <button
-                    type="button"
-                    className="scanner-outer-close"
-                    aria-label="Close telemetry panel"
-                    onClick={() => {
-                      setPopupDismissed(true);
-                      constellationRef.current?.setSelectedDomain(null);
-                    }}
-                  >
-                    <X size={14} aria-hidden="true" />
-                  </button>
-                </div>
+      return {
+        key: inspectedNode.id,
+        title: pivot.label,
+        score: primary?.score ?? 50,
+        tier: primary?.tier ?? ('WATCH' as Tier),
+        metaLine: pivot.sublabel,
+        signals: primary ? formatTerseSignals(primary.signals, facts?.created_days_ago) : [],
+        ip: pivot.kind === 'ip' ? pivot.label : facts?.a_records?.[0] ?? 'NXDOMAIN',
+        region: facts?.country ?? 'Unknown',
+        asn:
+          pivot.kind === 'asn'
+            ? `${pivot.label} · ${pivot.sublabel}`
+            : facts?.asn
+              ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
+              : 'Unregistered',
+        tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
+        registrar: facts?.registrar ?? 'Pending RDAP',
+        related: pivot.connectedDomains.slice(0, 4).map((d) => ({ id: d, label: d })),
+      };
+    }
 
-                <div className="scanner-outer-risk-line" data-tier={activeTier}>
-                  <span className="scanner-outer-score">{activeCandidate.similarityPct}%</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="scanner-outer-tier">
-                    {activeCandidate.familyLabel.toUpperCase()} · UNVERIFIED
-                  </span>
-                </div>
+    const finding =
+      findings.find((f) => f.domain === inspectedNode.domain) ?? activeFinding ?? findings[0];
+    const facts = finding.facts;
+    const mxCount = facts?.mx_records?.length ?? 0;
+    const ageText =
+      typeof facts?.created_days_ago === 'number' ? `${facts.created_days_ago}D` : 'NXDOMAIN';
 
-                <div className="scanner-outer-meta-line">
-                  {activeCandidate.technique}
-                </div>
-              </div>
+    return {
+      key: finding.domain,
+      title: finding.domain,
+      score: finding.score,
+      tier: finding.tier,
+      metaLine: `${finding.mutation_type.toUpperCase()} · ${finding.similarity_pct}% · ${ageText}`,
+      signals: formatTerseSignals(finding.signals, facts?.created_days_ago),
+      ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
+      region: facts?.country ?? 'Unknown',
+      asn: facts?.asn
+        ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
+        : 'Unregistered',
+      tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
+      registrar: facts?.registrar ?? 'Pending RDAP',
+      related: inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
+        id: p.id,
+        label: p.label,
+      })),
+    };
+  }, [scanState, inspectedNode, activeFinding]);
 
-              <div className="scanner-outer-block">
-                <ul className="scanner-outer-signals">
-                  <li className="scanner-outer-signal-row">
-                    <span className="scanner-outer-signal-label">FAMILY</span>
-                    <strong className="scanner-outer-signal-pts" data-tier={activeTier}>
-                      {activeCandidate.shortTag}
-                    </strong>
-                  </li>
-                  <li className="scanner-outer-signal-row">
-                    <span className="scanner-outer-signal-label">ENCODING</span>
-                    <strong className="scanner-outer-signal-pts" data-tier={activeTier}>
-                      {activeCandidate.isIdn ? 'IDN / PUNYCODE' : 'ASCII'}
-                    </strong>
-                  </li>
-                  <li className="scanner-outer-signal-row">
-                    <span className="scanner-outer-signal-label">OBSERVATION</span>
-                    <strong className="scanner-outer-signal-pts" data-tier="LOW">
-                      LEXICAL ONLY
-                    </strong>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="scanner-outer-block scanner-candidate-browser">
-                <div className="scanner-outer-block-label">
-                  COMPUTED PERMUTATIONS ({filteredCandidates.length})
-                </div>
-                <div className="scanner-family-tabs" role="tablist" aria-label="Filter permutation family">
-                  {FAMILY_FILTER_OPTIONS.map((opt) => {
-                    const count =
-                      opt.id === 'ALL'
-                        ? previewResult.totalCandidates
-                        : previewResult.countsByFamily[opt.id];
-                    const isActive = familyFilter === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`scanner-family-tab${isActive ? ' is-active' : ''}`}
-                        onClick={() => setFamilyFilter(opt.id)}
-                      >
-                        {opt.label} ({count})
-                      </button>
-                    );
-                  })}
-                </div>
-                <ul className="scanner-candidate-list" aria-label="Computed lookalike candidates">
-                  {filteredCandidates.slice(0, 24).map((cand) => {
-                    const isSelected = cand.domain === activeCandidate.domain;
-                    return (
-                      <li key={cand.id}>
+  const previewNode =
+    isPortalActive && portalEl
+      ? createPortal(
+          <div className={`scanner-spider-shell${outerPopupTelemetry ? ' has-outer-popups' : ''}`}>
+            {/* Outer Left Flank Borderless Editorial Telemetry: Domain, Risk & Signals */}
+            {outerPopupTelemetry && (
+              <aside
+                className="scanner-outer-popup scanner-outer-popup-left"
+                data-tier={outerPopupTelemetry.tier}
+                aria-label="Selected node risk and signals"
+              >
+                <div key={outerPopupTelemetry.key} className="scanner-outer-popup-body">
+                  <div className="scanner-outer-top-stack">
+                    <div className="scanner-outer-header">
+                      <div className="scanner-outer-popup-top">
+                        <h3 className="scanner-outer-title">{outerPopupTelemetry.title}</h3>
                         <button
                           type="button"
-                          className={`scanner-candidate-item${isSelected ? ' is-selected' : ''}`}
-                          onClick={() => handleSelectCandidate(cand)}
+                          className="scanner-outer-close"
+                          aria-label="Close telemetry popup"
+                          onClick={clearInspectedNode}
                         >
-                          <span className="scanner-candidate-domain">{cand.domain}</span>
-                          <span className="scanner-candidate-tag">{cand.shortTag}</span>
+                          <X size={14} aria-hidden="true" />
                         </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </aside>
-      )}
+                      </div>
+                      <div className="scanner-outer-risk-line" data-tier={outerPopupTelemetry.tier}>
+                        <span className="scanner-outer-score">{outerPopupTelemetry.score}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="scanner-outer-tier">{outerPopupTelemetry.tier}</span>
+                      </div>
+                      {outerPopupTelemetry.metaLine && (
+                        <div className="scanner-outer-meta-line">{outerPopupTelemetry.metaLine}</div>
+                      )}
+                    </div>
 
-      <div
-        className={`scanner-constellation-stage${
-          session.mode === 'live-starting' ? ' is-scanning' : ' is-results'
-        }`}
-        role="region"
-        aria-label="Interactive domain permutation map"
-      >
-        <div
-          ref={graphMountRef}
-          className={`scanner-constellation-canvas${graphUnavailable ? ' is-hidden' : ''}`}
-          aria-hidden={graphUnavailable}
-        />
-
-        {graphUnavailable && (
-          <div className="scanner-stage-fallback" aria-hidden="true">
-            <span className="hiw-fallback-index">{targetUnicode}</span>
-            <span className="hiw-fallback-label">Select a candidate to inspect</span>
-          </div>
-        )}
-
-        <div className="scanner-hud-overlay">
-          <div className="scanner-hud-tl">
-            {session.mode === 'preview' ? (
-              <>
-                <div className="scanner-provenance-badge" role="status">
-                  CLIENT PERMUTATION PREVIEW · SAMPLE ENRICHMENT
+                    {outerPopupTelemetry.signals.length > 0 && (
+                      <div className="scanner-outer-block">
+                        <ul className="scanner-outer-signals">
+                          {outerPopupTelemetry.signals.map((sig) => (
+                            <li key={sig.key} className="scanner-outer-signal-row">
+                              <span className="scanner-outer-signal-label">{sig.label}</span>
+                              <strong
+                                className="scanner-outer-signal-pts"
+                                data-tier={outerPopupTelemetry.tier}
+                              >
+                                +{sig.points}
+                              </strong>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <h2 className="scanner-hud-target">{session.result.parsed.unicode}</h2>
-                {session.result.parsed.isIdn && (
-                  <div className="scanner-hud-punycode">
-                    PUNYCODE · {session.result.parsed.ascii}
+              </aside>
+            )}
+
+            {/* Central OSINT Spider Map Stage */}
+            <div
+              className={`scanner-constellation-stage${
+                scanState.phase === 'scanning' ? ' is-scanning' : ' is-results'
+              }`}
+              role="region"
+              aria-label="Interactive OSINT spider map and domain telemetry"
+            >
+              {/* Full-Stage Clean Obsidian OSINT Spider Map Canvas */}
+              <div
+                ref={graphMountRef}
+                className={`scanner-constellation-canvas${graphUnavailable ? ' is-hidden' : ''}`}
+                aria-hidden={graphUnavailable}
+              />
+
+              {graphUnavailable && (
+                <div className="scanner-stage-fallback" aria-hidden="true">
+                  <span className="hiw-fallback-index">{scanState.brand}</span>
+                  <span className="hiw-fallback-label">Select a node to inspect</span>
+                </div>
+              )}
+
+              {/* Minimal Borderless Corner HUD Overlays */}
+              <div className="scanner-hud-overlay">
+                {/* Top-Left: Clean Target Brand Anchor */}
+                <div className="scanner-hud-tl">
+                  {scanState.phase === 'scanning' && (
+                    <div className="scanner-hud-kicker">SCANNING TARGET</div>
+                  )}
+                  <h2 className="scanner-hud-target">{scanState.brand}</h2>
+                </div>
+
+                {/* Top-Right: Unobtrusive Skip / Reset Layout / New Scan Controls */}
+                <div className="scanner-hud-tr">
+                  <div className="scanner-hud-tr-actions">
+                    {scanState.phase === 'scanning' && (
+                      <button
+                        type="button"
+                        className="scanner-stage-ctrl-btn"
+                        onClick={skipScannerLaunch}
+                      >
+                        <span>Skip</span>
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </button>
+                    )}
+                    {scanState.phase === 'results' && (
+                      <button
+                        type="button"
+                        className="scanner-stage-ctrl-btn"
+                        onClick={() => constellationRef.current?.resetLayout()}
+                      >
+                        <Compass size={13} aria-hidden="true" />
+                        <span>Reset Layout</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="scanner-stage-ctrl-btn"
+                      onClick={resetPreviewScan}
+                    >
+                      <RotateCcw size={13} aria-hidden="true" />
+                      <span>New Scan</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Bottom-Left: Borderless staged scan telemetry progression ONLY during active scan */}
+                {scanState.phase === 'scanning' && (
+                  <div className="scanner-hud-bl">
+                    <div className="scanner-kinetic-hud" aria-live="polite">
+                      <div className="scanner-kinetic-top">
+                        <span className="scanner-orbital-pct">{scanState.progressPct}%</span>
+                        <span className="scanner-kinetic-step-label">{scanState.stepLabel}</span>
+                      </div>
+                      <div className="scanner-kinetic-progress-bar" aria-hidden="true">
+                        <span
+                          className="scanner-kinetic-progress-fill"
+                          style={{ transform: `scaleX(${scanState.progressPct / 100})` }}
+                        />
+                      </div>
+                      <div className="scanner-kinetic-phases" aria-hidden="true">
+                        {[
+                          { idx: 0, label: '01 PERMUTATIONS' },
+                          { idx: 1, label: '02 DNS / RDAP' },
+                          { idx: 2, label: '03 INFRASTRUCTURE GRAPH' },
+                        ].map((ph) => {
+                          const stateClass =
+                            scanState.activeStepIdx > ph.idx
+                              ? ' is-done'
+                              : scanState.activeStepIdx === ph.idx
+                                ? ' is-active'
+                                : '';
+                          return (
+                            <span key={ph.label} className={`scanner-kinetic-phase${stateClass}`}>
+                              {ph.label}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 )}
-                <div className="scanner-hud-counts">
-                  <span>{session.result.totalCandidates} CANDIDATES</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{session.result.countsByFamily.homoglyph} HOMOGLYPH</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{session.result.countsByFamily.typosquat} TYPOSQUAT</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{session.result.countsByFamily.bit_flip} BIT-FLIP</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{session.result.countsByFamily.tld_swap} TLD-SWAP</span>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="scanner-hud-kicker">AUTHENTICATED LIVE SCAN</div>
-                <h2 className="scanner-hud-target">{targetUnicode}</h2>
-              </>
-            )}
-          </div>
+              </div>
+            </div>
 
-          <div className="scanner-hud-tr">
-            <div className="scanner-hud-tr-actions">
-              {session.mode === 'preview' && (
-                <button
-                  type="button"
-                  className="scanner-stage-ctrl-btn"
-                  onClick={() => constellationRef.current?.resetLayout()}
-                >
-                  <Compass size={13} aria-hidden="true" />
-                  <span>Reset Layout</span>
-                </button>
-              )}
+            {/* Outer Right Flank Borderless Editorial Telemetry: IP, ASN, TLS/MX & Pivots */}
+            {outerPopupTelemetry && (
+              <aside
+                className="scanner-outer-popup scanner-outer-popup-right"
+                data-tier={outerPopupTelemetry.tier}
+                aria-label="Selected node infrastructure and pivots"
+              >
+                <div key={outerPopupTelemetry.key} className="scanner-outer-popup-body">
+                  <div className="scanner-outer-top-stack">
+                    <dl className="scanner-outer-infra-list">
+                      <div className="scanner-outer-infra-row">
+                        <dt>IP</dt>
+                        <dd>{outerPopupTelemetry.ip}</dd>
+                      </div>
+                      <div className="scanner-outer-infra-row">
+                        <dt>Region</dt>
+                        <dd>{outerPopupTelemetry.region}</dd>
+                      </div>
+                      <div className="scanner-outer-infra-row">
+                        <dt>ASN</dt>
+                        <dd>{outerPopupTelemetry.asn}</dd>
+                      </div>
+                      <div className="scanner-outer-infra-row">
+                        <dt>TLS / MX</dt>
+                        <dd>{outerPopupTelemetry.tlsMx}</dd>
+                      </div>
+                      <div className="scanner-outer-infra-row">
+                        <dt>Registrar</dt>
+                        <dd>{outerPopupTelemetry.registrar}</dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  {outerPopupTelemetry.related.length > 0 && (
+                    <div className="scanner-outer-block scanner-outer-pivots-block">
+                      <div className="scanner-outer-block-label">Pivots</div>
+                      <div className="scanner-outer-pivots">
+                        {outerPopupTelemetry.related.map((rel) => (
+                          <button
+                            key={rel.id}
+                            type="button"
+                            className="scanner-outer-pivot-link"
+                            onClick={() => constellationRef.current?.selectNodeById(rel.id)}
+                          >
+                            {rel.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </aside>
+            )}
+          </div>,
+          portalEl
+        )
+      : null;
+
+  return (
+    <div className="proteus-landing-flow">
+      {previewNode}
+      {/* Chapter 04 — Evidence Architecture: Scroll-Driven Alternating Obsidian 3D Stage */}
+      <section
+        id="overview"
+        className="proteus-band proteus-band-charcoal"
+        aria-label="Evidence Architecture"
+      >
+        <div className="proteus-band-inner">
+          <EvidenceArchitectureStage onOpenWalkthrough={onOpenHowItWorks} />
+        </div>
+      </section>
+
+      {/* Chapter 05 — Platform Capabilities: Minimal Editorial Index */}
+      <section
+        id="capabilities"
+        className="proteus-band proteus-band-obsidian"
+        aria-label="Platform Capabilities"
+      >
+        <div className="proteus-band-inner">
+          <Reveal>
+            <div className="proteus-section-head">
+              <div className="proteus-head-direct">
+                <h2 className="proteus-section-title">Platform Capabilities</h2>
+                <p className="proteus-section-sub">
+                  Lookalike generation, live protocol verification, and cluster attribution.
+                </p>
+              </div>
               <button
                 type="button"
-                className="scanner-stage-ctrl-btn"
-                onClick={onResetScan}
+                className="studio-btn-primary"
+                onClick={onSelectScanner}
               >
-                <RotateCcw size={13} aria-hidden="true" />
-                <span>New Scan</span>
+                <span>Run Scan</span>
+                <ArrowRight size={15} className="studio-btn-icon" aria-hidden="true" />
               </button>
             </div>
-          </div>
+          </Reveal>
 
-          {session.mode === 'live-starting' && (
-            <div className="scanner-hud-bl">
-              <div className="scanner-kinetic-hud" aria-live="polite">
-                <div className="scanner-kinetic-top">
-                  <span className="scanner-orbital-pct">{session.progress.progress_pct}%</span>
-                  <span className="scanner-kinetic-step-label">
-                    {session.progress.current_step}
-                  </span>
-                </div>
-                <div className="scanner-kinetic-progress-bar" aria-hidden="true">
-                  <span
-                    className="scanner-kinetic-progress-fill"
-                    style={{
-                      transform: `scaleX(${Math.max(0.04, session.progress.progress_pct / 100)})`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+          <div className="proteus-cap-list" role="list">
+            {CAPABILITIES.map((cap, idx) => {
+              const isActive = idx === activeCapIdx;
+              return (
+                <Reveal key={cap.num} delayMs={idx * 45} direction="up">
+                  <button
+                    type="button"
+                    className={`proteus-cap-row ${isActive ? 'is-active' : ''}`}
+                    aria-pressed={isActive}
+                    onMouseEnter={() => setActiveCapIdx(idx)}
+                    onFocus={() => setActiveCapIdx(idx)}
+                    onClick={() => setActiveCapIdx(idx)}
+                  >
+                    <span className="proteus-cap-num">{cap.num}</span>
+                    <div className="proteus-cap-copy">
+                      <h3 className="proteus-cap-title">{cap.title}</h3>
+                      <p className="proteus-cap-summary">{cap.summary}</p>
+                    </div>
+                    <div className="proteus-cap-meta">
+                      <span className="proteus-cap-scope">{cap.scope}</span>
+                      <ArrowUpRight size={15} className="proteus-cap-arrow" aria-hidden="true" />
+                    </div>
+                  </button>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </section>
 
-      {showSideTelemetry && previewResult && activeCandidate && (
-        <aside
-          className="scanner-outer-popup scanner-outer-popup-right"
-          data-tier={activeTier}
-          aria-label="Provenance and verification boundary"
-        >
-          <div key={activeCandidate.id} className="scanner-outer-popup-body">
-            <div className="scanner-outer-top-stack">
-              <dl className="scanner-outer-infra-list">
-                <div className="scanner-outer-infra-row">
-                  <dt>PROVENANCE</dt>
-                  <dd>CLIENT PERMUTATION PREVIEW · SAMPLE ENRICHMENT</dd>
-                </div>
-                <div className="scanner-outer-infra-row">
-                  <dt>ASCII / PUNYCODE</dt>
-                  <dd>{activeCandidate.ascii_form}</dd>
-                </div>
-                <div className="scanner-outer-infra-row">
-                  <dt>DNS (A / MX)</dt>
-                  <dd>Not queried · {session.provenanceReason}</dd>
-                </div>
-                <div className="scanner-outer-infra-row">
-                  <dt>RDAP / ASN</dt>
-                  <dd>Not queried · {session.provenanceReason}</dd>
-                </div>
-                <div className="scanner-outer-infra-row">
-                  <dt>TLS CERT</dt>
-                  <dd>Not queried · {session.provenanceReason}</dd>
-                </div>
-              </dl>
-            </div>
-
-            {familyQuickLinks.length > 0 && (
-              <div className="scanner-outer-block scanner-outer-pivots-block">
-                <div className="scanner-outer-block-label">FAMILY SAMPLES</div>
-                <div className="scanner-outer-pivots">
-                  {familyQuickLinks.map((sample) => (
-                    <button
-                      key={sample.id}
-                      type="button"
-                      className="scanner-outer-pivot-link"
-                      onClick={() => handleSelectCandidate(sample)}
-                    >
-                      {sample.domain} · {sample.shortTag}
-                    </button>
-                  ))}
-                </div>
+      {/* Chapter 06 — Editions & Access: Clean Minimalist Index */}
+      <section
+        id="pricing"
+        className="proteus-band proteus-band-charcoal"
+        aria-label="Editions and Workspace Access"
+      >
+        <div className="proteus-band-inner">
+          <Reveal>
+            <div className="proteus-section-head">
+              <div className="proteus-head-direct">
+                <h2 className="proteus-section-title">Editions &amp; Access</h2>
+                <p className="proteus-section-sub">
+                  Workspace tiers scaled from single-brand monitoring to SIEM pipelines.
+                </p>
               </div>
-            )}
-
-            <div className="scanner-outer-block scanner-outer-pivots-block">
-              <Link to="/login" className="scanner-outer-pivot-link">
-                Sign in for live DNS, RDAP &amp; TLS verification →
-              </Link>
             </div>
+          </Reveal>
+
+          <div className="proteus-license-list">
+            {EDITION_TIERS.map((tier, idx) => (
+              <Reveal key={tier.id} delayMs={idx * 60}>
+                <article
+                  className={`proteus-license-row ${tier.featured ? 'is-featured' : ''}`}
+                >
+                  <span className="proteus-license-index">{tier.index}</span>
+                  <div className="proteus-license-identity">
+                    <h3 className="proteus-license-name">{tier.name}</h3>
+                    <span className="proteus-license-scope">{tier.scopeTag}</span>
+                  </div>
+                  <div className="proteus-license-action">
+                    <button
+                      type="button"
+                      className={tier.featured ? 'studio-btn-primary' : 'studio-btn-obsidian'}
+                      onClick={
+                        tier.id === 'consortium' ? onOpenHowItWorks : onSelectScanner
+                      }
+                    >
+                      <span>{tier.ctaLabel}</span>
+                      <ArrowRight size={14} className="studio-btn-icon" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
           </div>
-        </aside>
-      )}
+        </div>
+      </section>
+
+      {/* Chapter 07 — Closing Finale on Obsidian */}
+      <section className="proteus-band proteus-closing-obsidian" aria-label="Launch PROTEUS">
+        <div className="proteus-band-inner">
+          <Reveal direction="scale">
+            <div className="proteus-closing-grid">
+              <h2 className="proteus-closing-title">
+                Trace every lookalike domain to its evidence.
+              </h2>
+              <div className="proteus-closing-actions">
+                <button
+                  type="button"
+                  className="studio-btn-primary"
+                  onClick={onSelectScanner}
+                >
+                  <span className="studio-btn-label">Open Domain Scanner</span>
+                  <ArrowRight size={15} className="studio-btn-icon" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="studio-btn-obsidian"
+                  onClick={onOpenHowItWorks}
+                >
+                  <span>Launch 3D Walkthrough</span>
+                  <ArrowUpRight size={15} className="studio-btn-icon" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Studio Footer */}
+      <footer className="proteus-footer">
+        <div className="proteus-footer-inner">
+          <span className="proteus-footer-wordmark">PROTEUS</span>
+
+          <nav className="proteus-footer-links" aria-label="Footer navigation">
+            <a href="#demo-dashboard">Specimen</a>
+            <a href="#proteus-workbench">Scanner</a>
+            <a href="#overview">Architecture</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#pricing">Editions</a>
+            <a
+              href="/how-it-works"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenHowItWorks();
+              }}
+            >
+              How It Works
+            </a>
+          </nav>
+
+          <div className="proteus-footer-legal">
+            &copy; {new Date().getFullYear()} PROTEUS
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

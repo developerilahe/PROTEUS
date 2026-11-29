@@ -153,9 +153,6 @@ def test_signal_assembly_and_contract() -> None:
     assert result.registration.created_days_ago == 5
     assert result.registration.registrar == "Example Registrar"
     assert result.infrastructure.country_name == "United States"
-    # Legacy live-facts country is retained for compatibility but is not a
-    # verified physical hosting location.
-    assert result.infrastructure.country_basis == "LEGACY_UNVERIFIED"
     assert result.infrastructure.ips == ["1.1.1.1"]
     assert result.inspection.forms[0].form_type == "login"
     # Provenance must remain explicit on every signal.

@@ -26,7 +26,6 @@ from urllib.parse import urlsplit, urlunsplit
 from core.analysis import assess_business_impact, calculate_confidence
 from core.analysis.risk import compute_domain_similarity
 from core.confusables import skeleton
-from core.enrichment.infrastructure import project_infrastructure
 from core.enrichment.models import LookupStatus
 from core.inspection.browser import navigation_result_to_schema
 from core.inspection.network import is_prohibited_address
@@ -215,47 +214,54 @@ def _infrastructure_from(
     if facts is not None:
         ips = _public_ips([*facts.a_records, *facts.aaaa_records])
 
-    # Same collected-only projection as the domain scan; a network handle is
-    # never an ASN and a registration country is never a physical location.
-    projection = project_infrastructure(
-        getattr(enrichment, "infrastructure", ()) or (), facts=facts
-    )
-    # A collected registration/provider country takes precedence. For legacy
-    # live facts carrying only the ambiguous ``country`` field, preserve the
-    # value but mark its basis explicitly instead of silently presenting it as
-    # a verified physical hosting location.
-    country_code = projection.country_code or (
-        facts.country if _live(facts) else None
-    )
-    country_basis = (
-        "COLLECTED_PROJECTION" if projection.country_code else
-        "LEGACY_UNVERIFIED" if country_code else "NOT_COLLECTED"
-    )
-    country_name = COUNTRY_INFO[country_code][0] if country_code in COUNTRY_INFO else None
+    # IP network registration is collected separately from DnsFacts; promote the
+    # organisation/country it provides rather than showing blanks.
+    network = None
+    if enrichment is not None:
+        infra = getattr(enrichment, "infrastructure", ()) or ()
+        if infra:
+            registration = getattr(infra[0], "registration", None)
+            if registration is not None and registration.status == LookupStatus.FOUND:
+                network = registration.data
 
-    # Certificate issuer/SAN/validity are CT observations. No live TLS
-    # handshake or fingerprint is available from a CT log.
-    live_facts = _live(facts)
+    country_code = (facts.country if facts else None) or getattr(
+        network, "country_code", None
+    )
+    country_name = None
+    if country_code and country_code in COUNTRY_INFO:
+        country_name = COUNTRY_INFO[country_code][0]
+
+    asn = facts.asn if facts else None
+    handle = getattr(network, "handle", None)
+    if not asn and isinstance(handle, str) and re.fullmatch(r"AS\d+", handle):
+        asn = handle
+
+    netblock = facts.netblock if facts else None
+    if not netblock and network is not None:
+        start = getattr(network, "start_address", None)
+        end = getattr(network, "end_address", None)
+        if start and end:
+            netblock = f"{start} - {end}"
+
     return UrlInfrastructureSchema(
         ips=ips,
         mx_records=list(facts.mx_records) if facts else [],
         ns_records=list(facts.ns_records) if facts else [],
         spf=facts.spf if facts else None,
         dmarc=facts.dmarc if facts else None,
-        asn=projection.asn,
-        asn_org=projection.asn_org,
+        asn=asn,
+        asn_org=(facts.asn_org if facts else None) or getattr(network, "name", None),
         country_code=country_code,
         country_name=country_name,
-        country_basis=country_basis,
-        region=None,
-        netblock=projection.netblock,
-        infra_role=None,
-        rdns=projection.rdns,
-        tls_issuer=facts.tls_issuer if live_facts else None,
-        tls_subject=None,
-        tls_not_before=facts.tls_not_before if live_facts else None,
-        tls_not_after=facts.tls_not_after if live_facts else None,
-        tls_fingerprint=None,
+        region=facts.region if facts else None,
+        netblock=netblock,
+        infra_role=facts.infra_role if facts else None,
+        rdns=facts.rdns if facts else None,
+        tls_issuer=facts.tls_issuer if facts else None,
+        tls_subject=facts.tls_subject if facts else None,
+        tls_not_before=facts.tls_not_before if facts else None,
+        tls_not_after=facts.tls_not_after if facts else None,
+        tls_fingerprint=facts.tls_fingerprint if facts else None,
     )
 
 

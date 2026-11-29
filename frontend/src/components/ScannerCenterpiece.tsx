@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Reveal } from './Reveal.tsx';
 
 interface SampleDomainOption {
@@ -9,43 +9,72 @@ interface SampleDomainOption {
 const SAMPLE_DOMAINS: SampleDomainOption[] = [
   {
     domain: 'example.com',
-    scope: 'Homoglyph, typosquat, bit-flip & TLD-swap preview',
+    scope: '17 permutation vectors · Baseline probe',
   },
   {
     domain: 'pashabank.az',
-    scope: 'IDN confusables & regional TLD permutation vectors',
+    scope: 'Homoglyph & credential surface',
   },
   {
     domain: 'acmecorp.com',
-    scope: 'Lexical lookalike surface · Unverified preview',
+    scope: 'Shared ASN & CT certificate cluster',
   },
 ];
 
 interface ScannerCenterpieceProps {
   children: ReactNode;
-  target: string;
-  onSelectTarget: (domain: string) => void;
-  hasActivePreview?: boolean;
-  previewContent?: ReactNode;
 }
 
-export function ScannerCenterpiece({
-  children,
-  target,
-  onSelectTarget,
-  hasActivePreview = false,
-  previewContent = null,
-}: ScannerCenterpieceProps): ReactNode {
+function setControlledInputValue(input: HTMLInputElement, value: string): void {
+  const nativeSetter = Object.getOwnPropertyDescriptor(
+    window.HTMLInputElement.prototype,
+    'value'
+  )?.set;
+  if (nativeSetter) {
+    nativeSetter.call(input, value);
+  } else {
+    input.value = value;
+  }
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+export function ScannerCenterpiece({ children }: ScannerCenterpieceProps): ReactNode {
+  const bandRef = useRef<HTMLDivElement | null>(null);
   const sampleRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const normalizedTarget = target.trim().toLowerCase();
-  const selectedSample =
-    SAMPLE_DOMAINS.find((s) => s.domain === normalizedTarget)?.domain ?? '';
+  const [selectedSample, setSelectedSample] = useState<string>('');
+
+  useEffect(() => {
+    const band = bandRef.current;
+    if (!band) return;
+
+    const inputEl = band.querySelector('#brand-input') as HTMLInputElement | null;
+    if (!inputEl) return;
+
+    const syncFromInput = () => {
+      const val = inputEl.value.trim().toLowerCase();
+      const matched = SAMPLE_DOMAINS.find((s) => s.domain === val);
+      setSelectedSample(matched ? matched.domain : '');
+    };
+
+    syncFromInput();
+    inputEl.addEventListener('input', syncFromInput);
+    return () => inputEl.removeEventListener('input', syncFromInput);
+  }, []);
+
+  const handleSelectSample = (domain: string) => {
+    const band = bandRef.current;
+    const inputEl = band?.querySelector('#brand-input') as HTMLInputElement | null;
+    setSelectedSample(domain);
+    if (inputEl) {
+      setControlledInputValue(inputEl, domain);
+      inputEl.focus();
+    }
+  };
 
   const handleSampleKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
     let nextIdx: number | null = null;
     if (e.key === 'ArrowRight') nextIdx = (idx + 1) % SAMPLE_DOMAINS.length;
-    else if (e.key === 'ArrowLeft')
-      nextIdx = (idx - 1 + SAMPLE_DOMAINS.length) % SAMPLE_DOMAINS.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + SAMPLE_DOMAINS.length) % SAMPLE_DOMAINS.length;
     else if (e.key === 'Home') nextIdx = 0;
     else if (e.key === 'End') nextIdx = SAMPLE_DOMAINS.length - 1;
     if (nextIdx === null) return;
@@ -55,20 +84,15 @@ export function ScannerCenterpiece({
 
   const activeMeta =
     SAMPLE_DOMAINS.find((s) => s.domain === selectedSample)?.scope ??
-    'Prefill domain target for client permutation preview or live scan';
+    'Prefill CT, DNS & RDAP scan target';
 
   return (
-    <div className={`scanner-centerpiece${hasActivePreview ? ' has-preview-scan' : ''}`}>
+    <div ref={bandRef} className="scanner-centerpiece">
       <div className="scanner-calm-stage" aria-hidden="true" />
 
       <div className="scanner-centerpiece-inner">
         <Reveal delayMs={40} direction="scale" className="scanner-workbench-col">
-          <div className={`scanner-workbench-slot${hasActivePreview ? ' has-preview-scan' : ''}`}>
-            {children}
-            {hasActivePreview && previewContent ? (
-              <div className="scanner-preview-portal">{previewContent}</div>
-            ) : null}
-          </div>
+          <div className="scanner-workbench-slot">{children}</div>
         </Reveal>
         <Reveal delayMs={90} className="scanner-stream-col">
           <div
@@ -94,7 +118,7 @@ export function ScannerCenterpiece({
                       type="button"
                       className={`sample-selector-btn ${isActive ? 'is-active' : ''}`}
                       aria-pressed={isActive}
-                      onClick={() => onSelectTarget(sample.domain)}
+                      onClick={() => handleSelectSample(sample.domain)}
                       onKeyDown={(e) => handleSampleKeyDown(e, idx)}
                     >
                       {sample.domain}

@@ -69,17 +69,16 @@ def test_cyrillic_ru_domain():
 
 
 def test_azerbaijan_gov_domain():
-    # DIE-03: pinned PSL lists gov.az as an ICANN suffix; registrable is the
-    # label immediately below it, not the suffix itself.
-    assert registrable_domain("example.gov.az") == "example.gov.az"
+    # .az multi-part suffixes were intentionally removed on main (d668cf2).
+    assert registrable_domain("example.gov.az") == "gov.az"
 
 
 def test_azerbaijan_com_domain():
-    assert registrable_domain("example.com.az") == "example.com.az"
+    assert registrable_domain("example.com.az") == "com.az"
 
 
 def test_azerbaijan_subdomain():
-    assert registrable_domain("login.example.gov.az") == "example.gov.az"
+    assert registrable_domain("login.example.gov.az") == "gov.az"
 
 
 def test_russian_com_domain():

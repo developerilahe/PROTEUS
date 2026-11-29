@@ -63,7 +63,6 @@ from .network import (
     validate_url_scheme,
 )
 
-from core.identity import ValidationStatus, parse_domain_identity
 from core.schemas import (
     FormEvidenceSchema,
     FormFieldSchema,
@@ -167,7 +166,6 @@ async def _intercept_request(
     *,
     blocked_redirects: list[dict[str, Any]],
     navigation_history: list[str],
-    fixture_origin: tuple[str, str] | None = None,
 ) -> None:
     """Validate one intercepted request and resolve it explicitly.
 
@@ -189,8 +187,7 @@ async def _intercept_request(
     to_url = ""
     try:
         to_url = route.request.url
-        if fixture_origin is None or not _same_origin(to_url, fixture_origin):
-            is_redirect_destination_allowed(to_url)
+        is_redirect_destination_allowed(to_url)
     except NavigationBlocked:
         if not any(
             entry.get("to_url") == to_url and entry.get("reason") == "ssrf_blocked"
@@ -268,123 +265,6 @@ async def _meta_refresh_target_from_response(
 class InspectionError(RuntimeError):
     """Raised when an inspection fails for reasons other than a blocked
     destination (e.g. navigation timeout, browser crash)."""
-
-
-class NavigationTimeout(InspectionError):
-    """Navigation exceeded the configured timeout. Inconclusive, not inactive."""
-
-
-class ConnectionFailure(InspectionError):
-    """The browser could not connect. Inconclusive, not nonexistent."""
-
-
-class BrowserFailure(InspectionError):
-    """The browser service itself failed to initialize or execute an inspection."""
-
-
-class FixturePolicyError(NavigationBlocked):
-    """A controlled inspection fixture was requested in a forbidden context."""
-
-
-@dataclass(frozen=True)
-class InspectionObservation(NavigationResult):
-    """Navigation result with the main-document HTTP response preserved.
-
-    The extra fields are additive: existing ``navigation_result_to_schema``
-    consumers continue to see an ordinary ``NavigationResult``.
-    """
-
-    http_status: int | None = None
-    main_response_url: str | None = None
-
-
-_INSPECTION_FIXTURE_ENV = "PROTEUS_INSPECTION_FIXTURE"
-
-
-def _fixture_origin(url: str) -> tuple[str, str]:
-    parts = urlsplit(url)
-    return parts.scheme.lower(), parts.netloc.lower()
-
-
-def _same_origin(url: str, origin: tuple[str, str]) -> bool:
-    return _fixture_origin(url) == origin
-
-
-def _production_environment() -> bool:
-    return os.environ.get("PROTEUS_ENV", "development").strip().lower() == "production"
-
-
-def load_inspection_fixture(
-    *, enabled: bool | None = None, path: str | os.PathLike[str] | None = None
-) -> dict[str, str]:
-    """Load a strictly test-only domain -> local-URL fixture mapping.
-
-    Environment-based loading requires BOTH ``PROTEUS_INSPECTION_FIXTURE``
-    and ``PROTEUS_INSPECTION_FIXTURE_ENABLED=1``, and is rejected when
-    ``PROTEUS_ENV`` is production or staging. Controlled tests may instead
-    inject ``path=...`` directly (dependency injection) without relying on a
-    process-wide environment exemption. Only exact canonical domains and
-    loopback URLs are accepted; arbitrary SSRF access remains blocked.
-    """
-    raw = str(path).strip() if path is not None else os.environ.get(_INSPECTION_FIXTURE_ENV, "").strip()
-    if not raw:
-        return {}
-    if enabled is False:
-        return {}
-    if path is None:
-        flag = os.environ.get("PROTEUS_INSPECTION_FIXTURE_ENABLED", "").strip().lower()
-        if flag not in {"1", "true", "yes", "on"}:
-            raise FixturePolicyError(
-                "Inspection fixtures require explicit test-run authorization", raw
-            )
-    environment = os.environ.get("PROTEUS_ENV", "development").strip().lower()
-    if environment in {"production", "staging"}:
-        raise FixturePolicyError(
-            f"Inspection fixtures are not allowed in {environment}", raw
-        )
-    try:
-        data = json.loads(Path(raw).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise FixturePolicyError(f"Unreadable inspection fixture mapping: {exc}", raw) from exc
-    if not isinstance(data, dict):
-        raise FixturePolicyError("Inspection fixture mapping must be a JSON object", raw)
-
-    mapping: dict[str, str] = {}
-    for domain, url in data.items():
-        if not isinstance(domain, str) or not isinstance(url, str):
-            raise FixturePolicyError(
-                "Inspection fixture mapping must contain string domain/URL pairs", raw
-            )
-        identity = parse_domain_identity(domain)
-        if (
-            identity.validation is not ValidationStatus.VALID
-            or not identity.registrable_domain
-            or identity.canonical_hostname != domain.lower().rstrip(".")
-        ):
-            raise FixturePolicyError(
-                f"Inspection fixture domain {domain!r} is not a canonical domain", raw
-            )
-        parts = urlsplit(url)
-        host = (parts.hostname or "").lower()
-        if (
-            parts.scheme.lower() not in {"http", "https"}
-            or host not in {"localhost", "127.0.0.1", "::1"}
-            or parts.username is not None
-            or parts.password is not None
-        ):
-            raise FixturePolicyError(
-                f"Inspection fixture URL for {domain!r} must be a local http(s) URL", raw
-            )
-        mapping[identity.canonical_hostname] = url
-    return mapping
-
-
-def _looks_like_connection_failure(exc: Exception) -> bool:
-    message = str(exc).lower()
-    return any(
-        marker in message
-        for marker in ("net::err_", "econnrefused", "connection refused", "connection reset")
-    )
 
 
 class BrowserService:
@@ -467,7 +347,7 @@ class BrowserService:
             self._started = True
         except Exception as exc:  # noqa: BLE001 - surface as domain error
             await self._close_browser_only()
-            raise BrowserFailure(f"Failed to initialize browser: {exc}") from exc
+            raise InspectionError(f"Failed to initialize browser: {exc}") from exc
 
     async def stop(self) -> None:
         """Close all contexts and shut down the browser process."""
@@ -1020,13 +900,10 @@ class BrowserService:
         blocked_redirects: list[dict[str, Any]],
         message: str,
         start_time: float,
-        http_status: int | None = None,
-        main_response_url: str | None = None,
-    ) -> InspectionObservation:
+    ) -> NavigationResult:
         """Preserve blocked-redirect evidence when navigation cannot finish."""
-        # No document was observed: an attempted URL is not proof of a site.
-        final_url = ""
-        return InspectionObservation(
+        final_url = page.url if page is not None else url
+        return NavigationResult(
             url=url,
             final_url=final_url,
             title=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, None),
@@ -1049,8 +926,6 @@ class BrowserService:
             ),
             duration_ms=int((time.time() - start_time) * 1000),
             inspection_started_at=start_time,
-            http_status=http_status,
-            main_response_url=main_response_url,
         )
 
     # ------------------------------------------------------------------
@@ -1058,11 +933,7 @@ class BrowserService:
     # ------------------------------------------------------------------
 
     async def inspect(
-        self,
-        url: str,
-        brand: str | None = None,
-        *,
-        fixture_domain: str | None = None,
+        self, url: str, brand: str | None = None
     ) -> NavigationResult:
         """Navigate to a URL in an isolated context and extract page data.
 
@@ -1072,10 +943,6 @@ class BrowserService:
         Args:
             url: The URL to inspect (must be http or https).
             brand: Optional brand name for brand mention detection.
-            fixture_domain: Controlled-test only. When supplied, the URL must
-                exactly match the mapping for this domain in
-                ``PROTEUS_INSPECTION_FIXTURE``; no other destination is exempted
-                from SSRF policy.
 
         Returns:
             A ``NavigationResult`` with all observations wrapped in
@@ -1088,20 +955,8 @@ class BrowserService:
                 is not started.
         """
         # Pre-flight SSRF validation (before touching Playwright).
-        target_url = url
-        fixture_url: str | None = None
-        fixture_origin: tuple[str, str] | None = None
-        if fixture_domain is not None:
-            fixture_url = load_inspection_fixture().get(fixture_domain)
-            if fixture_url is None or fixture_url != url:
-                raise NavigationBlocked(
-                    "Inspection fixture mapping does not authorize this URL", url
-                )
-            target_url = fixture_url
-            fixture_origin = _fixture_origin(fixture_url)
-        validate_url_scheme(target_url)
-        if fixture_url is None:
-            is_destination_allowed(target_url)
+        validate_url_scheme(url)
+        is_destination_allowed(url)
 
         await self._ensure_started()
         assert self._browser is not None
@@ -1110,8 +965,6 @@ class BrowserService:
             context: BrowserContext | None = None
             page: Page | None = None
             start_time = time.time()
-            main_status: int | None = None
-            main_response_url: str | None = None
             redirect_hops: list[dict[str, Any]] = []
             blocked_redirects: list[dict[str, Any]] = []
             navigation_errors: list[str] = []
@@ -1154,7 +1007,6 @@ class BrowserService:
                         route,
                         blocked_redirects=blocked_redirects,
                         navigation_history=navigation_history,
-                        fixture_origin=fixture_origin,
                     )
 
                 await context.route("**/*", on_request)
@@ -1179,10 +1031,7 @@ class BrowserService:
                                 )
                                 # Revalidate the resolved redirect destination.
                                 try:
-                                    if fixture_origin is None or not _same_origin(
-                                        resolved, fixture_origin
-                                    ):
-                                        is_redirect_destination_allowed(resolved)
+                                    is_redirect_destination_allowed(resolved)
                                 except NavigationBlocked:
                                     if not any(
                                         entry.get("to_url") == resolved
@@ -1209,45 +1058,30 @@ class BrowserService:
                 main_response = None
                 try:
                     main_response = await asyncio.wait_for(
-                        page.goto(target_url, wait_until="domcontentloaded"),
+                        page.goto(url, wait_until="domcontentloaded"),
                         timeout=self._config.navigation_timeout,
                     )
-                    if main_response is not None:
-                        main_status = main_response.status
-                        main_response_url = main_response.url
                 except asyncio.TimeoutError as exc:
                     message = (
                         f"Navigation timed out after {self._config.navigation_timeout}s"
                     )
                     if blocked_redirects:
                         return self._failure_result(
-                            url, page, blocked_redirects, message, start_time,
-                            main_status, main_response_url,
+                            url, page, blocked_redirects, message, start_time
                         )
-                    raise NavigationTimeout(message) from exc
+                    raise InspectionError(message) from exc
                 except Exception as exc:  # noqa: BLE001
                     message = f"Navigation failed: {exc}"
                     if blocked_redirects:
                         return self._failure_result(
-                            url, page, blocked_redirects, message, start_time,
-                            main_status, main_response_url,
+                            url, page, blocked_redirects, message, start_time
                         )
-                    if _looks_like_connection_failure(exc):
-                        raise ConnectionFailure(message) from exc
-                    raise BrowserFailure(message) from exc
+                    raise InspectionError(message) from exc
 
                 # Validate the final URL after navigation (DNS rebinding /
-                # redirect-to-prohibited mitigation). Controlled fixtures are
-                # exempt only for their exact local origin.
+                # redirect-to-prohibited mitigation).
                 try:
-                    if fixture_url is not None:
-                        if not _same_origin(page.url, _fixture_origin(fixture_url)):
-                            raise NavigationBlocked(
-                                f"Final fixture destination {page.url!r} is outside the mapped origin",
-                                page.url,
-                            )
-                    else:
-                        is_destination_allowed(page.url)
+                    is_destination_allowed(page.url)
                 except NavigationBlocked as exc:
                     raise NavigationBlocked(
                         f"Final destination {page.url!r} is prohibited", page.url
@@ -1355,7 +1189,7 @@ class BrowserService:
 
                 duration_ms = int((time.time() - start_time) * 1000)
 
-                return InspectionObservation(
+                return NavigationResult(
                     url=url,
                     final_url=page.url,
                     title=title_evidence,
@@ -1369,8 +1203,6 @@ class BrowserService:
                     errors=errors_evidence,
                     duration_ms=duration_ms,
                     inspection_started_at=start_time,
-                    http_status=main_status,
-                    main_response_url=main_response_url,
                 )
 
             except NavigationBlocked:
@@ -1378,7 +1210,7 @@ class BrowserService:
             except InspectionError:
                 raise
             except Exception as exc:  # noqa: BLE001
-                raise BrowserFailure(f"Inspection failed: {exc}") from exc
+                raise InspectionError(f"Inspection failed: {exc}") from exc
             finally:
                 if page is not None:
                     try:

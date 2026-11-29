@@ -33,8 +33,6 @@ jobs:
       PROTEUS_TEST_MAINT_DATABASE_URL: postgresql+asyncpg://proteus_maint:ci-maint-password@127.0.0.1:55433/proteus
       PROTEUS_TEST_OPERATOR_DATABASE_URL: postgresql+asyncpg://proteus_operator:ci-operator-password@127.0.0.1:55433/proteus
       PROTEUS_TEST_SUPERUSER_DATABASE_URL: postgresql+asyncpg://postgres:ci-superuser-password@127.0.0.1:55433/proteus
-      # Same disposable instance, synchronous app role for provider accounting.
-      PROTEUS_TEST_PROVIDER_ACCOUNTING_DATABASE_URL: postgresql+psycopg://proteus_app:ci-app-password@127.0.0.1:55433/proteus
       # Explicit test-run authorization and a known disposable marker. Never
       # import application .env values into this job.
       PROTEUS_TEST_DB_AUTHORIZATION: disposable-postgresql-authorized
@@ -92,7 +90,7 @@ jobs:
           PROTEUS_DB_OPERATOR_PASSWORD: ci-operator-password
         run: |
           set -eu
-          for script in deploy/dev/init/01_roles.sh deploy/dev/init/02_cp5_roles.sh deploy/dev/init/03_die07b_role.sh; do
+          for script in deploy/dev/init/01_roles.sh deploy/dev/init/02_cp5_roles.sh; do
             tr -d '\r' < "$script" | sh -s
           done
 
@@ -156,7 +154,6 @@ jobs:
               "PROTEUS_TEST_MAINT_DATABASE_URL",
               "PROTEUS_TEST_OPERATOR_DATABASE_URL",
               "PROTEUS_TEST_SUPERUSER_DATABASE_URL",
-              "PROTEUS_TEST_PROVIDER_ACCOUNTING_DATABASE_URL",
           )
           for name in required:
               url = make_url(os.environ[name])

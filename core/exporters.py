@@ -7,13 +7,7 @@ import json
 from datetime import datetime, timezone
 from typing import Iterable, Mapping
 
-from core.enrichment.infrastructure import infrastructure_facts_view
-
 from .models import Finding
-from .providers.enforcement import (
-    DownstreamOperation,
-    require_sink,
-)
 from .triage import sort_findings
 
 CSV_COLUMNS = [
@@ -184,14 +178,11 @@ def _row(f: Finding) -> dict[str, str]:
     }
 
 
-def export_csv(findings: Iterable[Finding], *, runtime_mode=None) -> str:
-    ordered = sort_findings(findings)
-    for finding in ordered:
-        require_sink(finding, DownstreamOperation.EXPORT, runtime_mode=runtime_mode)
+def export_csv(findings: Iterable[Finding]) -> str:
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS)
     writer.writeheader()
-    for f in ordered:
+    for f in sort_findings(findings):
         writer.writerow(_row(f))
     return buf.getvalue()
 
@@ -200,17 +191,10 @@ def export_json(
     findings: Iterable[Finding], brand: str | None = None, *,
     enrichments: Mapping[str, dict] | None = None,
     clusters: Iterable[object] | None = None,
-    runtime_mode=None,
 ) -> str:
     ordered = sort_findings(findings)
-    for finding in ordered:
-        require_sink(finding, DownstreamOperation.EXPORT, runtime_mode=runtime_mode)
-    records = [_finding_to_dict(f, runtime_mode=runtime_mode) for f in ordered]
+    records = [_finding_to_dict(f) for f in ordered]
     if enrichments is not None:
-        for domain, enrichment in enrichments.items():
-            require_sink(
-                enrichment, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode
-            )
         for record in records:
             if record["domain"] in enrichments:
                 record["enrichment"] = enrichments[record["domain"]]
@@ -220,10 +204,6 @@ def export_json(
         "findings": records,
     }
     if clusters is not None:
-        for cluster in clusters:
-            require_sink(
-                cluster, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode
-            )
         payload["clusters"] = [_cluster_dict(cluster) for cluster in clusters]
     return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
 
@@ -252,11 +232,7 @@ def _signal_dict(s) -> dict:
     }
 
 
-def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
-    # API serialization is a sink in its own right: an alternate serializer
-    # must not bypass the display/derive checks applied to the main paths.
-    require_sink(f, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode)
-    require_sink(f, DownstreamOperation.DERIVED_INTELLIGENCE, runtime_mode=runtime_mode)
+def _finding_to_dict(f: Finding) -> dict:
     inspection = getattr(f, "inspection", None)
     if inspection is not None:
         try:
@@ -280,7 +256,7 @@ def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
         "score": f.score,
         "similarity_pct": f.similarity_pct,
         "mutation_type": f.mutation_type,
-        "facts": _facts_dict(f.facts, runtime_mode=runtime_mode),
+        "facts": _facts_dict(f.facts),
         "signals": [
             {
                 "key": s.key,
@@ -315,13 +291,9 @@ def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
     }
 
 
-def _facts_dict(facts, *, runtime_mode=None) -> dict | None:
+def _facts_dict(facts) -> dict | None:
     if facts is None:
         return None
-    # Explicit customer-display sink: provider-labelled facts with missing or
-    # forbidden lineage must not reach an API payload or a report helper.
-    require_sink(facts, DownstreamOperation.CUSTOMER_DISPLAY, runtime_mode=runtime_mode)
-    view = infrastructure_facts_view(facts)
     return {
         "a_records": list(facts.a_records),
         "aaaa_records": list(facts.aaaa_records),
@@ -352,46 +324,14 @@ def _facts_dict(facts, *, runtime_mode=None) -> dict | None:
         "source": facts.source,
         "dns_status": getattr(facts, "dns_status", "unknown"),
         "observed_at": getattr(facts, "observed_at", None),
-        # Explicit DIE-07A fields. Legacy keys above stay readable but are
-        # flagged when they hold registration rather than provider labels.
-        "ip": view["ip"],
-        "ip_version": view["ip_version"],
-        "asn_basis": view["asn_basis"],
-        "country_basis": view["country_basis"],
-        "network_registration_name": view["network_registration_name"],
-        "network_registration_handle": view["network_registration_handle"],
-        "network_registration_range": view["network_registration_range"],
-        "network_registration_country": view["network_registration_country"],
-        "network_registration_org": view["network_registration_org"],
-        "provider_asn": view["provider_asn"],
-        "provider_asn_org": view["provider_asn_org"],
-        "provider_asn_domain": view["provider_asn_domain"],
-        "provider_country": view["provider_country"],
-        "provider_country_code": view["provider_country_code"],
-        "provider_continent": view["provider_continent"],
-        "provider_source": view["provider_source"],
-        "provider_provenance": view["provider_provenance"],
-        "provider_observed_at": view["provider_observed_at"],
-        "provider_collected_at": view["provider_collected_at"],
-        "ptr_records": list(view["ptr_records"]),
-        "license_ref": view["license_ref"],
-        "attribution": view["attribution"],
-        "legacy_unverified": list(view["legacy_unverified"]),
-        "conflicts": list(view["conflicts"]),
     }
 
 
 def _recipient(channel: str, f: Finding) -> str:
     facts = f.facts
-    view = infrastructure_facts_view(facts)
-    org = view["provider_asn_org"] or view["asn_org"] or "unknown"
-    contact = facts.abuse_contact if facts else None
     return {
-        "Domain Registrar": f"Registrar contact candidate — {facts.registrar if facts else 'unknown'} (verify independently)",
-        "Hosting Provider": (
-            f"Network operator candidate — {org} (label basis: {view['asn_basis']}; "
-            f"not a verified abuse desk; contact hint: {contact or 'N/A'})"
-        ),
+        "Domain Registrar": f"Registrar abuse desk — {facts.registrar if facts else 'unknown'}",
+        "Hosting Provider": f"Hosting abuse desk — {facts.asn_org if facts else 'unknown'} ({facts.abuse_contact if facts else 'N/A'})",
         "Google Safe Browsing": "Google Safe Browsing — https://safebrowsing.google.com/",
         "Microsoft Defender SmartScreen": "Microsoft — https://www.microsoft.com/wdsi/support/report-unsafe-site",
         "APWG": "APWG eCrime Exchange — https://apwg.org/reportphishing/",
@@ -399,12 +339,8 @@ def _recipient(channel: str, f: Finding) -> str:
     }.get(channel, channel)
 
 
-def generate_takedown_report(
-    f: Finding, channel: str = "Domain Registrar", *, runtime_mode=None
-) -> str:
-    require_sink(f, DownstreamOperation.REPORT_GENERATION, runtime_mode=runtime_mode)
+def generate_takedown_report(f: Finding, channel: str = "Domain Registrar") -> str:
     facts = f.facts
-    view = infrastructure_facts_view(facts)
     verification = _verification_dict(f)
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     evidence = "\n".join(
@@ -448,21 +384,12 @@ HOSTING & REGISTRATION
   A records:         {', '.join(facts.a_records) if facts and facts.a_records else 'N/A'}
   MX records:        {', '.join(facts.mx_records) if facts and facts.mx_records else 'N/A'}
   NS records:        {', '.join(facts.ns_records) if facts and facts.ns_records else 'N/A'}
-  ASN (provider):    {view['provider_asn'] or 'N/A'}
-  ASN org (provider):{view['provider_asn_org'] or 'N/A'} ({view['asn_basis']})
-  ASN domain:        {view['provider_asn_domain'] or 'N/A'}
-  Legacy ASN/org:    {facts.asn if facts else 'N/A'} / {facts.asn_org if facts else 'N/A'} (unverified unless provider-labelled)
-  IP:                {view['ip'] or 'N/A'} (IPv{view['ip_version'] or '?'})
+  ASN:               {facts.asn if facts else 'N/A'} ({facts.asn_org if facts else 'N/A'})
   Netblock:          {facts.netblock if facts else 'N/A'}
-  Registration name: {view['network_registration_name'] or 'N/A'} (not an ASN org or site owner)
-  Registration range:{view['network_registration_range'] or 'N/A'}
-  Registration ctry: {facts.country if facts else 'N/A'} (not a physical server location)
-  Provider country:  {view['provider_country'] or view['provider_country_code'] or 'N/A'}; continent: {view['provider_continent'] or 'N/A'}
-  Provider observed: {view['provider_observed_at'] or 'UNKNOWN'}; collected: {view['provider_collected_at'] or 'N/A'}
+  Country:           {facts.country if facts else 'N/A'}
   Infra role:        {facts.infra_role if facts else 'N/A'}
   rDNS:              {facts.rdns if facts else 'N/A'}
-  Contact hint:      {facts.abuse_contact if facts else 'N/A'} (verify independently; not a confirmed abuse desk)
-  Attribution:       {view['attribution'] or 'N/A'}
+  Abuse contact:     {facts.abuse_contact if facts else 'N/A'}
 
 TLS
   Issuer:            {facts.tls_issuer if facts else 'N/A'}
@@ -501,8 +428,7 @@ Signature: PROTEUS / Lookalike Sentinel — automated brand protection
 """
 
 
-def generate_misp_event(f: Finding, *, runtime_mode=None) -> dict:
-    require_sink(f, DownstreamOperation.REPORT_GENERATION, runtime_mode=runtime_mode)
+def generate_misp_event(f: Finding) -> dict:
     facts = f.facts
     verification = _verification_dict(f) or {}
     attributes = [
@@ -513,21 +439,7 @@ def generate_misp_event(f: Finding, *, runtime_mode=None) -> dict:
         for ip in facts.a_records:
             attributes.append({"type": "ip-dst", "category": "Network activity", "to_ids": True, "value": ip})
         if facts.asn:
-            view = infrastructure_facts_view(facts)
-            attributes.append({
-                "type": "AS", "category": "Network activity", "to_ids": False,
-                "value": facts.asn,
-                "comment": (
-                    f"ASN label ({view['asn_basis']}); not site ownership. "
-                    + (view["attribution"] or "")
-                ).strip(),
-            })
-            if view["license_ref"]:
-                attributes.append({
-                    "type": "text", "category": "Network activity", "to_ids": False,
-                    "value": view["attribution"] or view["license_ref"],
-                    "comment": f"license_ref: {view['license_ref']}",
-                })
+            attributes.append({"type": "AS", "category": "Network activity", "to_ids": False, "value": facts.asn})
         if facts.tls_fingerprint and facts.tls_fingerprint != "N/A":
             attributes.append({
                 "type": "x509-fingerprint-sha256",

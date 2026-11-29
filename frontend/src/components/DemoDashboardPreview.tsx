@@ -172,19 +172,19 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
     <section
       id="demo-dashboard"
       className="demo-preview-section"
-      aria-label="Sample case: example.com impersonation investigation"
+      aria-label="Example.com Demo Specimen"
     >
       <div className="demo-preview-inner">
         <Reveal>
           <div className="demo-preview-intro">
             <div className="demo-preview-head-copy">
               <h2 className="demo-preview-heading">
-                Sample case: <span className="demo-preview-mono">example.com</span> lookalikes
+                Inspect <span className="demo-preview-mono">example.com</span> lookalikes
               </h2>
             </div>
 
             <div className="specimen-head-actions">
-              <div className="specimen-view-switch" role="tablist" aria-label="Sample case views">
+              <div className="specimen-view-switch" role="tablist" aria-label="Specimen views">
                 <button
                   ref={(el) => {
                     viewTabRefs.current[0] = el;
@@ -231,7 +231,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                 className="studio-btn-ghost"
                 onClick={onJumpToScanner}
               >
-                <span>Investigate a domain</span>
+                <span>Scan Your Domain</span>
                 <ArrowDown size={14} className="studio-btn-icon" aria-hidden="true" />
               </button>
             </div>

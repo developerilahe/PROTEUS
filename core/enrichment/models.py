@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Generic, TypeVar
+from typing import Generic, TypeVar
 
 
 class LookupStatus(str, Enum):
@@ -119,8 +119,4 @@ class DomainEnrichment:
     reputation: LookupResult[Reputation] = _NOT_COLLECTED
     certificates: LookupResult[tuple[Certificate, ...]] = _NOT_COLLECTED
     infrastructure: tuple[IpInfrastructure, ...] = ()
-    # DIE-07A: explicit, provider-labelled IP enrichment keyed by canonical IP.
-    # Empty by default; the resolver only fills it through an injected,
-    # policy-gated enricher. Native registration data is never mixed in here.
-    provider_labels: dict[str, dict[str, Any]] = field(default_factory=dict)
     collection_note: str | None = None

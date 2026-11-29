@@ -1187,28 +1187,6 @@
   color: #546075;
 }
 
-.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap.has-error,
-.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap.has-error:focus-within {
-  border-color: rgba(244, 63, 94, 0.78);
-  box-shadow:
-    0 0 0 1px rgba(244, 63, 94, 0.25),
-    0 0 24px rgba(244, 63, 94, 0.14);
-}
-
-.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-input-wrap.has-error::after {
-  background: linear-gradient(90deg, #f43f5e 0%, #fb7185 100%);
-  transform: scaleX(1);
-}
-
-.proteus-scanner-band #proteus-workbench.is-launch .wb-launch-error {
-  margin: -12px 2px 0;
-  font-family: var(--font-data);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: #fda4af;
-}
-
 .proteus-scanner-band #proteus-workbench.is-launch .wb-range-bar-label {
   font-family: var(--font-body);
   font-size: 13px;
@@ -2034,151 +2012,6 @@
   color: #f8fafc;
 }
 
-.scanner-provenance-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.42);
-  font-family: var(--font-data);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #fcd34d;
-  white-space: nowrap;
-}
-
-.scanner-hud-punycode {
-  margin-top: 4px;
-  font-family: var(--font-data);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: #7dd3fc;
-}
-
-.scanner-hud-counts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-top: 6px;
-  font-family: var(--font-data);
-  font-size: 10.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
-}
-
-.scanner-candidate-browser {
-  padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
-}
-
-.scanner-family-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.scanner-family-tab {
-  appearance: none;
-  padding: 4px 7px;
-  border-radius: 4px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  font-family: var(--font-data);
-  font-size: 10px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
-  cursor: pointer;
-  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
-}
-
-.scanner-family-tab:hover {
-  color: #f8fafc;
-  border-color: rgba(56, 189, 248, 0.5);
-}
-
-.scanner-family-tab.is-active {
-  color: #e0f2fe;
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.72);
-}
-
-.scanner-family-tab:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-.scanner-candidate-list {
-  margin: 0;
-  padding: 0 2px 0 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-height: 204px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
-}
-
-.scanner-candidate-item {
-  appearance: none;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: 5px;
-  background: rgba(7, 8, 10, 0.68);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  font-family: var(--font-data);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-
-.scanner-candidate-item:hover {
-  border-color: rgba(56, 189, 248, 0.45);
-  background: rgba(15, 23, 42, 0.72);
-}
-
-.scanner-candidate-item.is-selected {
-  border-color: rgba(56, 189, 248, 0.8);
-  background: rgba(14, 34, 52, 0.85);
-}
-
-.scanner-candidate-item:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-.scanner-candidate-domain {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #e2e8f0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.scanner-candidate-tag {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #7dd3fc;
-  flex-shrink: 0;
-}
-
 /* Top-Right Unobtrusive Action Strip */
 .scanner-hud-tr-actions {
   display: flex;
@@ -2400,9 +2233,7 @@
   .scanner-outer-close,
   .scanner-kinetic-progress-fill,
   .scanner-orbital-svg circle:last-child,
-  .scanner-outer-pivot-link,
-  .scanner-family-tab,
-  .scanner-candidate-item {
+  .scanner-outer-pivot-link {
     animation: none;
     transition: none;
     transform: none;
