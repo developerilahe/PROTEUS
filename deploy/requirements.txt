@@ -17,3 +17,5 @@ idna>=3.7
 requests>=2.31
 # DIE-07B durable provider accounting uses a synchronous app-role connection.
 psycopg[binary]>=3.1
+# DIE-08 local visual engine: Pillow-only image hashing/validation (no native OCR).
+Pillow>=10

@@ -92,14 +92,74 @@ export interface OsintMatrixSection {
 }
 
 export interface DnaDto {
+  /** Domain-name lexical similarity only; never page or visual similarity. */
   similarity_pct: number;
-  logo_match: boolean;
-  login_form: boolean;
-  visual_match: boolean;
+  /** Legacy fields: null means explicitly unavailable, never "no match". */
+  logo_match: boolean | null;
+  login_form: boolean | null;
+  visual_match: boolean | null;
   matched_phrases: string[];
   scan_pass: number;
   basis?: string;
   synthetic?: boolean;
+  collection_status?: string;
+  eligible_for_evidence?: boolean;
+  provenance?: string;
+  visual_evidence_status?: string;
+  visual_evidence_reason?: string;
+  lexical_similarity?: {
+    value_pct: number;
+    basis: string;
+    collection_status?: string;
+    eligible_for_evidence?: boolean;
+  };
+  lexical_lure_hints?: string[];
+  match_status?: Partial<Record<'logo_match' | 'visual_match' | 'login_form', string>>;
+  field_basis?: Record<string, {
+    field: string;
+    collection_status?: string;
+    provenance?: string;
+    eligible_for_evidence?: boolean;
+    basis?: string;
+  }>;
+  /** DIE-08 evidence travels inside the existing DNA envelope (no schema change). */
+  visual_evidence?: VisualEvidenceDto | null;
+  behavioral_evidence?: BehavioralEvidenceDto | null;
+}
+
+export interface VisualMetricDto {
+  name: string;
+  algorithm: string;
+  status: string;
+  value?: number | string | null;
+  reason?: string;
+  reference_id?: string | null;
+  reference_version?: string | null;
+}
+
+export interface VisualEvidenceDto {
+  status: string;
+  reason: string;
+  collection_status?: string;
+  reference?: {
+    brand: string;
+    reference_id: string;
+    version: string;
+  } | null;
+  config?: Record<string, boolean>;
+  metrics?: VisualMetricDto[];
+  ocr_text?: string | null;
+  ocr_status?: string;
+}
+
+export interface BehavioralEvidenceDto {
+  status: string;
+  reason: string;
+  collection_status?: string;
+  form_categories?: string[];
+  forms?: FormEvidenceDto[];
+  external_destinations?: string[];
+  redirects?: RedirectHopDto[];
 }
 
 export interface DriftDataDto {

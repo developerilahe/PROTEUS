@@ -6,6 +6,7 @@ evidence model, preserving original observation timestamps and attribution.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 
@@ -22,10 +23,16 @@ from core.verification import EvidencePolarity
 from .freshness import DEFAULT_TTL_SECONDS as EVIDENCE_TTL_SECONDS
 from .freshness import FreshnessState, freshness_for_evidence
 from .evidence import (
+    CollectionOutcome,
     CollectionStatus,
     EvidenceObservation,
     EvidenceType,
+    ObservationFreshness,
+    ObservationPolarity,
+    Provenance,
+    SourceIndependence,
     VerificationDimension,
+    EntityScope,
     make_observation,
 )
 
@@ -286,3 +293,225 @@ def observations_from_enrichment(
             status=CollectionStatus.OBSERVED,
         ))
     return out
+
+
+# ---------------------------------------------------------------------------
+# DIE-08: local visual/behavioural observations
+# ---------------------------------------------------------------------------
+
+_VISUAL_TRANSFORMS: dict[str, str] = {
+    "screenshot_hash": "VISUAL_SCREENSHOT_HASH",
+    "structural": "VISUAL_PERCEPTUAL_HASH",
+    "logo": "VISUAL_LOGO",
+    "favicon": "VISUAL_FAVICON",
+    "ocr": "VISUAL_OCR",
+    "dom_similarity": "VISUAL_DOM",
+    "behavioral": "VISUAL_BEHAVIORAL",
+}
+
+_VISUAL_RESTRICTIONS: tuple[str, ...] = (
+    "NO_THREAT_VERDICT",
+    "PASSIVE_OBSERVATION_ONLY",
+    "NO_CREDENTIAL_ENTRY",
+    "NO_EXTERNAL_ASSET_FETCH",
+    "NO_SCORING_CREDIT",
+)
+
+
+def _visual_outcome(status: str) -> CollectionOutcome:
+    normalized = str(status or "").strip().upper()
+    if normalized in {"OBSERVED", "SUCCESS"}:
+        return CollectionOutcome.SUCCESS_WITH_VALUE
+    if normalized in {"NO_RECORD", "NOT_FOUND"}:
+        return CollectionOutcome.SUCCESS_WITHOUT_VALUE
+    if normalized == "FAILED":
+        return CollectionOutcome.FAILED
+    # BLOCKED, AMBIGUOUS, BLANK, UNAVAILABLE and unknown states all stay
+    # unavailable: none of them may be promoted into a positive observation.
+    return CollectionOutcome.UNAVAILABLE
+
+
+def _visual_value(method: Any) -> str | None:
+    """Short, bounded fact string; never raw screenshot text or credentials."""
+    details = dict(getattr(method, "details", None) or {})
+    if not details:
+        details = dict(getattr(method, "value", None) or {})
+    parts: list[str] = []
+    similarity = getattr(method, "similarity", None)
+    if isinstance(similarity, (int, float)):
+        parts.append(f"similarity={float(similarity):.4f}")
+    for key in ("exact_match", "algorithm_used", "bits", "signature", "form_count"):
+        if key in details:
+            parts.append(f"{key}={str(details[key])[:64]}")
+    reason = str(getattr(method, "reason", "") or "").strip()
+    if not parts and reason:
+        parts.append(reason[:160])
+    if not parts:
+        parts.append(str(getattr(method, "status", "UNAVAILABLE")))
+    return " ".join(parts)[:256]
+
+
+def observations_from_visual(
+    visual_set: Any,
+    *,
+    domain: str,
+    collected_at: str | None = None,
+    tenant_id: str | None = None,
+) -> list[EvidenceObservation]:
+    """Convert one visual analysis act into additive DIE-03 observations.
+
+    Every observation is URL-scoped, inconclusive and credit-free. A shared
+    ``observation_source_group`` plus explicit ``correlated_with`` references
+    preserve the fact that hash/DOM/OCR/logo/favicon methods all derive from
+    the same screenshot and cannot corroborate one another.
+    """
+    if visual_set is None or not getattr(visual_set, "enabled", False):
+        return []
+    collected = collected_at or _now()
+    observed_at = getattr(visual_set, "observed_at", None) or collected
+    canonical_url = str(getattr(visual_set, "canonical_url", "") or "")
+    group = str(
+        getattr(visual_set, "source_group", "")
+        or f"visual:{canonical_url}:{observed_at}"
+    )
+    resolved_tenant = tenant_id or getattr(visual_set, "tenant_id", None)
+    reference_version = getattr(visual_set, "reference_version", None)
+    algorithm_version = getattr(visual_set, "algorithm_version", None)
+    uncertainty = tuple(str(item)[:256] for item in getattr(visual_set, "uncertainty", ())[:8])
+
+    screenshot_ref = getattr(visual_set, "screenshot_ref", None) or {}
+    screenshot_sha = str(screenshot_ref.get("sha256") or "") if isinstance(screenshot_ref, dict) else ""
+
+    def common_kwargs() -> dict[str, Any]:
+        return {
+            "domain": domain,
+            "evidence_type": EvidenceType.VISUAL_ANALYSIS,
+            "dimension": VerificationDimension.WEBSITE,
+            "provider_id": "visual-analysis",
+            "upstream_source": "local-visual-analysis",
+            "observed_at": observed_at,
+            "collected_at": collected,
+            "expires_at": None,
+            "freshness": ObservationFreshness.UNKNOWN.value,
+            "polarity": EvidencePolarity.INCONCLUSIVE,
+            "evidence_polarity": ObservationPolarity.INCONCLUSIVE,
+            "observation_freshness": ObservationFreshness.UNKNOWN,
+            "entity_scope": EntityScope.URL,
+            "scope_key": canonical_url or None,
+            "tenant_id": resolved_tenant,
+            "raw_ref": str(screenshot_ref.get("reference_id") or group)[:256],
+            "data_use_restrictions": _VISUAL_RESTRICTIONS,
+            "observation_source_group": group,
+            "uncertainty": uncertainty,
+            "current_observation_credit": False,
+            "reference_version": reference_version,
+        }
+
+    out: list[EvidenceObservation] = []
+    if screenshot_sha:
+        out.append(make_observation(
+            **common_kwargs(),
+            value=f"screenshot sha256:{screenshot_sha[:32]}",
+            collection_outcome=CollectionOutcome.SUCCESS_WITH_VALUE,
+            provenance=Provenance.DIRECT_OBSERVATION,
+            algorithm_version="sha256",
+            transform_id="VISUAL_SCREENSHOT_HASH",
+        ))
+
+    methods = tuple(getattr(visual_set, "methods", ()) or ())
+    method_observations: list[EvidenceObservation] = []
+    for method in methods:
+        outcome = _visual_outcome(str(getattr(method, "status", "UNAVAILABLE")))
+        name = str(getattr(method, "method", "unknown"))
+        transform_key = _VISUAL_TRANSFORMS.get(name, "VISUAL_ANALYSIS")
+        params = dict(getattr(method, "comparison_parameters", {}) or {})
+        params = {
+            str(key)[:64]: str(value)[:128]
+            for key, value in list(params.items())[:12]
+        }
+        reason_text = str(getattr(method, "reason", "") or params.get("reason", ""))[:256]
+        method_observations.append(make_observation(
+            **common_kwargs(),
+            value=_visual_value(method),
+            status=(
+                CollectionStatus.OBSERVED
+                if outcome is CollectionOutcome.SUCCESS_WITH_VALUE
+                else CollectionStatus.ERROR
+                if outcome is CollectionOutcome.FAILED
+                else CollectionStatus.NOT_COLLECTED
+            ),
+            collection_outcome=outcome,
+            provenance=(
+                Provenance.DERIVED
+                if outcome is CollectionOutcome.SUCCESS_WITH_VALUE
+                else Provenance.LEGACY_UNKNOWN
+            ),
+            derived_from=(out[0].observation_id,) if out else (),
+            transform_id=transform_key,
+            transformation_version=getattr(method, "algorithm_version", None) or algorithm_version,
+            algorithm_version=getattr(method, "algorithm_version", None) or algorithm_version,
+            comparison_parameters=params,
+            error_class=(
+                reason_text if outcome is CollectionOutcome.UNAVAILABLE else None
+            ),
+            reason_code=(
+                "REFERENCE_UNAVAILABLE"
+                if "reference" in reason_text.lower() else None
+            ),
+        ))
+    out.extend(method_observations)
+
+    for favicon in getattr(visual_set, "favicon_refs", ())[:4]:
+        if not isinstance(favicon, dict):
+            continue
+        comparison = str(favicon.get("comparison_outcome") or "unavailable")
+        compared = comparison in {"exact", "approximate", "different"}
+        favicon_observations = make_observation(
+            **common_kwargs(),
+            value=(
+                f"favicon comparison={comparison} source={str(favicon.get('source'))[:24]}"
+                f" format={str(favicon.get('format'))[:16]}"
+            )[:256],
+            observation_identity=f"{str(favicon.get('url'))[:200]}|{comparison}",
+            collection_outcome=(
+                CollectionOutcome.SUCCESS_WITH_VALUE if compared
+                else CollectionOutcome.UNAVAILABLE
+            ),
+            status=(
+                CollectionStatus.OBSERVED if compared
+                else CollectionStatus.NOT_COLLECTED
+            ),
+            provenance=Provenance.DERIVED if compared else Provenance.LEGACY_UNKNOWN,
+            derived_from=(out[0].observation_id,) if out else (),
+            transform_id="VISUAL_FAVICON",
+            transformation_version=algorithm_version,
+            algorithm_version=algorithm_version,
+            comparison_parameters={
+                "comparison_outcome": comparison,
+                "source": str(favicon.get("source"))[:32],
+                "sha256": str(favicon.get("sha256") or "")[:64],
+                "format": str(favicon.get("format") or "")[:16],
+                "similarity": str(favicon.get("comparison_similarity", ""))[:16],
+            },
+            reason_code=(
+                "FRAMEWORK_FALLBACK_NOT_COMPARED"
+                if favicon.get("source") == "fallback" and not compared else None
+            ),
+        )
+        out.append(favicon_observations)
+
+    # Explicit correlation metadata: all methods of this analysis refer to
+    # the same source observation and to each other.
+    all_ids = tuple(obs.observation_id for obs in out)
+    correlated = tuple(item for item in all_ids)
+    return [
+        replace(
+            obs,
+            correlated_with=tuple(oid for oid in correlated if oid != obs.observation_id),
+            independence=(
+                SourceIndependence.SHARED_UPSTREAM if len(all_ids) > 1
+                else SourceIndependence.UNKNOWN
+            ),
+        )
+        for obs in out
+    ]

@@ -8,7 +8,7 @@ elsewhere; this module only understands evidence meaning.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Iterable, Mapping
@@ -36,6 +36,8 @@ class EvidenceType(str, Enum):
     THREAT_REPORT = "THREAT_REPORT"
     HTTP_RESPONSE = "HTTP_RESPONSE"
     WEBSITE_INSPECTION = "WEBSITE_INSPECTION"
+    # DIE-08: local, opt-in visual/behavioural observations. Never a verdict.
+    VISUAL_ANALYSIS = "VISUAL_ANALYSIS"
     IP_INFRASTRUCTURE = "IP_INFRASTRUCTURE"
     OWNERSHIP_VERIFICATION = "OWNERSHIP_VERIFICATION"
 
@@ -167,6 +169,13 @@ DERIVATION_TRANSFORMS: dict[str, str] = {
     "INFRA_INTERPRETATION": "infra-interpretation",
     "FRESHNESS": "freshness",
     "CLUSTER_EDGE": "cluster-edge",
+    "VISUAL_SCREENSHOT_HASH": "visual-screenshot-hash",
+    "VISUAL_PERCEPTUAL_HASH": "visual-perceptual-hash",
+    "VISUAL_LOGO": "visual-logo-dhash",
+    "VISUAL_FAVICON": "visual-favicon-sha256",
+    "VISUAL_OCR": "visual-injectable-ocr",
+    "VISUAL_DOM": "visual-dom-signature",
+    "VISUAL_BEHAVIORAL": "visual-static-behavioural-semantics",
 }
 
 
@@ -257,6 +266,15 @@ class EvidenceObservation:
     license_ref: str | None = None
     attribution: str | None = None
     data_use_restrictions: tuple[str, ...] = ()
+    # DIE-08: lineage of visual observations. All methods derived from one
+    # screenshot share an observation_source_group so correlation can never
+    # count them as independent corroboration.
+    observation_source_group: str | None = None
+    correlated_with: tuple[str, ...] = ()
+    comparison_parameters: dict[str, Any] = field(default_factory=dict)
+    algorithm_version: str | None = None
+    reference_version: str | None = None
+    uncertainty: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.value is not None and len(self.value) > MAX_VALUE_CHARS:
@@ -307,6 +325,12 @@ class EvidenceObservation:
             "license_ref": self.license_ref,
             "attribution": self.attribution,
             "data_use_restrictions": list(self.data_use_restrictions),
+            "observation_source_group": self.observation_source_group,
+            "correlated_with": list(self.correlated_with),
+            "comparison_parameters": dict(self.comparison_parameters),
+            "algorithm_version": self.algorithm_version,
+            "reference_version": self.reference_version,
+            "uncertainty": list(self.uncertainty),
         }
 
 
@@ -373,6 +397,12 @@ def make_observation(
     license_ref: str | None = None,
     attribution: str | None = None,
     data_use_restrictions: tuple[str, ...] = (),
+    observation_source_group: str | None = None,
+    correlated_with: tuple[str, ...] = (),
+    comparison_parameters: dict[str, Any] | None = None,
+    algorithm_version: str | None = None,
+    reference_version: str | None = None,
+    uncertainty: tuple[str, ...] = (),
 ) -> EvidenceObservation:
     """Build an observation; omitted DIE-03 dimensions use safe legacy defaults."""
     fingerprint = compute_fingerprint(
@@ -459,6 +489,12 @@ def make_observation(
         license_ref=license_ref,
         attribution=attribution,
         data_use_restrictions=tuple(data_use_restrictions),
+        observation_source_group=observation_source_group,
+        correlated_with=tuple(correlated_with),
+        comparison_parameters=dict(comparison_parameters or {}),
+        algorithm_version=algorithm_version,
+        reference_version=reference_version,
+        uncertainty=tuple(uncertainty),
     )
 
 
@@ -540,11 +576,16 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
     duplicates = 0
     fingerprint_providers: dict[str, set[str]] = {}
     upstream_sources: dict[str, set[EvidenceType]] = {}
+    source_groups: dict[str, set[str]] = {}
     for obs in ordered:
         fingerprint_providers.setdefault(obs.fingerprint, set()).add(obs.provider_id)
         upstream_sources.setdefault(
             obs.upstream_source.strip().lower(), set()
         ).add(obs.evidence_type)
+        if obs.observation_source_group:
+            source_groups.setdefault(obs.observation_source_group, set()).add(
+                obs.observation_id
+            )
         # Content identity alone cannot collapse a genuinely new, time-separated
         # observation. Time, tenant and scope are part of the replay key so an
         # exact replay collapses while a later observation stays distinct.
@@ -560,7 +601,14 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
     normalized: list[EvidenceObservation] = []
     for obs in unique.values():
         providers = fingerprint_providers.get(obs.fingerprint, set())
-        if len(providers) > 1:
+        shared_group = (
+            obs.observation_source_group is not None
+            and len(source_groups.get(obs.observation_source_group, set())) > 1
+        )
+        if shared_group or len(providers) > 1:
+            # Methods derived from the same screenshot (hash, DOM signature,
+            # OCR, logo, favicon) share one collection act. Never count them
+            # as independent corroboration, regardless of method names.
             independence = SourceIndependence.SHARED_UPSTREAM
         elif len(upstream_sources.get(obs.upstream_source.strip().lower(), set())) > 1:
             independence = SourceIndependence.SHARED_UPSTREAM

@@ -33,6 +33,11 @@ FIXTURE_PROVENANCE = "offline fixture / not collected"
 OBSERVED_PROVENANCE = "collected observation"
 EXTERNAL_LOOKUP_PROVENANCE = "external lookup suggestion / not collected"
 NOT_COLLECTED = "NOT COLLECTED"
+VISUAL_UNAVAILABLE = "UNAVAILABLE"
+LEXICAL_SIMILARITY_BASIS = (
+    "domain-name lexical similarity (string/permutation heuristic; not page "
+    "similarity, not visual evidence, not a threat probability)"
+)
 
 
 def _display_only_basis(field: str) -> dict:
@@ -46,40 +51,58 @@ def _display_only_basis(field: str) -> dict:
 
 
 def get_brand_dna(brand: str, finding: Finding, scan_pass: int) -> dict | None:
+    """Return a display-only DNA envelope for a live candidate.
+
+    DIE-08: no screenshot, logo, favicon, page text, login form or clone
+    comparison is performed here. Legacy boolean fields are retained for old
+    clients but are null (explicitly unavailable), and the only numeric
+    similarity retained is the domain-name lexical score, labelled as such.
+    """
     facts = finding.facts
     if not facts or not facts.is_live:
         return None
-    h = _h(finding.candidate.domain + "dna", 1000)
     lures = lures_in(finding.candidate.registrable)
-    phrases = ["Sign in to your account", "Verify your identity", "Unusual activity detected"]
-    if lures:
-        phrases = [f"Continue to {lure.title()}" for lure in lures[:2]] + phrases[:1]
+    # Lure words come from the domain string. They are lexical hints, never
+    # observed page copy, so they are not emitted as "matched phrases".
+    lure_hints = [lure.title() for lure in lures[:2]]
+    visual_fields = ("logo_match", "visual_match", "login_form")
     return {
         "similarity_pct": finding.similarity_pct,
-        "logo_match": h % 5 != 0,
-        "login_form": bool(lures) or h % 3 == 0,
-        "visual_match": h % 4 == 0,
-        "matched_phrases": phrases,
+        # Legacy fields preserved, but there is no collected visual observation.
+        "logo_match": None,
+        "login_form": None,
+        "visual_match": None,
+        "matched_phrases": [],
         "scan_pass": scan_pass,
-        # Display-only heuristic: never evidence of observed page content.
-        "basis": "deterministic heuristic (display only; not observed)",
+        "basis": "deterministic lexical heuristic (display only; not observed)",
         "synthetic": True,
         "collection_status": NOT_COLLECTED,
         "eligible_for_evidence": False,
         "provenance": SYNTHETIC_PROVENANCE,
-        # No page capture was compared to a brand reference, so none of these
-        # fields may be presented as a collected observation.
+        "visual_evidence_status": VISUAL_UNAVAILABLE,
+        "visual_evidence_reason": (
+            "no screenshot, logo, favicon, page-layout or DOM comparison was performed"
+        ),
+        "lexical_similarity": {
+            "value_pct": finding.similarity_pct,
+            "basis": LEXICAL_SIMILARITY_BASIS,
+            "collection_status": NOT_COLLECTED,
+            "eligible_for_evidence": False,
+        },
+        "lexical_lure_hints": lure_hints,
         "field_basis": {
             "logo_match": _display_only_basis("logo_match"),
             "visual_match": _display_only_basis("visual_match"),
             "login_form": _display_only_basis("login_form"),
-            "similarity_pct": _display_only_basis("similarity_pct"),
+            "similarity_pct": {
+                **_display_only_basis("similarity_pct"),
+                "basis": LEXICAL_SIMILARITY_BASIS,
+            },
+            "visual_evidence_status": _display_only_basis("visual_evidence_status"),
+            "lexical_similarity": _display_only_basis("lexical_similarity"),
+            "lexical_lure_hints": _display_only_basis("lexical_lure_hints"),
         },
-        "match_status": {
-            "logo_match": NOT_COLLECTED,
-            "visual_match": NOT_COLLECTED,
-            "login_form": NOT_COLLECTED,
-        },
+        "match_status": {field: NOT_COLLECTED for field in visual_fields},
     }
 
 
@@ -362,8 +385,10 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
                  "conclusion": phishing_evidence},
                 {"name": "URLScan.io", "tag": "OFFLINE FIXTURE",
                  "link": f"https://urlscan.io/domain/{q}",
-                 "conclusion": "Login form / logo: " + (
-                     "impersonation indicators present" if (has_login or has_logo) else "none")},
+                 "conclusion": (
+                     "Login form / logo: NOT COLLECTED (no page capture was "
+                     "examined; fixture/technique hints are not observations)"
+                 )},
                 {"name": "URLhaus", "tag": "OFFLINE FIXTURE",
                  "link": f"https://urlhaus.abuse.ch/browse.php?search={q}",
                  "conclusion": malware_evidence},
@@ -428,7 +453,11 @@ def build_osint_matrix(brand: str, finding: Finding) -> dict:
         "https_observed": "Yes — " + (facts.tls_issuer if https else "") if https else "No",
         "phishing_evidence": phishing_evidence,
         "malware_evidence": malware_evidence,
-        "brand_impersonation": f"Yes — similarity {finding.similarity_pct}%, technique {finding.candidate.technique.replace('_', ' ').title()}",
+        "brand_impersonation": (
+            f"Lexical lookalike — domain-name similarity {finding.similarity_pct}%, "
+            f"technique {finding.candidate.technique.replace('_', ' ').title()} "
+            "(not visual evidence, not a threat probability)"
+        ),
         "login_form_observed": (
             "NOT COLLECTED (fixture model only)" if has_login else NOT_COLLECTED
         ),

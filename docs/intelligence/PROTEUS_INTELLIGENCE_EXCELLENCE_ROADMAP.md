@@ -6,7 +6,7 @@ Status: proposed. No checkpoint after DIE-01 is authorized by this document. All
 
 This section is authoritative for checkpoint order. The DIE-01…DIE-12 table in §2 and the earlier label mappings in `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md §§1–3` are retained as historical records; where labels conflict, the owner-specified sequence below applies.
 
-**Immediate order: DIE-07C → DIE-05C → DIE-05D → DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16.** (After completed DIE-05D: DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16; DIE-06 promotion gated on G3-B/C/G4.)
+**Immediate order: DIE-07C → DIE-05C → DIE-05D → DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16.** (Historical order after DIE-05D: DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16. **After completed DIE-08: DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16**; DIE-06 promotion remains gated on G3-B/C/G4 and is not bypassed by DIE-08.)
 
 | Order | Checkpoint | Current status |
 |---|---|---|
@@ -14,7 +14,7 @@ This section is authoritative for checkpoint order. The DIE-01…DIE-12 table in
 | 2 | DIE-05C | Comparative independent discovery / source selection; **NO SELECTION**, no licensed source, independent labels or gated comparison. G3-B/C/G4 not passed. See `DIE_05C_COMPARATIVE_DISCOVERY_RESULTS.md`, `DIE_05C_RESUMPTION_HANDOFF.md`, §3f. |
 | 3 | DIE-05D | Bounded WhoisDS free domain-only NRD **FURTHER RESEARCH** only — L1 discovery coverage measurable from real observations (awaiting artifact re-read); L2 AWAITING_HUMAN_ANNOTATION; L3/L4 BLOCKED; commercial activation blocked. G3-B/C/G4 not passed. See `DIE_05D_SOURCE_ACQUISITION_AND_RESULTS.md`, `DIE_05D_ANNOTATION_PROTOCOL.md`, §3g. |
 | 4 | DIE-06 | Production independent discovery/scheduling — DEFERRED; promotion gated on licensing (G3-B), independently labelled incremental coverage (G3-C) and measured equal-budget value (G4). |
-| 5 | DIE-08 | Visual/behavioural — not started. |
+| 5 | DIE-08 | Visual/behavioural — controlled implementation and documentation delivered; **not gated**, no real-world detection claim. See §3h. |
 | 6 | DIE-09 | Temporal evidence — not started. |
 | 7 | DIE-10 | Unified risk/calibration — not started. |
 | 8 | DIE-11 | Campaign — not started. |
@@ -155,3 +155,17 @@ Status-only insertion following documentary closure of DIE-05C. Historical gate 
 | G3-B / G3-C / G4 | **NOT PASSED / LIKELY NOT PASSED / NOT PASSED BY DIE-05D** | G3-C pass requires independent labels **and** equal per-brand budgets (0 labels, 0 labelled arms); G4 owned by DIE-06; DIE-06 promotion DEFERRED. | `DIE_05D_SOURCE_ACQUISITION_AND_RESULTS.md §5` |
 | DIE-05C discrepancy corrections | **SCOPED — HISTORICAL ARTIFACTS PRESERVED** | Six synthetic brands (not 3); per-brand 8-slot budget; hostname counts not tied to K; source-neutral M4 is an offline control, not the production scheduler; browser E2E execution evidence exists (`PASSED` artifact + JS-error classifier) subject to preserved DIE05C-C6 qualification. | `DIE_05D_IMPLEMENTATION_REPORT.md §4` |
 | Empirical discovery / effectiveness gaps | **OPEN** | DIE-GAP-006/237/402/406/416 and DIE-GAP-400/414/415 not closed. | `DIE_01_GAP_REGISTER.md` DIE-05D annotations |
+
+## 3h. DIE-08 status (2026-11-29; status-only, no gate pass)
+
+Status-only insertion following DIE-08 visual/behavioural work. The historical §2 checkpoint table (where DIE-08 names the analyst decision lifecycle, now DIE-14) and gate meanings in §§2–3 are preserved; the owner-specified DIE-08 label is visual/behavioural. **Immediate order after DIE-08: DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16.** No gate is passed, no empirical/discovery/effectiveness gap is closed, no acquisition or completed human annotation is created, and G3-B/C/G4 remain not passed. Final SHA, tests and CI were verified by the parent on the final integrated SHA; exact values are recorded in the parent's final owner response (see `docs/validation/DIE_08_IMPLEMENTATION_REPORT.md`).
+
+| Item | Status | Gate / boundary | Evidence |
+|---|---|---|---|
+| Local visual engine | **IMPLEMENTED — CONTROLLED, OPT-IN / DEFAULT-OFF** | Pillow-only hashing and exact SHA-256/DOM-signature comparison; per-method algorithm identity and explicit `UNAVAILABLE`/`BLOCKED`/`FAILED` states; no network, no HTML/JS execution, no scoring credit, no native OCR binary. | `DIE_08_VISUAL_BEHAVIORAL_ARCHITECTURE.md`, `core/visual/` |
+| Synthetic Brand-DNA removal / reference identity | **IMPLEMENTED — CONTROLLED** | Hash-generated `logo_match`/`visual_match`/`login_form` and invented matched phrases removed from live envelopes; retained legacy fields null and `NOT COLLECTED`; `similarity_pct` relabelled as lexical. Reference profiles are process-local identity/version seams, not durable assets. | `core/intel.py`, `core/visual/reference.py`, `frontend/src/lib/presentation.ts` |
+| Inspection and evidence integration | **IMPLEMENTED — CONTROLLED** | Passive form/destination semantics, bounded favicon observation (default off), page/console errors, main HTTP status and render-stability observation; converted to URL-scoped, inconclusive, credit-free evidence with shared-source correlation. Not field-validated. | `core/inspection/`, `core/intelligence/adapters.py`, `DIE_08_WEBSITE_INTELLIGENCE_SECURITY_REPORT.md` |
+| Controlled visual benchmark / browser E2E | **SYNTHETIC-CONTROLLED ONLY — NOT PRODUCTION, NOT GATED** | Controlled transformations with explicit denominators; browser E2E `PASSED` 13/13 on local fixtures, 0 live requests; precision/recall on real phishing **NOT MEASURED**; no live site visits, provider calls or independent labels. Controlled similarity does **not** establish real-world phishing detection. | `DIE_08_CONTROLLED_VISUAL_BENCHMARK.md`, `die08_browser_e2e.json` |
+| Durable screenshots / content-addressed dedup / reference history / retention / temporal visual change / cross-restart availability | **DEFERRED — DIE-09 HANDOFF** | Screenshots remain process-local and references break after restart/replica; no migration, blob store, version history or retention policy was introduced. | `DIE_08_VISUAL_BEHAVIORAL_ARCHITECTURE.md §DIE-09 handoff`, `DIE_01_GAP_REGISTER.md` (003, 225, 408) |
+| OCR and other unsuitable technologies | **OMITTED — DOCUMENTED** | No OCR binary, trained models or native libraries selected; OCR is an injectable seam reporting `UNAVAILABLE`; logo crop and remote favicon fetch are not performed. | `core/visual/ocr.py`, `DIE_08_WEBSITE_INTELLIGENCE_SECURITY_REPORT.md` |
+| Empirical detection / independent discovery / gates | **OPEN / UNCHANGED** | DIE-GAP-006/237/402/406/416 and 400/414/415 remain open; 0 independent threat labels; DIE-06 promotion DEFERRED; G3-B/C/G4 not passed. | `DIE_01_GAP_REGISTER.md` DIE-08 annotations |

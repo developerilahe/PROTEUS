@@ -1,0 +1,5011 @@
+{
+  "analyzer_algorithm_versions": {
+    "behavioral": [
+      "static-form-and-destination-semantics",
+      "1"
+    ],
+    "dom_similarity": [
+      "dom-signature-sha256",
+      "dom-sig-1"
+    ],
+    "favicon": [
+      "favicon-sha256",
+      "1"
+    ],
+    "logo": [
+      "logo-dhash",
+      "1"
+    ],
+    "ocr": [
+      "injectable-ocr",
+      "1"
+    ],
+    "screenshot_hash": [
+      "screenshot-sha256",
+      "1"
+    ],
+    "structural": [
+      "perceptual-hash-comparison",
+      "1"
+    ]
+  },
+  "artifact": "die08_algorithm_results",
+  "confusion_on_held_out": {
+    "behavioral": {
+      "available_cases": 37,
+      "caveat": "SYNTHETIC_CONTROLLED transformations, not real phishing ground truth; decision thresholds are declared benchmark-level checks, not scoring weights",
+      "fn": 8,
+      "fp": 0,
+      "label_negative_denominator": 3,
+      "label_positive_denominator": 8,
+      "precision": null,
+      "precision_recall_interpretable": true,
+      "recall": 0.0,
+      "tn": 3,
+      "tp": 0
+    },
+    "dom_comparison": {
+      "available_cases": 32,
+      "caveat": "SYNTHETIC_CONTROLLED transformations, not real phishing ground truth; decision thresholds are declared benchmark-level checks, not scoring weights",
+      "fn": 7,
+      "fp": 0,
+      "label_negative_denominator": 3,
+      "label_positive_denominator": 8,
+      "precision": 1.0,
+      "precision_recall_interpretable": true,
+      "recall": 0.125,
+      "tn": 3,
+      "tp": 1
+    },
+    "favicon_match": {
+      "available_cases": 32,
+      "caveat": "SYNTHETIC_CONTROLLED transformations, not real phishing ground truth; decision thresholds are declared benchmark-level checks, not scoring weights",
+      "fn": 0,
+      "fp": 0,
+      "label_negative_denominator": 3,
+      "label_positive_denominator": 8,
+      "precision": 1.0,
+      "precision_recall_interpretable": true,
+      "recall": 1.0,
+      "tn": 3,
+      "tp": 8
+    },
+    "logo_match": {
+      "available_cases": 32,
+      "caveat": "SYNTHETIC_CONTROLLED transformations, not real phishing ground truth; decision thresholds are declared benchmark-level checks, not scoring weights",
+      "fn": 0,
+      "fp": 0,
+      "label_negative_denominator": 3,
+      "label_positive_denominator": 8,
+      "precision": 1.0,
+      "precision_recall_interpretable": true,
+      "recall": 1.0,
+      "tn": 3,
+      "tp": 8
+    },
+    "ocr_text": {
+      "available_cases": 0,
+      "caveat": "SYNTHETIC_CONTROLLED transformations, not real phishing ground truth; decision thresholds are declared benchmark-level checks, not scoring weights",
+      "fn": 8,
+      "fp": 0,
+      "label_negative_denominator": 3,
+      "label_positive_denominator": 8,
+      "precision": null,
+      "precision_recall_interpretable": false,
+      "recall": null,
+      "tn": 3,
+      "tp": 0
+    },
+    "screenshot_hash": {
+      "available_cases": 32,
+      "caveat": "SYNTHETIC_CONTROLLED transformations, not real phishing ground truth; decision thresholds are declared benchmark-level checks, not scoring weights",
+      "fn": 7,
+      "fp": 0,
+      "label_negative_denominator": 3,
+      "label_positive_denominator": 8,
+      "precision": 1.0,
+      "precision_recall_interpretable": true,
+      "recall": 0.125,
+      "tn": 3,
+      "tp": 1
+    },
+    "structural_similarity": {
+      "available_cases": 32,
+      "caveat": "SYNTHETIC_CONTROLLED transformations, not real phishing ground truth; decision thresholds are declared benchmark-level checks, not scoring weights",
+      "fn": 1,
+      "fp": 1,
+      "label_negative_denominator": 3,
+      "label_positive_denominator": 8,
+      "precision": 0.875,
+      "precision_recall_interpretable": true,
+      "recall": 0.875,
+      "tn": 2,
+      "tp": 7
+    }
+  },
+  "decision_thresholds_note": "structural>=0.90, logo dhash similarity>=0.90, exact-hash>=0.999999; benchmark-only, no production score changed",
+  "discovery_notes": [
+    "core.visual imported; analyzer_bounds=dict_keys(['screenshot_hash', 'structural', 'logo', 'favicon', 'ocr', 'dom_similarity', 'behavioral', 'max_image_bytes', 'max_pixels', 'max_dimension', 'max_ocr_chars', 'max_dom_bytes'])"
+  ],
+  "failure_modes": {
+    "behavioral": [
+      "No conclusive behavioral evidence x6"
+    ],
+    "dom_comparison": [
+      "No reference DOM signature x11"
+    ],
+    "favicon_match": [
+      "no registered reference profile x11"
+    ],
+    "logo_match": [
+      "no registered reference profile x11"
+    ],
+    "ocr_text": [
+      "No OCR backend configured; text was not collected x43"
+    ],
+    "screenshot_hash": [
+      "No reference screenshot SHA-256 asset x11"
+    ],
+    "structural_similarity": [
+      "No comparable reference perceptual hash x11"
+    ]
+  },
+  "generated_at": "2026-11-29T16:52:09.102550+00:00",
+  "ground_truth_statement": "Synthetic controlled transformations; no real phishing sites or credentials.",
+  "label": "SYNTHETIC_CONTROLLED",
+  "method_counters": {
+    "behavioral": {
+      "ERROR": 0,
+      "OK": 37,
+      "UNAVAILABLE": 6,
+      "match": 0
+    },
+    "dom_comparison": {
+      "ERROR": 0,
+      "OK": 32,
+      "UNAVAILABLE": 11,
+      "match": 3
+    },
+    "favicon_match": {
+      "ERROR": 0,
+      "OK": 32,
+      "UNAVAILABLE": 11,
+      "match": 24
+    },
+    "logo_match": {
+      "ERROR": 0,
+      "OK": 32,
+      "UNAVAILABLE": 11,
+      "match": 24
+    },
+    "ocr_text": {
+      "ERROR": 0,
+      "OK": 0,
+      "UNAVAILABLE": 43,
+      "match": 0
+    },
+    "screenshot_hash": {
+      "ERROR": 0,
+      "OK": 32,
+      "UNAVAILABLE": 11,
+      "match": 3
+    },
+    "structural_similarity": {
+      "ERROR": 0,
+      "OK": 32,
+      "UNAVAILABLE": 11,
+      "match": 25
+    }
+  },
+  "omissions": [
+    "real OCR backend unavailable: default UnavailableOcrEngine reports no text",
+    "logo crop/object detection unavailable: analyzer reports UNAVAILABLE; direct dhash seam measured separately",
+    "favicon remote fetch disabled: analyzer reports UNAVAILABLE; direct SHA-256 seam measured separately",
+    "real-network latency intentionally omitted (no live network)"
+  ],
+  "per_case": {
+    "beh_approved_idp": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_approved_idp",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "dev"
+    },
+    "beh_brand_no_form": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_brand_no_form",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "reason": "No conclusive behavioral evidence",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "held-out"
+    },
+    "beh_form_no_brand": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_form_no_brand",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "threshold"
+    },
+    "beh_inert_auth": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_inert_auth",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "held-out"
+    },
+    "beh_legit_login": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_legit_login",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "dev"
+    },
+    "beh_redirect": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_redirect",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 0,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 0,
+            "form_status": "UNAVAILABLE",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 1,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "threshold"
+    },
+    "beh_registration": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_registration",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "threshold"
+    },
+    "beh_unexpected_action": {
+      "category": "behavioral",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "beh_unexpected_action",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 2,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "held-out"
+    },
+    "neg_blank": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_blank",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "reason": "No conclusive behavioral evidence",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:f5c8790de81ed09efd24b3ed63ff7b5a83ed781bc60c0937c25f8a2e3506437e",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": false,
+          "score": 0.839844,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.8984375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "neg_error_page": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_error_page",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "reason": "No conclusive behavioral evidence",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:45dfc8979dd42693f69b109f5351026f13d7abacd42717713b3432505a32ef03",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": false,
+          "score": 0.796875,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.91796875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "neg_generic_icons": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_generic_icons",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "reason": "No conclusive behavioral evidence",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:34f2bb238d7ab75b42fca293bfaacab7d5962569affe3ebeb577a927a5f309ee",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": false,
+          "score": 0.824219,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.90625,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "neg_generic_login_template": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_generic_login_template",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": true,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:1648d368143633fc6d42f9fa86f62285a3af947865c66071ecd14b19e5111d73",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": false,
+          "score": 0.824219,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.9609375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "neg_same_framework_different_brand": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_same_framework_different_brand",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": true,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:2fd67ca113f7f6e216e4b75e53664aaa907edb6df4552e999f13f390a56fb7c7",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": false,
+          "score": 0.800781,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.984375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "neg_similar_backgrounds": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_similar_backgrounds",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "reason": "No conclusive behavioral evidence",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:8510e5bd1676c18de928c556cf17003e7609588cdcb7d3aca2a2434fa0f9aefe",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": false,
+          "score": 0.792969,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.91015625,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "neg_unrelated_brand_similar_layout": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_unrelated_brand_similar_layout",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": true,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 0,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 0,
+            "form_status": "UNAVAILABLE",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:802e7568ffcfb14875da189b0d02dc1e537db429e1218a3b938f2f57fa2fb495",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": false,
+          "score": 0.808594,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.92578125,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "neg_unrelated_recipe": {
+      "category": "hard_negative",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "neg_unrelated_recipe",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "reason": "No conclusive behavioral evidence",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:0aa15fe43cf1f1d78831f1db3122f6998cfd2062c0fc391a9efdd4c8aa2adf54",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": false,
+          "score": 0.808594,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.89453125,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_changed_text": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_changed_text",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:cc7aebd63706d2ed63b1dade06ca19dfd49c80ca8fdb027f65ab6677078ac5bd",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.98046875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_colours": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_colours",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:243abb42e931a90cbfe7960a1b365123889a2b7e581b7560e2a47bb98e4e586a",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.99609375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_compressed": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_compressed",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:696d3b2122885b1693db1eb6b85ab9b2b7803e19cd22a47163c03cc0da906871",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.9765625,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_identical": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_identical",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": true,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:d602ece38bc9e4ec0b29b0de0b81b55799f45d5e47ab8c5bf4e20a1bc65367e3",
+            "version": "dom-sig-1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": true,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_minor_layout": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_minor_layout",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:b2edff4f6e31e84fea162c189e24c9d091eb501640612161fce0916274bd6b30",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.97265625,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_resized": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_resized",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:748425684fb88cb359973b715d0a1c1ce913f722cd2955f6aa95cfe6fb2cc49f",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.90234375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_responsive": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_responsive",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:2ae09cf44c58ae619d8f1b4422069dfc548494c5e7decb5a11bf488e8c12e8c2",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.76171875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_cp_similar_structure": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_cp_similar_structure",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:d541b97ec940e6a3ba781fe0cbff596394bca4a20229b9392bd60c6249bf9f47",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_cobalt_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.984375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Cobalt Post",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "held-out"
+    },
+    "pos_lm_changed_text": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_changed_text",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:be0661a7319a546c9017e5a27df56a38ee2ec14ab690e2ef70e70afc4b7f6686",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.98046875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_lm_colours": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_colours",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:f30368a06d97cb77597687367b85a89022cba042f87d42e25d24b463121dda74",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.9921875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_lm_compressed": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_compressed",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:581920f656c874f4512baf226c29876e04e039f05d079ce5de77dece18806b5c",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.97265625,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_lm_identical": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_identical",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": true,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:fa90dfcbb073675512fca31c83e3dc80f7e068e5922b502926be70ff0a365bec",
+            "version": "dom-sig-1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": true,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_lm_minor_layout": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_minor_layout",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:b824f104c063066f6b0328c3579e80f09b2fc11a65a90809b691b64b0914e4ae",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.96875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_lm_resized": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_resized",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:371eb8e2a79098a97568d8a5640210cad1b10a4fdf30b9b6d3b89bc4bcc27362",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.8984375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_lm_responsive": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_responsive",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:6eb9feacb4322bbb355ecbf6c60b2e0e2967fc16f248a4f96170287b3d581a76",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.7734375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_lm_similar_structure": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_lm_similar_structure",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:48aff84cb3081a602169df5bea1c1bd27d44db0910819b2241264e007cc604d2",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_lumen_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.98046875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Lumen Federal",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "threshold"
+    },
+    "pos_nw_changed_text": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_changed_text",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:5d6b5cb3c8bd6dcec9ddf8a9dc0e7a780368c30c21e352fd21d8766d4ed33614",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.98046875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "pos_nw_colours": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_colours",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:b37d16f60526604156dc5bfa0824cb0372085f43f3092663d45a3a45014b4348",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.9921875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "pos_nw_compressed": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_compressed",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:7db9850a9e5f5712b8d0a792bf0bcc101bfca6db1fe5e921a1090b88d8c22be0",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.97265625,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "pos_nw_identical": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_identical",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": true,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:6c11bb4a643bb7405fdc1c531d7c20243f4300590c7bf500b4cb81ae380bca69",
+            "version": "dom-sig-1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": true,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "pos_nw_minor_layout": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_minor_layout",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:c489f517f98e07bd20f0a44dc37b3b58a3f78854c3ee85b54ce4784b5f00f705",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.96875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "pos_nw_resized": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_resized",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:ca20cec00f6b37a52158bf804c3aae2f55d4660389ef00e7ca492fa116a159cd",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.8984375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "pos_nw_responsive": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_responsive",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:038efb4a27cdeec36d7577ff1d84cdd825d40b81c1d23da38eb8d916b57c0056",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.7734375,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "pos_nw_similar_structure": {
+      "category": "positive",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "pos_nw_similar_structure",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_off_domain": false,
+            "canonical_status": "OBSERVED",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 0,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "Exact normalized signature equality; not a graded distance",
+            "signature": "dom-sig-1:bf80f9c5a9f16d45f5e3d640f9c3d9549686b8b1ff2e3282d6da64de7791fcc3",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "favicon_match": {
+          "detail": {
+            "algorithm": "favicon-sha256",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "logo_match": {
+          "detail": {
+            "algorithm": "dhash(16)-normalized-similarity",
+            "analyzer_status": "UNAVAILABLE",
+            "note": "direct seam comparison; VisualAnalyzer reports this method UNAVAILABLE because no logo crop/favicon bytes are supplied to it",
+            "reference_id": "ref_northwind_login"
+          },
+          "match": true,
+          "score": 1.0,
+          "status": "OK"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "decision_threshold": 0.999999,
+            "exact_match": false,
+            "reason": "",
+            "version": "1"
+          },
+          "match": false,
+          "score": 0.0,
+          "status": "OK"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "algorithm_used": "dhash",
+            "bits": 256,
+            "decision_threshold": 0.9,
+            "reason": "",
+            "version": "1"
+          },
+          "match": true,
+          "score": 0.98046875,
+          "status": "OK"
+        }
+      },
+      "reference_attribution": {
+        "brand_id": "Northwind Trust",
+        "tenant_id": "benchmark-tenant",
+        "version": "die08-controlled-1"
+      },
+      "split": "dev"
+    },
+    "ref_cobalt_login": {
+      "category": "reference",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "ref_cobalt_login",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "held-out"
+    },
+    "ref_lumen_login": {
+      "category": "reference",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "ref_lumen_login",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "threshold"
+    },
+    "ref_northwind_login": {
+      "category": "reference",
+      "config_fingerprint": "7c4bc377307ff7ed406132e2da94ccf37665022bad306957019025cda2c8870b",
+      "engine_version": "die08-visual-1",
+      "id": "ref_northwind_login",
+      "methods": {
+        "behavioral": {
+          "detail": {
+            "algorithm": "static-form-and-destination-semantics",
+            "ambiguous_form_count": 0,
+            "ambiguous_redirect_count": 0,
+            "canonical_status": "UNAVAILABLE",
+            "credential_form_count": 1,
+            "decision_threshold": 0.999999,
+            "destination_status": "OBSERVED",
+            "form_count": 1,
+            "form_status": "OBSERVED",
+            "off_domain_form_count": 1,
+            "off_domain_redirect_count": 0,
+            "otp_field_count": 0,
+            "payment_field_count": 0,
+            "reason": "Static signals only; not proof of credential harvesting",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "OK"
+        },
+        "dom_comparison": {
+          "detail": {
+            "algorithm": "dom-signature-sha256",
+            "reason": "No reference DOM signature",
+            "version": "dom-sig-1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "favicon_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "logo_match": {
+          "detail": {
+            "analyzer_status": "UNAVAILABLE",
+            "reason": "no registered reference profile"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "ocr_text": {
+          "detail": {
+            "algorithm": "injectable-ocr",
+            "reason": "No OCR backend configured; text was not collected",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "screenshot_hash": {
+          "detail": {
+            "algorithm": "screenshot-sha256",
+            "reason": "No reference screenshot SHA-256 asset",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        },
+        "structural_similarity": {
+          "detail": {
+            "algorithm": "perceptual-hash-comparison",
+            "reason": "No comparable reference perceptual hash",
+            "version": "1"
+          },
+          "match": false,
+          "score": null,
+          "status": "UNAVAILABLE"
+        }
+      },
+      "reference_attribution": null,
+      "split": "dev"
+    }
+  },
+  "schema_version": "die08-controlled-visual-v1",
+  "scoring_weights_modified": false,
+  "transformation_sensitivity": {
+    "behavioral": {
+      "changed_text": {
+        "expected": "text_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      },
+      "colours": {
+        "expected": "colour_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      },
+      "compressed": {
+        "expected": "compression_tolerant",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      },
+      "identical": {
+        "expected": "exact_or_near_exact",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      },
+      "minor_layout": {
+        "expected": "layout_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      },
+      "resized": {
+        "expected": "geometry_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      },
+      "responsive": {
+        "expected": "viewport_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      },
+      "similar_structure": {
+        "expected": "structure_tolerant_lower_confidence",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 3,
+        "total": 3
+      }
+    },
+    "dom_comparison": {
+      "changed_text": {
+        "expected": "text_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "colours": {
+        "expected": "colour_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "compressed": {
+        "expected": "compression_tolerant",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "identical": {
+        "expected": "exact_or_near_exact",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "minor_layout": {
+        "expected": "layout_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "resized": {
+        "expected": "geometry_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "responsive": {
+        "expected": "viewport_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "similar_structure": {
+        "expected": "structure_tolerant_lower_confidence",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      }
+    },
+    "favicon_match": {
+      "changed_text": {
+        "expected": "text_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "colours": {
+        "expected": "colour_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "compressed": {
+        "expected": "compression_tolerant",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "identical": {
+        "expected": "exact_or_near_exact",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "minor_layout": {
+        "expected": "layout_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "resized": {
+        "expected": "geometry_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "responsive": {
+        "expected": "viewport_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "similar_structure": {
+        "expected": "structure_tolerant_lower_confidence",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      }
+    },
+    "logo_match": {
+      "changed_text": {
+        "expected": "text_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "colours": {
+        "expected": "colour_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "compressed": {
+        "expected": "compression_tolerant",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "identical": {
+        "expected": "exact_or_near_exact",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "minor_layout": {
+        "expected": "layout_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "resized": {
+        "expected": "geometry_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "responsive": {
+        "expected": "viewport_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "similar_structure": {
+        "expected": "structure_tolerant_lower_confidence",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      }
+    },
+    "ocr_text": {
+      "changed_text": {
+        "expected": "text_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      },
+      "colours": {
+        "expected": "colour_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      },
+      "compressed": {
+        "expected": "compression_tolerant",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      },
+      "identical": {
+        "expected": "exact_or_near_exact",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      },
+      "minor_layout": {
+        "expected": "layout_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      },
+      "resized": {
+        "expected": "geometry_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      },
+      "responsive": {
+        "expected": "viewport_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      },
+      "similar_structure": {
+        "expected": "structure_tolerant_lower_confidence",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": null,
+        "observed": 0,
+        "total": 3
+      }
+    },
+    "screenshot_hash": {
+      "changed_text": {
+        "expected": "text_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "colours": {
+        "expected": "colour_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "compressed": {
+        "expected": "compression_tolerant",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "identical": {
+        "expected": "exact_or_near_exact",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "minor_layout": {
+        "expected": "layout_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "resized": {
+        "expected": "geometry_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "responsive": {
+        "expected": "viewport_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      },
+      "similar_structure": {
+        "expected": "structure_tolerant_lower_confidence",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.0,
+        "observed": 3,
+        "total": 3
+      }
+    },
+    "structural_similarity": {
+      "changed_text": {
+        "expected": "text_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 0.9805,
+        "observed": 3,
+        "total": 3
+      },
+      "colours": {
+        "expected": "colour_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 0.9935,
+        "observed": 3,
+        "total": 3
+      },
+      "compressed": {
+        "expected": "compression_tolerant",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 0.974,
+        "observed": 3,
+        "total": 3
+      },
+      "identical": {
+        "expected": "exact_or_near_exact",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 1.0,
+        "observed": 3,
+        "total": 3
+      },
+      "minor_layout": {
+        "expected": "layout_sensitive",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 0.9701,
+        "observed": 3,
+        "total": 3
+      },
+      "resized": {
+        "expected": "geometry_sensitive",
+        "match": 1,
+        "match_rate": 0.3333,
+        "mean_score": 0.8997,
+        "observed": 3,
+        "total": 3
+      },
+      "responsive": {
+        "expected": "viewport_sensitive",
+        "match": 0,
+        "match_rate": 0.0,
+        "mean_score": 0.7695,
+        "observed": 3,
+        "total": 3
+      },
+      "similar_structure": {
+        "expected": "structure_tolerant_lower_confidence",
+        "match": 3,
+        "match_rate": 1.0,
+        "mean_score": 0.9818,
+        "observed": 3,
+        "total": 3
+      }
+    }
+  }
+}

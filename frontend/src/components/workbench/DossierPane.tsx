@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
 import type { FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
+import { describeDnaMatch } from '../../lib/presentation.ts';
 import { DomainAiPanel } from '../DomainAiPanel.tsx';
 import { RiskTrendChart } from './RiskTrendChart.tsx';
 import {
@@ -938,22 +939,22 @@ export function DossierPane({
                   <div className="data-grid">
                     <div className="data-block">
                       <div className="data-row">
-                        <span className="data-label">Page Similarity</span>
+                        <span className="data-label">Domain-name lexical similarity</span>
                         <strong>{activeFinding.dna.similarity_pct}%</strong>
                       </div>
                       <div className="data-row">
                         <span className="data-label">Uses Brand Logo</span>
-                        <span>{activeFinding.dna.logo_match ? 'Yes' : 'No'}</span>
+                        <span>{describeDnaMatch(activeFinding.dna, 'logo_match')}</span>
                       </div>
                     </div>
                     <div className="data-block">
                       <div className="data-row">
                         <span className="data-label">Login Form Found</span>
-                        <span>{activeFinding.dna.login_form ? 'Yes' : 'No'}</span>
+                        <span>{describeDnaMatch(activeFinding.dna, 'login_form')}</span>
                       </div>
                       <div className="data-row">
                         <span className="data-label">Visual Clone</span>
-                        <span>{activeFinding.dna.visual_match ? 'Yes' : 'No'}</span>
+                        <span>{describeDnaMatch(activeFinding.dna, 'visual_match')}</span>
                       </div>
                     </div>
                   </div>

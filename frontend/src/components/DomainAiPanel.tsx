@@ -5,7 +5,12 @@ import { apiFetch } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
-import { formatPrimaryTier } from '../lib/presentation.ts';
+import {
+  VISUAL_EVIDENCE_SCOPE_NOTE,
+  buildBehavioralIntelligence,
+  buildVisualIntelligence,
+  formatPrimaryTier,
+} from '../lib/presentation.ts';
 import type {
   DomainAiExplanationDto,
   FindingDto,
@@ -364,6 +369,29 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
           )}
         </div>
       )}
+
+      <div
+        className="ai-result-card"
+        role="group"
+        aria-label="Visual and behavioral evidence"
+      >
+        <p className="ai-disclaimer">{VISUAL_EVIDENCE_SCOPE_NOTE}</p>
+        {[
+          ...buildVisualIntelligence(finding),
+          ...buildBehavioralIntelligence(finding),
+        ].map((category) => (
+          <div className="ai-block" key={category.key}>
+            <div className="ai-block-title">{category.label}</div>
+            <ul className="ai-bullet-list">
+              {category.rows.map((row) => (
+                <li key={`${category.key}-${row.label}`}>
+                  <strong>{row.label}:</strong> {row.value}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
 
       {currentTurns.length > 0 && (
         <div className="ai-qa-thread">

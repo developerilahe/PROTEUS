@@ -65,6 +65,8 @@ from core.intel import (
     calculate_aggregate_impact,
     build_osint_matrix,
 )
+from core.visual.config import VisualConfig
+from core.visual.reference import ReferenceRegistry
 from core.analysis import assess_domain, calculate_confidence, assess_business_impact
 from core.exporters import (
     export_csv,
@@ -91,6 +93,10 @@ from core.schemas import (
     EvidenceCorrelationSchema,
     ThreatAssessmentSchema,
     InspectionResultSchema,
+    VisualEvidenceSchema,
+    BehavioralEvidenceSchema,
+    VisualMetricSchema,
+    ReferenceIdentitySchema,
     UrlInspectRequest,
     UrlRiskEvaluation,
     AiExplainRequest,
@@ -197,6 +203,154 @@ STATIC_DIR.mkdir(exist_ok=True)
 # Kept separate from the HTTP layer so app.py stays a thin routing layer.
 browser_service = None  # type: ignore
 inspection_orchestrator = None  # type: ignore
+
+# DIE-08: fallback method labels used only when the analyzer cannot be loaded.
+# The analyzer itself reports honest per-method statuses; no unavailable state
+# ever fails the investigation or becomes a guessed similarity.
+_VISUAL_METRICS = (
+    ("screenshot_hash", "screenshot_hash_enabled", "screenshot-sha256"),
+    ("structural", "structural_similarity_enabled", "perceptual-hash-comparison"),
+    ("logo", "logo_comparison_enabled", "logo-dhash"),
+    ("favicon", "favicon_comparison_enabled", "favicon-sha256"),
+    ("ocr", "ocr_enabled", "injectable-ocr"),
+    ("dom_similarity", "dom_comparison_enabled", "dom-signature-sha256"),
+)
+
+
+def _visual_settings() -> tuple[VisualConfig, ReferenceRegistry]:
+    """Application-level config/registry seam with inert defaults."""
+    config = getattr(app.state, "visual_config", None)
+    if config is None:
+        config = VisualConfig.from_env()
+        app.state.visual_config = config
+    registry = getattr(app.state, "reference_registry", None)
+    if registry is None:
+        registry = ReferenceRegistry()
+        app.state.reference_registry = registry
+    return config, registry
+
+
+def _visual_evidence(
+    brand: str,
+    config: VisualConfig,
+    registry: ReferenceRegistry,
+    inspection: InspectionResultSchema | None = None,
+) -> VisualEvidenceSchema:
+    """Run the opt-in analyzer on caller-supplied data only.
+
+    No screenshot bytes or raw HTML are fetched here, so a missing reference
+    or missing input is reported as unavailable evidence. A genuine computed
+    result keeps its algorithm label, version and similarity value.
+    """
+    profile = registry.get(brand)
+    payload: dict[str, Any] = (
+        inspection.model_dump(mode="json")
+        if inspection is not None and hasattr(inspection, "model_dump")
+        else {}
+    )
+    metrics: list[VisualMetricSchema] = []
+    analysis = None
+    try:
+        from core.visual.analyzer import VisualAnalyzer
+
+        analysis = VisualAnalyzer(config).analyze(
+            screenshot_bytes=None,
+            reference=profile,
+            html=None,
+            forms=payload.get("forms") or [],
+            redirects=payload.get("redirects") or [],
+            canonical_url=str(payload.get("final_url") or ""),
+            now=datetime.now(timezone.utc),
+        )
+    except Exception:  # noqa: BLE001 - visual analysis must never fail a scan
+        logger.warning("Visual analyzer unavailable; reporting evidence as unavailable")
+
+    if analysis is not None:
+        for method, result in sorted(analysis.methods.items()):
+            metrics.append(VisualMetricSchema(
+                name=method,
+                algorithm=f"{result.algorithm} v{result.version}",
+                status=result.status,
+                value=result.similarity,
+                reason=result.reason,
+                reference_id=profile.reference_id if profile else None,
+                reference_version=profile.version if profile else None,
+            ))
+    else:
+        metrics = [
+            VisualMetricSchema(
+                name=name, algorithm=algorithm, status="UNAVAILABLE",
+                reason="analyzer_unavailable",
+            )
+            for name, _flag, algorithm in _VISUAL_METRICS
+        ]
+
+    observed = [metric for metric in metrics if metric.status == "OBSERVED"]
+    if profile is None:
+        reason = "reference_not_registered"
+    elif observed:
+        reason = "computed from caller-supplied inputs"
+    else:
+        reason = "no collected comparison input supplied"
+    ocr_metric = next((metric for metric in metrics if metric.name == "ocr"), None)
+    return VisualEvidenceSchema(
+        status="OBSERVED" if observed else "UNAVAILABLE",
+        reason=reason,
+        collection_status="OBSERVED" if observed else "NOT_COLLECTED",
+        reference=(
+            ReferenceIdentitySchema(
+                brand=profile.brand,
+                reference_id=profile.reference_id,
+                version=profile.version,
+            )
+            if profile else None
+        ),
+        config=config.to_dict(),
+        metrics=metrics,
+        # The analyzer returns a digest, never raw OCR text; no text is invented.
+        ocr_text=None,
+        ocr_status=f"{ocr_metric.status} ({ocr_metric.reason})" if ocr_metric else "NOT_COLLECTED",
+    )
+
+
+def _behavioral_evidence(
+    inspection: InspectionResultSchema | None, config: VisualConfig
+) -> BehavioralEvidenceSchema:
+    if not config.behavioral_analysis_enabled:
+        return BehavioralEvidenceSchema(
+            status="UNAVAILABLE", reason="feature_disabled"
+        )
+    if inspection is None:
+        return BehavioralEvidenceSchema(
+            status="UNAVAILABLE", reason="website_inspection_not_collected"
+        )
+    payload = (
+        inspection.model_dump(mode="json")
+        if hasattr(inspection, "model_dump") else dict(inspection)
+    )
+    forms = payload.get("forms") or []
+    redirects = payload.get("redirects") or []
+    categories = sorted({
+        str(form.get("form_type") or "unknown") for form in forms
+    })
+    destinations = sorted({
+        str(form.get("destination_domain"))
+        for form in forms
+        if form.get("external_destination") and form.get("destination_domain")
+    })
+    available = bool(forms or redirects)
+    return BehavioralEvidenceSchema(
+        status="AVAILABLE" if available else "UNAVAILABLE",
+        reason=(
+            "website inspection observations"
+            if available else "no forms or redirects were collected"
+        ),
+        collection_status="OBSERVED" if available else "NOT_COLLECTED",
+        form_categories=categories,
+        forms=forms,
+        external_destinations=destinations,
+        redirects=redirects,
+    )
 
 
 def _build_provider_enricher(config: ProgressiveConfig):
@@ -312,6 +466,9 @@ async def app_lifespan(app: FastAPI):
     app.state.progressive_config = ProgressiveConfig.from_env()
     app.state.progressive_policy = ProgressivePolicy()
     app.state.provider_enricher = _build_provider_enricher(app.state.progressive_config)
+    # DIE-08: inert by default; references are registered explicitly by the
+    # application, never fetched from a database or external service.
+    app.state.visual_config, app.state.reference_registry = _visual_settings()
     try:
         await db_manager.startup()
         try:
@@ -515,12 +672,29 @@ def _to_finding_schema(
     evidence_observations: list[EvidenceObservationSchema] | None = None,
     evidence_correlation: EvidenceCorrelationSchema | None = None,
     verification_budget: dict[str, int] | None = None,
+    visual_config: VisualConfig | None = None,
+    reference_registry: ReferenceRegistry | None = None,
 ) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
     drift, drift_data = get_drift_status(f, scan_pass)
     osint = get_osint_intel(brand, f, online_enrich)
     timeline = get_historical_timeline(f)
     osint_matrix = build_osint_matrix(brand, f)
+    if visual_config is None or reference_registry is None:
+        default_config, default_registry = _visual_settings()
+        visual_config = visual_config if visual_config is not None else default_config
+        reference_registry = (
+            reference_registry if reference_registry is not None else default_registry
+        )
+    visual_evidence = _visual_evidence(
+        brand, visual_config, reference_registry, inspection_result
+    )
+    behavioral_evidence = _behavioral_evidence(inspection_result, visual_config)
+    # DIE-08: carried inside the existing `dna` envelope so the documented
+    # FindingSchema field contract (and persisted scans) stay unchanged.
+    if dna is not None:
+        dna["visual_evidence"] = visual_evidence.model_dump(mode="json")
+        dna["behavioral_evidence"] = behavioral_evidence.model_dump(mode="json")
 
     is_live = bool(f.facts and f.facts.is_live)
     if drift:
@@ -692,6 +866,7 @@ def _align_cluster_assessments(clusters: list[dict], findings: list[FindingSchem
 
 async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     manager = app.state.db
+    visual_config, reference_registry = _visual_settings()
     async with manager.session() as claim_db:
         await set_organization_context(claim_db, organization_id)
         claimed = await persistence_service.claim_scan(
@@ -1087,6 +1262,8 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 evidence_observations=observations_by_domain.get(f.candidate.domain, []),
                 evidence_correlation=correlation_by_domain.get(f.candidate.domain),
                 verification_budget=budget_snapshot,
+                visual_config=visual_config,
+                reference_registry=reference_registry,
             )
         )
 

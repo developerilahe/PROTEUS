@@ -319,6 +319,51 @@ class DnsFactsSchema(BaseModel):
         return bool(self.mx_records)
 
 
+class ReferenceIdentitySchema(BaseModel):
+    """Identity/version of the reference used for a visual comparison."""
+
+    brand: str
+    reference_id: str
+    version: str
+
+
+class VisualMetricSchema(BaseModel):
+    """One explicit visual comparison metric with its algorithm label."""
+
+    name: str
+    algorithm: str
+    status: str = "UNAVAILABLE"
+    value: float | str | None = None
+    reason: str = ""
+    reference_id: str | None = None
+    reference_version: str | None = None
+
+
+class VisualEvidenceSchema(BaseModel):
+    """DIE-08: genuine visual evidence only; absence stays explicit."""
+
+    status: str = "UNAVAILABLE"
+    reason: str = "no visual comparison was performed"
+    collection_status: str = "NOT_COLLECTED"
+    reference: ReferenceIdentitySchema | None = None
+    config: dict[str, bool] = Field(default_factory=dict)
+    metrics: list[VisualMetricSchema] = Field(default_factory=list)
+    ocr_text: str | None = None
+    ocr_status: str = "NOT_COLLECTED"
+
+
+class BehavioralEvidenceSchema(BaseModel):
+    """DIE-08: behavioral facts derived only from collected inspection data."""
+
+    status: str = "UNAVAILABLE"
+    reason: str = "behavioral analysis was not performed"
+    collection_status: str = "NOT_COLLECTED"
+    form_categories: list[str] = Field(default_factory=list)
+    forms: list[dict[str, Any]] = Field(default_factory=list)
+    external_destinations: list[str] = Field(default_factory=list)
+    redirects: list[dict[str, Any]] = Field(default_factory=list)
+
+
 class FindingSchema(BaseModel):
     brand: str
     candidate: CandidateSchema

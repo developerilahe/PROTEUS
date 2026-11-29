@@ -1,7 +1,9 @@
 import type {
+  BehavioralEvidenceDto,
   DnsFactsDto,
   FindingDto,
   FindingStatus,
+  VisualEvidenceDto,
 } from '../types/proteus-api.ts';
 
 const FRESHNESS_DAYS = 7;
@@ -313,6 +315,7 @@ export type DnaMatchField = 'logo_match' | 'visual_match' | 'login_form';
 interface DnaPresentationLike {
   synthetic?: boolean;
   collection_status?: string;
+  eligible_for_evidence?: boolean;
   match_status?: Partial<Record<DnaMatchField, string>>;
   logo_match?: boolean | null;
   visual_match?: boolean | null;
@@ -326,7 +329,11 @@ export function describeDnaMatch(
   if (!dna) return NOT_COLLECTED;
   const status = dna.match_status?.[field];
   if (status) return status;
-  if (dna.synthetic || dna.collection_status === NOT_COLLECTED) return NOT_COLLECTED;
+  // A legacy boolean is only meaningful when the backend explicitly says it
+  // was collected and is eligible as evidence. Synthetic/demo values never are.
+  const collected =
+    dna.collection_status === 'OBSERVED' && dna.eligible_for_evidence === true;
+  if (!collected || dna.synthetic) return NOT_COLLECTED;
   return dna[field] ? 'Observed' : NOT_COLLECTED;
 }
 
@@ -571,6 +578,113 @@ export function buildIntelligenceCategories(finding: FindingDto): IntelligenceCa
       rows: collectionFailureRows(finding).map((text) => ({ label: 'Failure / gap', value: text })),
     },
   ];
+}
+
+// --- DIE-08: source-attributed visual / behavioral presentation -------------
+// Every value is tied to an explicit backend status or algorithm label. No
+// similarity is rendered as a threat probability and no synthetic DNA is
+// presented as observed page content.
+
+export const VISUAL_EVIDENCE_SCOPE_NOTE =
+  'Similarity values are method outputs with algorithm labels, not threat probabilities, cloned-page probabilities or brand DNA. Domain-name lexical similarity is a string heuristic, not visual evidence.';
+
+/** Domain-name lexical score, explicitly distinguished from visual evidence. */
+export function describeLexicalSimilarity(finding: FindingDto): string {
+  const dna = finding.dna;
+  if (!dna) return NOT_COLLECTED;
+  const value = dna.lexical_similarity?.value_pct ?? dna.similarity_pct;
+  if (typeof value !== 'number') return NOT_COLLECTED;
+  return `Domain-name lexical similarity ${value}% — not visual evidence, not a threat probability`;
+}
+
+function presentEvidenceStatus(
+  status: string | undefined,
+  reason: string | undefined
+): string {
+  const state = status || NOT_COLLECTED;
+  return reason ? `${state} — ${reason}` : state;
+}
+
+function presentMetricValue(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') return 'no value collected';
+  if (typeof value === 'number') return `similarity ${(value * 100).toFixed(1)}%`;
+  return String(value);
+}
+
+/** Visual intelligence rows: methods, reference identity, OCR and lexical context. */
+export function buildVisualIntelligence(finding: FindingDto): IntelligenceCategory[] {
+  const evidence: VisualEvidenceDto | null | undefined = finding.dna?.visual_evidence;
+  const rows: IntelligenceRow[] = [];
+  rows.push({
+    label: 'Evidence status',
+    value: evidence
+      ? presentEvidenceStatus(evidence.status, evidence.reason)
+      : `${NOT_COLLECTED} (backend supplied no visual evidence)`,
+  });
+  rows.push({
+    label: 'Reference identity / version',
+    value: evidence?.reference
+      ? `${evidence.reference.reference_id} · version ${evidence.reference.version} (${evidence.reference.brand})`
+      : `${NOT_COLLECTED} (no registered reference selected)`,
+  });
+
+  const metrics = evidence?.metrics ?? [];
+  if (!metrics.length) {
+    rows.push({ label: 'Methods', value: `${NOT_COLLECTED} (no method results)` });
+  } else {
+    for (const metric of metrics) {
+      rows.push({
+        label: `${metric.name} (${metric.algorithm})`,
+        value: `${metric.status} · ${presentMetricValue(metric.value)}${metric.reason ? ` · ${metric.reason}` : ''}`,
+      });
+    }
+  }
+
+  rows.push({
+    label: 'OCR-derived text',
+    value: evidence?.ocr_text
+      ? evidence.ocr_text
+      : `${NOT_COLLECTED}${evidence?.ocr_status ? ` (${evidence.ocr_status})` : ''}`,
+  });
+  rows.push({ label: 'Lexical context', value: describeLexicalSimilarity(finding) });
+  rows.push({ label: 'Logo match', value: describeDnaMatch(finding.dna, 'logo_match') });
+  rows.push({ label: 'Visual match', value: describeDnaMatch(finding.dna, 'visual_match') });
+  rows.push({ label: 'Login form (DNA field)', value: describeDnaMatch(finding.dna, 'login_form') });
+
+  return [{ key: 'visual_intelligence', label: 'Visual intelligence', rows }];
+}
+
+/** Behavioral intelligence rows from collected form/redirect observations only. */
+export function buildBehavioralIntelligence(finding: FindingDto): IntelligenceCategory[] {
+  const evidence: BehavioralEvidenceDto | null | undefined = finding.dna?.behavioral_evidence;
+  const available = evidence?.status === 'OBSERVED' || evidence?.status === 'AVAILABLE';
+  const rows: IntelligenceRow[] = [
+    {
+      label: 'Evidence status',
+      value: evidence
+        ? presentEvidenceStatus(evidence.status, evidence.reason)
+        : `${NOT_COLLECTED} (backend supplied no behavioral evidence)`,
+    },
+    {
+      label: 'Form categories',
+      value: available ? presentList(evidence?.form_categories) : NOT_COLLECTED,
+    },
+    {
+      label: 'Destination relationships',
+      value: !available
+        ? NOT_COLLECTED
+        : evidence?.external_destinations?.length
+          ? `External form destinations: ${presentList(evidence.external_destinations)}`
+          : 'No external form destinations in the collected forms',
+    },
+    {
+      label: 'Redirect hops',
+      value: available
+        ? `${evidence?.redirects?.length ?? 0} collected redirect hop(s)`
+        : NOT_COLLECTED,
+    },
+  ];
+  return [{ key: 'behavioral_intelligence', label: 'Behavioral intelligence', rows }];
 }
 
 /** Attribution that must travel with displayed provider data, when required. */
