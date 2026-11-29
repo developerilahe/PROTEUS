@@ -10,6 +10,10 @@ from typing import Iterable, Mapping
 from core.enrichment.infrastructure import infrastructure_facts_view
 
 from .models import Finding
+from .providers.enforcement import (
+    DownstreamOperation,
+    require_sink,
+)
 from .triage import sort_findings
 
 CSV_COLUMNS = [
@@ -180,11 +184,14 @@ def _row(f: Finding) -> dict[str, str]:
     }
 
 
-def export_csv(findings: Iterable[Finding]) -> str:
+def export_csv(findings: Iterable[Finding], *, runtime_mode=None) -> str:
+    ordered = sort_findings(findings)
+    for finding in ordered:
+        require_sink(finding, DownstreamOperation.EXPORT, runtime_mode=runtime_mode)
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS)
     writer.writeheader()
-    for f in sort_findings(findings):
+    for f in ordered:
         writer.writerow(_row(f))
     return buf.getvalue()
 
@@ -193,10 +200,17 @@ def export_json(
     findings: Iterable[Finding], brand: str | None = None, *,
     enrichments: Mapping[str, dict] | None = None,
     clusters: Iterable[object] | None = None,
+    runtime_mode=None,
 ) -> str:
     ordered = sort_findings(findings)
-    records = [_finding_to_dict(f) for f in ordered]
+    for finding in ordered:
+        require_sink(finding, DownstreamOperation.EXPORT, runtime_mode=runtime_mode)
+    records = [_finding_to_dict(f, runtime_mode=runtime_mode) for f in ordered]
     if enrichments is not None:
+        for domain, enrichment in enrichments.items():
+            require_sink(
+                enrichment, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode
+            )
         for record in records:
             if record["domain"] in enrichments:
                 record["enrichment"] = enrichments[record["domain"]]
@@ -206,6 +220,10 @@ def export_json(
         "findings": records,
     }
     if clusters is not None:
+        for cluster in clusters:
+            require_sink(
+                cluster, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode
+            )
         payload["clusters"] = [_cluster_dict(cluster) for cluster in clusters]
     return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
 
@@ -234,7 +252,11 @@ def _signal_dict(s) -> dict:
     }
 
 
-def _finding_to_dict(f: Finding) -> dict:
+def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
+    # API serialization is a sink in its own right: an alternate serializer
+    # must not bypass the display/derive checks applied to the main paths.
+    require_sink(f, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode)
+    require_sink(f, DownstreamOperation.DERIVED_INTELLIGENCE, runtime_mode=runtime_mode)
     inspection = getattr(f, "inspection", None)
     if inspection is not None:
         try:
@@ -258,7 +280,7 @@ def _finding_to_dict(f: Finding) -> dict:
         "score": f.score,
         "similarity_pct": f.similarity_pct,
         "mutation_type": f.mutation_type,
-        "facts": _facts_dict(f.facts),
+        "facts": _facts_dict(f.facts, runtime_mode=runtime_mode),
         "signals": [
             {
                 "key": s.key,
@@ -293,9 +315,12 @@ def _finding_to_dict(f: Finding) -> dict:
     }
 
 
-def _facts_dict(facts) -> dict | None:
+def _facts_dict(facts, *, runtime_mode=None) -> dict | None:
     if facts is None:
         return None
+    # Explicit customer-display sink: provider-labelled facts with missing or
+    # forbidden lineage must not reach an API payload or a report helper.
+    require_sink(facts, DownstreamOperation.CUSTOMER_DISPLAY, runtime_mode=runtime_mode)
     view = infrastructure_facts_view(facts)
     return {
         "a_records": list(facts.a_records),
@@ -374,7 +399,10 @@ def _recipient(channel: str, f: Finding) -> str:
     }.get(channel, channel)
 
 
-def generate_takedown_report(f: Finding, channel: str = "Domain Registrar") -> str:
+def generate_takedown_report(
+    f: Finding, channel: str = "Domain Registrar", *, runtime_mode=None
+) -> str:
+    require_sink(f, DownstreamOperation.REPORT_GENERATION, runtime_mode=runtime_mode)
     facts = f.facts
     view = infrastructure_facts_view(facts)
     verification = _verification_dict(f)
@@ -473,7 +501,8 @@ Signature: PROTEUS / Lookalike Sentinel — automated brand protection
 """
 
 
-def generate_misp_event(f: Finding) -> dict:
+def generate_misp_event(f: Finding, *, runtime_mode=None) -> dict:
+    require_sink(f, DownstreamOperation.REPORT_GENERATION, runtime_mode=runtime_mode)
     facts = f.facts
     verification = _verification_dict(f) or {}
     attributes = [

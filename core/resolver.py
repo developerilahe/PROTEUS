@@ -6,13 +6,14 @@ import json
 import time
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor, wait
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from .enrichment.cache import EnrichmentCache
-from .enrichment.certificates import lookup_certificates
-from .enrichment.dns import lookup_dns
+from .enrichment.certificates import collect_live_certificate, lookup_certificates
+from .enrichment.dns import LIMITS, collect_native_dns, lookup_dns
 from .enrichment.infrastructure import lookup_ip, project_infrastructure
 from .enrichment.models import (
     DnsEnrichment,
@@ -22,10 +23,17 @@ from .enrichment.models import (
     LookupStatus,
 )
 from .enrichment.names import ascii_hostname
-from .enrichment.rdap import lookup_rdap
+from .enrichment.rdap import collect_domain_evidence, lookup_rdap
 from .enrichment.reputation import lookup_reputation
 from .models import DnsFacts, Resolver
 from .normalize import from_ascii, registrable_domain, to_ascii
+from .progressive import (
+    BudgetLedger,
+    CollectionEligibility,
+    ProgressiveConfig,
+    ProgressiveEnrichment,
+    ProgressivePolicy,
+)
 
 
 # Whole-scan and per-domain live lookup budgets. Each lookup helper applies its
@@ -44,6 +52,39 @@ def _timed_out_lookup(source: str) -> LookupResult:
         checked_at=datetime.now(timezone.utc).isoformat(),
         detail="Lookup timed out",
     )
+
+
+def _with_extra_reason(decision, code: str):
+    """Record a contained failure without dropping any collected evidence."""
+    return replace(
+        decision,
+        reason_codes=tuple(dict.fromkeys(decision.reason_codes + (code,))),
+        unavailable=tuple(dict.fromkeys(decision.unavailable + (code,))),
+    )
+
+
+def _merge_native_dns(basic: DnsEnrichment, native: DnsEnrichment) -> DnsEnrichment:
+    """Fill only uncollected basic fields; never overwrite an existing answer."""
+    merged: dict[str, LookupResult] = {}
+    for name in ("a", "aaaa", "mx", "ns", "txt", "spf", "dmarc"):
+        existing = getattr(basic, name)
+        candidate = getattr(native, name, existing)
+        merged[name] = (
+            candidate
+            if existing.status is LookupStatus.NOT_COLLECTED
+            and getattr(candidate, "status", LookupStatus.NOT_COLLECTED)
+            is not LookupStatus.NOT_COLLECTED
+            else existing
+        )
+    # Preserve NativeDnsEnrichment's extra bounded fields (CNAME chain etc.),
+    # re-applying the native collector's own hard chain/IP ceilings here so a
+    # custom collector cannot widen the scan's fan-out.
+    base = native if type(native) is not DnsEnrichment else basic
+    if hasattr(base, "cname_chain"):
+        merged["cname_chain"] = tuple(base.cname_chain)[: LIMITS.max_cname_chain]
+    if hasattr(base, "answer_addresses"):
+        merged["answer_addresses"] = tuple(base.answer_addresses)[: DynamicResolver.IP_CAP]
+    return replace(base, **merged)
 
 
 COUNTRY_INFO: dict[str, tuple[str, float, float]] = {
@@ -192,6 +233,14 @@ class DynamicResolver:
         *,
         cache: EnrichmentCache | None = None,
         provider_enricher: Callable[[tuple[str, ...]], Mapping[str, Mapping[str, Any]]] | None = None,
+        progressive_policy: ProgressivePolicy | None = None,
+        progressive_config: ProgressiveConfig | None = None,
+        budget_ledger: BudgetLedger | None = None,
+        eligibility: CollectionEligibility | Mapping[str, Any] | None = None,
+        native_dns_collector: Callable[..., Any] | None = None,
+        native_rdap_collector: Callable[..., Any] | None = None,
+        ip_collector: Callable[..., Any] | None = None,
+        tls_collector: Callable[..., Any] | None = None,
     ):
         self.online = bool(online)
         self._fixture = None if self.online else FixtureResolver(fixture_path)
@@ -202,6 +251,16 @@ class DynamicResolver:
         self._provider_enricher = provider_enricher
         self._live_attempts = 0
         self._live_deadline: float | None = None
+        # DIE-07B: progressive collection is opt-in and additive. With no
+        # policy the resolver keeps its exact previous (bounded basic) path.
+        self._progressive_policy = progressive_policy
+        self._progressive_config = progressive_config or ProgressiveConfig()
+        self._budget_ledger = budget_ledger or BudgetLedger()
+        self._eligibility = eligibility or CollectionEligibility()
+        self._native_dns_collector = native_dns_collector or collect_native_dns
+        self._native_rdap_collector = native_rdap_collector or collect_domain_evidence
+        self._ip_collector = ip_collector or lookup_ip
+        self._tls_collector = tls_collector or collect_live_certificate
 
     def lookup(self, registrable: str) -> DnsFacts | None:
         facts, _ = self.resolve(registrable, registrable)
@@ -359,19 +418,17 @@ class DynamicResolver:
             # decisions; a provider failure must never fail the scan or create
             # a synthetic fallback.
             provider_labels: dict[str, dict[str, Any]] = {}
-            if self._provider_enricher is not None and addresses:
-                try:
-                    supplied = self._provider_enricher(tuple(dict.fromkeys(addresses)))
-                    if isinstance(supplied, Mapping):
-                        provider_labels = {
-                            str(ip): dict(labels)
-                            for ip, labels in supplied.items()
-                            if isinstance(ip, str) and isinstance(labels, Mapping)
-                        }
-                except Exception:  # noqa: BLE001 - optional provider never kills a scan
-                    provider_labels = {}
+            # DIE-07B: when progressive policy is active, provider enrichment is
+            # decided by that policy (flags + owner authorization + quota) and
+            # performed below. Without policy, keep the DIE-07A seam unchanged.
+            if (
+                self._provider_enricher is not None
+                and addresses
+                and self._progressive_policy is None
+            ):
+                provider_labels = self._provider_labels(addresses)
 
-            return DomainEnrichment(
+            basic = DomainEnrichment(
                 hostname,
                 base,
                 rdap=settled("rdap", "RDAP", _timed_out_lookup("RDAP")),
@@ -387,12 +444,172 @@ class DynamicResolver:
                 infrastructure=tuple(infrastructure),
                 provider_labels=provider_labels,
             )
+            if self._progressive_policy is None:
+                return basic
+            return self._apply_progressive(
+                basic, hostname, base, tuple(dict.fromkeys(addresses))
+            )
         finally:
             # Do not wait for a provider that ignored its own timeout. Hung
             # worker threads are left to finish, but they cannot block the scan.
             pool.shutdown(wait=False, cancel_futures=True)
             if ip_pool is not None:
                 ip_pool.shutdown(wait=False, cancel_futures=True)
+
+    def _provider_labels(
+        self, addresses: tuple[str, ...]
+    ) -> dict[str, dict[str, Any]]:
+        """Contained provider call; failure yields no labels and no fallback."""
+        if self._provider_enricher is None or not addresses:
+            return {}
+        try:
+            supplied = self._provider_enricher(addresses)
+        except Exception:  # noqa: BLE001 - optional provider never kills a scan
+            return {}
+        if not isinstance(supplied, Mapping):
+            return {}
+        return {
+            str(ip): dict(labels)
+            for ip, labels in supplied.items()
+            if isinstance(ip, str) and isinstance(labels, Mapping)
+        }
+
+    def _apply_progressive(
+        self,
+        basic: DomainEnrichment,
+        hostname: str,
+        base: str,
+        addresses: tuple[str, ...],
+    ) -> ProgressiveEnrichment:
+        """Escalate a basic result through the policy-selected levels.
+
+        Every step is contained: a failure, denial or exhausted budget leaves
+        previously collected evidence intact and records an explicit reason.
+        Nothing here creates verification candidates or synthetic facts.
+        """
+        ledger = self._budget_ledger
+        config = self._progressive_config
+        policy = self._progressive_policy
+        basic_facts = _live_facts(basic)
+        decision = policy.select(
+            facts=basic_facts,
+            enrichment=basic,
+            eligibility=self._eligibility,
+            config=config,
+            budgets=ledger,
+        )
+        executed = set(decision.executed)
+        tls_outcome: str | None = None
+        rdap_outcome: str | None = None
+        dns = basic.dns
+        rdap = basic.rdap
+        certificates = basic.certificates
+        infrastructure = list(basic.infrastructure)
+        provider_labels = dict(basic.provider_labels or {})
+
+        if "EXTENDED_DNS" in executed and ledger.record("dns_queries"):
+            try:
+                native = self._native_dns_collector(
+                    hostname, timeout=2, cache=self._cache
+                )
+                dns = _merge_native_dns(dns, native)
+                # Account for the collector's real bounded query count, not just
+                # the one reservation made above; a custom collector cannot
+                # exceed the ledger's ceiling.
+                actual = getattr(native, "queries_used", 0)
+                extra = max(0, int(actual) - 1)
+                room = ledger.limit("dns_queries") - ledger.used("dns_queries")
+                if extra and room > 0:
+                    ledger.record("dns_queries", min(extra, room))
+            except Exception:  # noqa: BLE001 - contained collector failure
+                decision = _with_extra_reason(decision, "EXTENDED_DNS_FAILED")
+
+        if "IMPROVED_RDAP" in executed and ledger.record("rdap_requests"):
+            try:
+                attempt = self._native_rdap_collector(base, timeout=2)
+                improved = attempt.as_lookup_result()
+                if improved.data is not None or rdap.status != LookupStatus.FOUND:
+                    rdap = improved
+                rdap_outcome = getattr(attempt, "outcome", None)
+                rdap_outcome = getattr(rdap_outcome, "value", rdap_outcome)
+            except Exception:  # noqa: BLE001 - contained collector failure
+                decision = _with_extra_reason(decision, "IMPROVED_RDAP_FAILED")
+
+        if "IP_RDAP_PTR" in executed and addresses:
+            # Improve infrastructure rows the bounded basic pass could not
+            # collect (e.g. address outside its budget), never add new rows:
+            # the IP cap stays 4 and duplicate addresses are never expanded.
+            by_address = {item.address: index for index, item in enumerate(infrastructure)}
+            for address in addresses[: DynamicResolver.IP_CAP]:
+                if config.cancelled():
+                    decision = _with_extra_reason(decision, "COLLECTION_CANCELLED")
+                    break
+                index = by_address.get(address)
+                if index is None:
+                    continue
+                existing = infrastructure[index]
+                if (
+                    existing.registration.status is not LookupStatus.NOT_COLLECTED
+                    and existing.ptr.status is not LookupStatus.NOT_COLLECTED
+                ):
+                    continue
+                if not ledger.can("ptr_lookups") or not ledger.can("rdap_requests"):
+                    decision = _with_extra_reason(decision, "IP_BUDGET_REACHED")
+                    break
+                ledger.record("ptr_lookups")
+                ledger.record("rdap_requests")
+                try:
+                    item = self._ip_collector(address, timeout=2, cache=self._cache)
+                    infrastructure[index] = item
+                except Exception:  # noqa: BLE001 - contained collector failure
+                    decision = _with_extra_reason(decision, "IP_RDAP_PTR_FAILED")
+
+        if "NATIVE_TLS" in executed and ledger.record("tls_connections"):
+            if config.cancelled():
+                decision = _with_extra_reason(decision, "COLLECTION_CANCELLED")
+            else:
+                try:
+                    attempt = self._tls_collector(
+                        hostname, timeout=2, server_hostname=hostname,
+                        allow_private_target=False,
+                    )
+                    result = attempt.as_lookup_result()
+                    tls_outcome = getattr(attempt.status, "value", str(attempt.status))
+                    # Only real certificate data is promoted; a failed/blocked
+                    # handshake stays a failed lookup, never a benign verdict.
+                    if result.data is not None:
+                        certificates = LookupResult(
+                            result.status,
+                            data=(result.data,),
+                            source=result.source,
+                            checked_at=result.checked_at,
+                            detail=result.detail,
+                        )
+                except Exception:  # noqa: BLE001 - contained collector failure
+                    decision = _with_extra_reason(decision, "NATIVE_TLS_FAILED")
+
+        if any(code.startswith("PROVIDER_") for code in executed):
+            if config.cancelled():
+                decision = _with_extra_reason(decision, "COLLECTION_CANCELLED")
+            elif ledger.record("provider_requests"):
+                provider_labels = self._provider_labels(
+                    addresses[: DynamicResolver.IP_CAP]
+                )
+                if not provider_labels:
+                    decision = _with_extra_reason(decision, "PROVIDER_NO_EVIDENCE")
+
+        return ProgressiveEnrichment.from_enrichment(
+            basic,
+            decision=decision,
+            budgets=ledger.snapshot(),
+            dns=dns,
+            rdap=rdap,
+            certificates=certificates,
+            infrastructure=tuple(infrastructure),
+            provider_labels=provider_labels,
+            native_tls_outcome=tls_outcome,
+            native_rdap_outcome=rdap_outcome,
+        )
 
 
 class NoopResolver:

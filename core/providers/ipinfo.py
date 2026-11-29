@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import inspect
 import ipaddress
 import json
 import os
@@ -93,6 +94,147 @@ _NOT_IN_LITE = frozenset({
     "privacy", "vpn", "proxy", "hosting", "residential", "abuse", "anycast",
     "cursor", "ip_version", "ip_version_int",
 })
+
+# DIE-07B: durable quota accounting. The module is authored in parallel; import
+# defensively so controlled tests can run before it lands. Live transport fails
+# closed while the backend is unavailable - no process-local fallback there.
+try:
+    from core.provider_accounting import ProviderAccountant as _ProviderAccountant
+    from core.provider_accounting import ReservationStatus as _ReservationStatus
+
+    ACCOUNTING_AVAILABLE = True
+except ImportError:  # pragma: no cover - exercised via ACCOUNTING_AVAILABLE in tests
+    _ProviderAccountant = None
+    _ReservationStatus = None
+    ACCOUNTING_AVAILABLE = False
+
+DEFAULT_ACCOUNT_REQUEST_CEILING = 100
+MAX_ACCOUNT_REQUEST_CEILING = 10_000
+
+ACTIVATION_CONDITIONS: tuple[str, ...] = (
+    "EXPLICIT_CAPABILITY_ENABLEMENT",
+    "VALID_RUNTIME_CLASSIFICATION",
+    "VERIFIED_PROVIDER_POLICY",
+    "EXPLICIT_OWNER_AUTHORIZATION",
+    "VALID_CREDENTIAL",
+    "DURABLE_QUOTA_BACKEND_AVAILABLE",
+    "AVAILABLE_REQUEST_BUDGET",
+    "PERMITTED_TARGET_SCOPE",
+    "SECURE_TRANSPORT",
+)
+
+_RUNTIME_TO_POLICY_ENVIRONMENT = {
+    "controlled_test": "experimental",
+    "internal_research": "experimental",
+    "development": "experimental",
+    "staging": "commercial",
+    "commercial_production": "production",
+}
+
+
+def accounting_status(name: str) -> Any:
+    """Resolve a reservation status to the real enum, or its name for tests."""
+    return getattr(_ReservationStatus, name, name) if _ReservationStatus is not None else name
+
+
+def status_value(value: Any) -> str:
+    """Normalize an enum-or-string status for reports and assertions."""
+    return str(getattr(value, "value", value))
+
+
+@dataclass(frozen=True, slots=True)
+class DurableReservation:
+    """Backend-neutral reservation record used by the test stand-in and tests."""
+
+    reservation_id: str
+    provider_id: str
+    capability: str
+    organization_id: str | None
+    investigation_id: str | None
+    status: Any
+    reserved_at: float
+    reason_code: str
+    allowed: bool
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "reservation_id": self.reservation_id,
+            "provider_id": self.provider_id,
+            "capability": self.capability,
+            "organization_id": self.organization_id,
+            "investigation_id": self.investigation_id,
+            "status": status_value(self.status),
+            "reserved_at": self.reserved_at,
+            "reason_code": self.reason_code,
+            "allowed": self.allowed,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class ActivationDecision:
+    """Fail-closed result of the nine-condition production activation gate."""
+
+    allowed: bool
+    reason_code: str
+    conditions: tuple[str, ...] = ()
+    runtime_mode: str | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "allowed": self.allowed,
+            "reason_code": self.reason_code,
+            "conditions": list(self.conditions),
+            "runtime_mode": self.runtime_mode,
+        }
+
+
+def classify_runtime_for_gate(runtime_mode: Any, environment: str = "production") -> str | None:
+    """Return the explicit runtime classification; missing/invalid fails closed."""
+    try:
+        from .enforcement import classify_runtime
+    except ImportError:
+        return None
+    # No ambient inference: collection is gated only by the explicit values the
+    # owner passed to the adapter/enricher.
+    mode = classify_runtime(runtime_mode, environment=environment, environ={})
+    return mode.value if mode is not None else None
+
+
+def policy_environment_for_runtime(runtime_mode: str | None) -> str:
+    return _RUNTIME_TO_POLICY_ENVIRONMENT.get(runtime_mode or "", "production")
+
+
+def evaluate_activation(
+    *,
+    capability_enabled: bool,
+    runtime_classification: str | None,
+    policy_verified: bool,
+    owner_authorized: bool,
+    credential_valid: bool,
+    durable_backend_available: bool,
+    request_budget_available: bool,
+    target_scope_permitted: bool,
+    secure_transport: bool,
+    verified_conditions: tuple[str, ...] = ACTIVATION_CONDITIONS,
+) -> ActivationDecision:
+    """Require every activation condition; the first failure denies transport."""
+    checks = (
+        ("EXPLICIT_CAPABILITY_ENABLEMENT", capability_enabled),
+        ("VALID_RUNTIME_CLASSIFICATION", bool(runtime_classification)),
+        ("VERIFIED_PROVIDER_POLICY", policy_verified),
+        ("EXPLICIT_OWNER_AUTHORIZATION", owner_authorized),
+        ("VALID_CREDENTIAL", credential_valid),
+        ("DURABLE_QUOTA_BACKEND_AVAILABLE", durable_backend_available),
+        ("AVAILABLE_REQUEST_BUDGET", request_budget_available),
+        ("PERMITTED_TARGET_SCOPE", target_scope_permitted),
+        ("SECURE_TRANSPORT", secure_transport),
+    )
+    passed: list[str] = []
+    for name, ok in checks:
+        if not ok:
+            return ActivationDecision(False, f"ACTIVATION_{name}", tuple(passed), runtime_classification)
+        passed.append(name)
+    return ActivationDecision(True, "ALLOWED", tuple(verified_conditions), runtime_classification)
 
 
 class Secret:
@@ -177,6 +319,263 @@ class LiveTransportDisabled(RequestBlocked):
 
 class Cancelled(RequestBlocked):
     reason_code = "CANCELLED"
+
+
+class AccountingUnavailable(RequestBlocked):
+    """The durable quota backend could not be used; transport must not start."""
+
+    reason_code = "DURABLE_QUOTA_UNAVAILABLE"
+
+
+class QuotaDenied(RequestBlocked):
+    """The durable backend or the app-level budget refused the reservation."""
+
+    reason_code = "DURABLE_QUOTA_EXHAUSTED"
+
+
+class _InProcessAccountant:
+    """Controlled-test-only stand-in for the durable accountant.
+
+    Never selected for live transport. It exists so offline tests can exercise
+    the reservation/finalize protocol while the backend module is authored; it
+    is deliberately not restart-safe and is reported as non-durable.
+    """
+
+    def __init__(
+        self, *, provider_id: str, capability: str, ceiling: int,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        self._provider_id = provider_id
+        self._capability = capability
+        self._ceiling = ceiling
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._used = 0
+        self._sequence = 0
+        self._reservations: dict[str, DurableReservation] = {}
+        self._by_key: dict[str, DurableReservation] = {}
+        self._statuses: Counter[str] = Counter()
+
+    def reserve(
+        self, *, provider_id: str, capability: str, organization_id: str | None = None,
+        investigation_id: str | None = None, request_key: str | None = None,
+        now: float | None = None,
+    ) -> DurableReservation:
+        with self._lock:
+            key = request_key or f"{provider_id}|{capability}|{self._sequence + 1}"
+            previous = self._by_key.get(key)
+            if previous is not None:
+                return previous  # duplicate reservation is idempotent
+            allowed = self._used < self._ceiling
+            self._sequence += 1
+            reservation = DurableReservation(
+                reservation_id=f"local-{provider_id}-{self._sequence:06d}",
+                provider_id=provider_id, capability=capability,
+                organization_id=organization_id, investigation_id=investigation_id,
+                status=accounting_status("RESERVED" if allowed else "CANCELLED"),
+                reserved_at=self._clock() if now is None else now,
+                reason_code="RESERVED" if allowed else "QUOTA_EXHAUSTED",
+                allowed=allowed,
+            )
+            self._reservations[reservation.reservation_id] = reservation
+            self._by_key[key] = reservation
+            if allowed:
+                self._used += 1
+            return reservation
+
+    def finalize(
+        self, reservation_id: str, *, status: Any, provider_remaining: int | None = None,
+        uncertainty: bool = False,
+    ) -> DurableReservation:
+        with self._lock:
+            previous = self._reservations[reservation_id]
+            self._statuses[status_value(status)] += 1
+            if uncertainty and status_value(status) == "UNCERTAIN" and provider_remaining is not None:
+                self._used = max(self._used, self._ceiling - provider_remaining)
+            updated = DurableReservation(
+                reservation_id=previous.reservation_id, provider_id=previous.provider_id,
+                capability=previous.capability, organization_id=previous.organization_id,
+                investigation_id=previous.investigation_id, status=status,
+                reserved_at=previous.reserved_at, reason_code=status_value(status),
+                allowed=previous.allowed,
+            )
+            self._reservations[reservation_id] = updated
+            return updated
+
+    def report(self, *, provider_id: str | None = None) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "backend": "in_process_controlled_test_only",
+                "durable": False,
+                "provider_id": provider_id or self._provider_id,
+                "used": self._used,
+                "ceiling": self._ceiling,
+                "statuses": dict(sorted(self._statuses.items())),
+                "reservations": len(self._reservations),
+                "contains_secret": False,
+            }
+
+    def close(self) -> None:
+        return None
+
+
+class AccountingSession:
+    """Single reserve/finalize seam used by both production adapters.
+
+    An injected accountant is used verbatim (tests and managed deployments).
+    A live transport only accepts the real durable backend; when it is missing
+    the session raises before any transport can be built or called.
+    """
+
+    def __init__(
+        self, *, provider_id: str, capability: str, accountant: Any | None = None,
+        database_url: str | None = None, config: Any | None = None, live: bool = False,
+        ceiling: int = DEFAULT_ACCOUNT_REQUEST_CEILING,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        if isinstance(ceiling, bool) or not 1 <= ceiling <= MAX_ACCOUNT_REQUEST_CEILING:
+            raise ValueError("account_request_ceiling is outside its approved bound")
+        self.provider_id = provider_id
+        self.capability = capability
+        self.live = bool(live)
+        self.ceiling = ceiling
+        self._clock = clock
+        self._used = 0
+        self._seen_ids: set[str] = set()
+        self._owns_backend = False
+        if accountant is not None:
+            self._backend = accountant
+            self.durable = True
+        elif live:
+            if not ACCOUNTING_AVAILABLE or _ProviderAccountant is None or not database_url:
+                raise AccountingUnavailable(
+                    "durable quota backend unavailable; live transport is blocked"
+                )
+            try:
+                self._backend = _ProviderAccountant(database_url, config=config)
+            except Exception:
+                raise AccountingUnavailable("durable quota backend unavailable") from None
+            self.durable = True
+            self._owns_backend = True
+        else:
+            self._backend = _InProcessAccountant(
+                provider_id=provider_id, capability=capability, ceiling=ceiling, clock=clock
+            )
+            self.durable = False
+
+    def reserve(
+        self, *, target_key: str, organization_id: str | None = None,
+        investigation_id: str | None = None,
+    ) -> Any:
+        if self._used >= self.ceiling:
+            raise QuotaDenied("account-wide request ceiling reached; no request was made")
+        try:
+            reservation = self._backend.reserve(
+                provider_id=self.provider_id, capability=self.capability,
+                organization_id=organization_id, investigation_id=investigation_id,
+                request_key=target_key, now=self._clock(),
+            )
+        except (AccountingUnavailable, QuotaDenied):
+            raise
+        except Exception:
+            if self.live:
+                raise AccountingUnavailable("durable quota reservation failed") from None
+            raise
+        if not getattr(reservation, "allowed", False):
+            raise QuotaDenied("durable quota exhausted; no request was made")
+        reservation_id = str(getattr(reservation, "reservation_id", "") or "")
+        if reservation_id and reservation_id not in self._seen_ids:
+            self._seen_ids.add(reservation_id)
+            self._used += 1
+        return reservation
+
+    def finalize(
+        self, reservation: Any, *, status: Any, provider_remaining: int | None = None,
+        uncertainty: bool = False, transport_started: bool | None = None,
+        proof: str | None = None,
+    ) -> Any:
+        """Finalize once: the durable backend treats finalize as idempotent.
+
+        ``transport_started`` and ``proof`` travel on this single terminal call;
+        no intermediate TRANSPORT_STARTED finalize is made, because that would
+        freeze the reservation in a non-terminal state.
+        """
+        reservation_id = getattr(reservation, "reservation_id", reservation)
+        terminal = status_value(status)
+        if transport_started is None:
+            transport_started = terminal in {"SUCCESS", "UNCERTAIN", "TRANSPORT_STARTED"}
+        kwargs: dict[str, Any] = {
+            "status": status,
+            "provider_remaining": provider_remaining,
+            "uncertainty": uncertainty,
+        }
+        try:
+            finalize = self._backend.finalize
+            parameters = inspect.signature(finalize).parameters
+            if "transport_started" in parameters:
+                kwargs["transport_started"] = transport_started
+            if "proof" in parameters:
+                kwargs["proof"] = proof
+            return finalize(reservation_id, **kwargs)
+        except Exception:
+            if self.live:
+                raise AccountingUnavailable("durable quota finalize failed") from None
+            raise
+
+    def report(self) -> dict[str, Any]:
+        try:
+            report = dict(self._backend.report(provider_id=self.provider_id))
+        except Exception as exc:  # a broken backend must not leak a secret
+            report = {"backend": sanitize_text(type(exc).__name__), "durable": False}
+        report["durable"] = bool(self.durable) and bool(report.get("durable", True))
+        report["live"] = self.live
+        report["ceiling"] = self.ceiling
+        return report
+
+    def close(self) -> None:
+        if self._owns_backend:
+            try:
+                self._backend.close()
+            except Exception:
+                pass
+
+
+def finalize_from_exception(session: AccountingSession, reservation: Any, exc: BaseException) -> Any:
+    """Choose a terminal status; uncharged statuses require explicit proof."""
+    proven = (
+        getattr(exc, "transport_occurred", None) is False
+        or getattr(exc, "confirmed_uncharged", False)
+    )
+    if isinstance(exc, Cancelled) or getattr(exc, "reason_code", None) == "CANCELLED":
+        status = accounting_status("CANCELLED")
+    elif proven:
+        status = accounting_status(
+            "CONFIRMED_UNCHARGED" if getattr(exc, "confirmed_uncharged", False)
+            else "FAILED_UNCHARGED"
+        )
+    else:
+        status = accounting_status("UNCERTAIN")
+    proof = (
+        f"no_transport:{type(exc).__module__}.{type(exc).__qualname__}"
+        if proven else None
+    )
+    return session.finalize(
+        reservation, status=status,
+        uncertainty=status_value(status) == "UNCERTAIN",
+        transport_started=not proven and status_value(status) != "CANCELLED",
+        proof=proof,
+    )
+
+
+def parse_remaining_header(value: Any) -> int | None:
+    """Parse a provider Remaining-Requests header; unknown values stay unknown."""
+    if value is None:
+        return None
+    try:
+        parsed = int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed >= 0 else None
 
 
 class IpinfoError(RuntimeError):
@@ -657,6 +1056,9 @@ class RequestMetadata:
     attempts: int = 1
     error_kind: str | None = None
     policy_version: str = POLICY_VERSION
+    reservation_id: str | None = None
+    accounting_status: str | None = None
+    durable_quota: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -669,6 +1071,9 @@ class RequestMetadata:
             "attempts": self.attempts,
             "error_kind": self.error_kind,
             "policy_version": self.policy_version,
+            "reservation_id": self.reservation_id,
+            "accounting_status": self.accounting_status,
+            "durable_quota": self.durable_quota,
             "contains_secret": False,
         }
 
@@ -812,6 +1217,8 @@ _BLOCKERS: dict[str, type[RequestBlocked]] = {
     RateBudgetExceeded.reason_code: RateBudgetExceeded,
     LiveTransportDisabled.reason_code: LiveTransportDisabled,
     Cancelled.reason_code: Cancelled,
+    AccountingUnavailable.reason_code: AccountingUnavailable,
+    QuotaDenied.reason_code: QuotaDenied,
 }
 
 
@@ -835,6 +1242,15 @@ class IpinfoLiteAdapter:
         max_cache_entries: int = MAX_CACHE_ENTRIES,
         max_response_bytes: int = MAX_RESPONSE_BYTES,
         prefer_native_data: bool = True,
+        accountant: Any | None = None,
+        database_url: str | None = None,
+        accounting_config: Any | None = None,
+        organization_id: str | None = None,
+        investigation_id: str | None = None,
+        account_request_ceiling: int = DEFAULT_ACCOUNT_REQUEST_CEILING,
+        runtime_mode: Any = None,
+        require_activation_gate: bool = False,
+        secure_transport: bool | None = None,
     ) -> None:
         if not isinstance(enabled, bool):
             raise ValueError("enabled must be a boolean")
@@ -882,10 +1298,50 @@ class IpinfoLiteAdapter:
         self._max_response_bytes = max_response_bytes
         self._prefer_native = prefer_native_data
         self._token_placement = token_placement
+        self._organization_id = organization_id
+        self._investigation_id = investigation_id
+        self._runtime_mode = runtime_mode
+        self._runtime_classification = classify_runtime_for_gate(runtime_mode, environment)
+        self._activation_gate_required = bool(require_activation_gate) or isinstance(
+            self._transport, HttpTransport
+        )
+        self._secure_transport = (
+            isinstance(self._transport, HttpTransport)
+            if secure_transport is None else bool(secure_transport)
+        )
+        self._last_reservation_id: str | None = None
+        self._last_accounting_status: str | None = None
+        self._accounting = AccountingSession(
+            provider_id=PROVIDER_ID, capability="ip_geolocation",
+            accountant=accountant, database_url=database_url,
+            config=accounting_config, live=isinstance(self._transport, HttpTransport),
+            ceiling=account_request_ceiling, clock=clock,
+        )
         self._used = 0
         self._window: deque[float] = deque()
         self._cache: OrderedDict[str, IpinfoEnrichmentResult] = OrderedDict()
         self._errors: Counter[str] = Counter()
+        self._activation = self._evaluate_activation()
+
+    def _evaluate_activation(self) -> ActivationDecision:
+        """Full nine-condition gate; only mandatory for production/live seams."""
+        if not self._activation_gate_required:
+            return ActivationDecision(True, "ALLOWED")
+        now = self._clock()
+        self._prune_window(now)
+        return evaluate_activation(
+            capability_enabled=self._enabled,
+            runtime_classification=self._runtime_classification,
+            policy_verified=self._policy.allowed,
+            owner_authorized=isinstance(self._owner_authorization, str)
+            and bool(self._owner_authorization.strip()),
+            credential_valid=isinstance(self._token, Secret),
+            durable_backend_available=ACCOUNTING_AVAILABLE and self._accounting.durable,
+            request_budget_available=self._used < self._max_scan
+            and len(self._window) < self._minute_cap,
+            target_scope_permitted=True,  # checked again per target in evaluate()
+            secure_transport=self._secure_transport,
+        )
 
     def __repr__(self) -> str:
         return (
@@ -925,6 +1381,14 @@ class IpinfoLiteAdapter:
             )
         if not self._policy.allowed:
             return RequestDecision(False, PolicyDenied.reason_code, ip, self._policy, relevant=relevant)
+        if not self._activation.allowed:
+            return RequestDecision(
+                False, self._activation.reason_code, ip, self._policy, relevant=relevant
+            )
+        if not self._accounting.durable and isinstance(self._transport, HttpTransport):
+            return RequestDecision(
+                False, AccountingUnavailable.reason_code, ip, self._policy, relevant=relevant
+            )
         if isinstance(self._transport, NoNetworkTransport):
             return RequestDecision(
                 False, LiveTransportDisabled.reason_code, ip, self._policy, relevant=relevant
@@ -958,6 +1422,8 @@ class IpinfoLiteAdapter:
         latency_ms: float,
         response_bytes: int,
         started: float,
+        reservation_id: str | None = None,
+        accounting_status_value: str | None = None,
     ) -> IpinfoEnrichmentResult:
         self._errors[error.kind] += 1
         collected = datetime.fromtimestamp(started, timezone.utc).isoformat()
@@ -975,6 +1441,9 @@ class IpinfoLiteAdapter:
             status_code=status, latency_ms=latency_ms, response_bytes=response_bytes,
             created_at=started, token_placement=self._token_placement,
             error_kind=error.kind,
+            reservation_id=reservation_id,
+            accounting_status=accounting_status_value,
+            durable_quota=self._accounting.durable,
         )
         return IpinfoEnrichmentResult(
             ip=ip, status=EnrichmentStatus.FAILED, provenance=provenance,
@@ -1024,6 +1493,18 @@ class IpinfoLiteAdapter:
         self._prune_window(now)
         if len(self._window) >= self._minute_cap:
             raise RateBudgetExceeded("per-minute request cap reached")
+        # Durable reservation always precedes transport; the account ceiling is
+        # enforced by the backend and by this app-level cap before reservation.
+        reservation = self._accounting.reserve(
+            target_key=(
+                f"{PROVIDER_ID}|{self._organization_id or 'global'}|"
+                f"{self._investigation_id or 'none'}|{ip}"
+            ),
+            organization_id=self._organization_id,
+            investigation_id=self._investigation_id,
+        )
+        reservation_id = getattr(reservation, "reservation_id", None)
+        self._last_reservation_id = reservation_id
         self._window.append(now)
         self._used += 1
         started = self._clock()
@@ -1031,51 +1512,70 @@ class IpinfoLiteAdapter:
             endpoint="lite", path=f"/lite/{ip}", ip=ip, timeout=self._timeout,
             token_placement=self._token_placement,
         )
+
+        def failed(
+            error: IpinfoError, *, status: int, latency_ms: float, response_bytes: int,
+            finalized: bool = False,
+        ) -> IpinfoEnrichmentResult:
+            # No proof of non-transmission exists here: the request was sent, so
+            # the charge is uncertain rather than refunded.
+            if not finalized:
+                final = self._accounting.finalize(
+                    reservation, status=accounting_status("UNCERTAIN"), uncertainty=True,
+                )
+                self._last_accounting_status = status_value(final.status)
+            return self._failed_result(
+                ip, error, status=status, latency_ms=latency_ms,
+                response_bytes=response_bytes, started=started,
+                reservation_id=reservation_id,
+                accounting_status_value=self._last_accounting_status,
+            )
+
         try:
             response = self._transport.request(request)
-        except IpinfoError as exc:
+        except BaseException as exc:
+            final = finalize_from_exception(self._accounting, reservation, exc)
+            self._last_accounting_status = status_value(final.status)
+            if isinstance(exc, Cancelled):
+                raise
             ended = self._clock()
-            return self._failed_result(
-                ip, exc, status=0, latency_ms=(ended - started) * 1000,
-                response_bytes=0, started=started,
-            )
-        except Cancelled:
-            raise
-        except (TimeoutError, socket.timeout):
-            ended = self._clock()
-            return self._failed_result(
-                ip, TimeoutErrorFromProvider("provider request timed out", ip=ip),
-                status=0, latency_ms=(ended - started) * 1000,
-                response_bytes=0, started=started,
-            )
-        except urllib.error.URLError:
-            ended = self._clock()
-            return self._failed_result(
-                ip, TransportFailure("provider transport failed", ip=ip),
-                status=0, latency_ms=(ended - started) * 1000,
-                response_bytes=0, started=started,
-            )
+            latency = (ended - started) * 1000
+            if isinstance(exc, IpinfoError):
+                return failed(
+                    exc, status=0, latency_ms=latency, response_bytes=0, finalized=True
+                )
+            if isinstance(exc, (TimeoutError, socket.timeout)):
+                return failed(
+                    TimeoutErrorFromProvider("provider request timed out", ip=ip),
+                    status=0, latency_ms=latency, response_bytes=0, finalized=True,
+                )
+            if isinstance(exc, urllib.error.URLError):
+                return failed(
+                    TransportFailure("provider transport failed", ip=ip),
+                    status=0, latency_ms=latency, response_bytes=0, finalized=True,
+                )
+            raise  # worker death or unknown failure already finalized UNCERTAIN
         ended = self._clock()
         latency_ms = (ended - started) * 1000
         response_bytes = len(response.body)
         if response_bytes > self._max_response_bytes:
-            return self._failed_result(
-                ip, ResponseTooLarge("response exceeded the byte cap", ip=ip),
+            return failed(
+                ResponseTooLarge("response exceeded the byte cap", ip=ip),
                 status=response.status_code, latency_ms=latency_ms,
-                response_bytes=response_bytes, started=started,
+                response_bytes=response_bytes,
             )
         if response.status_code != 200:
-            return self._failed_result(
-                ip, classify_status(response.status_code), status=response.status_code,
-                latency_ms=latency_ms, response_bytes=response_bytes, started=started,
+            return failed(
+                classify_status(response.status_code), status=response.status_code,
+                latency_ms=latency_ms, response_bytes=response_bytes,
             )
         try:
             payload = json.loads(response.body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
-            return self._failed_result(
-                ip, MalformedResponse("response is not valid JSON", ip=ip),
+            return failed(
+                MalformedResponse("response is not valid JSON", ip=ip),
                 status=response.status_code, latency_ms=latency_ms,
-                response_bytes=response_bytes, started=started,
+                response_bytes=response_bytes,
             )
         collected_at = datetime.fromtimestamp(started, timezone.utc).isoformat()
         try:
@@ -1083,16 +1583,20 @@ class IpinfoLiteAdapter:
                 payload, expected_ip=ip, collected_at=collected_at, secret=self._token,
             )
         except IpinfoError as exc:
-            return self._failed_result(
-                ip, exc, status=response.status_code, latency_ms=latency_ms,
-                response_bytes=response_bytes, started=started,
+            return failed(
+                exc, status=response.status_code, latency_ms=latency_ms,
+                response_bytes=response_bytes,
             )
         except RequestBlocked:
-            return self._failed_result(
-                ip, MalformedResponse("Lite value failed validation", ip=ip),
+            return failed(
+                MalformedResponse("Lite value failed validation", ip=ip),
                 status=response.status_code, latency_ms=latency_ms,
-                response_bytes=response_bytes, started=started,
+                response_bytes=response_bytes,
             )
+        final = self._accounting.finalize(
+            reservation, status=accounting_status("SUCCESS"),
+        )
+        self._last_accounting_status = status_value(final.status)
         provenance = IpinfoProvenance(
             entity=ip, collection_time=collected_at,
             content_fingerprint=record.content_fingerprint,
@@ -1105,6 +1609,9 @@ class IpinfoLiteAdapter:
             status_code=response.status_code, latency_ms=latency_ms,
             response_bytes=response_bytes, created_at=started,
             token_placement=self._token_placement,
+            reservation_id=reservation_id,
+            accounting_status=self._last_accounting_status,
+            durable_quota=self._accounting.durable,
         )
         result = IpinfoEnrichmentResult(
             ip=ip, status=EnrichmentStatus.COLLECTED, provenance=provenance,
@@ -1135,8 +1642,19 @@ class IpinfoLiteAdapter:
             "cache_cap": self._max_cache_entries,
             "error_counts": dict(sorted(self._errors.items())),
             "cancelled": self._cancel.is_cancelled(),
+            "account_request_ceiling": self._accounting.ceiling,
+            "accounting_available": ACCOUNTING_AVAILABLE,
+            "durable_quota": self._accounting.durable,
+            "last_reservation_id": self._last_reservation_id,
+            "last_accounting_status": self._last_accounting_status,
+            "activation": self._activation.as_dict(),
+            "accounting": self._accounting.report(),
             "contains_secret": False,
         }
+
+    def close(self) -> None:
+        """Release an owned durable backend; injected backends stay owned."""
+        self._accounting.close()
 
 
 __all__ = [
@@ -1157,4 +1675,10 @@ __all__ = [
     "RequestDecision", "evaluate_provider_policy", "EnrichmentStatus",
     "IpinfoLiteRecord", "IpinfoProvenance", "RequestMetadata",
     "IpinfoEnrichmentResult", "validate_lite_payload", "IpinfoLiteAdapter",
+    "ACCOUNTING_AVAILABLE", "ACTIVATION_CONDITIONS", "ActivationDecision",
+    "DurableReservation", "AccountingSession", "AccountingUnavailable",
+    "QuotaDenied", "accounting_status", "status_value", "classify_runtime_for_gate",
+    "policy_environment_for_runtime", "evaluate_activation", "finalize_from_exception",
+    "parse_remaining_header", "DEFAULT_ACCOUNT_REQUEST_CEILING",
+    "MAX_ACCOUNT_REQUEST_CEILING",
 ]

@@ -1,0 +1,315 @@
+{
+  "checkpoint": "DIE-07B",
+  "artifact": "die07b_validation",
+  "generated_at": "2026-11-29",
+  "implementation_sha": "22fbef2cfa711437262931f07238cc51340b5944",
+  "working_tree_module_sha256": {
+    "app.py": "5e170c9b896848f4c0c9c5f668c94715dbbac35363d146862dd97319dfa99b10",
+    "core/progressive.py": "b0c96cfc426dcc14953f197c61e66efe615877dccd411def3fe2421d56b300dd",
+    "core/provider_accounting.py": "a46324fa99d24c0606747189005ce1a8474bfa20fb88ce3b797613f2eeaa9154",
+    "core/providers/ipinfo.py": "d9c93936e24a3d8a794fdce6d1f1396318596a724f84a874dd2704ad24ebdc7e",
+    "core/providers/enforcement.py": "58dc78a633e0eb5e351a9f64cf01a5eeaf65c3e043827fd62ff5c33afaa094a3",
+    "core/resolver.py": "07fde6f3550366cf13cb9bd4219cf3e1c7100d2d1b84aa7393d361110baec75d"
+  },
+  "execution_sha256": "a274e337f0184fe5e22e107e1f2f6665a04bc2ac5539b1c23f5505b53e044bcd",
+  "owned_file_sha256": {
+    "tests/test_die07b_integration.py": "d6e8dcbd38b210142d439ccbaeb9e56108682010672b67c5005b472c99142fd5",
+    "scripts/bench/die07b_benchmark.py": "a274e337f0184fe5e22e107e1f2f6665a04bc2ac5539b1c23f5505b53e044bcd",
+    "frontend/tests/die07b.test.mjs": "21bf83144b8d4589259721a62744ff0e472af66195827aab7bfad1675f6ee87e",
+    "docs/intelligence/benchmarks/artifacts/die07b_performance.json": "94b38f7a1b828cbe64c3206d82994adec5b7611b02a7076c4ec2e358061a294e"
+  },
+  "config_hash": "a01c5219b3ee66de952b427761af83593892f7bd6d3638157f7a01dd396d39fb",
+  "fixture_classification": "SYNTHETIC_CONTROLLED_FIXTURES",
+  "database_identity_classification": "DISPOSABLE_POSTGRESQL_VERIFIED_MODE_B (loopback 127.0.0.1:55434; role check and database-side marker db_safety.verified; no Neon endpoint)",
+  "credential_classification": "NO_SECRETS_NO_RAW_PROVIDER_BODIES_IN_ARTIFACTS",
+  "validation_environment": {
+    "python": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ai_quota_consumed": 0,
+    "live_provider_requests": 0,
+    "live_dns_rdap_tls_requests": 0,
+    "migration_target": "disposable database only"
+  },
+  "measured_validation": {
+    "backend_targeted_pytest": "48 passed in 4.71s (test_die07b_integration.py 9 passed; die07a 10; provider_accounting 18; cp91e 11)",
+    "backend_without_database": "2 passed, 7 skipped in 0.12s (all DB-dependent tests skip cleanly with reason 'requires a db_safety-verified disposable PostgreSQL (mode B)')",
+    "frontend_die07b_direct": "3 passed, 0 failed (node --test frontend/tests/die07b.test.mjs)",
+    "frontend_die07a_plus_die07b": "10 passed, 0 failed",
+    "frontend_npm_test": "107 tests, 105 passed, 2 skipped (pre-existing proxy-live skips: Vite/FastAPI not running)",
+    "frontend_lint_exit": 0,
+    "frontend_build_exit": 0,
+    "scan_round_trip": {
+      "authenticated_scan": "POST /api/scan -> status complete -> GET results persisted",
+      "controlled_dns_calls": ">= 1 per candidate",
+      "controlled_provider_calls": "reservation before transport; labels carry ipinfo source_id, license_ref and CC BY-SA attribution",
+      "projection": "facts.asn=AS15169/AS64500 range from controlled provider label; network handle GOGL/CTRL never promoted to ASN org on provider-backed findings",
+      "assessment": "evidence-aware assessment_version present on every persisted finding",
+      "durable_report": "schema_version=1, provider ipinfo counters, SUCCESS reservations; tenant organization_id matches owner"
+    },
+    "url_inspection": {
+      "shared_resolver_policy_budget": "same app.state progressive config/policy as scan; BudgetLedger() per request",
+      "persisted": "inspection_id present; GET /api/url-inspections and /api/url-inspections/{id} return the same ASN/country",
+      "authorization": "foreign authenticated session with foreign workspace gets 403/404 on scan status, results and export; foreign URL history does not contain owner URL",
+      "failure_containment": "provider timeout returns 200 with asn=None (no synthetic fallback); SSRF target 169.254.169.254 never appears in persisted IPs",
+      "ssrf_control": "core.inspection.network.is_prohibited_address preserved in URL path"
+    },
+    "report_export_ai_boundary": {
+      "export_csv_and_json": "200 on completed scans; MISP 200 for persisted domain",
+      "sink_decisions": "EXTERNAL_AI denied for ipinfo-labelled record in commercial_production; CUSTOMER_DISPLAY/EXPORT/REPORT_GENERATION allowed with attribution; unknown runtime mode denies",
+      "ai_quota": "no AI endpoint invoked; no provider or AI quota consumed"
+    }
+  },
+  "benchmark_summary": {
+    "artifact": "docs/intelligence/benchmarks/artifacts/die07b_performance.json",
+    "note": "wall/cpu/peak values are measured with deterministic 1-4 ms simulated primitive latencies; peak includes one durable SQLAlchemy engine per progressive run",
+    "single_candidate": {
+      "baseline": {
+        "dns": 1,
+        "rdap": 1,
+        "tls": 1,
+        "provider": 0,
+        "wall_s": 0.017608,
+        "peak_b": 44500,
+        "evidence_b": 5226,
+        "persisted_b": 5855
+      },
+      "progressive": {
+        "dns": 2,
+        "rdap": 2,
+        "tls": 2,
+        "ptr": 1,
+        "provider": 1,
+        "labels": 1,
+        "wall_s": 0.045909,
+        "peak_b": 76458,
+        "evidence_b": 5226,
+        "persisted_b": 8178
+      }
+    },
+    "eight_candidates": {
+      "baseline": {
+        "dns": 8,
+        "rdap": 8,
+        "tls": 8,
+        "provider": 0,
+        "wall_s": 0.145351,
+        "peak_b": 49331,
+        "evidence_b": 41913,
+        "persisted_b": 46966
+      },
+      "progressive": {
+        "dns": 16,
+        "rdap": 16,
+        "tls": 12,
+        "ptr": 8,
+        "provider": 8,
+        "labels": 8,
+        "wall_s": 0.322665,
+        "peak_b": 98603,
+        "persisted_b": 65654
+      }
+    },
+    "shared_ips": {
+      "baseline": {
+        "dns": 8,
+        "rdap": 8,
+        "provider": 0,
+        "wall_s": 0.153063,
+        "persisted_b": 63432
+      },
+      "progressive": {
+        "dns": 16,
+        "rdap": 16,
+        "ptr": 8,
+        "provider": 2,
+        "cache_hits": 6,
+        "labels": 16,
+        "wall_s": 0.245572,
+        "persisted_b": 100952
+      }
+    },
+    "concurrent_scans": {
+      "baseline": {
+        "candidates": 16,
+        "dns": 16,
+        "rdap": 16,
+        "provider": 0,
+        "wall_s": 0.235145,
+        "cpu_s": 0.671875,
+        "peak_b": 126742
+      },
+      "progressive": {
+        "candidates": 16,
+        "dns": 32,
+        "rdap": 32,
+        "ptr": 32,
+        "provider": 8,
+        "wall_s": 0.372674,
+        "cpu_s": 1.234375,
+        "peak_b": 481276
+      }
+    },
+    "failure_and_abuse_scenarios": {
+      "dns_timeout_progressive": {
+        "dns": 8,
+        "provider": 0,
+        "wall_s": 0.094706,
+        "persisted_b": 15208
+      },
+      "rdap_failure_progressive": {
+        "dns": 8,
+        "rdap": 8,
+        "provider": 4,
+        "labels": 4,
+        "wall_s": 0.181134,
+        "partial_failures": 4
+      },
+      "provider_timeout_progressive": {
+        "provider": 4,
+        "labels": 0,
+        "wall_s": 0.177543,
+        "durable_minute_delta": {
+          "attempted": 4,
+          "charged": 4,
+          "uncertain": 4
+        }
+      },
+      "quota_exhaustion_progressive": {
+        "provider": 0,
+        "wall_s": 0.253096,
+        "durable_minute_delta": {
+          "attempted": 8,
+          "charged": 0
+        }
+      },
+      "cancellation_restart": {
+        "first_pass_candidates_before_cancel": 2,
+        "first_pass_provider": 1,
+        "restart_provider": 3,
+        "restart_reservations": 3
+      }
+    },
+    "durable_accounting_deltas": {
+      "eight_candidates": {
+        "attempted": 8,
+        "charged": 8,
+        "succeeded": 8
+      },
+      "shared_ips": {
+        "attempted": 2,
+        "charged": 2,
+        "succeeded": 2
+      },
+      "quota_exhaustion": {
+        "attempted": 8,
+        "charged": 0
+      },
+      "provider_timeout": {
+        "attempted": 4,
+        "charged": 4,
+        "uncertain": 4
+      }
+    }
+  },
+  "request_accounting": {
+    "live_provider_http_requests": 0,
+    "live_dns_queries": 0,
+    "live_rdap_requests": 0,
+    "live_tls_handshakes": 0,
+    "ai_prompt_or_quota_requests": 0,
+    "credentials_read": 0,
+    "raw_provider_bodies_persisted": 0,
+    "provider_reservations_are_synthetic": true,
+    "database_requests": "disposable PostgreSQL only; migrated with a temporary corrected copy of migration 0012 (see blocked_validation)"
+  },
+  "acceptance_outcomes": [
+    {
+      "id": 1,
+      "name": "authenticated scan production path with controlled transports and durable reservation",
+      "status": "VERIFIED",
+      "evidence": "9 backend integration tests pass against real app/auth/tenant/DB; durable report schema_version=1"
+    },
+    {
+      "id": 2,
+      "name": "URL inspection shares identity, projection, quota and tenant boundary",
+      "status": "VERIFIED",
+      "evidence": "URL tests pass; same app.state config/policy; foreign session denied"
+    },
+    {
+      "id": 3,
+      "name": "frontend complete workflow, refresh preservation, labels",
+      "status": "VERIFIED_WITH_HARNESS_LIMIT",
+      "evidence": "3 node:test tests pass with mocked fetch and presentation helpers; no real browser"
+    },
+    {
+      "id": 4,
+      "name": "report/export/AI boundary without external AI quota",
+      "status": "VERIFIED",
+      "evidence": "export endpoints 200; EXTERNAL_AI denied for provider record; AI endpoint not called"
+    },
+    {
+      "id": 5,
+      "name": "deterministic baseline vs progressive benchmark with actual numbers",
+      "status": "VERIFIED",
+      "evidence": "10 scenarios x 2 profiles in die07b_performance.json"
+    },
+    {
+      "id": 6,
+      "name": "existing suites remain green",
+      "status": "VERIFIED",
+      "evidence": "48 targeted backend tests; 105/105 active frontend npm tests; lint 0; build 0"
+    },
+    {
+      "id": 7,
+      "name": "no live provider/AI request",
+      "status": "VERIFIED",
+      "evidence": "all network primitives patched to controlled stand-ins; request accounting above"
+    }
+  ],
+  "blocked_validation": [
+    {
+      "item": "real-browser end-to-end workflow",
+      "status": "NOT_RUN",
+      "precise_reason": "No disposable backend was exposed to a browser and the repository frontend harness is node:test with a mocked fetch/DOM stand-in (no React renderer or real browser session was started). The frontend tests therefore verify the API-client -> normalization -> presentation -> hydration workflow and ScanPage source-level denial handling, not a real browser click-through. No real-browser claim is made."
+    },
+    {
+      "item": "committed migration 0012 as written",
+      "status": "BLOCKED_BY_IMPLEMENTATION_DEFECT",
+      "precise_reason": "migrations/versions/0012_provider_accounting.py declares _RESERVE with first argument uuid while CREATE FUNCTION uses text; alembic upgrade head aborts with owner is None. For this disposable DB only, a temporary copy of the migrations tree in the approved temp directory corrected that constant and was applied to the disposable database; the repository migration was not modified. The function owner role also had to be provisioned and granted table privileges in the disposable DB."
+    },
+    {
+      "item": "unmodified core.provider_accounting SQL against pg8000",
+      "status": "BLOCKED_BY_IMPLEMENTATION_DEFECT",
+      "precise_reason": "SQLAlchemy does not bind ':limits::jsonb'; the harness rewrites it to CAST(:limits AS jsonb) in tests and benchmark. Production source was not modified."
+    },
+    {
+      "item": "unmodified adapter accounting protocol",
+      "status": "BLOCKED_BY_IMPLEMENTATION_DEFECT",
+      "precise_reason": "IpinfoLiteAdapter passes a float clock value to ProviderAccountant.reserve(now: datetime) and derives a global request key 'ipinfo|IP' that collides across tenants. Test/benchmark facades convert now to datetime and namespace the key per investigation. Production source was not modified."
+    },
+    {
+      "item": "live provider validation and detection improvement",
+      "status": "NOT_ATTEMPTED",
+      "precise_reason": "Explicit owner authorization for a live population and licensed/sources terms were not provided; no live request, no external AI quota and no deployment were performed."
+    }
+  ],
+  "post_fix_resolution": {
+    "status": "RESOLVED_AFTER_PARENT_REVIEW",
+    "fixes": [
+      "migrations/versions/0012_provider_accounting.py: SECURITY DEFINER owner now has explicit DML grants on its RLS tables; the application role's direct table grants are revoked.",
+      "core/provider_accounting.py: SQLAlchemy binding uses CAST(:limits AS jsonb) instead of :limits::jsonb.",
+      "migration reserve function: duplicate request keys create a separate zero-debit reservation (key cleared, duplicate_of populated) instead of violating the unique key.",
+      "migration finalize function: refunds are rejected as UNCERTAIN once transport has started, even if proof is supplied; idempotent finalization never refunds twice.",
+      "migration report function: counters are aggregated across all windows per kind, so restart across a minute boundary reports cumulative charges.",
+      "core/providers/ipinfo.py and whoisjson.py: durable reservation target keys are namespaced by organization and investigation, preventing cross-tenant idempotency collisions.",
+      "app.py: injected URL evaluators that predate the progressive resolver seam are called without the resolver kwarg; production still passes it."
+    ],
+    "verification": {
+      "fresh_disposable_postgresql": "downgrade to 0011_domain_ownership then upgrade head succeeded; 9/9 provider accounting DB tests passed",
+      "combined_db_tests": "46 passed (die07b integration, die07a integration, provider accounting offline + DB)",
+      "full_db_suite_before_app_compat_fix": "2060 passed, 5 skipped, 3 failed (2 fake-evaluator signatures, 1 flaky orphan-browser check)",
+      "targeted_after_app_compat_fix": "2/2 persistence tests passed; 1/1 orphan-browser test passed in isolation"
+    },
+    "remaining_harness_shims": "Benchmark and integration harnesses retain harmless compatibility wrappers; they are no longer required for correctness."
+  }
+}

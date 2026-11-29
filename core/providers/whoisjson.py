@@ -58,6 +58,24 @@ except Exception:  # fail closed if the policy module is absent or broken
     _PolicyRegistry = None
     POLICY_AVAILABLE = False
 
+# DIE-07B: one shared durable accounting seam for both production adapters.
+from .ipinfo import (  # noqa: E402 - must follow the defensive policy import
+    ACCOUNTING_AVAILABLE,
+    ActivationDecision,
+    AccountingSession,
+    AccountingUnavailable,
+    CancellationToken,
+    Cancelled as _IpinfoCancelled,
+    QuotaDenied,
+    accounting_status,
+    classify_runtime_for_gate,
+    DEFAULT_ACCOUNT_REQUEST_CEILING,
+    evaluate_activation,
+    finalize_from_exception,
+    parse_remaining_header,
+    status_value,
+)
+
 POLICY_VERSION = "die07a-whoisjson-adapter-v1"
 PROVIDER_ID = "whoisjson"
 BASE_URL = "https://whoisjson.com/api/v1"
@@ -129,6 +147,7 @@ class CollectionOutcome(str, Enum):
     NOT_REQUESTED = "not_requested"
     BLOCKED_POLICY = "blocked_policy"
     BLOCKED_CAPABILITY = "blocked_capability"
+    BLOCKED_ACTIVATION = "blocked_activation"
     BLOCKED_QUOTA = "blocked_quota"
     BLOCKED_RATE_LIMIT = "blocked_rate_limit"
     BLOCKED_TRANSPORT = "blocked_transport"
@@ -182,6 +201,12 @@ class TransportBlocked(BlockedError):
 
 class PolicyDenied(BlockedError):
     pass
+
+
+class Cancelled(BlockedError):
+    """Cooperative cancellation; the reservation is finalized as CANCELLED."""
+
+    reason_code = "CANCELLED"
 
 
 class ProviderError(AdapterError):
@@ -999,6 +1024,9 @@ class RequestMetadata:
     remaining_requests: str | None = None
     elapsed_seconds: float = 0.0
     error_kind: str | None = None
+    reservation_id: str | None = None
+    accounting_status: str | None = None
+    durable_quota: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -1009,6 +1037,9 @@ class RequestMetadata:
             "remaining_requests": self.remaining_requests,
             "elapsed_seconds": round(self.elapsed_seconds, 4),
             "error_kind": self.error_kind, "policy_version": POLICY_VERSION,
+            "reservation_id": self.reservation_id,
+            "accounting_status": self.accounting_status,
+            "durable_quota": self.durable_quota,
             "contains_secret": False,
         }
 
@@ -1039,6 +1070,9 @@ class QuotaLedger:
         self._seen: dict[str, tuple[float, FetchResult]] = {}
         self._cache_hits = 0
         self._dedup_hits = 0
+        self._header_unknown = False
+        self._header_inconsistent = False
+        self._external_consumption = 0
         self._refusals: list[str] = []
         self._error_counts: dict[str, int] = {}
 
@@ -1103,21 +1137,23 @@ class QuotaLedger:
         with self._lock:
             return self._exhausted()
 
-    def record_response(self, remaining_header: Any) -> None:
-        """Reconcile the provider's Remaining-Requests header, taking the minimum."""
-        if remaining_header is None:
-            return
-        try:
-            value = int(str(remaining_header).strip())
-        except (TypeError, ValueError):
-            return
-        if value < 0:
-            return
+    def record_response(self, remaining_header: Any, *, cost: int = 1) -> tuple[int | None, bool]:
+        """Reconcile Remaining-Requests; unknown or inconsistent headers tighten."""
+        parsed = parse_remaining_header(remaining_header)
         with self._lock:
-            self._remaining_reported = (
-                value if self._remaining_reported is None
-                else min(self._remaining_reported, value)
-            )
+            if parsed is None:
+                self._header_unknown = True
+                return self._remaining_reported, True
+            previous = self._remaining_reported
+            inconsistent = previous is not None and parsed > previous
+            if inconsistent:
+                self._header_inconsistent = True
+            if previous is not None and parsed < previous - cost:
+                # The provider reports consumption outside this adapter; that
+                # allowance is gone for this account, not merely deferred.
+                self._external_consumption += previous - cost - parsed
+            self._remaining_reported = parsed if previous is None else min(previous, parsed)
+            return self._remaining_reported, inconsistent or self._header_unknown
 
     def record_failure(self, kind: str) -> None:
         with self._lock:
@@ -1151,6 +1187,9 @@ class QuotaLedger:
                 "monthly_ceiling": self.config.monthly_request_ceiling,
                 "remaining_estimated": remaining,
                 "remaining_reported": self._remaining_reported,
+                "header_unknown": self._header_unknown,
+                "header_inconsistent": self._header_inconsistent,
+                "external_consumption": self._external_consumption,
                 "rate_limit_per_minute": self.config.rate_limit_per_minute,
                 "min_request_interval_seconds": self.config.min_request_interval_seconds,
                 "cache_ttl_seconds": self.config.cache_ttl_seconds,
@@ -1240,10 +1279,10 @@ class HttpTransport:
             raise TransportBlocked("HttpTransport requires explicit enable_live=True")
         if api_key is None or not isinstance(api_key, Secret):
             raise TransportBlocked("an explicit Secret credential is required")
-        if REQUIRES_DURABLE_QUOTA and not (DURABLE_QUOTA_AVAILABLE and durable_quota_confirmed):
+        if REQUIRES_DURABLE_QUOTA and not (ACCOUNTING_AVAILABLE and durable_quota_confirmed):
             raise TransportBlocked(
                 "live transport blocked: restart-safe durable quota accounting "
-                "is not authorized (no migration)"
+                "backend is unavailable"
             )
         self._api_key = api_key
         self._client = http_client
@@ -1283,7 +1322,19 @@ class WhoisJsonFallbackAdapter:
         clock: Callable[[], float] = time.time,
         enable_conditional_dns: bool = True,
         enable_certificate_fallback: bool = False,
+        enable_whois_fallback: bool = False,
         durable_quota_confirmed: bool = False,
+        owner_authorization: str | None = None,
+        runtime_mode: Any = None,
+        accountant: Any | None = None,
+        database_url: str | None = None,
+        accounting_config: Any | None = None,
+        organization_id: str | None = None,
+        investigation_id: str | None = None,
+        account_request_ceiling: int = DEFAULT_ACCOUNT_REQUEST_CEILING,
+        require_activation_gate: bool = False,
+        secure_transport: bool | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> None:
         self._api_key = api_key
         self.environment = str(environment).strip().lower()
@@ -1307,6 +1358,66 @@ class WhoisJsonFallbackAdapter:
         else:
             self._transport = NoNetworkTransport()
             self.mode = "offline_no_network"
+
+        self._owner_authorization = owner_authorization
+        self._runtime_mode = runtime_mode
+        self._runtime_classification = classify_runtime_for_gate(runtime_mode, self.environment)
+        self._enable_whois_fallback = bool(enable_whois_fallback)
+        self._activation_gate_required = bool(require_activation_gate) or isinstance(
+            self._transport, HttpTransport
+        )
+        self._secure_transport = (
+            isinstance(self._transport, HttpTransport)
+            if secure_transport is None else bool(secure_transport)
+        )
+        self._cancel = cancellation_token or CancellationToken()
+        self._organization_id = organization_id
+        self._investigation_id = investigation_id
+        self._last_reservation_id: str | None = None
+        self._last_accounting_status: str | None = None
+        self._accounting = AccountingSession(
+            provider_id=PROVIDER_ID, capability="whois_lookup",
+            accountant=accountant, database_url=database_url,
+            config=accounting_config, live=isinstance(self._transport, HttpTransport),
+            ceiling=account_request_ceiling, clock=clock,
+        )
+        self._activation = self._evaluate_activation(
+            AdapterCapability.WHOIS_FALLBACK, "example.com"
+        )
+
+    def _evaluate_activation(
+        self, capability: AdapterCapability, domain: str
+    ) -> ActivationDecision:
+        """All nine gates must pass; injected transports are test-only by default."""
+        if not self._activation_gate_required:
+            return ActivationDecision(True, "ALLOWED", runtime_mode=self._runtime_classification)
+        try:
+            clean = self._validate_params(resolve_endpoint(_CAPABILITY_ENDPOINT[capability]),
+                                          {"domain": domain})
+            scope_ok = bool(clean.get("domain"))
+        except (InvalidParameter, EndpointBlocked):
+            scope_ok = False
+        allowed, _reason, _license_ref = self._permit(capability)
+        return evaluate_activation(
+            capability_enabled=self._capability_enabled(capability),
+            runtime_classification=self._runtime_classification,
+            policy_verified=allowed,
+            owner_authorized=isinstance(self._owner_authorization, str)
+            and bool(self._owner_authorization.strip()),
+            credential_valid=isinstance(self._api_key, Secret),
+            durable_backend_available=ACCOUNTING_AVAILABLE and self._accounting.durable,
+            request_budget_available=not self.ledger.exhausted,
+            target_scope_permitted=scope_ok,
+            secure_transport=self._secure_transport,
+            runtime_mode=self._runtime_classification,
+        )
+
+    def _capability_enabled(self, capability: AdapterCapability) -> bool:
+        if capability is AdapterCapability.WHOIS_FALLBACK:
+            return self._enable_whois_fallback
+        if capability is AdapterCapability.CONDITIONAL_DNS:
+            return self.enable_conditional_dns
+        return self.enable_certificate_fallback
 
     def __repr__(self) -> str:
         return (
@@ -1389,60 +1500,104 @@ class WhoisJsonFallbackAdapter:
             params=tuple(sorted(clean_params.items())), timeout=ClientTimeout(),
             capability=endpoint.capability,
         )
-        started = now
-        try:
-            response = self._transport.request(request)
-        except (ProviderError, BlockedError):
-            raise
-        except Exception:
-            self.ledger.record_failure("TRANSPORT")
-            self.ledger.record_response(None)
-            raise TransportFailure("provider transport failed") from None
-        elapsed = response.elapsed_seconds or (self._clock() - started)
-        status = int(response.status_code)
-        body = bytes(response.body)
-        if len(body) > MAX_PAYLOAD_BYTES:
-            self.ledger.record_failure("MALFORMED")
-            raise ResponseTooLarge("response exceeded the byte cap", endpoint=endpoint.name)
-        if status != 200:
-            self.ledger.record_failure("HTTP")
-            raise self._classify_status(status, None)
-        try:
-            payload = json.loads(body.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            self.ledger.record_failure("MALFORMED")
-            raise MalformedResponse("response is not valid JSON", endpoint=endpoint.name) from None
-        if not isinstance(payload, dict):
-            self.ledger.record_failure("MALFORMED")
-            raise MalformedResponse("response payload is not an object", endpoint=endpoint.name)
-        self.ledger.record_response(
-            dict(response.headers).get("remaining-requests")
-            or dict(response.headers).get("Remaining-Requests")
+        # The durable reservation is created before any transport object is
+        # invoked; the in-process ledger above is only a local rate/TTL gate.
+        reservation = self._accounting.reserve(
+            target_key=(
+                f"{PROVIDER_ID}|{self._organization_id or 'global'}|"
+                f"{self._investigation_id or 'none'}|{fingerprint}"
+            ),
+            organization_id=self._organization_id,
+            investigation_id=self._investigation_id,
         )
-        payload_status = str(payload.get("status", "")).upper()
-        if payload_status in {"ERROR", "FAILED"}:
-            self.ledger.record_failure("PROVIDER")
-            raise self._classify_status(status, payload)
+        reservation_id = getattr(reservation, "reservation_id", None)
+        self._last_reservation_id = reservation_id
+        started = now
+        remaining_header: Any = None
         try:
-            validated = validate_response(
-                endpoint.name, payload,
-                collection_time=self._collection_time(now),
-                query_domain=clean_params.get("domain"),
+            self._cancel.raise_if_cancelled()
+            response = self._transport.request(request)
+            elapsed = response.elapsed_seconds or (self._clock() - started)
+            status = int(response.status_code)
+            body = bytes(response.body)
+            if len(body) > MAX_PAYLOAD_BYTES:
+                self.ledger.record_failure("MALFORMED")
+                raise ResponseTooLarge("response exceeded the byte cap", endpoint=endpoint.name)
+            if status != 200:
+                self.ledger.record_failure("HTTP")
+                raise self._classify_status(status, None)
+            try:
+                payload = json.loads(body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self.ledger.record_failure("MALFORMED")
+                raise MalformedResponse(
+                    "response is not valid JSON", endpoint=endpoint.name
+                ) from None
+            if not isinstance(payload, dict):
+                self.ledger.record_failure("MALFORMED")
+                raise MalformedResponse(
+                    "response payload is not an object", endpoint=endpoint.name
+                )
+            headers = dict(response.headers)
+            remaining_header = (
+                headers.get("remaining-requests") or headers.get("Remaining-Requests")
             )
-        except SchemaValidationError as exc:
-            self.ledger.record_failure("MALFORMED")
-            reasons = "; ".join(exc.reasons)
-            raise MalformedResponse(
-                "response failed schema validation: " + sanitize_text(reasons),
-                endpoint=endpoint.name,
-            ) from None
+            self.ledger.record_response(remaining_header, cost=cost)
+            payload_status = str(payload.get("status", "")).upper()
+            if payload_status in {"ERROR", "FAILED"}:
+                self.ledger.record_failure("PROVIDER")
+                raise self._classify_status(status, payload)
+            try:
+                validated = validate_response(
+                    endpoint.name, payload,
+                    collection_time=self._collection_time(now),
+                    query_domain=clean_params.get("domain"),
+                )
+            except SchemaValidationError as exc:
+                self.ledger.record_failure("MALFORMED")
+                reasons = "; ".join(exc.reasons)
+                raise MalformedResponse(
+                    "response failed schema validation: " + sanitize_text(reasons),
+                    endpoint=endpoint.name,
+                ) from None
+        except BaseException as exc:
+            final = finalize_from_exception(self._accounting, reservation, exc)
+            self._last_accounting_status = status_value(final.status)
+            if isinstance(exc, (Cancelled, _IpinfoCancelled)):
+                raise
+            if isinstance(exc, (ProviderError, BlockedError)):
+                raise
+            # Transport died or raised an unclassified error: the request may
+            # already have been charged, so never claim an uncharged outcome.
+            self.ledger.record_failure("TRANSPORT")
+            self.ledger.record_response(None, cost=cost)
+            if isinstance(exc, Exception):
+                raise TransportFailure("provider transport failed") from None
+            raise
+        # A valid response only exists after schema validation; the provider's
+        # own Remaining-Requests value reconciles the durable allowance.
+        parsed_remaining = parse_remaining_header(remaining_header)
+        conservative = max(0, int(self.ledger.report()["remaining_estimated"]))
+        remaining_for_backend = (
+            conservative if parsed_remaining is None or self.ledger._header_inconsistent
+            else min(parsed_remaining, conservative)
+        )
+        final = self._accounting.finalize(
+            reservation, status=accounting_status("SUCCESS"),
+            provider_remaining=remaining_for_backend,
+        )
+        self._last_accounting_status = status_value(final.status)
         result = FetchResult(
             endpoint=endpoint.name, validated=validated,
             metadata=RequestMetadata(
                 request_id=request_id, endpoint=endpoint.name,
                 params=tuple(sorted(clean_params.items())), estimated_cost=cost,
                 actual_cost=cost, created_at=now, status_code=status,
-                remaining_requests=None, elapsed_seconds=float(elapsed),
+                remaining_requests=str(remaining_header) if remaining_header is not None else None,
+                elapsed_seconds=float(elapsed),
+                reservation_id=reservation_id,
+                accounting_status=self._last_accounting_status,
+                durable_quota=self._accounting.durable,
             ),
             raw_sha256=hashlib.sha256(body).hexdigest(), cost_charged=cost,
         )
@@ -1487,6 +1642,14 @@ class WhoisJsonFallbackAdapter:
                 reasons=("CERTIFICATE_FALLBACK_DISABLED",),
                 notes=("CACHED_PROVIDER_CERT_DOES_NOT_PROVE_CURRENT_LIVE_HTTPS",),
             )
+        activation = self._evaluate_activation(capability, domain)
+        if not activation.allowed:
+            self._activation = activation
+            return self._blocked_evidence(
+                capability, domain, license_reference=LICENSE_REFERENCE_FALLBACK,
+                outcome=CollectionOutcome.BLOCKED_ACTIVATION,
+                reasons=(activation.reason_code,),
+            )
         decision = should_query_whoisjson(
             rdap_result, corroboration_requested=corroboration_requested,
             permitted_investigation=permitted_investigation,
@@ -1511,6 +1674,11 @@ class WhoisJsonFallbackAdapter:
             ForcedRefreshDisabled: (CollectionOutcome.BLOCKED_CAPABILITY, "FORCED_REFRESH_DISABLED"),
             EndpointBlocked: (CollectionOutcome.BLOCKED_CAPABILITY, "ENDPOINT_BLOCKED"),
             InvalidParameter: (CollectionOutcome.BLOCKED_CAPABILITY, "INVALID_PARAMETER"),
+            Cancelled: (CollectionOutcome.BLOCKED_ACTIVATION, "CANCELLED"),
+            _IpinfoCancelled: (CollectionOutcome.BLOCKED_ACTIVATION, "CANCELLED"),
+            AccountingUnavailable: (CollectionOutcome.BLOCKED_ACTIVATION,
+                                    "DURABLE_QUOTA_UNAVAILABLE"),
+            QuotaDenied: (CollectionOutcome.BLOCKED_QUOTA, "DURABLE_QUOTA_EXHAUSTED"),
         }
         try:
             result = self._fetch(
@@ -1589,10 +1757,15 @@ class WhoisJsonFallbackAdapter:
             "environment": self.environment,
             "api_key": "***REDACTED***",
             "requires_durable_quota": REQUIRES_DURABLE_QUOTA,
-            "durable_quota_available": DURABLE_QUOTA_AVAILABLE,
+            "durable_quota_available": ACCOUNTING_AVAILABLE and self._accounting.durable,
+            "accounting_available": ACCOUNTING_AVAILABLE,
+            "activation": self._activation.as_dict(),
+            "last_reservation_id": self._last_reservation_id,
+            "last_accounting_status": self._last_accounting_status,
+            "accounting": self._accounting.report(),
             "live_requests": 0 if self.mode == "offline_no_network" else None,
             "capabilities": {
-                "whois_fallback": True,
+                "whois_fallback": self._enable_whois_fallback,
                 "conditional_dns": self.enable_conditional_dns,
                 "certificate_fallback": self.enable_certificate_fallback,
                 "active_subdomain_enumeration": False,
@@ -1603,6 +1776,10 @@ class WhoisJsonFallbackAdapter:
             "ledger": self.ledger.report(),
             "contains_secret": False,
         }
+
+    def close(self) -> None:
+        """Release an owned durable backend; injected backends stay owned."""
+        self._accounting.close()
 
 
 __all__ = [
@@ -1624,5 +1801,5 @@ __all__ = [
     "dns_semantics_for", "evidence_from_observation", "http_request_kwargs",
     "load_api_key", "merge_registration", "normalize_timestamp", "redaction_signal",
     "resolve_endpoint", "sanitize_payload", "sanitize_text", "should_query_whoisjson",
-    "validate_response",
+    "validate_response", "ACCOUNTING_AVAILABLE", "Cancelled", "ActivationDecision",
 ]

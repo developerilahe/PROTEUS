@@ -221,3 +221,24 @@ Production-capable enrichment foundation implemented; no new provider activated 
 | DIE-GAP-016, 405 | **OPEN** | Owner inventory/G2 sign-off still outstanding. |
 
 Evidence: `DIE_07A_ENRICHMENT_ARCHITECTURE.md`, `DIE_07A_NATIVE_INTELLIGENCE_IMPROVEMENTS.md`, `DIE_07A_PROVIDER_INTEGRATION_REPORT.md`, `DIE_07A_EVIDENCE_PROJECTION_MATRIX.md`, `docs/security/DIE_07A_PROVIDER_POLICY_ENFORCEMENT_REPORT.md`, `docs/validation/DIE_07A_IMPLEMENTATION_REPORT.md`.
+
+## DIE-07B status annotations (status updates only; baseline snapshot 2026-11-29)
+
+Statuses use only: OPEN, PARTIALLY REMEDIATED, IMPLEMENTED — DEFAULT DISABLED, VERIFIED — CONTROLLED PRODUCTION PATH, VERIFIED — LIVE, BLOCKED, DEFERRED. These reflect the final re-read of the working tree; no row is promoted beyond its evidence, and no gate is passed.
+
+| Area / gap IDs | Status | Note |
+|---|---|---|
+| DNS (DIE-GAP-200–211) | **PARTIALLY REMEDIATED** | DIE-07A semantics retained; DIE-07B adds opt-in progressive escalation, 24-query/request `BudgetLedger`, bounded native merge with CNAME/IP ceilings and contained failure reasons; default six-query scan unchanged. No measured effectiveness. |
+| RDAP (DIE-GAP-212–214) | **PARTIALLY REMEDIATED** | Typed outcomes, redaction/missing-field handling and precision-preserving date comparison retained; DIE-07B adds 2-request/request budget and improved-RDAP escalation with explicit outcomes. No independent labels. |
+| TLS (DIE-GAP-013, 215–217, 218) | **PARTIALLY REMEDIATED** | Fingerprint/serial/chain and verification outcomes when actually supplied; DIE-07B opt-in native-TLS step requires authorization, permission and a 1-connection/request budget; failed handshake stays a failed observation. SSLMate production discovery remains DEFERRED. |
+| Infrastructure (DIE-GAP-001, 222, 235, 304, 307) | **PARTIALLY REMEDIATED** | Field separation and provenance projection corrected; legacy `asn`/`asn_org`/`country` retained and marked semantically unverified; DIE-07B per-request PTR/IP budgets (4) and dedup retain existing rows; no historical evidence rewritten. |
+| Provider governance / policy enforcement | **IMPLEMENTED — DEFAULT DISABLED** | Typed policy registry plus eleven downstream cells; DIE-07B adds `enforce_sink`/`require_sink`, `INCOMPLETE_LINEAGE`/`TENANT_MISMATCH` denials, export/serialization/display/report/AI call sites and a nine-condition activation gate; all provider flags default-off. |
+| Provider persistence (durable ledger) | **IMPLEMENTED — DEFAULT DISABLED** | Migration `0012_provider_accounting` (four RLS/FORCE-RLS tables, three SECURITY DEFINER functions, NOLOGIN owner, app EXECUTE only) and `core/provider_accounting.py` present; DB application status **NOT VERIFIED**; no live request. |
+| Provider quota / live transport | **BLOCKED** | Durable reservation precedes transport, but no owner authorization for an exact population was supplied; **0 live requests**, pending one consolidated approval request. No provider is active. |
+| Empirical detection effectiveness (DIE-GAP-400, 414, 415) | **OPEN** | No independent labels; precision/recall UNKNOWN, never 0. Not closed by DIE-07B. |
+| Independent discovery licensing (DIE-GAP-006, 237, 402, 406, 416) | **OPEN** | Rights UNRESOLVED; G3-B/C/G4 not passed; no production discovery integration. Not closed by DIE-07B. |
+| Evaluation gaps (DIE-GAP-101–105, 111–118, 414, 415) | **PARTIALLY REMEDIATED** | Measurement hygiene improved offline; no held-out labelled data; no gate pass. |
+| Owner inventory / G2 sign-off (DIE-GAP-016, 405) | **OPEN** | Owner-signed inventory still outstanding. |
+| DIE-06 lineage / versioned evidence (DIE-GAP-411) | **DEFERRED** | Versioned store prerequisite remains deferred. |
+
+Evidence: `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md`, `docs/intelligence/DIE_07B_OPERATIONAL_ENRICHMENT_REPORT.md`, `docs/intelligence/DIE_07B_COLLECTION_PERFORMANCE_REPORT.md`, `docs/security/DIE_07B_PROVIDER_SECURITY_VALIDATION.md`, `docs/validation/DIE_07B_IMPLEMENTATION_REPORT.md`.

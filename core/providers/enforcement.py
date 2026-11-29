@@ -60,6 +60,8 @@ class EnforcementReason(str, Enum):
     PROVENANCE_MISMATCH = "PROVENANCE_MISMATCH"
     UNKNOWN_LICENSE_REF = "UNKNOWN_LICENSE_REF"
     NO_TRACEABLE_PROVIDER = "NO_TRACEABLE_PROVIDER"
+    INCOMPLETE_LINEAGE = "INCOMPLETE_LINEAGE"
+    TENANT_MISMATCH = "TENANT_MISMATCH"
 
 
 @dataclass(frozen=True)
@@ -584,6 +586,272 @@ def attribution_lines(
     return tuple(f"{policy.product} — {policy.license_reference}" for policy in policies)
 
 
+# --- DIE-07B: application-sink enforcement -----------------------------------
+#
+# A "provider record" is any node that carries explicit provider identity or
+# provider-derived labels. Generic values (registrar names, IP strings, ASN
+# text, domain names) are never inspected to decide identity: doing so would
+# let a copied value change which licence governs a record. Identity is read
+# only from licence/provenance metadata, and a provider-labelled node without
+# a licence lineage is denied rather than silently treated as first-party.
+
+_IDENTITY_KEYS = (
+    "provider_id", "source_id", "upstream_source", "source", "license_ref",
+    "license_reference", "attribution", "provider_source", "provider_provenance",
+)
+
+_RAW_IDENTITY_KEYS = (
+    *_IDENTITY_KEYS,
+    "capability", "evidence_type", "dimension", "tenant_id", "derived_from",
+    "transformation_version", "transform_id",
+)
+
+_PROVIDER_LABEL_KEYS = (
+    "provider_asn", "provider_asn_org", "provider_asn_domain",
+    "provider_country", "provider_country_code", "provider_continent",
+    "provider_source", "provider_provenance", "provider_observed_at",
+    "provider_collected_at", "attribution", "license_ref", "license_reference",
+)
+
+_NESTED_KEYS = (
+    "facts", "source_metadata", "provenance", "provider_labels",
+    "provider_provenance", "evidence_observations", "evidence", "observations",
+    "candidate", "enrichment", "threat_assessment", "verification", "dna",
+    "drift_data", "derived_from",
+)
+
+
+def _record_nodes(record: Any) -> list[tuple[Any, Any]]:
+    """Bounded walk of a finding/facts structure, yielding (node, parent)."""
+    nodes: list[tuple[Any, Any]] = []
+    seen: set[int] = set()
+    queue: list[tuple[Any, Any]] = [(record, None)]
+    while queue and len(nodes) < 64:
+        node, parent = queue.pop(0)
+        if node is None or isinstance(node, (str, bytes, int, float, bool)):
+            continue
+        marker = id(node)
+        if marker in seen:
+            continue
+        seen.add(marker)
+        nodes.append((node, parent))
+        if isinstance(node, Mapping):
+            items = node.items()
+        elif hasattr(node, "__dict__"):
+            items = ((key, getattr(node, key, None)) for key in _NESTED_KEYS)
+        else:
+            continue
+        for key, value in items:
+            if value is None or isinstance(value, (str, bytes, int, float, bool)):
+                continue
+            if isinstance(value, Mapping):
+                queue.append((value, node))
+            elif isinstance(value, (list, tuple)):
+                for item in value[:8]:
+                    if not isinstance(item, (str, bytes, int, float, bool)):
+                        queue.append((item, node))
+            elif hasattr(value, "__dict__"):
+                queue.append((value, node))
+    return nodes
+
+
+def _normalized_node(node: Any, parent: Any) -> dict[str, Any]:
+    """Copy only identity/lineage metadata; never copy generic values."""
+    view: dict[str, Any] = {}
+    for key in _RAW_IDENTITY_KEYS:
+        value = _read(node, key)
+        if value in (None, ""):
+            value = _read(parent, key) if parent is not None else None
+        if value not in (None, ""):
+            view[key] = value
+    metadata = _read(node, "source_metadata", "provenance")
+    if isinstance(metadata, Mapping):
+        for key in ("license_ref", "license_reference", "source_id", "provider_id",
+                    "attribution", "label"):
+            value = _read(metadata, key)
+            if value not in (None, "") and key not in view:
+                view[key] = value
+    return view
+
+
+def provider_identity_views(
+    record: Any, registry: ProviderPolicyRegistry | None = None
+) -> list[dict[str, Any]]:
+    """Return the provider-bearing nodes of a finding/facts structure.
+
+    A node qualifies when its licence/provenance metadata names a known
+    provider or when it carries explicit provider-derived labels (which must
+    then have a licence lineage). Generic values cannot qualify a node.
+    """
+    active = registry if registry is not None else ProviderPolicyRegistry()
+    aliases = _provider_aliases(active)
+    views: list[dict[str, Any]] = []
+    for node, parent in _record_nodes(record):
+        view = _normalized_node(node, parent)
+        if not view:
+            continue
+        matched = False
+        for key in _IDENTITY_KEYS:
+            text = _text(view.get(key))
+            if any(alias and alias in text for alias in aliases):
+                matched = True
+                break
+        labeled = any(view.get(key) not in (None, "") for key in _PROVIDER_LABEL_KEYS)
+        if matched or labeled:
+            views.append(view)
+    return views
+
+
+def _has_license_lineage(view: Mapping[str, Any]) -> bool:
+    return any(
+        _read(view, key) not in (None, "", "UNRESOLVED")
+        for key in ("license_ref", "license_reference")
+    )
+
+
+# No registry cell grants OEM/resale/white-label redistribution. An explicit
+# OEM purpose is therefore refused for every provider record rather than being
+# silently treated as ordinary customer display or export.
+_OEM_PURPOSES = frozenset({"oem", "resale", "resell", "redistribution", "white_label", "whitelabel"})
+
+
+def _explicit_runtime_marker(
+    runtime_mode: Any,
+    environment: Any,
+    environ: Mapping[str, str] | None,
+) -> bool:
+    if runtime_mode is not None or environment is not None:
+        return True
+    env = os.environ if environ is None else environ
+    return bool(env.get("PROTEUS_RUNTIME_MODE") or env.get("PROTEUS_ENV"))
+
+
+def enforce_sink(
+    record: Any,
+    operation: Any,
+    *,
+    runtime_mode: Any = None,
+    environment: Any = None,
+    environ: Mapping[str, str] | None = None,
+    registry: ProviderPolicyRegistry | None = None,
+    tenant_id: Any = None,
+    purpose: Any = None,
+) -> EnforcementDecision:
+    """Gate a real application sink against every provider record it carries.
+
+    Records without provider identity or provider-derived labels are ordinary
+    first-party/fixture data and are not subject to provider licence checks.
+    Any provider-bearing record is resolved independently from its licence
+    lineage; one denial blocks the whole sink. An absent runtime classification
+    is treated as a controlled local mode, while an *invalid* or explicitly
+    supplied classification fails closed.
+    """
+    downstream = _coerce(DownstreamOperation, operation)
+    if downstream is None:
+        return _deny(ReasonCode.UNKNOWN_OPERATION)
+    policy_operation = _OPERATION_MAP[downstream]
+    views = provider_identity_views(record, registry)
+    if not views:
+        return EnforcementDecision(
+            True, ReasonCode.ALLOWED, operation=downstream,
+            policy_operation=policy_operation, source="no_provider_data",
+        )
+    if purpose is not None and _text(purpose) in _OEM_PURPOSES:
+        return _deny(
+            ReasonCode.OPERATION_NOT_PERMITTED,
+            operation=downstream, policy_operation=policy_operation, source="license_ref",
+        )
+
+    mode = classify_runtime(runtime_mode, environment=environment, environ=environ)
+    if mode is None:
+        if _explicit_runtime_marker(runtime_mode, environment, environ):
+            return _deny(
+                EnforcementReason.UNKNOWN_RUNTIME_MODE,
+                operation=downstream, policy_operation=policy_operation,
+                source="license_ref",
+            )
+        mode = RuntimeMode.DEVELOPMENT
+
+    conditions: list[str] = []
+    providers: set[str] = set()
+    for view in views:
+        if tenant_id is not None and view.get("tenant_id") not in (None, ""):
+            if _text(view["tenant_id"]) != _text(tenant_id):
+                return _deny(
+                    EnforcementReason.TENANT_MISMATCH,
+                    operation=downstream, policy_operation=policy_operation,
+                    runtime_mode=mode, source="license_ref",
+                )
+        if not _has_license_lineage(view):
+            return _deny(
+                EnforcementReason.INCOMPLETE_LINEAGE,
+                operation=downstream, policy_operation=policy_operation,
+                runtime_mode=mode, source="license_ref",
+            )
+        decision = enforce_evidence_operation(
+            view, downstream, runtime_mode=mode, environ={}, registry=registry
+        )
+        if decision.denied:
+            return decision
+        conditions.extend(decision.conditions)
+        if decision.provider_id:
+            providers.add(decision.provider_id)
+    return EnforcementDecision(
+        True, ReasonCode.ALLOWED, conditions=tuple(dict.fromkeys(conditions)),
+        provider_id=",".join(sorted(providers)), operation=downstream,
+        policy_operation=policy_operation, runtime_mode=mode, source="license_ref",
+    )
+
+
+def require_sink(record: Any, operation: Any, **kwargs: Any) -> EnforcementDecision:
+    """Fail-closed guard for exporters, reports and AI-context builders."""
+    return require(enforce_sink(record, operation, **kwargs))
+
+
+def guard_collection(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.EXTERNAL_COLLECTION, **kwargs)
+
+
+def guard_transformation(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.RESPONSE_TRANSFORMATION, **kwargs)
+
+
+def guard_in_memory_cache(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.IN_MEMORY_CACHE, **kwargs)
+
+
+def guard_persistent_cache(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.PERSISTENT_CACHE, **kwargs)
+
+
+def guard_postgres_persistence(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.POSTGRES_PERSISTENCE, **kwargs)
+
+
+def guard_api_serialization(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.API_SERIALIZATION, **kwargs)
+
+
+def guard_customer_display(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.CUSTOMER_DISPLAY, **kwargs)
+
+
+def guard_report_generation(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.REPORT_GENERATION, **kwargs)
+
+
+def guard_export(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.EXPORT, **kwargs)
+
+
+def guard_external_ai(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.EXTERNAL_AI, **kwargs)
+
+
+def guard_derived_intelligence(record: Any, **kwargs: Any) -> EnforcementDecision:
+    return enforce_sink(record, DownstreamOperation.DERIVED_INTELLIGENCE, **kwargs)
+
+
 __all__ = [
     "DownstreamOperation",
     "EnforcementDecision",
@@ -601,5 +869,19 @@ __all__ = [
     "enforce_persist",
     "enforce_provider_operation",
     "enforce_report",
+    "enforce_sink",
+    "guard_api_serialization",
+    "guard_collection",
+    "guard_customer_display",
+    "guard_derived_intelligence",
+    "guard_external_ai",
+    "guard_export",
+    "guard_in_memory_cache",
+    "guard_persistent_cache",
+    "guard_postgres_persistence",
+    "guard_report_generation",
+    "guard_transformation",
+    "provider_identity_views",
     "require",
+    "require_sink",
 ]

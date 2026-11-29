@@ -27,6 +27,7 @@ from typing import Any, TYPE_CHECKING
 from core.ai_config import AiSettings
 from core.ai_provider import ProviderReply, ProviderUsage
 from core.enrichment.infrastructure import infrastructure_facts_view
+from core.providers.enforcement import DownstreamOperation, require_sink
 from core.ratelimit import SlidingWindowLimiter
 
 if TYPE_CHECKING:
@@ -742,7 +743,16 @@ async def explain_domain(
     history: list[dict[str, str]],
     ledger: UsageLedger | None = None,
     trusted_provenance: dict[str, Any] | None = None,
+    runtime_mode: Any = None,
+    tenant_id: Any = None,
 ) -> dict[str, Any]:
+    # The prompt is an external-model egress. Provider-labelled telemetry is
+    # never forwarded, and a tenant-scoped caller cannot reuse another
+    # tenant's provider record. This runs before any prompt is assembled.
+    require_sink(
+        finding, DownstreamOperation.EXTERNAL_AI,
+        runtime_mode=runtime_mode, tenant_id=tenant_id,
+    )
     if not _limiter.allow(client_key):
         raise AiRateLimitError("AI request limit reached. Please wait a moment and retry.")
 

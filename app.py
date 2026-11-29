@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import logging
 import os
 import time
@@ -26,6 +27,12 @@ from core.enrichment.cache import EnrichmentCache
 from core.enrichment.models import LookupStatus
 from core.normalize import to_ascii
 from core.permutations import generate, VERIFICATION_REQUEST_CAP
+from core.progressive import (
+    BudgetLedger,
+    CollectionEligibility,
+    ProgressiveConfig,
+    ProgressivePolicy,
+)
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
@@ -189,6 +196,55 @@ browser_service = None  # type: ignore
 inspection_orchestrator = None  # type: ignore
 
 
+def _build_provider_enricher(config: ProgressiveConfig):
+    """Construct the optional IP provider seam only under explicit opt-in.
+
+    A token alone never activates: a flag, a non-empty owner authorization and
+    a durable quota decision are all required, and the policy registry is still
+    consulted per request before the enricher is invoked.
+    """
+    if not (
+        config.ipinfo and config.authorized and config.quota_available()
+    ):
+        return None
+    try:
+        from core.providers.orchestration import IpinfoProviderEnricher
+
+        return IpinfoProviderEnricher(
+            enabled=True,
+            owner_authorization=config.owner_authorization,
+            enable_live_transport=True,
+            environment=config.environment,
+        )
+    except Exception:  # noqa: BLE001 - missing/blocked credential stays inert
+        logger.warning("IP provider seam could not be configured; staying inert")
+        return None
+
+
+def _build_progressive_resolver(
+    *,
+    online: bool,
+    cache: EnrichmentCache,
+    eligibility: CollectionEligibility,
+    budget: BudgetLedger | None = None,
+) -> DynamicResolver:
+    """Single construction path shared by domain scans and URL inspection."""
+    config = getattr(app.state, "progressive_config", None)
+    if config is None:
+        config = ProgressiveConfig.from_env()
+    policy = getattr(app.state, "progressive_policy", None) or ProgressivePolicy()
+    return DynamicResolver(
+        FIXTURE,
+        online=online,
+        cache=cache,
+        provider_enricher=getattr(app.state, "provider_enricher", None),
+        progressive_policy=policy,
+        progressive_config=config,
+        budget_ledger=budget if budget is not None else BudgetLedger(),
+        eligibility=eligibility,
+    )
+
+
 from contextlib import asynccontextmanager
 
 
@@ -207,6 +263,10 @@ async def app_lifespan(app: FastAPI):
     # configuration raises and prevents startup.
     db_manager = DatabaseManager(DatabaseSettings.from_env())
     app.state.db = db_manager
+    # DIE-07B: one progressive policy/config per process; budgets are per request.
+    app.state.progressive_config = ProgressiveConfig.from_env()
+    app.state.progressive_policy = ProgressivePolicy()
+    app.state.provider_enricher = _build_provider_enricher(app.state.progressive_config)
     try:
         await db_manager.startup()
         try:
@@ -625,8 +685,16 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     enrichment_cache = EnrichmentCache(
         source_ttl_overrides={"rdap": 86400, "crt.sh": 604800}
     )
-    resolver = DynamicResolver(
-        FIXTURE, online=req.online_enrich, cache=enrichment_cache
+    resolver = _build_progressive_resolver(
+        online=req.online_enrich,
+        cache=enrichment_cache,
+        eligibility=CollectionEligibility(
+            candidate_eligible=True,
+            website_inspection_enabled=bool(
+                req.inspect_websites and inspection_orchestrator is not None
+            ),
+        ),
+        budget=BudgetLedger(),
     )
     # CP9.1C-1: prioritize lexically relevant candidates before bounded
     # verification. Discovery priority is not a maliciousness score.
@@ -1303,10 +1371,33 @@ async def inspect_url(
     # Do not hold a database transaction open across external network I/O.
     await tenant.db.rollback()
 
+    # Share the scan's collection-level decision and infrastructure projection:
+    # the same resolver/policy/budget construction drives both paths. Website
+    # inspection stays on its existing browser path; no visual intelligence.
+    url_resolver = _build_progressive_resolver(
+        online=True,
+        cache=EnrichmentCache(source_ttl_overrides={"rdap": 86400, "crt.sh": 604800}),
+        eligibility=CollectionEligibility(
+            candidate_eligible=True,
+            website_inspection_enabled=browser_service is not None,
+        ),
+        budget=BudgetLedger(),
+    )
+    evaluation_kwargs: dict[str, Any] = {
+        "browser_service": browser_service, "resolver": url_resolver
+    }
+    # Keep injected/test evaluators that predate the progressive resolver
+    # seam working without weakening the production call path.
     try:
-        evaluation = await evaluate_url_risk(
-            req.url, req.brand, browser_service=browser_service
-        )
+        params = inspect.signature(evaluate_url_risk).parameters
+        if "resolver" not in params and not any(
+            p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
+        ):
+            evaluation_kwargs.pop("resolver")
+    except (TypeError, ValueError):
+        pass
+    try:
+        evaluation = await evaluate_url_risk(req.url, req.brand, **evaluation_kwargs)
     except UrlRiskError as exc:
         try:
             async with manager.session() as db:

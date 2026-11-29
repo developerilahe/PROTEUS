@@ -88,3 +88,17 @@ Enrichment foundation implemented in production paths; provider capabilities rem
 | WhoisJSON fallback | **IMPLEMENTED - LIVE BLOCKED** | Durable quota migration not authorized | same report |
 | Provider policy enforcement | **IMPLEMENTED** | Eleven downstream operations fail closed | `docs/security/DIE_07A_PROVIDER_POLICY_ENFORCEMENT_REPORT.md` |
 | G3-B / G3-C / G4 | **PENDING** | Licensed source, owner decisions and independent labels required | `docs/validation/DIE_07A_IMPLEMENTATION_REPORT.md` |
+
+## 3e. DIE-07B status (2026-11-29; status updates only)
+
+No gate is passed or bypassed by this record. The owner-specified consolidated sequence (DIE-01 audit … DIE-16 acceptance pilot), its superseded-terminology mapping and the preserved historical gate definitions are recorded in `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md §§1–3`; §2 of this roadmap remains the historical checkpoint table and is not replaced here.
+
+| Item | Status | Boundary | Evidence |
+|---|---|---|---|
+| Durable restart-safe provider quota | **IMPLEMENTED — DEFAULT DISABLED** | Migration `0012_provider_accounting` + `core/provider_accounting.py` present; DB application NOT VERIFIED; no live request | `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md §4.3` |
+| Progressive collection (DNS/RDAP/TLS) | **PARTIALLY REMEDIATED** | `ProgressivePolicy` + per-request `BudgetLedger` implemented, all opt-ins default-off; no measured effectiveness | `docs/intelligence/DIE_07B_OPERATIONAL_ENRICHMENT_REPORT.md §2` |
+| Adapter integration into resolver/evidence path | **IMPLEMENTED — DEFAULT DISABLED** | Injected callback and nine-condition activation gate; owner authorization and explicit enablement required; no live transport | `docs/intelligence/DIE_07B_OPERATIONAL_ENRICHMENT_REPORT.md §3` |
+| Provider governance / sink enforcement | **IMPLEMENTED — DEFAULT DISABLED** | Eleven downstream cells plus `enforce_sink`/`require_sink` call sites; provenance-based identity; external AI denied | `docs/security/DIE_07B_PROVIDER_SECURITY_VALIDATION.md §2` |
+| Live provider validation | **BLOCKED — 0 requests** | No owner authorization for an exact population; one consolidated approval request pending; no provider active | `docs/validation/DIE_07B_IMPLEMENTATION_REPORT.md §6` |
+| Empirical detection effectiveness / independent discovery licensing / evaluation gaps | **OPEN** | Not closed by DIE-07B; precision/recall UNKNOWN; G3-B/C/G4 not passed | `DIE_01_GAP_REGISTER.md` DIE-07B annotations |
+| Collection performance (DIE-07B runtime) | **MEASURED — CONTROLLED SYNTHETIC ONLY** | `die07b_performance.json`: synthetic fixtures, fixed latencies, 0 live requests; production timing/contention still NOT MEASURED; test/CI pending from parent | `docs/intelligence/DIE_07B_COLLECTION_PERFORMANCE_REPORT.md §4` |

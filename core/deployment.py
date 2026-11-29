@@ -41,6 +41,20 @@ _PROVIDER_ENABLE_FLAGS: dict[str, str] = {
 }
 _TRUE_FLAG_VALUES = frozenset({"1", "true", "yes", "on"})
 
+# DIE-07B: progressive collection opt-ins. Additive only — these do not alter
+# the existing provider flags or their production validation above. Every flag
+# defaults to disabled; a credential on disk never enables a provider by itself.
+_PROGRESSIVE_ENABLE_FLAGS: dict[str, str] = {
+    "progressive_native": "PROTEUS_ENABLE_PROGRESSIVE_NATIVE",
+    "extended_dns": "PROTEUS_ENABLE_EXTENDED_DNS",
+    "native_tls": "PROTEUS_ENABLE_NATIVE_TLS",
+    "ipinfo": "PROTEUS_ENABLE_IPINFO",
+    "whoisjson_whois": "PROTEUS_ENABLE_WHOISJSON_WHOIS",
+    "dns_provider": "PROTEUS_ENABLE_DNS_PROVIDER",
+    "certificate_fallback": "PROTEUS_ENABLE_CERTIFICATE_FALLBACK",
+}
+PROVIDER_OWNER_AUTHORIZATION_FLAG = "PROTEUS_PROVIDER_OWNER_AUTHORIZATION"
+
 
 def _flag_enabled(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in _TRUE_FLAG_VALUES
@@ -50,6 +64,17 @@ def provider_production_enabled(provider_id: str) -> bool:
     """Explicit opt-in only; a missing flag never enables a provider."""
     flag = _PROVIDER_ENABLE_FLAGS.get(provider_id.strip().lower())
     return flag is not None and _flag_enabled(flag)
+
+
+def progressive_flag_enabled(name: str) -> bool:
+    """Explicit opt-in only for a progressive collection capability."""
+    flag = _PROGRESSIVE_ENABLE_FLAGS.get(name.strip().lower())
+    return flag is not None and _flag_enabled(flag)
+
+
+def progressive_provider_flags() -> dict[str, bool]:
+    """Snapshot of the DIE-07B opt-ins; never reads or validates credentials."""
+    return {name: _flag_enabled(flag) for name, flag in _PROGRESSIVE_ENABLE_FLAGS.items()}
 
 
 def _provider_policy_errors() -> list[str]:
