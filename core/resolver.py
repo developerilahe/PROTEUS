@@ -21,6 +21,7 @@ from .enrichment.models import (
     IpInfrastructure,
     LookupResult,
     LookupStatus,
+    Registration,
 )
 from .enrichment.names import ascii_hostname
 from .enrichment.rdap import collect_domain_evidence, lookup_rdap
@@ -61,6 +62,38 @@ def _with_extra_reason(decision, code: str):
         reason_codes=tuple(dict.fromkeys(decision.reason_codes + (code,))),
         unavailable=tuple(dict.fromkeys(decision.unavailable + (code,))),
     )
+
+
+def _with_reason(decision, code: str):
+    """Record an explainable non-failure reason (e.g. a preserved conflict)."""
+    return replace(
+        decision,
+        reason_codes=tuple(dict.fromkeys(decision.reason_codes + (code,))),
+    )
+
+
+def _with_whoisjson_registration(rdap, evidence):
+    """Attach admissible WHOIS provider fields without overwriting native RDAP.
+
+    Only the adapter's already-validated, normalized evidence is used: native
+    values win, provider-only values fill gaps, and conflicts are labelled
+    rather than silently replacing a collected answer.
+    """
+    from .providers.whoisjson import merge_registration
+
+    merged = merge_registration(rdap.data, evidence)
+    registration = Registration(**{**merged.native, **merged.provider_only})
+    checked_at = evidence.collection_time or rdap.checked_at
+    if checked_at is None:
+        checked_at = datetime.now(timezone.utc).isoformat()
+    updated = LookupResult(
+        LookupStatus.FOUND,
+        data=registration,
+        source=f"whoisjson:whois+{rdap.source or 'RDAP'}",
+        checked_at=checked_at,
+        detail="native RDAP incomplete; provider-only registration fields attached",
+    )
+    return updated, evidence.as_dict(), merged.as_dict(), merged.conflicts
 
 
 def _merge_native_dns(basic: DnsEnrichment, native: DnsEnrichment) -> DnsEnrichment:
@@ -241,6 +274,7 @@ class DynamicResolver:
         native_rdap_collector: Callable[..., Any] | None = None,
         ip_collector: Callable[..., Any] | None = None,
         tls_collector: Callable[..., Any] | None = None,
+        whoisjson_fallback: Callable[..., Any] | None = None,
     ):
         self.online = bool(online)
         self._fixture = None if self.online else FixtureResolver(fixture_path)
@@ -261,6 +295,10 @@ class DynamicResolver:
         self._native_rdap_collector = native_rdap_collector or collect_domain_evidence
         self._ip_collector = ip_collector or lookup_ip
         self._tls_collector = tls_collector or collect_live_certificate
+        # DIE-07C: optional, default-off WHOIS registration fallback. The
+        # callable is the policy/quota-gated service seam supplied by the app;
+        # the resolver never constructs a provider or reads a credential.
+        self._whoisjson_fallback = whoisjson_fallback
 
     def lookup(self, registrable: str) -> DnsFacts | None:
         facts, _ = self.resolve(registrable, registrable)
@@ -588,15 +626,70 @@ class DynamicResolver:
                 except Exception:  # noqa: BLE001 - contained collector failure
                     decision = _with_extra_reason(decision, "NATIVE_TLS_FAILED")
 
-        if any(code.startswith("PROVIDER_") for code in executed):
+        provider_codes = {code for code in executed if code.startswith("PROVIDER_")}
+        whoisjson_evidence: Mapping[str, Any] | None = None
+        whoisjson_merge: Mapping[str, Any] | None = None
+        if provider_codes:
             if config.cancelled():
                 decision = _with_extra_reason(decision, "COLLECTION_CANCELLED")
-            elif ledger.record("provider_requests"):
-                provider_labels = self._provider_labels(
-                    addresses[: DynamicResolver.IP_CAP]
-                )
-                if not provider_labels:
-                    decision = _with_extra_reason(decision, "PROVIDER_NO_EVIDENCE")
+            else:
+                # IP-scoped providers keep the existing bounded label path.
+                ip_provider_codes = provider_codes - {"PROVIDER_WHOISJSON_WHOIS"}
+                if ip_provider_codes and ledger.record("provider_requests"):
+                    provider_labels = self._provider_labels(
+                        addresses[: DynamicResolver.IP_CAP]
+                    )
+                    if not provider_labels:
+                        decision = _with_extra_reason(decision, "PROVIDER_NO_EVIDENCE")
+                # Registration fallback is scoped to the registrable domain and
+                # is only invoked after the policy/quota/budget gates above.
+                if "PROVIDER_WHOISJSON_WHOIS" in provider_codes and ledger.record(
+                    "provider_requests"
+                ):
+                    if self._whoisjson_fallback is None:
+                        decision = _with_extra_reason(
+                            decision, "WHOISJSON_FALLBACK_UNAVAILABLE"
+                        )
+                    else:
+                        try:
+                            collect = getattr(
+                                self._whoisjson_fallback,
+                                "registration_fallback",
+                                None,
+                            )
+                            evidence = (
+                                collect(base, rdap_result=rdap)
+                                if callable(collect)
+                                else self._whoisjson_fallback(base, rdap_result=rdap)
+                            )
+                        except Exception:  # noqa: BLE001 - contained provider failure
+                            decision = _with_extra_reason(
+                                decision, "WHOISJSON_FALLBACK_FAILED"
+                            )
+                        else:
+                            outcome = getattr(
+                                getattr(evidence, "collection_outcome", None),
+                                "value",
+                                getattr(evidence, "collection_outcome", None),
+                            )
+                            if (
+                                evidence is not None
+                                and getattr(evidence, "is_admissible", False)
+                                and outcome == "success"
+                            ):
+                                (
+                                    rdap, whoisjson_evidence, whoisjson_merge, conflicts
+                                ) = _with_whoisjson_registration(rdap, evidence)
+                                for conflict in conflicts:
+                                    decision = _with_reason(
+                                        decision,
+                                        f"WHOISJSON_CONFLICT_{conflict.field.upper()}",
+                                    )
+                            else:
+                                decision = _with_extra_reason(
+                                    decision,
+                                    f"WHOISJSON_FALLBACK_{str(outcome).upper()}",
+                                )
 
         return ProgressiveEnrichment.from_enrichment(
             basic,
@@ -609,6 +702,8 @@ class DynamicResolver:
             provider_labels=provider_labels,
             native_tls_outcome=tls_outcome,
             native_rdap_outcome=rdap_outcome,
+            whoisjson_evidence=whoisjson_evidence,
+            whoisjson_registration_merge=whoisjson_merge,
         )
 
 
@@ -713,6 +808,7 @@ def _live_facts(enrichment: DomainEnrichment) -> DnsFacts | None:
         dns_status=dns_status,
         observed_at=observed_at,
         tls_observed_at=tls_observed_at,
+        provider_labels=dict(enrichment.provider_labels or {}),
     )
     if (
         dns_status in ("not_collected", "unknown")

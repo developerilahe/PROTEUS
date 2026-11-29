@@ -210,6 +210,9 @@ class ProgressiveEnrichment(DomainEnrichment):
     collection_budgets: Mapping[str, int] = field(default_factory=dict)
     native_tls_outcome: str | None = None
     native_rdap_outcome: str | None = None
+    # Normalized, attributable registration fallback evidence (never a score input).
+    whoisjson_evidence: Mapping[str, Any] | None = None
+    whoisjson_registration_merge: Mapping[str, Any] | None = None
 
     @classmethod
     def from_enrichment(

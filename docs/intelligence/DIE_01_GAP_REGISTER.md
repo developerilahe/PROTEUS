@@ -177,7 +177,7 @@ Experimental discovery infrastructure does not close production discovery gaps.
 
 Total registered gaps: 131
 
-## DIE-05B status annotations (Stage 1 in progress; Stage 2 blocked; Stage 3 not started)
+## DIE-05B status annotations (Stage 1 engineering readiness PASS WITH LIMITATIONS — G3-A not passed; Stage 2 blocked; Stage 3 not started)
 
 Status updates only. Experimental identity/eligibility, performance and streaming work **does not close any production discovery gap**; no row above is reclassified as REMEDIATED by DIE-05B.
 
@@ -187,7 +187,7 @@ Status updates only. Experimental identity/eligibility, performance and streamin
 | DIE-GAP-101, 102, 103, 104, 115, 414, 415 | **PARTIALLY REMEDIATED (synthetic only)** | Observation-level eligibility, identity conflict rejection, mutation rejection and controlled incremental-coverage denominators improved; no real held-out labelled data. |
 | DIE-GAP-400, 416 | **OPEN — BLOCKED** | No defensible real-world precision/recall and no licensed source terms resolved; pilot blocked on owner acquisition authorization. |
 | DIE-GAP-016, 405 | **OPEN** | Owner-signed authoritative inventory / Gate G2 safety sign-off still outstanding. |
-| DIE-GAP-001, 002, 003, 005, 219 | **PRESERVED** | DIE-04 remediations retained; no DIE-05B regression claimed without final suite. |
+| DIE-GAP-001, 002, 003, 005, 219 | **PRESERVED** | DIE-04 remediations retained; final suites recorded at SHA `6526d1fb373019d99c71358bf6b5f86021573a35` (implementation report, final results); no regression claimed beyond those suites. |
 | Stage 2 follow-up (acquisition) | **BLOCKED** | Free NRD sample pilot first ($0, one ≤10k snapshot); CZDS secondary only after scalability review; separate Go/No-Go required. |
 | Stage 3 follow-up (comparative real-data evaluation) | **NOT STARTED** | Requires G3-B source/licence approval, independent labels and G3-C measured incremental coverage. |
 
@@ -233,7 +233,7 @@ Statuses use only: OPEN, PARTIALLY REMEDIATED, IMPLEMENTED — DEFAULT DISABLED,
 | TLS (DIE-GAP-013, 215–217, 218) | **PARTIALLY REMEDIATED** | Fingerprint/serial/chain and verification outcomes when actually supplied; DIE-07B opt-in native-TLS step requires authorization, permission and a 1-connection/request budget; failed handshake stays a failed observation. SSLMate production discovery remains DEFERRED. |
 | Infrastructure (DIE-GAP-001, 222, 235, 304, 307) | **PARTIALLY REMEDIATED** | Field separation and provenance projection corrected; legacy `asn`/`asn_org`/`country` retained and marked semantically unverified; DIE-07B per-request PTR/IP budgets (4) and dedup retain existing rows; no historical evidence rewritten. |
 | Provider governance / policy enforcement | **IMPLEMENTED — DEFAULT DISABLED** | Typed policy registry plus eleven downstream cells; DIE-07B adds `enforce_sink`/`require_sink`, `INCOMPLETE_LINEAGE`/`TENANT_MISMATCH` denials, export/serialization/display/report/AI call sites and a nine-condition activation gate; all provider flags default-off. |
-| Provider persistence (durable ledger) | **IMPLEMENTED — DEFAULT DISABLED** | Migration `0012_provider_accounting` (four RLS/FORCE-RLS tables, three SECURITY DEFINER functions, NOLOGIN owner, app EXECUTE only) and `core/provider_accounting.py` present; DB application status **NOT VERIFIED**; no live request. |
+| Provider persistence (durable ledger) | **IMPLEMENTED — DEFAULT DISABLED; VERIFIED ON DISPOSABLE PG** | Migration `0012_provider_accounting` (four RLS/FORCE-RLS tables, three SECURITY DEFINER functions, NOLOGIN owner, app EXECUTE only) and `core/provider_accounting.py` present; downgrade to 0011 then upgrade head succeeded, 9/9 DB tests and 46 combined DB tests passed; replica behaviour NOT MEASURED; no live request. Stale NOT VERIFIED wording corrected by DIE-07C. |
 | Provider quota / live transport | **BLOCKED** | Durable reservation precedes transport, but no owner authorization for an exact population was supplied; **0 live requests**, pending one consolidated approval request. No provider is active. |
 | Empirical detection effectiveness (DIE-GAP-400, 414, 415) | **OPEN** | No independent labels; precision/recall UNKNOWN, never 0. Not closed by DIE-07B. |
 | Independent discovery licensing (DIE-GAP-006, 237, 402, 406, 416) | **OPEN** | Rights UNRESOLVED; G3-B/C/G4 not passed; no production discovery integration. Not closed by DIE-07B. |
@@ -242,3 +242,16 @@ Statuses use only: OPEN, PARTIALLY REMEDIATED, IMPLEMENTED — DEFAULT DISABLED,
 | DIE-06 lineage / versioned evidence (DIE-GAP-411) | **DEFERRED** | Versioned store prerequisite remains deferred. |
 
 Evidence: `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md`, `docs/intelligence/DIE_07B_OPERATIONAL_ENRICHMENT_REPORT.md`, `docs/intelligence/DIE_07B_COLLECTION_PERFORMANCE_REPORT.md`, `docs/security/DIE_07B_PROVIDER_SECURITY_VALIDATION.md`, `docs/validation/DIE_07B_IMPLEMENTATION_REPORT.md`.
+
+## DIE-07C status annotations (status-only corrections; no gate pass)
+
+Authoritative order: DIE-07C → DIE-05C → DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16.
+
+| Area / gap IDs | Status | Note |
+|---|---|---|
+| DIE-07B migration 0012 (durable ledger) | **VERIFIED — CONTROLLED PRODUCTION PATH** on disposable PostgreSQL | Supersedes the stale NOT VERIFIED row above and the DIE-07A “BLOCKED PENDING MIGRATION” note (historical text preserved). Replica behaviour NOT MEASURED. |
+| Benchmark/timing/hash discrepancies | **CORRECTED — JSON AUTHORITATIVE** | `die07b_performance.json` has 10 scenarios × 2 profiles; current artifact SHA-256 `9C0D0FFF…`; markdown timings and earlier hashes are stale. |
+| Live provider validation | **BLOCKED — 0 REQUESTS** | One consolidated owner approval pending (exact population, provider, purpose, retention, display/export rights). No blocked provider is active. |
+| Empirical effectiveness / independent discovery (DIE-GAP-400, 414–416, 006, 237, 402, 406) | **OPEN** | Precision/recall UNKNOWN; G3-B/C/G4 not passed; not closed by DIE-07B/07C. DIE-06 promotion gated on licensing, independent labels and measured incremental value. |
+
+Evidence: `docs/validation/DIE_07C_OPERATIONAL_CLOSURE_REPORT.md`, `docs/security/DIE_07C_ACCOUNTING_AND_PROVIDER_SECURITY_REPORT.md`, `docs/intelligence/DIE_05C_RESUMPTION_HANDOFF.md`.

@@ -588,6 +588,12 @@ class IpinfoError(RuntimeError):
         super().__init__(sanitize_text(message))
 
 
+class DuplicateReservation(IpinfoError):
+    """Another adapter/process already reserved this request; do not transport."""
+
+    kind = "DUPLICATE_RESERVATION"
+
+
 class AuthenticationError(IpinfoError):
     kind = "AUTH"
 
@@ -1505,9 +1511,18 @@ class IpinfoLiteAdapter:
         )
         reservation_id = getattr(reservation, "reservation_id", None)
         self._last_reservation_id = reservation_id
+        started = self._clock()
+        # DIE-07C: a duplicate reservation is zero-debit and belongs to an
+        # earlier transport. Never issue a second request or count it locally.
+        if str(getattr(reservation, "reason_code", "")) == "duplicate_request":
+            return self._failed_result(
+                ip, DuplicateReservation("duplicate reservation; transport skipped"),
+                status=0, latency_ms=0.0, response_bytes=0, started=started,
+                reservation_id=reservation_id,
+                accounting_status_value=status_value(getattr(reservation, "status", "")),
+            )
         self._window.append(now)
         self._used += 1
-        started = self._clock()
         request = TransportRequest(
             endpoint="lite", path=f"/lite/{ip}", ip=ip, timeout=self._timeout,
             token_placement=self._token_placement,

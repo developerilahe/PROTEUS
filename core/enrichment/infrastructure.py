@@ -133,6 +133,10 @@ def provider_labels_from(value: Any) -> ProviderIpLabels | None:
     """Normalize one provider record without inventing missing fields."""
     if value is None or isinstance(value, ProviderIpLabels):
         return value
+    # An empty provider-label mapping means "no explicit labels supplied";
+    # fall back to flat provider_* fields rather than masking their lineage.
+    if isinstance(value, Mapping) and not value:
+        return None
     provenance = _read(value, "provenance")
     record = _read(value, "record")
     source = (

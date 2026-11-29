@@ -1,0 +1,1118 @@
+{
+  "artifact": "die07c_browser_e2e",
+  "schema_version": "die07c-browser-e2e-v1",
+  "status": "PASSED",
+  "run_id": "7d2f44f16e984eac",
+  "generated_at": "2026-11-29T12:41:47.890451+00:00",
+  "implementation_sha256": {
+    "app.py": "5969c56aca96239f03aa79f39cad0e3c7520b1ba1e1585a5026a8d07e4ba42b2",
+    "auth/service.py": "635ac33d778f1efbffd2f81805657547992058cf80a2eaef6b3732c1f37875cd",
+    "auth/routes.py": "7e28a0732b0502a5332dbafa97643081ee0181bc442d39e85d296454152b683d",
+    "auth/config.py": "c8e83ed09156b41f359bde79a4acc4020ab1483aecf9d70c4c5c4fda5db3df59",
+    "auth/deps.py": "487709f4f4a7c33cb4c37a585304e057b0750615357de93914ebaa1b80dac936",
+    "core/progressive.py": "d7bbd0477a7ff31853916fce8280fd4cee5e9dd4b0669d799f98b95f96d97146",
+    "core/resolver.py": "b777d618e8ad4ea391ce2882cec5d9526acdea6b8381fd99ac3d8f17779289af",
+    "core/providers/ipinfo.py": "ec44419ffa75edfd99053bf53def71b74235967f3f1a2328fee84fb931815714",
+    "core/providers/orchestration.py": "dbea51d3b33df1acc3166beaa019b2bfdc1363c473e788dbaf4a881b88c277be",
+    "core/providers/enforcement.py": "badc0883598b451946580c3c5e76df59f165c90877a321501975d0aee00bfb8c",
+    "core/intelligence/adapters.py": "da2a71b78ed860433824630f55da7197806c019064a1818049bee1467a36f4a2",
+    "core/intelligence/evidence.py": "20905a076031a1e4c04602100397aab0be1bd2167986190f98fb6cd382f27ed6",
+    "frontend/src/lib/presentation.ts": "9b2f20ade9c8c045477dda5831b074e16b9290ebda9b2ba7ac127ffe14101815",
+    "frontend/src/components/DomainAiPanel.tsx": "0ce252bee90385d19469637db9e6b23189337443436ce3ec8df6bcfed750d305",
+    "frontend/src/components/workbench/DossierPane.tsx": "241c16935659811c0007f934513cb82a9b891bc079dc334699d69a7e23749ae2",
+    "frontend/src/app/pages/ScanPage.tsx": "b9b4e1b97954595b5dae633ab2bc87a004cfd8032a081b13e8321d3fe710be13",
+    "frontend/src/components/ProteusWorkbench.tsx": "3d04fa42df8efcb292e8822ad5c8f00647a536e2be397a9bbd882768616a2931",
+    "tests/test_die07c_browser_e2e.py": "b44ea064a3affc6ad58b052539036c23e68b76fa27d719ebce01096c46a18f74"
+  },
+  "execution_sha256": "e6829db5fffac8073b9b14c0ff0360f1e4641f006daff8788c3cfd82c3a3fa41",
+  "git_head_sha": "452529e557a3ee9b9881e88e2fec135aacbd1483",
+  "db_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "validation_mode": "B",
+    "host": "127.0.0.1",
+    "port": 55434,
+    "database": "proteus",
+    "migration_role": "proteus_owner",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "external_network_allowed": false,
+    "identity_check": "db_safety.verify_test_database() at pytest collection (mode B)"
+  },
+  "network_policy": {
+    "live_provider_requests": 0,
+    "controlled_dns_calls": 8,
+    "controlled_infrastructure_calls": 8,
+    "controlled_provider_transport_calls": 1,
+    "browser_external_requests_blocked": 6,
+    "python_external_socket_attempts_blocked": 0,
+    "note": "DNS/RDAP/TLS/PTR and provider HTTP are deterministic in-process stand-ins; no Neon and no deployment."
+  },
+  "browser": {
+    "engine": "Playwright sync_api / Chromium (headless)",
+    "frontend": "Vite dev server, real React bundle over HTTP",
+    "backend": "uvicorn serving the real FastAPI app over HTTP",
+    "fetch_mock_used": false,
+    "presentation_helper_used_as_evidence": false
+  },
+  "steps": [
+    {
+      "seq": 1,
+      "at_ms": 420.5,
+      "kind": "db",
+      "name": "bootstrap_two_authenticated_principals",
+      "owner_id_prefix": "6430b26b"
+    },
+    {
+      "seq": 2,
+      "at_ms": 982.9,
+      "kind": "server",
+      "name": "backend_http_ready",
+      "port": 31167
+    },
+    {
+      "seq": 3,
+      "at_ms": 1518.1,
+      "kind": "server",
+      "name": "frontend_http_ready",
+      "port": 31168
+    },
+    {
+      "seq": 4,
+      "at_ms": 1798.8,
+      "kind": "browser",
+      "name": "contexts_created",
+      "contexts": 2,
+      "external_routing": "denied"
+    },
+    {
+      "seq": 5,
+      "at_ms": 2469.9,
+      "kind": "browser",
+      "name": "owner_login",
+      "email_domain": "example.com"
+    },
+    {
+      "seq": 6,
+      "at_ms": 8887.2,
+      "kind": "browser",
+      "name": "investigation_created",
+      "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+      "brand": "acmecorp.example"
+    },
+    {
+      "seq": 7,
+      "at_ms": 9956.8,
+      "kind": "browser",
+      "name": "investigation_completed",
+      "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453"
+    },
+    {
+      "seq": 8,
+      "at_ms": 10188.1,
+      "kind": "api",
+      "name": "persisted_evidence_summary",
+      "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+      "findings_count": 8,
+      "observation_count": 7,
+      "providers": [
+        "CT",
+        "PTR",
+        "RDAP",
+        "Reputation",
+        "System DNS"
+      ],
+      "upstream_sources": [
+        "CT:controlled",
+        "PTR",
+        "RDAP:arin",
+        "RDAP:controlled",
+        "Reputation:controlled",
+        "System DNS"
+      ],
+      "license_refs": [
+        ""
+      ],
+      "statuses": [
+        "CACHE_HIT",
+        "NO_RECORD",
+        "OBSERVED"
+      ]
+    },
+    {
+      "seq": 9,
+      "at_ms": 10304.2,
+      "kind": "browser",
+      "name": "intelligence_checked",
+      "screenshot": "die07c_browser_intelligence.png"
+    },
+    {
+      "seq": 10,
+      "at_ms": 11467.0,
+      "kind": "browser",
+      "name": "refresh_confirmed",
+      "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453"
+    },
+    {
+      "seq": 11,
+      "at_ms": 12220.6,
+      "kind": "browser",
+      "name": "foreign_login",
+      "email_domain": "example.com"
+    },
+    {
+      "seq": 12,
+      "at_ms": 17168.8,
+      "kind": "browser",
+      "name": "foreign_tenant_denial_confirmed",
+      "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453"
+    }
+  ],
+  "checks": [
+    {
+      "name": "authenticated_session_via_browser",
+      "result": "PASS",
+      "evidence": "POST /api/auth/login 200 count=1, GET /api/organizations 200 count=1; Start Scan enabled"
+    },
+    {
+      "name": "investigation_created_in_browser",
+      "result": "PASS",
+      "evidence": "addressable /scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453"
+    },
+    {
+      "name": "investigation_completed",
+      "result": "PASS",
+      "evidence": "terminal status events=[{'status': 'running', 'organization_id': 'a7648588-f78e-476b-b4b5-98b0272178ff', 'progress_pct': 99, 'error': None}, {'status': 'complete', 'organization_id': 'a7648588-f78e-476b-b4b5-98b0272178ff', 'progress_pct': 100, 'error': None}, {'status': 'complete', 'organization_id': 'a7648588-f78e-476b-b4b5-98b0272178ff', 'progress_pct': 100, 'error': None}]"
+    },
+    {
+      "name": "intelligence_displayed_from_persisted_results",
+      "result": "PASS",
+      "evidence": "collected-intelligence heading and findings=8 observations=7 rendered in DOM"
+    },
+    {
+      "name": "native_and_permitted_provider_intelligence",
+      "result": "PASS",
+      "evidence": "native sources in DOM=True, controlled provider calls=1, ASN=AS15169, asn_org=Google LLC, country=US (provider fixture values; RDAP name GOGL is not promoted to asn_org)"
+    },
+    {
+      "name": "provider_observation_lineage",
+      "result": "PASS",
+      "evidence": "provider label metadata from controlled adapter={'8.8.8.8': {'source_id': 'ipinfo:lite', 'provider_id': None, 'license_ref': 'ipinfo-lite-cc-by-sa-4.0', 'attribution': 'IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.', 'provenance_status': 'PROVIDER_REPORTED'}}; browser /results DTO exposes no license_ref/attribution fields and observation license_refs=['']; provenance=SOURCE PROVENANCE\nObservation: System DNS · source: System DNS · provenance: LEGACY_UNKNOWN · status: NO_RECORD observed 2026-11-29 00:00:00 UTC\nObservation: PTR · source: PTR · provenance: PROVIDER_REPORTED · status: OBSERVED observed 2026-11-29 00:00:00 UTC\nObservation: System DNS · source: System"
+    },
+    {
+      "name": "asn_operator_not_website_owner",
+      "result": "PASS",
+      "evidence": "scope note and ASN organization label rendered in real DOM"
+    },
+    {
+      "name": "asn_value_separate_from_registration",
+      "result": "PASS",
+      "evidence": "asn_org='Google LLC' appears only in IP infrastructure"
+    },
+    {
+      "name": "provider_country_not_hosting_location",
+      "result": "PASS",
+      "evidence": "country='US' labelled provider-reported, not a hosting location"
+    },
+    {
+      "name": "provider_attribution_displayed",
+      "result": "PASS",
+      "evidence": "DOM attribution=IPinfo Lite data: CC BY-SA 4.0 - attribution and share-alike apply.; controlled adapter labels={'8.8.8.8': {'source_id': 'ipinfo:lite', 'provider_id': None, 'license_ref': 'ipinfo-lite-cc-by-sa-4.0', 'attribution': 'IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.', 'provenance_status': 'PROVIDER_REPORTED'}}; browser /results DTO attribution field='IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.', observation license_refs=['']"
+    },
+    {
+      "name": "refresh_preserves_persisted_evidence",
+      "result": "PASS",
+      "evidence": "/results 200 count=7, asn_org='Google LLC', scope note present after reload"
+    },
+    {
+      "name": "foreign_tenant_denied_in_real_browser",
+      "result": "PASS",
+      "evidence": "denied API events=[{'context': 'foreign', 'at_ms': 16983.5, 'method': 'GET', 'path': '/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status', 'status': 404}, {'context': 'foreign', 'at_ms': 16986.4, 'method': 'GET', 'path': '/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status', 'status': 404}, {'context': 'foreign', 'at_ms': 17009.1, 'method': 'GET', 'path': '/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status', 'status': 404}], workbench rendered=0"
+    },
+    {
+      "name": "foreign_session_not_expired",
+      "result": "PASS",
+      "evidence": "foreign /api/auth/me 200 count=2"
+    },
+    {
+      "name": "external_requests_contained_no_live_provider",
+      "result": "PASS",
+      "evidence": "browser attempted 6 external requests, all aborted by Playwright routing; python external socket attempts=0, controlled provider calls=1 (no live provider transport)"
+    },
+    {
+      "name": "controlled_transports_exercised",
+      "result": "PASS",
+      "evidence": "dns=8 infra=8 provider=1"
+    }
+  ],
+  "api_events": [
+    {
+      "context": "owner",
+      "at_ms": 2323.9,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "at_ms": 2324.1,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "at_ms": 2420.6,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 6544.4,
+      "method": "GET",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 6587.4,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 7847.1,
+      "method": "POST",
+      "path": "/api/scan",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 8940.1,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 8944.1,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 8948.1,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 8950.9,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9064.5,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9071.1,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9071.3,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9071.5,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9582.1,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9597.0,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9619.4,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9737.4,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9891.9,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9957.1,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 9972.6,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10013.4,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10812.4,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10812.6,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10930.6,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10935.5,
+      "method": "GET",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10938.7,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10938.8,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10940.6,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 10954.7,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11007.0,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11023.4,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11057.7,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11058.1,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11058.4,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11058.6,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11105.1,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11189.3,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11295.1,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11386.2,
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 12084.3,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "at_ms": 12084.7,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "at_ms": 12171.5,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 16891.8,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 16891.9,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 16983.5,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "at_ms": 16983.7,
+      "method": "GET",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 16986.2,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 16986.4,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "at_ms": 16986.6,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 17009.1,
+      "method": "GET",
+      "path": "/api/scan/d663cf8f-aab2-44d3-9ed8-ee0a6a792453/status",
+      "status": 404
+    }
+  ],
+  "api_summaries": {
+    "owner_status": [
+      {
+        "status": "running",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 99,
+        "error": null
+      },
+      {
+        "status": "running",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 99,
+        "error": null
+      },
+      {
+        "status": "running",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 99,
+        "error": null
+      },
+      {
+        "status": "running",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 99,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      },
+      {
+        "status": "complete",
+        "organization_id": "a7648588-f78e-476b-b4b5-98b0272178ff",
+        "progress_pct": 100,
+        "error": null
+      }
+    ],
+    "owner_results": [
+      {
+        "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 7,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS"
+        ],
+        "license_refs": [
+          ""
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 7,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS"
+        ],
+        "license_refs": [
+          ""
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 7,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS"
+        ],
+        "license_refs": [
+          ""
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 7,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS"
+        ],
+        "license_refs": [
+          ""
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 7,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS"
+        ],
+        "license_refs": [
+          ""
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 7,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS"
+        ],
+        "license_refs": [
+          ""
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "d663cf8f-aab2-44d3-9ed8-ee0a6a792453",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 7,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS"
+        ],
+        "license_refs": [
+          ""
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      }
+    ]
+  },
+  "browser_events": [
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "warning",
+      "text": "[.WebGL-0x30ec05cb8e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "warning",
+      "text": "[.WebGL-0x30ec05f85600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "warning",
+      "text": "[.WebGL-0x30ec05f85600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "warning",
+      "text": "[.WebGL-0x30ec05f80200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "foreign",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "foreign",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "context": "foreign",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "context": "foreign",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "foreign",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "context": "foreign",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "context": "foreign",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "timings_ms": {
+    "login": 620.5,
+    "create_investigation": 6417.3,
+    "investigation_completion": 1069.6,
+    "refresh_persistence": 1162.8,
+    "foreign_tenant_denial": 5567.7
+  },
+  "blocked_external_browser_requests": [
+    {
+      "context": "owner",
+      "host": "fonts.googleapis.com",
+      "scheme": "https",
+      "aborted": true
+    },
+    {
+      "context": "owner",
+      "host": "dl.polyhaven.org",
+      "scheme": "https",
+      "aborted": true
+    },
+    {
+      "context": "owner",
+      "host": "fonts.googleapis.com",
+      "scheme": "https",
+      "aborted": true
+    },
+    {
+      "context": "foreign",
+      "host": "fonts.googleapis.com",
+      "scheme": "https",
+      "aborted": true
+    },
+    {
+      "context": "foreign",
+      "host": "dl.polyhaven.org",
+      "scheme": "https",
+      "aborted": true
+    },
+    {
+      "context": "foreign",
+      "host": "fonts.googleapis.com",
+      "scheme": "https",
+      "aborted": true
+    }
+  ],
+  "blocked_external_socket_attempts": [],
+  "provider_label_metadata": {
+    "8.8.8.8": {
+      "source_id": "ipinfo:lite",
+      "provider_id": null,
+      "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+      "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+      "provenance_status": "PROVIDER_REPORTED"
+    }
+  },
+  "failures": [],
+  "not_run": [],
+  "screenshots": [
+    "die07c_browser_intelligence.png (AI result card; sanitized)",
+    "die07c_browser_refresh.png (post-refresh AI result card; sanitized)",
+    "die07c_browser_foreign_denied.png (denial status; sanitized)"
+  ]
+}

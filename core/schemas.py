@@ -297,6 +297,13 @@ class DnsFactsSchema(BaseModel):
     source: str = "OFFLINE FIXTURE"
     dns_status: str = "unknown"
     observed_at: str | None = None
+    # DIE-07C: provider lineage must travel with any displayed provider value.
+    # Absent values stay null; no attribution is fabricated for native data.
+    provider_source: str | None = None
+    asn_basis: str | None = None
+    country_basis: str | None = None
+    license_ref: str | None = None
+    attribution: str | None = None
 
     @property
     def is_live(self) -> bool:

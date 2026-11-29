@@ -56,6 +56,11 @@ export interface DnsFactsDto {
   source: string;
   dns_status: string;
   observed_at: string | null;
+  provider_source?: string | null;
+  asn_basis?: string | null;
+  country_basis?: string | null;
+  license_ref?: string | null;
+  attribution?: string | null;
 }
 
 export interface OsintNewsItem {

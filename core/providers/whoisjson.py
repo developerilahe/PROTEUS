@@ -171,6 +171,10 @@ class BlockedError(AdapterError):
     """Refused before transport (policy, quota, rate, parameter)."""
 
 
+class DuplicateReservation(BlockedError):
+    """Another adapter/process already reserved this request; skip transport."""
+
+
 class EndpointBlocked(BlockedError):
     pass
 
@@ -1512,6 +1516,10 @@ class WhoisJsonFallbackAdapter:
         )
         reservation_id = getattr(reservation, "reservation_id", None)
         self._last_reservation_id = reservation_id
+        # DIE-07C: duplicate reservations are zero-debit and belong to an
+        # earlier transport. Never issue a second request.
+        if str(getattr(reservation, "reason_code", "")) == "duplicate_request":
+            raise DuplicateReservation("duplicate reservation; transport skipped")
         started = now
         remaining_header: Any = None
         try:
@@ -1679,6 +1687,7 @@ class WhoisJsonFallbackAdapter:
             AccountingUnavailable: (CollectionOutcome.BLOCKED_ACTIVATION,
                                     "DURABLE_QUOTA_UNAVAILABLE"),
             QuotaDenied: (CollectionOutcome.BLOCKED_QUOTA, "DURABLE_QUOTA_EXHAUSTED"),
+            DuplicateReservation: (CollectionOutcome.BLOCKED_QUOTA, "DUPLICATE_RESERVATION"),
         }
         try:
             result = self._fetch(

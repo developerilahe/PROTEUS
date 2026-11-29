@@ -2,6 +2,26 @@
 
 Status: proposed. No checkpoint after DIE-01 is authorized by this document. All later work requires owner approval and the promotion gates below.
 
+## 0. Authoritative consolidated sequence (2026-11-29; status-only correction)
+
+This section is authoritative for checkpoint order. The DIE-01…DIE-12 table in §2 and the earlier label mappings in `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md §§1–3` are retained as historical records; where labels conflict, the owner-specified sequence below applies.
+
+**Immediate order: DIE-07C → DIE-05C → DIE-06 → DIE-08 → DIE-09 → DIE-10 → DIE-11 → DIE-12 → DIE-13–16.**
+
+| Order | Checkpoint | Current status |
+|---|---|---|
+| 1 | DIE-07C | Operational closure documentation; live validation BLOCKED — 0 requests. See `docs/validation/DIE_07C_OPERATIONAL_CLOSURE_REPORT.md`. |
+| 2 | DIE-05C | Comparative independent discovery / source selection; no licensed source, independent labels or gated comparison. See `DIE_05C_RESUMPTION_HANDOFF.md`. |
+| 3 | DIE-06 | Production independent discovery/scheduling — DEFERRED; promotion gated on licensing (G3-B), independently labelled incremental coverage (G3-C) and measured equal-budget value (G4). |
+| 4 | DIE-08 | Visual/behavioural — not started. |
+| 5 | DIE-09 | Temporal evidence — not started. |
+| 6 | DIE-10 | Unified risk/calibration — not started. |
+| 7 | DIE-11 | Campaign — not started. |
+| 8 | DIE-12 | Continuous monitoring — not started. |
+| 9 | DIE-13–16 | Evidence-grounded AI → analyst lifecycle → reports/SOC → acceptance pilot — not started. |
+
+No empirical discovery gap (DIE-GAP-006/237/402/406/416), detection-effectiveness gap or promotion gate is closed by DIE-07C. DIE-07B status corrections are recorded in §3e; the DIE-05B Stage 1 correction in §3b is status-only and does not rewrite historical artifacts.
+
 ## 1. Principle
 
 Detection effectiveness and software correctness are separate properties. The sequence moves from evidence and measurement to experiments, then to production changes. No stronger product claim is permitted before its gate passes. **E** = experiment (tests/temporary harnesses, no production detection change, no provider activation). **P** = production (owner-approved).
@@ -45,7 +65,7 @@ No gate is passed or bypassed by this status record. Production discovery gaps r
 | Stage | Status | Gate | Evidence / boundary |
 |---|---|---|---|
 | DIE-05A (experimental engine) | **COMPLETE — experimental only** | G3-A experimental readiness; no empirical effectiveness claim | D0/D1/D2 synthetic demonstration, 11/11 mutations rejected; B2/B5 blocked, B7 controlled helper only |
-| DIE-05B Stage 1 (performance, integrity, bounded streaming/NRD adapter) | **IN PROGRESS** | G3-A acceptance **PENDING** final SHA, suite, `match`/`match_reference` equivalence and benchmark artifact | `DIE_05B_DISCOVERY_PERFORMANCE_REPORT.md`, `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md`, `docs/validation/DIE_05B_IMPLEMENTATION_REPORT.md`; no production wiring |
+| DIE-05B Stage 1 (performance, integrity, bounded streaming/NRD adapter) | **ENGINEERING READINESS PASS WITH LIMITATIONS — G3-A NOT PASSED** (status correction only) | Final SHA `6526d1fb373019d99c71358bf6b5f86021573a35`, recorded suites and 400/400 `match`/`match_reference` equivalence exist; licensed source and independent labels still required; 1M streaming INCOMPLETE at ~993 rec/s processed | `DIE_05B_DISCOVERY_PERFORMANCE_REPORT.md §7`, `DIE_05B_EXPERIMENT_INTEGRITY_REPORT.md`, `docs/validation/DIE_05B_IMPLEMENTATION_REPORT.md` (final results); historical PENDING wording preserved there; no production wiring |
 | DIE-05B Stage 2 (owner-authorized acquisition) | **BLOCKED — OWNER SOURCE ACQUISITION AUTHORIZATION REQUIRED** | G3-B source/licence approval not passed | Staged recommendation: free WhoisFreaks daily gTLD NRD sample first (one ≤10k snapshot, $0, 20–30 unseen brands, independent labels, 7-day raw retention); ICANN CZDS secondary only after Stage 1 scalability review. `DIE_05B_SOURCE_ACQUISITION_APPROVAL_PACKAGE.md`, `DIE_05B_REAL_OBSERVATION_PILOT_PROTOCOL.md`, `DIE_05B_REAL_OBSERVATION_RESULTS.md` |
 | DIE-05B Stage 3 / DIE-05C (comparative real-data evaluation and source selection) | **BOUNDED EXPERIMENTS COMPLETED — NOT GATED** | G3-C with independent labels not met | DNSniffer/WhoisJSON/IPinfo bounded experiments executed and committed at `82f914d8…`; 113 matcher-relevant candidates (not independently validated), 1,248 observed canonical hostnames, 0 overlap; D0/D1/D2 used different schedulers; precision/recall still `UNKNOWN`, never 0 |
 | DIE-06 (production discovery architecture) | **DEFERRED** | G4 equal-budget production improvement | Requires G3-C evidence; caps unchanged at 2,000 generated / 8 requests / 250 retained candidates |
@@ -95,10 +115,11 @@ No gate is passed or bypassed by this record. The owner-specified consolidated s
 
 | Item | Status | Boundary | Evidence |
 |---|---|---|---|
-| Durable restart-safe provider quota | **IMPLEMENTED — DEFAULT DISABLED** | Migration `0012_provider_accounting` + `core/provider_accounting.py` present; DB application NOT VERIFIED; no live request | `docs/architecture/DIE_07B_DURABLE_PROVIDER_ACCOUNTING.md §4.3` |
+| Durable restart-safe provider quota | **IMPLEMENTED — DEFAULT DISABLED; VERIFIED ON DISPOSABLE PG** | Migration `0012_provider_accounting` + `core/provider_accounting.py`; downgrade to 0011 then upgrade head, 9/9 DB tests and 46 combined DB tests; replica behaviour NOT MEASURED; no live request | `docs/intelligence/benchmarks/artifacts/die07b_validation.json`, `docs/validation/DIE_07C_OPERATIONAL_CLOSURE_REPORT.md §3` (corrects stale NOT VERIFIED wording) |
 | Progressive collection (DNS/RDAP/TLS) | **PARTIALLY REMEDIATED** | `ProgressivePolicy` + per-request `BudgetLedger` implemented, all opt-ins default-off; no measured effectiveness | `docs/intelligence/DIE_07B_OPERATIONAL_ENRICHMENT_REPORT.md §2` |
 | Adapter integration into resolver/evidence path | **IMPLEMENTED — DEFAULT DISABLED** | Injected callback and nine-condition activation gate; owner authorization and explicit enablement required; no live transport | `docs/intelligence/DIE_07B_OPERATIONAL_ENRICHMENT_REPORT.md §3` |
 | Provider governance / sink enforcement | **IMPLEMENTED — DEFAULT DISABLED** | Eleven downstream cells plus `enforce_sink`/`require_sink` call sites; provenance-based identity; external AI denied | `docs/security/DIE_07B_PROVIDER_SECURITY_VALIDATION.md §2` |
 | Live provider validation | **BLOCKED — 0 requests** | No owner authorization for an exact population; one consolidated approval request pending; no provider active | `docs/validation/DIE_07B_IMPLEMENTATION_REPORT.md §6` |
 | Empirical detection effectiveness / independent discovery licensing / evaluation gaps | **OPEN** | Not closed by DIE-07B; precision/recall UNKNOWN; G3-B/C/G4 not passed | `DIE_01_GAP_REGISTER.md` DIE-07B annotations |
-| Collection performance (DIE-07B runtime) | **MEASURED — CONTROLLED SYNTHETIC ONLY** | `die07b_performance.json`: synthetic fixtures, fixed latencies, 0 live requests; production timing/contention still NOT MEASURED; test/CI pending from parent | `docs/intelligence/DIE_07B_COLLECTION_PERFORMANCE_REPORT.md §4` |
+| Collection performance (DIE-07B runtime) | **MEASURED — CONTROLLED SYNTHETIC ONLY** | `die07b_performance.json`: 10 scenarios × 2 profiles, synthetic fixtures, fixed latencies, 0 live requests; production timing/contention still NOT MEASURED; clean post-fix DB measurements 9/9, 46, 2/2 + 1/1; no clean post-fix CI result recorded | `docs/validation/DIE_07C_OPERATIONAL_CLOSURE_REPORT.md §§2,4–5` (JSON authoritative; markdown timings stale) |
+| DIE-07C operational closure | **DOCUMENTATION CLOSED — NO GATE PASS** | Live validation BLOCKED — 0 requests; one consolidated approval request pending; empirical and independent-discovery gaps OPEN | `docs/validation/DIE_07C_OPERATIONAL_CLOSURE_REPORT.md`, `docs/security/DIE_07C_ACCOUNTING_AND_PROVIDER_SECURITY_REPORT.md` |

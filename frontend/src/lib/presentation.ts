@@ -535,7 +535,27 @@ export function buildIntelligenceCategories(finding: FindingDto): IntelligenceCa
     {
       key: 'source_provenance',
       label: 'Source provenance',
-      rows: observationRows(finding).map((text) => ({ label: 'Observation', value: text })),
+      rows: [
+        ...observationRows(finding).map((text) => ({ label: 'Observation', value: text })),
+        ...(() => {
+          const f = finding.facts as {
+            provider_source?: string | null;
+            license_ref?: string | null;
+            attribution?: string | null;
+          } | null | undefined;
+          const rows: Array<{ label: string; value: string }> = [];
+          if (f?.provider_source) {
+            rows.push({ label: 'Provider-reported source', value: f.provider_source });
+          }
+          if (f?.license_ref) {
+            rows.push({ label: 'Licence', value: f.license_ref });
+          }
+          if (f?.attribution) {
+            rows.push({ label: 'Attribution', value: f.attribution });
+          }
+          return rows;
+        })(),
+      ],
     },
     {
       key: 'collection_failures',
@@ -553,8 +573,15 @@ export function attributionNotice(finding: FindingDto): string | null {
     String(observation.upstream_source ?? '').toLowerCase(),
     String(observation.license_ref ?? '').toLowerCase(),
   ]);
+  const facts = finding.facts as { license_ref?: string | null; attribution?: string | null } | null | undefined;
+  sources.push(String(facts?.license_ref ?? '').toLowerCase());
   const notices: string[] = [];
-  if (sources.some((source) => source.includes('ipinfo') || source.includes('cc-by-sa'))) {
+  if (
+    facts?.attribution
+    && /cc by-sa 4\.0/i.test(facts.attribution)
+  ) {
+    notices.push('IPinfo Lite data: CC BY-SA 4.0 - attribution and share-alike apply.');
+  } else if (sources.some((source) => source.includes('ipinfo') || source.includes('cc-by-sa'))) {
     notices.push('IPinfo Lite data: CC BY-SA 4.0 — attribution and share-alike apply.');
   }
   if (sources.some((source) => source.includes('whoisjson'))) {

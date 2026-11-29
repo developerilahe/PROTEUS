@@ -221,12 +221,51 @@ def _build_provider_enricher(config: ProgressiveConfig):
         return None
 
 
+def _build_whoisjson_fallback(
+    config: ProgressiveConfig,
+    *,
+    organization_id: str | None = None,
+    investigation_id: str | None = None,
+):
+    """Construct the opt-in WHOIS registration fallback for one request.
+
+    Mirrors the IP provider seam: a flag, a non-empty owner authorization and a
+    durable quota decision are all required. The transport and accountant are
+    injected by the caller (controlled transports in tests, the durable backend
+    in production); a credential alone never activates an external request.
+    """
+    if not (
+        config.whoisjson_whois and config.authorized and config.quota_available()
+    ):
+        return None
+    try:
+        from core.providers.orchestration import WhoisJsonFallbackEnricher
+
+        return WhoisJsonFallbackEnricher(
+            enabled=True,
+            transport=getattr(app.state, "whoisjson_transport", None),
+            enable_live_transport=False,
+            environment=config.environment,
+            owner_authorization=config.owner_authorization,
+            accountant=getattr(app.state, "whoisjson_accountant", None),
+            database_url=getattr(app.state, "whoisjson_database_url", None),
+            organization_id=str(organization_id) if organization_id else None,
+            investigation_id=str(investigation_id) if investigation_id else None,
+            account_request_ceiling=getattr(app.state, "whoisjson_request_ceiling", None),
+        )
+    except Exception:  # noqa: BLE001 - missing/blocked credential stays inert
+        logger.warning("WHOISJSON fallback seam could not be configured; staying inert")
+        return None
+
+
 def _build_progressive_resolver(
     *,
     online: bool,
     cache: EnrichmentCache,
     eligibility: CollectionEligibility,
     budget: BudgetLedger | None = None,
+    organization_id: str | None = None,
+    investigation_id: str | None = None,
 ) -> DynamicResolver:
     """Single construction path shared by domain scans and URL inspection."""
     config = getattr(app.state, "progressive_config", None)
@@ -242,6 +281,9 @@ def _build_progressive_resolver(
         progressive_config=config,
         budget_ledger=budget if budget is not None else BudgetLedger(),
         eligibility=eligibility,
+        whoisjson_fallback=_build_whoisjson_fallback(
+            config, organization_id=organization_id, investigation_id=investigation_id
+        ),
     )
 
 
@@ -380,6 +422,30 @@ def _to_candidate_schema(c) -> CandidateSchema:
 def _to_dns_facts_schema(facts) -> DnsFactsSchema | None:
     if facts is None:
         return None
+    from core.enrichment.infrastructure import infrastructure_facts_view
+
+    view = infrastructure_facts_view(facts)
+    lineage: dict[str, Any] = {}
+    for labels in (getattr(facts, "provider_labels", None) or {}).values():
+        if not isinstance(labels, dict):
+            continue
+        provenance = labels.get("provenance") or {}
+        source = labels.get("source_id") or (
+            provenance.get("source_id") if isinstance(provenance, dict) else None
+        )
+        license_ref = labels.get("license_ref") or (
+            provenance.get("license_ref") if isinstance(provenance, dict) else None
+        )
+        attribution = labels.get("attribution") or (
+            provenance.get("attribution") if isinstance(provenance, dict) else None
+        )
+        if source or license_ref or attribution:
+            lineage = {
+                "provider_source": source,
+                "license_ref": license_ref,
+                "attribution": attribution,
+            }
+            break
     return DnsFactsSchema(
         a_records=list(facts.a_records),
         aaaa_records=list(facts.aaaa_records),
@@ -410,6 +476,11 @@ def _to_dns_facts_schema(facts) -> DnsFactsSchema | None:
         is_mail_enabled=facts.is_mail_enabled,
         dns_status=facts.dns_status,
         observed_at=facts.observed_at,
+        provider_source=lineage.get("provider_source") or view.get("provider_source"),
+        asn_basis=view.get("asn_basis"),
+        country_basis=view.get("country_basis"),
+        license_ref=lineage.get("license_ref") or view.get("license_ref"),
+        attribution=lineage.get("attribution") or view.get("attribution"),
     )
 
 
@@ -695,6 +766,8 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
             ),
         ),
         budget=BudgetLedger(),
+        organization_id=str(organization_id),
+        investigation_id=str(scan_id),
     )
     # CP9.1C-1: prioritize lexically relevant candidates before bounded
     # verification. Discovery priority is not a maliciousness score.
@@ -1382,6 +1455,8 @@ async def inspect_url(
             website_inspection_enabled=browser_service is not None,
         ),
         budget=BudgetLedger(),
+        organization_id=str(organization_id),
+        investigation_id=None,
     )
     evaluation_kwargs: dict[str, Any] = {
         "browser_service": browser_service, "resolver": url_resolver

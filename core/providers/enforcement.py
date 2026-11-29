@@ -348,6 +348,10 @@ def _provider_aliases(registry: ProviderPolicyRegistry | None) -> dict[str, str]
     aliases.update(
         {
             "ipinfo-lite-cc-by-sa-4.0": "ipinfo_lite",
+            # The in-process cache and projected facts use "ipinfo:lite" as the
+            # source token; without this alias a cached record whose licence
+            # reference was stripped would look like first-party data.
+            "ipinfo": "ipinfo_lite",
             "dnsniffer_public_research_api_v1": "dnsniffer",
         }
     )
@@ -618,6 +622,9 @@ _NESTED_KEYS = (
     "provider_provenance", "evidence_observations", "evidence", "observations",
     "candidate", "enrichment", "threat_assessment", "verification", "dna",
     "drift_data", "derived_from",
+    # Alternate serializations and historical/cache records can carry provider
+    # labels without the parent fact being labelled. They must be gated too.
+    "signals", "initial_signals", "past_ips",
 )
 
 
@@ -658,7 +665,10 @@ def _record_nodes(record: Any) -> list[tuple[Any, Any]]:
 def _normalized_node(node: Any, parent: Any) -> dict[str, Any]:
     """Copy only identity/lineage metadata; never copy generic values."""
     view: dict[str, Any] = {}
-    for key in _RAW_IDENTITY_KEYS:
+    # Provider-derived labels are lineage too: a transformed or historical
+    # record that kept a provider label but lost its licence reference must be
+    # recognized as provider data and denied as INCOMPLETE_LINEAGE.
+    for key in (*_RAW_IDENTITY_KEYS, *_PROVIDER_LABEL_KEYS):
         value = _read(node, key)
         if value in (None, ""):
             value = _read(parent, key) if parent is not None else None
@@ -742,9 +752,11 @@ def enforce_sink(
     Records without provider identity or provider-derived labels are ordinary
     first-party/fixture data and are not subject to provider licence checks.
     Any provider-bearing record is resolved independently from its licence
-    lineage; one denial blocks the whole sink. An absent runtime classification
-    is treated as a controlled local mode, while an *invalid* or explicitly
-    supplied classification fails closed.
+    lineage; one denial blocks the whole sink. An *invalid* classification
+    fails closed. With no classification at all an unclassified caller is
+    handled as customer-facing staging: it never inherits the experimental
+    (research-only) cells, while already-cleared commercial evidence stays
+    displayable with its attribution.
     """
     downstream = _coerce(DownstreamOperation, operation)
     if downstream is None:
@@ -770,7 +782,10 @@ def enforce_sink(
                 operation=downstream, policy_operation=policy_operation,
                 source="license_ref",
             )
-        mode = RuntimeMode.DEVELOPMENT
+        # No explicit marker: do not treat the caller as a research/development
+        # client. The strictest non-invalid classification applies so a missing
+        # config cannot unlock research-only collection or storage cells.
+        mode = RuntimeMode.STAGING
 
     conditions: list[str] = []
     providers: set[str] = set()
