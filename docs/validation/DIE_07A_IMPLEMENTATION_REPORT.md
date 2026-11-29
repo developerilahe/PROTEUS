@@ -52,6 +52,14 @@ Full backend suite (offline, credential-free, final integrated tree):
 discovery suites: **252 passed, 1 skipped**. Evaluation: **110 passed**.
 Frontend: **105 passed, 0 failed, 2 skipped** (107 total); lint 0; build 0.
 
+CI on the first integrated SHA found one real regression:
+`test_url_risk_api.py::test_signal_assembly_and_contract` expected the legacy
+live-facts country to survive the stricter projection. Fixed by retaining the
+legacy value with an explicit `country_basis="LEGACY_UNVERIFIED"` in
+`UrlInfrastructureSchema`, so compatibility is preserved without calling it a
+verified physical hosting location. Verified by direct invocation of the
+previously DB-skipped test.
+
 Final local/remote SHA and CI check IDs are recorded in the owner-facing
 response after push.
 

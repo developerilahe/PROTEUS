@@ -220,7 +220,17 @@ def _infrastructure_from(
     projection = project_infrastructure(
         getattr(enrichment, "infrastructure", ()) or (), facts=facts
     )
-    country_code = projection.country_code
+    # A collected registration/provider country takes precedence. For legacy
+    # live facts carrying only the ambiguous ``country`` field, preserve the
+    # value but mark its basis explicitly instead of silently presenting it as
+    # a verified physical hosting location.
+    country_code = projection.country_code or (
+        facts.country if _live(facts) else None
+    )
+    country_basis = (
+        "COLLECTED_PROJECTION" if projection.country_code else
+        "LEGACY_UNVERIFIED" if country_code else "NOT_COLLECTED"
+    )
     country_name = COUNTRY_INFO[country_code][0] if country_code in COUNTRY_INFO else None
 
     # Certificate issuer/SAN/validity are CT observations. No live TLS
@@ -236,6 +246,7 @@ def _infrastructure_from(
         asn_org=projection.asn_org,
         country_code=country_code,
         country_name=country_name,
+        country_basis=country_basis,
         region=None,
         netblock=projection.netblock,
         infra_role=None,

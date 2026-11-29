@@ -610,6 +610,9 @@ class UrlInfrastructureSchema(BaseModel):
     asn_org: str | None = None
     country_code: str | None = None
     country_name: str | None = None
+    # DIE-07A: a legacy live-facts country is retained for compatibility but
+    # is explicitly unverified; it is never a physical hosting location.
+    country_basis: str = "NOT_COLLECTED"
     region: str | None = None
     netblock: str | None = None
     infra_role: str | None = None
