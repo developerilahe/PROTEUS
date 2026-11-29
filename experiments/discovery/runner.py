@@ -468,7 +468,11 @@ STAGE_NAMES: tuple[str, ...] = (
 def frozen_generation_config() -> dict[str, Any]:
     """SHA/config of the frozen production generator actually invoked by D0."""
     source = Path(inspect.getsourcefile(_permutations) or "")
-    source_sha = hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else ""
+    # CRLF/LF checkout differences are not code differences.
+    source_sha = (
+        hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        if source.is_file() else ""
+    )
     return {
         "function": "core.permutations.generate",
         "module": "core.permutations",

@@ -512,7 +512,7 @@
     "module": "core.permutations",
     "rank_by_similarity": false,
     "signature": "(brand: 'str', max_candidates: 'int' = 2000, *, rank_by_similarity: 'bool' = False) -> 'list[Candidate]'",
-    "source_sha256": "1585ee6a45c22b7249daf11fbc441c0a2d9dae8bf78c8105bc1ac65310fdde4d",
+    "source_sha256": "9a8406ed77d6cde0aa9bd66d0190a4a52aa0dc55dc8358dbf3a3ecf601369cbb",
     "technique_candidate_cap": 250,
     "technique_count": 18,
     "techniques": [

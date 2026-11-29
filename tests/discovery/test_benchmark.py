@@ -37,7 +37,9 @@ def test_d0_calls_frozen_production_generator_not_a_four_name_list(artifact: dic
     assert generation["function"] == "core.permutations.generate"
     assert generation["module"] == "core.permutations"
     source = Path(inspect.getsourcefile(permutations) or "")
-    assert generation["source_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+    assert generation["source_sha256"] == hashlib.sha256(
+        source.read_bytes().replace(b"\r\n", b"\n")
+    ).hexdigest()
     assert generation["max_candidates_requested"] == b.PRODUCTION_GENERATION_CAP == 2000
     assert generation["global_candidate_cap"] == permutations.GLOBAL_CANDIDATE_CAP
     assert generation["rank_by_similarity"] is False
