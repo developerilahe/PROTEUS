@@ -42,6 +42,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { Link } from '../router.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
 import { DomainManagement } from '../organizations/DomainManagement.tsx';
+import { OrganizationAiSettings } from './OrganizationSettingsPage.tsx';
 
 function errorMessage(caught: unknown): string {
   if (caught instanceof AuthApiError) {
@@ -407,6 +408,11 @@ export function OrganizationsPage(): ReactNode {
               <DomainManagement
                 organizationId={activeOrganization.id}
                 canManage={activeRole === 'owner' || activeRole === 'admin'}
+              />
+              <OrganizationAiSettings
+                organizationId={activeOrganization.id}
+                canManage={activeRole === 'owner' || activeRole === 'admin'}
+                canAuthorize={activeRole === 'owner'}
               />
               <section className="org-panel">
                 <div className="org-panel-head">

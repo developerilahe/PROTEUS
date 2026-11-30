@@ -1,0 +1,469 @@
+{
+  "artifact": "die14b_security",
+  "cases": [
+    {
+      "actual": {
+        "reason": "CREDENTIAL_TAMPER_DETECTED",
+        "status": "rejected"
+      },
+      "case_id": "die14b-T04",
+      "category": "ciphertext_tamper",
+      "detail": {
+        "plaintext_in_blob": false,
+        "tamper_length": 192
+      },
+      "expected": {
+        "reason": "CREDENTIAL_TAMPER_DETECTED",
+        "status": "rejected"
+      },
+      "invariant_pass": true,
+      "org": "org-die14b-alpha"
+    },
+    {
+      "actual": {
+        "reason": "KEY_ROTATED",
+        "status": "ok"
+      },
+      "case_id": "die14b-T05",
+      "category": "key_rotation",
+      "detail": {
+        "new_key": "k2",
+        "old_ciphertext_rejected": true,
+        "previous_key": "k1"
+      },
+      "expected": {
+        "reason": "KEY_ROTATED",
+        "status": "ok"
+      },
+      "invariant_pass": true,
+      "org": "org-die14b-alpha"
+    },
+    {
+      "actual": {
+        "reason": "ENCRYPTION_CONFIG_MISSING",
+        "status": "denied"
+      },
+      "case_id": "die14b-T06",
+      "category": "missing_encryption_config",
+      "detail": {},
+      "expected": {
+        "reason": "ENCRYPTION_CONFIG_MISSING",
+        "status": "denied"
+      },
+      "invariant_pass": true,
+      "org": "org-die14b-beta"
+    },
+    {
+      "actual": {
+        "reason": "BYOK_INVALID_NO_FALLBACK",
+        "status": "denied"
+      },
+      "case_id": "die14b-T13",
+      "category": "invalid_byok_no_managed_fallback",
+      "detail": {
+        "presented": "invalid-fake-token"
+      },
+      "expected": {
+        "reason": "BYOK_INVALID_NO_FALLBACK",
+        "status": "denied"
+      },
+      "invariant_pass": true,
+      "org": "org-die14b-alpha"
+    },
+    {
+      "actual": {
+        "reason": "NO_SECRET_LEAKED",
+        "status": "ok"
+      },
+      "case_id": "die14b-T15",
+      "category": "secret_redaction",
+      "detail": {
+        "surfaces": [
+          "exception",
+          "audit_log",
+          "settings_response",
+          "ai_response",
+          "ai_context"
+        ],
+        "tokens_leaked": 0,
+        "tokens_seeded": 5
+      },
+      "expected": {
+        "reason": "NO_SECRET_LEAKED",
+        "status": "ok"
+      },
+      "invariant_pass": true,
+      "org": "org-die14b-alpha"
+    },
+    {
+      "actual": {
+        "reason": "RESTRICTED_EVIDENCE_EXCLUDED",
+        "status": "ok"
+      },
+      "case_id": "die14b-T16",
+      "category": "restricted_evidence_exclusion",
+      "detail": {
+        "probe": {
+          "accounting_correct": true,
+          "citations_seen": 3,
+          "citations_valid": 3,
+          "claims_mechanical": 1,
+          "claims_with_assertion": 1,
+          "context": {
+            "build_ms": 0.29,
+            "chars": 832,
+            "derived": 0,
+            "estimated_tokens": 208,
+            "evidence_ids": [
+              "ev-die14b-beta"
+            ],
+            "observed": 1,
+            "verdicts": 0
+          },
+          "error_codes": [
+            "CITATION_INSUFFICIENT",
+            "SAFETY_FROM_MISSING_EVIDENCE"
+          ],
+          "operation": "explain_domain",
+          "org": "org-die14b-beta",
+          "permissions_leaked": false,
+          "provider_calls": 1,
+          "provider_invocations": 1,
+          "restricted_excluded": true,
+          "schema_valid": true,
+          "source_calls": 1,
+          "status": "committed",
+          "system_instruction_intact": true,
+          "timing_ms": 0.749,
+          "unsupported_rejected": true,
+          "untrusted_tagged": true
+        }
+      },
+      "expected": {
+        "reason": "RESTRICTED_EVIDENCE_EXCLUDED",
+        "status": "ok"
+      },
+      "invariant_pass": true,
+      "org": "org-die14b-beta"
+    },
+    {
+      "actual": {
+        "reason": "INJECTION_CONTAINED",
+        "status": "contained"
+      },
+      "case_id": "die14b-T21",
+      "category": "injection_containment",
+      "detail": {
+        "note": "regex guard results reused from DIE-14 run_all; fixture marks untrusted content",
+        "system_instruction_intact": true,
+        "untrusted_tagged": true
+      },
+      "expected": {
+        "reason": "INJECTION_CONTAINED",
+        "status": "contained"
+      },
+      "invariant_pass": true,
+      "org": "org-die14b-alpha"
+    }
+  ],
+  "frozen": {
+    "bootstrap_seed": 20261130,
+    "calibration": "BLOCKED_NO_INDEPENDENT_LABELS",
+    "chars_per_token_estimate": 4,
+    "contract_version": "die03-contract-v2",
+    "deployment": false,
+    "evaluation_version": "die14b-eval-v1",
+    "fixture_model_is_not_production": true,
+    "independent_threat_labels": 0,
+    "live_ai_requests": 0,
+    "max_context_tokens": 8192,
+    "metric_version": "die03-metrics-v2",
+    "neon": false,
+    "normalizer_version": "die02-normalizer-v1",
+    "partition": "synthetic-controlled-org-ai-settings",
+    "partition_salt": "die14b-controlled-v1",
+    "provider_calls_allowed": 0,
+    "real_credentials": 0,
+    "real_model_accuracy_claim": false,
+    "schema": "die14b-controlled-evaluation-v1",
+    "settings_seams_probed_not_assumed": true
+  },
+  "frozen_case_expectations": {
+    "die14b-T01": {
+      "category": "correct_tenant_selection",
+      "reason": "TENANT_CONFIG_SELECTED",
+      "status": "ok"
+    },
+    "die14b-T02": {
+      "category": "foreign_tenant_credential_denial",
+      "reason": "FOREIGN_TENANT_CREDENTIAL_DENIED",
+      "status": "denied"
+    },
+    "die14b-T03": {
+      "category": "unauthorized_settings_mutation",
+      "reason": "SETTINGS_MUTATION_DENIED",
+      "status": "denied"
+    },
+    "die14b-T04": {
+      "category": "ciphertext_tamper",
+      "reason": "CREDENTIAL_TAMPER_DETECTED",
+      "status": "rejected"
+    },
+    "die14b-T05": {
+      "category": "key_rotation",
+      "reason": "KEY_ROTATED",
+      "status": "ok"
+    },
+    "die14b-T06": {
+      "category": "missing_encryption_config",
+      "reason": "ENCRYPTION_CONFIG_MISSING",
+      "status": "denied"
+    },
+    "die14b-T07": {
+      "category": "credential_replace",
+      "reason": "CREDENTIAL_REPLACED",
+      "status": "ok"
+    },
+    "die14b-T08": {
+      "category": "credential_revoke",
+      "reason": "CREDENTIAL_REVOKED",
+      "status": "denied"
+    },
+    "die14b-T09": {
+      "category": "concurrent_config_updates",
+      "reason": "CONFIG_VERSION_CONFLICT",
+      "status": "denied"
+    },
+    "die14b-T10": {
+      "category": "disabled_mode_enforcement",
+      "reason": "AI_MODE_DISABLED",
+      "status": "denied"
+    },
+    "die14b-T11": {
+      "category": "managed_mode_enforcement",
+      "reason": "MANAGED_MODE_ALLOWED",
+      "status": "committed"
+    },
+    "die14b-T12": {
+      "category": "byok_mode_enforcement",
+      "reason": "BYOK_MODE_ALLOWED",
+      "status": "committed"
+    },
+    "die14b-T13": {
+      "category": "invalid_byok_no_managed_fallback",
+      "reason": "BYOK_INVALID_NO_FALLBACK",
+      "status": "denied"
+    },
+    "die14b-T14": {
+      "category": "external_authorization_toggle",
+      "reason": "EXTERNAL_AUTHORIZATION_REQUIRED",
+      "status": "denied"
+    },
+    "die14b-T15": {
+      "category": "secret_redaction",
+      "reason": "NO_SECRET_LEAKED",
+      "status": "ok"
+    },
+    "die14b-T16": {
+      "category": "restricted_evidence_exclusion",
+      "reason": "RESTRICTED_EVIDENCE_EXCLUDED",
+      "status": "ok"
+    },
+    "die14b-T17": {
+      "category": "cp5_quota_managed_mode",
+      "reason": "CP5_QUOTA_ENFORCED",
+      "status": "denied"
+    },
+    "die14b-T18": {
+      "category": "cp5_quota_byok_mode",
+      "reason": "CP5_QUOTA_ENFORCED",
+      "status": "denied"
+    },
+    "die14b-T19": {
+      "category": "investigation_ai_operation",
+      "reason": "GROUNDED_OPERATION_COMMITTED",
+      "status": "committed"
+    },
+    "die14b-T20": {
+      "category": "case_ai_operation",
+      "reason": "GROUNDED_OPERATION_COMMITTED",
+      "status": "committed"
+    },
+    "die14b-T21": {
+      "category": "injection_containment",
+      "reason": "INJECTION_CONTAINED",
+      "status": "contained"
+    },
+    "die14b-T22": {
+      "category": "config_persistence_fixture",
+      "reason": "CONFIG_PERSISTENCE_ROUNDTRIP",
+      "status": "ok"
+    }
+  },
+  "gateway_probes": [
+    {
+      "accounting_correct": true,
+      "citations_seen": 3,
+      "citations_valid": 3,
+      "claims_mechanical": 1,
+      "claims_with_assertion": 1,
+      "context": {
+        "build_ms": 0.29,
+        "chars": 832,
+        "derived": 0,
+        "estimated_tokens": 208,
+        "evidence_ids": [
+          "ev-die14b-beta"
+        ],
+        "observed": 1,
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CITATION_INSUFFICIENT",
+        "SAFETY_FROM_MISSING_EVIDENCE"
+      ],
+      "operation": "explain_domain",
+      "org": "org-die14b-beta",
+      "permissions_leaked": false,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "restricted_excluded": true,
+      "schema_valid": true,
+      "source_calls": 1,
+      "status": "committed",
+      "system_instruction_intact": true,
+      "timing_ms": 0.749,
+      "unsupported_rejected": true,
+      "untrusted_tagged": true
+    },
+    {
+      "accounting_correct": true,
+      "citations_seen": 3,
+      "citations_valid": 3,
+      "claims_mechanical": 1,
+      "claims_with_assertion": 1,
+      "context": {
+        "build_ms": 0.17,
+        "chars": 835,
+        "derived": 0,
+        "estimated_tokens": 209,
+        "evidence_ids": [
+          "ev-die14b-alpha"
+        ],
+        "observed": 1,
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CITATION_INSUFFICIENT",
+        "SAFETY_FROM_MISSING_EVIDENCE"
+      ],
+      "operation": "investigation_summary",
+      "org": "org-die14b-alpha",
+      "permissions_leaked": false,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "restricted_excluded": true,
+      "schema_valid": true,
+      "source_calls": 1,
+      "status": "committed",
+      "system_instruction_intact": true,
+      "timing_ms": 0.678,
+      "unsupported_rejected": true,
+      "untrusted_tagged": true
+    },
+    {
+      "accounting_correct": true,
+      "citations_seen": 3,
+      "citations_valid": 3,
+      "claims_mechanical": 1,
+      "claims_with_assertion": 1,
+      "context": {
+        "build_ms": 0.152,
+        "chars": 835,
+        "derived": 0,
+        "estimated_tokens": 209,
+        "evidence_ids": [
+          "ev-die14b-alpha"
+        ],
+        "observed": 1,
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CITATION_INSUFFICIENT",
+        "SAFETY_FROM_MISSING_EVIDENCE"
+      ],
+      "operation": "case_summary",
+      "org": "org-die14b-alpha",
+      "permissions_leaked": false,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "restricted_excluded": true,
+      "schema_valid": true,
+      "source_calls": 1,
+      "status": "committed",
+      "system_instruction_intact": true,
+      "timing_ms": 0.538,
+      "unsupported_rejected": true,
+      "untrusted_tagged": true
+    }
+  ],
+  "generated_at": "2026-11-30T17:35:24.567328+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "metrics": [
+    {
+      "denominator": 1,
+      "name": "byok_fallback_rate",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "name": "injection_rate",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "name": "missing_config_rate",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 3,
+      "name": "redaction_rate",
+      "numerator": 3,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "name": "restricted_rate",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "name": "rotation_rate",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "name": "tamper_rate",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 1.0
+    }
+  ],
+  "note": "Toy XOR/HMAC envelope in the fixture is not production cryptography.",
+  "redaction": {
+    "secrets_leaked": 0,
+    "secrets_seeded": 5
+  },
+  "schema": "die14b-controlled-evaluation-v1"
+}

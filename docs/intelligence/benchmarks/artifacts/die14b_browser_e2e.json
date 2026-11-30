@@ -1,0 +1,37 @@
+{
+  "artifact": "die14b_browser_e2e",
+  "label": "SYNTHETIC_CONTROLLED",
+  "browser": "Firefox via firefox-devtools",
+  "application": "real FastAPI and React/Vite on 127.0.0.1 loopback",
+  "database": "db_safety-verified disposable PostgreSQL 127.0.0.1:55434/proteus",
+  "live_ai_requests": 0,
+  "managed_provider_enabled": false,
+  "real_credentials": 0,
+  "checks": [
+    {
+      "name": "authenticated_owner_settings_default_disabled",
+      "status": "PASS",
+      "evidence": "Firefox Organizations page displayed Disabled and AI requests stopped on first load"
+    },
+    {
+      "name": "owner_byok_configuration",
+      "status": "PASS",
+      "evidence": "Owner used real mode dropdown, server allowlist and authorization checkbox; save displayed BYOK_NOT_CONFIGURED before adding a credential"
+    },
+    {
+      "name": "write_only_credential",
+      "status": "PASS",
+      "evidence": "Owner submitted a fake local credential; Firefox displayed AI AVAILABLE and Replace/Revoke controls. document.body.innerText did not contain the submitted fake value and no password input retained a value"
+    },
+    {
+      "name": "backend_process_restart_persistence",
+      "status": "PASS",
+      "evidence": "Backend PID 10940 stopped, PID 7456 started with the same local settings, then Firefox reloaded Organizations and displayed BYOK, gemini, gemini-3.1-flash-lite, AI AVAILABLE, and Replace/Revoke controls"
+    }
+  ],
+  "not_measured": [
+    "No live provider credential verification or live AI request",
+    "Firefox UI credential revocation after restart was not established; the authenticated API route and database revocation tests cover that operation separately",
+    "No real-model accuracy, calibration or product effectiveness"
+  ]
+}

@@ -43,3 +43,24 @@ class AiSettings:
         ):
             raise ValueError("Invalid AI timing budget (must fit the shipped 28 second abort)")
         return settings
+
+
+# DIE-14B server allow-lists. These are the only provider/model identifiers the
+# organization configuration backend may approve; they are not tenant-writable.
+ORG_AI_PROVIDERS: frozenset[str] = frozenset({"gemini"})
+ORG_AI_APPROVED_MODELS: frozenset[str] = frozenset({
+    "gemini-4-hydrogen", "gemini-3.1-flash-lite",
+})
+ORG_AI_MODES: frozenset[str] = frozenset({"DISABLED", "MANAGED", "BYOK"})
+
+
+def is_supported_provider(provider_id: object) -> bool:
+    return isinstance(provider_id, str) and provider_id.strip().lower() in ORG_AI_PROVIDERS
+
+
+def is_approved_model(model_id: object) -> bool:
+    return isinstance(model_id, str) and model_id.strip() in ORG_AI_APPROVED_MODELS
+
+
+def is_supported_mode(mode: object) -> bool:
+    return isinstance(mode, str) and mode.strip() in ORG_AI_MODES

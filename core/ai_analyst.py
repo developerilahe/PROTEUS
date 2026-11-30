@@ -26,6 +26,8 @@ from typing import Any, Mapping, TYPE_CHECKING
 
 from core.ai_config import AiSettings
 from core.ai_provider import ProviderReply, ProviderUsage
+from core.org_ai import OrgAiResolver
+from persistence.org_ai_store import OrgAiStore
 from core.ai_validation import ValidationContext, validate_response
 from core.enrichment.infrastructure import infrastructure_facts_view
 from core.providers.enforcement import DownstreamOperation, require_sink
@@ -644,8 +646,9 @@ def _generate_once(
     prompt: str,
     *,
     json_mode: bool,
+    api_key: str | None = None,
 ) -> ProviderReply:
-    key = _api_key()
+    key = api_key if api_key is not None else _api_key()
     timeout = AiSettings.from_env().attempt_timeout_seconds
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -675,8 +678,7 @@ def _generate_once(
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = response.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace")[:400]
-        raise AiUpstreamError(exc.code, detail) from exc
+        raise AiUpstreamError(exc.code, "provider request rejected") from None
     except urllib.error.URLError as exc:
         raise AiUpstreamError(502, "provider connection lost", uncertain=True) from exc
     except (TimeoutError, OSError) as exc:
@@ -711,19 +713,45 @@ async def _generate(
     ledger: UsageLedger | None = None,
 ) -> tuple[str, str, str]:
     settings = AiSettings.from_env()
-    try:
-        _api_key()
-    except AiConfigurationError:
-        if ledger is not None:
+    resolver = None
+    selected = None
+    if ledger is not None and getattr(ledger, "org_ai_required", False):
+        resolver = OrgAiResolver(store=OrgAiStore(ledger.manager))
+        try:
+            selected = await resolver.resolve(
+                ledger.organization_id, db=ledger.tenant.db,
+                actor_id=ledger.user_id,
+            )
+        except Exception:
             await ledger.pre_provider("not_configured")
-        raise
-    primary = _env("PROTEUS_AI_MODEL", DEFAULT_MODEL)
-    fallback = _env("PROTEUS_AI_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL)
-    models = [primary]
-    if settings.max_attempts > 1 and fallback != primary:
-        models.append(fallback)
+            raise AiConfigurationError("Organization AI unavailable") from None
+        models = [selected.model_id]
+    else:
+        try:
+            _api_key()
+        except AiConfigurationError:
+            if ledger is not None:
+                await ledger.pre_provider("not_configured")
+            raise
+        primary = _env("PROTEUS_AI_MODEL", DEFAULT_MODEL)
+        fallback = _env("PROTEUS_AI_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL)
+        models = [primary]
+        if settings.max_attempts > 1 and fallback != primary:
+            models.append(fallback)
     deadline = time.monotonic() + settings.logical_deadline_seconds
     for index, model in enumerate(models):
+        if resolver is not None:
+            try:
+                selected = await resolver.resolve(
+                    ledger.organization_id, db=ledger.tenant.db,
+                    actor_id=ledger.user_id,
+                )
+                if selected.model_id != model:
+                    raise AiConfigurationError("Organization AI configuration changed")
+            except Exception:
+                await ledger.pre_provider("not_configured")
+                raise AiConfigurationError("Organization AI unavailable") from None
+            ledger.ai_selection = selected.safe_metadata()
         attempt = await ledger.start_attempt(AI_PROVIDER, model) if ledger is not None else None
         try:
             # Cancelling the wait does not prove a worker-thread request stopped.
@@ -731,8 +759,11 @@ async def _generate(
             async with asyncio.timeout(min(
                 settings.attempt_timeout_seconds, max(0, deadline - time.monotonic())
             )):
+                provider_kwargs = {"json_mode": json_mode}
+                if selected is not None and selected.mode == "BYOK":
+                    provider_kwargs["api_key"] = selected.credential
                 reply = await asyncio.to_thread(
-                    _generate_once, model, system_instruction, prompt, json_mode=json_mode
+                    _generate_once, model, system_instruction, prompt, **provider_kwargs
                 )
             if attempt is not None:
                 # Record observed completion before fallback/finalization work.

@@ -659,6 +659,7 @@ def test_die14_real_browser_application_e2e() -> None:
             env.pop(key)
     env.update({
         "GEMINI_API_KEY": "die14-local-fixture-key-not-a-real-key",
+        "PROTEUS_ORG_AI_MANAGED_ENABLED": "true",
         "PROTEUS_AI_RATE_LIMIT": "100",
         "PROTEUS_AI_RATE_LIMIT_OPERATIONS": "100",
         "PROTEUS_INSPECTION_FIXTURE": str(inspection_path),
@@ -698,6 +699,12 @@ def test_die14_real_browser_application_e2e() -> None:
 
         owner = wf.client(base)
         owner_org = wf.login(owner, base, owner_email)
+        enabled = owner.patch(base + f"/api/organizations/{owner_org}/ai/settings",
+                              json={"mode": "MANAGED", "provider": "gemini",
+                                    "model": "gemini-4-hydrogen",
+                                    "external_ai_authorized": True, "version": 0},
+                              timeout=30)
+        assert enabled.status_code == 200, enabled.text[:300]
         _check(state, "authenticated_tenant_scoped_api", "PASS",
                f"organization prefix={owner_org[:8]}")
         _step(state, "authenticated_tenant_scope", "PASS", "real login + org header")

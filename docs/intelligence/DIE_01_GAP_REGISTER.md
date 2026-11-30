@@ -443,3 +443,18 @@ Status-only update following DIE-14 analyst case lifecycle/case-management work.
 | DIE-GAP-400, 414, 415, 301, 401, 006, 237, 402, 406, 416 | **OPEN / UNCHANGED** | Controlled fixtures prove application behavior only; 0 independent threat labels, precision/recall `UNKNOWN` (never 0), calibration BLOCKED, no real-world analyst productivity or continuous-protection effectiveness claim. `NO_THREAT_VERDICT` is not benign. |
 
 Evidence: `docs/validation/DIE_14_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die14_*.json` (`die14_closure.json`, `die14_controlled_evaluation.json`, `die14_modeb_reconciliation.json`, `die14_browser_e2e.json`, `die14_performance.json`, `die14_prompt_injection.json`, `die14_context_validation.json`).
+
+## DIE-14B annotation (status-only; organization AI control, no gate pass)
+
+DIE-14B closes the controlled relationship response-type mismatch and adds
+default-disabled organization-level `MANAGED`/`BYOK` settings, tenant-bound
+authenticated credential encryption, rotation/revocation, and a write-only UI.
+Managed access additionally needs an explicit server opt-in; BYOK does not
+fall back to a managed key. CP5 quotas/accounting, evidence restrictions and
+advisory-only outputs remain in force. Verification and its remaining gates
+are recorded in `docs/validation/DIE_14B_IMPLEMENTATION_REPORT.md`.
+Earlier annotations and gap statuses are preserved: G3-B/C/G4 remain
+**NOT PASSED**, DIE-06 promotion **DEFERRED**, and real-model quality,
+real-world analyst outcomes, notification delivery and independent threat
+labels remain **NOT MEASURED / OPEN**. Next work remains DIE-15 → DIE-16;
+no live provider request, shared Neon migration or deployment is authorized.

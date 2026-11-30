@@ -165,6 +165,7 @@ from core.cases.service import CaseService
 from core.ratelimit import SharedRateLimiter, SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
 from core.ai_config import AiSettings
+from core.org_ai.routes import router as organization_ai_router
 from core.ai_quota_config import QuotaSettings
 from persistence.ai_deps import get_ai_ledger
 from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger
@@ -216,6 +217,7 @@ def _independent_compromise(assessment: dict[str, Any]) -> bool:
 app = FastAPI(title="PROTEUS - Threat Intel")
 app.add_middleware(BodySizeLimitMiddleware, limits=AI_BODY_LIMITS)
 app.include_router(auth_router)
+app.include_router(organization_ai_router)
 app.include_router(tenancy_router)
 app.include_router(persistence_router)
 app.include_router(preferences_router)

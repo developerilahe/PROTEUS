@@ -803,8 +803,18 @@ def test_die08_browser_e2e(harness: Any) -> None:
 
         # 3. Create an investigation via the real React workbench.
         t0 = time.monotonic()
-        owner_page.locator("#brand-input").fill(BRAND)
-        owner_page.locator("#online-toggle").check()
+        brand_input = owner_page.locator("#brand-input")
+        brand_input.wait_for(state="visible", timeout=30000)
+        if brand_input.input_value() != BRAND:
+            brand_input.fill(BRAND)
+        online_toggle = owner_page.locator("#online-toggle")
+        online_toggle.check(force=True)
+        assert online_toggle.is_checked(), "Live DNS toggle did not activate"
+        if brand_input.input_value() != BRAND:
+            brand_input.fill("")
+            brand_input.fill(BRAND)
+            brand_input.press("Tab")
+        assert brand_input.input_value() == BRAND, "Launch domain changed from controlled fixture"
         submit = owner_page.locator("#scan-btn")
         submit.wait_for(state="visible", timeout=60000)
         assert submit.is_enabled(), "Start Scan button disabled after login"

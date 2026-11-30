@@ -54,9 +54,10 @@ import die09c_workflow as wf  # type: ignore
 
 PYTHON = Path(r"C:\Users\hm\AppData\Local\Temp\opencode\cp5-audit-reports\ci2-clean-venv\Scripts\python.exe")
 TEMP_ROOT = Path(r"C:\Users\hm\AppData\Local\Temp\opencode")
-ARTIFACT = ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts" / "die14_closure.json"
-SCHEMA = "die14-closure-v1"
+ARTIFACT = ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts" / "die14b_relationship_correction.json"
+SCHEMA = "die14b-relationship-correction-v1"
 LABEL = "SYNTHETIC_CONTROLLED"
+BASELINE_COMMIT = "60efa37f53bf2358b805ee571f39cb2040d7bb39"
 BASELINE_SHA256 = "73c46d48"
 DIE13_ARTIFACT = ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts" / "die13_closure.json"
 RUN_ID = uuid.uuid4().hex[:12]
@@ -253,6 +254,79 @@ def _dns_fixture(path: Path, groups: dict[str, str], cdn_asn: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def _provider_fixture_source(log_path: Path) -> str:
+    """Self-contained offline Gemini stub so no AI request leaves loopback.
+
+    Only the controlled provider host is accepted; every other URL is blocked
+    and logged, and claims cite only ids from the server's evidence context.
+    """
+    source = '''
+import json as _json
+import urllib.request as _urlrequest
+_LOG = __LOG_PATH__
+
+def _record(entry):
+    try:
+        with open(_LOG, "a", encoding="utf-8") as handle:
+            handle.write(_json.dumps(entry, sort_keys=True) + "\\n")
+    except Exception:
+        pass
+
+class _Response:
+    def __init__(self, data):
+        self._data = data
+    def read(self):
+        return self._data
+    def __enter__(self):
+        return self
+    def __exit__(self, *args):
+        return None
+
+def _reply(request, *args, **kwargs):
+    url = getattr(request, "full_url", str(request))
+    if "generativelanguage.googleapis.com" not in url:
+        _record({"event": "blocked_url", "host": url[:120]})
+        raise _urlrequest.URLError("DIE-14B provider fixture: external URL blocked")
+    body = _json.loads(request.data.decode("utf-8"))
+    prompt = body["contents"][0]["parts"][0]["text"]
+    evidence_id = ""
+    if "<evidence_context>" in prompt:
+        try:
+            section = _json.loads(prompt.split("<evidence_context>", 1)[1]
+                                  .split("</evidence_context>", 1)[0])
+            for key in ("observed_facts", "derived_associations", "verdicts"):
+                for item in section.get(key) or []:
+                    if item.get("evidence_id"):
+                        evidence_id = str(item["evidence_id"])
+                        break
+                if evidence_id:
+                    break
+        except Exception:
+            evidence_id = ""
+    claims = ([{"text": "Controlled stored evidence was supplied.",
+                "support_ids": [evidence_id], "basis": "observed"}] if evidence_id else [])
+    payload = {
+        "in_scope": True,
+        "summary": "Controlled fixture relationship explanation from server evidence.",
+        "answer": "Controlled relationship explanation grounded in server-supplied associations.",
+        "claims": claims,
+        "unsupported_claims": [],
+    }
+    _record({"event": "provider_fixture", "prompt_chars": len(prompt),
+             "evidence_context_supplied": "<evidence_context>" in prompt})
+    raw = _json.dumps({
+        "candidates": [{"content": {"parts": [{"text": _json.dumps(payload)}]}}],
+        "usageMetadata": {"promptTokenCount": 12, "candidatesTokenCount": 24,
+                          "totalTokenCount": 36},
+        "responseId": "die14b-fixture-response",
+    })
+    return _Response(raw.encode("utf-8"))
+
+_urlrequest.urlopen = _reply
+'''
+    return source.replace("__LOG_PATH__", repr(str(log_path)))
+
+
 def _envelopes(results: dict[str, Any], graph: dict[str, Any],
                clusters: dict[str, Any]) -> list[dict[str, Any]]:
     keys = {
@@ -325,32 +399,23 @@ def run_relationship_track(identity: dict[str, Any] | None) -> dict[str, Any]:
         {domain: fixture_url + "/v1.html" for domain in groups}), encoding="utf-8")
     sitecustom = run_dir / "sitecustom"
     sitecustom.mkdir(exist_ok=True)
-    # The baseline response model declares source/target as dict-or-ref but the
-    # graph service projects them as strings, so a real populated read-back is
-    # rejected by Pydantic. Widen only the model in this disposable backend
-    # process via the existing sitecustomize seam; no product file is changed
-    # and every returned edge is still a real committed row.
-    shim = (
-        "\ntry:\n"
-        "    from core import schemas as _schemas\n"
-        "    _fields = _schemas.RelationshipEdgeRecord.model_fields\n"
-        "    for _name in ('source_entity', 'target_entity'):\n"
-        "        _schemas.RelationshipEdgeRecord.__annotations__[_name] = str | dict | None\n"
-        "        _fields[_name].annotation = str | dict | None\n"
-        "    _schemas.RelationshipEdgeRecord.model_rebuild(force=True)\n"
-        "    _schemas.RelationshipGraphResponse.model_rebuild(force=True)\n"
-        "    _schemas.RelationshipListResponse.model_rebuild(force=True)\n"
-        "except Exception:\n"
-        "    pass\n"
-    )
+    # No schema shim: the shipped RelationshipEdgeRecord now accepts the string
+    # projection used by persistence.service.list_graph_edges while retaining
+    # dict/ref/None forms. Only transport fixtures are injected into this
+    # disposable backend; every returned edge is still a real committed row.
+    provider_log = run_dir / "provider_fixture.jsonl"
     (sitecustom / "sitecustomize.py").write_text(
-        wf.sitecustomize_source(dns_path) + shim, encoding="utf-8")
+        wf.sitecustomize_source(dns_path)
+        + _provider_fixture_source(provider_log), encoding="utf-8")
 
     backend_port, frontend_port = wf.free_port(), wf.free_port()
     base = f"http://127.0.0.1:{backend_port}"
     frontend = f"http://127.0.0.1:{frontend_port}"
     env = wf.server_env(frontend, run_dir / "artifacts", api_url=base)
     env.update({
+        # The transport fixture below intercepts all provider calls; this is
+        # deliberately not a real credential and never authorizes live traffic.
+        "GEMINI_API_KEY": "die14b-local-fixture-key-not-real",
         "PROTEUS_INSPECTION_FIXTURE": str(inspection_path),
         "PROTEUS_INSPECTION_FIXTURE_ENABLED": "1",
         "DIE09C_DNS_FIXTURE": str(dns_path),
@@ -705,7 +770,9 @@ def run_relationship_track(identity: dict[str, Any] | None) -> dict[str, Any]:
             "stable_cluster_ids": stable_ids,
             "engine_stable_cluster_ids": list(waves.get("stable_cluster_ids") or []),
             "readback_status": readback_status,
-            "http_readback_compatibility_shim": True,
+            "http_readback_compatibility_shim": False,
+            "schema_widened_in_production": True,
+            "ai_operations": evidence.get("ai_operations") or {},
             "edge_count": sum(len(item.get("edges", [])) for item in envelopes),
             "evidence_rows": sum(len(item.get("evidence", [])) for item in envelopes),
         }
@@ -728,11 +795,6 @@ def run_relationship_track(identity: dict[str, Any] | None) -> dict[str, Any]:
                json.dumps({"api": ri, "persisted": persisted}, default=str)[:700],
                "authenticated graph read-back returned 0 edges/nodes despite "
                f"{persisted.get('relationship_edges', 0)} committed rows")
-        record("relationship_explanation",
-               any(item.get("explanation") for item in graph_items)
-               or any(item.get("explanation") for item in associations),
-               json.dumps(graph_items[:1] or associations[:1], default=str)[:600],
-               "no explanation on any read-back edge")
         record("evidence_references",
                int(persisted.get("relationship_evidence", 0)) > 0,
                json.dumps(persisted, default=str)[:500],
@@ -793,6 +855,55 @@ def run_relationship_track(identity: dict[str, Any] | None) -> dict[str, Any]:
             "findings_stable": True,
             "application_restart": "covered_in_track_C",
         }
+        # Verify AI relationship explanations through the real authenticated
+        # /api/ai/operations route. The provider is a self-contained loopback
+        # fixture, so no live AI request can leave this process; the server
+        # still builds the context from the committed relationship rows.
+        try:
+            operation_reply = owner.post(
+                base + "/api/ai/operations",
+                json={"operation": "relationship_explanation",
+                      "entity": "acmecorp-login.com"},
+                timeout=60)
+            op_payload = operation_reply.json() if operation_reply.status_code < 400 else {}
+            op_context = op_payload.get("evidence_context") or {}
+            provider_entries = [
+                json.loads(line) for line in provider_log.read_text(encoding="utf-8").splitlines()
+                if line.strip()] if provider_log.is_file() else []
+            evidence["ai_operations"] = {
+                "status": operation_reply.status_code,
+                "error_detail": operation_reply.text[:300] if operation_reply.status_code >= 400 else "",
+                "operation": op_payload.get("operation"),
+                "in_scope": op_payload.get("in_scope"),
+                "summary": str(op_payload.get("summary") or "")[:200],
+                "sections": sorted(key for key in (
+                    "observed_facts", "derived_associations", "verdicts", "relationships",
+                    "unavailable") if op_context.get(key)),
+                "derived_associations": len(op_context.get("derived_associations") or []),
+                "relationship_sections": len(op_context.get("relationships") or []),
+                "claims": len(op_payload.get("claims") or []),
+                "unsupported_claims": len(op_payload.get("unsupported_claims") or []),
+                "provider_fixture_calls": sum(1 for item in provider_entries
+                                              if item.get("event") == "provider_fixture"),
+                "blocked_external_urls": sum(1 for item in provider_entries
+                                             if item.get("event") == "blocked_url"),
+                "live_provider_requests": 0,
+            }
+        except Exception as exc:  # noqa: BLE001 - honest UNAVAILABLE evidence
+            evidence["ai_operations"] = {
+                "unavailable": f"{type(exc).__name__}: {str(exc)[:400]}"}
+        ai_ops = evidence["ai_operations"]
+        record("relationship_explanation",
+               (any(item.get("explanation") for item in graph_items)
+                or any(item.get("explanation") for item in associations))
+               and ai_ops.get("status") == 200
+               and bool(ai_ops.get("sections"))
+               and ai_ops.get("provider_fixture_calls", 0) > 0
+               and ai_ops.get("blocked_external_urls", 0) == 0,
+               json.dumps({"edge": (graph_items[:1] or associations[:1]),
+                           "ai_operations": ai_ops}, default=str)[:800],
+               "no explanation on any read-back edge or no grounded AI "
+               "relationship explanation via /api/ai/operations")
     except Exception as exc:  # noqa: BLE001 - blockers, never a fabricated PASS
         evidence["execution_blocker"] = f"{type(exc).__name__}: {str(exc)[:900]}"
         for item in checks:
@@ -1680,7 +1791,7 @@ def run_core_regression_track() -> dict[str, Any]:
             cases[case.attrib.get("name", "")] = outcome
     passed = sum(1 for value in cases.values() if value == "PASSED")
     return {
-        "status": "PASS" if returncode == 0 and passed == 4 else "UNAVAILABLE",
+        "status": "PASS" if returncode == 0 and passed == 6 else "UNAVAILABLE",
         "tests_discovered": len(cases), "tests_passed": passed, "returncode": returncode,
         "summary_line": next((line for line in out.getvalue().splitlines()
                               if " passed" in line), ""),
@@ -1707,29 +1818,41 @@ def main() -> int:
                 os.environ[key] = value
 
     artifact = {
-        "artifact": "die14_closure",
+        "artifact": "die14b_relationship_correction",
         "schema_version": SCHEMA,
         "label": LABEL,
         "generated_at": _now(),
         "started_at": started,
         "run_id": RUN_ID,
-        "baseline_commit": BASELINE_SHA256,
+        "baseline_commit": BASELINE_COMMIT,
+        "prior_baseline_sha256_prefix": BASELINE_SHA256,
         "resolution_of": {
             "die13_unavailable": [
                 "related_entity_display", "historical_cluster_update",
                 "stable_identity_version", "investigation_execution",
             ],
+            "die14_test_only_shim": (
+                "RelationshipEdgeRecord.source_entity/target_entity now accept "
+                "str | dict | RelationshipEntityRef | None in the shipped schema; "
+                "the sitecustomize widening shim was removed from this harness."
+            ),
         },
         "scope": {
-            "purpose": "DIE-14 mandatory preflight B/C closure on DIE-13 baseline",
-            "production_code_changed": 0,
+            "purpose": "DIE-14B production schema correction and closure re-run on baseline 60efa37f",
+            "production_code_changed": 2,
             "changed_owned_files": [
+                "core/schemas.py",
+                "frontend/src/types/proteus-api.ts",
                 "scripts/eval/die14_closure.py",
                 "tests/test_die14_closure.py",
-                "docs/intelligence/benchmarks/artifacts/die14_closure.json",
+                "docs/intelligence/benchmarks/artifacts/die14b_relationship_correction.json",
             ],
             "commit_or_push": False,
             "public_scheduler_execution_endpoint_added": False,
+            "historical_artifacts_rewritten": False,
+            "no_live_provider": True,
+            "no_neon": True,
+            "no_deployment": True,
             "not_proved": ["production deployment", "live provider requests",
                            "empirical precision/recall", "independent threat labels"],
         },

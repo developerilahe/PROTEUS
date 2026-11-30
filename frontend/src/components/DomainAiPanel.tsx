@@ -6,6 +6,16 @@ import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
 import {
+  ORG_AI_ENDPOINTS,
+  ORG_AI_MODE_NOTICE,
+  isAiRequestAllowed,
+  normalizeOrgAiSettings,
+  orgAiStateCode,
+  orgAiStateSummary,
+  orgAiStatusNotice,
+  type OrgAiStateSummary,
+} from '../lib/orgAi.ts';
+import {
   AI_CONTEXT_QUESTIONS,
   DIE10_ASSESSMENT_SCOPE_NOTE,
   DIE10_SHADOW_LABEL,
@@ -121,6 +131,7 @@ export function DomainAiPanel({
   const [error, setError] = useState<string | null>(null);
   const [aiStateInput, setAiStateInput] = useState<AiStateInput | null>(null);
   const [reportDraft, setReportDraft] = useState<string>('');
+  const [orgAiState, setOrgAiState] = useState<OrgAiStateSummary | null>(null);
   const [, setStoreTick] = useState<number>(0);
   const activeDomainRef = useRef<string>(cacheKey);
   activeDomainRef.current = cacheKey;
@@ -142,6 +153,39 @@ export function DomainAiPanel({
     if (reportDraftRequestNonce > 0) setReportDraftOpen(true);
   }, [reportDraftRequestNonce]);
 
+  // DIE-14B: the analyst panel reflects the organization's selected AI mode
+  // and availability. No secret is read here; only safe server readback.
+  useEffect(() => {
+    let active = true;
+    setOrgAiState(null);
+    if (!organizationId) {
+      setOrgAiState(orgAiStateSummary(null));
+      return () => {
+        active = false;
+      };
+    }
+    const controller = new AbortController();
+    apiFetch(ORG_AI_ENDPOINTS.settings(organizationId), {
+      headers: { 'X-Organization-Id': organizationId },
+      credentials: 'include',
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return normalizeOrgAiSettings(await response.json().catch(() => null));
+      })
+      .then((settings) => {
+        if (active) setOrgAiState(orgAiStateSummary(settings));
+      })
+      .catch(() => {
+        if (active) setOrgAiState(orgAiStateSummary(null));
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [organizationId]);
+
   useEffect(() => {
     requestSeqRef.current += 1;
     activeRequestRef.current?.abort();
@@ -155,6 +199,8 @@ export function DomainAiPanel({
 
   const currentAnalysis = analysisCache.get(cacheKey) ?? null;
   const currentTurns = turnsCache.get(cacheKey) ?? [];
+  const orgAiBlocked = orgAiState !== null && !isAiRequestAllowed(orgAiState.status);
+  const orgAiNotice = orgAiState ? orgAiStatusNotice(orgAiState.status) : null;
 
   useEffect(() => {
     if (currentAnalysis) setReportDraft(buildAiReportDraft(currentAnalysis, finding));
@@ -164,6 +210,13 @@ export function DomainAiPanel({
     async (customQuestion?: string) => {
       if (!user || !organizationId) {
         setError('Sign in and select an organization to use AI.');
+        return;
+      }
+      if (orgAiState && !isAiRequestAllowed(orgAiState.status)) {
+        const notice = orgAiStatusNotice(orgAiState.status);
+        const detail = `Organization AI — ${notice.label}: ${notice.message}`;
+        setError(detail);
+        setAiStateInput({ explicit: { code: orgAiStateCode(orgAiState.status), detail } });
         return;
       }
       const targetDomain = finding.domain;
@@ -289,7 +342,7 @@ export function DomainAiPanel({
         if (isStillCurrent()) setLoading(false);
       }
     },
-    [finding, user, organizationId, cacheKey, scanId, contextSource, caseId, caseContext]
+    [finding, user, organizationId, cacheKey, scanId, contextSource, caseId, caseContext, orgAiState]
   );
 
   const quickQuestions = [
@@ -363,7 +416,7 @@ export function DomainAiPanel({
         <button
           type="button"
           className="ai-analyze-btn"
-          disabled={loading}
+          disabled={loading || orgAiBlocked}
           onClick={() => void runAiQuery()}
         >
           {loading
@@ -382,6 +435,13 @@ export function DomainAiPanel({
             : "AI-generated from this finding's evidence. Verify against the dossier before acting."}
       </p>
       <p className="ai-disclaimer">{DIE13_AI_SCOPE_NOTE}</p>
+      {orgAiNotice && orgAiState && (
+        <p className="ai-disclaimer" data-testid="org-ai-mode-state" role="status">
+          Organization AI:{' '}
+          {orgAiState.mode ? ORG_AI_MODE_NOTICE[orgAiState.mode].label : 'UNKNOWN'} —{' '}
+          {orgAiNotice.label}: {orgAiNotice.message}
+        </p>
+      )}
 
       {showStateNotice && (
         <div className="ai-state-card" role="status" aria-live="polite">
@@ -395,7 +455,7 @@ export function DomainAiPanel({
             key={prompt}
             type="button"
             className="ai-chip-btn"
-            disabled={loading}
+            disabled={loading || orgAiBlocked}
             onClick={() => void runAiQuery(prompt)}
           >
             {prompt}
@@ -416,7 +476,7 @@ export function DomainAiPanel({
         <button
           type="submit"
           className="ai-ask-submit"
-          disabled={loading || !questionInput.trim()}
+          disabled={loading || orgAiBlocked || !questionInput.trim()}
         >
           <Send size={13} aria-hidden="true" />
           <span>Ask</span>

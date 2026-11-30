@@ -286,3 +286,16 @@ Status-only insertion following DIE-14 analyst case lifecycle/case-management wo
 | Bounded DIE-11/12/13 closure | **CLOSED — CONTROLLED / NO GATE PASS** | `die14_closure.json` `COMPLETE`: DIE-11 relationship 8/8 PASS (related-entity display, historical cluster update, stable identity version, 11 graph nodes / 4 entity items); DIE-12 monitoring 10/10 PASS including previously unavailable `investigation_execution` via the real internal scheduler (durable job claim, quota reservation, investigation execution, persisted evidence/alerts, fencing and idempotency); no public scheduler-execution endpoint; provenance 12/12. Two DIE-13 browser gaps (`relationship_explanation`, `report_draft_ui`) closed. | `die14_closure.json`, `DIE_14_IMPLEMENTATION_REPORT.md §1` |
 | Five Mode B failures | **RECONCILED — NO TEST DELETED/SKIPPED, NO HISTORY REWRITTEN** | `die07c`, `die08`, orphan-browser-process check and two order-dependent `visual_presentation` cases fixed at root cause (feature-flag state isolation, distinct card classes, collected-intelligence readback, harness cleanup). CI Mode A passed because browser/DB paths are skipped there. | `die14_modeb_reconciliation.json`, `DIE_14_IMPLEMENTATION_REPORT.md §1` |
 | Boundaries / DIE-15 handoff | **UNCHANGED — NO PROMOTION** | No live AI/provider, new provider, Neon, external response action, unified promotion, new scoring weight or deployment; no real-world analyst productivity claim. DIE-15 handoff: case reports, alert notifications, delivery accounting, SOC integrations and evidence restrictions. | `DIE_14_IMPLEMENTATION_REPORT.md §5` |
+
+## 3p. DIE-14B status (2026-11-30; organization AI control, no gate pass)
+
+DIE-14B adds default-disabled organization AI settings, explicitly opted-in
+managed access, tenant-specific authenticated BYOK credentials, a write-only
+settings UI, and closes the relationship API response-type mismatch. The
+controlled fixture evaluation and local browser/restart checks do not measure
+real-model quality or production effectiveness. The final integrated Mode A/B
+and final-SHA CI results are tracked in
+`docs/validation/DIE_14B_IMPLEMENTATION_REPORT.md`; no production promotion
+is implied. All earlier milestones and G3-B/C/G4 meanings remain unchanged;
+DIE-06 promotion remains DEFERRED. Continue with DIE-15 → DIE-16, not beyond
+the DIE-14B implementation scope.

@@ -1,0 +1,24 @@
+{
+  "artifact": "die14b_mode_a_execution",
+  "baseline_sha": "60efa37f53bf2358b805ee571f39cb2040d7bb39",
+  "status": "PASS",
+  "database_boundary_guard": "PASS mode=A",
+  "exit_code": 0,
+  "passed": 2130,
+  "failed": 0,
+  "skipped": 531,
+  "subtests_passed": 20,
+  "elapsed_seconds": 484.1,
+  "log": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14\\die14b-modea-lf-final.txt",
+  "prior_crlf_checkout_run": {
+    "passed": 2122,
+    "failed": 8,
+    "skipped": 531,
+    "cause": "Committed byte-sensitive fixtures had been checked out with CRLF; exact committed LF bytes restored for otherwise unchanged files",
+    "log": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14\\die14b-modea-final.txt"
+  },
+  "limitations": [
+    "Mode A skips database-dependent checks; Mode B is a separate required gate",
+    "No live AI request or production deployment"
+  ]
+}

@@ -93,6 +93,8 @@ function AiEntryButton({
 function RelationshipOperationsExplanation({ entity }: { entity: string }) {
   const { activeOrganization } = useOrganizations();
   const organizationId = activeOrganization?.id ?? null;
+  const requestKey = `${organizationId}:${entity}`;
+  const [requestedFor, setRequestedFor] = useState<string | null>(null);
   const [response, setResponse] = useState<AiOperationResponseDto | null>(null);
   const [unavailable, setUnavailable] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -100,7 +102,7 @@ function RelationshipOperationsExplanation({ entity }: { entity: string }) {
   useEffect(() => {
     setResponse(null);
     setUnavailable(true);
-    if (!entity || !organizationId) return;
+    if (requestedFor !== requestKey || !entity || !organizationId) return;
     const controller = new AbortController();
     setLoading(true);
     const headers: Record<string, string> = {
@@ -136,7 +138,7 @@ function RelationshipOperationsExplanation({ entity }: { entity: string }) {
       }
     })();
     return () => controller.abort();
-  }, [entity, organizationId]);
+  }, [entity, organizationId, requestKey, requestedFor]);
 
   const rows: Array<[string, string]> = [];
   if (response) {
@@ -163,11 +165,17 @@ function RelationshipOperationsExplanation({ entity }: { entity: string }) {
 
   if (unavailable) {
     return (
-      <p className="quiet-note">
-        {loading
-          ? 'Loading operations readback…'
-          : 'UNAVAILABLE — no permitted stored relationship explanation was returned by the operations readback. No explanation is inferred.'}
-      </p>
+      <div>
+        <button type="button" className="btn-inline-action" disabled={loading || !entity || !organizationId}
+          onClick={() => setRequestedFor(requestKey)}>
+          Load AI relationship explanation
+        </button>
+        <p className="quiet-note">
+          {loading
+            ? 'Loading operations readback…'
+            : 'UNAVAILABLE — no permitted stored relationship explanation was returned by the operations readback. No explanation is inferred.'}
+        </p>
+      </div>
     );
   }
   return (

@@ -27,6 +27,14 @@ import {
   type CaseFilters,
   type CaseLinkDto,
 } from '../../lib/cases.ts';
+import {
+  ORG_AI_ENDPOINTS,
+  ORG_AI_MODE_NOTICE,
+  normalizeOrgAiSettings,
+  orgAiStateSummary,
+  orgAiStatusNotice,
+  type OrgAiStateSummary,
+} from '../../lib/orgAi.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { AppLayout } from '../layouts/AppLayout.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
@@ -104,6 +112,7 @@ export function CasesPage(): ReactNode {
   const [evidenceSelection, setEvidenceSelection] = useState<string[]>([]);
   const [alertId, setAlertId] = useState('');
   const [alertTargetCase, setAlertTargetCase] = useState('');
+  const [orgAiState, setOrgAiState] = useState<OrgAiStateSummary | null>(null);
 
   const headers = useCallback((mutation = false): Record<string, string> => {
     const result: Record<string, string> = {

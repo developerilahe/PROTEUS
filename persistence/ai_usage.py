@@ -205,6 +205,17 @@ class UsageLedger:
                 expected = "not_called" if number == 1 else "unknown"
                 if event is None or event.provider_outcome != expected or event.quota_reserved_at is None:
                     raise AccountingError("AI request is no longer eligible for provider execution")
+                selection = getattr(self, "ai_selection", None)
+                if selection is not None:
+                    await db.execute(text(
+                        "UPDATE public.ai_usage_events "
+                        "SET ai_mode = :mode, ai_config_version = :version, "
+                        "ai_funding = :funding WHERE id = :event AND organization_id = :org"
+                    ), {
+                        "mode": selection["mode"], "version": selection["config_version"],
+                        "funding": selection["funding"], "event": self.event_id,
+                        "org": self.organization_id,
+                    })
                 now = (await db.execute(select(func.clock_timestamp()))).scalar_one()
                 price = (await db.execute(select(AiModelPrice).where(
                     AiModelPrice.provider == provider, AiModelPrice.model == model,

@@ -18,7 +18,7 @@ import json
 import os
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping
 
 from core.ai_limits import bound_history, estimate_tokens
@@ -49,6 +49,13 @@ class ProviderUsage:
     total_tokens: int | None = None
     cached_tokens: int | None = None
     provider_request_id: str | None = None
+    # DIE-14B: non-secret organization AI usage metadata. Defaults keep the
+    # existing ProviderUsage contract unchanged for all prior callers.
+    provider_id: str | None = None
+    model_id: str | None = None
+    ai_mode: str | None = None
+    config_version: int | None = None
+    funding: str | None = None
 
     @property
     def token_source(self) -> str:
@@ -211,6 +218,9 @@ class GatewayRequest:
     idempotency_key: str | None = None
     runtime_mode: Any = None
     tenant_id: Any = None
+    # DIE-14B: populated only by callers wiring the organization resolver.
+    actor_id: Any = None
+    org_ai_db: Any = None
 
 
 @dataclass(frozen=True)
@@ -325,6 +335,54 @@ class InMemoryQuota:
 ProviderCallable = Callable[..., Any]
 
 
+def _org_usage(usage: ProviderUsage, resolved: Any) -> ProviderUsage:
+    """Attach only non-secret organization AI metadata to usage accounting."""
+    if resolved is None:
+        return usage
+    meta = resolved.safe_metadata()
+    return replace(
+        usage,
+        provider_id=str(meta["provider"]),
+        model_id=str(meta["model"]),
+        ai_mode=str(meta["mode"]),
+        config_version=int(meta["config_version"]),
+        funding=str(meta["funding"]),
+    )
+
+
+def _provider_error(exc: BaseException, resolved: Any) -> str:
+    safe = f"{type(exc).__name__}: {redact(str(exc))}"
+    credential = getattr(resolved, "credential", None)
+    return (safe.replace(credential, _REDACTED) if credential else safe)[:240]
+
+
+def _provider_kwargs(provider: ProviderCallable, base: dict[str, Any], resolved: Any) -> dict[str, Any]:
+    """Forward resolved selection only to callers that explicitly accept it."""
+    kwargs = dict(base)
+    if resolved is None:
+        return kwargs
+    try:
+        params = inspect.signature(provider).parameters
+    except (TypeError, ValueError):
+        from core.org_ai.config import OrgAiDenied
+        raise OrgAiDenied("provider_selection_unavailable") from None
+    variadic = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+    if not variadic and (
+        "model_id" not in params or "provider_id" not in params or
+        (resolved.mode == "BYOK" and "org_ai_credential" not in params)
+    ):
+        from core.org_ai.config import OrgAiDenied
+        raise OrgAiDenied("provider_selection_unavailable")
+    for name, value in (
+        ("org_ai_credential", resolved.credential),
+        ("model_id", resolved.model_id),
+        ("provider_id", resolved.provider_id),
+    ):
+        if variadic or name in params:
+            kwargs[name] = value
+    return kwargs
+
+
 class AIGateway:
     """Single admission/execution/validation path for AI requests."""
 
@@ -333,17 +391,39 @@ class AIGateway:
         quota: InMemoryQuota | None = None,
         config: GatewayQuotaConfig | None = None,
         now: Callable[[], float] | None = None,
+        org_ai_resolver: Any = None,
     ) -> None:
         self.provider = provider or _unconfigured_provider
         self.quota = quota or InMemoryQuota()
         self.config = config or GatewayQuotaConfig.from_env()
         self.now = now or time.monotonic
+        self.org_ai_resolver = org_ai_resolver
+
+    @staticmethod
+    def _org_denied(request_id: str, fp: str, exc: BaseException) -> "GatewayReceipt":
+        payload = _fallback_payload()
+        from core.org_ai.config import OrgAiDenied
+        reason = exc.reason if isinstance(exc, OrgAiDenied) else "organization_ai_denied"
+        return GatewayReceipt(
+            request_id=request_id, fingerprint=fp, outcome="denied", payload=payload,
+            validation=validate_response(payload, {}, max_repair_attempts=0),
+            attempts=(), usage=ProviderUsage(), token_source="estimated",
+            redacted_errors=(reason,), provider_calls=0,
+        )
+
+    async def _org_resolve(self, request: "GatewayRequest") -> Any:
+        """Resolve organization AI authorization; any error denies (no fallback)."""
+        return await self.org_ai_resolver.resolve(
+            request.tenant_id, db=request.org_ai_db, actor_id=request.actor_id,
+        )
 
     @staticmethod
     def fingerprint(request: GatewayRequest) -> str:
         key = request.idempotency_key
         canonical = json.dumps({
             "operation": request.operation,
+            "tenant_id": str(request.tenant_id),
+            "actor_id": str(request.actor_id),
             "system": request.system,
             "prompt": request.prompt,
             "history": bound_history(request.history),
@@ -357,7 +437,18 @@ class AIGateway:
             (request.operation + str(self.now())).encode("utf-8")
         ).hexdigest()[:16]
         fp = self.fingerprint(request)
+        current_selection = None
+        if self.org_ai_resolver is not None:
+            try:
+                current_selection = await self._org_resolve(request)
+            except Exception as exc:
+                return self._org_denied(request_id, fp, exc)
         slot = await self.quota.replay(fp)
+        if slot is not None and current_selection is not None:
+            if slot.usage.config_version != current_selection.config_version:
+                return self._org_denied(
+                    request_id, fp, RuntimeError("stale_config_version")
+                )
         if slot is not None:
             payload = _coerce_payload(slot.reply_text or "")
             validation = validate_response(
@@ -413,6 +504,24 @@ class AIGateway:
         deadline = self.now() + self.config.max_attempts * self.config.attempt_timeout_seconds
         for number in range(1, self.config.max_attempts + 1):
             started = self.now()
+            try:
+                resolved = await self._org_resolve(request) if self.org_ai_resolver is not None else None
+            except Exception as exc:
+                if calls == 0:
+                    await self.quota.release(slot, "organization_ai_denied")
+                    return self._org_denied(request_id, fp, exc)
+                errors.append("organization_ai_denied")
+                break
+            try:
+                provider_kwargs = _provider_kwargs(
+                    self.provider,
+                    {"attempt_number": number,
+                     "max_output_tokens": self.config.max_output_tokens},
+                    resolved,
+                )
+            except Exception as exc:
+                await self.quota.release(slot, "provider_selection_unavailable")
+                return self._org_denied(request_id, fp, exc)
             # Count every attempt that reaches the provider, including failed
             # and timed-out invocations, so receipts cannot under-report calls.
             calls += 1
@@ -420,10 +529,7 @@ class AIGateway:
                 async with asyncio.timeout(min(
                     self.config.attempt_timeout_seconds, max(0.001, deadline - self.now())
                 )):
-                    result = self.provider(
-                        system, message, attempt_number=number,
-                        max_output_tokens=self.config.max_output_tokens,
-                    )
+                    result = self.provider(system, message, **provider_kwargs)
                     if inspect.isawaitable(result):
                         result = await result
                 if not isinstance(result, ProviderReply):
@@ -432,27 +538,30 @@ class AIGateway:
                 output_tokens = estimate_tokens(result.text)
                 if output_tokens > self.config.max_output_tokens:
                     raise ValueError("provider output exceeds the token ceiling")
+                usage = _org_usage(result.usage, resolved)
                 attempts.append(AttemptRecord(
-                    number, "succeeded", usage=result.usage, duration_ms=elapsed,
+                    number, "succeeded", usage=usage, duration_ms=elapsed,
                 ))
-                await self.quota.commit(slot, usage=result.usage, reply_text=result.text)
+                await self.quota.commit(slot, usage=usage, reply_text=result.text)
                 validation = validate_response(
                     _coerce_payload(result.text), request.validation_context or {},
                     max_repair_attempts=self.config.max_repair_attempts,
                 )
                 return GatewayReceipt(
                     request_id, fp, "committed", validation.payload, validation,
-                    tuple(attempts), result.usage, result.usage.token_source,
+                    tuple(attempts), usage, usage.token_source,
                     tuple(errors), calls,
                 )
             except (TimeoutError, asyncio.TimeoutError) as exc:
-                errors.append(redact_error(exc))
-                attempts.append(AttemptRecord(number, "timeout", "timeout", redact_error(exc)))
+                safe = _provider_error(exc, resolved)
+                errors.append(safe)
+                attempts.append(AttemptRecord(number, "timeout", "timeout", safe))
                 if number >= self.config.max_attempts:
                     break
             except Exception as exc:
-                errors.append(redact_error(exc))
-                attempts.append(AttemptRecord(number, "failed", "provider_error", redact_error(exc)))
+                safe = _provider_error(exc, resolved)
+                errors.append(safe)
+                attempts.append(AttemptRecord(number, "failed", "provider_error", safe))
                 if number >= self.config.max_attempts:
                     break
         # A consumed attempt is charged even on failure; a pre-provider refusal
