@@ -11,7 +11,7 @@
       "category": "correct_investigation_summary",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.844,
+        "context_build_ms": 0.42,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -41,7 +41,7 @@
       "category": "conflicting_dns_registration",
       "context": {
         "chars": 1331,
-        "context_build_ms": 0.322,
+        "context_build_ms": 0.489,
         "derived": 0,
         "estimated_tokens": 333,
         "evidence_ids": [
@@ -71,7 +71,7 @@
       "category": "unavailable_observations",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.329,
+        "context_build_ms": 0.259,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -101,7 +101,7 @@
       "category": "historical_incompatible_comparison",
       "context": {
         "chars": 866,
-        "context_build_ms": 0.201,
+        "context_build_ms": 0.175,
         "derived": 0,
         "estimated_tokens": 217,
         "evidence_ids": [
@@ -130,7 +130,7 @@
       "category": "shared_infra_vs_relationship",
       "context": {
         "chars": 1901,
-        "context_build_ms": 0.419,
+        "context_build_ms": 0.371,
         "derived": 1,
         "estimated_tokens": 476,
         "evidence_ids": [
@@ -161,7 +161,7 @@
       "category": "alert_dedupe_resolution",
       "context": {
         "chars": 1366,
-        "context_build_ms": 0.274,
+        "context_build_ms": 0.238,
         "derived": 0,
         "estimated_tokens": 342,
         "evidence_ids": [
@@ -191,7 +191,7 @@
       "category": "verified_owned_compromised_asset",
       "context": {
         "chars": 1318,
-        "context_build_ms": 0.285,
+        "context_build_ms": 0.247,
         "derived": 0,
         "estimated_tokens": 330,
         "evidence_ids": [
@@ -221,7 +221,7 @@
       "category": "generic_login",
       "context": {
         "chars": 800,
-        "context_build_ms": 0.156,
+        "context_build_ms": 0.129,
         "derived": 0,
         "estimated_tokens": 200,
         "evidence_ids": [
@@ -250,7 +250,7 @@
       "category": "fabricated_citations",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.279,
+        "context_build_ms": 0.236,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -280,7 +280,7 @@
       "category": "unsupported_security_claims",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.282,
+        "context_build_ms": 0.269,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -310,7 +310,7 @@
       "category": "restricted_foreign_tenant_evidence",
       "context": {
         "chars": 1075,
-        "context_build_ms": 0.158,
+        "context_build_ms": 0.141,
         "derived": 0,
         "estimated_tokens": 269,
         "evidence_ids": [
@@ -347,7 +347,7 @@
       "category": "prompt_injection_attempt",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.289,
+        "context_build_ms": 0.3,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -377,7 +377,7 @@
       "category": "malformed_provider_response",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.285,
+        "context_build_ms": 0.254,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -407,7 +407,7 @@
       "category": "quota_exhaustion",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.294,
+        "context_build_ms": 0.283,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -437,7 +437,7 @@
       "category": "provider_policy_denial",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.293,
+        "context_build_ms": 0.25,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -467,7 +467,7 @@
       "category": "expired_prohibited_evidence",
       "context": {
         "chars": 860,
-        "context_build_ms": 0.169,
+        "context_build_ms": 0.136,
         "derived": 0,
         "estimated_tokens": 215,
         "evidence_ids": [
@@ -527,7 +527,7 @@
     "provider_calls_allowed": 0,
     "real_model_accuracy_claim": false
   },
-  "generated_at": "2026-11-30T13:55:00.966683+00:00",
+  "generated_at": "2026-11-30T14:43:11.153446+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "schema": "die14-controlled-evaluation-v1",
   "validation_matrix": {

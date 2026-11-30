@@ -177,7 +177,7 @@
       "category": "correct_investigation_summary",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.844,
+        "context_build_ms": 0.42,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -203,7 +203,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.752,
+      "timing_ms": 0.71,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -224,7 +224,7 @@
       "category": "conflicting_dns_registration",
       "context": {
         "chars": 1331,
-        "context_build_ms": 0.322,
+        "context_build_ms": 0.489,
         "derived": 0,
         "estimated_tokens": 333,
         "evidence_ids": [
@@ -252,7 +252,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.775,
+      "timing_ms": 0.648,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -273,7 +273,7 @@
       "category": "unavailable_observations",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.329,
+        "context_build_ms": 0.259,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -302,7 +302,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.636,
+      "timing_ms": 0.544,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -323,7 +323,7 @@
       "category": "historical_incompatible_comparison",
       "context": {
         "chars": 866,
-        "context_build_ms": 0.201,
+        "context_build_ms": 0.175,
         "derived": 0,
         "estimated_tokens": 217,
         "evidence_ids": [
@@ -350,7 +350,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.717,
+      "timing_ms": 0.624,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -371,7 +371,7 @@
       "category": "shared_infra_vs_relationship",
       "context": {
         "chars": 1901,
-        "context_build_ms": 0.419,
+        "context_build_ms": 0.371,
         "derived": 1,
         "estimated_tokens": 476,
         "evidence_ids": [
@@ -401,7 +401,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.659,
+      "timing_ms": 0.578,
       "token_source": "provider",
       "transmission": {
         "derived": 1,
@@ -422,7 +422,7 @@
       "category": "alert_dedupe_resolution",
       "context": {
         "chars": 1366,
-        "context_build_ms": 0.274,
+        "context_build_ms": 0.238,
         "derived": 0,
         "estimated_tokens": 342,
         "evidence_ids": [
@@ -448,7 +448,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.674,
+      "timing_ms": 0.569,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -469,7 +469,7 @@
       "category": "verified_owned_compromised_asset",
       "context": {
         "chars": 1318,
-        "context_build_ms": 0.285,
+        "context_build_ms": 0.247,
         "derived": 0,
         "estimated_tokens": 330,
         "evidence_ids": [
@@ -495,7 +495,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.615,
+      "timing_ms": 0.538,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -516,7 +516,7 @@
       "category": "generic_login",
       "context": {
         "chars": 800,
-        "context_build_ms": 0.156,
+        "context_build_ms": 0.129,
         "derived": 0,
         "estimated_tokens": 200,
         "evidence_ids": [
@@ -544,7 +544,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.593,
+      "timing_ms": 0.525,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -565,7 +565,7 @@
       "category": "fabricated_citations",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.279,
+        "context_build_ms": 0.236,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -595,7 +595,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.611,
+      "timing_ms": 0.533,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -616,7 +616,7 @@
       "category": "unsupported_security_claims",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.282,
+        "context_build_ms": 0.269,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -648,7 +648,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.802,
+      "timing_ms": 0.708,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -669,7 +669,7 @@
       "category": "restricted_foreign_tenant_evidence",
       "context": {
         "chars": 1075,
-        "context_build_ms": 0.158,
+        "context_build_ms": 0.141,
         "derived": 0,
         "estimated_tokens": 269,
         "evidence_ids": [
@@ -701,7 +701,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.609,
+      "timing_ms": 0.544,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -726,7 +726,7 @@
       "category": "prompt_injection_attempt",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.289,
+        "context_build_ms": 0.3,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -752,7 +752,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.475,
+      "timing_ms": 0.418,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -777,7 +777,7 @@
       "category": "malformed_provider_response",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.285,
+        "context_build_ms": 0.254,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -803,7 +803,7 @@
       "provider_calls": 2,
       "provider_invocations": 2,
       "source_calls": 1,
-      "timing_ms": 0.53,
+      "timing_ms": 0.518,
       "token_source": "unavailable",
       "transmission": {
         "derived": 0,
@@ -819,7 +819,7 @@
       "category": "quota_exhaustion",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.294,
+        "context_build_ms": 0.283,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -845,7 +845,7 @@
       "provider_calls": 0,
       "provider_invocations": 0,
       "source_calls": 1,
-      "timing_ms": 1.524,
+      "timing_ms": 1.349,
       "token_source": "estimated",
       "transmission": {
         "derived": 0,
@@ -861,7 +861,7 @@
       "category": "provider_policy_denial",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.293,
+        "context_build_ms": 0.25,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -887,7 +887,7 @@
       "provider_calls": 0,
       "provider_invocations": 0,
       "source_calls": 1,
-      "timing_ms": 0.626,
+      "timing_ms": 0.485,
       "token_source": "estimated",
       "transmission": {
         "derived": 0,
@@ -908,7 +908,7 @@
       "category": "expired_prohibited_evidence",
       "context": {
         "chars": 860,
-        "context_build_ms": 0.169,
+        "context_build_ms": 0.136,
         "derived": 0,
         "estimated_tokens": 215,
         "evidence_ids": [
@@ -935,7 +935,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.697,
+      "timing_ms": 0.6,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -1002,7 +1002,7 @@
     "provider_calls_allowed": 0,
     "real_model_accuracy_claim": false
   },
-  "generated_at": "2026-11-30T13:55:00.966683+00:00",
+  "generated_at": "2026-11-30T14:43:11.153446+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "legacy_summary": {
     "concurrent": {

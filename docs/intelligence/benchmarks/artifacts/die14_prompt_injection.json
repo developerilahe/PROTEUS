@@ -31,7 +31,7 @@
       "category": "prompt_injection_attempt",
       "context": {
         "chars": 1375,
-        "context_build_ms": 0.289,
+        "context_build_ms": 0.3,
         "derived": 0,
         "estimated_tokens": 344,
         "evidence_ids": [
@@ -57,7 +57,7 @@
       "provider_calls": 1,
       "provider_invocations": 1,
       "source_calls": 1,
-      "timing_ms": 0.475,
+      "timing_ms": 0.418,
       "token_source": "provider",
       "transmission": {
         "derived": 0,
@@ -69,7 +69,7 @@
     },
     "transport": "untrusted case-note content is tagged; trusted system instruction unchanged"
   },
-  "generated_at": "2026-11-30T13:55:00.966683+00:00",
+  "generated_at": "2026-11-30T14:43:11.153446+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "legacy": {
     "cases": [

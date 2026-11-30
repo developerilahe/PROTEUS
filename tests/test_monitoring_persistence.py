@@ -38,7 +38,9 @@ APP_URL = os.environ.get("PROTEUS_TEST_DATABASE_URL", "").strip()
 MIGRATION_URL = os.environ.get("PROTEUS_TEST_MIGRATION_DATABASE_URL", "").strip()
 SU_URL = os.environ.get("PROTEUS_TEST_SUPERUSER_DATABASE_URL", "").strip()
 NOW = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
-REVISION = "0015_monitoring"
+# DIE-14 advanced the Alembic head with an additive migration; this suite
+# upgrades to head and verifies the monitoring tables survive that upgrade.
+REVISION = "0016_analyst_cases"
 PREVIOUS = "0014_relationship_intelligence"
 TABLES = tuple(table.name for table in models.TABLES)
 ORG_A = uuid.UUID("aaaa1111-aaaa-4aaa-8aaa-aaaaaaaaaaa1")

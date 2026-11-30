@@ -504,9 +504,16 @@ def probe_case_seams() -> dict[str, Any]:
                     engine.dispose()
         except Exception as exc:  # noqa: BLE001 - additive evidence only
             db_status = f"error:{type(exc).__name__}"
-        available = not missing_modules and bool(found_tables) and app_route
-        if available:
+        # Static module + route seams are checkable in Mode A. A database probe
+        # is additive evidence: only require its tables when a DB was actually
+        # queried; do not misreport a missing DB as a missing implementation.
+        static_available = not missing_modules and app_route
+        db_verified = db_status == "queried"
+        available = static_available and (not db_verified or bool(found_tables))
+        if available and db_verified:
             reason = ""
+        elif available:
+            reason = "static module/route seams available; no disposable DB configured for table probe"
         elif not app_route:
             reason = ("DIE-14 case-management handoff integration in progress: the domain "
                       "module/table seam may exist but no /api/cases application route is wired")
