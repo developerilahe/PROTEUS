@@ -988,6 +988,8 @@ class ScanResults(BaseModel):
     # lower bound (number of retained rows), not an exact value.
     discovery_candidates_total_is_exact: bool = True
     evidence_tier_counts: dict[str, int] = Field(default_factory=dict)
+    # DIE-11: additive, server-generated descriptive relationship context.
+    relationship_associations: RelationshipAssociationSummary | None = None
     completed_at: datetime
 
     @computed_field  # type: ignore[prop-decorator]
@@ -1230,6 +1232,17 @@ class UrlInfrastructureSchema(BaseModel):
     tls_fingerprint: str | None = None
 
 
+class RelationshipAssociationSummary(BaseModel):
+    """Server-generated descriptive associations; never a verdict or score."""
+
+    algorithm_version: str = ""
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+    edges_observed: int = 0
+    associations: list[dict[str, Any]] = Field(default_factory=list)
+    excluded_evidence: list[str] = Field(default_factory=list)
+    persistence: str = "unavailable"
+
+
 class UrlRiskEvaluation(BaseModel):
     url: str
     final_url: str
@@ -1255,6 +1268,8 @@ class UrlRiskEvaluation(BaseModel):
     unified_assessment: UnifiedAssessmentEnvelope = Field(
         default_factory=UnifiedAssessmentEnvelope
     )
+    # DIE-11: additive, server-generated descriptive associations only.
+    relationship_associations: RelationshipAssociationSummary | None = None
 
 
 class UrlInspectionHistoryItem(BaseModel):
@@ -1537,3 +1552,136 @@ class OwnershipTransferResponse(BaseModel):
     organization: OrganizationPublic
     previous_owner: MembershipPublic
     new_owner: MembershipPublic
+
+# DIE-11: read-only relationship API contracts. Associations are descriptive;
+# these models carry no score, probability, threat verdict or campaign claim.
+class RelationshipEntityRef(BaseModel):
+    kind: str
+    value: str
+    canonical_scope: str = ""
+    key: str = ""
+
+
+class RelationshipEdgeRecord(BaseModel):
+    relationship_id: str | None = None
+    edge_id: str | None = None
+    source_entity: dict[str, Any] | RelationshipEntityRef | None = None
+    target_entity: dict[str, Any] | RelationshipEntityRef | None = None
+    relationship_type: str
+    strength: str | None = None
+    relationship_level: str | None = None
+    status: str | None = None
+    direction: str | None = None
+    provenance: str | None = None
+    first_observed_at: Any | None = None
+    last_observed_at: Any | None = None
+    valid_from: Any | None = None
+    valid_to: Any | None = None
+    supporting_observation_ids: list[str] = Field(default_factory=list)
+    correlation_group: list[str] = Field(default_factory=list)
+    contradictions: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+    explanation: str = ""
+    algorithm_version: str | None = None
+    evidence_count: int | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipListResponse(BaseModel):
+    items: list[RelationshipEdgeRecord] = Field(default_factory=list)
+    next_cursor: str | None = None
+    entity: str | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipClusterItem(BaseModel):
+    cluster_id: str
+    label: str | None = None
+    status: str | None = None
+    version: int | None = None
+    version_id: str | None = None
+    updated_at: Any | None = None
+    category: str | None = None
+    member_count: int | None = None
+    members: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+
+
+class RelationshipClusterListResponse(BaseModel):
+    items: list[RelationshipClusterItem] = Field(default_factory=list)
+    next_offset: int | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipClusterDetailResponse(BaseModel):
+    cluster_id: str
+    cluster_key: str | None = None
+    status: str | None = None
+    current_version: int | None = None
+    current_version_id: str | None = None
+    created_at: Any | None = None
+    updated_at: Any | None = None
+    version: dict[str, Any] = Field(default_factory=dict)
+    members: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+    category: str | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipClusterMember(BaseModel):
+    edge_id: str
+    membership_status: str = "ACTIVE"
+    added_at: Any | None = None
+    removed_at: Any | None = None
+    version_id: str | None = None
+
+
+class RelationshipClusterMembersResponse(BaseModel):
+    items: list[RelationshipClusterMember] = Field(default_factory=list)
+    next_cursor: str | None = None
+    version_id: str | None = None
+
+
+class RelationshipSupportingEvidence(BaseModel):
+    evidence_ref: str
+    source: str | None = None
+    observed_at: Any | None = None
+    restrictions: list[str] = Field(default_factory=list)
+    reference_only: bool = True
+
+
+class RelationshipEvidenceListResponse(BaseModel):
+    items: list[RelationshipSupportingEvidence] = Field(default_factory=list)
+    next_offset: int | None = None
+
+
+class RelationshipVersionRecord(BaseModel):
+    version_id: str
+    version: int
+    previous_version_id: str | None = None
+    status: str | None = None
+    content_fingerprint: str | None = None
+    member_count: int | None = None
+    created_at: Any | None = None
+    superseded_at: Any | None = None
+    restrictions: list[str] = Field(default_factory=list)
+
+
+class RelationshipVersionListResponse(BaseModel):
+    items: list[RelationshipVersionRecord] = Field(default_factory=list)
+    next_cursor: str | None = None
+
+
+class RelationshipClusterChangesResponse(BaseModel):
+    from_version: int | None = None
+    to_version: int | None = None
+    added: list[str] = Field(default_factory=list)
+    removed: list[str] = Field(default_factory=list)
+    unchanged_count: int = 0
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipGraphResponse(BaseModel):
+    items: list[RelationshipEdgeRecord] = Field(default_factory=list)
+    next_offset: int | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"

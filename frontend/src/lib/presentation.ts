@@ -1,5 +1,6 @@
 import type {
   BehavioralEvidenceDto,
+  ClusterDto,
   Die10AssessmentDto,
   Die10ShadowValue,
   DnsFactsDto,
@@ -7,6 +8,12 @@ import type {
   FindingStatus,
   HistoricalIntelligenceDto,
   HistoricalScreenshotRefDto,
+  InvestigationClusterDto,
+  RelationshipEdgeDto,
+  RelationshipEntityDto,
+  RelationshipExplanationDto,
+  RelationshipGraphDto,
+  RelationshipIntelligenceDto,
   VisualEvidenceDto,
   VisualHistoryDto,
 } from '../types/proteus-api.ts';
@@ -1194,4 +1201,507 @@ export function buildUnifiedAssessment(finding: FindingDto): IntelligenceCategor
       rows: die10ProvenanceRows(finding),
     },
   ];
+}
+
+// --- DIE-11: bounded relationship investigation workspace ----------------
+// Additive and read-only. Relationships are shared-resource associations, not
+// common control, ownership or attribution. Every value is a descriptive
+// category; uncalibrated numeric/verdict prose is withheld, unavailable data
+// stays unavailable, and an unconfirmed cluster is never a verified operation.
+
+export const DIE11_MAX_GRAPH_NODES = 12;
+
+export const RELATIONSHIP_SCOPE_NOTE =
+  'Relationships are observed shared-resource associations (IP, ASN, registrar, certificate, nameserver or stored cluster membership). Shared infrastructure does not establish common control, ownership or attribution. An unconfirmed cluster is not a verified coordinated operation, and no value here is a threat probability. Unavailable, stale and conflicting observations are never clean results.';
+export const RELATIONSHIP_UNAVAILABLE = 'UNAVAILABLE — no relationship data supplied by the backend';
+export const RELATIONSHIP_CLUSTER_UNCONFIRMED = 'UNCONFIRMED — shared-resource association only';
+export const RELATIONSHIP_NONE_RECORDED = 'NONE RECORDED — not proof of complete coverage';
+const RELATIONSHIP_WITHHELD = 'WITHHELD — uncalibrated numeric or verdict claim cannot be shown';
+
+const RELATIONSHIP_UNCALIBRATED_CLAIM =
+  /(?:\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*\/\s*\d+)[\s\S]{0,80}\b(?:probab\w*|likelihood|chance|certaint\w*|confidence|malicious|compromis\w*)|\b(?:confirmed\s+malicious|common[- ]control\s+probab\w*|threat[- ]probab\w*|probab\w*\s+of\s+(?:phish\w*|fraud|compromis\w*)|camp[ai]ign)\b/i;
+
+/** Backend prose must not turn an uncalibrated number into a verdict claim. */
+export function presentRelationshipValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return RELATIONSHIP_UNAVAILABLE;
+  if (typeof value === 'number') return RELATIONSHIP_WITHHELD;
+  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  if (Array.isArray(value)) {
+    return value.length
+      ? value.slice(0, 8).map((item) => presentRelationshipValue(item)).join(' · ')
+      : RELATIONSHIP_NONE_RECORDED;
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).slice(0, 8)
+      .map(([key, item]) => `${key}: ${presentRelationshipValue(item)}`);
+    return entries.length ? entries.join(' · ') : RELATIONSHIP_UNAVAILABLE;
+  }
+  const text = String(value);
+  return RELATIONSHIP_UNCALIBRATED_CLAIM.test(text) ? RELATIONSHIP_WITHHELD : text;
+}
+
+const RELATIONSHIP_CATEGORY_LABELS: Record<string, string> = {
+  SHARED_IP: 'Shared IP address',
+  SHARED_HISTORICAL_IP: 'Shared historical IP',
+  SHARED_ASN: 'Shared network (ASN)',
+  SHARED_REGISTRAR: 'Shared registrar',
+  SHARED_CERTIFICATE: 'Shared TLS certificate',
+  SHARED_NAMESERVER: 'Shared nameserver',
+  CLUSTER_MEMBERSHIP: 'Stored cluster membership',
+  UNCLASSIFIED: 'Unclassified relationship',
+};
+
+export function formatRelationshipCategory(category: string | null | undefined): string {
+  const key = String(category ?? '').trim().toUpperCase();
+  return RELATIONSHIP_CATEGORY_LABELS[key] ?? `Unclassified (${presentRelationshipValue(category)})`;
+}
+
+export function formatObservedWindow(first: string | null, last: string | null): string {
+  return `First observed ${first ? formatTimestamp(first) : NOT_COLLECTED} · Last observed ${last ? formatTimestamp(last) : NOT_COLLECTED}`;
+}
+
+export function describeEvidenceAvailability(available: boolean | null | undefined): string {
+  if (available === true) return 'Evidence available (permitted references only)';
+  if (available === false) return 'Unavailable — no result collected, not a clean result';
+  return `${NOT_COLLECTED} (availability not recorded)`;
+}
+
+export function describeOwnershipContext(context: string | null | undefined): string {
+  if (!context) return 'UNKNOWN — ownership not established';
+  return `${presentRelationshipValue(context)} (context only, not proof of ownership)`;
+}
+
+const HUB_PATTERNS = [
+  /\bcloudflare\b/i, /\bcloudfront\b/i, /\bamazon\b|\baws\b/i, /\bgoogle\b/i,
+  /\bmicrosoft\b|\bazure\b/i, /\bakamai\b/i, /\bfastly\b/i, /\bdigicert\b/i,
+  /\blet'?s encrypt\b/i, /\bsquarespace\b/i, /\bshopify\b/i, /\bwordpress\.com\b/i,
+];
+
+export function isCommonInfrastructureHub(
+  entity: string | null | undefined,
+  flagged?: boolean | null
+): boolean {
+  if (flagged === true) return true;
+  const text = String(entity ?? '');
+  return HUB_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+interface RelationshipEvidenceLike {
+  observation_id?: string;
+  provider_id?: string;
+  upstream_source?: string;
+  evidence_type?: string;
+  status?: string;
+  provenance?: string | null;
+  license_ref?: string | null;
+  attribution?: string | null;
+  data_use_restrictions?: string[] | null;
+  observed_at?: string | null;
+  synthetic?: boolean;
+  collection_status?: string;
+}
+
+const AVAILABLE_EVIDENCE_STATUSES = ['available', 'observed', 'ok', 'success', 'current', 'eligible'];
+
+/** Only collected, non-synthetic, display-permitted references may be opened. */
+export function isRelationshipEvidencePermitted(
+  observation: RelationshipEvidenceLike | null | undefined
+): boolean {
+  if (!observation) return false;
+  if (observation.synthetic === true) return false;
+  if (!AVAILABLE_EVIDENCE_STATUSES.includes(String(observation.status ?? '').trim().toLowerCase())) {
+    return false;
+  }
+  if (String(observation.collection_status ?? '').toUpperCase() === NOT_COLLECTED) return false;
+  const restrictions = (observation.data_use_restrictions ?? []).join(' ').toLowerCase();
+  return !/no_customer_display|internal_only|withhold|do_not_display/.test(restrictions);
+}
+
+export interface RelationshipEvidenceRow {
+  id: string;
+  label: string;
+  value: string;
+  detail: string;
+  permitted: boolean;
+}
+
+export function relationshipEvidenceRows(finding: FindingDto): RelationshipEvidenceRow[] {
+  const observations = (finding.evidence_observations ?? []) as RelationshipEvidenceLike[];
+  return observations.slice(0, DIE11_MAX_GRAPH_NODES).map((observation) => {
+    const id = observation.observation_id ?? 'unidentified observation';
+    const detail = [
+      `provenance ${presentRelationshipValue(observation.provenance)}`,
+      `provider ${presentRelationshipValue(observation.provider_id)}`,
+      `upstream ${presentRelationshipValue(observation.upstream_source)}`,
+      observation.license_ref ? `licence ${presentRelationshipValue(observation.license_ref)}` : '',
+    ].filter(Boolean).join(' · ');
+    const permitted = isRelationshipEvidencePermitted(observation);
+    return {
+      id,
+      label: id,
+      value: [
+        presentRelationshipValue(observation.evidence_type),
+        presentRelationshipValue(observation.status),
+        observation.observed_at ? formatTimestamp(observation.observed_at) : NOT_COLLECTED,
+      ].join(' · '),
+      detail: permitted
+        ? detail
+        : 'WITHHELD — no collectable, display-permitted reference supplied',
+      permitted,
+    };
+  });
+}
+
+function observationWindow(finding: FindingDto): { first: string | null; last: string | null } {
+  const historical = finding.historical_intelligence?.timeline ?? [];
+  const times = [
+    ...finding.timeline.map((event) => event.time),
+    ...historical.map((entry) => entry.first_seen_at ?? ''),
+    ...historical.map((entry) => entry.last_seen_at ?? ''),
+    finding.facts?.observed_at ?? '',
+    finding.facts?.tls_observed_at ?? '',
+  ].filter((value): value is string => Boolean(value)).sort();
+  return { first: times[0] ?? null, last: times[times.length - 1] ?? null };
+}
+
+function sharedCategory(
+  finding: FindingDto,
+  other: FindingDto,
+  clusters: ClusterDto[] | null | undefined
+): string | null {
+  const membersIn = (cluster: ClusterDto, domain: string): boolean =>
+    (cluster.members ?? []).some((member) =>
+      member.domain === domain || String(member) === domain);
+  if ((clusters ?? []).some((cluster) =>
+    membersIn(cluster, finding.domain) && membersIn(cluster, other.domain))) {
+    return 'CLUSTER_MEMBERSHIP';
+  }
+  const ownIps = finding.facts?.a_records ?? [];
+  if (ownIps.some((ip) => (other.facts?.a_records ?? []).includes(ip))) return 'SHARED_IP';
+  const ownAsn = String(finding.facts?.asn_org ?? '').trim();
+  if (ownAsn && ownAsn === String(other.facts?.asn_org ?? '').trim()) return 'SHARED_ASN';
+  const ownRegistrar = String(finding.facts?.registrar ?? '').trim();
+  if (ownRegistrar && ownRegistrar === String(other.facts?.registrar ?? '').trim()) {
+    return 'SHARED_REGISTRAR';
+  }
+  const ownFingerprint = String(finding.facts?.tls_fingerprint ?? '').trim();
+  if (ownFingerprint && ownFingerprint === String(other.facts?.tls_fingerprint ?? '').trim()) {
+    return 'SHARED_CERTIFICATE';
+  }
+  if ((finding.facts?.ns_records ?? []).some((ns) => (other.facts?.ns_records ?? []).includes(ns))) {
+    return 'SHARED_NAMESERVER';
+  }
+  if ((finding.facts?.past_ips ?? []).some((past) =>
+    (other.facts?.a_records ?? []).includes(past.ip))) {
+    return 'SHARED_HISTORICAL_IP';
+  }
+  return null;
+}
+
+function relatedEntity(finding: FindingDto, other: FindingDto, category: string): RelationshipEntityDto {
+  const window = observationWindow(other);
+  return {
+    entity: other.domain,
+    entity_type: 'domain',
+    category,
+    first_observed_at: window.first,
+    last_observed_at: window.last,
+    ownership_context: other.unified_assessment?.ownership_state ?? null,
+    evidence_available: (other.evidence_observations?.length ?? 0) > 0 || (other.signals?.length ?? 0) > 0,
+    evidence_ids: (other.evidence_observations ?? []).slice(0, 8).map((item) => item.observation_id),
+    provenance: other.facts?.provider_source ?? other.facts?.source ?? null,
+    is_common_infrastructure_hub: isCommonInfrastructureHub(other.domain) ||
+      isCommonInfrastructureHub(other.facts?.asn_org),
+    temporal_state: 'CURRENT',
+    synthetic: other.status === 'FIXTURE',
+  };
+}
+
+function stableClusterId(cluster: ClusterDto): string {
+  let hash = 5381;
+  const basis = `${cluster.ip}|${cluster.asn}|${cluster.org}`;
+  for (let index = 0; index < basis.length; index += 1) {
+    hash = ((hash << 5) + hash + basis.charCodeAt(index)) | 0;
+  }
+  return `cl-${(hash >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+function categoricalStrength(value: unknown): string {
+  const text = String(value ?? '').trim().toUpperCase();
+  if (!text) return RELATIONSHIP_UNAVAILABLE;
+  if (/^(STRONG|MODERATE|WEAK|UNDETERMINED)$/.test(text)) return text;
+  return `UNDETERMINED — ${presentRelationshipValue(text)}`;
+}
+
+function buildCluster(
+  finding: FindingDto,
+  backend: RelationshipIntelligenceDto | null,
+  clusters: ClusterDto[] | null | undefined
+): InvestigationClusterDto {
+  if (backend?.cluster) {
+    const cluster = backend.cluster;
+    return {
+      cluster_id: presentRelationshipValue(cluster.cluster_id),
+      category: presentRelationshipValue(cluster.category),
+      membership: (cluster.membership ?? []).map((member) => presentRelationshipValue(member)),
+      version_history: (cluster.version_history ?? []).map((version) => presentRelationshipValue(version)),
+      relationship_strength: categoricalStrength(cluster.relationship_strength),
+      uncertainty: cluster.uncertainty
+        ? presentRelationshipValue(cluster.uncertainty)
+        : 'No uncertainty statement supplied',
+      status: cluster.status ? presentRelationshipValue(cluster.status) : RELATIONSHIP_CLUSTER_UNCONFIRMED,
+    };
+  }
+  const ip = finding.facts?.a_records?.[0] ?? '';
+  const matched = (clusters ?? []).find((cluster) =>
+    (cluster.members ?? []).some((member) =>
+      member.domain === finding.domain || String(member) === finding.domain) ||
+    (Boolean(ip) && (cluster.ips ?? []).includes(ip)) ||
+    (Boolean(finding.facts?.asn) && cluster.asn === finding.facts?.asn)
+  );
+  if (!matched) {
+    return {
+      cluster_id: RELATIONSHIP_UNAVAILABLE,
+      category: RELATIONSHIP_UNAVAILABLE,
+      membership: [],
+      version_history: [],
+      relationship_strength: RELATIONSHIP_UNAVAILABLE,
+      uncertainty: 'No investigation cluster supplied for this entity',
+      status: RELATIONSHIP_CLUSTER_UNCONFIRMED,
+    };
+  }
+  return {
+    cluster_id: matched.cluster_id ?? stableClusterId(matched),
+    category: presentRelationshipValue(matched.relationship_category ?? matched.relationship_level ?? 'UNCLASSIFIED'),
+    membership: (matched.members ?? []).map((member) => member.domain ?? String(member)),
+    version_history: (matched.assessment_versions ?? []).map((version) => presentRelationshipValue(version)),
+    relationship_strength: categoricalStrength(matched.cohesion?.level ?? matched.relationship_level),
+    uncertainty: matched.caveat
+      ? presentRelationshipValue(matched.caveat)
+      : 'No uncertainty statement supplied by the backend',
+    status: RELATIONSHIP_CLUSTER_UNCONFIRMED,
+  };
+}
+
+export function buildRelationshipExplanation(
+  finding: FindingDto,
+  backend: RelationshipExplanationDto | null | undefined,
+  entities: RelationshipEntityDto[]
+): RelationshipExplanationDto {
+  const observations = (finding.evidence_observations ?? []) as RelationshipEvidenceLike[];
+  const support = backend?.supporting_observations ??
+    observations.map((item) => `${item.observation_id ?? 'unidentified'} · ${item.provider_id ?? 'provider not supplied'} · ${item.evidence_type ?? 'type not supplied'} (${item.status ?? 'status not supplied'})`);
+  const provenance = backend?.provenance ??
+    observations.map((item) => `${item.provider_id ?? 'provider not supplied'}: ${item.upstream_source ?? 'upstream not supplied'} · ${item.provenance ?? 'provenance not supplied'}${item.license_ref ? ` · licence ${item.license_ref}` : ''}`);
+  const limitations = backend?.shared_resource_limitations ?? [
+    'Shared IP, ASN, registrar, certificate or nameserver values can reflect common hosting or infrastructure providers; they do not establish common control or ownership.',
+    ...(finding.threat_assessment?.explanation?.shared_upstream ?? []).map((item) =>
+      `Shared upstream: ${presentRelationshipValue(item)}`),
+  ];
+  const correlationGroups = backend?.correlation_groups ??
+    (finding.unified_assessment?.correlation_groups ?? []).map((item) => presentRelationshipValue(item));
+  const contradictions = backend?.contradictions ?? [
+    ...(finding.evidence_correlation?.contradictions ?? []).map((item) =>
+      `${item.kind}: ${item.dimension} — ${presentRelationshipValue(item.reason)}`),
+    ...(finding.threat_assessment?.explanation?.contradictions ?? []).map((item) => presentRelationshipValue(item)),
+  ];
+  const missing = backend?.missing_evidence ?? [
+    ...(finding.confidence_missing ?? []).map((item) =>
+      `Missing — no result collected; not a clean result. ${presentRelationshipValue(item)}`),
+    ...(finding.unified_assessment?.missing_evidence ?? []).map((item) =>
+      `Missing — no result collected; not a clean result. ${presentRelationshipValue(item)}`),
+  ];
+  const text = backend?.explanation ??
+    (entities.length
+      ? 'Associations are derived from shared infrastructure or stored cluster membership in this scan only.'
+      : RELATIONSHIP_UNAVAILABLE);
+  const list = (values: string[] | null | undefined): string[] =>
+    values?.length
+      ? values.slice(0, 8).map((value) => presentRelationshipValue(value))
+      : [RELATIONSHIP_NONE_RECORDED];
+  return {
+    supporting_observations: list(support),
+    provenance: list(provenance),
+    shared_resource_limitations: list(limitations),
+    correlation_groups: list(correlationGroups),
+    contradictions: list(contradictions),
+    missing_evidence: list(missing),
+    explanation: presentRelationshipValue(text),
+    status: presentRelationshipValue(backend?.status ?? 'DERIVED FROM EXISTING SCAN DATA'),
+    reason: presentRelationshipValue(backend?.reason ?? 'No backend relationship envelope supplied'),
+  };
+}
+
+export interface RelationshipWorkspace {
+  canonical: string;
+  related: RelationshipEntityDto[];
+  explanation: RelationshipExplanationDto;
+  cluster: InvestigationClusterDto;
+  graph: RelationshipGraphDto;
+  categories: string[];
+  status: string;
+}
+
+/** Bounded (<= 12 nodes) workspace; backend data wins, otherwise scan data is derived. */
+export function buildRelationshipWorkspace(
+  finding: FindingDto,
+  findings: FindingDto[] = [],
+  clusters: ClusterDto[] = []
+): RelationshipWorkspace {
+  const backend = finding.relationship_intelligence ?? null;
+  const canonical = backend?.canonical_entity ?? finding.domain;
+  const supplied = (backend?.related_entities ?? []).slice(0, DIE11_MAX_GRAPH_NODES);
+  const derived: RelationshipEntityDto[] = [];
+  if (!supplied.length) {
+    for (const other of findings) {
+      if (other.domain === finding.domain || other.domain === canonical) continue;
+      const category = sharedCategory(finding, other, clusters);
+      // Historical-only overlap gets its own explicitly labelled node below.
+      if (!category || category === 'SHARED_HISTORICAL_IP') continue;
+      derived.push(relatedEntity(finding, other, category));
+      if (derived.length >= DIE11_MAX_GRAPH_NODES) break;
+    }
+    // Historical overlap is a separate, explicitly labelled node so the
+    // current/historical toggle never silently promotes an old observation.
+    for (const past of (finding.facts?.past_ips ?? []).slice(0, DIE11_MAX_GRAPH_NODES - derived.length)) {
+      for (const other of findings) {
+        if (other.domain === finding.domain || !(other.facts?.a_records ?? []).includes(past.ip)) continue;
+        derived.push({
+          entity: `${other.domain} (historical IP)`,
+          entity_type: 'domain',
+          category: 'SHARED_HISTORICAL_IP',
+          first_observed_at: past.seen ?? null,
+          last_observed_at: past.seen ?? null,
+          ownership_context: other.unified_assessment?.ownership_state ?? null,
+          evidence_available: false,
+          evidence_ids: [],
+          provenance: other.facts?.provider_source ?? other.facts?.source ?? null,
+          is_common_infrastructure_hub: isCommonInfrastructureHub(other.facts?.asn_org),
+          temporal_state: 'HISTORICAL',
+          synthetic: other.status === 'FIXTURE',
+        });
+        if (derived.length >= DIE11_MAX_GRAPH_NODES) break;
+      }
+      if (derived.length >= DIE11_MAX_GRAPH_NODES) break;
+    }
+  }
+  const related = (supplied.length ? supplied : derived).map((entity) => ({
+    ...entity,
+    category: presentRelationshipValue(entity.category),
+    ownership_context: entity.ownership_context
+      ? presentRelationshipValue(entity.ownership_context)
+      : null,
+    provenance: entity.provenance ? presentRelationshipValue(entity.provenance) : null,
+  }));
+  const graph: RelationshipGraphDto = backend?.graph?.nodes?.length
+    ? {
+        canonical_entity: backend.graph.canonical_entity ?? canonical,
+        nodes: (backend.graph.nodes ?? []).slice(0, DIE11_MAX_GRAPH_NODES),
+        edges: (backend.graph.edges ?? []).slice(0, DIE11_MAX_GRAPH_NODES * 2),
+        status: presentRelationshipValue(backend.graph.status ?? 'AVAILABLE'),
+        reason: presentRelationshipValue(backend.graph.reason ?? 'Backend relationship graph supplied'),
+      }
+    : {
+        canonical_entity: canonical,
+        nodes: related,
+        edges: related.map((entity) => ({
+          from: canonical,
+          to: entity.entity,
+          category: entity.category,
+          temporal_state: entity.temporal_state ?? 'CURRENT',
+          evidence_available: entity.evidence_available ?? false,
+          provenance: entity.provenance ?? null,
+        })),
+        status: presentRelationshipValue('DERIVED FROM EXISTING SCAN DATA'),
+        reason: presentRelationshipValue(
+          related.length
+            ? 'Shared infrastructure / stored cluster membership in this scan only'
+            : 'No related entities supplied or derivable'
+        ),
+      };
+  return {
+    canonical,
+    related,
+    explanation: buildRelationshipExplanation(finding, backend?.explanation, related),
+    cluster: buildCluster(finding, backend, clusters),
+    graph,
+    categories: [...new Set(related.map((entity) => entity.category))].sort(),
+    status: presentRelationshipValue(backend?.status ?? (related.length ? 'AVAILABLE (DERIVED)' : RELATIONSHIP_UNAVAILABLE)),
+  };
+}
+
+export interface RelationshipGraphFilter {
+  categories?: string[] | null;
+  hideCommonHubs?: boolean;
+  temporalState?: string;
+}
+
+/** All filtering is pure and bounded so the graph and the table share one state. */
+export function filterRelationshipGraph(
+  graph: RelationshipGraphDto,
+  filter: RelationshipGraphFilter
+): RelationshipGraphDto {
+  const categories = filter.categories;
+  const allowed = (category: string): boolean =>
+    !categories || categories.length === 0 || categories.includes(category);
+  const temporal = filter.temporalState ?? 'CURRENT';
+  const nodes = (graph.nodes ?? []).filter((node) => {
+    if (!allowed(node.category)) return false;
+    if ((node.temporal_state ?? 'CURRENT') !== temporal) return false;
+    if (filter.hideCommonHubs && isCommonInfrastructureHub(node.entity, node.is_common_infrastructure_hub)) {
+      return false;
+    }
+    return true;
+  });
+  const names = new Set(nodes.map((node) => node.entity));
+  names.add(graph.canonical_entity);
+  const edges = (graph.edges ?? []).filter((edge) =>
+    allowed(edge.category) &&
+    (edge.temporal_state ?? 'CURRENT') === temporal &&
+    names.has(edge.from) && names.has(edge.to)
+  );
+  return { ...graph, nodes, edges };
+}
+
+export function edgesForEntity(graph: RelationshipGraphDto, entity: string): RelationshipEdgeDto[] {
+  return (graph.edges ?? []).filter((edge) => edge.from === entity || edge.to === entity);
+}
+
+export interface RelationshipGraphLayoutNode extends RelationshipEntityDto {
+  x: number;
+  y: number;
+}
+
+export interface RelationshipGraphLayoutEdge {
+  edge: RelationshipEdgeDto;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+}
+
+/** Deterministic radial layout on a 360x260 viewBox; no physics or animation. */
+export function layoutRelationshipGraph(graph: RelationshipGraphDto): {
+  nodes: RelationshipGraphLayoutNode[];
+  edges: RelationshipGraphLayoutEdge[];
+} {
+  const centre = { x: 180, y: 130 };
+  const positions = new Map<string, { x: number; y: number }>();
+  positions.set(graph.canonical_entity, centre);
+  const others = (graph.nodes ?? []).slice(0, DIE11_MAX_GRAPH_NODES);
+  others.forEach((node, index) => {
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / Math.max(1, others.length);
+    positions.set(node.entity, {
+      x: Math.round(centre.x + 120 * Math.cos(angle)),
+      y: Math.round(centre.y + 88 * Math.sin(angle)),
+    });
+  });
+  const nodes = others.map((node) => ({ ...node, ...(positions.get(node.entity) ?? centre) }));
+  const edges = (graph.edges ?? []).slice(0, DIE11_MAX_GRAPH_NODES * 2).flatMap((edge) => {
+    const from = positions.get(edge.from);
+    const to = positions.get(edge.to);
+    if (!from || !to) return [];
+    return [{ edge, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y }];
+  });
+  return { nodes, edges };
 }

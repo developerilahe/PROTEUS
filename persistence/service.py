@@ -2562,3 +2562,445 @@ async def get_reference_version(
         "permission": str(record.get("permission") or "")[:128] or None,
         "registered_at": str(record.get("created_at") or "")[:64] or None,
     }
+
+# ---------------------------------------------------------------------------
+# DIE-11 relationship integration. The engine and store are existing modules;
+# this section only reuses observations that were already collected by the
+# investigation flow. It never collects, scans for expansion, changes a budget,
+# promotes the shadow policy or derives a threat verdict from association size.
+# ---------------------------------------------------------------------------
+
+RELATIONSHIP_LIMITS = {
+    "observations": 200,
+    "edges": 200,
+    "clusters": 50,
+    "api": 200,
+    "explanations": 8,
+}
+
+
+def relationship_store(manager: Any) -> Any | None:
+    """Return the existing tenant-scoped relationship store, if available."""
+    try:
+        from .relationship_store import RelationshipStore
+    except Exception:  # noqa: BLE001 - parallel-authored seam
+        return None
+    return RelationshipStore(manager)
+
+
+def _observed_relationships(records: Iterable[Any], *, tenant_id: str) -> list[dict[str, Any]]:
+    """Project already-collected observations into typed relationship records.
+
+    Typed resource fields are populated only from an unambiguous value that was
+    already present in the observation (for example an A-record string that is a
+    valid IP). Ambiguous values stay generic; nothing is invented or re-fetched.
+    """
+    import ipaddress
+
+    from core.intelligence.evidence import EvidenceType
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in list(records or ())[:RELATIONSHIP_LIMITS["observations"]]:
+        record = _record_dict(raw)
+        if record is None:
+            continue
+        item = dict(record)
+        observation_id = str(
+            item.get("observation_id") or item.get("fingerprint") or ""
+        )
+        if not observation_id or observation_id in seen:
+            continue
+        seen.add(observation_id)
+        item.setdefault("tenant_id", tenant_id)
+        evidence_type = str(item.get("evidence_type") or "").upper()
+        value = str(item.get("value") or "").strip()
+        try:
+            kind = EvidenceType(evidence_type)
+        except ValueError:
+            kind = None
+        if kind is not None and value:
+            if kind in {EvidenceType.DNS_A, EvidenceType.DNS_AAAA}:
+                addresses = [
+                    part.strip() for part in value.split(",")
+                    if part.strip()
+                ]
+                valid = []
+                for address in addresses[:8]:
+                    try:
+                        ipaddress.ip_address(address)
+                    except ValueError:
+                        continue
+                    valid.append(address)
+                if valid:
+                    item["ip"] = valid
+            elif kind is EvidenceType.DNS_NS:
+                item["nameserver"] = value[:253]
+            elif kind is EvidenceType.DNS_MX:
+                item["mailserver"] = value[:253]
+            elif kind is EvidenceType.CERTIFICATE_OBSERVATION and " " not in value:
+                item.setdefault("san", [value[:253]])
+        out.append(item)
+    return out
+
+
+def _store_edges(result: Any, *, tenant_id: str, investigation_id: uuid.UUID) -> list[dict[str, Any]]:
+    """Convert engine edges into bounded, reference-only store edges."""
+    from core.relationships import Direction
+
+    edges: list[dict[str, Any]] = []
+    for edge in list(result.edges)[:RELATIONSHIP_LIMITS["edges"]]:
+        record = edge.to_dict()
+        restrictions = [str(value) for value in record.get("restrictions") or ()]
+        edges.append({
+            "source_entity": str(record["source_entity"]["value"])[:512],
+            "target_entity": str(record["target_entity"]["value"])[:512],
+            "relationship_type": str(record["relationship_type"])[:64],
+            "relationship_level": str(record["strength"])[:64],
+            "direction": (
+                "UNDIRECTED"
+                if edge.direction is Direction.BIDIRECTIONAL else "DIRECTED"
+            ),
+            "first_observed_at": str(record.get("first_observed_at") or "UNKNOWN"),
+            "last_observed_at": str(record.get("last_observed_at") or "UNKNOWN"),
+            "metadata": {
+                "explanation": str(record.get("explanation") or "")[:400],
+                "strength": str(record["strength"]),
+                "status": str(record.get("status") or "UNKNOWN"),
+                "algorithm_version": str(record.get("algorithm_version") or ""),
+                "enforcement": str(result.enforcement),
+                "relationship_id": str(record.get("relationship_id") or ""),
+            },
+            "restrictions": restrictions[:16],
+            "evidence": [
+                {
+                    "evidence_ref": str(observation_id)[:255],
+                    "source": str(record.get("provenance") or "UNATTRIBUTED")[:128],
+                    "restrictions": restrictions[:16],
+                }
+                for observation_id in record.get("supporting_observation_ids") or ()
+            ][:16],
+        })
+    return edges
+
+
+async def _store_clusters(
+    store: Any, *, tenant_id: uuid.UUID, result: Any,
+    written: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Persist immutable cluster versions keyed to the edges just written."""
+    digests = [str(value) for value in written.get("edge_digests") or ()]
+    engine_edge_ids = [edge.relationship_id for edge in result.edges]
+    by_engine_id = dict(zip(engine_edge_ids, digests))
+    outcome: dict[str, Any] = {"clusters": 0, "versions": 0, "idempotent": 0}
+    for cluster in list(result.clusters)[:RELATIONSHIP_LIMITS["clusters"]]:
+        members = [
+            by_engine_id[value] for value in cluster.edges
+            if value in by_engine_id
+        ]
+        if len(members) < 2:
+            continue
+        key = hashlib.sha256(
+            ("|".join((str(tenant_id), cluster.cluster_id))).encode("utf-8")
+        ).hexdigest()
+        payload = {
+            "cluster_key": key,
+            "label": str(cluster.category.value)[:255],
+            "members": members,
+            "metadata": {
+                "category": str(cluster.category.value),
+                "status": str(cluster.status.value),
+                "algorithm_version": str(cluster.algorithm_version),
+                "enforcement": str(result.enforcement),
+                "cluster_id": str(cluster.cluster_id)[:128],
+                "created_at": str(cluster.created_at)[:64],
+                "updated_at": str(cluster.updated_at)[:64],
+                "lineage": "|".join(cluster.lineage)[:400],
+            },
+            "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+            ],
+        }
+        saved = await store.put_cluster(tenant_id, payload)
+        outcome["clusters"] += 1
+        outcome["versions" if not saved.get("idempotent") else "idempotent"] += 1
+    return outcome
+
+
+async def run_relationship_observe(
+    manager: Any, *, tenant_id: uuid.UUID, investigation_id: uuid.UUID,
+    records: Iterable[Any], context: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Reuse collected evidence for bounded, shadow-only relationship output."""
+    store = relationship_store(manager)
+    if store is None:
+        return {"available": False, "reason": "relationship_store_unavailable"}
+    try:
+        from core.relationships import RelationshipEngine
+    except Exception:  # noqa: BLE001 - parallel-authored seam
+        return {"available": False, "reason": "relationship_engine_unavailable"}
+
+    ctx = dict(context or {})
+    ctx.setdefault("tenant_id", str(tenant_id))
+    supplied = _observed_relationships(records, tenant_id=str(tenant_id))
+    try:
+        engine = RelationshipEngine(
+            str(tenant_id), now=str(ctx.get("evaluated_at") or "UNKNOWN")
+        )
+        result = engine.observe(supplied, context=ctx)
+    except Exception:  # noqa: BLE001 - never break the investigation
+        logger.exception("Relationship engine failed for %s", investigation_id)
+        return {"available": False, "reason": "relationship_engine_error"}
+
+    # Server-generated descriptive associations are returned even when the
+    # store has no investigation anchor (a standalone URL inspection has no
+    # scan row). They are additive and never a verdict or a score.
+    associations = [
+        {
+            "source_entity": str(edge.source_entity.value)[:253],
+            "target_entity": str(edge.target_entity.value)[:253],
+            "relationship_type": edge.relationship_type.value,
+            "strength": edge.strength.value,
+            "explanation": str(edge.explanation)[:400],
+            "restrictions": list(edge.restrictions)[:8],
+        }
+        for edge in list(result.edges)[:RELATIONSHIP_LIMITS["edges"]]
+    ]
+    base = {
+        "algorithm_version": result.algorithm_version,
+        "enforcement": str(result.enforcement),
+        "edges_observed": len(result.edges),
+        "excluded_evidence": list(result.excluded_evidence)[:20],
+        "associations": associations,
+    }
+    if not result.edges:
+        return {**base, "available": True, "clusters": 0, "edge_digests": []}
+    try:
+        written = await store.put_edges(
+            tenant_id, investigation_id,
+            _store_edges(result, tenant_id=str(tenant_id),
+                         investigation_id=investigation_id),
+        )
+        clusters = await _store_clusters(
+            store, tenant_id=tenant_id, result=result, written=written
+        )
+    except Exception:  # noqa: BLE001 - additive, never fails the investigation
+        logger.exception("Relationship persistence failed for %s", investigation_id)
+        return {**base, "available": False, "reason": "relationship_persistence_unavailable"}
+    return {
+        **base, "available": True,
+        "edges_written": written.get("inserted", 0) + written.get("updated", 0),
+        "evidence_written": written.get("evidence_inserted", 0)
+        + written.get("evidence_updated", 0),
+        "edge_digests": list(written.get("edge_digests") or ())[:RELATIONSHIP_LIMITS["edges"]],
+        "clusters": clusters,
+    }
+
+
+async def relationship_explanations_for_entity(
+    manager: Any, *, tenant_id: uuid.UUID, entity: str,
+    limit: int = RELATIONSHIP_LIMITS["explanations"],
+) -> list[dict[str, Any]]:
+    """Only server-generated explanations from persisted, permitted edges."""
+    store = relationship_store(manager)
+    if store is None:
+        return []
+    size = max(0, min(int(limit or 0), RELATIONSHIP_LIMITS["explanations"]))
+    if size == 0:
+        return []
+    try:
+        payload = await store.get_entity_relationships(tenant_id, entity, limit=size)
+    except Exception:  # noqa: BLE001 - AI must degrade without relationship data
+        logger.exception("Relationship read failed for entity explanation")
+        return []
+    out: list[dict[str, Any]] = []
+    for edge in payload.get("items", [])[:size]:
+        metadata = edge.get("metadata")
+        if not isinstance(metadata, Mapping):
+            continue
+        explanation = metadata.get("explanation")
+        if not isinstance(explanation, str) or not explanation.strip():
+            continue
+        if metadata.get("enforcement") not in (None, "SHADOW_EXPERIMENTAL"):
+            continue
+        out.append({
+            "source": "SERVER_GENERATED",
+            "explanation": explanation.strip()[:400],
+            "strength": str(metadata.get("strength") or "UNKNOWN_OR_CONFLICTED")[:64],
+            "restrictions": [
+                str(value)[:64] for value in (edge.get("restrictions") or [])[:8]
+            ],
+        })
+    return out
+
+
+def _relationship_tables() -> Any | None:
+    try:
+        from . import relationship_models as models
+    except Exception:  # noqa: BLE001 - parallel-authored seam
+        return None
+    return models
+
+
+async def list_investigation_clusters(
+    db: AsyncSession, *, tenant_id: uuid.UUID, investigation_id: uuid.UUID,
+    limit: int = 20, offset: int = 0,
+) -> dict[str, Any]:
+    """Bounded, stable list of clusters whose current members share an investigation."""
+    models = _relationship_tables()
+    if models is None:
+        return {"items": [], "next_offset": None}
+    size = max(1, min(int(limit), RELATIONSHIP_LIMITS["api"]))
+    start = max(0, int(offset))
+    clusters, members, edges = (
+        models.relationship_clusters, models.cluster_members,
+        models.relationship_edges,
+    )
+    statement = (
+        select(
+            clusters.c.cluster_id, clusters.c.label, clusters.c.status,
+            clusters.c.current_version, clusters.c.current_version_id,
+            clusters.c.updated_at, clusters.c.restrictions, clusters.c.metadata,
+        )
+        .join(members, members.c.cluster_id == clusters.c.cluster_id)
+        .join(edges, edges.c.edge_id == members.c.edge_id)
+        .where(
+            clusters.c.organization_id == tenant_id,
+            members.c.organization_id == tenant_id,
+            edges.c.organization_id == tenant_id,
+            edges.c.investigation_id == investigation_id,
+            clusters.c.status == models.CLUSTER_ACTIVE,
+            members.c.version_id == clusters.c.current_version_id,
+            members.c.membership_status == models.MEMBER_ACTIVE,
+        )
+        .distinct()
+        .order_by(clusters.c.updated_at.desc(), clusters.c.cluster_id.desc())
+        .limit(size + 1).offset(start)
+    )
+    rows = (await db.execute(statement)).mappings().all()
+    items = [
+        {
+            "cluster_id": str(row["cluster_id"]),
+            "label": str(row["label"])[:255],
+            "status": str(row["status"])[:16],
+            "version": int(row["current_version"]),
+            "version_id": str(row["current_version_id"]),
+            "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
+            "category": str((row["metadata"] or {}).get("category") or "infrastructure"),
+            "restrictions": [str(value) for value in (row["restrictions"] or [])[:8]],
+        }
+        for row in rows[:size]
+    ]
+    return {
+        "items": items,
+        "next_offset": start + size if len(rows) > size else None,
+    }
+
+
+async def list_cluster_supporting_evidence(
+    db: AsyncSession, *, tenant_id: uuid.UUID, cluster_id: uuid.UUID,
+    limit: int = 20, offset: int = 0,
+) -> dict[str, Any]:
+    """Reference-only evidence behind a cluster's current membership."""
+    models = _relationship_tables()
+    if models is None:
+        return {"items": [], "next_offset": None}
+    size = max(1, min(int(limit), RELATIONSHIP_LIMITS["api"]))
+    start = max(0, int(offset))
+    clusters, members, evidence = (
+        models.relationship_clusters, models.cluster_members,
+        models.relationship_evidence,
+    )
+    statement = (
+        select(
+            evidence.c.evidence_ref, evidence.c.source, evidence.c.observed_at,
+            evidence.c.retention_until, evidence.c.restrictions,
+        )
+        .join(members, members.c.edge_id == evidence.c.edge_id)
+        .join(clusters, clusters.c.cluster_id == members.c.cluster_id)
+        .where(
+            clusters.c.organization_id == tenant_id,
+            clusters.c.cluster_id == cluster_id,
+            members.c.organization_id == tenant_id,
+            evidence.c.organization_id == tenant_id,
+            members.c.version_id == clusters.c.current_version_id,
+            members.c.membership_status == models.MEMBER_ACTIVE,
+            evidence.c.lifecycle_status == models.EVIDENCE_ACTIVE,
+        )
+        .order_by(evidence.c.observed_at.desc(), evidence.c.evidence_ref.desc())
+        .limit(size + 1).offset(start)
+    )
+    rows = (await db.execute(statement)).mappings().all()
+    items = [
+        {
+            "evidence_ref": str(row["evidence_ref"])[:255],
+            "source": str(row["source"])[:128],
+            "observed_at": row["observed_at"].isoformat() if row["observed_at"] else None,
+            "restrictions": [str(value) for value in (row["restrictions"] or [])[:8]],
+            "reference_only": True,
+        }
+        for row in rows[:size]
+    ]
+    return {"items": items, "next_offset": start + size if len(rows) > size else None}
+
+
+async def list_graph_edges(
+    db: AsyncSession, *, tenant_id: uuid.UUID,
+    entity: str | None = None, relationship_type: str | None = None,
+    status: str | None = None, limit: int = 50, offset: int = 0,
+) -> dict[str, Any]:
+    """Filtered, bounded graph slice; never an unrestricted graph query."""
+    models = _relationship_tables()
+    if models is None:
+        return {"items": [], "next_offset": None}
+    size = max(1, min(int(limit), 100))
+    start = max(0, min(int(offset), 1000))
+    edges = models.relationship_edges
+    conditions = [
+        edges.c.organization_id == tenant_id,
+        edges.c.lifecycle_status == models.EDGE_ACTIVE,
+    ]
+    if entity:
+        key = str(entity).strip().lower().rstrip(".")[:512]
+        conditions.append(
+            (edges.c.source_entity == key) | (edges.c.target_entity == key)
+        )
+    if relationship_type:
+        conditions.append(
+            edges.c.relationship_type == str(relationship_type).strip().upper()[:64]
+        )
+    if status:
+        conditions.append(edges.c.lifecycle_status == str(status).strip().upper()[:16])
+    statement = (
+        select(
+            edges.c.edge_id, edges.c.source_entity, edges.c.target_entity,
+            edges.c.relationship_type, edges.c.relationship_level,
+            edges.c.direction, edges.c.last_observed_at, edges.c.evidence_count,
+            edges.c.restrictions, edges.c.metadata,
+        )
+        .where(*conditions)
+        .order_by(edges.c.last_observed_at.desc(), edges.c.edge_id.desc())
+        .limit(size + 1).offset(start)
+    )
+    rows = (await db.execute(statement)).mappings().all()
+    items = [
+        {
+            "edge_id": str(row["edge_id"]),
+            "source_entity": str(row["source_entity"]),
+            "target_entity": str(row["target_entity"]),
+            "relationship_type": str(row["relationship_type"]),
+            "strength": str(row["relationship_level"]),
+            "direction": str(row["direction"]),
+            "last_observed_at": (
+                row["last_observed_at"].isoformat() if row["last_observed_at"] else None
+            ),
+            "evidence_count": int(row["evidence_count"]),
+            "restrictions": [str(value) for value in (row["restrictions"] or [])[:8]],
+            "explanation": str((row["metadata"] or {}).get("explanation") or "")[:400],
+            "enforcement": "SHADOW_EXPERIMENTAL",
+        }
+        for row in rows[:size]
+    ]
+    return {"items": items, "next_offset": start + size if len(rows) > size else None}

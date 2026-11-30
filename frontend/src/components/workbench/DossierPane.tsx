@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
-import type { FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
+import type { ClusterDto, FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
 import {
   DIE10_ASSESSMENT_SCOPE_NOTE,
   DIE10_SHADOW_LABEL,
   HISTORICAL_INTELLIGENCE_SCOPE_NOTE,
+  RELATIONSHIP_NONE_RECORDED,
+  RELATIONSHIP_SCOPE_NOTE,
   buildHistoricalIntelligence,
+  buildRelationshipWorkspace,
   buildUnifiedAssessment,
   describeDnaMatch,
+  describeEvidenceAvailability,
+  describeOwnershipContext,
+  edgesForEntity,
+  filterRelationshipGraph,
+  formatObservedWindow,
+  formatRelationshipCategory,
+  layoutRelationshipGraph,
+  relationshipEvidenceRows,
 } from '../../lib/presentation.ts';
 import { DomainAiPanel } from '../DomainAiPanel.tsx';
 import { RiskTrendChart } from './RiskTrendChart.tsx';
@@ -36,6 +47,7 @@ export type DossierTab =
   | 'tab-infra'
   | 'tab-dna'
   | 'tab-history'
+  | 'tab-relationships'
   | 'tab-osint';
 
 interface DossierPaneProps {
@@ -47,6 +59,331 @@ interface DossierPaneProps {
   dossierTab: DossierTab;
   onChangeTab: (tab: DossierTab) => void;
   onOpenTakedown: (domain: string) => void;
+}
+
+/** DIE-11: bounded relationship graph with an equivalent table/list fallback. */
+function RelationshipsPanel({
+  finding,
+  findings,
+  clusters,
+}: {
+  finding: FindingDto;
+  findings: FindingDto[];
+  clusters: ClusterDto[];
+}) {
+  const workspace = buildRelationshipWorkspace(finding, findings, clusters);
+  const [activeCategories, setActiveCategories] = useState<string[] | null>(null);
+  const [hideHubs, setHideHubs] = useState(false);
+  const [showHistorical, setShowHistorical] = useState(false);
+  const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
+  const [expandedEvidence, setExpandedEvidence] = useState<string | null>(null);
+
+  const temporalState = showHistorical ? 'HISTORICAL' : 'CURRENT';
+  const graph = filterRelationshipGraph(workspace.graph, {
+    categories: activeCategories,
+    hideCommonHubs: hideHubs,
+    temporalState,
+  });
+  const layout = layoutRelationshipGraph(graph);
+  const evidence = relationshipEvidenceRows(finding);
+  const nodes = workspace.graph.nodes ?? [];
+  const inspected =
+    selectedEntity && nodes.some((node) => node.entity === selectedEntity)
+      ? selectedEntity
+      : workspace.canonical;
+  const inspectedNode = nodes.find((node) => node.entity === inspected);
+  const inspectedEdges = edgesForEntity(workspace.graph, inspected).filter(
+    (edge) => (edge.temporal_state ?? 'CURRENT') === temporalState
+  );
+  const listedNodes = workspace.related.filter(
+    (node) => (node.temporal_state ?? 'CURRENT') === temporalState
+  );
+
+  const toggleCategory = (category: string) => {
+    setActiveCategories((previous) => {
+      const base = previous ?? workspace.categories;
+      const next = base.includes(category)
+        ? base.filter((item) => item !== category)
+        : [...base, category];
+      return next.length === 0 || next.length === workspace.categories.length ? null : next;
+    });
+  };
+
+  return (
+    <div className="dossier-stack">
+      <section>
+        <div className="section-title">Relationship investigation</div>
+        <p className="quiet-note">{RELATIONSHIP_SCOPE_NOTE}</p>
+        <div className="data-block" style={{ marginTop: 12 }}>
+          <div className="data-row">
+            <span className="data-label">Workspace status</span>
+            <span>{workspace.status}</span>
+          </div>
+          <div className="data-row">
+            <span className="data-label">Canonical entity</span>
+            <span>{workspace.canonical}</span>
+          </div>
+          <div className="data-row">
+            <span className="data-label">Bounded graph size</span>
+            <span>
+              {(graph.nodes ?? []).length} of {nodes.length} related entities
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="section-title">Graph controls</div>
+        <div role="group" aria-label="Relationship type filters" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {workspace.categories.length ? (
+            workspace.categories.map((category) => {
+              const active = !activeCategories || activeCategories.includes(category);
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  className="btn-inline-action"
+                  aria-pressed={active}
+                  onClick={() => toggleCategory(category)}
+                >
+                  {formatRelationshipCategory(category)}
+                </button>
+              );
+            })
+          ) : (
+            <span className="quiet-note">No relationship types available for this entity.</span>
+          )}
+        </div>
+        <div role="group" aria-label="Graph view options" style={{ display: 'flex', flexWrap: 'wrap', gap: 18, marginTop: 12 }}>
+          <label className="quiet-note">
+            <input
+              type="checkbox"
+              checked={hideHubs}
+              onChange={(event) => setHideHubs(event.target.checked)}
+            />{' '}
+            Hide common infrastructure hubs
+          </label>
+          <label className="quiet-note">
+            <input
+              type="checkbox"
+              checked={showHistorical}
+              onChange={(event) => setShowHistorical(event.target.checked)}
+            />{' '}
+            Show historical relationships
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <div className="section-title">Relationship graph — {temporalState === 'HISTORICAL' ? 'historical' : 'current'}</div>
+        <svg
+          role="img"
+          aria-label={`Relationship graph with ${(graph.nodes ?? []).length} related entities in the ${temporalState.toLowerCase()} view`}
+          viewBox="0 0 360 260"
+          style={{ width: '100%', maxWidth: 360, border: '1px solid var(--border)', borderRadius: 6 }}
+        >
+          {layout.edges.map(({ edge, fromX, fromY, toX, toY }) => (
+            <line
+              key={`${edge.from}-${edge.to}-${edge.category}-${edge.temporal_state ?? 'CURRENT'}`}
+              x1={fromX}
+              y1={fromY}
+              x2={toX}
+              y2={toY}
+              stroke="var(--border-2)"
+              strokeWidth={1}
+            />
+          ))}
+          <circle cx={180} cy={130} r={17} fill="var(--cyan)" opacity={0.25} />
+          <text x={180} y={134} textAnchor="middle" fontSize={9} fill="#f8fafc">
+            {workspace.canonical.length > 14 ? `${workspace.canonical.slice(0, 13)}…` : workspace.canonical}
+          </text>
+          {layout.nodes.length === 0 ? (
+            <text x={180} y={190} textAnchor="middle" fontSize={10} fill="var(--text-mute)">
+              No relationships in this view
+            </text>
+          ) : (
+            layout.nodes.map((node) => (
+              <g
+                key={node.entity}
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect edges for ${node.entity}`}
+                aria-pressed={inspected === node.entity}
+                onClick={() => setSelectedEntity(node.entity)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setSelectedEntity(node.entity);
+                  }
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <circle
+                  cx={node.x}
+                  cy={node.y}
+                  r={9}
+                  fill={inspected === node.entity ? 'var(--cyan)' : 'var(--surface)'}
+                  stroke="var(--cyan)"
+                  strokeWidth={1}
+                />
+                <text x={node.x} y={node.y - 13} textAnchor="middle" fontSize={8} fill="var(--text-dim)">
+                  {node.entity.length > 14 ? `${node.entity.slice(0, 13)}…` : node.entity}
+                </text>
+              </g>
+            ))
+          )}
+        </svg>
+        <p className="quiet-note">
+          Select a node to inspect its edges. The table below is an equivalent accessible view; filters and hub hiding apply to both.
+        </p>
+      </section>
+
+      <section>
+        <div className="section-title">Selected entity — {inspected}</div>
+        <div className="data-block">
+          <div className="data-row">
+            <span className="data-label">Observed window</span>
+            <span>
+              {formatObservedWindow(inspectedNode?.first_observed_at ?? null, inspectedNode?.last_observed_at ?? null)}
+            </span>
+          </div>
+          <div className="data-row">
+            <span className="data-label">Ownership context</span>
+            <span>{describeOwnershipContext(inspectedNode?.ownership_context)}</span>
+          </div>
+          <div className="data-row">
+            <span className="data-label">Evidence availability</span>
+            <span>{describeEvidenceAvailability(inspectedNode?.evidence_available)}</span>
+          </div>
+          <div className="data-row">
+            <span className="data-label">Edges in view</span>
+            <span>
+              {inspectedEdges.length
+                ? inspectedEdges.map((edge) => {
+                    const peer = edge.from === inspected ? edge.to : edge.from;
+                    return `${peer} — ${formatRelationshipCategory(edge.category)} (${edge.temporal_state ?? 'CURRENT'})`;
+                  }).join('; ')
+                : 'No edges in this view'}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="section-title">Related entities (list view)</div>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+          <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
+            Related entities in the {temporalState.toLowerCase()} view — accessible alternative to the graph
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" style={{ textAlign: 'left' }}>Entity</th>
+              <th scope="col" style={{ textAlign: 'left' }}>Category</th>
+              <th scope="col" style={{ textAlign: 'left' }}>First observed</th>
+              <th scope="col" style={{ textAlign: 'left' }}>Last observed</th>
+              <th scope="col" style={{ textAlign: 'left' }}>Ownership context</th>
+              <th scope="col" style={{ textAlign: 'left' }}>Evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {listedNodes.length === 0 ? (
+              <tr>
+                <td colSpan={6} style={{ padding: '8px 0' }}>
+                  No related entities in this view. This is not a clean no-match result.
+                </td>
+              </tr>
+            ) : (
+              listedNodes.map((node) => (
+                <tr key={node.entity} style={{ borderTop: '1px solid var(--border)' }}>
+                  <td style={{ padding: '6px 0', wordBreak: 'break-all' }}>{node.entity}</td>
+                  <td style={{ padding: '6px 0' }}>{formatRelationshipCategory(node.category)}</td>
+                  <td style={{ padding: '6px 0' }}>{node.first_observed_at?.slice(0, 10) ?? 'NOT COLLECTED'}</td>
+                  <td style={{ padding: '6px 0' }}>{node.last_observed_at?.slice(0, 10) ?? 'NOT COLLECTED'}</td>
+                  <td style={{ padding: '6px 0' }}>{describeOwnershipContext(node.ownership_context)}</td>
+                  <td style={{ padding: '6px 0' }}>{describeEvidenceAvailability(node.evidence_available)}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <div className="section-title">Relationship explanation</div>
+        {([
+          ['Explanation', workspace.explanation.explanation ?? RELATIONSHIP_NONE_RECORDED],
+          ['Status', workspace.explanation.status ?? RELATIONSHIP_NONE_RECORDED],
+          ['Reason', workspace.explanation.reason ?? RELATIONSHIP_NONE_RECORDED],
+          ['Supporting observations', (workspace.explanation.supporting_observations ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+          ['Provenance', (workspace.explanation.provenance ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+          ['Shared-resource limitations', (workspace.explanation.shared_resource_limitations ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+          ['Correlation groups', (workspace.explanation.correlation_groups ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+          ['Contradictions', (workspace.explanation.contradictions ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+          ['Missing evidence', (workspace.explanation.missing_evidence ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+        ] as Array<[string, string]>).map(([label, value]) => (
+          <div className="data-row" key={label}>
+            <span className="data-label">{label}</span>
+            <span>{value}</span>
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <div className="section-title">Permitted supporting evidence</div>
+        {evidence.length ? (
+          evidence.map((row) => (
+            <div className="data-block" key={row.id}>
+              <div className="data-row">
+                <span className="data-label">{row.label}</span>
+                <span>{row.value}</span>
+              </div>
+              {row.permitted ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn-inline-action"
+                    aria-expanded={expandedEvidence === row.id}
+                    onClick={() =>
+                      setExpandedEvidence((previous) => (previous === row.id ? null : row.id))
+                    }
+                  >
+                    Open supporting evidence
+                  </button>
+                  {expandedEvidence === row.id && (
+                    <p className="quiet-note" style={{ marginTop: 8 }}>{row.detail}</p>
+                  )}
+                </>
+              ) : (
+                <p className="quiet-note">{row.detail}</p>
+              )}
+            </div>
+          ))
+        ) : (
+          <p className="quiet-note">{RELATIONSHIP_NONE_RECORDED} — no evidence references supplied.</p>
+        )}
+      </section>
+
+      <section>
+        <div className="section-title">Investigation cluster</div>
+        <div className="data-block">
+          {([
+            ['Cluster id', workspace.cluster.cluster_id],
+            ['Category', workspace.cluster.category],
+            ['Membership', (workspace.cluster.membership ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+            ['Version history', (workspace.cluster.version_history ?? []).join(' · ') || RELATIONSHIP_NONE_RECORDED],
+            ['Relationship strength', workspace.cluster.relationship_strength],
+            ['Uncertainty', workspace.cluster.uncertainty],
+            ['Status', workspace.cluster.status],
+          ] as Array<[string, string | null | undefined]>).map(([label, value]) => (
+            <div className="data-row" key={label}>
+              <span className="data-label">{label}</span>
+              <span>{value || RELATIONSHIP_NONE_RECORDED}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
 }
 
 export function DossierPane({
@@ -309,6 +646,7 @@ export function DossierPane({
             ['tab-infra', 'Server & DNS'],
             ['tab-dna', 'Brand Check'],
             ['tab-history', 'History'],
+            ['tab-relationships', 'Relationships'],
             ['tab-osint', 'Actions & Links'],
           ] as Array<[DossierTab, string]>
         ).map(([tabId, label]) => (
@@ -1074,6 +1412,14 @@ export function DossierPane({
               </section>
             ))}
           </div>
+        )}
+
+        {dossierTab === 'tab-relationships' && (
+          <RelationshipsPanel
+            finding={activeFinding}
+            findings={currentData?.findings ?? []}
+            clusters={currentData?.clusters ?? []}
+          />
         )}
 
         {dossierTab === 'tab-osint' && (

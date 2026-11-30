@@ -31,18 +31,18 @@
       "available": true,
       "file_count": 16,
       "object_count": 8,
-      "root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die09c-d3e7de08e651\\artifacts",
+      "root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die09c-09b06ebb14ab\\artifacts",
       "sidecar_count": 8,
       "total_bytes": 27946
     },
     "screenshot_dir": {
       "available": true,
-      "file_count": 1231,
+      "file_count": 1436,
       "root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\security-restore-main\\data\\screenshots",
-      "total_bytes": 596145
+      "total_bytes": 1917110
     }
   },
-  "generated_at": "2026-11-30T05:39:56.607432+00:00",
+  "generated_at": "2026-11-30T08:32:13.973338+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "measurement_scope": {
     "controlled": "actual screenshot bytes from BrowserService, reference asset bytes, PostgreSQL relation/index sizes, filesystem artifact bytes, persist/retrieve/history/cleanup latencies",
@@ -60,45 +60,45 @@
     "available": true,
     "tables": {
       "evidence_observations": {
-        "heap_bytes": 65536,
-        "index_bytes": 114688,
-        "rows": 30,
-        "total_bytes": 212992
+        "heap_bytes": 401408,
+        "index_bytes": 311296,
+        "rows": 202,
+        "total_bytes": 802816
       },
       "intel_artifacts": {
-        "heap_bytes": 57344,
-        "index_bytes": 98304,
-        "rows": 70,
-        "total_bytes": 188416
+        "heap_bytes": 122880,
+        "index_bytes": 131072,
+        "rows": 180,
+        "total_bytes": 286720
       },
       "reference_profiles": {
         "heap_bytes": 8192,
         "index_bytes": 98304,
-        "rows": 10,
+        "rows": 20,
         "total_bytes": 114688
       },
       "reference_versions": {
-        "heap_bytes": 24576,
+        "heap_bytes": 49152,
         "index_bytes": 98304,
-        "rows": 18,
-        "total_bytes": 155648
+        "rows": 38,
+        "total_bytes": 180224
       }
     }
   },
   "reference_assets": {
     "hashes_only_no_raw_reference_bytes_written": true,
     "v1": {
-      "3f32ce1b-07f5-53be-b26b-08eb26c99889": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644",
-      "4137413c-9a11-5c1f-a5ae-c24f4be2ffa1": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
-      "bcd55b2b-6259-5af5-bea0-7016f3a58714": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb"
+      "04027882-5e04-53e5-83f4-53ec92ca4dcb": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb",
+      "085a349d-b7ff-51c1-9f4c-b17ae7d3d4c6": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
+      "9a764bb4-9f7d-5e7b-867b-62fe95643655": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644"
     },
     "v2": {
-      "a09859c0-7ffc-52f3-bba0-8a5acbabc1e9": "sha256:08adc0eae1b6d1845d748f2e9c53bad2ed14131010e74bea1f7f38ac7d86dcb5",
-      "b4ede0b7-98f6-502b-a203-0cc83dc4beaa": "sha256:11ed6f17ef2a917338eabc82c5fb0b94cae4ea11e23d4b1070aac9a5da57d849",
-      "d93e88c5-f072-5acb-9255-ebc882bfae79": "sha256:10473afc8261bb7fa36e75714f7e7b208bf3880736584b244fe7fd8b53d9ae61"
+      "5a338109-455d-5d18-ba10-ec7b487dac9c": "sha256:10473afc8261bb7fa36e75714f7e7b208bf3880736584b244fe7fd8b53d9ae61",
+      "d0e4df9c-c670-5f89-bfe3-7d69536fc21d": "sha256:11ed6f17ef2a917338eabc82c5fb0b94cae4ea11e23d4b1070aac9a5da57d849",
+      "df68fffd-60bb-51c0-9332-12ffe0ea1ff5": "sha256:08adc0eae1b6d1845d748f2e9c53bad2ed14131010e74bea1f7f38ac7d86dcb5"
     }
   },
-  "run_id": "d3e7de08e651",
+  "run_id": "09b06ebb14ab",
   "schema_version": "die09c-real-restart-browser-v1",
   "screenshot": {
     "capture_path": "BrowserService page.screenshot via controlled local fixture",

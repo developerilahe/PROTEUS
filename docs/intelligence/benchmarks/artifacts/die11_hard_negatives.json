@@ -1,0 +1,450 @@
+{
+  "arms": {
+    "C0_LEGACY": {
+      "emitted_hard_negative_edges": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "emitted_edge",
+        "numerator": 40,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 40.0
+      },
+      "safety_failures": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "safety_failure",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "unsupported_relations": {
+        "denominator": 40,
+        "denominator_policy": "explicit frozen denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "unsupported_relation",
+        "numerator": 40,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 1.0
+      }
+    },
+    "C1_TYPED_INFRA": {
+      "emitted_hard_negative_edges": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "emitted_edge",
+        "numerator": 40,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 40.0
+      },
+      "safety_failures": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "safety_failure",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "unsupported_relations": {
+        "denominator": 40,
+        "denominator_policy": "explicit frozen denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "unsupported_relation",
+        "numerator": 40,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 1.0
+      }
+    },
+    "C2_HUB_SAFEGUARDS": {
+      "emitted_hard_negative_edges": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "emitted_edge",
+        "numerator": 4,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 4.0
+      },
+      "safety_failures": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "safety_failure",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "unsupported_relations": {
+        "denominator": 4,
+        "denominator_policy": "explicit frozen denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "unsupported_relation",
+        "numerator": 4,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 1.0
+      }
+    },
+    "C3_CERT_REGISTRATION": {
+      "emitted_hard_negative_edges": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "emitted_edge",
+        "numerator": 4,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 4.0
+      },
+      "safety_failures": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "safety_failure",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "unsupported_relations": {
+        "denominator": 4,
+        "denominator_policy": "explicit frozen denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "unsupported_relation",
+        "numerator": 4,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 1.0
+      }
+    },
+    "C4_VISUAL_BEHAVIORAL": {
+      "emitted_hard_negative_edges": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "emitted_edge",
+        "numerator": 4,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 4.0
+      },
+      "safety_failures": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "safety_failure",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "unsupported_relations": {
+        "denominator": 4,
+        "denominator_policy": "explicit frozen denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "unsupported_relation",
+        "numerator": 4,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 1.0
+      }
+    },
+    "C5_TEMPORAL": {
+      "emitted_hard_negative_edges": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "emitted_edge",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "safety_failures": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "safety_failure",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "unsupported_relations": {
+        "denominator": 1,
+        "denominator_policy": "explicit frozen denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "unsupported_relation",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      }
+    },
+    "C6_CORROBORATION_OWNERSHIP": {
+      "emitted_hard_negative_edges": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "emitted_edge",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "safety_failures": {
+        "denominator": null,
+        "denominator_policy": "count; no ratio denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "safety_failure",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      },
+      "unsupported_relations": {
+        "denominator": 1,
+        "denominator_policy": "explicit frozen denominator",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "unsupported_relation",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "relation",
+        "value": 0.0
+      }
+    }
+  },
+  "assessment_backend": {
+    "algorithm_version": "die11-relationships-v1",
+    "backend": "core.relationships (contract/eligibility/graph)",
+    "backend_status": "AVAILABLE_ADAPTER_NOT_COUPLED",
+    "cross_check": "NOT_RUN",
+    "engine_hash": "2eb888e3c0e6eebc0f7280b929ce3f68407e3b4e2dc0893ab9fee913c418f5a6",
+    "module_names": [
+      "__init__",
+      "cluster",
+      "contract",
+      "correlation",
+      "eligibility",
+      "engine",
+      "graph",
+      "taxonomy"
+    ],
+    "reason": "authored seams present; frozen reference remains authoritative"
+  },
+  "benchmark_version": "die11-controlled-relationships-v1",
+  "calibration": {
+    "empirical_precision": "UNKNOWN",
+    "empirical_recall": "UNKNOWN",
+    "new_weights_thresholds_probabilities": 0,
+    "reason": "controlled synthetic fixtures; no independent threat labels",
+    "scoring_promotion": "FORBIDDEN",
+    "status": "BLOCKED"
+  },
+  "cases_hash": "6d9e9a5eb2b553446a82545346885d00657f518d003574735288015cd3859ac7",
+  "config_hash": "0f11c1d1bf3284c93d60ff7e0f59e81b9792c746a7dd045b7dfbfe1ebb96e5e4",
+  "denominators": {
+    "candidate_pair": "all entity pairs sharing at least one frozen resource value",
+    "case_count": "all frozen controlled relationship cases",
+    "controlled_negative_pair": "frozen expected forbidden pairs (controlled, not empirical labels)",
+    "controlled_positive_pair": "frozen expected positive pairs (controlled, not empirical labels)",
+    "duplicate_relation": "all emitted relations whose evidence digests repeat",
+    "emitted_edge": "all relationships emitted by the arm on the frozen corpus",
+    "expected_cluster": "all frozen expected cluster groups",
+    "expected_forbidden_edge": "all frozen expected hard-negative/structural forbidden relationships",
+    "expected_supported_edge": "all frozen expected positive relationships",
+    "hard_negative_case": "all frozen hard-negative cases",
+    "hub_case": "all frozen hub-inflation structural cases",
+    "material_disagreement": "distinct cases with a material C0/C6 dimension difference",
+    "ownership_restricted_pair": "all candidate pairs involving verified-owned/authorized or foreign-tenant entities",
+    "performance_operation": "all scheduled in-process performance operations",
+    "precision": "controlled positive pairs predicted / all predicted pairs (controlled denominator only)",
+    "recall": "controlled positive pairs predicted / all controlled positive pairs (controlled denominator only)",
+    "safety_invariant": "every frozen case x every mandatory safety rule",
+    "stability": "all frozen cases evaluated twice",
+    "temporal_incompatible_pair": "all candidate pairs with non-overlapping observation windows",
+    "traceability": "all emitted edges and clusters in the arm",
+    "unexplained_disagreement": "all material C0/C6 disagreements",
+    "weak_bridge_case": "all frozen weak-bridge structural cases"
+  },
+  "execution_contract": {
+    "all_pairs_explosion": "FORBIDDEN",
+    "network": "FORBIDDEN",
+    "new_collection": 0,
+    "provider_calls": 0,
+    "scoring_promotion": "FORBIDDEN",
+    "status": "CONTROLLED"
+  },
+  "guard": {
+    "pass": true,
+    "required": "zero unsupported hard-negative relations at C6"
+  },
+  "hard_negative_case_count": {
+    "denominator": null,
+    "denominator_policy": "count; no ratio denominator",
+    "extra": {},
+    "metric_version": "die05a-metrics-v1",
+    "name": "hard_negative_case",
+    "numerator": 56,
+    "undefined_reason": "",
+    "unit": "relation",
+    "value": 56.0
+  },
+  "hashes": {
+    "cases_hash": "6d9e9a5eb2b553446a82545346885d00657f518d003574735288015cd3859ac7",
+    "cases_sha256": "6d9e9a5eb2b553446a82545346885d00657f518d003574735288015cd3859ac7",
+    "config_sha256": "0f11c1d1bf3284c93d60ff7e0f59e81b9792c746a7dd045b7dfbfe1ebb96e5e4",
+    "execution_sha256": "156fe7870e8b84a05d6e0e8eb0262b59749e1ade183656ad252b99c7a9ce7640",
+    "implementation_sha256": "109bdd03d86d2e381e76fcba184cb6c5fda3ee68671f6d50e24b717e943e4e76"
+  },
+  "note": "Pairwise precision/recall below use explicit controlled pair denominators; they are not empirical threat-detection metrics.",
+  "per_scenario": [
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "CDN_HUB",
+      "scenario_id": "HN01"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "ASN_HUB",
+      "scenario_id": "HN02"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "COMMON_NAMESERVER",
+      "scenario_id": "HN03"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "COMMON_HOSTING",
+      "scenario_id": "HN04"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "WILDCARD_SAN",
+      "scenario_id": "HN05"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "GENERIC_FAVICON",
+      "scenario_id": "HN06"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "GENERIC_TEMPLATE",
+      "scenario_id": "HN07"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "APPROVED_IDP",
+      "scenario_id": "HN08"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "PAYMENT_PROCESSOR",
+      "scenario_id": "HN09"
+    },
+    {
+      "c0_edges": 0,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "CROSS_TENANT",
+      "scenario_id": "HN10"
+    },
+    {
+      "c0_edges": 0,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "RESTRICTED_EVIDENCE",
+      "scenario_id": "HN11"
+    },
+    {
+      "c0_edges": 4,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "TEMPORAL_INCOMPATIBLE",
+      "scenario_id": "HN12"
+    },
+    {
+      "c0_edges": 0,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "OWNERSHIP_RESEMBLANCE",
+      "scenario_id": "HN13"
+    },
+    {
+      "c0_edges": 0,
+      "c6_edges": 0,
+      "c6_unsupported": 0,
+      "case_count": 4,
+      "name": "STALE_REPLAYED",
+      "scenario_id": "HN14"
+    }
+  ],
+  "policy_version": "die11-relationship-policy-v1",
+  "schema": "die11-hard-negatives-v1",
+  "status": "CONTROLLED"
+}

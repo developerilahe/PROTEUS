@@ -22,7 +22,7 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-from typing import Any, TYPE_CHECKING
+from typing import Any, Mapping, TYPE_CHECKING
 
 from core.ai_config import AiSettings
 from core.ai_provider import ProviderReply, ProviderUsage
@@ -791,6 +791,37 @@ def _strip_code_fence(text: str) -> str:
     return cleaned.strip()
 
 
+def _safe_relationship_explanations(
+    records: Any, *, limit: int = 8
+) -> list[dict[str, str]]:
+    """Server-generated relationship text only; no caller-supplied claims.
+
+    Only records explicitly marked ``SERVER_GENERATED`` and carrying a bounded
+    explanation string are admitted. Restrictions travel with the text so the
+    model cannot turn an association into a threat verdict or common-control
+    claim. No relationship field is treated as evidence or as a score.
+    """
+    out: list[dict[str, str]] = []
+    for raw in list(records or ())[: max(0, min(int(limit), 8))]:
+        if not isinstance(raw, Mapping):
+            continue
+        if str(raw.get("source") or "").strip().upper() != "SERVER_GENERATED":
+            continue
+        explanation = str(raw.get("explanation") or "").strip()
+        if not explanation:
+            continue
+        out.append({
+            "source": "SERVER_GENERATED",
+            "explanation": _truncate(explanation, 400),
+            "strength": _truncate(str(raw.get("strength") or "UNKNOWN"), 64),
+            "restrictions": "; ".join(
+                _truncate(str(value), 64)
+                for value in list(raw.get("restrictions") or ())[:8]
+            ),
+        })
+    return out
+
+
 async def explain_domain(
     *,
     client_key: str,
@@ -803,6 +834,7 @@ async def explain_domain(
     runtime_mode: Any = None,
     tenant_id: Any = None,
     unified_assessment: dict[str, Any] | None = None,
+    relationship_explanations: Any = None,
 ) -> dict[str, Any]:
     # The prompt is an external-model egress. Provider-labelled telemetry is
     # never forwarded, and a tenant-scoped caller cannot reuse another
@@ -851,6 +883,7 @@ async def explain_domain(
         for item in history[-4:]
     ]
     history_slice = [item for item in history_slice if item["text"]]
+    safe_relationships = _safe_relationship_explanations(relationship_explanations)
 
     effective_question = clean_question or (
         f"Provide a grounded defensive investigation analysis of {clean_domain} using "
@@ -865,6 +898,15 @@ async def explain_domain(
             "<telemetry_data>",
             json.dumps(snapshot, indent=2),
             "</telemetry_data>",
+            (
+                "<server_relationship_explanations>\n"
+                + json.dumps(safe_relationships, indent=2)
+                + "\n</server_relationship_explanations>\n"
+                "These are server-generated descriptive associations only. "
+                "They are not threat verdicts, common-control claims or scores."
+                if safe_relationships
+                else ""
+            ),
             (
                 "<conversation_history>\n"
                 + json.dumps(history_slice)

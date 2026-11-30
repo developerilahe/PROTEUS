@@ -25,6 +25,15 @@ from core.schemas import (
     ReferenceVersionCreateRequest,
     ReferenceVersionDetailResponse,
     ReferenceVersionResponse,
+    RelationshipClusterChangesResponse,
+    RelationshipClusterDetailResponse,
+    RelationshipClusterListResponse,
+    RelationshipClusterMembersResponse,
+    RelationshipEdgeRecord,
+    RelationshipEvidenceListResponse,
+    RelationshipGraphResponse,
+    RelationshipListResponse,
+    RelationshipVersionListResponse,
     ScanHistoryItem,
     ScanHistoryResponse,
     ScanStatus,
@@ -485,3 +494,189 @@ async def durable_reference_versions_with_alias(
     return await durable_reference_versions(
         request, reference_id=reference_id, tenant=tenant, brand=brand,
     )
+
+
+# ---------------------------------------------------------------------------
+# DIE-11: bounded, authenticated relationship reads. Every route is scoped to
+# the active organization and returns descriptive associations only. There is
+# no generic graph query, no campaign verdict and no inherited threat claim.
+# ---------------------------------------------------------------------------
+
+
+def _relationship_store(request: Request):
+    store = service.relationship_store(_durable_manager(request))
+    if store is None:
+        raise HTTPException(status_code=503, detail="Relationship store unavailable")
+    return store
+
+
+def _relationship_bad_request(exc: Exception) -> HTTPException:
+    return HTTPException(status_code=400, detail="Invalid relationship query")
+
+
+@router.get(
+    "/relationships/entities/{entity}/relationships",
+    response_model=RelationshipListResponse,
+)
+async def get_entity_relationships_route(
+    entity: str,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=50, ge=1, le=200),
+    cursor: str | None = Query(default=None, max_length=512),
+) -> RelationshipListResponse:
+    store = _relationship_store(request)
+    try:
+        payload = await store.get_entity_relationships(
+            tenant.organization.id, entity[:512], limit=limit, cursor=cursor,
+        )
+    except ValueError as exc:
+        raise _relationship_bad_request(exc) from None
+    return RelationshipListResponse(**payload)
+
+
+@router.get(
+    "/relationships/investigations/{investigation_id}/clusters",
+    response_model=RelationshipClusterListResponse,
+)
+async def get_investigation_clusters_route(
+    investigation_id: uuid.UUID,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=20, ge=1, le=200),
+    offset: int = Query(default=0, ge=0, le=1000),
+) -> RelationshipClusterListResponse:
+    payload = await service.list_investigation_clusters(
+        tenant.db, tenant_id=tenant.organization.id,
+        investigation_id=investigation_id, limit=limit, offset=offset,
+    )
+    return RelationshipClusterListResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}",
+    response_model=RelationshipClusterDetailResponse,
+)
+async def get_relationship_cluster_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    version: int | None = Query(default=None, ge=1),
+) -> RelationshipClusterDetailResponse:
+    store = _relationship_store(request)
+    payload = await store.get_cluster(
+        tenant.organization.id, cluster_id, version=version,
+    )
+    if payload is None:
+        raise HTTPException(status_code=404, detail="Relationship cluster not found")
+    metadata = payload.get("metadata") or {}
+    return RelationshipClusterDetailResponse(
+        cluster_id=str(payload.get("cluster_id")),
+        cluster_key=str(payload.get("cluster_key") or "") or None,
+        status=payload.get("status"),
+        current_version=payload.get("current_version"),
+        current_version_id=str(payload["current_version_id"])
+        if payload.get("current_version_id") else None,
+        created_at=payload.get("created_at"),
+        updated_at=payload.get("updated_at"),
+        version=payload.get("version") or {},
+        members=list(payload.get("members") or []),
+        restrictions=list(payload.get("restrictions") or []),
+        category=str(metadata.get("category") or None) or None,
+    )
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/members",
+    response_model=RelationshipClusterMembersResponse,
+)
+async def get_relationship_cluster_members_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    version: int | None = Query(default=None, ge=1),
+    limit: int = Query(default=50, ge=1, le=200),
+    cursor: str | None = Query(default=None, max_length=512),
+) -> RelationshipClusterMembersResponse:
+    store = _relationship_store(request)
+    try:
+        payload = await store.get_cluster_members(
+            tenant.organization.id, cluster_id, version=version,
+            limit=limit, cursor=cursor,
+        )
+    except ValueError as exc:
+        raise _relationship_bad_request(exc) from None
+    return RelationshipClusterMembersResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/evidence",
+    response_model=RelationshipEvidenceListResponse,
+)
+async def get_relationship_cluster_evidence_route(
+    cluster_id: uuid.UUID,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0, le=1000),
+) -> RelationshipEvidenceListResponse:
+    payload = await service.list_cluster_supporting_evidence(
+        tenant.db, tenant_id=tenant.organization.id,
+        cluster_id=cluster_id, limit=limit, offset=offset,
+    )
+    return RelationshipEvidenceListResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/versions",
+    response_model=RelationshipVersionListResponse,
+)
+async def get_relationship_cluster_versions_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=50, ge=1, le=200),
+    cursor: str | None = Query(default=None, max_length=512),
+) -> RelationshipVersionListResponse:
+    store = _relationship_store(request)
+    try:
+        payload = await store.list_cluster_versions(
+            tenant.organization.id, cluster_id, limit=limit, cursor=cursor,
+        )
+    except ValueError as exc:
+        raise _relationship_bad_request(exc) from None
+    return RelationshipVersionListResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/changes",
+    response_model=RelationshipClusterChangesResponse,
+)
+async def get_relationship_cluster_changes_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    since_version: int | None = Query(default=None, ge=1),
+    to_version: int | None = Query(default=None, ge=1),
+) -> RelationshipClusterChangesResponse:
+    store = _relationship_store(request)
+    payload = await store.cluster_changes(
+        tenant.organization.id, cluster_id,
+        since_version=since_version, to_version=to_version,
+    )
+    return RelationshipClusterChangesResponse(**payload)
+
+
+@router.get("/relationships/graph", response_model=RelationshipGraphResponse)
+async def get_relationship_graph_route(
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    entity: str | None = Query(default=None, max_length=512),
+    relationship_type: str | None = Query(default=None, max_length=64),
+    status: str | None = Query(default=None, max_length=16),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1000),
+) -> RelationshipGraphResponse:
+    payload = await service.list_graph_edges(
+        tenant.db, tenant_id=tenant.organization.id,
+        entity=entity, relationship_type=relationship_type, status=status,
+        limit=limit, offset=offset,
+    )
+    return RelationshipGraphResponse(**payload)

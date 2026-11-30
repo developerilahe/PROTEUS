@@ -546,6 +546,8 @@ export interface FindingDto {
   historical_intelligence?: HistoricalIntelligenceDto | null;
   /** DIE-10 shadow envelope; absent means no unified assessment was supplied. */
   unified_assessment?: Die10AssessmentDto | null;
+  /** DIE-11 relationship workspace; absent means derive from existing scan data. */
+  relationship_intelligence?: RelationshipIntelligenceDto | null;
   threat_assessment?: ThreatAssessmentDto;
   /** CP9.1E: authoritative analyst-facing tier for modern findings. */
   primary_threat_tier?: string;
@@ -637,6 +639,9 @@ export interface ClusterDto {
   org: string;
   country: string;
   role: string;
+  /** DIE-11: stable opaque id and category when a backend supplies them. */
+  cluster_id?: string | null;
+  relationship_category?: string | null;
   members: ClusterMemberDto[];
   threats: number;
   highest_severity?: string;
@@ -842,4 +847,85 @@ export interface ProteusAssistantResponseDto {
   model_label: string;
   reply: string;
   in_scope: boolean;
+}
+
+/* ------------------------------------------------------------------ */
+/* DIE-11: relationship investigation workspace                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * All DIE-11 fields are optional. The current backend does not emit them, so
+ * the UI derives a bounded view from existing scan data when they are absent.
+ * No field here is a probability, a common-control claim or an attribution.
+ */
+export interface RelationshipEntityDto {
+  /** Canonical entity identifier (domain, IP, ASN label, ...). */
+  entity: string;
+  entity_type?: string | null;
+  /** SHARED_IP | SHARED_ASN | SHARED_REGISTRAR | SHARED_CERTIFICATE | ... */
+  category: string;
+  first_observed_at?: string | null;
+  last_observed_at?: string | null;
+  /** Context only: never establishes ownership or common control. */
+  ownership_context?: string | null;
+  evidence_available?: boolean | null;
+  evidence_ids?: string[] | null;
+  provenance?: string | null;
+  /** Common hosting/CDN provider labels can be hidden as infrastructure hubs. */
+  is_common_infrastructure_hub?: boolean | null;
+  temporal_state?: 'CURRENT' | 'HISTORICAL' | string | null;
+  synthetic?: boolean;
+}
+
+export interface RelationshipExplanationDto {
+  supporting_observations?: string[] | null;
+  provenance?: string[] | null;
+  shared_resource_limitations?: string[] | null;
+  correlation_groups?: string[] | null;
+  contradictions?: string[] | null;
+  missing_evidence?: string[] | null;
+  explanation?: string | null;
+  status?: string | null;
+  reason?: string | null;
+}
+
+export interface InvestigationClusterDto {
+  /** Stable, opaque identifier; derived deterministically when backend omits it. */
+  cluster_id?: string | null;
+  category?: string | null;
+  membership?: string[] | null;
+  version_history?: string[] | null;
+  /** Descriptive category only (e.g. WEAK / MODERATE / STRONG), never a probability. */
+  relationship_strength?: string | null;
+  uncertainty?: string | null;
+  status?: string | null;
+}
+
+export interface RelationshipEdgeDto {
+  from: string;
+  to: string;
+  category: string;
+  temporal_state?: 'CURRENT' | 'HISTORICAL' | string;
+  evidence_available?: boolean;
+  provenance?: string | null;
+  /** Descriptive weight, not a probability. */
+  weight?: number | string | null;
+}
+
+export interface RelationshipGraphDto {
+  canonical_entity: string;
+  nodes?: RelationshipEntityDto[] | null;
+  edges?: RelationshipEdgeDto[] | null;
+  status?: string | null;
+  reason?: string | null;
+}
+
+export interface RelationshipIntelligenceDto {
+  canonical_entity?: string | null;
+  related_entities?: RelationshipEntityDto[] | null;
+  explanation?: RelationshipExplanationDto | null;
+  cluster?: InvestigationClusterDto | null;
+  graph?: RelationshipGraphDto | null;
+  status?: string | null;
+  reason?: string | null;
 }

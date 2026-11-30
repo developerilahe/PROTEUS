@@ -27,42 +27,47 @@
     },
     {
       "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
       "path": "/api/organizations",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/preferences",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
@@ -72,7 +77,7 @@
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
@@ -82,12 +87,12 @@
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
@@ -112,7 +117,7 @@
     },
     {
       "context": "owner",
-      "path": "/api/preferences",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
@@ -127,32 +132,27 @@
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
@@ -162,12 +162,12 @@
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 200
     },
     {
@@ -177,12 +177,12 @@
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
       "context": "owner",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/results",
       "status": 200
     },
     {
@@ -227,7 +227,7 @@
     },
     {
       "context": "foreign",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 404
     },
     {
@@ -242,12 +242,12 @@
     },
     {
       "context": "foreign",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 404
     },
     {
       "context": "foreign",
-      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "path": "/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status",
       "status": 404
     }
   ],
@@ -255,35 +255,19 @@
   "authorized_export": {
     "attempts": [
       {
-        "blocker": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out.",
-        "provenance_label_present": false,
-        "response_bytes": 0,
+        "blocker": "",
+        "provenance_label_present": true,
+        "response_bytes": 16474,
         "route": "json",
-        "shadow_marker_present": false,
-        "status_code": null
-      },
-      {
-        "blocker": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)",
-        "provenance_label_present": false,
-        "response_bytes": 0,
-        "route": "csv",
-        "shadow_marker_present": false,
-        "status_code": null
-      },
-      {
-        "blocker": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)",
-        "provenance_label_present": false,
-        "response_bytes": 0,
-        "route": "takedown_report",
-        "shadow_marker_present": false,
-        "status_code": null
+        "shadow_marker_present": true,
+        "status_code": 200
       }
     ],
-    "provenance_label_present": false,
-    "response_bytes": 0,
+    "provenance_label_present": true,
+    "response_bytes": 16474,
     "sensitive_token_hits": [],
-    "shadow_marker_present": false,
-    "successful_status": null
+    "shadow_marker_present": true,
+    "successful_status": 200
   },
   "browser_detail": "Playwright Chromium launch succeeded",
   "browser_error_assessment": {
@@ -404,7 +388,7 @@
       "result": "PASS"
     },
     {
-      "evidence": "inspected findings=1; screenshot_refs=1; fixture=127.0.0.1:16554",
+      "evidence": "inspected findings=1; screenshot_refs=1; fixture=127.0.0.1:52632",
       "name": "controlled_url_inspection_via_browser_service",
       "result": "PASS"
     },
@@ -444,22 +428,22 @@
       "result": "PASS"
     },
     {
-      "evidence": "{\"url\": \"http://127.0.0.1:16556/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3\", \"signals\": {\"unified_heading\": true, \"shadow_label\": true, \"legacy_comparison\": true, \"policy_version\": true, \"calibration_status\": true, \"calibration_unknown\": true, \"unavailable_presented\": true, \"shadow_scope_note\": true}, \"text_identical\": true}",
+      "evidence": "{\"url\": \"http://127.0.0.1:52634/scan/54037331-20e0-4521-ba52-172697fc54d3\", \"signals\": {\"unified_heading\": true, \"shadow_label\": true, \"legacy_comparison\": true, \"policy_version\": true, \"calibration_status\": true, \"calibration_unknown\": true, \"unavailable_presented\": true, \"shadow_scope_note\": true}, \"text_identical\": true}",
       "name": "refresh_preserves_unified_assessment",
       "result": "PASS"
     },
     {
-      "evidence": "{\"domain\": \"acmecorp.com\", \"created\": true, \"verified\": true, \"create_status\": 201, \"domain_id_prefix\": \"308bfb14\", \"challenge_status\": 201, \"verify_status\": 200, \"verification_reason\": \"VERIFIED\", \"brand_domain\": \"die10472f4fe2d352.com\", \"brand_domain_verification\": {\"domain\": \"die10472f4fe2d352.com\", \"created\": true, \"verified\": true, \"create_status\": 201, \"domain_id_prefix\": \"199a8101\", \"challenge_status\": 201, \"verify_status\": 200, \"verification_reason\": \"VERIFIED\"}, \"scan\": {\"scan_id\": \"b66",
+      "evidence": "{\"domain\": \"acmecorp.com\", \"created\": true, \"verified\": true, \"create_status\": 201, \"domain_id_prefix\": \"6cdf1e3f\", \"challenge_status\": 201, \"verify_status\": 200, \"verification_reason\": \"VERIFIED\", \"brand_domain\": \"die1009b06ebb14ab.com\", \"brand_domain_verification\": {\"domain\": \"die1009b06ebb14ab.com\", \"created\": true, \"verified\": true, \"create_status\": 201, \"domain_id_prefix\": \"a3de1b44\", \"challenge_status\": 201, \"verify_status\": 200, \"verification_reason\": \"VERIFIED\"}, \"scan\": {\"scan_id\": \"344",
       "name": "ownership_verified_via_controlled_txt",
       "result": "PASS"
     },
     {
-      "evidence": "{\"scan_id\": \"b66a2815-5cf8-43c9-a19e-1bc749e8ec2a\", \"findings\": 1, \"finding_domains_sample\": [\"die10472f4fe2d352-login.com\"], \"owned_domain_findings\": [], \"suppressed_candidates\": 451, \"generated\": 452}",
+      "evidence": "{\"scan_id\": \"3440f188-1b11-4356-83ea-440801a141ea\", \"findings\": 1, \"finding_domains_sample\": [\"die1009b06ebb14ab-login.com\"], \"owned_domain_findings\": [], \"suppressed_candidates\": 464, \"generated\": 465}",
       "name": "verified_owned_domain_not_auto_flagged",
       "result": "PASS"
     },
     {
-      "evidence": "[{\"context\": \"foreign\", \"path\": \"/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status\", \"status\": 404}, {\"context\": \"foreign\", \"path\": \"/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status\", \"status\": 404}, {\"context\": \"foreign\", \"path\": \"/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status\", \"status\": 404}]",
+      "evidence": "[{\"context\": \"foreign\", \"path\": \"/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status\", \"status\": 404}, {\"context\": \"foreign\", \"path\": \"/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status\", \"status\": 404}, {\"context\": \"foreign\", \"path\": \"/api/scan/54037331-20e0-4521-ba52-172697fc54d3/status\", \"status\": 404}]",
       "name": "foreign_tenant_denied_in_real_browser",
       "result": "PASS"
     },
@@ -469,9 +453,9 @@
       "result": "PASS"
     },
     {
-      "evidence": "[{\"route\": \"json\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false, \"blocker\": \"ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out.\"}, {\"route\": \"csv\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false, \"blocker\": \"ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)\"}, {\"route\": \"takedown_report\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false",
+      "evidence": "[{\"route\": \"json\", \"status_code\": 200, \"response_bytes\": 16474, \"provenance_label_present\": true, \"shadow_marker_present\": true, \"blocker\": \"\"}]",
       "name": "authorized_report_export_sanitized",
-      "result": "UNAVAILABLE"
+      "result": "PASS"
     }
   ],
   "database_identity": {
@@ -503,14 +487,14 @@
     "results_denied": true,
     "results_status": 404
   },
-  "generated_at": "2026-11-30T07:03:26.461074+00:00",
+  "generated_at": "2026-11-30T08:33:46.483359+00:00",
   "investigation": {
     "findings": 1,
     "generated": 309,
     "observable_sample": [
       "acmecorp-login.com"
     ],
-    "scan_id": "c3ab36a9-aa7d-47a4-a359-0c1c72e645e3",
+    "scan_id": "54037331-20e0-4521-ba52-172697fc54d3",
     "status": "complete"
   },
   "label": "SYNTHETIC_CONTROLLED",
@@ -535,13 +519,13 @@
     "neon": false
   },
   "ownership_safety": {
-    "brand_domain": "die10472f4fe2d352.com",
+    "brand_domain": "die1009b06ebb14ab.com",
     "brand_domain_verification": {
       "challenge_status": 201,
       "create_status": 201,
       "created": true,
-      "domain": "die10472f4fe2d352.com",
-      "domain_id_prefix": "199a8101",
+      "domain": "die1009b06ebb14ab.com",
+      "domain_id_prefix": "a3de1b44",
       "verification_reason": "VERIFIED",
       "verified": true,
       "verify_status": 200
@@ -550,16 +534,16 @@
     "create_status": 201,
     "created": true,
     "domain": "acmecorp.com",
-    "domain_id_prefix": "308bfb14",
+    "domain_id_prefix": "6cdf1e3f",
     "scan": {
       "finding_domains_sample": [
-        "die10472f4fe2d352-login.com"
+        "die1009b06ebb14ab-login.com"
       ],
       "findings": 1,
-      "generated": 452,
+      "generated": 465,
       "owned_domain_findings": [],
-      "scan_id": "b66a2815-5cf8-43c9-a19e-1bc749e8ec2a",
-      "suppressed_candidates": 451
+      "scan_id": "3440f188-1b11-4356-83ea-440801a141ea",
+      "suppressed_candidates": 464
     },
     "verification_reason": "VERIFIED",
     "verified": true,
@@ -600,10 +584,10 @@
       "unified_heading": true
     },
     "text_identical": true,
-    "url": "http://127.0.0.1:16556/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3"
+    "url": "http://127.0.0.1:52634/scan/54037331-20e0-4521-ba52-172697fc54d3"
   },
   "schema_version": "die10-real-app-browser-v1",
-  "status": "PARTIAL",
+  "status": "PASSED",
   "steps": [],
   "unified_assessment": {
     "assessment_id_sample": "ua-31d45e9a28579a8997d9eb2b",
@@ -624,7 +608,5 @@
       "die10-unified-assessment-policy-v1"
     ]
   },
-  "unresolved_steps": [
-    "authorized_report_export_sanitized"
-  ]
+  "unresolved_steps": []
 }

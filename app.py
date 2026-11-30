@@ -74,6 +74,7 @@ from core.intel import (
 from core.visual.config import VisualConfig
 from core.visual.reference import ReferenceRegistry
 from core.analysis import assess_domain, calculate_confidence, assess_business_impact
+import core.exporters as exporters
 from core.exporters import (
     export_csv,
     export_json,
@@ -105,6 +106,7 @@ from core.schemas import (
     BehavioralEvidenceSchema,
     VisualMetricSchema,
     ReferenceIdentitySchema,
+    RelationshipAssociationSummary,
     UrlInspectRequest,
     UrlRiskEvaluation,
     AiExplainRequest,
@@ -1080,7 +1082,10 @@ def _json_with_durable_context(payload: str, context: list[dict[str, Any]]) -> s
         if not isinstance(document, dict):
             return payload
         document["durable_evidence_context"] = context[:20]
-        return json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False)
+        return json.dumps(
+            document, indent=2, sort_keys=True, ensure_ascii=False,
+            default=exporters._json_default,
+        )
     except (TypeError, ValueError):
         return payload
 
@@ -1677,6 +1682,45 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         scan_id, durable_outcome.reason, durable_outcome.accepted_observations,
     )
 
+    # DIE-11: associations are derived ONLY from evidence already collected by
+    # this investigation. No expansion scan, no provider call, no budget change
+    # and no shadow-to-authoritative promotion. Failure stays additive.
+    relationship_records = [
+        observation for group in observations_by_domain.values()
+        for observation in group
+    ]
+    if not relationship_records:
+        relationship_records = [
+            observation for finding in finding_schemas
+            for observation in (finding.evidence_observations or [])
+        ]
+    try:
+        relationship_outcome = await persistence_service.run_relationship_observe(
+            app.state.db,
+            tenant_id=organization_id,
+            investigation_id=scan_id,
+            records=relationship_records,
+            context={"evaluated_at": datetime.now(timezone.utc).isoformat()},
+        )
+    except Exception:  # noqa: BLE001 - additive intelligence never fails a scan
+        logger.exception("Relationship integration failed for scan %s", scan_id)
+        relationship_outcome = {"available": False, "reason": "relationship_unavailable"}
+    logger.info(
+        "DIE-11 outcome for scan %s: %s (%s edges)",
+        scan_id, relationship_outcome.get("reason", "ok"),
+        relationship_outcome.get("edges_observed", 0),
+    )
+    results.relationship_associations = RelationshipAssociationSummary(
+        algorithm_version=str(relationship_outcome.get("algorithm_version") or ""),
+        enforcement="SHADOW_EXPERIMENTAL",
+        edges_observed=int(relationship_outcome.get("edges_observed") or 0),
+        associations=list(relationship_outcome.get("associations") or [])[:100],
+        excluded_evidence=list(relationship_outcome.get("excluded_evidence") or [])[:20],
+        persistence=(
+            "stored" if relationship_outcome.get("available") else "unavailable"
+        ),
+    )
+
     await progress(step="persisting results", pct=99, force=True)
     await persistence_service.persist_results(
         app.state.db,
@@ -2185,6 +2229,28 @@ async def inspect_url(
         **durable_outcome.to_dict()
     )
 
+    # DIE-11: URL investigations reuse the same normalized observations; there
+    # is no second collection, no expansion crawl and no budget change.
+    try:
+        relationship_outcome = await persistence_service.run_relationship_observe(
+            manager,
+            tenant_id=organization_id,
+            investigation_id=row.id,
+            records=durable_records,
+            context={"evaluated_at": datetime.now(timezone.utc).isoformat()},
+        )
+        evaluation.relationship_associations = RelationshipAssociationSummary(
+            algorithm_version=str(relationship_outcome.get("algorithm_version") or ""),
+            edges_observed=int(relationship_outcome.get("edges_observed") or 0),
+            associations=list(relationship_outcome.get("associations") or [])[:100],
+            excluded_evidence=list(relationship_outcome.get("excluded_evidence") or [])[:20],
+            persistence=(
+                "stored" if relationship_outcome.get("available") else "unavailable"
+            ),
+        )
+    except Exception:  # noqa: BLE001 - additive, never fails a URL result
+        logger.exception("Relationship integration failed for URL %s", row.id)
+
     try:
         await persistence_service.cleanup_url_inspections(
             manager, PERSISTENCE_SETTINGS
@@ -2265,6 +2331,24 @@ async def ai_explain_domain(
             inspection_ok=inspection_ok,
             observed_at=(finding.get("facts") or {}).get("observed_at"),
         )
+    # DIE-11: only server-generated relationship explanations from authorized
+    # persisted edges may reach the prompt. Caller-supplied relationship data is
+    # never accepted, and no additional provider/AI call is made here.
+    relationship_explanations: list[dict[str, Any]] = []
+    _ai_tenant = getattr(ledger, "tenant", None)
+    _ai_org = getattr(_ai_tenant, "organization_id", None)
+    if req.scan_id is not None and _ai_tenant is not None and _ai_org is not None:
+        try:
+            relationship_explanations = (
+                await persistence_service.relationship_explanations_for_entity(
+                    _ai_tenant.db,
+                    tenant_id=_ai_org,
+                    entity=req.domain,
+                )
+            )
+        except Exception:  # noqa: BLE001 - relationship context is additive
+            logger.exception("Relationship explanation read failed")
+            relationship_explanations = []
     safe_finding = _external_ai_safe_finding(
         finding, tenant_id=str(getattr(ledger, "organization_id", "") or "")
     )
@@ -2285,6 +2369,7 @@ async def ai_explain_domain(
             ledger=ledger,
             trusted_provenance=provenance,
             unified_assessment=server_unified_assessment,
+            relationship_explanations=relationship_explanations,
         )
     except IdempotencyConflict as exc:
         raise HTTPException(status_code=409, detail=exc.detail) from None

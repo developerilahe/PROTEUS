@@ -4,8 +4,11 @@ from __future__ import annotations
 import csv
 import io
 import json
-from datetime import datetime, timezone
-from typing import Iterable, Mapping
+from datetime import date, datetime, time, timezone
+from decimal import Decimal
+from enum import Enum
+from typing import Any, Iterable, Mapping
+from uuid import UUID
 
 from core.enrichment.infrastructure import infrastructure_facts_view
 
@@ -15,6 +18,24 @@ from .providers.enforcement import (
     require_sink,
 )
 from .triage import sort_findings
+
+def _json_default(value: Any) -> Any:
+    """Deterministic JSON projection for the scalar types persisted in evidence.
+
+    Never invents a value for an unknown object: an unsupported type is an
+    integrity signal and must still fail the export rather than be silently
+    stringified into a report.
+    """
+    if isinstance(value, (datetime, date, time)):
+        return value.isoformat()
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, Enum):
+        return value.value
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
 
 CSV_COLUMNS = [
     "domain", "ascii_form", "registrable", "family", "technique",
@@ -257,12 +278,18 @@ def export_json(
                 cluster, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode
             )
         payload["clusters"] = [_cluster_dict(cluster) for cluster in clusters]
-    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
+    return json.dumps(
+        payload, indent=2, sort_keys=True, ensure_ascii=False,
+        default=_json_default,
+    )
 
 
 def _cluster_dict(cluster) -> dict:
     if hasattr(cluster, "model_dump"):
-        return cluster.model_dump()
+        try:
+            return cluster.model_dump(mode="json")
+        except TypeError:
+            return cluster.model_dump()
     return dict(cluster)
 
 
@@ -292,11 +319,10 @@ def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
     inspection = getattr(f, "inspection", None)
     if inspection is not None:
         try:
-            inspection = inspection.model_dump()
-            # Convert datetime to ISO string for JSON serialization
-            if isinstance(inspection.get("timestamp"), datetime):
-                inspection["timestamp"] = inspection["timestamp"].isoformat()
-        except AttributeError:
+            # mode="json" converts nested datetimes too (screenshot references
+            # carry their own timestamp, not only the inspection envelope).
+            inspection = inspection.model_dump(mode="json")
+        except (AttributeError, TypeError):
             inspection = dict(inspection)
     return {
         "domain": f.candidate.domain,
