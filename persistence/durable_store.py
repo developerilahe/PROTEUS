@@ -261,9 +261,13 @@ class DurableEvidenceStore:
             created_at=now,
             updated_at=now,
         )
+        # Content-addressed artifacts are idempotent by both digest and opaque
+        # artifact id. An untargeted conflict clause covers both unique keys and
+        # removes a concurrent-insert race where the digest arbiter was not yet
+        # visible and the artifact-id constraint raised instead.
         await session.execute(
             pg_insert(models.intel_artifacts).values(**values)
-            .on_conflict_do_nothing(index_elements=["organization_id", "sha256"])
+            .on_conflict_do_nothing()
         )
 
     async def put_artifact(
