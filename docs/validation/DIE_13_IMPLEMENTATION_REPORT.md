@@ -14,12 +14,20 @@ empirical detection quality and product effectiveness are **NOT DEMONSTRATED**.
 | Implementation baseline (pre-DIE-13 working tree) | `5e875623e7082ccea865be7f89b1d4ce237d4478` |
 | Final integrated SHA | Verified by the parent session on the final integrated SHA; the exact commit is recorded in the parent's final owner response. This documentation agent claims no interim commit. |
 | Full integrated backend suite (Mode A) | **2,088 passed / 514 skipped / 20 subtests passed, exit 0**. Passing tests establish engineering readiness only, not AI quality, calibration or effectiveness. |
-| Frontend tests / lint / build | `npm test` **141 passed / 0 failed / 2 skipped**; `npm run lint` exit 0; `npm run build` exit 0. `frontend/package.json` includes `tests/die13-ai.test.mjs` (8 authored cases). |
+| Frontend tests / lint / build | `npm test` **141 passed / 0 failed / 2 skipped**; `npm run lint` exit 0; `npm run build` exit 0. Includes the teammate's `Stage2AnalyticsView.tsx`, `computeDomainCharDiff` and FontAwesome dependencies (with typed callback parameters), plus `tests/die13-ai.test.mjs` (8 authored cases). |
 | AI context tests | `tests/test_ai_context.py`: 24 passed, rc 0. |
 | AI validation / gateway tests | `tests/test_ai_validation.py`: 31 passed, 0 failed, 0 skipped (`die13_quota_accounting.json`). |
 | Provenance closure tests | `tests/test_die13_closure.py`: 12 passed, rc 0 (`die13_closure.json`, track A). |
 | Evaluation tests | `tests/evaluation/test_die13_ai.py`: **6 passed**, exit 0 (frozen expectations regenerated with the four corrected defects). |
 | Real browser E2E | `PARTIAL — 24 PASS / 2 UNAVAILABLE / 0 FAIL` (`die13_browser_e2e.json`); UNAVAILABLE is never counted as PASS. |
+
+**Teammate addition:** `622b7762` was integrated with an ours-strategy merge that
+records the teammate commit in history, followed by a careful add-back of their
+only genuinely new code (`Stage2AnalyticsView.tsx`, `computeDomainCharDiff` in
+`frontend/src/proteus/domainConstellationScene.ts`, and the FontAwesome
+dependencies) with explicit callback types so `tsc --noEmit` stays clean. Their
+bulk deletions of existing DIE-01…13 modules and tests were intentionally not
+applied; no teammate file was force-pushed, stashed or reset away.
 
 JSON artifacts are authoritative for their own numbers; markdown summaries never
 override them. No CI result is claimed by this report.
@@ -223,7 +231,7 @@ as DIE-13 results. Final execution verified by the parent on the integrated tree
 
 - **Full backend suite, CI-equivalent Mode A (no DB):** **2,088 passed / 514 skipped /
   0 failed / 20 subtests passed**, exit 0. Frontend: `npm test` **141 passed / 0 failed /
-  2 skipped**, `npm run lint` exit 0, `npm run build` exit 0.
+  2 skipped**, `npm run lint` exit 0, `npm run build` exit 0 after the teammate addition.
 - **Full backend suite, Mode B (verified disposable loopback PostgreSQL
   `127.0.0.1:55434`, marker `die07b-disposable-marker`, no Neon):** **2,552 passed /
   45 skipped / 5 failed / 20 subtests passed**. The five failures are pre-existing
