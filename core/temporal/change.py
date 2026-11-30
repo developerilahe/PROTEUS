@@ -227,12 +227,19 @@ def _context(observation: Mapping[str, Any]) -> _Context:
     )
 
 
+# Observation-level status/permission are comparison context (_context and
+# _effective_status consume them), not field data. Without this guard an RDAP
+# observation with status="OBSERVED" is also compared against the set-like
+# RDAP "status" field spec, manufacturing an INCOMPARABLE outcome.
+_CONTEXT_ONLY_FIELDS = frozenset({"status", "permission"})
+
+
 def _field_value(observation: Mapping[str, Any], field: str) -> Any:
     for container in ("values", "fields", "data"):
         values = observation.get(container)
         if isinstance(values, Mapping) and field in values:
             return values[field]
-    if field in observation:
+    if field in observation and field not in _CONTEXT_ONLY_FIELDS:
         return observation[field]
     return _MISSING
 
@@ -546,6 +553,12 @@ def compare_fields(
             detail_text = "; ".join(detail)
             if added and not removed:
                 outcome = ChangeOutcome.ADDED
+            elif removed and not added:
+                # Plain disappearance is not authoritative absence. Reporting it
+                # as CHANGED would imply a removal verdict without NXDOMAIN or
+                # another authoritative negative.
+                outcome = ChangeOutcome.UNAVAILABLE
+                detail_text += "; plain absence is not removal evidence; authoritative negative required"
             else:
                 outcome = ChangeOutcome.CHANGED
             emit(field, raw_before, raw_after, meta_before, meta_after, outcome,

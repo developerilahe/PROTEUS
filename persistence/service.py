@@ -12,6 +12,7 @@ import json
 import logging
 import time
 import uuid
+from io import BytesIO
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Mapping
@@ -72,6 +73,19 @@ try:
     from core.temporal.change import wrap_value
 except Exception:  # noqa: BLE001 - comparison stays explicitly unavailable
     wrap_value = None  # type: ignore
+try:
+    from core.artifacts.storage import artifact_id_for, sha256_hex as asset_sha256
+except Exception:  # noqa: BLE001 - asset identity stays unavailable
+    artifact_id_for = None  # type: ignore
+    asset_sha256 = None  # type: ignore
+try:
+    # DIE-08 image validation is the single bound/format gate for reference bytes.
+    from core.visual.analyzer import _load_image
+except Exception:  # noqa: BLE001
+    _load_image = None  # type: ignore
+
+from core.visual.config import VisualConfig
+from core.visual.reference import normalize_domain
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +114,18 @@ class IncompleteScan(PersistenceError):
 
 
 class PersistenceConflict(PersistenceError):
+    pass
+
+
+class ReferenceValidationError(PersistenceError):
+    pass
+
+
+class ReferencePermissionDenied(PersistenceError):
+    pass
+
+
+class ReferenceNotFound(PersistenceError):
     pass
 
 
@@ -673,6 +699,21 @@ async def recover_on_startup(
 MAX_DURABLE_ITEMS = 20
 MAX_DURABLE_BYTES = 1_048_576
 
+# Reference assets are bounded by the same DIE-08 image gate used by the visual
+# analyzer, capped so the artifact sink can always return them as base64.
+_MAX_REFERENCE_ASSET_BYTES = MAX_DURABLE_BYTES
+_REFERENCE_MEDIA_FORMATS = {
+    "image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP",
+    "image/gif": "GIF", "image/bmp": "BMP",
+}
+# A registered asset is bytes only. These rights are checked independently at
+# every sink; collection or upload never grants them.
+_REFERENCE_DENIED_PERMISSIONS = frozenset({
+    "NONE", "DENIED", "UNAUTHORIZED", "UNPERMITTED", "RESEARCH_ONLY",
+    "NO_CUSTOMER_DISPLAY", "NO_EXPORT", "NO_DERIVED", "NO_PERSISTENCE",
+    "EXPERIMENTAL_ONLY", "EXPERIMENTAL_DISCOVERY",
+})
+
 # Explicitly never enter a durable production store or a customer-facing
 # surface. Collection rights are checked separately and never imply these.
 _DURABLE_BLOCKED_PROVIDERS = frozenset({"whoisds", "google_web_risk"})
@@ -705,7 +746,8 @@ _RECORD_KEYS = frozenset({
 
 _HISTORY_METHODS = ("list_history", "history", "get_history")
 _INVESTIGATION_METHODS = (
-    "list_investigations", "list_investigation_history", "list_history",
+    "list_investigation_observations", "list_investigations",
+    "list_investigation_history", "list_history",
 )
 _OBSERVATION_WRITE_METHODS = (
     "put_observation", "record_observation", "add_observation",
@@ -733,6 +775,7 @@ class DurableOutcome:
     temporal: dict[str, Any] = field(default_factory=dict)
     lineage: dict[str, Any] = field(default_factory=dict)
     comparison: dict[str, Any] | None = None
+    reference: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -745,6 +788,7 @@ class DurableOutcome:
             "temporal": self.temporal,
             "lineage": self.lineage,
             "comparison": self.comparison,
+            "reference": self.reference,
         }
 
 
@@ -972,21 +1016,51 @@ _KIND_BY_TYPE = {
 }
 
 
+def _comparison_normalized(record: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Read the stored normalized observation from a durable history row.
+
+    Comparison metadata lives in the immutable payload, not in the compact
+    history projection. Failing to unwrap it makes a comparable observation
+    look unsupported.
+    """
+    payload = record.get("payload")
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except (TypeError, ValueError):
+            return {}
+    if isinstance(payload, Mapping):
+        normalized = payload.get("normalized")
+        if isinstance(normalized, Mapping):
+            return normalized
+        return payload
+    return {}
+
+
 def _comparison_kind(record: Mapping[str, Any]) -> str | None:
-    explicit = str(record.get("comparison_kind") or "").strip().lower()
+    normalized = _comparison_normalized(record)
+    explicit = str(
+        record.get("comparison_kind") or normalized.get("comparison_kind") or ""
+    ).strip().lower()
     if explicit:
         return explicit if ChangeEngine is None or explicit in ChangeEngine.KINDS else None
-    return _KIND_BY_TYPE.get(str(record.get("evidence_type") or "").upper())
+    evidence_type = record.get("evidence_type") or normalized.get("evidence_type")
+    return _KIND_BY_TYPE.get(str(evidence_type or "").upper())
 
 
 def _comparison_mapping(record: Mapping[str, Any], kind: str) -> dict[str, Any] | None:
     """Build the field-level mapping consumed by the temporal ChangeEngine."""
     if wrap_value is None:
         return None
-    fields = record.get("comparison_fields")
+    normalized = _comparison_normalized(record)
+    fields = record.get("comparison_fields") or normalized.get("comparison_fields")
     if not isinstance(fields, Mapping) or not fields:
         return None
-    at = record.get("source_observed_at") or record.get("observed_at") or record.get("collected_at")
+    at = (
+        record.get("source_observed_at") or normalized.get("source_observed_at")
+        or record.get("observed_at") or normalized.get("observed_at")
+        or record.get("collected_at") or normalized.get("collected_at")
+    )
     if not at:
         return None
     values: dict[str, Any] = {}
@@ -1129,6 +1203,78 @@ def _operation_allowed(
     return decision.allow, _decision_reason(decision)
 
 
+def _reference_permission(
+    record: Mapping[str, Any], operation: DownstreamOperation, *,
+    runtime_mode: Any = None, tenant_id: str | None = None,
+) -> tuple[bool, str]:
+    """Provider policy plus explicit permission, checked at every reference sink."""
+    provenance = record.get("provenance")
+    nested = provenance if isinstance(provenance, Mapping) else {}
+    effective = dict(record)
+    for key in ("provider_id", "source_id", "license_ref", "upstream_source",
+                "source", "attribution", "permission"):
+        if not effective.get(key) and nested.get(key):
+            effective[key] = nested[key]
+    allowed, reason = _operation_allowed(
+        effective, operation, runtime_mode=runtime_mode, tenant_id=tenant_id
+    )
+    if not allowed:
+        return False, reason
+    permissions = [
+        str(effective.get("permission") or "").strip().upper(),
+        str(nested.get("permission") or "").strip().upper(),
+    ]
+    if any(value in _REFERENCE_DENIED_PERMISSIONS for value in permissions):
+        return False, "permission_denied"
+    return True, "allowed"
+
+
+def _reference_metadata(
+    *, source: Any, permission: Any, restrictions: Any = (), **extra: Any
+) -> dict[str, Any]:
+    value: dict[str, Any] = {
+        "source": str(source or "")[:128],
+        "permission": str(permission or "")[:128],
+        "data_use_restrictions": [
+            str(item).strip().upper()[:64]
+            for item in list(restrictions or [])[:16]
+            if str(item).strip()
+        ],
+    }
+    value.update(extra)
+    return value
+
+
+def _version_label(value: Any) -> str:
+    if isinstance(value, str):
+        return value.strip()[:8]
+    try:
+        return f"V{int(value)}"
+    except (TypeError, ValueError):
+        return str(value or "")[:8]
+
+
+def _version_number(label: str) -> int:
+    try:
+        return max(1, int(str(label).upper().lstrip("V")))
+    except (TypeError, ValueError):
+        return 1
+
+
+def _reference_identity(record: Mapping[str, Any]) -> dict[str, Any]:
+    """Exact, path-free identity of the reference used by a comparison."""
+    assets = record.get("asset_hashes")
+    return {
+        "brand": str(record.get("brand") or "")[:120],
+        "reference_id": str(record.get("reference_id") or "")[:128],
+        "version": _version_label(record.get("version") or "V1"),
+        "asset_hashes": {
+            str(key)[:128]: str(value)[:128]
+            for key, value in dict(assets).items()
+        } if isinstance(assets, Mapping) else {},
+    }
+
+
 def _comparison_dict(result: Any) -> dict[str, Any]:
     value = _record_dict(result)
     if value is None:
@@ -1219,6 +1365,30 @@ async def prepare_durable_evidence(
     temporal = temporal_index(safe_records, prior=prior_records)
     lineage = derived_lineage(safe_records + prior_records)
 
+    # The exact reference identity used by the visual comparison is attached to
+    # each observation before it is written. A later registry change can never
+    # rewrite this recorded version.
+    reference_view: dict[str, Any] | None = None
+    if reference is not None:
+        candidate = _reference_identity(reference)
+        reference_ok, reference_reason = _reference_permission(
+            _reference_metadata(
+                source=reference.get("source"),
+                permission=reference.get("permission"),
+                restrictions=reference.get("data_use_restrictions") or (),
+                **candidate,
+            ),
+            operation=DownstreamOperation.POSTGRES_PERSISTENCE,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if reference_ok:
+            reference_view = candidate
+            for record in safe_records:
+                record["reference"] = reference_view
+        else:
+            denied.append({"reason": reference_reason,
+                           "operation": "put_reference_version"})
+
     observation_ids: list[str] = []
     accepted = 0
     for record in safe_records:
@@ -1273,7 +1443,9 @@ async def prepare_durable_evidence(
             "schema_version": str(record.get("schema_version") or "1")[:32],
             "transformation_version": str(record.get("transformation_version") or "1")[:32],
             "algorithm_version": str(record.get("algorithm_version") or "1")[:32],
-            "reference_version": str(record.get("reference_version") or "1")[:32],
+            "reference_version": str(
+                (reference_view or {}).get("version") or record.get("reference_version") or "1"
+            )[:32],
         })
         if error is None:
             accepted += 1
@@ -1289,7 +1461,7 @@ async def prepare_durable_evidence(
     artifact_ids: list[str] = []
     for item in list(artifacts)[:cap]:
         metadata = _record_dict(item) or {}
-        temp_ok, temp_reason = _operation_allowed(
+        temp_ok, temp_reason = _reference_permission(
             metadata, DownstreamOperation.IN_MEMORY_CACHE,
             runtime_mode=runtime_mode, tenant_id=tenant,
         )
@@ -1298,7 +1470,7 @@ async def prepare_durable_evidence(
                            "reason": temp_reason,
                            "operation": DownstreamOperation.IN_MEMORY_CACHE.value})
             continue
-        allowed, reason = _operation_allowed(
+        allowed, reason = _reference_permission(
             metadata, DownstreamOperation.PERSISTENT_CACHE,
             runtime_mode=runtime_mode, tenant_id=tenant,
         )
@@ -1355,8 +1527,11 @@ async def prepare_durable_evidence(
             active_engine, prior=prior_records, current=comparable,
             lineage=lineage, temporal=temporal,
         )
+    if reference_view is not None:
+        comparison["reference"] = reference_view
 
-    if reference is not None:
+    if reference_view is not None:
+        reference = dict(reference)
         profile_tenant = str(reference.get("tenant_id") or "")
         if profile_tenant and profile_tenant != str(organization_id):
             denied.append({"reason": "reference_tenant_mismatch",
@@ -1381,9 +1556,12 @@ async def prepare_durable_evidence(
                     "source": str(reference.get("source") or "")[:128],
                     "permission": str(reference.get("permission") or "")[:128],
                     "asset_metadata": {
-                        "version": str(reference.get("version") or "")[:32],
-                        "asset_hashes": dict(reference.get("asset_hashes") or {}),
+                        "version": reference_view["version"],
+                        "asset_hashes": dict(reference_view["asset_hashes"]),
                     },
+                    "artifact_refs": list(reference.get("asset_ids") or [])[:8],
+                    "version": _version_number(reference_view["version"]),
+                    "created_by": reference.get("created_by"),
                     "brand": str(reference.get("brand") or "")[:120],
                 })
                 if error is not None:
@@ -1399,6 +1577,7 @@ async def prepare_durable_evidence(
         observation_ids=tuple(observation_ids[:cap]),
         artifact_ids=tuple(artifact_ids[:cap]), denied=tuple(denied[:cap]),
         temporal=temporal, lineage=lineage, comparison=comparison,
+        reference=reference_view,
     )
     # Investigation index: a tenant-scoped lookup key carrying the outcome for
     # the API. It is metadata, not a new evidence claim, and is idempotent.
@@ -1648,9 +1827,10 @@ async def compare_investigations(
         return {**base, "reason": "comparison_components_unavailable"}
     histories: list[list[dict[str, Any]]] = []
     for investigation_id in (left, right):
-        index_result, error = await _invoke(active_store, _HISTORY_METHODS, {
-            "tenant_id": tenant, "entity_key": investigation_id,
-            "limit": 1, "offset": 0,
+        index_result, error = await _invoke(active_store, _INVESTIGATION_METHODS, {
+            "tenant_id": tenant, "investigation_id": investigation_id,
+            "entity_key": investigation_id,
+            "limit": MAX_DURABLE_ITEMS, "offset": 0,
         })
         if error is not None:
             return {**base, "reason": error}
@@ -1679,7 +1859,7 @@ async def compare_investigations(
         return {**base, "reason": "no_durable_observations"}
     permitted: list[dict[str, Any]] = []
     for record in current + prior:
-        allowed, _reason = _operation_allowed(
+        allowed, _reason = _reference_permission(
             record, DownstreamOperation.DERIVED_INTELLIGENCE,
             runtime_mode=runtime_mode, tenant_id=tenant,
         )
@@ -1723,7 +1903,7 @@ async def latest_comparable_observation(
             continue
         if not _comparable(record):
             continue
-        allowed, reason = _operation_allowed(
+        allowed, reason = _reference_permission(
             record, DownstreamOperation.DERIVED_INTELLIGENCE,
             runtime_mode=runtime_mode, tenant_id=tenant,
         )
@@ -1757,7 +1937,7 @@ async def get_historical_artifact(
     record = _record_dict(result) if isinstance(result, Mapping) else {}
     if record.get("tenant_id") and str(record["tenant_id"]) != tenant:
         return {**base, "reason": "tenant_mismatch"}
-    allowed, reason = _operation_allowed(
+    allowed, reason = _reference_permission(
         record, DownstreamOperation.CUSTOMER_DISPLAY,
         runtime_mode=runtime_mode, tenant_id=tenant,
     )
@@ -1767,9 +1947,12 @@ async def get_historical_artifact(
         key: value for key, value in record.items()
         if key not in {"data", "content", "bytes", "content_base64"}
     }
+    if isinstance(result, Mapping) and result.get("sha256"):
+        metadata["sha256"] = str(result["sha256"])[:128]
     content = result if isinstance(result, (bytes, bytearray)) else next(
-        (record.get(key) for key in ("data", "content", "bytes")
-         if isinstance(record.get(key), (bytes, bytearray))), None
+        (result.get(key) for key in ("data", "content", "bytes")
+         if isinstance(result.get(key), (bytes, bytearray)))
+        if isinstance(result, Mapping) else (), None
     )
     encoded = record.get("content_base64")
     if content is not None and len(content) <= MAX_DURABLE_BYTES:
@@ -1790,16 +1973,17 @@ async def get_historical_artifact(
 
 async def reference_profile_versions(
     manager, *, organization_id: Any, reference_id: str, brand: str | None = None,
-    store=None, tenant_id: str | None = None,
+    store=None, tenant_id: str | None = None, runtime_mode: Any = None,
 ) -> dict[str, Any]:
     active_store, _, _ = durable_components(manager, store=store)
     if active_store is None:
         return {"reference_id": reference_id, "brand": brand, "available": False,
                 "reason": "reference_registry_unavailable", "versions": []}
+    tenant = tenant_id or str(organization_id)
     result, error = await _invoke(active_store, _REFERENCE_METHODS, {
         "profile_id": str(reference_id)[:128], "reference_id": str(reference_id)[:128],
         "brand": brand, "organization_id": str(organization_id),
-        "tenant_id": tenant_id or str(organization_id), "limit": MAX_DURABLE_ITEMS,
+        "tenant_id": tenant, "limit": MAX_DURABLE_ITEMS,
     }, positional=(str(reference_id)[:128],))
     if error is not None:
         return {"reference_id": reference_id, "brand": brand, "available": False,
@@ -1813,17 +1997,32 @@ async def reference_profile_versions(
         else:
             record = {
                 "reference_id": raw.get("profile_id") or raw.get("reference_id"),
+                "version_id": raw.get("version_id"),
                 "brand": raw.get("brand"), "version": raw.get("version"),
                 "registered_at": raw.get("created_at"), "status": raw.get("status"),
+                "permission": raw.get("permission"),
+                "content_fingerprint": raw.get("content_fingerprint"),
+                "tenant_id": raw.get("organization_id") or raw.get("tenant_id"),
+                "provenance": raw.get("provenance"),
             }
         identity = str(record.get("reference_id") or "")
         if identity and identity != str(reference_id) and not brand:
             continue
-        versions.append({
-            key: value for key, value in record.items()
-            if key in ("reference_id", "brand", "version", "registered_at", "status")
-            and value is not None
-        })
+        if record.get("tenant_id") and str(record["tenant_id"]) != tenant:
+            continue
+        allowed, _reason = _reference_permission(
+            record, DownstreamOperation.API_SERIALIZATION,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not allowed:
+            continue
+        view = {
+            "reference_id": identity, "version_id": record.get("version_id"),
+            "brand": record.get("brand"), "version": _version_label(record.get("version")),
+            "registered_at": record.get("registered_at"), "status": record.get("status"),
+            "content_fingerprint": record.get("content_fingerprint"),
+        }
+        versions.append({key: value for key, value in view.items() if value is not None})
     return {"reference_id": reference_id, "brand": brand,
             "available": bool(versions),
             "reason": "versions_available" if versions else "reference_version_unavailable",
@@ -1861,7 +2060,7 @@ def permitted_durable_context(
         record = _record_dict(raw)
         if record is None:
             continue
-        allowed, _ = _operation_allowed(
+        allowed, _ = _reference_permission(
             record, operation, runtime_mode=runtime_mode, tenant_id=tenant_id
         )
         if not allowed:
@@ -1909,7 +2108,7 @@ def external_ai_safe_finding(payload: Any, *, runtime_mode: Any = None,
                     if item is not _REMOVE]
         if not isinstance(node, dict):
             return node
-        allowed, _reason = _operation_allowed(
+        allowed, _reason = _reference_permission(
             node, DownstreamOperation.EXTERNAL_AI,
             runtime_mode=runtime_mode, tenant_id=tenant_id,
         )
@@ -2005,3 +2204,335 @@ async def backfill_durable_history(
                         "observation_count": outcome.accepted_observations},
         })
     return outcome
+
+
+# ---------------------------------------------------------------------------
+# DIE-09C: authenticated reference management. These helpers write only through
+# DurableEvidenceStore. Registering bytes never establishes domain ownership or
+# authorization, and every read re-checks provider policy and explicit permission.
+# ---------------------------------------------------------------------------
+
+
+async def create_reference_profile(
+    manager, *, organization_id: Any, brand: str,
+    official_domains: Iterable[Any] = (), aliases: Iterable[Any] = (),
+    source: str = "local reference fixture", permission: str = "LOCAL_REGISTERED",
+    data_use_restrictions: Iterable[Any] = (), created_by: Any = None,
+    store=None, runtime_mode: Any = None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return {"reference_id": "", "brand": str(brand)[:120], "available": False,
+                "reason": "durable_store_unavailable"}
+    tenant = tenant_id or str(organization_id)
+    name = str(brand or "").strip()[:120]
+    if not name:
+        raise ReferenceValidationError("brand is required")
+    domains = sorted({domain for domain in (
+        normalize_domain(item) for item in list(official_domains)[:20]
+    ) if domain})
+    names = sorted({str(item).strip().lower()[:120] for item in list(aliases)[:20]
+                    if str(item).strip()})
+    metadata = _reference_metadata(
+        source=source, permission=permission, restrictions=data_use_restrictions,
+        official_domains=domains, aliases=names,
+    )
+    allowed, reason = _reference_permission(
+        metadata, DownstreamOperation.POSTGRES_PERSISTENCE,
+        runtime_mode=runtime_mode, tenant_id=tenant,
+    )
+    if not allowed:
+        raise ReferencePermissionDenied(reason)
+    profile_id, error = await _invoke(active_store, ("put_reference_profile",), {
+        "tenant_id": tenant, "brand": name, "source": metadata["source"],
+        "permission": metadata["permission"], "created_by": created_by,
+        "asset_metadata": {"official_domains": domains, "aliases": names},
+        "restrictions": metadata["data_use_restrictions"], "status": "ACTIVE",
+    })
+    if error is not None:
+        raise PersistenceError("reference_profile_write_failed:" + error)
+    return {
+        "reference_id": _opaque_id(profile_id) or "", "brand": name,
+        "official_domains": domains, "aliases": names, "status": "ACTIVE",
+        "available": True, "reason": "reference_profile_registered",
+    }
+
+
+async def register_reference_asset(
+    manager, *, organization_id: Any, data: bytes,
+    media_type: str = "image/png", purpose: str = "reference_asset",
+    source: str = "local reference fixture", permission: str = "LOCAL_REGISTERED",
+    data_use_restrictions: Iterable[Any] = (), store=None, runtime_mode: Any = None,
+    tenant_id: str | None = None, config: Any = None,
+) -> dict[str, Any]:
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return {"asset_id": "", "available": False,
+                "reason": "durable_store_unavailable"}
+    tenant = tenant_id or str(organization_id)
+    config = config or VisualConfig()
+    if not isinstance(data, (bytes, bytearray)):
+        raise ReferenceValidationError("asset bytes are required")
+    raw = bytes(data)
+    if not raw:
+        raise ReferenceValidationError("asset is empty")
+    limit = min(int(config.max_image_bytes), _MAX_REFERENCE_ASSET_BYTES)
+    if len(raw) > limit:
+        raise PayloadTooLarge(f"Reference asset exceeds the {limit}-byte limit")
+    declared = str(media_type or "").strip().lower()[:64]
+    if declared not in _REFERENCE_MEDIA_FORMATS:
+        raise ReferenceValidationError("unsupported media type")
+    metadata = _reference_metadata(
+        source=source, permission=permission, restrictions=data_use_restrictions,
+        purpose=str(purpose or "reference_asset")[:48],
+    )
+    allowed, reason = _reference_permission(
+        metadata, DownstreamOperation.POSTGRES_PERSISTENCE,
+        runtime_mode=runtime_mode, tenant_id=tenant,
+    )
+    if not allowed:
+        raise ReferencePermissionDenied(reason)
+    if _load_image is None:
+        raise PersistenceError("image_validator_unavailable")
+    _image, status, image_reason = _load_image(raw, config)
+    if status not in ("OBSERVED", "BLANK"):
+        raise ReferenceValidationError("invalid image:" + str(image_reason)[:64])
+    try:
+        from PIL import Image  # Pillow is already required by the DIE-08 analyzer
+
+        with Image.open(BytesIO(raw)) as probe:
+            actual = str(probe.format or "").upper()
+            width, height = int(probe.width), int(probe.height)
+    except Exception as exc:  # noqa: BLE001 - fail closed on undecodable bytes
+        raise ReferenceValidationError("image_could_not_be_read") from exc
+    if _REFERENCE_MEDIA_FORMATS[declared] != actual:
+        raise ReferenceValidationError("media type does not match image bytes")
+    digest = asset_sha256(raw) if asset_sha256 else hashlib.sha256(raw).hexdigest()
+    asset_id = str(artifact_id_for(tenant, digest)) if artifact_id_for else ""
+    if not asset_id:
+        raise PersistenceError("artifact_identity_unavailable")
+    _, error = await _invoke(active_store, ("put_artifact",), {
+        "tenant_id": tenant, "data": raw, "media_type": declared,
+        "purpose": metadata["purpose"],
+        "provenance": {"source": metadata["source"],
+                       "permission": metadata["permission"]},
+        "restrictions": metadata["data_use_restrictions"],
+    })
+    if error is not None:
+        raise PersistenceError("reference_asset_write_failed:" + error)
+    return {
+        "asset_id": asset_id, "available": True, "reason": "reference_asset_registered",
+        "sha256": digest, "byte_length": len(raw), "media_type": declared,
+        "purpose": metadata["purpose"], "width": width, "height": height,
+    }
+
+
+async def create_reference_version(
+    manager, *, organization_id: Any, reference_id: str, version: str,
+    asset_ids: Iterable[Any], source: str = "local reference fixture",
+    permission: str = "LOCAL_REGISTERED", data_use_restrictions: Iterable[Any] = (),
+    brand: str | None = None, created_by: Any = None, store=None,
+    runtime_mode: Any = None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return {"reference_id": str(reference_id)[:128], "version_id": "",
+                "version": str(version), "available": False,
+                "reason": "durable_store_unavailable"}
+    tenant = tenant_id or str(organization_id)
+    label = str(version or "").strip().upper()[:8]
+    if label not in ("V1", "V2"):
+        raise ReferenceValidationError("version must be V1 or V2")
+    profile = str(reference_id or "").strip()[:128]
+    if not profile:
+        raise ReferenceValidationError("reference_id is required")
+    metadata = _reference_metadata(
+        source=source, permission=permission, restrictions=data_use_restrictions,
+        version=label,
+    )
+    allowed, reason = _reference_permission(
+        metadata, DownstreamOperation.POSTGRES_PERSISTENCE,
+        runtime_mode=runtime_mode, tenant_id=tenant,
+    )
+    if not allowed:
+        raise ReferencePermissionDenied(reason)
+
+    ids = [str(item).strip()[:128] for item in list(asset_ids)[:8] if str(item).strip()]
+    if not ids:
+        raise ReferenceValidationError("at least one asset_id is required")
+    if len(set(ids)) != len(ids):
+        raise ReferenceValidationError("duplicate asset_id")
+    hashes: dict[str, str] = {}
+    for identifier in ids:
+        result, error = await _invoke(active_store, _ARTIFACT_READ_METHODS, {
+            "tenant_id": tenant, "artifact_id": identifier, "id": identifier,
+            "organization_id": str(organization_id),
+        }, positional=(identifier,))
+        if error is not None or result is None:
+            raise ReferenceValidationError("asset_not_registered")
+        record = _record_dict(result) or {}
+        if record.get("tenant_id") and str(record["tenant_id"]) != tenant:
+            raise ReferencePermissionDenied("asset_tenant_mismatch")
+        asset_ok, asset_reason = _reference_permission(
+            record, DownstreamOperation.CUSTOMER_DISPLAY,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if not asset_ok:
+            raise ReferencePermissionDenied(asset_reason)
+        raw_digest = result.get("sha256") if isinstance(result, Mapping) else None
+        digest = str(raw_digest or record.get("content_fingerprint") or "")[:128]
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest.lower()):
+            raise ReferenceValidationError("asset_digest_unavailable")
+        hashes[identifier] = "sha256:" + digest.lower()
+
+    fingerprint = hashlib.sha256(json.dumps({
+        "version": label, "asset_hashes": hashes, "source": metadata["source"],
+        "permission": metadata["permission"],
+    }, separators=(",", ":"), sort_keys=True).encode("utf-8")).hexdigest()
+    existing, error = await _invoke(active_store, ("list_reference_versions",), {
+        "tenant_id": tenant, "profile_id": profile, "reference_id": profile,
+        "limit": MAX_DURABLE_ITEMS,
+    }, positional=(profile,))
+    if error is not None:
+        raise PersistenceError("reference_version_history_unavailable:" + error)
+    for row in (existing if isinstance(existing, (list, tuple)) else []):
+        if not isinstance(row, Mapping):
+            continue
+        row_tenant = str(row.get("organization_id") or row.get("tenant_id") or "")
+        if row_tenant and row_tenant != tenant:
+            continue
+        identity = str(row.get("profile_id") or row.get("reference_id") or "")
+        if identity and identity != profile:
+            continue
+        if str(row.get("version") or "") not in (str(_version_number(label)), label):
+            continue
+        if str(row.get("content_fingerprint") or "") == fingerprint:
+            return {
+                "reference_id": profile, "version_id": str(row.get("version_id") or "")[:128],
+                "version": label, "available": True, "reason": "reference_version_unchanged",
+                "brand": row.get("brand"), "asset_hashes": hashes, "asset_ids": ids,
+                "content_fingerprint": fingerprint, "status": "IMMUTABLE",
+            }
+        raise PersistenceConflict("reference version is immutable")
+
+    version_id, error = await _invoke(active_store, ("put_reference_version",), {
+        "tenant_id": tenant, "profile_id": profile, "source": metadata["source"],
+        "permission": metadata["permission"], "created_by": created_by,
+        "brand": str(brand or "")[:120], "version": _version_number(label),
+        "asset_metadata": {"version": label, "asset_hashes": hashes,
+                           "asset_ids": ids, "content_fingerprint": fingerprint},
+        "artifact_refs": ids,
+        "provenance": {"source": metadata["source"], "permission": metadata["permission"]},
+        "restrictions": metadata["data_use_restrictions"],
+    })
+    if error is not None:
+        raise PersistenceError("reference_version_write_failed:" + error)
+    return {
+        "reference_id": profile, "version_id": _opaque_id(version_id) or "",
+        "version": label, "available": True, "reason": "reference_version_created",
+        "brand": str(brand or "")[:120], "asset_hashes": hashes, "asset_ids": ids,
+        "content_fingerprint": fingerprint, "status": "IMMUTABLE",
+    }
+
+
+async def get_reference_profile(
+    manager, *, organization_id: Any, reference_id: str,
+    store=None, runtime_mode: Any = None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    base = {"reference_id": str(reference_id)[:128], "brand": None, "version": None,
+            "status": "unavailable", "available": False,
+            "reason": "reference_profile_unavailable",
+            "official_domains": [], "aliases": []}
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return base
+    tenant = tenant_id or str(organization_id)
+    profile = str(reference_id or "").strip()[:128]
+    result, error = await _invoke(active_store, ("list_reference_versions",), {
+        "tenant_id": tenant, "profile_id": profile, "reference_id": profile,
+        "limit": MAX_DURABLE_ITEMS,
+    }, positional=(profile,))
+    if error is not None:
+        return {**base, "reason": error}
+    rows = result if isinstance(result, (list, tuple)) else []
+    permitted: list[tuple[int, Mapping[str, Any]]] = []
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        identity = str(row.get("profile_id") or row.get("reference_id") or "")
+        if identity and identity != profile:
+            continue
+        row_tenant = str(row.get("organization_id") or row.get("tenant_id") or "")
+        if row_tenant and row_tenant != tenant:
+            continue
+        record = dict(row)
+        allowed, _reason = _reference_permission(
+            record, DownstreamOperation.API_SERIALIZATION,
+            runtime_mode=runtime_mode, tenant_id=tenant,
+        )
+        if allowed:
+            permitted.append((_version_number(_version_label(row.get("version"))), record))
+    if not permitted:
+        return {**base, "reason": "reference_profile_not_found"}
+    _number, newest = max(permitted, key=lambda item: item[0])
+    assets = newest.get("asset_metadata")
+    assets = assets if isinstance(assets, Mapping) else {}
+    return {
+        "reference_id": profile, "brand": str(newest.get("brand") or "")[:120] or None,
+        "version": _version_label(newest.get("version")) or None,
+        "status": "ACTIVE", "available": True, "reason": "reference_profile_available",
+        "official_domains": [str(value)[:253] for value in list(assets.get("official_domains") or [])[:20]],
+        "aliases": [str(value)[:120] for value in list(assets.get("aliases") or [])[:20]],
+    }
+
+
+async def get_reference_version(
+    manager, *, organization_id: Any, version_id: str,
+    store=None, runtime_mode: Any = None, tenant_id: str | None = None,
+) -> dict[str, Any]:
+    base = {"reference_id": "", "version_id": str(version_id)[:128],
+            "version": "", "status": "unavailable", "available": False,
+            "reason": "reference_version_unavailable", "brand": None,
+            "asset_hashes": {}, "asset_ids": [], "content_fingerprint": None,
+            "permission": None, "registered_at": None}
+    active_store, _, _ = durable_components(manager, store=store)
+    if active_store is None:
+        return base
+    tenant = tenant_id or str(organization_id)
+    identifier = str(version_id or "").strip()[:128]
+    result, error = await _invoke(active_store, ("get_reference_version",), {
+        "tenant_id": tenant, "version_id": identifier, "id": identifier,
+    }, positional=(identifier,))
+    if error is not None or result is None:
+        return {**base, "reason": "reference_version_not_found"}
+    record = dict(result) if isinstance(result, Mapping) else (_record_dict(result) or {})
+    row_tenant = str(record.get("organization_id") or record.get("tenant_id") or "")
+    if row_tenant and row_tenant != tenant:
+        return {**base, "reason": "reference_version_tenant_mismatch"}
+    allowed, reason = _reference_permission(
+        record, DownstreamOperation.CUSTOMER_DISPLAY,
+        runtime_mode=runtime_mode, tenant_id=tenant,
+    )
+    if not allowed:
+        return {**base, "reason": reason}
+    assets = record.get("asset_metadata")
+    assets = assets if isinstance(assets, Mapping) else {}
+    hashes = assets.get("asset_hashes")
+    ids = assets.get("asset_ids")
+    refs = record.get("artifact_refs")
+    return {
+        "reference_id": str(record.get("profile_id") or record.get("reference_id") or "")[:128],
+        "version_id": str(record.get("version_id") or identifier)[:128],
+        "version": _version_label(record.get("version")),
+        "status": str(record.get("status") or "IMMUTABLE")[:32],
+        "available": True, "reason": "reference_version_available",
+        "brand": str(record.get("brand") or "")[:120] or None,
+        "asset_hashes": {str(key)[:128]: str(value)[:128]
+                         for key, value in dict(hashes).items()} if isinstance(hashes, Mapping) else {},
+        "asset_ids": [str(value)[:128] for value in list(
+            ids if ids is not None else refs or []
+        )[:8]],
+        "content_fingerprint": str(record.get("content_fingerprint") or "")[:128] or None,
+        "permission": str(record.get("permission") or "")[:128] or None,
+        "registered_at": str(record.get("created_at") or "")[:64] or None,
+    }

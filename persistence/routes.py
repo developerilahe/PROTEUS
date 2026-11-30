@@ -1,11 +1,16 @@
 """CP4 persistent intelligence routes (history, URL inspection history)."""
 from __future__ import annotations
 
+import base64
+import binascii
 import logging
 import uuid
+from email import policy
+from email.parser import BytesParser
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
+from auth.deps import require_csrf, require_trusted_origin
 from core.schemas import (
     DurableEvidenceStatusSchema,
     DurableHistoryResponse,
@@ -13,6 +18,12 @@ from core.schemas import (
     InvestigationComparisonResponse,
     InvestigationHistoryResponse,
     LatestObservationResponse,
+    ReferenceAssetBase64Request,
+    ReferenceAssetResponse,
+    ReferenceProfileCreateRequest,
+    ReferenceProfileResponse,
+    ReferenceVersionCreateRequest,
+    ReferenceVersionDetailResponse,
     ReferenceVersionResponse,
     ScanHistoryItem,
     ScanHistoryResponse,
@@ -24,7 +35,7 @@ from core.schemas import (
 from tenancy.context import TenantContext
 
 from . import service
-from .deps import get_header_tenant_context
+from .deps import get_header_tenant_context, require_scan_creator
 
 logger = logging.getLogger(__name__)
 
@@ -264,3 +275,213 @@ async def durable_reference_versions(
         organization_id=tenant.organization.id,
         reference_id=reference_id[:128], brand=brand,
     ))
+
+
+# ---------------------------------------------------------------------------
+# DIE-09C: authenticated, tenant-scoped reference management. All writes go
+# through DurableEvidenceStore and all reads re-check provider policy and
+# permission. No filesystem path is accepted or returned by these routes.
+# ---------------------------------------------------------------------------
+
+_MAX_MULTIPART_BYTES = 12 * 1024 * 1024
+
+
+def _reference_error(exc: service.PersistenceError) -> HTTPException:
+    if isinstance(exc, service.ReferencePermissionDenied):
+        return HTTPException(status_code=403, detail="Reference permission denied")
+    if isinstance(exc, service.PayloadTooLarge):
+        return HTTPException(status_code=413, detail="Reference asset too large")
+    if isinstance(exc, service.ReferenceNotFound):
+        return HTTPException(status_code=404, detail="Reference not found")
+    if isinstance(exc, service.PersistenceConflict):
+        return HTTPException(status_code=409, detail=str(exc)[:120])
+    if isinstance(exc, service.ReferenceValidationError):
+        return HTTPException(status_code=400, detail=str(exc)[:120])
+    return HTTPException(status_code=502, detail="Durable reference write unavailable")
+
+
+def _unavailable(result: dict) -> HTTPException:
+    return HTTPException(status_code=503, detail=str(result.get("reason") or "unavailable")[:120])
+
+
+def _multipart_fields(body: bytes, content_type: str) -> dict[str, tuple[bytes, str | None]]:
+    """Parse a bounded multipart body with the standard library only."""
+    header = (
+        f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n"
+    ).encode("utf-8")
+    message = BytesParser(policy=policy.default).parsebytes(header + body)
+    if not message.is_multipart():
+        raise ValueError("invalid multipart body")
+    fields: dict[str, tuple[bytes, str | None]] = {}
+    for part in message.iter_parts():
+        name = part.get_param("name", header="content-disposition")
+        if not name:
+            continue
+        fields[str(name)] = (
+            part.get_payload(decode=True) or b"", part.get_filename()
+        )
+    return fields
+
+
+def _text_field(fields: dict[str, tuple[bytes, str | None]], name: str,
+                default: str = "") -> str:
+    value = fields.get(name, (b"", None))[0]
+    return value.decode("utf-8", "replace")[:512] or default
+
+
+@router.post("/durable/references/profiles", response_model=ReferenceProfileResponse)
+async def create_reference_profile_route(
+    req: ReferenceProfileCreateRequest,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> ReferenceProfileResponse:
+    require_scan_creator(tenant.role)
+    try:
+        result = await service.create_reference_profile(
+            _durable_manager(request), organization_id=tenant.organization.id,
+            created_by=str(tenant.user.id), brand=req.brand,
+            official_domains=req.official_domains, aliases=req.aliases,
+            source=req.source, permission=req.permission,
+            data_use_restrictions=req.data_use_restrictions,
+        )
+    except service.PersistenceError as exc:
+        raise _reference_error(exc) from None
+    if not result.get("available"):
+        raise _unavailable(result)
+    return ReferenceProfileResponse(**result)
+
+
+@router.get("/durable/references/profiles/{reference_id}",
+            response_model=ReferenceProfileResponse)
+async def get_reference_profile_route(
+    reference_id: str,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> ReferenceProfileResponse:
+    return ReferenceProfileResponse(**await service.get_reference_profile(
+        _durable_manager(request), organization_id=tenant.organization.id,
+        reference_id=reference_id[:128],
+    ))
+
+
+@router.post("/durable/references/assets", response_model=ReferenceAssetResponse)
+async def create_reference_asset_base64(
+    req: ReferenceAssetBase64Request,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> ReferenceAssetResponse:
+    require_scan_creator(tenant.role)
+    try:
+        data = base64.b64decode(req.content_base64, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid base64 asset") from None
+    try:
+        result = await service.register_reference_asset(
+            _durable_manager(request), organization_id=tenant.organization.id,
+            data=data, media_type=req.media_type, purpose=req.purpose,
+            source=req.source, permission=req.permission,
+            data_use_restrictions=req.data_use_restrictions,
+        )
+    except service.PersistenceError as exc:
+        raise _reference_error(exc) from None
+    if not result.get("available"):
+        raise _unavailable(result)
+    return ReferenceAssetResponse(**result)
+
+
+@router.post("/durable/references/assets/upload", response_model=ReferenceAssetResponse)
+async def create_reference_asset_multipart(
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> ReferenceAssetResponse:
+    require_scan_creator(tenant.role)
+    declared = request.headers.get("content-length")
+    if declared:
+        try:
+            if int(declared) > _MAX_MULTIPART_BYTES:
+                raise HTTPException(status_code=413, detail="Multipart body too large")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid content length") from None
+    body = await request.body()
+    if len(body) > _MAX_MULTIPART_BYTES:
+        raise HTTPException(status_code=413, detail="Multipart body too large")
+    try:
+        fields = _multipart_fields(body, request.headers.get("content-type", ""))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid multipart body") from None
+    if "file" not in fields:
+        raise HTTPException(status_code=400, detail="Asset file is required")
+    restrictions = _text_field(fields, "data_use_restrictions").split(",")
+    try:
+        result = await service.register_reference_asset(
+            _durable_manager(request), organization_id=tenant.organization.id,
+            data=fields["file"][0],
+            media_type=_text_field(fields, "media_type", "image/png"),
+            purpose=_text_field(fields, "purpose", "reference_asset"),
+            source=_text_field(fields, "source", "local reference fixture"),
+            permission=_text_field(fields, "permission", "LOCAL_REGISTERED"),
+            data_use_restrictions=[value.strip() for value in restrictions if value.strip()],
+        )
+    except service.PersistenceError as exc:
+        raise _reference_error(exc) from None
+    if not result.get("available"):
+        raise _unavailable(result)
+    return ReferenceAssetResponse(**result)
+
+
+@router.post("/durable/references/versions", response_model=ReferenceVersionDetailResponse)
+async def create_reference_version_route(
+    req: ReferenceVersionCreateRequest,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> ReferenceVersionDetailResponse:
+    require_scan_creator(tenant.role)
+    try:
+        result = await service.create_reference_version(
+            _durable_manager(request), organization_id=tenant.organization.id,
+            reference_id=req.reference_id,
+            version=req.version, asset_ids=req.asset_ids,
+            source=req.source, permission=req.permission,
+            data_use_restrictions=req.data_use_restrictions,
+            created_by=str(tenant.user.id),
+        )
+    except service.PersistenceError as exc:
+        raise _reference_error(exc) from None
+    if not result.get("available"):
+        raise _unavailable(result)
+    return ReferenceVersionDetailResponse(**result)
+
+
+@router.get("/durable/references/versions/{version_id}",
+            response_model=ReferenceVersionDetailResponse)
+async def get_reference_version_route(
+    version_id: str,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> ReferenceVersionDetailResponse:
+    return ReferenceVersionDetailResponse(**await service.get_reference_version(
+        _durable_manager(request), organization_id=tenant.organization.id,
+        version_id=version_id[:128],
+    ))
+
+
+@router.get("/durable/references/{reference_id}/versions",
+            response_model=ReferenceVersionResponse)
+async def durable_reference_versions_with_alias(
+    request: Request,
+    reference_id: str,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    brand: str | None = Query(default=None, max_length=120),
+) -> ReferenceVersionResponse:
+    """Alias of the existing versions listing, bound to the same tenant context."""
+    return await durable_reference_versions(
+        request, reference_id=reference_id, tenant=tenant, brand=brand,
+    )

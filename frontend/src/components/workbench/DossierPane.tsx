@@ -1018,6 +1018,21 @@ export function DossierPane({
         {dossierTab === 'tab-history' && (
           <div className="dossier-stack">
             <p className="quiet-note">{HISTORICAL_INTELLIGENCE_SCOPE_NOTE}</p>
+            <section>
+              <div className="section-title">Visual history</div>
+              {currentScanId && activeFinding?.inspection?.screenshots
+                && Object.values(activeFinding.inspection.screenshots)[0] ? (
+                <img
+                  className="history-screenshot"
+                  alt="Captured investigation screenshot"
+                  src={`/api/screenshot/${encodeURIComponent(currentScanId)}/${encodeURIComponent(
+                    Object.values(activeFinding.inspection.screenshots)[0].path
+                  )}`}
+                />
+              ) : (
+                <p className="quiet-note">Screenshot unavailable; no result collected.</p>
+              )}
+            </section>
             {buildHistoricalIntelligence(activeFinding).map((category) => (
               <section key={category.key}>
                 <div className="section-title">{category.label}</div>

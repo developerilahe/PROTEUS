@@ -362,6 +362,68 @@ class DurableEvidenceStore:
             "data": data,
         }
 
+    async def detect_orphans(
+        self, *, tenant_id: uuid.UUID | str, limit: int = 100,
+    ) -> dict[str, Any]:
+        """Bounded, read-only cross-system reconciliation for one tenant.
+
+        Identifies on-disk objects with no metadata row (an interrupted write)
+        and metadata rows whose verified bytes are missing or corrupt. It never
+        deletes and never exposes a filesystem location.
+        """
+        tenant = _as_uuid(tenant_id, "tenant_id")
+        size = _limit(limit, 1000)
+        inventory_fn = getattr(self.storage, "list_objects", None)
+        objects = inventory_fn(tenant, limit=size) if callable(inventory_fn) else []
+        async with self._session() as session:
+            await self._set_tenant(session, tenant)
+            rows = (
+                await session.execute(
+                    sa.select(
+                        models.intel_artifacts.c.artifact_id,
+                        models.intel_artifacts.c.sha256,
+                        models.intel_artifacts.c.byte_length,
+                        models.intel_artifacts.c.retention_status,
+                    ).where(
+                        models.intel_artifacts.c.organization_id == tenant,
+                    ).order_by(models.intel_artifacts.c.artifact_id)
+                )
+            ).mappings().all()
+        known = {str(row["artifact_id"]) for row in rows}
+        live = [
+            row for row in rows
+            if row["retention_status"] != models.ARTIFACT_DELETED
+        ][:size]
+        files_without_metadata = [
+            item for item in objects if item["artifact_id"] not in known
+        ]
+        metadata_without_valid_bytes: list[dict[str, Any]] = []
+        for row in live:
+            data = self.storage.get(tenant, row["artifact_id"])
+            if (
+                data is None
+                or len(data) != row["byte_length"]
+                or sha256_hex(data) != row["sha256"]
+            ):
+                metadata_without_valid_bytes.append({
+                    "artifact_id": str(row["artifact_id"]),
+                    "sha256": row["sha256"],
+                    "retention_status": row["retention_status"],
+                    "state": "BYTES_MISSING_OR_CORRUPT",
+                })
+        return {
+            "dry_run": True,
+            "deletions_performed": 0,
+            "tenant_id": str(tenant),
+            "limit": size,
+            "objects_scanned": len(objects),
+            "metadata_rows": len(rows),
+            "rows_byte_verified": len(live),
+            "inventory_supported": callable(inventory_fn),
+            "files_without_metadata": files_without_metadata[:size],
+            "metadata_without_valid_bytes": metadata_without_valid_bytes[:size],
+        }
+
     async def _validated_artifact_ids(
         self,
         session: AsyncSession,
@@ -403,6 +465,13 @@ class DurableEvidenceStore:
                     models.intel_artifacts.c.organization_id == tenant,
                     models.intel_artifacts.c.artifact_id.in_(ids),
                 )
+                # A reference must lock the artifact row for the rest of its
+                # transaction. Retention candidate selection uses SKIP LOCKED on
+                # the same rows, so a sweep cannot delete bytes while a new
+                # observation is being attached. Deterministic order avoids
+                # deadlocks when several artifacts are referenced at once.
+                .order_by(models.intel_artifacts.c.artifact_id)
+                .with_for_update()
             )
         ).mappings().all()
         if len(rows) != len(ids) or any(
@@ -539,6 +608,35 @@ class DurableEvidenceStore:
                     ) < sa.tuple_(_as_datetime(parsed["t"], "cursor"),
                                   _as_uuid(parsed["id"], "cursor"))
                 )
+            rows = (await session.execute(statement)).mappings().all()
+        return [_row_dict(row, _OBSERVATION_FIELDS) for row in rows]
+
+    async def list_investigation_observations(
+        self, *, tenant_id: uuid.UUID | str, investigation_id: uuid.UUID | str,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """Observations belonging to one investigation, tenant-scoped.
+
+        History is normally queried by canonical entity; comparisons between
+        investigations need the investigation id directly.
+        """
+        tenant = _as_uuid(tenant_id, "tenant_id")
+        size = _limit(limit)
+        async with self._session() as session:
+            await self._set_tenant(session, tenant)
+            statement = (
+                sa.select(models.evidence_observations)
+                .where(
+                    models.evidence_observations.c.organization_id == tenant,
+                    models.evidence_observations.c.investigation_id
+                    == str(investigation_id),
+                )
+                .order_by(
+                    models.evidence_observations.c.source_observed_at.asc(),
+                    models.evidence_observations.c.id.asc(),
+                )
+                .limit(size)
+            )
             rows = (await session.execute(statement)).mappings().all()
         return [_row_dict(row, _OBSERVATION_FIELDS) for row in rows]
 
@@ -772,7 +870,7 @@ class DurableEvidenceStore:
             "  WHERE o.organization_id = a.organization_id "
             "    AND o.lifecycle_status = 'ACTIVE' "
             "    AND o.artifact_refs @> to_jsonb(a.artifact_id::text)"
-            ") LIMIT :size" + lock
+            ") ORDER BY a.artifact_id LIMIT :size" + lock
         )
 
     @staticmethod
@@ -932,6 +1030,34 @@ class DurableEvidenceStore:
                         )
                     ).mappings().all()
                 ]
+                if artifact_ids:
+                    # The candidate predicate ran on the statement's snapshot.
+                    # A writer that committed while row locks were acquired may
+                    # have added a reference that snapshot never saw. Re-check
+                    # with a fresh statement while the locks are still held: a
+                    # now-referenced artifact must not lose its bytes.
+                    referenced = set(
+                        (
+                            await session.execute(
+                                sa.text(
+                                    "SELECT a.artifact_id FROM public.intel_artifacts a "
+                                    "WHERE a.organization_id = :tenant "
+                                    "AND a.artifact_id IN :ids "
+                                    "AND EXISTS ("
+                                    "  SELECT 1 FROM public.evidence_observations o "
+                                    "  WHERE o.organization_id = a.organization_id "
+                                    "    AND o.lifecycle_status = 'ACTIVE' "
+                                    "    AND o.artifact_refs @> to_jsonb(a.artifact_id::text)"
+                                    ")"
+                                ).bindparams(sa.bindparam("ids", expanding=True)),
+                                {"tenant": str(tenant),
+                                 "ids": [str(value) for value in artifact_ids]},
+                            )
+                        ).scalars().all()
+                    )
+                    artifact_ids = [
+                        value for value in artifact_ids if value not in referenced
+                    ]
                 retired = [
                     str(value) for value in (
                         await session.execute(

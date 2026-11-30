@@ -25,14 +25,20 @@ def _issuer(value: Any) -> Any:
 
 
 def _validity(value: Any) -> Any:
-    if not isinstance(value, Mapping):
+    if isinstance(value, Mapping):
+        start = value.get("not_before", value.get("valid_from", value.get("start")))
+        end = value.get("not_after", value.get("valid_to", value.get("end")))
+        first, last = _parse_at(start), _parse_at(end)
+        if first is None or last is None:
+            return _INVALID
+        return first.isoformat(), last.isoformat()
+    # A caller may supply only the not_after date as a scalar (the frozen
+    # DIE-09 fixture does). Treat the window as open-ended rather than
+    # rejecting the observation as INCOMPARABLE.
+    last = _parse_at(value)
+    if last is None:
         return _INVALID
-    start = value.get("not_before", value.get("valid_from", value.get("start")))
-    end = value.get("not_after", value.get("valid_to", value.get("end")))
-    first, last = _parse_at(start), _parse_at(end)
-    if first is None or last is None:
-        return _INVALID
-    return first.isoformat(), last.isoformat()
+    return "", last.isoformat()
 
 
 def _san(value: Any) -> Any:

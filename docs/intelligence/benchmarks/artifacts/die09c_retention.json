@@ -1,0 +1,116 @@
+{
+  "artifact": "die09c_retention",
+  "atomicity_claimed": false,
+  "cases": [
+    {
+      "asserted_outcome": "one reference expires, artifact remains via other; final expiry yields eligible",
+      "id": "R01",
+      "outcome": "PASSED",
+      "test": "test_shared_reference_one_tenant_two_investigations"
+    },
+    {
+      "asserted_outcome": "cross-tenant identical bytes: separate identities, no disclosure/deletion",
+      "id": "R02",
+      "outcome": "PASSED",
+      "test": "test_cross_tenant_identical_content_has_separate_identities"
+    },
+    {
+      "asserted_outcome": "dry-run scope matches apply; repeated apply idempotent",
+      "id": "C01",
+      "outcome": "PASSED",
+      "test": "test_dry_run_matches_apply_and_repeat_is_idempotent"
+    },
+    {
+      "asserted_outcome": "concurrent cleanup cannot remove newly referenced artifact",
+      "id": "C02",
+      "outcome": "PASSED",
+      "test": "test_concurrent_cleanup_keeps_newly_referenced_artifact"
+    },
+    {
+      "asserted_outcome": "foreign tenant cannot trigger deletion",
+      "id": "C03",
+      "outcome": "PASSED",
+      "test": "test_foreign_tenant_cannot_trigger_deletion"
+    },
+    {
+      "asserted_outcome": "recurring destructive cleanup disabled",
+      "id": "C04",
+      "outcome": "PASSED",
+      "test": "test_recurring_destructive_cleanup_disabled"
+    }
+  ],
+  "config_hashes": {
+    "database_identity": "acf94256858b16edeaa3d2dd8b5d65556e35a078b2d5abbeb0fb3505d4d07512",
+    "retention_policy": "c58d502571d858b5e6df98fd6cdc56b9565a24e193438f9e9ee3336e29a84e08",
+    "storage_policy": "ab6622cdefc24c5204db2ec88b0c539aadbbd72df149818ea98f6589e7c629fb"
+  },
+  "consistency_limitations": [
+    "Filesystem bytes are written before the metadata transaction commits; there is no distributed/atomic transaction across the two systems. A crash between them can leave an orphan file or a metadata row without bytes; no atomicity is claimed.",
+    "detect_orphans is a bounded, read-only dry run. Actual deletion stays in storage.delete and the explicit retention sweep; both are tenant-scoped and root-confined, and no automatic deletion is inferred from the dry run.",
+    "The concurrency case widens the race window with pg_sleep(0.4) and proves the observed schedule is safe; it is not a proof of linearizability for every possible schedule.",
+    "Historical APIs, screenshot endpoints, reference endpoints, reports, exports and AI context are implemented in service.py, routes.py and app.py, which are outside this subagent's ownership. Store-level lifecycle/restriction gates are measured here; those downstream surfaces are not claimed as verified by this artifact.",
+    "Retention invocation authorization is enforced at the route layer (also outside this ownership). The measured C03 case proves tenant scoping of the store, not end-user authorization of a retention request.",
+    "Filesystem bytes survive an ordinary process restart on the same volume; container, ephemeral-volume or host replacement is not covered.",
+    "Audit events record opaque artifact/observation identifiers and reason codes only; no raw content or filesystem path is written to them."
+  ],
+  "corrections": [
+    {
+      "change": "_assert_artifacts_active now SELECTs ... FOR UPDATE in deterministic artifact_id order, so reference creation locks the same artifact rows that retention candidate selection locks with SKIP LOCKED.",
+      "file": "persistence/durable_store.py",
+      "reason": "A cleanup sweep could previously delete bytes for an artifact that a concurrent observation had just started referencing."
+    },
+    {
+      "change": "retention candidate SQL orders by artifact_id before LIMIT/SKIP LOCKED and re-checks live ACTIVE references with a fresh statement while locks are held.",
+      "file": "persistence/durable_store.py",
+      "reason": "The candidate predicate ran on an older statement snapshot; a writer that committed while locks were acquired was invisible to it."
+    },
+    {
+      "change": "Added bounded, read-only list_objects() with hash verification and an explicit root-confinement check used by both listing and delete().",
+      "file": "core/artifacts/storage.py",
+      "reason": "No safe way existed to identify orphaned files after a partial write or process termination."
+    },
+    {
+      "change": "Added bounded, read-only detect_orphans() reconciliation API.",
+      "file": "persistence/durable_store.py",
+      "reason": "Cross-system reconciliation required a dry-run that reports files without metadata and metadata without valid bytes, without deleting anything."
+    }
+  ],
+  "database_identity": {
+    "alembic_version": "0013_durable_evidence",
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "marker": "die07b-disposable-marker",
+    "neon": false,
+    "role": "postgres",
+    "server_address": "127.0.0.1/32"
+  },
+  "denominators": {
+    "all_required_cases_passed": true,
+    "executed_cases": 6,
+    "failed_cases": 0,
+    "note": "denominator is the declared case list, not a sampled subset",
+    "passed_cases": 6,
+    "required_cases": 6
+  },
+  "execution_sha": "49d2cc7bd4d7e3dbedf6460eafdfd7dd740cc7eed4c49c79178e92387698c5d2",
+  "generated_at": "2026-11-29T20:23:02.430450+00:00",
+  "implementation_sha": {
+    "files": {
+      "core/artifacts/storage.py": "509a50ed5181d1592862f9e0c673bcb3fb62f538b7eae8a48fbc4ae1f8482955",
+      "persistence/durable_store.py": "3514fbaccf25195b60aee7f3086d100f6bfd2e1fbdddb86154ae3e3ea0bfcbc4"
+    },
+    "git_head": "cc9a6ab38976b6a21b9c35ad8c3b672afab43aab"
+  },
+  "neon_used": false,
+  "pytest_summary_tail": "syncio_default_test_loop_scope=function\ncollecting ... collected 19 items\n\ntests/test_die09c_recovery.py::test_write_failure_before_metadata_persistence PASSED [  5%]\ntests/test_die09c_recovery.py::test_successful_write_then_db_rollback_leaves_no_available_artifact PASSED [ 10%]\ntests/test_die09c_recovery.py::test_process_termination_after_write_before_metadata_commit PASSED [ 15%]\ntests/test_die09c_recovery.py::test_committed_metadata_referencing_missing_content_is_unavailable PASSED [ 21%]\ntests/test_die09c_recovery.py::test_corrupted_bytes_fail_verification PASSED [ 26%]\ntests/test_die09c_recovery.py::test_concurrent_identical_artifact_writes_preserve_references PASSED [ 31%]\ntests/test_die09c_recovery.py::test_concurrent_different_artifact_writes_distinct PASSED [ 36%]\ntests/test_die09c_recovery.py::test_repeated_recovery_execution_is_idempotent PASSED [ 42%]\ntests/test_die09c_recovery.py::test_repair_requires_matching_content PASSED [ 47%]\ntests/test_die09c_recovery.py::test_failed_transaction_does_not_corrupt_valid_reference PASSED [ 52%]\ntests/test_die09c_recovery.py::test_orphan_detection_bounded_dry_run_and_opaque PASSED [ 57%]\ntests/test_die09c_recovery.py::test_shared_reference_one_tenant_two_investigations PASSED [ 63%]\ntests/test_die09c_recovery.py::test_cross_tenant_identical_content_has_separate_identities PASSED [ 68%]\ntests/test_die09c_recovery.py::test_expired_and_deleted_content_denied_at_store PASSED [ 73%]\ntests/test_die09c_recovery.py::test_audit_events_contain_no_restricted_content PASSED [ 78%]\ntests/test_die09c_recovery.py::test_dry_run_matches_apply_and_repeat_is_idempotent PASSED [ 84%]\ntests/test_die09c_recovery.py::test_concurrent_cleanup_keeps_newly_referenced_artifact PASSED [ 89%]\ntests/test_die09c_recovery.py::test_foreign_tenant_cannot_trigger_deletion PASSED [ 94%]\ntests/test_die09c_recovery.py::test_recurring_destructive_cleanup_disabled PASSED [100%]\n\n============================= 19 passed in 1.54s ==============================",
+  "python": "3.14.7",
+  "recurring_destructive_cleanup": false,
+  "schema": "die09c-recovery-v1",
+  "scope": "Shared-reference retention, cross-tenant isolation, cleanup correctness and concurrent-reference safety on the verified disposable database.",
+  "shared_reference_policy": {
+    "cleanup": "explicit dry-run then apply; idempotent; no recurring job",
+    "cross_tenant_identical_bytes": "separate identities, no existence disclosure, no cross-tenant retrieval or deletion",
+    "same_tenant_two_investigations": "one reference expiry keeps bytes; final permitted expiry makes the artifact a cleanup candidate"
+  },
+  "status": "MEASURED"
+}

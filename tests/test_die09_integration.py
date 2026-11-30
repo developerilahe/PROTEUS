@@ -221,7 +221,9 @@ def test_url_evaluation_normalization_uses_only_explicit_source_times():
     registration = next(r for r in records if r["evidence_type"] == "RDAP_REGISTRATION")
     assert registration["source_times"]["registration_created_at"] == "2019-02-03"
     assert registration["observed_at"] is None  # unknown source time not invented
-    assert registration["collected_at"].startswith("2026-11-29")
+    assert registration["collected_at"].startswith(
+        datetime.now(timezone.utc).date().isoformat()
+    )
     assert all("path" not in record for record in records)
 
 

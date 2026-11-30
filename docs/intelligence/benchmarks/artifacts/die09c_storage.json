@@ -1,0 +1,180 @@
+{
+  "artifact": "die09c_storage",
+  "blockers": [],
+  "checks": [
+    {
+      "evidence": "v1=10623 bytes sha256=20bab2b0db918451e7c4878c62e34a8d3c15c7e14a8f57b748674e11d8f56c15",
+      "name": "actual_screenshot_bytes_persisted_and_retrieved",
+      "result": "PASS"
+    }
+  ],
+  "database_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "server_address": "172.17.0.3/32",
+    "verified_role": "proteus_owner"
+  },
+  "dedup": {
+    "dedup_savings_bytes": 4005,
+    "denominator": "two authorized screenshot retrievals by distinct investigation",
+    "logical_referenced_bytes": 25251,
+    "note": "distinct digests imply distinct physical objects; no same-byte replay was observed in this run, so dedup savings are measured as zero here",
+    "physical_distinct_artifact_bytes": 21246
+  },
+  "filesystem": {
+    "artifact_root": {
+      "available": true,
+      "file_count": 16,
+      "object_count": 8,
+      "root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die09c-d3e7de08e651\\artifacts",
+      "sidecar_count": 8,
+      "total_bytes": 27946
+    },
+    "screenshot_dir": {
+      "available": true,
+      "file_count": 1231,
+      "root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\security-restore-main\\data\\screenshots",
+      "total_bytes": 596145
+    }
+  },
+  "generated_at": "2026-11-30T05:39:56.607432+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "measurement_scope": {
+    "controlled": "actual screenshot bytes from BrowserService, reference asset bytes, PostgreSQL relation/index sizes, filesystem artifact bytes, persist/retrieve/history/cleanup latencies",
+    "denominators": "explicit per measurement; bytes are measured, not projected",
+    "projections": "none; no comparison to DIE-05D JSON amplification (different workload)"
+  },
+  "network_policy": {
+    "controlled_local_fixture": true,
+    "deployment": false,
+    "external_browser_requests_aborted": 0,
+    "live_provider_requests": 0,
+    "neon": false
+  },
+  "postgresql": {
+    "available": true,
+    "tables": {
+      "evidence_observations": {
+        "heap_bytes": 65536,
+        "index_bytes": 114688,
+        "rows": 30,
+        "total_bytes": 212992
+      },
+      "intel_artifacts": {
+        "heap_bytes": 57344,
+        "index_bytes": 98304,
+        "rows": 70,
+        "total_bytes": 188416
+      },
+      "reference_profiles": {
+        "heap_bytes": 8192,
+        "index_bytes": 98304,
+        "rows": 10,
+        "total_bytes": 114688
+      },
+      "reference_versions": {
+        "heap_bytes": 24576,
+        "index_bytes": 98304,
+        "rows": 18,
+        "total_bytes": 155648
+      }
+    }
+  },
+  "reference_assets": {
+    "hashes_only_no_raw_reference_bytes_written": true,
+    "v1": {
+      "3f32ce1b-07f5-53be-b26b-08eb26c99889": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644",
+      "4137413c-9a11-5c1f-a5ae-c24f4be2ffa1": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
+      "bcd55b2b-6259-5af5-bea0-7016f3a58714": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb"
+    },
+    "v2": {
+      "a09859c0-7ffc-52f3-bba0-8a5acbabc1e9": "sha256:08adc0eae1b6d1845d748f2e9c53bad2ed14131010e74bea1f7f38ac7d86dcb5",
+      "b4ede0b7-98f6-502b-a203-0cc83dc4beaa": "sha256:11ed6f17ef2a917338eabc82c5fb0b94cae4ea11e23d4b1070aac9a5da57d849",
+      "d93e88c5-f072-5acb-9255-ebc882bfae79": "sha256:10473afc8261bb7fa36e75714f7e7b208bf3880736584b244fe7fd8b53d9ae61"
+    }
+  },
+  "run_id": "d3e7de08e651",
+  "schema_version": "die09c-real-restart-browser-v1",
+  "screenshot": {
+    "capture_path": "BrowserService page.screenshot via controlled local fixture",
+    "retrieval_path": "GET /api/screenshot/{scan_id}/{reference_id}",
+    "v1_bytes": 10623,
+    "v1_sha256": "20bab2b0db918451e7c4878c62e34a8d3c15c7e14a8f57b748674e11d8f56c15",
+    "v2_bytes": 14628,
+    "v2_sha256": "992e2d5544605114457d31d06c268da4976ef25ae6b93ec36549a63a5fe41357"
+  },
+  "seams": {
+    "core.artifacts.storage": {
+      "available": true,
+      "reason": ""
+    },
+    "core.temporal.engine": {
+      "available": true,
+      "reason": ""
+    },
+    "die09_benchmark": {
+      "available": true,
+      "detail": {
+        "app_history_api": {
+          "available": true,
+          "die09_history_route": false,
+          "reason": "",
+          "scan_history_route": true
+        },
+        "core.artifacts.storage": {
+          "available": true,
+          "reason": "",
+          "symbols": {
+            "ArtifactDescriptor": "type",
+            "ArtifactStorage": "_ProtocolMeta",
+            "FilesystemArtifactStorage": "type",
+            "sha256_hex": "function"
+          }
+        },
+        "core.temporal.engine": {
+          "available": true,
+          "reason": "",
+          "symbols": {
+            "ChangeEngine": "type"
+          }
+        },
+        "frontend_history_views": {
+          "available": false,
+          "die09_timeline_comparison_views": [],
+          "reason": "scan history exists; DIE-09 timeline/comparison view not authored",
+          "scan_history_views": [
+            "frontend/src/app/pages/HistoryPage.tsx"
+          ]
+        },
+        "migration_0013": {
+          "available": true,
+          "files": [
+            "0013_durable_evidence.py"
+          ],
+          "reason": ""
+        },
+        "persistent.durable_store": {
+          "available": true,
+          "module": "persistence.durable_store",
+          "reason": "",
+          "symbols": {
+            "DurableEvidenceStore": "type"
+          }
+        }
+      },
+      "reason": ""
+    },
+    "persistence.durable_store": {
+      "available": true,
+      "reason": ""
+    }
+  },
+  "status": "MEASURED",
+  "steps": [],
+  "timings_ms": {}
+}

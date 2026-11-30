@@ -244,14 +244,17 @@ def _visual_evidence(
     config: VisualConfig,
     registry: ReferenceRegistry,
     inspection: InspectionResultSchema | None = None,
+    tenant_id: str | None = None,
 ) -> VisualEvidenceSchema:
     """Run the opt-in analyzer on caller-supplied data only.
 
     No screenshot bytes or raw HTML are fetched here, so a missing reference
-    or missing input is reported as unavailable evidence. A genuine computed
-    result keeps its algorithm label, version and similarity value.
+    or missing input is reported as unavailable evidence. With a tenant, only
+    that tenant's exact profile version can be selected.
     """
-    profile = registry.get(brand)
+    profile = (
+        registry.select(brand, tenant_id) if tenant_id else registry.get(brand)
+    )
     payload: dict[str, Any] = (
         inspection.model_dump(mode="json")
         if inspection is not None and hasattr(inspection, "model_dump")
@@ -683,6 +686,7 @@ def _to_finding_schema(
     verification_budget: dict[str, int] | None = None,
     visual_config: VisualConfig | None = None,
     reference_registry: ReferenceRegistry | None = None,
+    reference_tenant_id: str | None = None,
 ) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
     drift, drift_data = get_drift_status(f, scan_pass)
@@ -696,7 +700,8 @@ def _to_finding_schema(
             reference_registry if reference_registry is not None else default_registry
         )
     visual_evidence = _visual_evidence(
-        brand, visual_config, reference_registry, inspection_result
+        brand, visual_config, reference_registry, inspection_result,
+        tenant_id=reference_tenant_id,
     )
     behavioral_evidence = _behavioral_evidence(inspection_result, visual_config)
     # DIE-08: carried inside the existing `dna` envelope so the documented
@@ -893,8 +898,8 @@ def _durable_records_from_findings(findings, *, organization_id, cap=20):
             records.append(record)
         if len(records) >= cap:
             break
-        # A process-local screenshot reference is metadata only: no filesystem
-        # path and no bytes are handed to durable artifact storage.
+        # Screenshots carry an opaque reference, never a filesystem path; their
+        # verified bytes are copied into durable storage below when available.
         screenshots = (
             finding.inspection.screenshots
             if finding.inspection is not None
@@ -910,10 +915,9 @@ def _durable_records_from_findings(findings, *, organization_id, cap=20):
                     "NO_THREAT_VERDICT", "PASSIVE_OBSERVATION_ONLY",
                 ],
             }
-            # Process-local screenshot bytes are metadata-only until they are
-            # copied into the durable artifact store. Read them here, within
-            # the existing screenshot-directory authorization, and never expose
-            # the filesystem path itself.
+            # Copy actual BrowserService bytes into the durable artifact sink.
+            # The path stays inside the authorized screenshot directory and is
+            # never exposed; bytes are accepted only with a matching digest.
             path = (
                 browser_service.get_screenshot_path(getattr(ref, "path", "") or "")
                 if browser_service is not None else None
@@ -922,10 +926,17 @@ def _durable_records_from_findings(findings, *, organization_id, cap=20):
                 if path is not None and path.is_file():
                     screenshot_dir = Path(browser_service._config.screenshot_dir).resolve()
                     path.resolve().relative_to(screenshot_dir)
-                    if path.stat().st_size <= 8 * 1024 * 1024:
-                        item["data"] = path.read_bytes()
-                    else:
+                    if path.stat().st_size > persistence_service.MAX_DURABLE_BYTES:
                         item["status"] = "TOO_LARGE"
+                    else:
+                        raw = path.read_bytes()
+                        digest = hashlib.sha256(raw).hexdigest()
+                        expected = str(getattr(ref, "sha256", "") or "").strip().lower()
+                        if len(expected) == 64 and digest != expected:
+                            item["status"] = "DIGEST_MISMATCH"
+                        else:
+                            item["data"] = raw
+                            item["sha256"] = digest
             except (OSError, ValueError):
                 item["status"] = "PROCESS_LOCAL_ONLY"
             artifacts.append(item)
@@ -936,19 +947,29 @@ def _durable_reference(registry, brand: str, organization_id):
     if registry is None:
         return None
     try:
-        profile = registry.get(brand)
+        # Tenant-scoped selection guarantees the durable comparison records the
+        # exact version used by the visual analyzer, not another tenant's pick.
+        profile = registry.select(brand, str(organization_id))
     except Exception:  # noqa: BLE001 - missing reference stays unavailable
         return None
     if profile is None or not getattr(profile, "permission", ""):
         return None
     if getattr(profile, "tenant_id", "") and str(profile.tenant_id) != str(organization_id):
         return None
-    return {
+    asset_hashes = dict(getattr(profile, "asset_hashes", {}) or {})
+    identity = {
         "brand": profile.brand, "reference_id": profile.reference_id,
-        "version": profile.version, "tenant_id": str(organization_id),
+        "version": profile.version,
+        "asset_hashes": dict(sorted(asset_hashes.items())),
+    }
+    fingerprint = hashlib.sha256(json.dumps(
+        identity, separators=(",", ":"), sort_keys=True, default=str
+    ).encode("utf-8")).hexdigest()
+    return {
+        **identity, "tenant_id": str(organization_id),
         "source": getattr(profile, "source", ""),
         "permission": profile.permission,
-        "asset_hashes": dict(getattr(profile, "asset_hashes", {}) or {}),
+        "fingerprint": fingerprint,
     }
 
 
@@ -1254,6 +1275,18 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         c = state["candidate"]
         insp = inspection_results.get(domain)
         insp_payload = insp.model_dump() if insp is not None else None
+        if insp_payload:
+            # DIE-09C: inspection is an observation channel, not just an
+            # assessment input. Persist it so historical comparisons have a
+            # comparable, source-attributed observation kind.
+            inspected_observations = observations_from_enrichment(
+                c.registrable, inspection=insp.model_dump(mode="json"),
+                scan_started_at=scan_started_at,
+            )
+            observations_by_domain.setdefault(c.domain, []).extend(
+                EvidenceObservationSchema.from_observation(obs)
+                for obs in inspected_observations[:4]
+            )
         assessment = assess_verification(
             req.brand, c, state["facts"], enrichment=state["enrichment"],
             threat_intel=state["threat_intel"], inspection=insp_payload,
@@ -1441,6 +1474,7 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 verification_budget=budget_snapshot,
                 visual_config=visual_config,
                 reference_registry=reference_registry,
+                reference_tenant_id=str(organization_id),
             )
         )
 
@@ -1778,39 +1812,36 @@ async def get_takedown(
 
 @app.get("/api/screenshot/{scan_id}/{reference_id}")
 async def get_screenshot(reference_id: str, scan_ctx=Depends(get_scan_context)):
-    """Retrieve a live-process screenshot by opaque reference.
+    """Retrieve an authorized screenshot by opaque reference.
 
-    Persistence of screenshots is deferred (CP4 design §9): the reference must
-    belong to this scan, but resolution still depends on the current process.
+    The digest persisted with the investigation is the identity: the durable
+    artifact is resolved first by deterministic tenant-scoped content identity,
+    and the process-local path is only a fallback for legacy scans.
     """
     results = await _completed_results(scan_ctx)
-
-    authorized = any(
-        ref.path == reference_id
-        for f in results.findings
-        if f.inspection
-        for _kind, ref in f.inspection.screenshots.items()
+    authorized_ref = next(
+        (
+            ref
+            for f in results.findings
+            if f.inspection
+            for _kind, ref in f.inspection.screenshots.items()
+            if getattr(ref, "path", "") == reference_id
+        ),
+        None,
     )
-    if not authorized:
+    if authorized_ref is None:
         raise HTTPException(status_code=404, detail="Screenshot not found")
 
-    # DIE-09: prefer a durable artifact so screenshots survive process restart.
-    # The caller still supplies the original opaque reference; derive the
-    # deterministic tenant-scoped artifact identity from its content digest.
     tenant_id = str(scan_ctx.scan.organization_id)
+    digest = str(getattr(authorized_ref, "sha256", "") or "").strip().lower()
     lookup_id = reference_id
-    try:
-        from core.artifacts.storage import artifact_id_for
+    if len(digest) == 64 and all(char in "0123456789abcdef" for char in digest):
+        try:
+            from core.artifacts.storage import artifact_id_for
 
-        local_path = (
-            browser_service.get_screenshot_path(reference_id)
-            if browser_service is not None else None
-        )
-        if local_path is not None and local_path.is_file():
-            digest = hashlib.sha256(local_path.read_bytes()).hexdigest()
             lookup_id = str(artifact_id_for(tenant_id, digest))
-    except Exception:  # noqa: BLE001 - fall back to the supplied reference
-        lookup_id = reference_id
+        except Exception:  # noqa: BLE001 - fall back to the opaque reference
+            lookup_id = reference_id
     try:
         durable = await persistence_service.get_historical_artifact(
             app.state.db,
@@ -1819,11 +1850,18 @@ async def get_screenshot(reference_id: str, scan_ctx=Depends(get_scan_context)):
             tenant_id=tenant_id,
         )
         if durable.get("available") and durable.get("content_base64"):
-            return Response(
-                content=base64.b64decode(durable["content_base64"]),
-                media_type=str(durable.get("content_type") or "image/png"),
-                headers={"Cache-Control": "private, no-store"},
-            )
+            content = base64.b64decode(durable["content_base64"])
+            metadata = durable.get("metadata") or {}
+            stored_digest = str(metadata.get("sha256") or "").lower()
+            if (
+                hashlib.sha256(content).hexdigest() == digest
+                and (not stored_digest or stored_digest == digest)
+            ):
+                return Response(
+                    content=content,
+                    media_type=str(durable.get("content_type") or "image/png"),
+                    headers={"Cache-Control": "private, no-store"},
+                )
     except Exception:  # noqa: BLE001 - fall back to process-local path
         logger.debug("Durable screenshot retrieval unavailable", exc_info=True)
 
@@ -1841,6 +1879,9 @@ async def get_screenshot(reference_id: str, scan_ctx=Depends(get_scan_context)):
         raise HTTPException(
             status_code=403, detail="Screenshot path outside authorized directory"
         )
+    # A process-local fallback must still be the bytes named by the scan.
+    if hashlib.sha256(file_path.read_bytes()).hexdigest() != digest:
+        raise HTTPException(status_code=404, detail="Screenshot digest mismatch")
 
     return FileResponse(
         path=str(file_path),

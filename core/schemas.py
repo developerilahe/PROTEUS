@@ -495,6 +495,7 @@ class DurableEvidenceStatusSchema(BaseModel):
     temporal: TemporalEvidenceSchema = Field(default_factory=TemporalEvidenceSchema)
     lineage: ProviderLineageSchema = Field(default_factory=ProviderLineageSchema)
     comparison: dict[str, Any] | None = None
+    reference: dict[str, Any] | None = None
 
 
 class DurableEvidenceRecordSchema(BaseModel):
@@ -578,6 +579,75 @@ class ReferenceVersionResponse(BaseModel):
     available: bool = False
     reason: str = "reference_registry_unavailable"
     versions: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+
+
+class ReferenceProfileCreateRequest(BaseModel):
+    """Bounded input for registering an authorised brand reference profile."""
+
+    brand: str = Field(min_length=1, max_length=120)
+    official_domains: list[str] = Field(default_factory=list, max_length=20)
+    aliases: list[str] = Field(default_factory=list, max_length=20)
+    source: str = Field(default="local reference fixture", max_length=128)
+    permission: str = Field(min_length=1, max_length=128)
+    data_use_restrictions: list[str] = Field(default_factory=list, max_length=16)
+
+
+class ReferenceAssetBase64Request(BaseModel):
+    """Bounded in-body asset upload. Bytes are validated before storage."""
+
+    content_base64: str = Field(min_length=1, max_length=12 * 1024 * 1024)
+    media_type: str = Field(default="image/png", max_length=64)
+    purpose: str = Field(default="reference_asset", max_length=48)
+    source: str = Field(default="local reference fixture", max_length=128)
+    permission: str = Field(default="LOCAL_REGISTERED", max_length=128)
+    data_use_restrictions: list[str] = Field(default_factory=list, max_length=16)
+
+
+class ReferenceVersionCreateRequest(BaseModel):
+    """Create one immutable V1/V2 version from previously stored asset IDs."""
+
+    reference_id: str = Field(min_length=1, max_length=128)
+    version: Literal["V1", "V2"]
+    asset_ids: list[str] = Field(min_length=1, max_length=8)
+    source: str = Field(default="local reference fixture", max_length=128)
+    permission: str = Field(default="LOCAL_REGISTERED", max_length=128)
+    data_use_restrictions: list[str] = Field(default_factory=list, max_length=16)
+
+
+class ReferenceProfileResponse(BaseModel):
+    reference_id: str
+    brand: str | None = None
+    version: str | None = None
+    status: str = "unavailable"
+    available: bool = False
+    reason: str = "reference_profile_unavailable"
+    official_domains: list[str] = Field(default_factory=list, max_length=20)
+    aliases: list[str] = Field(default_factory=list, max_length=20)
+
+
+class ReferenceAssetResponse(BaseModel):
+    asset_id: str
+    available: bool = False
+    reason: str = "reference_asset_unavailable"
+    sha256: str | None = None
+    byte_length: int = 0
+    media_type: str | None = None
+    purpose: str = "reference_asset"
+
+
+class ReferenceVersionDetailResponse(BaseModel):
+    reference_id: str
+    version_id: str
+    version: str
+    status: str = "IMMUTABLE"
+    available: bool = False
+    reason: str = "reference_version_unavailable"
+    brand: str | None = None
+    asset_hashes: dict[str, str] = Field(default_factory=dict)
+    asset_ids: list[str] = Field(default_factory=list, max_length=8)
+    content_fingerprint: str | None = None
+    permission: str | None = None
+    registered_at: str | None = None
 
 
 class DurableEvidenceContextItemSchema(BaseModel):

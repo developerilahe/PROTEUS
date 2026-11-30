@@ -24,7 +24,7 @@ import threading
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 _HEX64 = frozenset("0123456789abcdef")
 _NAMESPACE = uuid.UUID("6ba7b812-9dad-11d1-80b4-00c04fd430c8")
@@ -135,6 +135,15 @@ class FilesystemArtifactStorage:
             raise
         FilesystemArtifactStorage._fsync_directory(path.parent)
 
+    def _within_root(self, *paths: Path) -> bool:
+        try:
+            root = self.root.resolve()
+        except OSError:
+            return False
+        return all(
+            path.resolve().is_relative_to(root) for path in paths
+        )
+
     @staticmethod
     def _descriptor_from_sidecar(sidecar: dict) -> ArtifactDescriptor:
         try:
@@ -212,10 +221,61 @@ class FilesystemArtifactStorage:
                 return None
             return content.read_bytes() if self._reads_correctly(content, descriptor) else None
 
+    def list_objects(
+        self, tenant_id: uuid.UUID | str, *, limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """Bounded, read-only inventory of one tenant's on-disk objects.
+
+        Returns opaque metadata only: no raw content and no filesystem path.
+        Every object is hash-verified so a reconciliation caller can identify
+        interrupted, missing or corrupted writes without trusting the sidecar.
+        """
+        try:
+            size = int(limit)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("invalid limit") from exc
+        if size < 1 or size > 1000:
+            raise ValueError("invalid limit")
+        tenant = _as_uuid(tenant_id, "tenant_id").hex
+        directory = self.root / "tenants" / tenant / "objects"
+        if not directory.is_dir():
+            return []
+        inventory: list[dict[str, Any]] = []
+        with self._lock:
+            for path in sorted(directory.glob("*.bin"))[:size]:
+                sidecar_path = directory / f"{path.stem}.json"
+                if not self._within_root(path, sidecar_path):
+                    continue
+                item: dict[str, Any] = {
+                    "artifact_id": path.stem, "sha256": None,
+                    "byte_length": None, "state": "SIDECAR_MISSING_OR_INVALID",
+                }
+                try:
+                    descriptor = self._descriptor_from_sidecar(
+                        json.loads(sidecar_path.read_text(encoding="utf-8"))
+                    )
+                except (OSError, ValueError, json.JSONDecodeError,
+                        ArtifactStorageError):
+                    inventory.append(item)
+                    continue
+                item["sha256"] = descriptor.sha256
+                item["byte_length"] = descriptor.byte_length
+                item["artifact_id"] = str(descriptor.artifact_id)
+                item["state"] = (
+                    "VALID"
+                    if descriptor.artifact_id == uuid.UUID(path.stem)
+                    and self._reads_correctly(path, descriptor)
+                    else "CONTENT_MISSING_OR_CORRUPT"
+                )
+                inventory.append(item)
+        return inventory
+
     def delete(
         self, tenant_id: uuid.UUID | str, artifact_id: uuid.UUID | str,
     ) -> bool:
         content, sidecar_path = self._object_paths(tenant_id, artifact_id)
+        if not self._within_root(content, sidecar_path):
+            raise ArtifactStorageError("artifact path outside configured root")
         with self._lock:
             removed = False
             for path in (content, sidecar_path):
