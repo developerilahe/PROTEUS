@@ -60,6 +60,9 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               >
                 History
               </Link>
+              <Link to="/mail-shield" className="app-bar-btn" ariaCurrent={route.name === 'mail-shield' ? 'page' : undefined}>
+                Mail Shield
+              </Link>
               <Link to="/organizations" className="app-bar-btn">
                 Organizations
               </Link>
