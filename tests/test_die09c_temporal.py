@@ -153,7 +153,7 @@ def test_comparison_carries_no_verdict_or_score_field():
 
 def test_frozen_artifact_is_preserved():
     raw = json.loads(FROZEN_ARTIFACT.read_text(encoding="utf-8"))
-    assert sha256(FROZEN_ARTIFACT.read_bytes()) == json.loads(
+    assert sha256(FROZEN_ARTIFACT.read_bytes().replace(b"\r\n", b"\n")) == json.loads(
         OUTPUT_ARTIFACT.read_text(encoding="utf-8"))["frozen_artifact_sha256"]
     assert raw["case_count"] == 19
     assert raw["agreement_counts"]["agree"] == 10

@@ -620,8 +620,8 @@
   },
   "config_hash": "3651f3f34e4d52847186883f39dfe14963b649fb66ef53c10818ce60f1790772",
   "execution_sha256": "ca151f99a4546adeef7c07b43bfb4d31c2c8443cf6e203d2f0ff9207023f3355",
-  "frozen_artifact_sha256": "19569bb1dd56400268f44cc753a0e5182c27fb8550b4f8025185592a41d1c50a",
-  "harness_sha256": "549f04a90a08cb9b368baca0faa50aeadf5e5e4f00484c47460ea7035bbaa950",
+  "frozen_artifact_sha256": "7e67a84514f8d3b44d04c04e7d5ebe05b8fcf8eb629c4e147bc34992252e9803",
+  "harness_sha256": "2cc057d320a2153bcf33b9753d02b2994cf0cac08dcd75564803dde91c8960ce",
   "implementation_sha256": "317f8f83a254803b4f526ee8a593c73235863ad776280e92f7d05fe3e02d4c4e",
   "label": "SYNTHETIC_CONTROLLED",
   "reported_claims_reconciled": [

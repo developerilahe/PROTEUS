@@ -375,7 +375,9 @@ def run_reconciliation() -> dict[str, Any]:
         "implementation_sha256": implementation_sha(),
         "config_hash": sha256(canonical(config)),
         "harness_sha256": sha256(Path(__file__).read_bytes()),
-        "frozen_artifact_sha256": sha256(FROZEN_ARTIFACT.read_bytes()),
+        # Normalize line endings so the digest is identical on Windows checkouts
+    # and on CI, where Git materializes LF bytes.
+    "frozen_artifact_sha256": sha256(FROZEN_ARTIFACT.read_bytes().replace(b"\r\n", b"\n")),
     }
     return artifact
 
