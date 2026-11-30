@@ -1,0 +1,753 @@
+{
+  "boundary": {
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "purpose": "migration upgrade/downgrade/re-upgrade, RLS and concurrency evidence only; no shared Neon, no staging/production migration, no deployment",
+    "role": "proteus_owner",
+    "roles_verified": {
+      "app": {
+        "database": "proteus",
+        "host": "127.0.0.1",
+        "marker": "die07b-disposable-marker",
+        "neon": false,
+        "port": 55434,
+        "verified_role": "proteus_app"
+      },
+      "owner": {
+        "database": "proteus",
+        "host": "127.0.0.1",
+        "marker": "die07b-disposable-marker",
+        "marker_environment": "disposable-test",
+        "neon": false,
+        "port": 55434,
+        "server_address": "172.17.0.3/32",
+        "verified_role": "proteus_owner"
+      },
+      "superuser": {
+        "database": "proteus",
+        "host": "127.0.0.1",
+        "marker": "die07b-disposable-marker",
+        "neon": false,
+        "port": 55434,
+        "verified_role": "postgres"
+      }
+    },
+    "server_address": "172.17.0.3/32"
+  },
+  "checks": {
+    "composite_tenant_foreign_keys": [
+      "fk_die12_conditions_schedule_org",
+      "fk_die12_conditions_watchlist_org",
+      "fk_die12_alerts_artifact_org",
+      "fk_die12_alerts_condition_org",
+      "fk_die12_alerts_edge_org",
+      "fk_die12_alerts_item_org",
+      "fk_die12_alerts_job_org",
+      "fk_die12_alerts_observation_org",
+      "fk_die12_accounting_job_org",
+      "fk_die12_jobs_schedule_org",
+      "fk_die12_jobs_watchlist_org",
+      "fk_die12_schedules_watchlist_org",
+      "fk_die12_items_artifact_org",
+      "fk_die12_items_edge_org",
+      "fk_die12_items_observation_org",
+      "fk_die12_items_watchlist_org"
+    ],
+    "foreign_keys": [
+      {
+        "definition": "FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE SET NULL",
+        "name": "fk_alert_conditions_created_by_user_id_users",
+        "table": "alert_conditions"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_alert_conditions_organization_id_organizations",
+        "table": "alert_conditions"
+      },
+      {
+        "definition": "FOREIGN KEY (schedule_id, organization_id) REFERENCES monitoring_schedules(schedule_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_conditions_schedule_org",
+        "table": "alert_conditions"
+      },
+      {
+        "definition": "FOREIGN KEY (watchlist_id, organization_id) REFERENCES watchlists(watchlist_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_conditions_watchlist_org",
+        "table": "alert_conditions"
+      },
+      {
+        "definition": "FOREIGN KEY (ack_user_id) REFERENCES users(id) ON DELETE SET NULL",
+        "name": "fk_alert_occurrences_ack_user_id_users",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_alert_occurrences_organization_id_organizations",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (artifact_id, organization_id) REFERENCES intel_artifacts(artifact_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_alerts_artifact_org",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (condition_id, organization_id) REFERENCES alert_conditions(condition_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_alerts_condition_org",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (edge_id, organization_id) REFERENCES relationship_edges(edge_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_alerts_edge_org",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (watchlist_item_id, organization_id) REFERENCES watchlist_items(item_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_alerts_item_org",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (job_id, organization_id) REFERENCES monitoring_jobs(job_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_alerts_job_org",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (observation_digest, organization_id) REFERENCES evidence_observations(identity_digest, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_alerts_observation_org",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "FOREIGN KEY (job_id, organization_id) REFERENCES monitoring_jobs(job_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_accounting_job_org",
+        "table": "monitoring_accounting"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_monitoring_accounting_organization_id_organizations",
+        "table": "monitoring_accounting"
+      },
+      {
+        "definition": "FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL",
+        "name": "fk_monitoring_audit_actor_user_id_users",
+        "table": "monitoring_audit"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_monitoring_audit_organization_id_organizations",
+        "table": "monitoring_audit"
+      },
+      {
+        "definition": "FOREIGN KEY (schedule_id, organization_id) REFERENCES monitoring_schedules(schedule_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_jobs_schedule_org",
+        "table": "monitoring_jobs"
+      },
+      {
+        "definition": "FOREIGN KEY (watchlist_id, organization_id) REFERENCES watchlists(watchlist_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_jobs_watchlist_org",
+        "table": "monitoring_jobs"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_monitoring_jobs_organization_id_organizations",
+        "table": "monitoring_jobs"
+      },
+      {
+        "definition": "FOREIGN KEY (watchlist_id, organization_id) REFERENCES watchlists(watchlist_id, organization_id) ON DELETE CASCADE",
+        "name": "fk_die12_schedules_watchlist_org",
+        "table": "monitoring_schedules"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_monitoring_schedules_organization_id_organizations",
+        "table": "monitoring_schedules"
+      },
+      {
+        "definition": "FOREIGN KEY (artifact_id, organization_id) REFERENCES intel_artifacts(artifact_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_items_artifact_org",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "FOREIGN KEY (edge_id, organization_id) REFERENCES relationship_edges(edge_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_items_edge_org",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "FOREIGN KEY (observation_digest, organization_id) REFERENCES evidence_observations(identity_digest, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die12_items_observation_org",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "FOREIGN KEY (watchlist_id, organization_id) REFERENCES watchlists(watchlist_id, organization_id) ON DELETE CASCADE",
+        "name": "fk_die12_items_watchlist_org",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_watchlist_items_organization_id_organizations",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE SET NULL",
+        "name": "fk_watchlists_created_by_user_id_users",
+        "table": "watchlists"
+      },
+      {
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_watchlists_organization_id_organizations",
+        "table": "watchlists"
+      }
+    ],
+    "functions": {
+      "job_state_trigger": true,
+      "security_definer_die12_count": 0,
+      "trigger_is_security_definer": false
+    },
+    "grants": {
+      "alert_conditions": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": [
+          "name",
+          "rule",
+          "severity",
+          "status",
+          "updated_at"
+        ]
+      },
+      "alert_occurrences": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": [
+          "ack_at",
+          "ack_user_id",
+          "last_seen_at",
+          "resolution_code",
+          "resolved_at",
+          "severity",
+          "status",
+          "updated_at"
+        ]
+      },
+      "monitoring_accounting": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": []
+      },
+      "monitoring_audit": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": []
+      },
+      "monitoring_jobs": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": [
+          "attempt",
+          "error_code",
+          "finished_at",
+          "generation",
+          "heartbeat_at",
+          "lease_until",
+          "queued_at",
+          "result_ref",
+          "started_at",
+          "state",
+          "updated_at",
+          "worker_id"
+        ]
+      },
+      "monitoring_schedules": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": [
+          "last_occurrence_at",
+          "last_occurrence_key",
+          "last_run_at",
+          "next_run_at",
+          "occurrence_count",
+          "status",
+          "updated_at"
+        ]
+      },
+      "watchlist_items": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": [
+          "evidence_ref",
+          "status",
+          "updated_at"
+        ]
+      },
+      "watchlists": {
+        "app_delete": false,
+        "app_table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "app_update_columns": [
+          "deleted_at",
+          "metadata",
+          "name",
+          "policy_version",
+          "restrictions",
+          "status",
+          "target_count",
+          "updated_at"
+        ]
+      }
+    },
+    "indexes": [
+      "ix_die12_conditions_status",
+      "ix_die12_conditions_watchlist",
+      "pk_alert_conditions",
+      "uq_die12_conditions_id_org",
+      "uq_die12_conditions_identity",
+      "uq_die12_conditions_org_id",
+      "ix_die12_alerts_condition",
+      "ix_die12_alerts_entity",
+      "ix_die12_alerts_evidence",
+      "ix_die12_alerts_inbox",
+      "pk_alert_occurrences",
+      "uq_die12_alerts_id_org",
+      "uq_die12_alerts_identity",
+      "uq_die12_alerts_org_id",
+      "ix_die12_accounting_job",
+      "ix_die12_accounting_quota",
+      "pk_monitoring_accounting",
+      "uq_die12_accounting_id_org",
+      "uq_die12_accounting_org_id",
+      "uq_die12_accounting_reservation",
+      "ix_die12_audit_created",
+      "ix_die12_audit_event",
+      "ix_die12_audit_target",
+      "pk_monitoring_audit",
+      "uq_die12_audit_id_org",
+      "uq_die12_audit_org_id",
+      "ix_die12_jobs_due_claim",
+      "ix_die12_jobs_due_global",
+      "ix_die12_jobs_history",
+      "ix_die12_jobs_schedule",
+      "pk_monitoring_jobs",
+      "uq_die12_jobs_id_org",
+      "uq_die12_jobs_occurrence",
+      "uq_die12_jobs_org_id",
+      "ix_die12_schedules_due_global",
+      "ix_die12_schedules_due_tenant",
+      "ix_die12_schedules_watchlist",
+      "pk_monitoring_schedules",
+      "uq_die12_schedules_id_org",
+      "uq_die12_schedules_identity",
+      "uq_die12_schedules_org_id",
+      "ix_die12_items_evidence",
+      "ix_die12_items_watchlist",
+      "pk_watchlist_items",
+      "uq_die12_items_id_org",
+      "uq_die12_items_identity",
+      "uq_die12_items_org_id",
+      "ix_die12_watchlists_created",
+      "ix_die12_watchlists_status",
+      "pk_watchlists",
+      "uq_die12_watchlists_id_org",
+      "uq_die12_watchlists_identity",
+      "uq_die12_watchlists_org_id"
+    ],
+    "restrictions": {
+      "app_has_delete": false,
+      "append_only_accounting_and_audit_have_no_update_grants": true,
+      "cross_tenant_operations_audited_per_tenant": true,
+      "cross_tenant_scheduler_authorization_required": true,
+      "durable_evidence_or_relationship_edges_duplicated": false,
+      "evidence_and_edges_referenced_by_composite_tenant_fk": true,
+      "no_rls_bypass_role_or_unrestricted_bypass": true,
+      "no_security_definer_functions": true,
+      "secret_or_body_columns_present": []
+    },
+    "rls": {
+      "alert_conditions": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      },
+      "alert_occurrences": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      },
+      "monitoring_accounting": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      },
+      "monitoring_audit": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      },
+      "monitoring_jobs": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      },
+      "monitoring_schedules": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      },
+      "watchlist_items": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      },
+      "watchlists": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die12_app_insert",
+          "die12_app_select",
+          "die12_app_update",
+          "die12_owner_all"
+        ]
+      }
+    },
+    "state_machine": {
+      "fencing_token": "generation increments on claim/retry/expiry; stale tokens rejected",
+      "invalid_transition_rejected_in_test": true,
+      "transitions": "SCHEDULED->QUEUED; QUEUED->RUNNING/FAILED/CANCELLED/EXPIRED; RUNNING->COMPLETED/FAILED/CANCELLED/SKIPPED/EXPIRED; FAILED/SKIPPED/EXPIRED->QUEUED (retry)",
+      "trigger_enforced": true
+    },
+    "unique_constraints": [
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_conditions_id_org",
+        "table": "alert_conditions"
+      },
+      {
+        "definition": "UNIQUE (organization_id, condition_fingerprint, policy_version)",
+        "name": "uq_die12_conditions_identity",
+        "table": "alert_conditions"
+      },
+      {
+        "definition": "UNIQUE (organization_id, condition_id)",
+        "name": "uq_die12_conditions_org_id",
+        "table": "alert_conditions"
+      },
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_alerts_id_org",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "UNIQUE (organization_id, occurrence_key)",
+        "name": "uq_die12_alerts_identity",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "UNIQUE (organization_id, occurrence_id)",
+        "name": "uq_die12_alerts_org_id",
+        "table": "alert_occurrences"
+      },
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_accounting_id_org",
+        "table": "monitoring_accounting"
+      },
+      {
+        "definition": "UNIQUE (organization_id, accounting_id)",
+        "name": "uq_die12_accounting_org_id",
+        "table": "monitoring_accounting"
+      },
+      {
+        "definition": "UNIQUE (organization_id, job_id, kind, window_kind, window_start)",
+        "name": "uq_die12_accounting_reservation",
+        "table": "monitoring_accounting"
+      },
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_audit_id_org",
+        "table": "monitoring_audit"
+      },
+      {
+        "definition": "UNIQUE (organization_id, audit_id)",
+        "name": "uq_die12_audit_org_id",
+        "table": "monitoring_audit"
+      },
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_jobs_id_org",
+        "table": "monitoring_jobs"
+      },
+      {
+        "definition": "UNIQUE (organization_id, schedule_id, occurrence_key)",
+        "name": "uq_die12_jobs_occurrence",
+        "table": "monitoring_jobs"
+      },
+      {
+        "definition": "UNIQUE (organization_id, job_id)",
+        "name": "uq_die12_jobs_org_id",
+        "table": "monitoring_jobs"
+      },
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_schedules_id_org",
+        "table": "monitoring_schedules"
+      },
+      {
+        "definition": "UNIQUE (organization_id, schedule_key)",
+        "name": "uq_die12_schedules_identity",
+        "table": "monitoring_schedules"
+      },
+      {
+        "definition": "UNIQUE (organization_id, schedule_id)",
+        "name": "uq_die12_schedules_org_id",
+        "table": "monitoring_schedules"
+      },
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_items_id_org",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "UNIQUE (organization_id, watchlist_id, item_key)",
+        "name": "uq_die12_items_identity",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "UNIQUE (organization_id, item_id)",
+        "name": "uq_die12_items_org_id",
+        "table": "watchlist_items"
+      },
+      {
+        "definition": "UNIQUE (id, organization_id)",
+        "name": "uq_die12_watchlists_id_org",
+        "table": "watchlists"
+      },
+      {
+        "definition": "UNIQUE (organization_id, watchlist_key)",
+        "name": "uq_die12_watchlists_identity",
+        "table": "watchlists"
+      },
+      {
+        "definition": "UNIQUE (organization_id, watchlist_id)",
+        "name": "uq_die12_watchlists_org_id",
+        "table": "watchlists"
+      }
+    ]
+  },
+  "classification": "SYNTHETIC_CONTROLLED / DISPOSABLE_LOOPBACK_POSTGRESQL",
+  "concurrency": {
+    "claim_skip_locked_single_winner": "PASS",
+    "duplicate_materialization_deduplicated": "PASS",
+    "expired_lease_recovery_and_fenced_retry": "PASS",
+    "fenced_heartbeat_and_completion_stale_token_rejected": "PASS",
+    "tenant_cross_read_empty": "PASS"
+  },
+  "downgrade": {
+    "after": "0014_relationship_intelligence",
+    "before": "0015_monitoring",
+    "status": "PASS",
+    "tables": {
+      "alert_conditions": false,
+      "alert_occurrences": false,
+      "monitoring_accounting": false,
+      "monitoring_audit": false,
+      "monitoring_jobs": false,
+      "monitoring_schedules": false,
+      "watchlist_items": false,
+      "watchlists": false
+    },
+    "target": "0014_relationship_intelligence"
+  },
+  "files": {
+    "migrations/versions/0015_monitoring.py": "e61a14b073cdaee8f364ed6c217888b26c6e26552a5e9784b48cf27503d69007",
+    "persistence/monitoring_models.py": "3b6e8a65abecf8ed993eb769d0fb85f4dbe520a7bb8b3ad0a9bcf5c4b2980e46",
+    "persistence/monitoring_store.py": "72d48298d6c3f8433dfa10643713ddbb258de2798cd50980fcdeee682894e767",
+    "tests/test_monitoring_persistence.py": "ccac2c2dfda9a7cc9d141e382f8b386b1ef0b5c97177a69ff40ec4824b5760b8"
+  },
+  "generated_at": "2026-11-30T09:12:05.627759+00:00",
+  "overall": "PASS",
+  "pre_validation_downgrade": {
+    "after": "0014_relationship_intelligence",
+    "status": "PASS",
+    "tables": {
+      "alert_conditions": false,
+      "alert_occurrences": false,
+      "monitoring_accounting": false,
+      "monitoring_audit": false,
+      "monitoring_jobs": false,
+      "monitoring_schedules": false,
+      "watchlist_items": false,
+      "watchlists": false
+    }
+  },
+  "reupgrade": {
+    "after": "0015_monitoring",
+    "before": "0014_relationship_intelligence",
+    "status": "PASS",
+    "tables": {
+      "alert_conditions": true,
+      "alert_occurrences": true,
+      "monitoring_accounting": true,
+      "monitoring_audit": true,
+      "monitoring_jobs": true,
+      "monitoring_schedules": true,
+      "watchlist_items": true,
+      "watchlists": true
+    },
+    "target": "head"
+  },
+  "revision": {
+    "down_revision": "0014_relationship_intelligence",
+    "head_after": "0015_monitoring",
+    "head_before": "0014_relationship_intelligence",
+    "observed_after": "0015_monitoring",
+    "observed_before": "0015_monitoring",
+    "revision": "0015_monitoring"
+  },
+  "schema": "die12-migration-rls-v1",
+  "store_api": [
+    "create_watchlist",
+    "update_watchlist",
+    "list_watchlists",
+    "create_schedule",
+    "pause_schedule",
+    "resume_schedule",
+    "materialize_due",
+    "claim_job",
+    "heartbeat_job",
+    "complete_job",
+    "fail_job",
+    "cancel_job",
+    "recover_expired",
+    "retry_job",
+    "reserve_quota",
+    "upsert_alert_condition",
+    "record_alert_occurrence",
+    "acknowledge_alert",
+    "resolve_alert",
+    "list_alerts",
+    "alert_history",
+    "audit"
+  ],
+  "tables_after_downgrade": {
+    "expected": false,
+    "status": "PASS",
+    "tables": {
+      "alert_conditions": false,
+      "alert_occurrences": false,
+      "monitoring_accounting": false,
+      "monitoring_audit": false,
+      "monitoring_jobs": false,
+      "monitoring_schedules": false,
+      "watchlist_items": false,
+      "watchlists": false
+    }
+  },
+  "tables_after_reupgrade": {
+    "expected": true,
+    "status": "PASS",
+    "tables": {
+      "alert_conditions": true,
+      "alert_occurrences": true,
+      "monitoring_accounting": true,
+      "monitoring_audit": true,
+      "monitoring_jobs": true,
+      "monitoring_schedules": true,
+      "watchlist_items": true,
+      "watchlists": true
+    }
+  },
+  "tables_after_upgrade": {
+    "expected": true,
+    "status": "PASS",
+    "tables": {
+      "alert_conditions": true,
+      "alert_occurrences": true,
+      "monitoring_accounting": true,
+      "monitoring_audit": true,
+      "monitoring_jobs": true,
+      "monitoring_schedules": true,
+      "watchlist_items": true,
+      "watchlists": true
+    }
+  },
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m pytest -q tests/test_monitoring_persistence.py",
+    "exit_code": 0,
+    "output_tail": "........                                                                 [100%]\n8 passed in 6.18s\n",
+    "status": "PASS"
+  },
+  "upgrade": {
+    "after": "0015_monitoring",
+    "before": "0014_relationship_intelligence",
+    "status": "PASS",
+    "tables": {
+      "alert_conditions": true,
+      "alert_occurrences": true,
+      "monitoring_accounting": true,
+      "monitoring_audit": true,
+      "monitoring_jobs": true,
+      "monitoring_schedules": true,
+      "watchlist_items": true,
+      "watchlists": true
+    },
+    "target": "head"
+  }
+}

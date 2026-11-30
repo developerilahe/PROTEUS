@@ -32,6 +32,8 @@ CURRENT_FINDING_FIELDS = {
     "threat_assessment", "primary_threat_tier", "assessment_basis",
     # DIE-09 additive durable-evidence projection; all pre-existing fields retained.
     "historical_intelligence",
+    # DIE-10 additive shadow assessment; legacy fields retained.
+    "unified_assessment",
 }
 
 CURRENT_SCAN_RESULTS_FIELDS = {
@@ -40,6 +42,8 @@ CURRENT_SCAN_RESULTS_FIELDS = {
     # CP9.1B additive fields; all pre-existing fields are retained.
     "discovery_candidates", "discovery_candidates_total", "evidence_tier_counts",
     "discovery_candidates_total_is_exact",
+    # DIE-11 additive descriptive relationship context.
+    "relationship_associations",
 }
 
 

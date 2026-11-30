@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import importlib
 import inspect
 import json
 import logging
@@ -26,6 +27,7 @@ from core.schemas import (
     FindingSchema,
     ScanRequest,
     ScanResults,
+    UnifiedAssessmentEnvelope,
     UrlRiskEvaluation,
 )
 from db.models import (
@@ -143,6 +145,26 @@ class UrlInspectionRecord:
 
 def now_utc() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def project_unified_assessment(payload: Mapping[str, Any] | Any) -> UnifiedAssessmentEnvelope:
+    """Project a stored DIE-10 envelope without recomputing or rewriting it.
+
+    Historical payloads have no envelope and deserialize to the explicit
+    UNAVAILABLE default; malformed/untrusted values never become an assessment.
+    """
+    if not isinstance(payload, Mapping):
+        return UnifiedAssessmentEnvelope.unavailable("invalid_stored_assessment")
+    raw = payload.get("unified_assessment")
+    if raw is None:
+        return UnifiedAssessmentEnvelope()
+    try:
+        envelope = UnifiedAssessmentEnvelope.model_validate(raw)
+    except Exception:  # noqa: BLE001 - fail closed, never fabricate an assessment
+        return UnifiedAssessmentEnvelope.unavailable("invalid_stored_assessment")
+    if envelope.enforcement != "SHADOW_EXPERIMENTAL":
+        return UnifiedAssessmentEnvelope.unavailable("unsupported_assessment_policy")
+    return envelope
 
 
 def _check_size(payload: Any, maximum: int = MAX_PAYLOAD_BYTES) -> None:
@@ -351,7 +373,14 @@ async def persist_results(
         )
 
     geo_payload = [point.model_dump(mode="json") for point in results.geo]
-    for payload in (results.tiers, results.impact, geo_payload):
+    impact_payload = dict(results.impact)
+    relationship_payload = None
+    if getattr(results, "relationship_associations", None) is not None:
+        relationship_payload = results.relationship_associations.model_dump(mode="json")
+        # Store additive DIE-11 context in the existing JSONB envelope without
+        # a new migration; the key is stripped on read-back.
+        impact_payload["_die11_relationship_associations"] = relationship_payload
+    for payload in (results.tiers, impact_payload, geo_payload):
         _check_size(payload)
 
     async with manager.session() as db:
@@ -365,7 +394,7 @@ async def persist_results(
                     organization_id=organization_id,
                     generated_count=results.generated,
                     tier_counts=results.tiers,
-                    impact=results.impact,
+                    impact=impact_payload,
                     geo=geo_payload,
                     payload_version=PAYLOAD_VERSION,
                 )
@@ -472,7 +501,10 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
                 stored_candidate_total = stored
             discovery_candidates.append(DiscoveryCandidateSchema.model_validate(payload))
         else:
-            findings.append(FindingSchema.model_validate(row.payload))
+            finding = FindingSchema.model_validate(row.payload)
+            # DIE-10: projection only; historical payloads stay untouched.
+            finding.unified_assessment = project_unified_assessment(row.payload)
+            findings.append(finding)
 
     clusters: list[ClusterSchema] = []
     for row in cluster_rows:
@@ -487,6 +519,19 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
         tier = finding.primary_threat_tier or finding.threat_assessment.threat_risk_tier
         evidence_tier_counts[tier] = evidence_tier_counts.get(tier, 0) + 1
 
+    impact_restored = dict(summary.impact)
+    relationship_restored = impact_restored.pop("_die11_relationship_associations", None)
+    relationship_associations = None
+    if isinstance(relationship_restored, dict):
+        try:
+            from core.schemas import RelationshipAssociationSummary
+
+            relationship_associations = RelationshipAssociationSummary.model_validate(
+                relationship_restored
+            )
+        except Exception:  # noqa: BLE001 - legacy payload stays readable
+            relationship_associations = None
+
     return ScanResults(
         scan_id=scan.id,
         brand=scan.brand,
@@ -495,7 +540,7 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
         inspect_websites=scan.inspect_websites,
         generated=summary.generated_count,
         tiers=dict(summary.tier_counts),
-        impact=dict(summary.impact),
+        impact=impact_restored,
         findings=findings,
         geo=summary.geo,
         clusters=clusters,
@@ -508,6 +553,7 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
         # Old scans only retain a capped sample: their count is a lower bound.
         discovery_candidates_total_is_exact=stored_candidate_total is not None,
         evidence_tier_counts=evidence_tier_counts,
+        relationship_associations=relationship_associations,
         completed_at=scan.completed_at or scan.created_at,
     )
 
@@ -597,6 +643,8 @@ def url_inspection_record(inspection: UrlInspection) -> UrlInspectionRecord:
                 f"Unsupported URL payload version {inspection.payload_version}"
             )
         evaluation = UrlRiskEvaluation.model_validate(inspection.result)
+        # DIE-10: read-only projection; no URL re-evaluation or rewriting.
+        evaluation.unified_assessment = project_unified_assessment(inspection.result)
     return UrlInspectionRecord(inspection=inspection, evaluation=evaluation)
 
 
@@ -944,12 +992,12 @@ def _record_list(result: Any) -> list[dict[str, Any]]:
 
 def _opaque_id(result: Any) -> str | None:
     if isinstance(result, Mapping):
-        for key in ("artifact_id", "observation_id", "id", "key", "record_id"):
+        for key in ("artifact_id", "observation_id", "condition_id", "occurrence_id", "id", "key", "record_id"):
             value = result.get(key)
             if isinstance(value, (str, int)) and str(value).strip():
                 return str(value).strip()[:128]
         return None
-    for name in ("artifact_id", "observation_id", "id", "key"):
+    for name in ("artifact_id", "observation_id", "condition_id", "occurrence_id", "id", "key"):
         value = getattr(result, name, None)
         if isinstance(value, (str, int)) and str(value).strip():
             return str(value).strip()[:128]
@@ -2536,3 +2584,1353 @@ async def get_reference_version(
         "permission": str(record.get("permission") or "")[:128] or None,
         "registered_at": str(record.get("created_at") or "")[:64] or None,
     }
+
+# ---------------------------------------------------------------------------
+# DIE-11 relationship integration. The engine and store are existing modules;
+# this section only reuses observations that were already collected by the
+# investigation flow. It never collects, scans for expansion, changes a budget,
+# promotes the shadow policy or derives a threat verdict from association size.
+# ---------------------------------------------------------------------------
+
+RELATIONSHIP_LIMITS = {
+    "observations": 200,
+    "edges": 200,
+    "clusters": 50,
+    "api": 200,
+    "explanations": 8,
+}
+
+
+def relationship_store(manager: Any) -> Any | None:
+    """Return the existing tenant-scoped relationship store, if available."""
+    try:
+        from .relationship_store import RelationshipStore
+    except Exception:  # noqa: BLE001 - parallel-authored seam
+        return None
+    return RelationshipStore(manager)
+
+
+def _observed_relationships(records: Iterable[Any], *, tenant_id: str) -> list[dict[str, Any]]:
+    """Project already-collected observations into typed relationship records.
+
+    Typed resource fields are populated only from an unambiguous value that was
+    already present in the observation (for example an A-record string that is a
+    valid IP). Ambiguous values stay generic; nothing is invented or re-fetched.
+    """
+    import ipaddress
+
+    from core.intelligence.evidence import EvidenceType
+
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in list(records or ())[:RELATIONSHIP_LIMITS["observations"]]:
+        record = _record_dict(raw)
+        if record is None:
+            continue
+        item = dict(record)
+        observation_id = str(
+            item.get("observation_id") or item.get("fingerprint") or ""
+        )
+        if not observation_id or observation_id in seen:
+            continue
+        seen.add(observation_id)
+        item.setdefault("tenant_id", tenant_id)
+        evidence_type = str(item.get("evidence_type") or "").upper()
+        value = str(item.get("value") or "").strip()
+        try:
+            kind = EvidenceType(evidence_type)
+        except ValueError:
+            kind = None
+        if kind is not None and value:
+            if kind in {EvidenceType.DNS_A, EvidenceType.DNS_AAAA}:
+                addresses = [
+                    part.strip() for part in value.split(",")
+                    if part.strip()
+                ]
+                valid = []
+                for address in addresses[:8]:
+                    try:
+                        ipaddress.ip_address(address)
+                    except ValueError:
+                        continue
+                    valid.append(address)
+                if valid:
+                    item["ip"] = valid
+            elif kind is EvidenceType.DNS_NS:
+                item["nameserver"] = value[:253]
+            elif kind is EvidenceType.DNS_MX:
+                item["mailserver"] = value[:253]
+            elif kind is EvidenceType.CERTIFICATE_OBSERVATION and " " not in value:
+                item.setdefault("san", [value[:253]])
+        out.append(item)
+    return out
+
+
+def _store_edges(result: Any, *, tenant_id: str, investigation_id: uuid.UUID) -> list[dict[str, Any]]:
+    """Convert engine edges into bounded, reference-only store edges."""
+    from core.relationships import Direction
+
+    edges: list[dict[str, Any]] = []
+    for edge in list(result.edges)[:RELATIONSHIP_LIMITS["edges"]]:
+        record = edge.to_dict()
+        restrictions = [str(value) for value in record.get("restrictions") or ()]
+        edges.append({
+            "source_entity": str(record["source_entity"]["value"])[:512],
+            "target_entity": str(record["target_entity"]["value"])[:512],
+            "relationship_type": str(record["relationship_type"])[:64],
+            "relationship_level": str(record["strength"])[:64],
+            "direction": (
+                "UNDIRECTED"
+                if edge.direction is Direction.BIDIRECTIONAL else "DIRECTED"
+            ),
+            "first_observed_at": str(record.get("first_observed_at") or "UNKNOWN"),
+            "last_observed_at": str(record.get("last_observed_at") or "UNKNOWN"),
+            "metadata": {
+                "explanation": str(record.get("explanation") or "")[:400],
+                "strength": str(record["strength"]),
+                "status": str(record.get("status") or "UNKNOWN"),
+                "algorithm_version": str(record.get("algorithm_version") or ""),
+                "enforcement": str(result.enforcement),
+                "relationship_id": str(record.get("relationship_id") or ""),
+            },
+            "restrictions": restrictions[:16],
+            "evidence": [
+                {
+                    "evidence_ref": str(observation_id)[:255],
+                    "source": str(record.get("provenance") or "UNATTRIBUTED")[:128],
+                    "restrictions": restrictions[:16],
+                }
+                for observation_id in record.get("supporting_observation_ids") or ()
+            ][:16],
+        })
+    return edges
+
+
+async def _store_clusters(
+    store: Any, *, tenant_id: uuid.UUID, result: Any,
+    written: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Persist immutable cluster versions keyed to the edges just written."""
+    digests = [str(value) for value in written.get("edge_digests") or ()]
+    engine_edge_ids = [edge.relationship_id for edge in result.edges]
+    by_engine_id = dict(zip(engine_edge_ids, digests))
+    outcome: dict[str, Any] = {"clusters": 0, "versions": 0, "idempotent": 0}
+    for cluster in list(result.clusters)[:RELATIONSHIP_LIMITS["clusters"]]:
+        members = [
+            by_engine_id[value] for value in cluster.edges
+            if value in by_engine_id
+        ]
+        if len(members) < 2:
+            continue
+        key = hashlib.sha256(
+            ("|".join((str(tenant_id), cluster.cluster_id))).encode("utf-8")
+        ).hexdigest()
+        payload = {
+            "cluster_key": key,
+            "label": str(cluster.category.value)[:255],
+            "members": members,
+            "metadata": {
+                "category": str(cluster.category.value),
+                "status": str(cluster.status.value),
+                "algorithm_version": str(cluster.algorithm_version),
+                "enforcement": str(result.enforcement),
+                "cluster_id": str(cluster.cluster_id)[:128],
+                "created_at": str(cluster.created_at)[:64],
+                "updated_at": str(cluster.updated_at)[:64],
+                "lineage": "|".join(cluster.lineage)[:400],
+            },
+            "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+            ],
+        }
+        saved = await store.put_cluster(tenant_id, payload)
+        outcome["clusters"] += 1
+        outcome["versions" if not saved.get("idempotent") else "idempotent"] += 1
+    return outcome
+
+
+async def run_relationship_observe(
+    manager: Any, *, tenant_id: uuid.UUID, investigation_id: uuid.UUID,
+    records: Iterable[Any], context: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Reuse collected evidence for bounded, shadow-only relationship output."""
+    store = relationship_store(manager)
+    if store is None:
+        return {"available": False, "reason": "relationship_store_unavailable"}
+    try:
+        from core.relationships import RelationshipEngine
+    except Exception:  # noqa: BLE001 - parallel-authored seam
+        return {"available": False, "reason": "relationship_engine_unavailable"}
+
+    ctx = dict(context or {})
+    ctx.setdefault("tenant_id", str(tenant_id))
+    supplied = _observed_relationships(records, tenant_id=str(tenant_id))
+    try:
+        engine = RelationshipEngine(
+            str(tenant_id), now=str(ctx.get("evaluated_at") or "UNKNOWN")
+        )
+        result = engine.observe(supplied, context=ctx)
+    except Exception:  # noqa: BLE001 - never break the investigation
+        logger.exception("Relationship engine failed for %s", investigation_id)
+        return {"available": False, "reason": "relationship_engine_error"}
+
+    # Server-generated descriptive associations are returned even when the
+    # store has no investigation anchor (a standalone URL inspection has no
+    # scan row). They are additive and never a verdict or a score.
+    associations = [
+        {
+            "source_entity": str(edge.source_entity.value)[:253],
+            "target_entity": str(edge.target_entity.value)[:253],
+            "relationship_type": edge.relationship_type.value,
+            "strength": edge.strength.value,
+            "explanation": str(edge.explanation)[:400],
+            "restrictions": list(edge.restrictions)[:8],
+        }
+        for edge in list(result.edges)[:RELATIONSHIP_LIMITS["edges"]]
+    ]
+    base = {
+        "algorithm_version": result.algorithm_version,
+        "enforcement": str(result.enforcement),
+        "edges_observed": len(result.edges),
+        "excluded_evidence": list(result.excluded_evidence)[:20],
+        "associations": associations,
+    }
+    if not result.edges:
+        return {**base, "available": True, "clusters": 0, "edge_digests": []}
+    try:
+        written = await store.put_edges(
+            tenant_id, investigation_id,
+            _store_edges(result, tenant_id=str(tenant_id),
+                         investigation_id=investigation_id),
+        )
+        clusters = await _store_clusters(
+            store, tenant_id=tenant_id, result=result, written=written
+        )
+    except Exception:  # noqa: BLE001 - additive, never fails the investigation
+        logger.exception("Relationship persistence failed for %s", investigation_id)
+        return {**base, "available": False, "reason": "relationship_persistence_unavailable"}
+    return {
+        **base, "available": True,
+        "edges_written": written.get("inserted", 0) + written.get("updated", 0),
+        "evidence_written": written.get("evidence_inserted", 0)
+        + written.get("evidence_updated", 0),
+        "edge_digests": list(written.get("edge_digests") or ())[:RELATIONSHIP_LIMITS["edges"]],
+        "clusters": clusters,
+    }
+
+
+async def relationship_explanations_for_entity(
+    manager: Any, *, tenant_id: uuid.UUID, entity: str,
+    limit: int = RELATIONSHIP_LIMITS["explanations"],
+) -> list[dict[str, Any]]:
+    """Only server-generated explanations from persisted, permitted edges."""
+    store = relationship_store(manager)
+    if store is None:
+        return []
+    size = max(0, min(int(limit or 0), RELATIONSHIP_LIMITS["explanations"]))
+    if size == 0:
+        return []
+    try:
+        payload = await store.get_entity_relationships(tenant_id, entity, limit=size)
+    except Exception:  # noqa: BLE001 - AI must degrade without relationship data
+        logger.exception("Relationship read failed for entity explanation")
+        return []
+    out: list[dict[str, Any]] = []
+    for edge in payload.get("items", [])[:size]:
+        metadata = edge.get("metadata")
+        if not isinstance(metadata, Mapping):
+            continue
+        explanation = metadata.get("explanation")
+        if not isinstance(explanation, str) or not explanation.strip():
+            continue
+        if metadata.get("enforcement") not in (None, "SHADOW_EXPERIMENTAL"):
+            continue
+        out.append({
+            "source": "SERVER_GENERATED",
+            "explanation": explanation.strip()[:400],
+            "strength": str(metadata.get("strength") or "UNKNOWN_OR_CONFLICTED")[:64],
+            "restrictions": [
+                str(value)[:64] for value in (edge.get("restrictions") or [])[:8]
+            ],
+        })
+    return out
+
+
+def _relationship_tables() -> Any | None:
+    try:
+        from . import relationship_models as models
+    except Exception:  # noqa: BLE001 - parallel-authored seam
+        return None
+    return models
+
+
+async def list_investigation_clusters(
+    db: AsyncSession, *, tenant_id: uuid.UUID, investigation_id: uuid.UUID,
+    limit: int = 20, offset: int = 0,
+) -> dict[str, Any]:
+    """Bounded, stable list of clusters whose current members share an investigation."""
+    models = _relationship_tables()
+    if models is None:
+        return {"items": [], "next_offset": None}
+    size = max(1, min(int(limit), RELATIONSHIP_LIMITS["api"]))
+    start = max(0, int(offset))
+    clusters, members, edges = (
+        models.relationship_clusters, models.cluster_members,
+        models.relationship_edges,
+    )
+    statement = (
+        select(
+            clusters.c.cluster_id, clusters.c.label, clusters.c.status,
+            clusters.c.current_version, clusters.c.current_version_id,
+            clusters.c.updated_at, clusters.c.restrictions, clusters.c.metadata,
+        )
+        .join(members, members.c.cluster_id == clusters.c.cluster_id)
+        .join(edges, edges.c.edge_id == members.c.edge_id)
+        .where(
+            clusters.c.organization_id == tenant_id,
+            members.c.organization_id == tenant_id,
+            edges.c.organization_id == tenant_id,
+            edges.c.investigation_id == investigation_id,
+            clusters.c.status == models.CLUSTER_ACTIVE,
+            members.c.version_id == clusters.c.current_version_id,
+            members.c.membership_status == models.MEMBER_ACTIVE,
+        )
+        .distinct()
+        .order_by(clusters.c.updated_at.desc(), clusters.c.cluster_id.desc())
+        .limit(size + 1).offset(start)
+    )
+    rows = (await db.execute(statement)).mappings().all()
+    items = [
+        {
+            "cluster_id": str(row["cluster_id"]),
+            "label": str(row["label"])[:255],
+            "status": str(row["status"])[:16],
+            "version": int(row["current_version"]),
+            "version_id": str(row["current_version_id"]),
+            "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
+            "category": str((row["metadata"] or {}).get("category") or "infrastructure"),
+            "restrictions": [str(value) for value in (row["restrictions"] or [])[:8]],
+        }
+        for row in rows[:size]
+    ]
+    return {
+        "items": items,
+        "next_offset": start + size if len(rows) > size else None,
+    }
+
+
+async def list_cluster_supporting_evidence(
+    db: AsyncSession, *, tenant_id: uuid.UUID, cluster_id: uuid.UUID,
+    limit: int = 20, offset: int = 0,
+) -> dict[str, Any]:
+    """Reference-only evidence behind a cluster's current membership."""
+    models = _relationship_tables()
+    if models is None:
+        return {"items": [], "next_offset": None}
+    size = max(1, min(int(limit), RELATIONSHIP_LIMITS["api"]))
+    start = max(0, int(offset))
+    clusters, members, evidence = (
+        models.relationship_clusters, models.cluster_members,
+        models.relationship_evidence,
+    )
+    statement = (
+        select(
+            evidence.c.evidence_ref, evidence.c.source, evidence.c.observed_at,
+            evidence.c.retention_until, evidence.c.restrictions,
+        )
+        .join(members, members.c.edge_id == evidence.c.edge_id)
+        .join(clusters, clusters.c.cluster_id == members.c.cluster_id)
+        .where(
+            clusters.c.organization_id == tenant_id,
+            clusters.c.cluster_id == cluster_id,
+            members.c.organization_id == tenant_id,
+            evidence.c.organization_id == tenant_id,
+            members.c.version_id == clusters.c.current_version_id,
+            members.c.membership_status == models.MEMBER_ACTIVE,
+            evidence.c.lifecycle_status == models.EVIDENCE_ACTIVE,
+        )
+        .order_by(evidence.c.observed_at.desc(), evidence.c.evidence_ref.desc())
+        .limit(size + 1).offset(start)
+    )
+    rows = (await db.execute(statement)).mappings().all()
+    items = [
+        {
+            "evidence_ref": str(row["evidence_ref"])[:255],
+            "source": str(row["source"])[:128],
+            "observed_at": row["observed_at"].isoformat() if row["observed_at"] else None,
+            "restrictions": [str(value) for value in (row["restrictions"] or [])[:8]],
+            "reference_only": True,
+        }
+        for row in rows[:size]
+    ]
+    return {"items": items, "next_offset": start + size if len(rows) > size else None}
+
+
+async def list_graph_edges(
+    db: AsyncSession, *, tenant_id: uuid.UUID,
+    entity: str | None = None, relationship_type: str | None = None,
+    status: str | None = None, limit: int = 50, offset: int = 0,
+) -> dict[str, Any]:
+    """Filtered, bounded graph slice; never an unrestricted graph query."""
+    models = _relationship_tables()
+    if models is None:
+        return {"items": [], "next_offset": None}
+    size = max(1, min(int(limit), 100))
+    start = max(0, min(int(offset), 1000))
+    edges = models.relationship_edges
+    conditions = [
+        edges.c.organization_id == tenant_id,
+        edges.c.lifecycle_status == models.EDGE_ACTIVE,
+    ]
+    if entity:
+        key = str(entity).strip().lower().rstrip(".")[:512]
+        conditions.append(
+            (edges.c.source_entity == key) | (edges.c.target_entity == key)
+        )
+    if relationship_type:
+        conditions.append(
+            edges.c.relationship_type == str(relationship_type).strip().upper()[:64]
+        )
+    if status:
+        conditions.append(edges.c.lifecycle_status == str(status).strip().upper()[:16])
+    statement = (
+        select(
+            edges.c.edge_id, edges.c.source_entity, edges.c.target_entity,
+            edges.c.relationship_type, edges.c.relationship_level,
+            edges.c.direction, edges.c.last_observed_at, edges.c.evidence_count,
+            edges.c.restrictions, edges.c.metadata,
+        )
+        .where(*conditions)
+        .order_by(edges.c.last_observed_at.desc(), edges.c.edge_id.desc())
+        .limit(size + 1).offset(start)
+    )
+    rows = (await db.execute(statement)).mappings().all()
+    items = [
+        {
+            "edge_id": str(row["edge_id"]),
+            "source_entity": str(row["source_entity"]),
+            "target_entity": str(row["target_entity"]),
+            "relationship_type": str(row["relationship_type"]),
+            "strength": str(row["relationship_level"]),
+            "direction": str(row["direction"]),
+            "last_observed_at": (
+                row["last_observed_at"].isoformat() if row["last_observed_at"] else None
+            ),
+            "evidence_count": int(row["evidence_count"]),
+            "restrictions": [str(value) for value in (row["restrictions"] or [])[:8]],
+            "explanation": str((row["metadata"] or {}).get("explanation") or "")[:400],
+            "enforcement": "SHADOW_EXPERIMENTAL",
+        }
+        for row in rows[:size]
+    ]
+    return {"items": items, "next_offset": start + size if len(rows) > size else None}
+
+
+# ---------------------------------------------------------------------------
+# DIE-12 monitoring integration. The DIE-12 components are authored in
+# parallel, so they are imported defensively. Every missing or failing seam
+# returns an explicit unavailable outcome; no watchlist item, job, alert or
+# history entry is ever invented.
+# ---------------------------------------------------------------------------
+
+MONITORING_LIMITS = {
+    "items": 100, "jobs": 100, "alerts": 100, "history": 100,
+    "evidence": 200, "occurrences": 50, "links": 20,
+}
+
+
+def _mclass(module: str, name: str) -> Any:
+    try:
+        return getattr(importlib.import_module(module), name)
+    except Exception:  # noqa: BLE001 - parallel-authored seam
+        return None
+
+
+def _mrecord(value: Any) -> dict[str, Any] | None:
+    """Bounded projection of a store/service record for API responses."""
+    if isinstance(value, Mapping):
+        raw = dict(value)
+    elif hasattr(value, "model_dump"):
+        raw = value.model_dump(mode="json")
+    elif hasattr(value, "to_dict"):
+        raw = value.to_dict()
+    elif hasattr(value, "__dict__"):
+        raw = vars(value)
+    else:
+        return None
+    out: dict[str, Any] = {}
+    for key, item in list(raw.items())[:40]:
+        name = str(key)[:64]
+        if name in {"raw_ref", "path", "file_path", "content_base64"}:
+            continue
+        out[name] = _safe_value(item)
+    return out
+
+
+def _mlist(result: Any, keys: tuple[str, ...] = ("items", "records", "rows")) -> list[dict[str, Any]]:
+    if result is None:
+        return []
+    if isinstance(result, Mapping):
+        for key in keys + ("results", "history", "jobs", "alerts", "occurrences"):
+            value = result.get(key)
+            if isinstance(value, (list, tuple)):
+                return [
+                    record for record in
+                    (_mrecord(item) for item in value[:MONITORING_LIMITS["evidence"]])
+                    if record is not None
+                ]
+        record = _mrecord(result)
+        return [record] if record else []
+    if isinstance(result, (list, tuple)):
+        return [
+            record for record in
+            (_mrecord(item) for item in result[:MONITORING_LIMITS["evidence"]])
+            if record is not None
+        ]
+    return []
+
+
+async def _mcall(obj: Any, names: tuple[str, ...], *payloads: dict[str, Any]) -> tuple[Any, str | None]:
+    """Call the first available duck-typed method with bounded payload variants."""
+    if obj is None:
+        return None, "component_unavailable"
+    reason = "method_unavailable"
+    for payload in payloads:
+        result, error = await _invoke(obj, names, payload)
+        if error is None:
+            return result, None
+        reason = error
+    return None, reason
+
+
+def monitoring_components(
+    manager: Any, *, store: Any = None, clock: Any = None, worker_id: str = "monitoring-worker"
+) -> dict[str, Any]:
+    """Resolve the authored DIE-12 seams once per manager, never fabricate them."""
+    cached = getattr(manager, "_die12_components", None)
+    if cached is None:
+        store_cls = _mclass("persistence.monitoring_store", "MonitoringStore")
+        injected = getattr(manager, "monitoring_store", None)
+        active_store = store if store is not None else (
+            injected if injected is not None else _construct_component(store_cls, manager)
+        )
+        watchlist_cls = _mclass("core.monitoring.watchlist", "WatchlistService")
+        claimer_cls = _mclass("core.monitoring.scheduler", "JobClaimer")
+        quota_cls = _mclass("core.monitoring.quotas", "MonitoringQuotaManager")
+        alert_cls = _mclass("core.monitoring.alerts", "AlertLifecycle")
+        policy_cls = _mclass("core.monitoring.policy", "AlertPolicy")
+        engine_cls = _mclass("core.monitoring.engine", "MonitoringEngine")
+        components: dict[str, Any] = {
+            "store": active_store,
+            "watchlist": None, "claimer": None, "quotas": None,
+            "alerts": None, "policy": None, "engine": None,
+        }
+        if watchlist_cls is not None and active_store is not None:
+            try:
+                components["watchlist"] = watchlist_cls(active_store)
+            except Exception:  # noqa: BLE001
+                pass
+        if claimer_cls is not None and active_store is not None:
+            try:
+                components["claimer"] = claimer_cls(
+                    active_store, clock=clock, worker_id=worker_id
+                )
+            except Exception:  # noqa: BLE001
+                try:
+                    components["claimer"] = claimer_cls(active_store)
+                except Exception:  # noqa: BLE001
+                    pass
+        if quota_cls is not None and active_store is not None:
+            try:
+                components["quotas"] = quota_cls(active_store, clock=clock)
+            except Exception:  # noqa: BLE001
+                try:
+                    components["quotas"] = quota_cls(active_store)
+                except Exception:  # noqa: BLE001
+                    pass
+        if alert_cls is not None:
+            try:
+                components["alerts"] = alert_cls(active_store, clock=clock)
+            except Exception:  # noqa: BLE001
+                try:
+                    components["alerts"] = alert_cls(active_store)
+                except Exception:  # noqa: BLE001
+                    pass
+        if policy_cls is not None:
+            try:
+                components["policy"] = policy_cls()
+            except Exception:  # noqa: BLE001
+                pass
+        if (engine_cls is not None and active_store is not None
+                and components["quotas"] is not None and components["policy"] is not None):
+            try:
+                engine_clock = clock
+                if engine_clock is None:
+                    clock_cls = _mclass("core.monitoring.schedule", "Clock")
+                    engine_clock = clock_cls() if clock_cls is not None else None
+                components["engine"] = engine_cls(
+                    active_store, components["quotas"], components["policy"], engine_clock
+                )
+            except Exception:  # noqa: BLE001
+                pass
+        cached = components
+        try:
+            setattr(manager, "_die12_components", cached)
+        except Exception:  # noqa: BLE001 - lightweight test managers
+            pass
+    if store is not None or clock is not None or components_worker_changed(cached, worker_id):
+        merged = dict(cached)
+        if store is not None:
+            merged["store"] = store
+        if clock is not None:
+            for key in ("claimer", "quotas", "alerts"):
+                component = merged.get(key)
+                if component is not None and getattr(component, "clock", None) is None:
+                    try:
+                        component.clock = clock
+                    except Exception:  # noqa: BLE001
+                        pass
+        merged["_worker_id"] = worker_id
+        return merged
+    return cached
+
+
+def components_worker_changed(cached: dict[str, Any], worker_id: str) -> bool:
+    return worker_id != "monitoring-worker" and cached.get("_worker_id") != worker_id
+
+
+def monitoring_health(manager: Any) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    states = {key: ("available" if value is not None else "unavailable")
+              for key, value in components.items() if not key.startswith("_")}
+    required = ("store", "watchlist", "policy", "alerts")
+    available = all(states.get(key) == "available" for key in required)
+    version_cls = _mclass("core.monitoring.watchlist", "POLICY_VERSION")
+    return {
+        "available": available,
+        "reason": "monitoring_ready" if available else "monitoring_components_unavailable",
+        "components": states,
+        "automatic_execution_enabled": False,
+        "policy_version": str(version_cls) if isinstance(version_cls, str) else None,
+    }
+
+
+def _tenant_filtered(items: list[dict[str, Any]], tenant_id: str) -> list[dict[str, Any]]:
+    return [
+        item for item in items
+        if not item.get("tenant_id")
+        or str(item["tenant_id"]) == str(tenant_id)
+    ]
+
+
+def _page(items: list[dict[str, Any]], limit: int, offset: int) -> tuple[list[dict[str, Any]], int | None]:
+    cap = max(1, min(int(limit), MONITORING_LIMITS["items"]))
+    start = max(0, int(offset))
+    page = items[start:start + cap]
+    return page, start + cap if len(items) > start + cap else None
+
+
+def _native_monitoring_store(store: Any) -> bool:
+    """True for the durable SQL store, which owns its own item contract."""
+    return (
+        store is not None
+        and not hasattr(store, "save_watchlist_item")
+        and hasattr(store, "create_watchlist")
+    )
+
+
+def _watchlist_item_from_store(record: dict[str, Any]) -> dict[str, Any]:
+    """Project the durable watchlist row into the item-level API contract."""
+    metadata = record.get("metadata")
+    metadata = dict(metadata) if isinstance(metadata, Mapping) else {}
+    status = str(record.get("status") or "ACTIVE").upper()
+    lifecycle = {"PAUSED": "PAUSED", "ARCHIVED": "ARCHIVED"}.get(status, "ACTIVE")
+    return {
+        "tenant_id": str(record.get("tenant_id") or record.get("organization_id") or ""),
+        "item_id": str(record.get("watchlist_id") or record.get("item_id") or ""),
+        "entity": str(record.get("name") or record.get("entity") or ""),
+        "scope": str(record.get("entity_type") or "DOMAIN"),
+        "policy_version": record.get("policy_version"),
+        "authorization_state": str(metadata.get("authorization_state") or "UNKNOWN"),
+        "lifecycle": lifecycle,
+        "creator": str(record.get("created_by_user_id") or metadata.get("creator") or ""),
+        "interval": int(metadata.get("interval_seconds") or 3600),
+        "reference_profile_id": metadata.get("reference_profile_id"),
+        "collection_options": dict(metadata.get("collection_options") or {}),
+        "automatic_execution_enabled": False,
+    }
+
+
+async def watchlist_create(
+    manager: Any, *, tenant_id: Any, creator: str, payload: Mapping[str, Any]
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    service = components.get("watchlist")
+    store = components.get("store")
+    if _native_monitoring_store(store):
+        metadata = {
+            "interval_seconds": int(payload.get("interval_seconds", 3600)),
+            "authorization_state": str(payload.get("authorization_state", "UNKNOWN")),
+            "collection_options": {
+                str(key)[:32]: bool(value)
+                for key, value in list(dict(payload.get("collection_options") or {}).items())[:12]
+            },
+            "reference_profile_id": str(payload.get("reference_profile_id") or "")[:128],
+            "creator": str(creator)[:128],
+        }
+        result, error = await _mcall(store, ("create_watchlist",), {
+            "tenant_id": str(tenant_id),
+            "payload": {
+                "name": str(payload.get("entity"))[:255],
+                "entity_type": str(payload.get("scope") or "DOMAIN")[:32],
+                "items": [{"entity": str(payload.get("entity")),
+                           "entity_type": str(payload.get("scope") or "DOMAIN")}],
+                "metadata": metadata,
+                "created_by_user_id": str(creator),
+            },
+            "name": str(payload.get("entity"))[:255],
+            "entity_type": str(payload.get("scope") or "DOMAIN")[:32],
+            "metadata": metadata,
+            "created_by_user_id": str(creator),
+        })
+        if error is not None:
+            return {"available": False, "reason": error, "item": None}
+        record = _mrecord(result)
+        if record is None:
+            return {"available": False, "reason": "watchlist_write_unavailable", "item": None}
+        return {"available": True, "reason": "watchlist_created",
+                "item": _watchlist_item_from_store(record)}
+    if service is None or store is None:
+        return {"available": False, "reason": "monitoring_components_unavailable", "item": None}
+    tenant = str(tenant_id)
+    item_id = uuid.uuid4().hex
+    fields = dict(payload)
+    if "interval_seconds" in fields:
+        fields["interval"] = fields.pop("interval_seconds")
+    fields.setdefault("creator", str(creator)[:128])
+    collection = fields.get("collection_options") or {}
+    fields["collection_options"] = {
+        str(key)[:32]: bool(value) for key, value in list(collection.items())[:12]
+    }
+    try:
+        item = service.create(
+            tenant_id=tenant, item_id=item_id,
+            entity=str(fields.pop("entity")), **fields,
+        )
+    except (ValueError, KeyError) as exc:
+        return {"available": False, "reason": str(exc)[:120], "item": None}
+    except Exception:  # noqa: BLE001
+        logger.exception("Watchlist create failed")
+        return {"available": False, "reason": "watchlist_write_failed", "item": None}
+    record = _mrecord(item)
+    if record is None:
+        return {"available": False, "reason": "watchlist_write_unavailable", "item": None}
+    return {"available": True, "reason": "watchlist_created", "item": record}
+
+
+async def watchlist_get(manager: Any, *, tenant_id: Any, item_id: str) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    store = components.get("store")
+    if _native_monitoring_store(store):
+        listing = await watchlist_list(manager, tenant_id=tenant_id,
+                                       limit=MONITORING_LIMITS["items"], offset=0)
+        if not listing.get("available"):
+            return {"available": False, "reason": listing["reason"], "item": None}
+        match = next((item for item in listing["items"]
+                      if str(item.get("item_id")) == str(item_id)), None)
+        if match is None:
+            return {"available": False, "reason": "watchlist_item_not_found", "item": None}
+        return {"available": True, "reason": "watchlist_item_available", "item": match}
+    result, error = await _mcall(
+        store, ("get_watchlist_item", "get_item"),
+        {"tenant_id": str(tenant_id), "item_id": str(item_id)[:128]},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "item": None}
+    record = _mrecord(result)
+    if record is None:
+        return {"available": False, "reason": "watchlist_item_not_found", "item": None}
+    return {"available": True, "reason": "watchlist_item_available", "item": record}
+
+
+async def watchlist_list(
+    manager: Any, *, tenant_id: Any, limit: int, offset: int
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    store = components.get("store")
+    if _native_monitoring_store(store):
+        result, error = await _mcall(
+            store, ("list_watchlists",),
+            {"tenant_id": str(tenant_id), "limit": MONITORING_LIMITS["items"]},
+        )
+        if error is not None:
+            return {"available": False, "reason": error, "items": [], "next_offset": None}
+        items = [
+            _watchlist_item_from_store(record)
+            for record in _mlist(result, ("items", "records", "watchlists"))
+        ]
+        items.sort(key=lambda item: (str(item.get("item_id") or ""), str(item.get("entity") or "")))
+        page, next_offset = _page(items, limit, offset)
+        return {"available": True, "reason": "watchlist_available",
+                "items": page, "next_offset": next_offset}
+    result, error = await _mcall(
+        store, ("list_watchlist_items", "list_items"),
+        {"tenant_id": str(tenant_id), "limit": MONITORING_LIMITS["items"], "offset": 0},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "items": [], "next_offset": None}
+    items = sorted(
+        _tenant_filtered(_mlist(result), str(tenant_id)),
+        key=lambda item: (str(item.get("item_id") or ""), str(item.get("entity") or "")),
+    )
+    page, next_offset = _page(items, limit, offset)
+    return {"available": True, "reason": "watchlist_available",
+            "items": page, "next_offset": next_offset}
+
+
+async def watchlist_transition(
+    manager: Any, *, tenant_id: Any, item_id: str, action: str, changes: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    service = components.get("watchlist")
+    store = components.get("store")
+    if _native_monitoring_store(store):
+        current = await watchlist_get(manager, tenant_id=tenant_id, item_id=item_id)
+        if not current.get("available"):
+            return {"available": False, "reason": current["reason"], "item": None}
+        item = dict(current["item"] or {})
+        if action == "manual":
+            activation = dict(changes) if isinstance(changes, Mapping) else {}
+            if not activation.get("activation_token") and activation.get("token"):
+                activation["activation_token"] = activation["token"]
+            reasons: list[str] = []
+            if str(item.get("lifecycle") or "ACTIVE").upper() != "ACTIVE":
+                reasons.append("ITEM_NOT_ACTIVE")
+            if str(item.get("authorization_state") or "UNKNOWN").upper() != "AUTHORIZED":
+                reasons.append("AUTHORIZATION_NOT_CONFIRMED")
+            token = str(activation.get("activation_token") or "")
+            scopes = {str(value).upper() for value in (activation.get("scopes") or ())}
+            if not token or (
+                "MONITORING:EXECUTE" not in scopes
+                and str(item.get("item_id")) not in scopes
+                and str(tenant_id) not in scopes
+            ):
+                reasons.append("EXPLICIT_ACTIVATION_REQUIRED")
+            return {"available": True, "reason": "manual_decision_available", "item": {
+                "item_id": item.get("item_id"), "entity": item.get("entity"),
+                "allowed": not reasons, "reasons": reasons,
+                "requested_at": now_utc().isoformat(),
+                "policy_version": item.get("policy_version"),
+            }}
+        updates: dict[str, Any] = {}
+        if action == "edit":
+            changes = dict(changes or {})
+            if changes.get("entity"):
+                updates["name"] = str(changes["entity"])[:255]
+            if changes.get("scope"):
+                updates["metadata"] = {"entity_type": str(changes["scope"])[:32]}
+            changes.pop("entity", None)
+            changes.pop("scope", None)
+            if changes.get("interval_seconds") is not None:
+                updates.setdefault("metadata", {})["interval_seconds"] = int(changes["interval_seconds"])
+            if changes.get("authorization_state") is not None:
+                updates.setdefault("metadata", {})["authorization_state"] = str(changes["authorization_state"])
+            if changes.get("collection_options") is not None:
+                updates.setdefault("metadata", {})["collection_options"] = dict(changes["collection_options"])
+            if changes.get("reference_profile_id") is not None:
+                updates.setdefault("metadata", {})["reference_profile_id"] = str(changes["reference_profile_id"])
+        elif action in ("pause", "resume", "archive"):
+            updates["status"] = {"pause": "PAUSED", "resume": "ACTIVE", "archive": "ARCHIVED"}[action]
+        else:
+            return {"available": False, "reason": "unsupported_transition", "item": None}
+        result, error = await _mcall(store, ("update_watchlist",), {
+            "tenant_id": str(tenant_id), "watchlist_id": str(item_id),
+            "payload": {"tenant_id": str(tenant_id), "watchlist_id": str(item_id), **updates},
+            **updates,
+        })
+        if error is not None:
+            return {"available": False, "reason": error, "item": None}
+        record = _mrecord(result)
+        if record is None:
+            return {"available": False, "reason": "watchlist_write_unavailable", "item": None}
+        return {"available": True, "reason": "watchlist_updated",
+                "item": _watchlist_item_from_store(record)}
+    if service is None:
+        return {"available": False, "reason": "monitoring_components_unavailable", "item": None}
+    tenant, target = str(tenant_id), str(item_id)[:128]
+    try:
+        if action == "edit":
+            updates = {key: value for key, value in dict(changes or {}).items() if value is not None}
+            if "interval_seconds" in updates:
+                updates["interval"] = updates.pop("interval_seconds")
+            if "collection_options" in updates:
+                updates["collection_options"] = {
+                    str(key)[:32]: bool(value)
+                    for key, value in list((updates["collection_options"] or {}).items())[:12]
+                }
+            item = service.edit(tenant, target, **updates)
+        elif action == "manual":
+            context = dict(changes or {})
+            if not context.get("activation_token") and context.get("token"):
+                context["activation_token"] = context["token"]
+            decision = service.manual(tenant, target, context=context)
+            record = dict(decision)
+            record["reasons"] = list(decision.get("reasons") or ())
+            return {"available": True, "reason": "manual_decision_available", "item": record}
+        else:
+            item = getattr(service, action)(tenant, target)
+    except KeyError:
+        return {"available": False, "reason": "watchlist_item_not_found", "item": None}
+    except ValueError as exc:
+        return {"available": False, "reason": str(exc)[:120], "item": None}
+    except Exception:  # noqa: BLE001
+        logger.exception("Watchlist transition failed")
+        return {"available": False, "reason": "watchlist_write_failed", "item": None}
+    record = _mrecord(item)
+    if record is None:
+        return {"available": False, "reason": "watchlist_write_unavailable", "item": None}
+    return {"available": True, "reason": "watchlist_updated", "item": record}
+
+
+async def schedule_configure(
+    manager: Any, *, tenant_id: Any, item_id: str, payload: Mapping[str, Any]
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    store = components.get("store")
+    if _native_monitoring_store(store) and hasattr(store, "create_schedule"):
+        result, error = await _mcall(store, ("create_schedule",), {
+            "tenant_id": str(tenant_id),
+            "payload": {
+                "watchlist_id": str(item_id),
+                "cadence_seconds": int(payload.get("interval_seconds", 3600)),
+                "status": "ACTIVE" if payload.get("enabled") else "PAUSED",
+                "next_run_at": payload.get("next_due_at"),
+                "metadata": {"item_id": str(item_id)},
+            },
+            "watchlist_id": str(item_id),
+            "cadence_seconds": int(payload.get("interval_seconds", 3600)),
+            "status": "ACTIVE" if payload.get("enabled") else "PAUSED",
+            "next_run_at": payload.get("next_due_at"),
+        })
+        if error is not None:
+            return {"available": False, "reason": error, "schedule": None}
+        record = _mrecord(result)
+        return {"available": True, "reason": "schedule_saved",
+                "schedule": record or {"watchlist_id": str(item_id)}}
+    schedule_cls = _mclass("core.monitoring.schedule", "MonitoringSchedule")
+    tenant, target = str(tenant_id), str(item_id)[:128]
+    existing, error = await _mcall(
+        store, ("get_schedule", "get_monitoring_schedule"),
+        {"tenant_id": tenant, "item_id": target},
+    )
+    base = _mrecord(existing) if error is None and existing is not None else {}
+    base = dict(base or {})
+    base.update({
+        "tenant_id": tenant,
+        "item_id": target,
+        "schedule_id": str(base.get("schedule_id") or uuid.uuid4().hex)[:128],
+        "interval": int(payload.get("interval_seconds", 3600)),
+        "enabled": bool(payload.get("enabled", False)),
+    })
+    if payload.get("next_due_at"):
+        base["next_due_at"] = str(payload["next_due_at"])[:64]
+    if schedule_cls is not None:
+        try:
+            base = _mrecord(schedule_cls.from_mapping(base)) or base
+        except Exception:  # noqa: BLE001
+            pass
+    result, error = await _mcall(
+        store, ("save_schedule", "put_schedule", "upsert_schedule"),
+        {"tenant_id": tenant, "item_id": target, "schedule": base, "payload": base},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "schedule": None}
+    record = _mrecord(result) or base
+    return {"available": True, "reason": "schedule_saved", "schedule": record}
+
+
+async def schedule_get(manager: Any, *, tenant_id: Any, item_id: str) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    result, error = await _mcall(
+        components.get("store"), ("get_schedule", "get_monitoring_schedule"),
+        {"tenant_id": str(tenant_id), "item_id": str(item_id)[:128]},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "schedule": None}
+    record = _mrecord(result)
+    if record is None:
+        return {"available": False, "reason": "schedule_not_found", "schedule": None}
+    return {"available": True, "reason": "schedule_available", "schedule": record}
+
+
+async def job_status(manager: Any, *, tenant_id: Any, job_id: str) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    result, error = await _mcall(
+        components.get("store"), ("get_job", "get_monitoring_job", "job_status"),
+        {"tenant_id": str(tenant_id), "job_id": str(job_id)[:128]},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "job": None}
+    record = _mrecord(result)
+    if record is None:
+        return {"available": False, "reason": "job_not_found", "job": None}
+    return {"available": True, "reason": "job_available", "job": record}
+
+
+async def job_history(
+    manager: Any, *, tenant_id: Any, limit: int, offset: int,
+    item_id: str | None = None,
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    payload = {
+        "tenant_id": str(tenant_id), "limit": MONITORING_LIMITS["jobs"], "offset": 0,
+        "item_id": str(item_id)[:128] if item_id else None,
+    }
+    result, error = await _mcall(
+        components.get("store"),
+        ("list_jobs", "list_job_history", "job_history", "list_monitoring_jobs"),
+        payload,
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "items": [], "next_offset": None}
+    items = sorted(
+        _tenant_filtered(_mlist(result, ("jobs", "items", "records")), str(tenant_id)),
+        key=lambda item: (str(item.get("due_at") or item.get("created_at") or ""),
+                          str(item.get("job_id") or "")),
+        reverse=True,
+    )
+    if item_id:
+        items = [item for item in items if str(item.get("item_id") or "") == str(item_id)]
+    page, next_offset = _page(items, limit, offset)
+    return {"available": True, "reason": "job_history_available",
+            "items": page, "next_offset": next_offset}
+
+
+def _alert_from_record(record: dict[str, Any]) -> dict[str, Any]:
+    alert = dict(record)
+    alert.setdefault("alert_id", str(
+        record.get("fingerprint") or record.get("occurrence_id")
+        or record.get("alert_id") or ""
+    )[:128])
+    alert.setdefault("status", str(record.get("state") or record.get("status") or "OPEN")[:32])
+    alert.setdefault("kind", str(
+        record.get("event_type") or record.get("family") or record.get("rule") or ""
+    )[:64])
+    alert.setdefault("reason_code", str(
+        record.get("rule_ids") or record.get("reason_code") or record.get("rule") or ""
+    )[:160])
+    alert.setdefault("created_at", record.get("created_at") or record.get("first_seen_at"))
+    alert.setdefault("acknowledged_at", record.get("ack_at") or record.get("acknowledged_at"))
+    alert.setdefault("acknowledged_by", record.get("ack_user_id") or record.get("acknowledged_by"))
+    refs = record.get("evidence_refs") or (
+        [record["evidence_ref"]] if record.get("evidence_ref") else []
+    )
+    alert["evidence_refs"] = [str(ref)[:128] for ref in (refs or ())[:20]]
+    return alert
+
+
+async def alert_inbox(
+    manager: Any, *, tenant_id: Any, limit: int, offset: int
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    result, error = await _mcall(
+        components.get("store"), ("list_alerts", "get_alerts", "list_alert_occurrences"),
+        {"tenant_id": str(tenant_id), "limit": MONITORING_LIMITS["alerts"], "offset": 0},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "items": [], "next_offset": None}
+    alerts = [
+        _alert_from_record(record)
+        for record in _tenant_filtered(_mlist(result, ("alerts", "items", "occurrences")), str(tenant_id))
+    ]
+    alerts.sort(key=lambda item: (str(item.get("created_at") or item.get("observed_at") or ""),
+                                  str(item.get("alert_id") or "")), reverse=True)
+    page, next_offset = _page(alerts, limit, offset)
+    return {"available": True, "reason": "alert_inbox_available",
+            "items": page, "next_offset": next_offset}
+
+
+async def alert_detail(manager: Any, *, tenant_id: Any, alert_id: str) -> dict[str, Any]:
+    inbox = await alert_inbox(manager, tenant_id=tenant_id,
+                              limit=MONITORING_LIMITS["alerts"], offset=0)
+    if not inbox.get("available"):
+        return {"available": False, "reason": inbox["reason"], "alert": None}
+    match = next(
+        (item for item in inbox["items"]
+         if alert_id in {item.get("alert_id"), item.get("fingerprint"), item.get("occurrence_id")}),
+        None,
+    )
+    if match is None:
+        return {"available": False, "reason": "alert_not_found", "alert": None}
+    alert = dict(match)
+    alert["temporal"] = list(match.get("temporal") or match.get("changes") or [])[:20]
+    alert["relationships"] = list(
+        match.get("relationships") or match.get("associations") or []
+    )[:20]
+    alert["restrictions"] = [
+        str(value)[:64] for value in (match.get("restrictions") or [])[:12]
+    ]
+    alert["enforcement"] = "SHADOW_EXPERIMENTAL"
+    return {"available": True, "reason": "alert_available", "alert": alert}
+
+
+async def alert_acknowledge(
+    manager: Any, *, tenant_id: Any, alert_id: str, actor: str
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    detail = await alert_detail(manager, tenant_id=tenant_id, alert_id=alert_id)
+    alert = detail.get("alert")
+    if alert is None:
+        return {"available": False, "reason": detail.get("reason", "alert_not_found"),
+                "acknowledged": False}
+    fingerprint = str(alert.get("fingerprint") or alert.get("alert_id"))[:128]
+    result, error = await _mcall(
+        components.get("store"), ("acknowledge_alert", "mark_alert_acknowledged"),
+        {"tenant_id": str(tenant_id), "fingerprint": fingerprint,
+         "alert_id": fingerprint, "occurrence_id": fingerprint,
+         "actor": str(actor)[:128]},
+    )
+    if error is not None:
+        lifecycle = components.get("alerts")
+        if lifecycle is None:
+            return {"available": False, "reason": error, "acknowledged": False}
+        try:
+            context = {
+                "tenant_id": str(tenant_id), "entity": alert.get("entity") or "",
+                "event_type": alert.get("event_type") or "",
+                "policy_version": alert.get("policy_version") or "",
+                "actor": str(actor)[:128], "observed_at": now_utc().isoformat(),
+            }
+            result = lifecycle.acknowledge(fingerprint, context=context)
+            error = None if result is not None else "alert_not_found"
+        except Exception:  # noqa: BLE001
+            logger.exception("Alert acknowledgement failed")
+            return {"available": False, "reason": "alert_ack_failed", "acknowledged": False}
+    if error is not None:
+        return {"available": False, "reason": error, "acknowledged": False}
+    record = _mrecord(result) or {}
+    return {
+        "available": True, "reason": "alert_acknowledged", "acknowledged": True,
+        "alert_id": fingerprint,
+        "acknowledged_by": str(record.get("acknowledged_by") or actor)[:128],
+        "acknowledged_at": record.get("acknowledged_at") or now_utc().isoformat(),
+    }
+
+
+async def alert_links(manager: Any, *, tenant_id: Any, alert_id: str) -> dict[str, Any]:
+    detail = await alert_detail(manager, tenant_id=tenant_id, alert_id=alert_id)
+    alert = detail.get("alert")
+    if alert is None:
+        return {"available": False, "reason": detail.get("reason", "alert_not_found"), "links": []}
+    links: list[dict[str, Any]] = []
+    for key in ("investigation_id", "scan_id", "inspection_id"):
+        identifier = alert.get(key)
+        if not identifier:
+            continue
+        path = (f"/api/scan/{identifier}/status" if key == "scan_id"
+                else f"/api/durable/investigations/{identifier}/evidence")
+        links.append({"kind": key, "path": path, "tenant_scoped": True})
+        if len(links) >= MONITORING_LIMITS["links"]:
+            break
+    return {"available": True, "reason": "alert_links_available",
+            "alert_id": alert.get("alert_id"), "links": links}
+
+
+async def monitoring_history(
+    manager: Any, *, tenant_id: Any, limit: int, offset: int
+) -> dict[str, Any]:
+    components = monitoring_components(manager)
+    store = components.get("store")
+    if _native_monitoring_store(store) and hasattr(store, "alert_history"):
+        result, error = await _mcall(store, ("alert_history",), {
+            "tenant_id": str(tenant_id), "limit": MONITORING_LIMITS["history"],
+        })
+        if error is not None:
+            return {"available": False, "reason": error, "items": [], "next_offset": None}
+        payload = result if isinstance(result, Mapping) else {}
+        records = _mlist(payload.get("audit") if isinstance(payload, Mapping) else None)
+        items = []
+        for record in records:
+            event = dict(record)
+            event.setdefault("event_id", str(record.get("audit_id") or "")[:128])
+            event.setdefault("created_at", record.get("created_at"))
+            event.setdefault("event_type", str(record.get("event_type") or "")[:64])
+            category = str(record.get("event_type") or "")
+            event["category"] = (
+                "security" if category.startswith("monitoring.alert_") else "operational"
+            )
+            items.append(event)
+        items.sort(key=lambda item: (str(item.get("created_at") or ""),
+                                     str(item.get("event_id") or "")), reverse=True)
+        page, next_offset = _page(items, limit, offset)
+        return {"available": True, "reason": "monitoring_history_available",
+                "items": page, "next_offset": next_offset}
+    result, error = await _mcall(
+        components.get("store"),
+        ("list_monitoring_history", "monitoring_history", "list_history", "list_events"),
+        {"tenant_id": str(tenant_id), "limit": MONITORING_LIMITS["history"], "offset": 0},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "items": [], "next_offset": None}
+    items = sorted(
+        _tenant_filtered(_mlist(result, ("events", "items", "history")), str(tenant_id)),
+        key=lambda item: (str(item.get("created_at") or item.get("observed_at") or ""),
+                          str(item.get("event_id") or "")),
+        reverse=True,
+    )
+    page, next_offset = _page(items, limit, offset)
+    return {"available": True, "reason": "monitoring_history_available",
+            "items": page, "next_offset": next_offset}
+
+
+async def verify_monitoring_target(
+    manager: Any, *, tenant_id: Any, item_id: str, activation: Mapping[str, Any] | None
+) -> dict[str, Any]:
+    """Re-check authorization, lifecycle and explicit activation at execution time."""
+    components = monitoring_components(manager)
+    store = components.get("store")
+    tenant = str(tenant_id)
+    target = str(item_id)[:128]
+    raw, error = await _mcall(
+        store, ("get_watchlist_item", "get_item"),
+        {"tenant_id": tenant, "item_id": target},
+    )
+    if error is not None or raw is None:
+        return {"allowed": False, "reason": error or "watchlist_item_not_found", "item": None}
+    item = _mrecord(raw) or {}
+    if str(item.get("tenant_id") or tenant) != tenant:
+        return {"allowed": False, "reason": "tenant_mismatch", "item": None}
+    reasons: list[str] = []
+    if str(item.get("lifecycle") or "ACTIVE").upper() != "ACTIVE":
+        reasons.append("ITEM_NOT_ACTIVE")
+    if str(item.get("authorization_state") or "UNKNOWN").upper() != "AUTHORIZED":
+        reasons.append("AUTHORIZATION_NOT_CONFIRMED")
+    token = ""
+    if isinstance(activation, Mapping):
+        token = str(activation.get("activation_token") or activation.get("token") or "").strip()
+    if not token:
+        reasons.append("EXPLICIT_ACTIVATION_REQUIRED")
+    else:
+        scopes = {str(value).upper() for value in (activation.get("scopes") or ())}
+        if "MONITORING:EXECUTE" not in scopes and tenant not in scopes:
+            reasons.append("ACTIVATION_SCOPE_MISMATCH")
+    return {
+        "allowed": not reasons, "reason": "verified" if not reasons else ";".join(reasons),
+        "item": item,
+    }
+
+
+async def evaluate_monitoring_alerts(
+    manager: Any, *, tenant_id: Any, item_id: str, entity: str,
+    previous_observations: Iterable[Any], current_observations: Iterable[Any],
+    context: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Evaluate policy on observations already collected by the investigation.
+
+    No collection, provider request, re-scoring or cluster-size inference occurs
+    here. A missing policy/lifecycle/store produces explicit unavailability and
+    never an alert.
+    """
+    components = monitoring_components(manager)
+    policy = components.get("policy")
+    lifecycle = components.get("alerts")
+    store = components.get("store")
+    if policy is None or lifecycle is None or store is None:
+        return {"available": False, "reason": "alert_components_unavailable", "alerts": []}
+    ctx = dict(context or {})
+    ctx.setdefault("tenant_id", str(tenant_id))
+    ctx.setdefault("entity", str(entity)[:253])
+    ctx.setdefault("policy_version", str(getattr(policy, "version", "") or ""))
+    previous = [_mrecord(value) or {} for value in list(previous_observations or ())[:MONITORING_LIMITS["evidence"]]]
+    current = [_mrecord(value) or {} for value in list(current_observations or ())[:MONITORING_LIMITS["evidence"]]]
+    engine = components.get("engine")
+    occurrences: list[dict[str, Any]] = []
+    try:
+        if engine is not None:
+            recorded = engine.evaluate_alerts(previous, current, context=ctx) or ()
+        else:
+            candidates = list(policy.evaluate(previous, current, context=ctx) or ())
+            recorded = [
+                lifecycle.record(candidate, context=ctx)
+                for candidate in candidates[:MONITORING_LIMITS["alerts"]]
+            ]
+    except Exception:  # noqa: BLE001
+        logger.exception("Alert policy evaluation failed")
+        return {"available": False, "reason": "alert_policy_unavailable", "alerts": []}
+    persisted: list[dict[str, Any]] = []
+    for occurrence in list(recorded)[:MONITORING_LIMITS["alerts"]]:
+        record = _mrecord(occurrence)
+        if record is None:
+            continue
+        # AlertLifecycle keeps a deterministic in-memory transition state;
+        # durable alert rows are written through the async monitoring store.
+        digest = str(record.get("fingerprint") or "").lower()
+        if len(digest) == 64 and all(ch in "0123456789abcdef" for ch in digest):
+            condition, error = await _invoke(store, ("upsert_alert_condition",), {
+                "tenant_id": str(record.get("tenant_id") or tenant_id),
+                "fingerprint": digest,
+                "policy_version": str(
+                    record.get("policy_version") or getattr(policy, "version", "v1")
+                ),
+                "rule": {
+                    "event_type": str(record.get("event_type") or ""),
+                    "family": str(record.get("family") or ""),
+                },
+                "name": str(record.get("event_type") or "alert")[:120],
+                "severity": str(record.get("severity_category") or "informational"),
+                "metadata": {
+                    "rule_ids": list(record.get("rule_ids") or ())[:16],
+                    "uncertainty": list(record.get("uncertainty") or ())[:16],
+                },
+            })
+            if error is None and condition is not None:
+                condition_id = _opaque_id(condition)
+                if condition_id:
+                    await _invoke(store, ("record_alert_occurrence",), {
+                        "tenant_id": str(record.get("tenant_id") or tenant_id),
+                        "condition_id": condition_id,
+                        "entity": str(record.get("entity") or entity)[:512],
+                        "occurrence_key": str(record.get("occurrence_id") or digest)[:128],
+                        "severity": str(record.get("severity_category") or "informational"),
+                        "evidence_ref": list(record.get("evidence_refs") or ())[:8],
+                        "first_seen_at": record.get("observed_at"),
+                        "last_seen_at": record.get("observed_at"),
+                        "detail": {
+                            "state": str(record.get("state") or ""),
+                            "summary": str(record.get("summary") or "")[:400],
+                            "policy_version": str(record.get("policy_version") or ""),
+                        },
+                    })
+        occurrences.append(_alert_from_record(record))
+    return {
+        "available": True,
+        "reason": "alerts_evaluated" if occurrences else "no_alert_candidates",
+        "alerts": occurrences,
+        "evaluated_observations": len(current),
+    }
+
+
+async def record_monitoring_history(
+    manager: Any, *, tenant_id: Any, event_type: str,
+    category: str, detail: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Append a bounded monitoring event; operational failures stay operational."""
+    components = monitoring_components(manager)
+    store = components.get("store")
+    category = "security" if category == "security" else "operational"
+    event = {
+        "tenant_id": str(tenant_id), "event_type": str(event_type)[:64],
+        "category": category, "created_at": now_utc().isoformat(),
+        "detail": {str(key)[:32]: _safe_value(value)
+                   for key, value in list(dict(detail or {}).items())[:12]},
+    }
+    result, error = await _mcall(
+        store, ("append_monitoring_history", "record_monitoring_event", "append_history"),
+        {"tenant_id": str(tenant_id), "event": event, "payload": event},
+    )
+    if error is not None:
+        return {"available": False, "reason": error, "event": None}
+    return {"available": True, "reason": "history_recorded",
+            "event": _mrecord(result) or event}

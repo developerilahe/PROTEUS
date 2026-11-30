@@ -156,13 +156,29 @@ def start_backend(env: dict[str, str], port: int, python: str) -> subprocess.Pop
         stderr=subprocess.STDOUT, text=True,
         creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
     )
+    # Drain continuously: an unread pipe filled by a traceback can block the
+    # uvicorn event loop and make every endpoint appear to time out.
+    import threading as _threading
+
+    proc._die12_output = []  # type: ignore[attr-defined]
+
+    def _drain() -> None:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            buffer = getattr(proc, "_die12_output", None)
+            if isinstance(buffer, list):
+                buffer.append(line)
+                if len(buffer) > 500:
+                    del buffer[:-200]
+
+    _threading.Thread(target=_drain, name="die12-backend-drain", daemon=True).start()
     try:
         wait_http(f"http://127.0.0.1:{port}/health/live", proc=proc)
     except Exception as exc:  # noqa: BLE001
         tail = ""
         stop_backend(proc)
         try:
-            tail = (proc.communicate(timeout=5)[0] or "")[-2500:]
+            tail = "".join(getattr(proc, "_die12_output", []) or [])[-2500:]
         except Exception:  # noqa: BLE001
             pass
         raise RuntimeError(f"backend not ready: {exc}; output tail: {tail}") from exc

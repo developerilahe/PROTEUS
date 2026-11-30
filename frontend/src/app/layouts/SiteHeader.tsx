@@ -1,3 +1,4 @@
+
 /**
  * Shared navigation used by both the public layout and the application
  * layout, so the brand mark, primary links and focus behaviour are defined
@@ -53,6 +54,7 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
           ) : (
             <>
               <OrganizationSwitcher />
+
               <Link
                 to="/history"
                 className="app-bar-btn"
@@ -60,15 +62,31 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               >
                 History
               </Link>
-              <Link to="/mail-shield" className="app-bar-btn" ariaCurrent={route.name === 'mail-shield' ? 'page' : undefined}>
+
+              <Link
+                to="/cases"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'cases' ? 'page' : undefined}
+              >
+                Cases
+              </Link>
+
+              <Link
+                to="/mail-shield"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'mail-shield' ? 'page' : undefined}
+              >
                 Mail Shield
               </Link>
+
               <Link to="/organizations" className="app-bar-btn">
                 Organizations
               </Link>
+
               <Link to="/settings" className="app-bar-btn">
                 Settings
               </Link>
+
               <Link to="/" className="app-bar-btn">
                 New scan
               </Link>

@@ -5,6 +5,7 @@ import base64
 import binascii
 import logging
 import uuid
+from collections.abc import Mapping
 from email import policy
 from email.parser import BytesParser
 
@@ -12,12 +13,22 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from auth.deps import require_csrf, require_trusted_origin
 from core.schemas import (
+    AlertAcknowledgeResponse,
+    AlertDetailResponse,
+    AlertLinksResponse,
+    AlertListResponse,
     DurableEvidenceStatusSchema,
     DurableHistoryResponse,
     HistoricalArtifactResponse,
     InvestigationComparisonResponse,
     InvestigationHistoryResponse,
     LatestObservationResponse,
+    ManualInvestigationRequest,
+    ManualInvestigationResponse,
+    MonitoringHealthResponse,
+    MonitoringHistoryResponse,
+    MonitoringJobListResponse,
+    MonitoringJobStatusResponse,
     ReferenceAssetBase64Request,
     ReferenceAssetResponse,
     ReferenceProfileCreateRequest,
@@ -25,12 +36,27 @@ from core.schemas import (
     ReferenceVersionCreateRequest,
     ReferenceVersionDetailResponse,
     ReferenceVersionResponse,
+    RelationshipClusterChangesResponse,
+    RelationshipClusterDetailResponse,
+    RelationshipClusterListResponse,
+    RelationshipClusterMembersResponse,
+    RelationshipEdgeRecord,
+    RelationshipEvidenceListResponse,
+    RelationshipGraphResponse,
+    RelationshipListResponse,
+    RelationshipVersionListResponse,
+    ScheduleConfigRequest,
+    ScheduleResponse,
     ScanHistoryItem,
     ScanHistoryResponse,
     ScanStatus,
     UrlInspectionDetail,
     UrlInspectionHistoryItem,
     UrlInspectionHistoryResponse,
+    WatchlistCreateRequest,
+    WatchlistListResponse,
+    WatchlistResponse,
+    WatchlistUpdateRequest,
 )
 from tenancy.context import TenantContext
 
@@ -485,3 +511,475 @@ async def durable_reference_versions_with_alias(
     return await durable_reference_versions(
         request, reference_id=reference_id, tenant=tenant, brand=brand,
     )
+
+
+# ---------------------------------------------------------------------------
+# DIE-11: bounded, authenticated relationship reads. Every route is scoped to
+# the active organization and returns descriptive associations only. There is
+# no generic graph query, no campaign verdict and no inherited threat claim.
+# ---------------------------------------------------------------------------
+
+
+def _relationship_store(request: Request):
+    store = service.relationship_store(_durable_manager(request))
+    if store is None:
+        raise HTTPException(status_code=503, detail="Relationship store unavailable")
+    return store
+
+
+def _relationship_bad_request(exc: Exception) -> HTTPException:
+    return HTTPException(status_code=400, detail="Invalid relationship query")
+
+
+@router.get(
+    "/relationships/entities/{entity}/relationships",
+    response_model=RelationshipListResponse,
+)
+async def get_entity_relationships_route(
+    entity: str,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=50, ge=1, le=200),
+    cursor: str | None = Query(default=None, max_length=512),
+) -> RelationshipListResponse:
+    store = _relationship_store(request)
+    try:
+        payload = await store.get_entity_relationships(
+            tenant.organization.id, entity[:512], limit=limit, cursor=cursor,
+        )
+    except ValueError as exc:
+        raise _relationship_bad_request(exc) from None
+    return RelationshipListResponse(**payload)
+
+
+@router.get(
+    "/relationships/investigations/{investigation_id}/clusters",
+    response_model=RelationshipClusterListResponse,
+)
+async def get_investigation_clusters_route(
+    investigation_id: uuid.UUID,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=20, ge=1, le=200),
+    offset: int = Query(default=0, ge=0, le=1000),
+) -> RelationshipClusterListResponse:
+    payload = await service.list_investigation_clusters(
+        tenant.db, tenant_id=tenant.organization.id,
+        investigation_id=investigation_id, limit=limit, offset=offset,
+    )
+    return RelationshipClusterListResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}",
+    response_model=RelationshipClusterDetailResponse,
+)
+async def get_relationship_cluster_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    version: int | None = Query(default=None, ge=1),
+) -> RelationshipClusterDetailResponse:
+    store = _relationship_store(request)
+    payload = await store.get_cluster(
+        tenant.organization.id, cluster_id, version=version,
+    )
+    if payload is None:
+        raise HTTPException(status_code=404, detail="Relationship cluster not found")
+    metadata = payload.get("metadata") or {}
+    return RelationshipClusterDetailResponse(
+        cluster_id=str(payload.get("cluster_id")),
+        cluster_key=str(payload.get("cluster_key") or "") or None,
+        status=payload.get("status"),
+        current_version=payload.get("current_version"),
+        current_version_id=str(payload["current_version_id"])
+        if payload.get("current_version_id") else None,
+        created_at=payload.get("created_at"),
+        updated_at=payload.get("updated_at"),
+        version=payload.get("version") or {},
+        members=list(payload.get("members") or []),
+        restrictions=list(payload.get("restrictions") or []),
+        category=str(metadata.get("category") or None) or None,
+    )
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/members",
+    response_model=RelationshipClusterMembersResponse,
+)
+async def get_relationship_cluster_members_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    version: int | None = Query(default=None, ge=1),
+    limit: int = Query(default=50, ge=1, le=200),
+    cursor: str | None = Query(default=None, max_length=512),
+) -> RelationshipClusterMembersResponse:
+    store = _relationship_store(request)
+    try:
+        payload = await store.get_cluster_members(
+            tenant.organization.id, cluster_id, version=version,
+            limit=limit, cursor=cursor,
+        )
+    except ValueError as exc:
+        raise _relationship_bad_request(exc) from None
+    return RelationshipClusterMembersResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/evidence",
+    response_model=RelationshipEvidenceListResponse,
+)
+async def get_relationship_cluster_evidence_route(
+    cluster_id: uuid.UUID,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0, le=1000),
+) -> RelationshipEvidenceListResponse:
+    payload = await service.list_cluster_supporting_evidence(
+        tenant.db, tenant_id=tenant.organization.id,
+        cluster_id=cluster_id, limit=limit, offset=offset,
+    )
+    return RelationshipEvidenceListResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/versions",
+    response_model=RelationshipVersionListResponse,
+)
+async def get_relationship_cluster_versions_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=50, ge=1, le=200),
+    cursor: str | None = Query(default=None, max_length=512),
+) -> RelationshipVersionListResponse:
+    store = _relationship_store(request)
+    try:
+        payload = await store.list_cluster_versions(
+            tenant.organization.id, cluster_id, limit=limit, cursor=cursor,
+        )
+    except ValueError as exc:
+        raise _relationship_bad_request(exc) from None
+    return RelationshipVersionListResponse(**payload)
+
+
+@router.get(
+    "/relationships/clusters/{cluster_id}/changes",
+    response_model=RelationshipClusterChangesResponse,
+)
+async def get_relationship_cluster_changes_route(
+    cluster_id: uuid.UUID,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    since_version: int | None = Query(default=None, ge=1),
+    to_version: int | None = Query(default=None, ge=1),
+) -> RelationshipClusterChangesResponse:
+    store = _relationship_store(request)
+    payload = await store.cluster_changes(
+        tenant.organization.id, cluster_id,
+        since_version=since_version, to_version=to_version,
+    )
+    return RelationshipClusterChangesResponse(**payload)
+
+
+@router.get("/relationships/graph", response_model=RelationshipGraphResponse)
+async def get_relationship_graph_route(
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    entity: str | None = Query(default=None, max_length=512),
+    relationship_type: str | None = Query(default=None, max_length=64),
+    status: str | None = Query(default=None, max_length=16),
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1000),
+) -> RelationshipGraphResponse:
+    payload = await service.list_graph_edges(
+        tenant.db, tenant_id=tenant.organization.id,
+        entity=entity, relationship_type=relationship_type, status=status,
+        limit=limit, offset=offset,
+    )
+    return RelationshipGraphResponse(**payload)
+
+
+# ---------------------------------------------------------------------------
+# DIE-12: bounded, authenticated monitoring APIs. Reads are tenant-scoped and
+# ordered; mutations require owner/admin/member, trusted origin and CSRF.
+# There is deliberately no scheduler-execution route: automatic execution is
+# disabled and can only be supplied by an explicit, controlled activation
+# context in process.
+# ---------------------------------------------------------------------------
+
+
+def _monitoring_manager(request: Request):
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    return manager
+
+
+def _require_monitoring_writer(role: str) -> None:
+    if role not in ("owner", "admin", "member"):
+        raise HTTPException(status_code=403, detail="Your role cannot change monitoring")
+
+
+def _monitoring_error(payload: dict[str, Any], status: int = 503) -> None:
+    if not payload.get("available"):
+        raise HTTPException(status_code=status, detail=str(payload.get("reason") or "unavailable")[:120])
+
+
+@router.post("/monitoring/watchlists", response_model=WatchlistResponse)
+async def create_monitoring_watchlist(
+    req: WatchlistCreateRequest,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> WatchlistResponse:
+    _require_monitoring_writer(tenant.role)
+    return WatchlistResponse(**await service.watchlist_create(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        creator=str(tenant.user.id), payload=req.model_dump(),
+    ))
+
+
+@router.get("/monitoring/watchlists", response_model=WatchlistListResponse)
+async def list_monitoring_watchlists(
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> WatchlistListResponse:
+    return WatchlistListResponse(**await service.watchlist_list(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        limit=limit, offset=offset,
+    ))
+
+
+@router.get("/monitoring/watchlists/{item_id}", response_model=WatchlistResponse)
+async def get_monitoring_watchlist(
+    item_id: str,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> WatchlistResponse:
+    return WatchlistResponse(**await service.watchlist_get(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128],
+    ))
+
+
+@router.patch("/monitoring/watchlists/{item_id}", response_model=WatchlistResponse)
+async def edit_monitoring_watchlist(
+    item_id: str,
+    req: WatchlistUpdateRequest,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> WatchlistResponse:
+    _require_monitoring_writer(tenant.role)
+    return WatchlistResponse(**await service.watchlist_transition(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128], action="edit", changes=req.model_dump(exclude_none=True),
+    ))
+
+
+@router.post("/monitoring/watchlists/{item_id}/pause", response_model=WatchlistResponse)
+async def pause_monitoring_watchlist(
+    item_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> WatchlistResponse:
+    _require_monitoring_writer(tenant.role)
+    return WatchlistResponse(**await service.watchlist_transition(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128], action="pause",
+    ))
+
+
+@router.post("/monitoring/watchlists/{item_id}/resume", response_model=WatchlistResponse)
+async def resume_monitoring_watchlist(
+    item_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> WatchlistResponse:
+    _require_monitoring_writer(tenant.role)
+    return WatchlistResponse(**await service.watchlist_transition(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128], action="resume",
+    ))
+
+
+@router.post("/monitoring/watchlists/{item_id}/archive", response_model=WatchlistResponse)
+async def archive_monitoring_watchlist(
+    item_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> WatchlistResponse:
+    _require_monitoring_writer(tenant.role)
+    return WatchlistResponse(**await service.watchlist_transition(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128], action="archive",
+    ))
+
+
+@router.post(
+    "/monitoring/watchlists/{item_id}/investigate",
+    response_model=ManualInvestigationResponse,
+)
+async def manual_monitoring_investigation(
+    item_id: str,
+    req: ManualInvestigationRequest,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> ManualInvestigationResponse:
+    _require_monitoring_writer(tenant.role)
+    # Only server-supplied activation can authorise execution; caller body is
+    # context only. No collection is started by this route.
+    activation = getattr(request.app.state, "monitoring_activation", None)
+    context = dict(activation) if isinstance(activation, Mapping) else {}
+    context["note"] = (req.note or "")[:512]
+    result = await service.watchlist_transition(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128], action="manual", changes=context,
+    )
+    item = result.get("item") or {}
+    return ManualInvestigationResponse(
+        item_id=str(item.get("item_id") or item_id)[:128],
+        entity=str(item.get("entity") or "")[:253],
+        allowed=bool(item.get("allowed", False)),
+        reasons=[str(value)[:64] for value in (item.get("reasons") or ())[:12]],
+        requested_at=item.get("requested_at"),
+        policy_version=item.get("policy_version"),
+        available=bool(result.get("available")),
+        reason=str(result.get("reason") or "monitoring_store_unavailable"),
+    )
+
+
+@router.put("/monitoring/schedules/{item_id}", response_model=ScheduleResponse)
+async def configure_monitoring_schedule(
+    item_id: str,
+    req: ScheduleConfigRequest,
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> ScheduleResponse:
+    _require_monitoring_writer(tenant.role)
+    existing = await service.watchlist_get(
+        _monitoring_manager(request), tenant_id=tenant.organization.id, item_id=item_id[:128]
+    )
+    if not existing.get("available"):
+        raise HTTPException(status_code=404, detail="Watchlist item not found")
+    return ScheduleResponse(**await service.schedule_configure(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128], payload=req.model_dump(),
+    ))
+
+
+@router.get("/monitoring/schedules/{item_id}", response_model=ScheduleResponse)
+async def get_monitoring_schedule(
+    item_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> ScheduleResponse:
+    return ScheduleResponse(**await service.schedule_get(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id[:128],
+    ))
+
+
+@router.get("/monitoring/jobs", response_model=MonitoringJobListResponse)
+async def list_monitoring_jobs(
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    item_id: str | None = Query(default=None, max_length=128),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> MonitoringJobListResponse:
+    return MonitoringJobListResponse(**await service.job_history(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        item_id=item_id, limit=limit, offset=offset,
+    ))
+
+
+@router.get("/monitoring/jobs/{job_id}", response_model=MonitoringJobStatusResponse)
+async def get_monitoring_job(
+    job_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> MonitoringJobStatusResponse:
+    return MonitoringJobStatusResponse(**await service.job_status(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        job_id=job_id[:128],
+    ))
+
+
+@router.get("/monitoring/health", response_model=MonitoringHealthResponse)
+async def monitoring_health(request: Request) -> MonitoringHealthResponse:
+    payload = service.monitoring_health(_monitoring_manager(request))
+    return MonitoringHealthResponse(**payload)
+
+
+@router.get("/monitoring/alerts", response_model=AlertListResponse)
+async def list_monitoring_alerts(
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> AlertListResponse:
+    return AlertListResponse(**await service.alert_inbox(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        limit=limit, offset=offset,
+    ))
+
+
+@router.get("/monitoring/alerts/{alert_id}", response_model=AlertDetailResponse)
+async def get_monitoring_alert(
+    alert_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> AlertDetailResponse:
+    result = await service.alert_detail(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        alert_id=alert_id[:128],
+    )
+    _monitoring_error(result, 404)
+    return AlertDetailResponse(**result["alert"])
+
+
+@router.post("/monitoring/alerts/{alert_id}/acknowledge", response_model=AlertAcknowledgeResponse)
+async def acknowledge_monitoring_alert(
+    alert_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> AlertAcknowledgeResponse:
+    _require_monitoring_writer(tenant.role)
+    return AlertAcknowledgeResponse(**await service.alert_acknowledge(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        alert_id=alert_id[:128], actor=str(tenant.user.id),
+    ))
+
+
+@router.get("/monitoring/alerts/{alert_id}/links", response_model=AlertLinksResponse)
+async def monitoring_alert_links(
+    alert_id: str, request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> AlertLinksResponse:
+    return AlertLinksResponse(**await service.alert_links(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        alert_id=alert_id[:128],
+    ))
+
+
+@router.get("/monitoring/history", response_model=MonitoringHistoryResponse)
+async def get_monitoring_history(
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> MonitoringHistoryResponse:
+    return MonitoringHistoryResponse(**await service.monitoring_history(
+        _monitoring_manager(request), tenant_id=tenant.organization.id,
+        limit=limit, offset=offset,
+    ))

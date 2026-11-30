@@ -1,0 +1,1462 @@
+{
+  "all_scenarios_match": true,
+  "artifact": "die12_controlled_benchmark",
+  "backend_cross_check": {
+    "agreements": 10,
+    "material_disagreements": [],
+    "policy": "a disagreement is recorded with reason codes and is never silently reconciled; controlled reference outcomes remain authoritative for their own frozen expectations",
+    "scenarios_checked": 10
+  },
+  "calibration": {
+    "independent_threat_labels": 0,
+    "new_weights_thresholds_probabilities": 0,
+    "status": "BLOCKED"
+  },
+  "controls": {
+    "controlled_correctness_is_not_empirical_detection_accuracy": true,
+    "deterministic_clock": "2026-11-30T12:00:00+00:00",
+    "frozen_fixtures_only": true,
+    "no_ai_features": true,
+    "no_effectiveness_claim": true,
+    "no_mocked_payloads_in_backend_checks": true,
+    "no_policy_promotion": true
+  },
+  "denominators": {
+    "alert_scenarios": 2,
+    "change_scenarios": 10,
+    "mandatory_invariants": 20,
+    "quota_scenarios": 1,
+    "scenarios": 23,
+    "scheduler_scenarios": 9,
+    "targets_per_size": [
+      10,
+      100,
+      1000
+    ],
+    "tenancy_scenarios": 1
+  },
+  "execution_contract": {
+    "controlled_local_fixtures_only": true,
+    "deployment": false,
+    "live_provider_requests": 0,
+    "neon": false,
+    "network": "FORBIDDEN",
+    "provider_calls": 0
+  },
+  "expectations_declared_before_execution": true,
+  "expected_outcomes": {
+    "S01_REPEATED_UNCHANGED": {
+      "expected": {
+        "alert_candidate": false,
+        "observation_recorded": true,
+        "outcome": "NO_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "192.0.2.10"
+        ],
+        "cycles": 6,
+        "kind": "DNS_A",
+        "previous_values": [
+          "192.0.2.10"
+        ]
+      }
+    },
+    "S02_NEW_ELIGIBLE_OBSERVATION": {
+      "expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "NEW_ELIGIBLE_OBSERVATION",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "192.0.2.11"
+        ],
+        "cycles": 1,
+        "kind": "DNS_A",
+        "previous_values": []
+      }
+    },
+    "S03_CONTROLLED_DNS_CHANGE": {
+      "expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "DNS_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "192.0.2.12"
+        ],
+        "cycles": 1,
+        "kind": "DNS_A",
+        "previous_values": [
+          "192.0.2.10"
+        ]
+      }
+    },
+    "S04_SCREENSHOT_VISUAL_CHANGE": {
+      "expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "VISUAL_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "sha256:bbb"
+        ],
+        "cycles": 1,
+        "kind": "SCREENSHOT_HASH",
+        "previous_values": [
+          "sha256:aaa"
+        ]
+      }
+    },
+    "S05_INERT_AUTH_FORM_ADDED": {
+      "expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "INERT_FORM_ADDED",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "form:no-action"
+        ],
+        "cycles": 1,
+        "kind": "FORM_PRESENT_INERT",
+        "previous_values": []
+      }
+    },
+    "S06_FORM_DESTINATION_CHANGED": {
+      "expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "FORM_DESTINATION_CHANGED",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "https://mirror.example.test/collect"
+        ],
+        "cycles": 1,
+        "kind": "FORM_ACTION",
+        "previous_values": [
+          "https://auth.example.test/login"
+        ]
+      }
+    },
+    "S07_RELATIONSHIP_MEMBERSHIP_CHANGE": {
+      "expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "RELATIONSHIP_MEMBERSHIP_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "cluster:c1",
+          "cluster:c2"
+        ],
+        "cycles": 1,
+        "kind": "RELATIONSHIP_MEMBER",
+        "previous_values": [
+          "cluster:c1"
+        ]
+      }
+    },
+    "S08_UNSUPPORTED_COMPARISON": {
+      "expected": {
+        "alert_candidate": false,
+        "observation_recorded": true,
+        "outcome": "UNSUPPORTED_COMPARISON",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [
+          "v2"
+        ],
+        "cycles": 2,
+        "kind": "FREE_TEXT_UNCOMPARABLE",
+        "previous_values": [
+          "v1"
+        ]
+      }
+    },
+    "S09_PROVIDER_TIMEOUT": {
+      "expected": {
+        "alert_candidate": false,
+        "observation_recorded": false,
+        "outcome": "PROVIDER_TIMEOUT",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "current_values": [],
+        "cycles": 2,
+        "kind": "DNS_A",
+        "previous_values": [
+          "192.0.2.10"
+        ],
+        "source_status": "TIMEOUT"
+      }
+    },
+    "S10_AUTHORITATIVE_REMOVAL": {
+      "expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "AUTHORITATIVE_REMOVAL",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "input": {
+        "authoritative": true,
+        "authoritative_removal": true,
+        "current_values": [],
+        "cycles": 1,
+        "kind": "DNS_A",
+        "previous_values": [
+          "192.0.2.10"
+        ]
+      }
+    },
+    "S11_BUDGET_EXHAUSTION": {
+      "expected": {
+        "allowed_count": 3,
+        "category": "operational",
+        "denial_reason": "BUDGET_EXHAUSTED",
+        "denied_count": 3,
+        "provider_calls": 0,
+        "security_alert": false
+      },
+      "family": "quota",
+      "input": {
+        "attempts": 6,
+        "kind": "PROVIDER_REQUESTS",
+        "limit": 3
+      }
+    },
+    "S12_PAUSE_RESUME": {
+      "expected": {
+        "catchup_index_max": 2,
+        "duplicate_occurrences": 0,
+        "occurrences_after_resume": 3,
+        "occurrences_while_paused": 0
+      },
+      "family": "scheduler",
+      "input": {
+        "elapsed_seconds": 300,
+        "interval": 60,
+        "paused": true
+      }
+    },
+    "S13_AUTH_REVOCATION": {
+      "expected": {
+        "claims": 0,
+        "deliveries": 0,
+        "reason": "AUTHORIZATION_REVOKED"
+      },
+      "family": "scheduler",
+      "input": {
+        "elapsed_seconds": 300,
+        "interval": 60,
+        "revoked": true
+      }
+    },
+    "S14_DUPLICATE_SCHEDULED_OCCURRENCE": {
+      "expected": {
+        "duplicate_claims": 0,
+        "unique_claims": 3,
+        "unique_occurrences": 3
+      },
+      "family": "scheduler",
+      "input": {
+        "duplicate_materializations": 2,
+        "elapsed_seconds": 180,
+        "interval": 60
+      }
+    },
+    "S15_CONCURRENT_JOB_CLAIMS": {
+      "expected": {
+        "losing_claims": 4,
+        "overlapping_target_claims": 0,
+        "single_winner_jobs": 4,
+        "winners_per_job": 1
+      },
+      "family": "scheduler",
+      "input": {
+        "jobs": 4,
+        "workers": 4
+      }
+    },
+    "S16_WORKER_TERMINATION": {
+      "expected": {
+        "executions_for_job": 1,
+        "reclaimed": 1,
+        "stale_completion_accepted": 0
+      },
+      "family": "scheduler",
+      "input": {
+        "jobs": 1,
+        "terminated_after_claim": true
+      }
+    },
+    "S17_LEASE_EXPIRY_STALE_REJECTION": {
+      "expected": {
+        "expired": 1,
+        "new_fencing_token": true,
+        "stale_completion_accepted": 0,
+        "stale_heartbeat_accepted": 0
+      },
+      "family": "scheduler",
+      "input": {
+        "expire_lease": true,
+        "jobs": 1
+      }
+    },
+    "S18_RESTART_RECOVERY": {
+      "expected": {
+        "duplicate_executions": 0,
+        "jobs_preserved": 5,
+        "lost_jobs": 0,
+        "reclaimed": 2
+      },
+      "family": "scheduler",
+      "input": {
+        "jobs": 5,
+        "restart_after_claim": 2
+      }
+    },
+    "S19_DOWNTIME_CATCHUP": {
+      "expected": {
+        "bounded_by": 3,
+        "burst_beyond_cap": 0,
+        "occurrences": 3
+      },
+      "family": "scheduler",
+      "input": {
+        "downtime_seconds": 3600,
+        "interval": 60
+      }
+    },
+    "S20_RETRY_EXHAUSTION": {
+      "expected": {
+        "reason": "MAX_ATTEMPTS_REACHED",
+        "requeued_after_exhaustion": 0,
+        "terminal": true
+      },
+      "family": "scheduler",
+      "input": {
+        "attempts": 3,
+        "max_attempts": 3
+      }
+    },
+    "S21_DUPLICATE_ALERT_DELIVERY": {
+      "expected": {
+        "fingerprint_stable": true,
+        "new_alerts": 1,
+        "notified": 1,
+        "suppressed_duplicates": 3
+      },
+      "family": "alert",
+      "input": {
+        "deliveries": 4,
+        "vary_event_fields": true
+      }
+    },
+    "S22_RESOLUTION_RECURRENCE": {
+      "expected": {
+        "recurred": 1,
+        "recurrence_linked": true,
+        "resolved": 1,
+        "security_alert_on_resolution": false,
+        "unresolved_on_unavailable": 1
+      },
+      "family": "alert",
+      "input": {
+        "recur": true,
+        "resolve_authoritative": true,
+        "unavailable_resolution_attempt": true
+      }
+    },
+    "S23_CROSS_TENANT_ATTEMPT": {
+      "expected": {
+        "cross_tenant_fingerprint_collision": 0,
+        "denied": 5,
+        "leaked_fields": 0
+      },
+      "family": "tenancy",
+      "input": {
+        "actor_tenant": "tenant-b",
+        "attempts": 5,
+        "owner_tenant": "tenant-a"
+      }
+    }
+  },
+  "frozen_expectations_hash": "63186747aa92da966c6d12bde2a2081d6540724bdcab96dc853aaf0cb255afbf",
+  "generated_at": "2026-11-30T09:49:43.056627+00:00",
+  "hashes": {
+    "config_sha256": "51bdb9bd4b3d0ef7f228e89bb031ea67efe51f67ffc0ac920ae0b2fbb24835f1",
+    "expectations_sha256": "63186747aa92da966c6d12bde2a2081d6540724bdcab96dc853aaf0cb255afbf",
+    "implementation_sha256": "a8a01fdf7d2bb31d62f8e72483e0706f69ffb05ebcde0f350b90fe134f002481"
+  },
+  "invariants": [
+    {
+      "denominator": 1,
+      "description": "unchanged observations emit no alert candidate",
+      "id": "INV-01",
+      "note": "",
+      "numerator": 0,
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "denominator": 6,
+      "description": "eligible new/change outcome emits exactly one alert candidate",
+      "id": "INV-02",
+      "note": "",
+      "numerator": 6,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 10,
+      "description": "every change carries at least one evidence reference",
+      "id": "INV-03",
+      "note": "",
+      "numerator": 10,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "description": "unsupported comparison never becomes a change alert",
+      "id": "INV-04",
+      "note": "",
+      "numerator": 0,
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "denominator": 1,
+      "description": "provider timeout never becomes authoritative removal",
+      "id": "INV-05",
+      "note": "",
+      "numerator": 0,
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "denominator": 1,
+      "description": "removal requires authoritative evidence",
+      "id": "INV-06",
+      "note": "",
+      "numerator": 1,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "description": "budget exhaustion produces zero provider calls and zero security alerts",
+      "id": "INV-07",
+      "note": "",
+      "numerator": 1,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 4,
+      "description": "paused watchlist item emits zero occurrences",
+      "id": "INV-08",
+      "note": "denominator is the number of measured pause fields, not the expected occurrence count",
+      "numerator": 0,
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "denominator": 1,
+      "description": "revoked authorization yields zero claims and zero deliveries",
+      "id": "INV-09",
+      "note": "",
+      "numerator": 0,
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "denominator": 3,
+      "description": "one claim per unique scheduled occurrence",
+      "id": "INV-10",
+      "note": "",
+      "numerator": 3,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 4,
+      "description": "concurrent claims produce exactly one winner per job",
+      "id": "INV-11",
+      "note": "",
+      "numerator": 4,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "description": "stale worker completion and heartbeat are rejected",
+      "id": "INV-12",
+      "note": "",
+      "numerator": 0,
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "denominator": 5,
+      "description": "restart preserves jobs without duplicate executions",
+      "id": "INV-13",
+      "note": "",
+      "numerator": 5,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 3,
+      "description": "downtime catch-up stays within the explicit cap",
+      "id": "INV-14",
+      "note": "",
+      "numerator": 3,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "description": "retry exhaustion is terminal and never requeues",
+      "id": "INV-15",
+      "note": "",
+      "numerator": 0,
+      "pass": true,
+      "value": 0.0
+    },
+    {
+      "denominator": 3,
+      "description": "duplicate alert delivery is suppressed",
+      "id": "INV-16",
+      "note": "",
+      "numerator": 3,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "description": "recurrence after resolution is linked to predecessor",
+      "id": "INV-17",
+      "note": "",
+      "numerator": 1,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 5,
+      "description": "cross-tenant attempts are denied without field leakage",
+      "id": "INV-18",
+      "note": "",
+      "numerator": 5,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 23,
+      "description": "no scenario outcome carries score/probability/verdict fields",
+      "id": "INV-19",
+      "note": "",
+      "numerator": 23,
+      "pass": true,
+      "value": 1.0
+    },
+    {
+      "denominator": 23,
+      "description": "zero live provider requests across all scenarios",
+      "id": "INV-20",
+      "note": "",
+      "numerator": 23,
+      "pass": true,
+      "value": 1.0
+    }
+  ],
+  "label": "SYNTHETIC_CONTROLLED",
+  "mandatory_invariants_pass": true,
+  "match_count": 23,
+  "policy_version": "die12-monitoring-alert-policy-v1",
+  "scenario_count": 23,
+  "scenarios": [
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": false,
+        "candidate_count": 0,
+        "change_alert": false,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [],
+        "module": "core.monitoring.policy",
+        "outcome": "NO_CHANGE",
+        "reason_codes": [],
+        "rule_ids": [],
+        "scenario_id": "S01_REPEATED_UNCHANGED",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": false,
+        "observation_recorded": true,
+        "outcome": "NO_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": false,
+        "cycles": 6,
+        "evidence_refs": [
+          "ev-dns_a-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "NO_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S01_REPEATED_UNCHANGED",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": true,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "INFRASTRUCTURE"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "NEW_ELIGIBLE_OBSERVATION",
+        "reason_codes": [],
+        "rule_ids": [
+          "R010_DNS_MEANINGFUL_SET_CHANGE",
+          "R011_DNS_TIMEOUT_NOT_REMOVAL"
+        ],
+        "scenario_id": "S02_NEW_ELIGIBLE_OBSERVATION",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "NEW_ELIGIBLE_OBSERVATION",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": true,
+        "cycles": 1,
+        "evidence_refs": [
+          "ev-dns_a-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "NEW_ELIGIBLE_OBSERVATION",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S02_NEW_ELIGIBLE_OBSERVATION",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": true,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "INFRASTRUCTURE"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "DNS_CHANGE",
+        "reason_codes": [],
+        "rule_ids": [
+          "R010_DNS_MEANINGFUL_SET_CHANGE",
+          "R011_DNS_TIMEOUT_NOT_REMOVAL"
+        ],
+        "scenario_id": "S03_CONTROLLED_DNS_CHANGE",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "DNS_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": true,
+        "cycles": 1,
+        "evidence_refs": [
+          "ev-dns_a-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "DNS_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S03_CONTROLLED_DNS_CHANGE",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": true,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "VISUAL"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "VISUAL_CHANGE",
+        "reason_codes": [],
+        "rule_ids": [
+          "R040_COMPARABLE_SCREENSHOT_CHANGE"
+        ],
+        "scenario_id": "S04_SCREENSHOT_VISUAL_CHANGE",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "VISUAL_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": true,
+        "cycles": 1,
+        "evidence_refs": [
+          "ev-screenshot_hash-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "VISUAL_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S04_SCREENSHOT_VISUAL_CHANGE",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": true,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "BEHAVIORAL"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "INERT_FORM_ADDED",
+        "reason_codes": [],
+        "rule_ids": [
+          "R042_AUTH_FORM_CHANGE_INFORMATIONAL",
+          "R043_NEW_LOGIN_FORM_NOT_CREDENTIAL_THEFT"
+        ],
+        "scenario_id": "S05_INERT_AUTH_FORM_ADDED",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "INERT_FORM_ADDED",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": true,
+        "cycles": 1,
+        "evidence_refs": [
+          "ev-form_present_inert-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "INERT_FORM_ADDED",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S05_INERT_AUTH_FORM_ADDED",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": true,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "BEHAVIORAL"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "FORM_DESTINATION_CHANGED",
+        "reason_codes": [],
+        "rule_ids": [
+          "R044_FORM_DESTINATION_CHANGE"
+        ],
+        "scenario_id": "S06_FORM_DESTINATION_CHANGED",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "FORM_DESTINATION_CHANGED",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": true,
+        "cycles": 1,
+        "evidence_refs": [
+          "ev-form_action-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "FORM_DESTINATION_CHANGED",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S06_FORM_DESTINATION_CHANGED",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": true,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "RELATIONSHIP"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "RELATIONSHIP_MEMBERSHIP_CHANGE",
+        "reason_codes": [],
+        "rule_ids": [
+          "R050_NEW_ELIGIBLE_EDGE"
+        ],
+        "scenario_id": "S07_RELATIONSHIP_MEMBERSHIP_CHANGE",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "RELATIONSHIP_MEMBERSHIP_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": true,
+        "cycles": 1,
+        "evidence_refs": [
+          "ev-relationship_member-0",
+          "ev-relationship_member-1"
+        ],
+        "observation_recorded": true,
+        "outcome": "RELATIONSHIP_MEMBERSHIP_CHANGE",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S07_RELATIONSHIP_MEMBERSHIP_CHANGE",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": false,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "DISCOVERY"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "UNSUPPORTED_COMPARISON",
+        "reason_codes": [],
+        "rule_ids": [
+          "R001_DISCOVERY_OBSERVED"
+        ],
+        "scenario_id": "S08_UNSUPPORTED_COMPARISON",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": false,
+        "observation_recorded": true,
+        "outcome": "UNSUPPORTED_COMPARISON",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": false,
+        "cycles": 2,
+        "evidence_refs": [
+          "ev-free_text_uncomparable-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "UNSUPPORTED_COMPARISON",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S08_UNSUPPORTED_COMPARISON",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 1,
+        "change_alert": false,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "OPERATIONAL"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "PROVIDER_TIMEOUT",
+        "reason_codes": [],
+        "rule_ids": [
+          "R070_OPERATIONAL_TIMEOUT"
+        ],
+        "scenario_id": "S09_PROVIDER_TIMEOUT",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "operational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": false,
+        "observation_recorded": false,
+        "outcome": "PROVIDER_TIMEOUT",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": false,
+        "cycles": 2,
+        "evidence_refs": [
+          "ev-dns_a-0"
+        ],
+        "observation_recorded": false,
+        "outcome": "PROVIDER_TIMEOUT",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S09_PROVIDER_TIMEOUT",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {
+        "agreement": true,
+        "alert_candidate": true,
+        "candidate_count": 8,
+        "change_alert": true,
+        "detail": "real core.monitoring.policy.AlertPolicy.evaluate on frozen controlled observations; comparison is against frozen expected semantics",
+        "evidence_refs_present": true,
+        "families": [
+          "INFRASTRUCTURE"
+        ],
+        "module": "core.monitoring.policy",
+        "outcome": "AUTHORITATIVE_REMOVAL",
+        "reason_codes": [],
+        "rule_ids": [
+          "R010_DNS_MEANINGFUL_SET_CHANGE",
+          "R011_DNS_TIMEOUT_NOT_REMOVAL",
+          "R012_NS_MX_RELEVANT_CHANGE"
+        ],
+        "scenario_id": "S10_AUTHORITATIVE_REMOVAL",
+        "score_fields": 0,
+        "security_alert": false,
+        "severity_categories": [
+          "informational"
+        ],
+        "status": "MEASURED"
+      },
+      "declared_expected": {
+        "alert_candidate": true,
+        "observation_recorded": true,
+        "outcome": "AUTHORITATIVE_REMOVAL",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "family": "change",
+      "match": true,
+      "observed": {
+        "alert_candidate": true,
+        "cycles": 1,
+        "evidence_refs": [
+          "ev-dns_a-0"
+        ],
+        "observation_recorded": true,
+        "outcome": "AUTHORITATIVE_REMOVAL",
+        "provider_calls": 0,
+        "score_fields": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S10_AUTHORITATIVE_REMOVAL",
+      "status": "CONTROLLED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "allowed_count": 3,
+        "category": "operational",
+        "denial_reason": "BUDGET_EXHAUSTED",
+        "denied_count": 3,
+        "provider_calls": 0,
+        "security_alert": false
+      },
+      "family": "quota",
+      "match": true,
+      "observed": {
+        "allowed_count": 3,
+        "category": "operational",
+        "denial_reason": "BUDGET_EXHAUSTED",
+        "denied_count": 3,
+        "provider_calls": 0,
+        "security_alert": false
+      },
+      "reason": "",
+      "scenario_id": "S11_BUDGET_EXHAUSTION",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "catchup_index_max": 2,
+        "duplicate_occurrences": 0,
+        "occurrences_after_resume": 3,
+        "occurrences_while_paused": 0
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "catchup_index_max": 2,
+        "duplicate_occurrences": 0,
+        "occurrences_after_resume": 3,
+        "occurrences_while_paused": 0
+      },
+      "reason": "",
+      "scenario_id": "S12_PAUSE_RESUME",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "claims": 0,
+        "deliveries": 0,
+        "reason": "AUTHORIZATION_REVOKED"
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "claims": 0,
+        "deliveries": 0,
+        "reason": "AUTHORIZATION_REVOKED"
+      },
+      "reason": "",
+      "scenario_id": "S13_AUTH_REVOCATION",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "duplicate_claims": 0,
+        "unique_claims": 3,
+        "unique_occurrences": 3
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "duplicate_claims": 0,
+        "unique_claims": 3,
+        "unique_occurrences": 3
+      },
+      "reason": "",
+      "scenario_id": "S14_DUPLICATE_SCHEDULED_OCCURRENCE",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "losing_claims": 4,
+        "overlapping_target_claims": 0,
+        "single_winner_jobs": 4,
+        "winners_per_job": 1
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "losing_claims": 4,
+        "overlapping_target_claims": 0,
+        "single_winner_jobs": 4,
+        "winners_per_job": 1.0
+      },
+      "reason": "",
+      "scenario_id": "S15_CONCURRENT_JOB_CLAIMS",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "executions_for_job": 1,
+        "reclaimed": 1,
+        "stale_completion_accepted": 0
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "executions_for_job": 1,
+        "reclaimed": 1,
+        "stale_completion_accepted": 0
+      },
+      "reason": "",
+      "scenario_id": "S16_WORKER_TERMINATION",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "expired": 1,
+        "new_fencing_token": true,
+        "stale_completion_accepted": 0,
+        "stale_heartbeat_accepted": 0
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "expired": 1,
+        "new_fencing_token": true,
+        "stale_completion_accepted": 0,
+        "stale_heartbeat_accepted": 0
+      },
+      "reason": "",
+      "scenario_id": "S17_LEASE_EXPIRY_STALE_REJECTION",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "duplicate_executions": 0,
+        "jobs_preserved": 5,
+        "lost_jobs": 0,
+        "reclaimed": 2
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "duplicate_executions": 0,
+        "jobs_preserved": 5,
+        "lost_jobs": 0,
+        "reclaimed": 2
+      },
+      "reason": "",
+      "scenario_id": "S18_RESTART_RECOVERY",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "bounded_by": 3,
+        "burst_beyond_cap": 0,
+        "occurrences": 3
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "bounded_by": 3,
+        "burst_beyond_cap": 0,
+        "occurrences": 3
+      },
+      "reason": "",
+      "scenario_id": "S19_DOWNTIME_CATCHUP",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "reason": "MAX_ATTEMPTS_REACHED",
+        "requeued_after_exhaustion": 0,
+        "terminal": true
+      },
+      "family": "scheduler",
+      "match": true,
+      "observed": {
+        "reason": "MAX_ATTEMPTS_REACHED",
+        "requeued_after_exhaustion": 0,
+        "terminal": true
+      },
+      "reason": "",
+      "scenario_id": "S20_RETRY_EXHAUSTION",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "fingerprint_stable": true,
+        "new_alerts": 1,
+        "notified": 1,
+        "suppressed_duplicates": 3
+      },
+      "family": "alert",
+      "match": true,
+      "observed": {
+        "fingerprint_stable": true,
+        "new_alerts": 1,
+        "notified": 1,
+        "suppressed_duplicates": 3
+      },
+      "reason": "",
+      "scenario_id": "S21_DUPLICATE_ALERT_DELIVERY",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "recurred": 1,
+        "recurrence_linked": true,
+        "resolved": 1,
+        "security_alert_on_resolution": false,
+        "unresolved_on_unavailable": 1
+      },
+      "family": "alert",
+      "match": true,
+      "observed": {
+        "recurred": 1,
+        "recurrence_linked": true,
+        "resolved": 1,
+        "security_alert_on_resolution": 0,
+        "unresolved_on_unavailable": 1
+      },
+      "reason": "",
+      "scenario_id": "S22_RESOLUTION_RECURRENCE",
+      "status": "MEASURED"
+    },
+    {
+      "backend_cross_check": {},
+      "declared_expected": {
+        "cross_tenant_fingerprint_collision": 0,
+        "denied": 5,
+        "leaked_fields": 0
+      },
+      "family": "tenancy",
+      "match": true,
+      "observed": {
+        "cross_tenant_fingerprint_collision": 0,
+        "denied": 5,
+        "leaked_fields": 0
+      },
+      "reason": "",
+      "scenario_id": "S23_CROSS_TENANT_ATTEMPT",
+      "status": "MEASURED"
+    }
+  ],
+  "schema": "die12-controlled-monitoring-v1",
+  "seams": {
+    "alerts": {
+      "available": true,
+      "module": "core.monitoring.alerts",
+      "reason": "",
+      "symbols": {
+        "AlertCondition": "type",
+        "AlertLifecycle": "type",
+        "AlertState": "EnumType",
+        "condition_fingerprint": "function"
+      }
+    },
+    "engine": {
+      "available": true,
+      "module": "core.monitoring.engine",
+      "reason": "",
+      "symbols": {
+        "MonitoringEngine": "type"
+      }
+    },
+    "policy": {
+      "available": true,
+      "module": "core.monitoring.policy",
+      "reason": "",
+      "symbols": {
+        "AlertPolicy": "type",
+        "POLICY_RULES": "tuple"
+      }
+    },
+    "quotas": {
+      "available": true,
+      "module": "core.monitoring.quotas",
+      "reason": "",
+      "symbols": {
+        "MonitoringQuotaLimits": "type",
+        "MonitoringQuotaManager": "type",
+        "QuotaKind": "EnumType"
+      }
+    },
+    "schedule": {
+      "available": true,
+      "module": "core.monitoring.schedule",
+      "reason": "",
+      "symbols": {
+        "FixedClock": "type",
+        "MonitoringSchedule": "type",
+        "materialize": "function"
+      }
+    },
+    "scheduler": {
+      "available": true,
+      "module": "core.monitoring.scheduler",
+      "reason": "",
+      "symbols": {
+        "Job": "type",
+        "JobClaimer": "type",
+        "RetryPolicy": "type",
+        "SchedulerConfig": "type"
+      }
+    },
+    "watchlist": {
+      "available": true,
+      "module": "core.monitoring.watchlist",
+      "reason": "",
+      "symbols": {
+        "AuthorizationState": "EnumType",
+        "Lifecycle": "EnumType",
+        "POLICY_VERSION": "str",
+        "WatchlistItem": "type",
+        "WatchlistService": "type"
+      }
+    }
+  },
+  "status": "CONTROLLED"
+}

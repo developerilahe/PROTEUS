@@ -724,7 +724,7 @@ def harness():
             vite_env["PROTEUS_API_TARGET"] = backend_url
             vite_env["DISABLE_HMR"] = "true"
             vite = subprocess.Popen(
-                [str(NODE_BIN), str(VITE_BIN), "--host", "127.0.0.1", "--port", str(frontend_port), "--strictPort"],
+                [str(NODE_BIN), str(VITE_BIN), "--host", "127.0.0.1", "--port", str(frontend_port), "--strictPort", "--bypass-lock"],
                 cwd=str(ROOT / "frontend"),
                 env=vite_env,
                 stdout=subprocess.PIPE,
@@ -862,7 +862,14 @@ def test_die07c_browser_e2e(harness: Any) -> None:
 
         # 4-6. Display intelligence and verify semantics + attribution in the DOM.
         ai_tab.click()
-        card = owner_page.locator(".ai-result-card")
+        # The AI panel renders several .ai-result-card groups (visual,
+        # historical, shadow assessment). Scope to the collected-intelligence
+        # group by its own heading instead of relying on a bare class selector,
+        # which is an ambiguous strict-mode locator.
+        heading = owner_page.locator(
+            ".ai-block-title", has_text="Collected Intelligence (by source)"
+        )
+        card = owner_page.locator(".ai-result-card", has=heading)
         card.wait_for(state="visible", timeout=30000)
         result_summaries = state["api_summaries"].get("owner_results", [])
         assert result_summaries, "no successful /results response observed from the browser"
@@ -984,7 +991,10 @@ def test_die07c_browser_e2e(harness: Any) -> None:
         ai_tab = owner_page.get_by_role("tab", name="AI Analyst")
         ai_tab.wait_for(state="visible", timeout=120000)
         ai_tab.click()
-        refreshed = owner_page.locator(".ai-result-card")
+        refreshed_heading = owner_page.locator(
+            ".ai-block-title", has_text="Collected Intelligence (by source)"
+        )
+        refreshed = owner_page.locator(".ai-result-card", has=refreshed_heading)
         refreshed.wait_for(state="visible", timeout=30000)
         refreshed_text = refreshed.inner_text()
         state["timings_ms"]["refresh_persistence"] = round((time.monotonic() - t0) * 1000, 1)

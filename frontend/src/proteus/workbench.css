@@ -3692,7 +3692,11 @@
   padding: 9px 12px;
 }
 
-#proteus-workbench .ai-result-card {
+#proteus-workbench .ai-result-card,
+#proteus-workbench .ai-state-card,
+#proteus-workbench .ai-answer-card,
+#proteus-workbench .ai-citation-card,
+#proteus-workbench .ai-report-card {
   background-color: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;

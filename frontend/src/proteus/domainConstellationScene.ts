@@ -22,11 +22,9 @@ export interface DomainClusterEdgeInput {
   label?: string;
 }
 
-export type PivotKind = 'ip' | 'asn' | 'mx' | 'tls';
-
 export interface DomainPivotSelectionInfo {
   id: string;
-  kind: PivotKind;
+  kind: 'ip' | 'asn' | 'mx';
   label: string;
   sublabel: string;
   connectedDomains: string[];
@@ -34,13 +32,13 @@ export interface DomainPivotSelectionInfo {
 
 export interface DomainInspectConnectedPivot {
   id: string;
-  kind: PivotKind;
+  kind: 'ip' | 'asn' | 'mx';
   label: string;
   sublabel: string;
 }
 
 export interface DomainInspectSelectionInfo {
-  kind: 'root' | 'lookalike' | PivotKind;
+  kind: 'root' | 'lookalike' | 'ip' | 'asn' | 'mx';
   id: string;
   domain: string | null;
   pivot: DomainPivotSelectionInfo | null;
@@ -63,6 +61,13 @@ export interface DomainConstellationOptions {
   onError?: () => void;
 }
 
+export type DomainCharDiffKind = 'same' | 'changed' | 'homoglyph';
+
+export interface DomainCharDiffSegment {
+  text: string;
+  kind: DomainCharDiffKind;
+}
+
 export interface DomainConstellationHandle {
   setScanState: (brand: string, progressPct: number) => void;
   setTopology: (
@@ -75,29 +80,36 @@ export interface DomainConstellationHandle {
   selectNodeById: (id: string) => void;
   setFilterTier: (tier: 'ALL' | Tier) => void;
   setSearchQuery: (query: string) => void;
+  setViewportOffset: (offsetX: number) => void;
   resetLayout: () => void;
   zoomIn: () => void;
   zoomOut: () => void;
   dispose: () => void;
 }
 
-type NodeKind = 'root' | 'lookalike' | PivotKind;
+type NodeKind = 'root' | 'lookalike' | 'ip' | 'asn' | 'mx';
+
+interface PrecomputedDiffRun {
+  text: string;
+  kind: DomainCharDiffKind;
+  xOffset: number;
+  width: number;
+}
 
 interface GraphNode {
   id: string;
   kind: NodeKind;
   label: string;
-  displayLabel: string;
   sublabel: string;
-  scoreToken: string;
+  tagLabel: string;
+  displayLabel: string;
+  diffRuns: PrecomputedDiffRun[];
   domain: string | null;
   tier: Tier | null;
   score: number;
   radius: number;
-  labelW: number;
-  scoreW: number;
-  labelDy: number;
-  angle: number;
+  boxW: number;
+  boxH: number;
   x: number;
   y: number;
   homeX: number;
@@ -110,114 +122,204 @@ interface GraphNode {
 interface GraphEdge {
   fromId: string;
   toId: string;
-  kind: 'origin' | 'infra' | 'cluster';
+  kind: 'vector' | 'infra' | 'cluster';
   color: string;
   dashed: boolean;
   curveOffset: number;
 }
 
 const TIER_COLOR: Record<Tier, string> = {
-  CRITICAL: '#f43f5e',
-  HIGH: '#f59e0b',
-  WATCH: '#38bdf8',
+  CRITICAL: '#e2e8f0',
+  HIGH: '#cbd5e1',
+  WATCH: '#94a3b8',
   LOW: '#64748b',
 };
 
-const PIVOT_COLORS: Record<PivotKind, string> = {
-  ip: '#7dd3fc',
-  asn: '#38bdf8',
-  mx: '#f59e0b',
-  tls: '#38bdf8',
+const TIER_ORBIT: Record<Tier, number> = {
+  CRITICAL: 215,
+  HIGH: 255,
+  WATCH: 288,
+  LOW: 318,
 };
 
-const PIVOT_TAG: Record<PivotKind, string> = {
-  ip: 'IP',
-  asn: 'ASN',
-  mx: 'MX',
-  tls: 'TLS',
+const PIVOT_COLORS: Record<Exclude<NodeKind, 'root' | 'lookalike'>, string> = {
+  ip: '#94a3b8',
+  asn: '#94a3b8',
+  mx: '#64748b',
 };
 
-// Hierarchical Radial OSINT Transform Rings centered on (0, 0)
-const INNER_RING_R = 108;
-const OUTER_RING_R = 192;
-const FIELD_SPAN_W = 520;
-const FIELD_SPAN_H = 446;
-
-const FONT_NODE_LABEL = '500 11px "JetBrains Mono", monospace';
-const FONT_NODE_ROOT = '600 12px "JetBrains Mono", monospace';
-const FONT_NODE_SCORE = '700 10.5px "JetBrains Mono", monospace';
-
-// Pre-allocated scratch structs (zero per-frame allocations)
-const _pulsePt = { x: 0, y: 0 };
-const _ctrlPt = { x: 0, y: 0 };
-const _safeBounds = {
-  left: 32,
-  right: 828,
-  top: 96,
-  bottom: 510,
-  width: 796,
-  height: 414,
-  centerX: 430,
-  centerY: 303,
+const NODE_GLOW_OUTER: Record<string, string> = {
+  '#f1f5f9': 'rgba(241, 245, 249, 0.1)',
+  '#e2e8f0': 'rgba(226, 232, 240, 0.09)',
+  '#cbd5e1': 'rgba(203, 213, 225, 0.08)',
+  '#94a3b8': 'rgba(148, 163, 184, 0.07)',
+  '#64748b': 'rgba(100, 116, 139, 0.06)',
+  '#38bdf8': 'rgba(56, 189, 248, 0.14)',
 };
+
+const SCAN_PROBE_LABELS = ['PERMUTATIONS', 'DNS', 'RDAP', 'TLS', 'ASN', 'MX'] as const;
+const RING_RADII = [185, 265, 360] as const;
+
+const CONFUSABLE_MAP: Record<string, string> = {
+  '0': 'o',
+  '1': 'li',
+  '3': 'e',
+  '4': 'a',
+  '5': 's',
+  '6': 'g',
+  '7': 't',
+  '8': 'b',
+  '\u0430': 'a', // Cyrillic а
+  '\u0435': 'e', // Cyrillic е
+  '\u043e': 'o', // Cyrillic о
+  '\u0440': 'p', // Cyrillic р
+  '\u0441': 'c', // Cyrillic с
+  '\u0443': 'y', // Cyrillic у
+  '\u0445': 'x', // Cyrillic х
+  '\u0456': 'i', // Cyrillic і
+  '\u0455': 's', // Cyrillic ѕ
+  '\u0131': 'i', // Dotless ı
+};
+
+export function computeDomainCharDiff(
+  referenceBrand: string,
+  candidateDomain: string
+): DomainCharDiffSegment[] {
+  const refChars = Array.from(referenceBrand);
+  const candChars = Array.from(candidateDomain);
+  const m = refChars.length;
+  const n = candChars.length;
+
+  if (n === 0) return [];
+  if (m === 0) return [{ text: candidateDomain, kind: 'changed' }];
+
+  const cols = n + 1;
+  const dp = new Float32Array((m + 1) * cols);
+  for (let i = 1; i <= m; i++) dp[i * cols] = i;
+  for (let j = 1; j <= n; j++) dp[j] = j;
+
+  const isConfusablePair = (rc: string, cc: string): boolean => {
+    const cCode = cc.codePointAt(0) ?? 0;
+    if (cCode > 0x7f) return true;
+    const mapped = CONFUSABLE_MAP[cc.toLowerCase()];
+    if (mapped && mapped.includes(rc.toLowerCase())) return true;
+    if (cc === 'I' && rc === 'l') return true;
+    return false;
+  };
+
+  for (let i = 1; i <= m; i++) {
+    const rc = refChars[i - 1];
+    for (let j = 1; j <= n; j++) {
+      const cc = candChars[j - 1];
+      let subCost = 1.15;
+      if (rc === cc) {
+        subCost = 0;
+      } else if (isConfusablePair(rc, cc)) {
+        subCost = 0.28;
+      } else if (rc.toLowerCase() === cc.toLowerCase()) {
+        subCost = 0.25;
+      }
+      const del = dp[(i - 1) * cols + j] + 1;
+      const ins = dp[i * cols + (j - 1)] + 1;
+      const sub = dp[(i - 1) * cols + (j - 1)] + subCost;
+      dp[i * cols + j] = Math.min(del, ins, sub);
+    }
+  }
+
+  const kinds: DomainCharDiffKind[] = new Array(n).fill('changed');
+  let i = m;
+  let j = n;
+  while (j > 0) {
+    const cur = dp[i * cols + j];
+    if (i > 0) {
+      const rc = refChars[i - 1];
+      const cc = candChars[j - 1];
+      const cCode = cc.codePointAt(0) ?? 0;
+      const conf = isConfusablePair(rc, cc);
+      let subCost = 1.15;
+      if (rc === cc) subCost = 0;
+      else if (conf) subCost = 0.28;
+      else if (rc.toLowerCase() === cc.toLowerCase()) subCost = 0.25;
+
+      if (Math.abs(cur - (dp[(i - 1) * cols + (j - 1)] + subCost)) < 1e-4) {
+        if (rc === cc && cCode <= 0x7f) {
+          kinds[j - 1] = 'same';
+        } else if (conf || cCode > 0x7f) {
+          kinds[j - 1] = 'homoglyph';
+        } else {
+          kinds[j - 1] = 'changed';
+        }
+        i -= 1;
+        j -= 1;
+        continue;
+      }
+    }
+    if (i > 0 && Math.abs(cur - (dp[(i - 1) * cols + j] + 1)) < 1e-4) {
+      i -= 1;
+      continue;
+    }
+    const cc = candChars[j - 1];
+    kinds[j - 1] = (cc.codePointAt(0) ?? 0) > 0x7f ? 'homoglyph' : 'changed';
+    j -= 1;
+  }
+
+  // Flag visual 'rn' -> 'm' ligature substitution when aligned adjacent to m-removed brand
+  const lowerCand = candidateDomain.toLowerCase();
+  const lowerRef = referenceBrand.toLowerCase();
+  if (lowerRef.includes('m') && !lowerCand.includes('m') && lowerCand.includes('rn')) {
+    const rnIdx = lowerCand.indexOf('rn');
+    if (rnIdx >= 0 && rnIdx + 1 < kinds.length) {
+      kinds[rnIdx] = 'homoglyph';
+      kinds[rnIdx + 1] = 'homoglyph';
+    }
+  }
+
+  const merged: DomainCharDiffSegment[] = [];
+  for (let k = 0; k < n; k++) {
+    const ch = candChars[k];
+    const kind = kinds[k];
+    const last = merged[merged.length - 1];
+    if (last && last.kind === kind) {
+      last.text += ch;
+    } else {
+      merged.push({ text: ch, kind });
+    }
+  }
+  return merged;
+}
+
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
 
 function clamp(v: number, min: number, max: number): number {
   return v < min ? min : v > max ? max : v;
 }
 
-function truncateEntityLabel(raw: string, maxChars = 19): string {
-  if (raw.length <= maxChars) return raw;
-  return `${raw.slice(0, maxChars - 1)}…`;
+function truncateLabel(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  return `${text.slice(0, maxLen - 1)}…`;
 }
 
-function isPivotKind(kind: NodeKind): kind is PivotKind {
+function isPivotKind(kind: NodeKind): kind is Exclude<NodeKind, 'root' | 'lookalike'> {
   return kind !== 'root' && kind !== 'lookalike';
 }
 
-function drawDiamond(
-  context: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  r: number
-): void {
-  context.beginPath();
-  context.moveTo(cx, cy - r);
-  context.lineTo(cx + r, cy);
-  context.lineTo(cx, cy + r);
-  context.lineTo(cx - r, cy);
-  context.closePath();
-}
-
-function evalQuadraticAt(
-  p0x: number,
-  p0y: number,
-  cx: number,
-  cy: number,
-  p1x: number,
-  p1y: number,
-  t: number,
-  out: { x: number; y: number }
-): void {
-  const mt = 1 - t;
-  out.x = mt * mt * p0x + 2 * mt * t * cx + t * t * p1x;
-  out.y = mt * mt * p0y + 2 * mt * t * cy + t * t * p1y;
-}
-
-function computeQuadraticControl(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  offset: number,
-  out: { x: number; y: number }
-): void {
-  const mx = (x1 + x2) * 0.5;
-  const my = (y1 + y2) * 0.5;
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  out.x = mx + (-dy / len) * offset;
-  out.y = my + (dx / len) * offset;
+// Keep nodes away from the narrow downward sector under the root icon where the root label sits
+function steerClearOfRootLabelSector(angle: number): number {
+  const twoPi = Math.PI * 2;
+  const norm = ((angle % twoPi) + twoPi) % twoPi;
+  const down = Math.PI * 0.5;
+  const clearance = 0.34;
+  if (Math.abs(norm - down) < clearance) {
+    return norm >= down ? down + clearance : down - clearance;
+  }
+  return angle;
 }
 
 export function createDomainConstellationScene(
@@ -250,27 +352,6 @@ export function createDomainConstellationScene(
   let height = Math.max(container.clientHeight || 540, 360);
   let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-  const updateSafeBounds = () => {
-    if (width >= 1040) {
-      const hudColW = clamp(width * 0.19, 228, 276);
-      const hudEdge = clamp(width * 0.03, 22, 44);
-      const gutter = 48;
-      _safeBounds.left = hudEdge + hudColW + gutter;
-      _safeBounds.right = width - hudEdge - hudColW - gutter;
-      _safeBounds.top = 96;
-      _safeBounds.bottom = height - 36;
-    } else {
-      _safeBounds.left = 26;
-      _safeBounds.right = width - 26;
-      _safeBounds.top = 88;
-      _safeBounds.bottom = height - 26;
-    }
-    _safeBounds.width = Math.max(240, _safeBounds.right - _safeBounds.left);
-    _safeBounds.height = Math.max(240, _safeBounds.bottom - _safeBounds.top);
-    _safeBounds.centerX = (_safeBounds.left + _safeBounds.right) * 0.5;
-    _safeBounds.centerY = (_safeBounds.top + _safeBounds.bottom) * 0.5;
-  };
-
   const resizeCanvas = () => {
     width = Math.max(container.clientWidth || 860, 320);
     height = Math.max(container.clientHeight || 540, 360);
@@ -278,10 +359,10 @@ export function createDomainConstellationScene(
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    updateSafeBounds();
   };
   resizeCanvas();
 
+  // Scene & interaction state
   let mode: 'scanning' | 'topology' = options.mode;
   let brand = options.brand;
   let scanProgressPct = options.scanProgressPct ?? 18;
@@ -291,14 +372,18 @@ export function createDomainConstellationScene(
   let selectedNodeId: string | null = options.selectedDomain ?? null;
   let hoveredNodeId: string | null = null;
 
+  // Pan, Stage-2 split viewport shift & zoom camera state (smoothly damped)
   let panX = 0;
   let panY = 0;
   let targetPanX = 0;
   let targetPanY = 0;
+  let viewportShiftX = 0;
+  let targetViewportShiftX = 0;
   let zoom = 1;
   let targetZoom = 1;
   let resettingLayout = false;
 
+  // Graph structures
   let nodes: GraphNode[] = [];
   let edges: GraphEdge[] = [];
   const nodeById = new Map<string, GraphNode>();
@@ -306,15 +391,15 @@ export function createDomainConstellationScene(
   const activeBranchNodes = new Set<string>();
   const activeBranchEdges = new Set<number>();
 
-  // Cached ambient gradients (zero per-frame allocations)
+  // Cached hero-matched backdrop gradient (zero per-frame allocations in steady state)
   let cachedBgCyan: CanvasGradient | null = null;
-  let cachedBgAmber: CanvasGradient | null = null;
   let cachedBgW = 0;
   let cachedBgH = 0;
   let cachedBgCx = Number.NaN;
   let cachedBgCy = Number.NaN;
   let cachedBgScale = Number.NaN;
 
+  // Pointer state
   let dragMode: 'none' | 'node' | 'pan' = 'none';
   let draggedNodeId: string | null = null;
   let dragStartScreenX = 0;
@@ -325,6 +410,7 @@ export function createDomainConstellationScene(
   let dragStartPanY = 0;
   let dragMoved = false;
 
+  // Frame loop control
   let disposed = false;
   let isVisible = true;
   let rafId: number | null = null;
@@ -332,16 +418,18 @@ export function createDomainConstellationScene(
   let lastFrameMs = 0;
 
   const computeScaleForZoom = (zVal: number) => {
-    const scaleX = Math.max(0.45, (_safeBounds.width - 28) / FIELD_SPAN_W);
-    const scaleY = Math.max(0.45, (_safeBounds.height - 24) / FIELD_SPAN_H);
-    return clamp(Math.min(scaleX, scaleY), 0.5, 1.18) * zVal;
+    const safeSplitW = width - Math.abs(viewportShiftX * 2);
+    const safeCenterW = safeSplitW >= 360 ? safeSplitW : width;
+    const baseSpan = Math.min(safeCenterW / 960, height / 840);
+    return clamp(baseSpan, 0.54, 1.12) * zVal;
   };
 
   const getScaleFactor = () => computeScaleForZoom(zoom);
-  const worldToScreenX = (wx: number) => _safeBounds.centerX + panX + wx * getScaleFactor();
-  const worldToScreenY = (wy: number) => _safeBounds.centerY + panY + wy * getScaleFactor();
-  const screenToWorldX = (sx: number) => (sx - _safeBounds.centerX - panX) / getScaleFactor();
-  const screenToWorldY = (sy: number) => (sy - _safeBounds.centerY - panY) / getScaleFactor();
+
+  const worldToScreenX = (wx: number) => width * 0.5 + viewportShiftX + panX + wx * getScaleFactor();
+  const worldToScreenY = (wy: number) => height * 0.5 + panY + wy * getScaleFactor();
+  const screenToWorldX = (sx: number) => (sx - width * 0.5 - viewportShiftX - panX) / getScaleFactor();
+  const screenToWorldY = (sy: number) => (sy - height * 0.5 - panY) / getScaleFactor();
 
   const recomputeHighlights = () => {
     activeBranchNodes.clear();
@@ -352,6 +440,7 @@ export function createDomainConstellationScene(
 
     const focusNode = nodeById.get(focusId)!;
     activeBranchNodes.add(focusId);
+    activeBranchNodes.add('__root__');
 
     if (focusNode.kind === 'root') {
       for (const n of nodes) activeBranchNodes.add(n.id);
@@ -360,7 +449,6 @@ export function createDomainConstellationScene(
     }
 
     if (focusNode.kind === 'lookalike') {
-      activeBranchNodes.add('__root__');
       const firstHop = adjacency.get(focusId);
       if (firstHop) {
         for (const nbrId of firstHop) {
@@ -391,12 +479,9 @@ export function createDomainConstellationScene(
               for (const domId of ipNeighbors) {
                 if (nodeById.get(domId)?.kind === 'lookalike') {
                   activeBranchNodes.add(domId);
-                  activeBranchNodes.add('__root__');
                 }
               }
             }
-          } else if (nbr?.kind === 'lookalike') {
-            activeBranchNodes.add('__root__');
           }
         }
       }
@@ -406,9 +491,10 @@ export function createDomainConstellationScene(
       const e = edges[i];
       if (activeBranchNodes.has(e.fromId) && activeBranchNodes.has(e.toId)) {
         if (
+          e.fromId === '__root__' ||
           e.fromId === focusId ||
           e.toId === focusId ||
-          e.kind !== 'origin' ||
+          e.kind === 'cluster' ||
           focusNode.kind === 'lookalike' ||
           isPivotKind(focusNode.kind)
         ) {
@@ -433,9 +519,7 @@ export function createDomainConstellationScene(
     const addEdge = (edge: GraphEdge) => {
       const duplicate = edges.some(
         (existing) =>
-          (existing.fromId === edge.fromId &&
-            existing.toId === edge.toId &&
-            existing.kind === edge.kind) ||
+          (existing.fromId === edge.fromId && existing.toId === edge.toId && existing.kind === edge.kind) ||
           (edge.kind === 'cluster' &&
             existing.fromId === edge.toId &&
             existing.toId === edge.fromId &&
@@ -449,118 +533,82 @@ export function createDomainConstellationScene(
       adjacency.get(edge.toId)!.add(edge.fromId);
     };
 
-    const measureLabel = (
-      kind: NodeKind,
-      displayLabel: string,
-      scoreToken: string
-    ): { labelW: number; scoreW: number } => {
-      ctx.font = kind === 'root' ? FONT_NODE_ROOT : FONT_NODE_LABEL;
-      const labelW = ctx.measureText(displayLabel).width;
-      ctx.font = FONT_NODE_SCORE;
-      const scoreW = scoreToken ? ctx.measureText(scoreToken).width : 0;
-      return { labelW, scoreW };
-    };
+    ctx.font = '700 15.5px "JetBrains Mono", monospace';
+    const rootDisplay = truncateLabel(nextBrand, 24);
+    const rootW = clamp(ctx.measureText(rootDisplay).width + 58, 188, 310);
 
-    // 1. Center Hub: Root Target Brand Anchor at (0, 0)
-    const rootDisplayLabel = truncateEntityLabel(nextBrand, 20);
-    const rootMetrics = measureLabel('root', rootDisplayLabel, '');
     const rootNode: GraphNode = {
       id: '__root__',
       kind: 'root',
       label: nextBrand,
-      displayLabel: rootDisplayLabel,
       sublabel: '',
-      scoreToken: '',
+      tagLabel: '',
+      displayLabel: rootDisplay,
+      diffRuns: [{ text: rootDisplay, kind: 'same', xOffset: 0, width: ctx.measureText(rootDisplay).width }],
       domain: null,
       tier: null,
       score: 100,
-      radius: 10.5,
-      labelW: rootMetrics.labelW,
-      scoreW: 0,
-      labelDy: 24,
-      angle: 0,
+      radius: 30,
+      boxW: rootW,
+      boxH: 52,
       x: 0,
       y: 0,
       homeX: 0,
       homeY: 0,
       pinned: false,
-      color: '#38bdf8',
+      color: '#f1f5f9',
       connectedDomains: inputNodes.map((n) => n.domain),
     };
     nodes.push(rootNode);
     nodeById.set(rootNode.id, rootNode);
 
-    // 2. Inner Ring: Lookalike & Candidate Domains grouped by shared cluster for non-crossing branches
-    const limitedDomains = inputNodes.slice(0, 6);
+    const limitedDomains = inputNodes.slice(0, 8);
+    const baseAngleOffset = -Math.PI * 0.72;
 
-    const clusterKeyFor = (item: DomainConstellationNodeInput): string => {
-      if (item.ip) return `ip:${item.ip}`;
-      if (item.asn) return `asn:${item.asn}`;
-      return `solo:${item.domain}`;
-    };
+    // 1. Place Larger, Cleaner Lookalike Entity Nodes radially around the Root Target
+    const lookalikeAngles = new Map<string, number>();
+    limitedDomains.forEach((item, idx) => {
+      const count = Math.max(limitedDomains.length, 1);
+      const jitter = ((hashString(item.domain) % 100) / 100 - 0.5) * 0.08;
+      const rawAngle = baseAngleOffset + (idx / count) * Math.PI * 2 + jitter;
+      const angle = steerClearOfRootLabelSector(rawAngle);
+      const orbit = TIER_ORBIT[item.tier] ?? 265;
+      const hx = Math.cos(angle) * orbit;
+      const hy = Math.sin(angle) * orbit;
+      lookalikeAngles.set(item.domain, angle);
 
-    const groups = new Map<string, DomainConstellationNodeInput[]>();
-    for (const item of limitedDomains) {
-      const k = clusterKeyFor(item);
-      let list = groups.get(k);
-      if (!list) {
-        list = [];
-        groups.set(k, list);
+      const displayDomain = truncateLabel(item.domain, 24);
+      ctx.font = '700 14px "JetBrains Mono", monospace';
+      const rawRuns = computeDomainCharDiff(nextBrand, displayDomain);
+      const diffRuns: PrecomputedDiffRun[] = [];
+      let cursorX = 0;
+      for (const seg of rawRuns) {
+        const w = ctx.measureText(seg.text).width;
+        diffRuns.push({ text: seg.text, kind: seg.kind, xOffset: cursorX, width: w });
+        cursorX += w;
       }
-      list.push(item);
-    }
-
-    const sortedClusters = Array.from(groups.entries()).sort((a, b) => {
-      const maxA = Math.max(...a[1].map((n) => n.score));
-      const maxB = Math.max(...b[1].map((n) => n.score));
-      return maxB - maxA;
-    });
-
-    const orderedItems: DomainConstellationNodeInput[] = [];
-    for (const [, members] of sortedClusters) {
-      members.sort((a, b) => b.score - a.score);
-      for (const m of members) orderedItems.push(m);
-    }
-
-    // Balanced radial angles avoiding exact vertical ±90deg axis so labels never collide with hub label
-    const count = orderedItems.length;
-    const startAngle = -Math.PI * 0.72;
-    orderedItems.forEach((item, idx) => {
-      const angle =
-        count <= 1
-          ? -Math.PI * 0.5
-          : startAngle + (idx / count) * Math.PI * 2;
-      const rRing = INNER_RING_R + (idx % 2 === 0 ? -4 : 10);
-      const hx = Math.cos(angle) * rRing;
-      const hy = Math.sin(angle) * rRing;
-
-      const tierColor = TIER_COLOR[item.tier];
-      const displayLabel = truncateEntityLabel(item.domain, 18);
-      const scoreToken = ` ${Math.round(item.score)}`;
-      const metrics = measureLabel('lookalike', displayLabel, scoreToken);
-      const radius = item.tier === 'CRITICAL' ? 8.2 : item.tier === 'HIGH' ? 7.2 : 6.2;
+      const boxW = clamp(cursorX + 84, 200, 320);
 
       const node: GraphNode = {
         id: item.domain,
         kind: 'lookalike',
         label: item.domain,
-        displayLabel,
         sublabel: '',
-        scoreToken,
+        tagLabel: String(item.score),
+        displayLabel: displayDomain,
+        diffRuns,
         domain: item.domain,
         tier: item.tier,
         score: item.score,
-        radius,
-        labelW: metrics.labelW,
-        scoreW: metrics.scoreW,
-        labelDy: Math.sin(angle) < -0.5 ? -(radius + 14) : radius + 15,
-        angle,
+        radius: 26,
+        boxW,
+        boxH: 48,
         x: hx,
         y: hy,
         homeX: hx,
         homeY: hy,
         pinned: false,
-        color: tierColor,
+        color: TIER_COLOR[item.tier],
         connectedDomains: [item.domain],
       };
       nodes.push(node);
@@ -569,17 +617,17 @@ export function createDomainConstellationScene(
       addEdge({
         fromId: '__root__',
         toId: node.id,
-        kind: 'origin',
-        color: tierColor,
-        dashed: false,
-        curveOffset: (idx % 2 === 0 ? 1 : -1) * 14,
+        kind: 'vector',
+        color: TIER_COLOR[item.tier],
+        dashed: item.tier === 'LOW',
+        curveOffset: (idx % 2 === 0 ? 1 : -1) * 16,
       });
     });
 
-    // 3. Outer Tier: Linked Infrastructure & Record Entities (IP, ASN, MX, TLS)
+    // 2. Direct & Shared Primary Pivot Nodes ONLY (IP, shared ASN, active MX — zero unlabelled peripheral clutter)
     interface PivotAccumulator {
       id: string;
-      kind: PivotKind;
+      kind: Exclude<NodeKind, 'root' | 'lookalike'>;
       label: string;
       sublabel: string;
       linkedIds: string[];
@@ -591,12 +639,12 @@ export function createDomainConstellationScene(
     const pivotAccum = new Map<string, PivotAccumulator>();
     const registerPivot = (
       id: string,
-      kind: PivotKind,
+      kind: Exclude<NodeKind, 'root' | 'lookalike'>,
       label: string,
       sublabel: string,
       sourceId: string,
       domainName: string,
-      srcAngle: number,
+      angle: number,
       priority: number
     ) => {
       let acc = pivotAccum.get(id);
@@ -615,13 +663,12 @@ export function createDomainConstellationScene(
       }
       if (!acc.linkedIds.includes(sourceId)) acc.linkedIds.push(sourceId);
       if (!acc.connectedDomains.includes(domainName)) acc.connectedDomains.push(domainName);
-      acc.angles.push(srcAngle);
+      acc.angles.push(angle);
       acc.priority = Math.max(acc.priority, priority);
     };
 
-    orderedItems.forEach((item) => {
-      const domNode = nodeById.get(item.domain);
-      const domAngle = domNode ? domNode.angle : 0;
+    limitedDomains.forEach((item, idx) => {
+      const domAngle = lookalikeAngles.get(item.domain) ?? (idx / 6) * Math.PI * 2;
       const ipId = item.ip ? `ip:${item.ip}` : null;
 
       if (ipId && item.ip && (item.tier === 'CRITICAL' || item.tier === 'HIGH' || item.tier === 'WATCH')) {
@@ -632,8 +679,8 @@ export function createDomainConstellationScene(
           item.country ? `HOST IP · ${item.country}` : 'HOST IP',
           item.domain,
           item.domain,
-          domAngle,
-          item.score + 24
+          domAngle - 0.12,
+          item.score + 20
         );
       }
 
@@ -647,8 +694,8 @@ export function createDomainConstellationScene(
           item.asnOrg ? item.asnOrg : 'BGP ASN',
           sourceId,
           item.domain,
-          domAngle,
-          item.score + 20
+          domAngle + 0.12,
+          item.score + 16
         );
       }
 
@@ -657,28 +704,16 @@ export function createDomainConstellationScene(
           `mx:${item.domain}`,
           'mx',
           `mail.${item.domain}`,
-          'MX RECORD',
+          'MX ROUTE',
           item.domain,
           item.domain,
-          domAngle,
-          item.score + 16
-        );
-      }
-
-      if (item.tlsIssuer && item.tier === 'CRITICAL') {
-        registerPivot(
-          `tls:${item.tlsIssuer}`,
-          'tls',
-          item.tlsIssuer,
-          'TLS ISSUER',
-          item.domain,
-          item.domain,
-          domAngle,
+          domAngle + 0.22,
           item.score + 12
         );
       }
     });
 
+    // Retain shared pivots (linked to >= 2 domains) plus primary critical/high IP/ASN/MX pivots (max 6 pivots)
     const selectedPivots = Array.from(pivotAccum.values())
       .filter((p) => p.connectedDomains.length >= 2 || p.priority >= 96)
       .sort((a, b) => {
@@ -688,60 +723,44 @@ export function createDomainConstellationScene(
       })
       .slice(0, 6);
 
-    // Track per-sector fan offsets so multiple pivots on one lookalike branch cleanly outward
-    const kindFanOffset: Record<PivotKind, number> = {
-      ip: 0,
-      asn: 0.24,
-      mx: -0.26,
-      tls: 0.34,
-    };
-
     selectedPivots.forEach((p, idx) => {
-      // Mean circular angle of connected sources
       let sumCos = 0;
       let sumSin = 0;
       for (const a of p.angles) {
         sumCos += Math.cos(a);
         sumSin += Math.sin(a);
       }
-      const baseAngle = Math.atan2(sumSin, sumCos);
-      const fanDelta =
-        p.connectedDomains.length >= 2 && p.kind === 'ip'
-          ? 0
-          : kindFanOffset[p.kind] + ((idx % 2 === 0 ? 1 : -1) * 0.06);
-      const angle = baseAngle + fanDelta;
+      const rawMeanAngle = Math.atan2(sumSin, sumCos) + (p.kind === 'asn' ? 0.14 : -0.1);
+      const meanAngle = steerClearOfRootLabelSector(rawMeanAngle);
+      const ringRadius = p.kind === 'asn' ? 410 : 370;
+      const hx = Math.cos(meanAngle) * ringRadius;
+      const hy = Math.sin(meanAngle) * ringRadius;
 
-      const rOuter = p.kind === 'asn' ? OUTER_RING_R + 14 : OUTER_RING_R - 4;
-      const hx = Math.cos(angle) * rOuter;
-      const hy = Math.sin(angle) * rOuter;
-
-      const pivotColor = PIVOT_COLORS[p.kind];
-      const displayLabel = truncateEntityLabel(p.label, 18);
-      const scoreToken = ` ${PIVOT_TAG[p.kind]}`;
-      const metrics = measureLabel(p.kind, displayLabel, scoreToken);
-      const radius = 6.2;
+      const displayPivot = truncateLabel(p.label, 22);
+      ctx.font = '600 12.5px "JetBrains Mono", monospace';
+      const pivW = ctx.measureText(displayPivot).width;
+      const boxW = clamp(pivW + 84, 168, 280);
 
       const pivotNode: GraphNode = {
         id: p.id,
         kind: p.kind,
         label: p.label,
-        displayLabel,
         sublabel: p.sublabel,
-        scoreToken,
+        tagLabel: p.kind.toUpperCase(),
+        displayLabel: displayPivot,
+        diffRuns: [],
         domain: null,
         tier: null,
         score: p.connectedDomains.length,
-        radius,
-        labelW: metrics.labelW,
-        scoreW: metrics.scoreW,
-        labelDy: Math.sin(angle) < -0.5 ? -(radius + 14) : radius + 15,
-        angle,
+        radius: 18,
+        boxW,
+        boxH: 38,
         x: hx,
         y: hy,
         homeX: hx,
         homeY: hy,
         pinned: false,
-        color: pivotColor,
+        color: PIVOT_COLORS[p.kind],
         connectedDomains: p.connectedDomains,
       };
       nodes.push(pivotNode);
@@ -753,14 +772,15 @@ export function createDomainConstellationScene(
             fromId: srcId,
             toId: p.id,
             kind: 'infra',
-            color: pivotColor,
-            dashed: p.kind === 'asn' || p.kind === 'tls',
-            curveOffset: (idx % 2 === 0 ? 1 : -1) * 10,
+            color: PIVOT_COLORS[p.kind],
+            dashed: p.kind !== 'ip',
+            curveOffset: idx % 2 === 0 ? 12 : -12,
           });
         }
       }
     });
 
+    // If an ASN pivot's IP parent wasn't selected, link ASN directly to its connected lookalike domains
     for (const p of selectedPivots) {
       if (p.kind === 'asn') {
         for (const dom of p.connectedDomains) {
@@ -772,7 +792,7 @@ export function createDomainConstellationScene(
               fromId: dom,
               toId: p.id,
               kind: 'infra',
-              color: PIVOT_COLORS.asn,
+              color: PIVOT_COLORS[p.kind],
               dashed: true,
               curveOffset: 12,
             });
@@ -781,65 +801,57 @@ export function createDomainConstellationScene(
       }
     }
 
-    // 4. Cluster Peer Edges between domains sharing edge infrastructure
+    // 3. Shared cluster edges between lookalike domains
     for (const cEdge of clusterEdges) {
       if (nodeById.has(cEdge.from) && nodeById.has(cEdge.to)) {
         addEdge({
           fromId: cEdge.from,
           toId: cEdge.to,
           kind: 'cluster',
-          color: '#f43f5e',
-          dashed: false,
-          curveOffset: 16,
+          color: '#94a3b8',
+          dashed: true,
+          curveOffset: 30,
         });
       }
     }
 
-    // 5. Deterministic 2D Label + Hub Clearance Pass (zero overlapping labels)
-    const getBoxW = (n: GraphNode) => Math.max(76, n.labelW + n.scoreW + 20);
+    // 4. Deterministic entity bounding-box separation (zero node overlaps or tangled crossings)
     for (let iter = 0; iter < 72; iter++) {
       for (let i = 1; i < nodes.length; i++) {
         const a = nodes[i];
-        const aW = getBoxW(a);
-
-        // Keep every node and label clear of the center hub
-        const hubDx = a.homeX;
-        const hubDy = a.homeY - 6;
-        const minHubDist = a.kind === 'lookalike' ? 88 : 148;
-        const distToHub = Math.hypot(hubDx, hubDy) || 1;
-        if (distToHub < minHubDist) {
-          const push = (minHubDist - distToHub) * 0.45;
-          a.homeX += (hubDx / distToHub) * push;
-          a.homeY += (hubDy / distToHub) * push;
+        // Keep root entity box generously clear
+        const rDx = a.homeX;
+        const rDy = a.homeY;
+        const rMinX = (rootNode.boxW + a.boxW) * 0.5 + 54;
+        const rMinY = (rootNode.boxH + a.boxH) * 0.5 + 48;
+        if (Math.abs(rDx) < rMinX && Math.abs(rDy) < rMinY) {
+          const pushSignX = rDx >= 0 ? 1 : -1;
+          const pushSignY = rDy >= 0 ? 1 : -1;
+          a.homeX += pushSignX * 16;
+          a.homeY += pushSignY * 16;
         }
-
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j];
-          const bW = getBoxW(b);
           const dx = b.homeX - a.homeX;
           const dy = b.homeY - a.homeY;
-          const needX = Math.min(168, (aW + bW) * 0.54);
-          const needY = 40;
-          const overlapX = needX - Math.abs(dx);
-          const overlapY = needY - Math.abs(dy);
-
-          if (overlapX > 0 && overlapY > 0) {
-            const signX = dx === 0 ? (i % 2 === 0 ? 1 : -1) : Math.sign(dx);
-            const signY = dy === 0 ? (j % 2 === 0 ? 1 : -1) : Math.sign(dy);
-            a.homeX -= overlapX * 0.28 * signX;
-            b.homeX += overlapX * 0.28 * signX;
-            a.homeY -= Math.min(4, overlapY * 0.25) * signY;
-            b.homeY += Math.min(4, overlapY * 0.25) * signY;
+          const minDx = (a.boxW + b.boxW) * 0.5 + 34;
+          const minDy = (a.boxH + b.boxH) * 0.5 + 28;
+          const ox = minDx - Math.abs(dx);
+          const oy = minDy - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            if (ox < oy) {
+              const shift = (dx >= 0 ? 1 : -1) * ox * 0.36;
+              a.homeX -= shift;
+              b.homeX += shift;
+            } else {
+              const shift = (dy >= 0 ? 1 : -1) * oy * 0.36;
+              a.homeY -= shift;
+              b.homeY += shift;
+            }
           }
         }
-
-        // Constrain gently within the elliptical safe field
-        a.homeX = clamp(a.homeX, -214, 214);
-        a.homeY = clamp(a.homeY, -196, 196);
-        a.labelDy = a.homeY < -118 ? -(a.radius + 14) : a.radius + 15;
       }
     }
-
     for (const n of nodes) {
       n.x = n.homeX;
       n.y = n.homeY;
@@ -847,8 +859,8 @@ export function createDomainConstellationScene(
 
     if (preferredSelected && nodeById.has(preferredSelected)) {
       selectedNodeId = preferredSelected;
-    } else if (orderedItems[0]) {
-      selectedNodeId = orderedItems[0].domain;
+    } else if (limitedDomains[0]) {
+      selectedNodeId = limitedDomains[0].domain;
     } else {
       selectedNodeId = '__root__';
     }
@@ -870,33 +882,60 @@ export function createDomainConstellationScene(
   const getDisplayWorldY = (n: GraphNode) =>
     n.pinned || topologyReveal >= 0.999 ? n.y : n.y * topologyReveal;
 
-  const getClampedLabelStartX = (n: GraphNode, sx: number) => {
-    const totalW = n.labelW + n.scoreW;
-    return clamp(sx - totalW * 0.5, _safeBounds.left + 8, _safeBounds.right - 8 - totalW);
-  };
-
   const hitTestNode = (sx: number, sy: number): GraphNode | null => {
+    const scale = getScaleFactor();
     for (let i = nodes.length - 1; i >= 0; i--) {
       const n = nodes[i];
       if (filterTier !== 'ALL' && n.kind === 'lookalike' && n.tier !== filterTier) continue;
       const nx = worldToScreenX(getDisplayWorldX(n));
       const ny = worldToScreenY(getDisplayWorldY(n));
-      const distSq = (sx - nx) * (sx - nx) + (sy - ny) * (sy - ny);
-      if (distSq <= 289) return n;
-
-      const totalW = n.labelW + n.scoreW;
-      const startX = getClampedLabelStartX(n, nx);
-      const ly = ny + n.labelDy;
-      if (
-        sx >= startX - 8 &&
-        sx <= startX + totalW + 8 &&
-        sy >= ly - 11 &&
-        sy <= ly + 11
-      ) {
+      const halfW = n.boxW * scale * 0.5 + 6;
+      const halfH = n.boxH * scale * 0.5 + 6;
+      if (Math.abs(sx - nx) <= halfW && Math.abs(sy - ny) <= halfH) {
         return n;
       }
     }
     return null;
+  };
+
+  // Chamfered architectural obsidian card path (Maltego / Linear entity aesthetic)
+  const traceChamferBoxPath = (cxPos: number, cyPos: number, halfW: number, halfH: number, cut: number) => {
+    const c = Math.min(cut, halfW * 0.35, halfH * 0.45);
+    ctx.beginPath();
+    ctx.moveTo(cxPos - halfW + c, cyPos - halfH);
+    ctx.lineTo(cxPos + halfW, cyPos - halfH);
+    ctx.lineTo(cxPos + halfW, cyPos + halfH - c);
+    ctx.lineTo(cxPos + halfW - c, cyPos + halfH);
+    ctx.lineTo(cxPos - halfW, cyPos + halfH);
+    ctx.lineTo(cxPos - halfW, cyPos - halfH + c);
+    ctx.closePath();
+  };
+
+  // Pre-allocated scratch port coordinates (zero allocations inside renderFrame)
+  let _portAx = 0;
+  let _portAy = 0;
+  let _portBx = 0;
+  let _portBy = 0;
+  const computeEdgePorts = (
+    ax: number,
+    ay: number,
+    aHalfW: number,
+    aHalfH: number,
+    bx: number,
+    by: number,
+    bHalfW: number,
+    bHalfH: number
+  ) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const adx = Math.abs(dx) || 0.001;
+    const ady = Math.abs(dy) || 0.001;
+    const tA = Math.min((aHalfW + 3) / adx, (aHalfH + 3) / ady);
+    const tB = Math.min((bHalfW + 6) / adx, (bHalfH + 6) / ady);
+    _portAx = ax + dx * Math.min(0.45, tA);
+    _portAy = ay + dy * Math.min(0.45, tA);
+    _portBx = bx - dx * Math.min(0.45, tB);
+    _portBy = by - dy * Math.min(0.45, tB);
   };
 
   const renderFrame = (dtSec: number) => {
@@ -905,13 +944,14 @@ export function createDomainConstellationScene(
     const damp = prefersReducedMotion ? 1 : Math.min(1, dtSec * 10);
     panX += (targetPanX - panX) * damp;
     panY += (targetPanY - panY) * damp;
+    viewportShiftX += (targetViewportShiftX - viewportShiftX) * damp;
     zoom += (targetZoom - zoom) * damp;
 
     if (mode === 'scanning') {
       const pctDamp = prefersReducedMotion ? 1 : Math.min(1, dtSec * 8.5);
       displayScanPct += (scanProgressPct - displayScanPct) * pctDamp;
     } else if (topologyReveal < 1) {
-      const revealDamp = prefersReducedMotion ? 1 : 1 - Math.exp(-5.4 * dtSec);
+      const revealDamp = prefersReducedMotion ? 1 : 1 - Math.exp(-5.8 * dtSec);
       topologyReveal += (1 - topologyReveal) * revealDamp;
       if (topologyReveal > 0.996) topologyReveal = 1;
     }
@@ -924,11 +964,7 @@ export function createDomainConstellationScene(
         const delta = Math.abs(n.homeX - n.x) + Math.abs(n.homeY - n.y);
         if (delta > maxDelta) maxDelta = delta;
       }
-      if (
-        maxDelta < 0.25 &&
-        Math.abs(targetPanX - panX) < 0.25 &&
-        Math.abs(targetZoom - zoom) < 0.002
-      ) {
+      if (maxDelta < 0.25 && Math.abs(targetPanX - panX) < 0.25 && Math.abs(targetZoom - zoom) < 0.002) {
         for (const n of nodes) {
           n.x = n.homeX;
           n.y = n.homeY;
@@ -942,34 +978,24 @@ export function createDomainConstellationScene(
     const cy = worldToScreenY(0);
     const scale = getScaleFactor();
 
-    // 1. Dark Obsidian Stage (#07080A) + Soft Radial Sky-Cyan & Amber Volumetric Glow
-    ctx.fillStyle = '#07080A';
+    // 1. Monochrome Obsidian Background (#090B0E) + Restrained Radial Sky-Cyan Depth
+    ctx.fillStyle = '#090B0E';
     ctx.fillRect(0, 0, width, height);
 
     if (
       !cachedBgCyan ||
-      !cachedBgAmber ||
       cachedBgW !== width ||
       cachedBgH !== height ||
-      Math.abs(cachedBgCx - cx) > 0.5 ||
-      Math.abs(cachedBgCy - cy) > 0.5 ||
-      Math.abs(cachedBgScale - scale) > 0.004
+      Math.abs(cachedBgCx - cx) > 1.2 ||
+      Math.abs(cachedBgCy - cy) > 1.2 ||
+      Math.abs(cachedBgScale - scale) > 0.01
     ) {
-      const cyanR = Math.max(width, height) * 0.45;
-      const gCyan = ctx.createRadialGradient(cx, cy, 10 * scale, cx, cy, cyanR);
-      gCyan.addColorStop(0, 'rgba(56, 189, 248, 0.095)');
-      gCyan.addColorStop(0.42, 'rgba(12, 24, 36, 0.24)');
-      gCyan.addColorStop(1, 'rgba(7, 8, 10, 0)');
+      const cyanR = Math.max(width, height) * 0.52;
+      const gCyan = ctx.createRadialGradient(cx, cy, 12 * scale, cx, cy, cyanR);
+      gCyan.addColorStop(0, 'rgba(56, 189, 248, 0.065)');
+      gCyan.addColorStop(0.42, 'rgba(16, 19, 24, 0.25)');
+      gCyan.addColorStop(1, 'rgba(9, 11, 14, 0)');
       cachedBgCyan = gCyan;
-
-      const ax = _safeBounds.centerX + _safeBounds.width * 0.24;
-      const ay = _safeBounds.centerY + _safeBounds.height * 0.26;
-      const amberR = Math.max(width, height) * 0.34;
-      const gAmber = ctx.createRadialGradient(ax, ay, 8, ax, ay, amberR);
-      gAmber.addColorStop(0, 'rgba(245, 158, 11, 0.04)');
-      gAmber.addColorStop(0.55, 'rgba(245, 158, 11, 0.012)');
-      gAmber.addColorStop(1, 'rgba(7, 8, 10, 0)');
-      cachedBgAmber = gAmber;
 
       cachedBgW = width;
       cachedBgH = height;
@@ -980,104 +1006,116 @@ export function createDomainConstellationScene(
 
     ctx.fillStyle = cachedBgCyan;
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = cachedBgAmber;
-    ctx.fillRect(0, 0, width, height);
 
-    // Subtle concentric Maltego transform ring guides around Center Hub
-    ctx.save();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
-    ctx.lineWidth = 1;
+    // Subtle architectural concentric orbit rings & crosshair axes
+    for (let rIdx = 0; rIdx < RING_RADII.length; rIdx++) {
+      ctx.strokeStyle =
+        rIdx === 1 ? 'rgba(56, 189, 248, 0.08)' : 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, RING_RADII[rIdx] * scale, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
     ctx.beginPath();
-    ctx.arc(cx, cy, INNER_RING_R * scale, 0, Math.PI * 2);
+    ctx.moveTo(cx - 380 * scale, cy);
+    ctx.lineTo(cx + 380 * scale, cy);
+    ctx.moveTo(cx, cy - 380 * scale);
+    ctx.lineTo(cx, cy + 380 * scale);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
-    ctx.setLineDash([3, 7]);
-    ctx.beginPath();
-    ctx.arc(cx, cy, OUTER_RING_R * scale, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-
-    // 2. Scanning Mode: Progressive Radial Transform Discovery Sweep
+    // 2. Kinetic Scanning Telemetry Mode (when scanning is in progress)
     if (mode === 'scanning') {
       const pct = clamp(displayScanPct, 5, 100) / 100;
-      const sweepR = OUTER_RING_R * scale;
+      const sweepAngle = elapsedSec * 2.15;
+      const scanRadius = 185 * scale;
 
       if (!prefersReducedMotion) {
-        const angle = (elapsedSec * 1.15) % (Math.PI * 2);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        const pulse = (elapsedSec * 0.72) % 1;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(0.34 * (1 - pulse)).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, (40 + pulse * 195) * scale, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.62)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, scanRadius, sweepAngle - 1.05, sweepAngle);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(angle) * sweepR, cy + Math.sin(angle) * sweepR);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.045)';
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, sweepR, angle - 0.45, angle);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      const probeAngles = [-2.28, -1.24, -0.18, 0.86, 1.9, 2.94];
-      const activeCount = Math.max(1, Math.round(pct * probeAngles.length));
-      for (let i = 0; i < probeAngles.length; i++) {
-        const locked = i < activeCount;
-        const rNode = INNER_RING_R * scale;
-        const px = cx + Math.cos(probeAngles[i]) * rNode;
-        const py = cy + Math.sin(probeAngles[i]) * rNode;
-
-        if (locked) {
-          ctx.strokeStyle = i === 0 ? 'rgba(244, 63, 94, 0.42)' : 'rgba(56, 189, 248, 0.28)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(px, py);
-          ctx.stroke();
-        }
-
-        ctx.beginPath();
-        ctx.arc(px, py, locked ? 5.5 : 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#07080A';
-        ctx.fill();
-        ctx.strokeStyle = locked ? (i === 0 ? '#f43f5e' : '#38bdf8') : 'rgba(148, 163, 184, 0.26)';
-        ctx.lineWidth = 1.5;
+        ctx.arc(cx, cy, 265 * scale, -sweepAngle * 0.7 - 0.55, -sweepAngle * 0.7);
         ctx.stroke();
       }
 
-      // Center Hub
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(cx, cy, 10.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#07080A';
-      ctx.fill();
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 1.8;
+      ctx.arc(cx, cy, 42 * scale, 0, Math.PI * 2);
       ctx.stroke();
 
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#e0f2fe';
-      ctx.fill();
+      ctx.arc(cx, cy, 42 * scale, -Math.PI * 0.5, -Math.PI * 0.5 + pct * Math.PI * 2);
+      ctx.stroke();
 
-      ctx.font = FONT_NODE_ROOT;
+      const probeCount = SCAN_PROBE_LABELS.length;
+      const activeProbes = Math.max(1, Math.round(pct * probeCount));
+      for (let i = 0; i < probeCount; i++) {
+        const a = -Math.PI / 2 + (i / probeCount) * Math.PI * 2 + (prefersReducedMotion ? 0 : elapsedSec * 0.24);
+        const px = cx + Math.cos(a) * scanRadius;
+        const py = cy + Math.sin(a) * scanRadius;
+        const locked = i < activeProbes;
+        const probeColor = locked ? '#38bdf8' : '#64748b';
+
+        ctx.strokeStyle = locked ? 'rgba(56, 189, 248, 0.45)' : 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        const pw = 56 * scale;
+        const ph = 14 * scale;
+        traceChamferBoxPath(px, py, pw, ph, 5);
+        ctx.fillStyle = '#101318';
+        ctx.fill();
+        ctx.strokeStyle = probeColor;
+        ctx.lineWidth = locked ? 1.4 : 1;
+        ctx.stroke();
+
+        ctx.font = `600 ${Math.max(10, Math.round(11 * scale))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = locked ? '#f1f5f9' : '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(SCAN_PROBE_LABELS[i], px, py + 0.5);
+      }
+
+      // Root target entity module during active scan
+      traceChamferBoxPath(cx, cy, 94 * scale, 24 * scale, 6);
+      ctx.fillStyle = '#101318';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.font = `700 ${Math.max(13, Math.round(14.5 * scale))}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = '#f1f5f9';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.strokeStyle = 'rgba(7, 8, 10, 0.96)';
-      ctx.lineWidth = 4;
-      ctx.strokeText(brand, cx, cy + 24);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillText(brand, cx, cy + 24);
+      ctx.fillText(truncateLabel(brand, 22), cx, cy + 0.5);
       return;
     }
 
-    const focusId = hoveredNodeId || selectedNodeId;
+    const revealScale = 0.35 + 0.65 * topologyReveal;
     const hasFocus = activeBranchNodes.size > 0;
 
-    // 3. Radial Transform Vector Connectors (Severity-Coded Branches + Outer Pivots)
+    // 3. Architectural OSINT Bezier Splines + Directional Packet Ticks & Focus Isolation
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
       const fromNode = nodeById.get(e.fromId);
@@ -1090,189 +1128,247 @@ export function createDomainConstellationScene(
         if (fromHidden || toHidden) continue;
       }
 
-      const x1 = worldToScreenX(getDisplayWorldX(fromNode));
-      const y1 = worldToScreenY(getDisplayWorldY(fromNode));
-      const x2 = worldToScreenX(getDisplayWorldX(toNode));
-      const y2 = worldToScreenY(getDisplayWorldY(toNode));
+      const fromCx = worldToScreenX(getDisplayWorldX(fromNode));
+      const fromCy = worldToScreenY(getDisplayWorldY(fromNode));
+      const toCx = worldToScreenX(getDisplayWorldX(toNode));
+      const toCy = worldToScreenY(getDisplayWorldY(toNode));
 
-      computeQuadraticControl(x1, y1, x2, y2, e.curveOffset * scale, _ctrlPt);
+      const fScale = fromNode.kind === 'root' ? scale : scale * revealScale;
+      const tScale = toNode.kind === 'root' ? scale : scale * revealScale;
+      computeEdgePorts(
+        fromCx,
+        fromCy,
+        fromNode.boxW * fScale * 0.5,
+        fromNode.boxH * fScale * 0.5,
+        toCx,
+        toCy,
+        toNode.boxW * tScale * 0.5,
+        toNode.boxH * tScale * 0.5
+      );
 
-      const isLit = activeBranchEdges.has(i);
-      const isDimmed = hasFocus && !isLit;
-      const edgeColor = e.color;
+      const x1 = _portAx;
+      const y1 = _portAy;
+      const x2 = _portBx;
+      const y2 = _portBy;
 
-      ctx.save();
-      if (e.dashed) ctx.setLineDash([3.5, 4.5]);
+      const dxRaw = x2 - x1;
+      const dyRaw = y2 - y1;
+      const len = Math.sqrt(dxRaw * dxRaw + dyRaw * dyRaw) || 1;
+      const nx = -dyRaw / len;
+      const ny = dxRaw / len;
+      const mx = (x1 + x2) * 0.5;
+      const my = (y1 + y2) * 0.5;
 
-      if (isLit) {
-        ctx.strokeStyle = edgeColor;
-        ctx.globalAlpha = 0.2 * topologyReveal;
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.quadraticCurveTo(_ctrlPt.x, _ctrlPt.y, x2, y2);
-        ctx.stroke();
-
-        ctx.globalAlpha = 0.92 * topologyReveal;
-        ctx.lineWidth = 1.6;
-      } else {
-        ctx.strokeStyle = edgeColor;
-        ctx.globalAlpha = (isDimmed ? 0.12 : 0.34) * topologyReveal;
-        ctx.lineWidth = e.kind === 'origin' ? 1.15 : 1.0;
+      let curveOffset = e.curveOffset;
+      if (e.kind === 'cluster') {
+        const dotOut = nx * (mx - cx) + ny * (my - cy);
+        curveOffset = (dotOut >= 0 ? 1 : -1) * Math.abs(e.curveOffset);
       }
 
+      const cpx = mx + nx * curveOffset * scale;
+      const cpy = my + ny * curveOffset * scale;
+
+      const isLit = activeBranchEdges.has(i);
+      const isPrimaryThreatEdge =
+        e.kind === 'vector' && (toNode.tier === 'CRITICAL' || toNode.tier === 'HIGH');
+      const edgeStroke = isLit ? '#38bdf8' : e.color;
+
+      ctx.save();
+      ctx.strokeStyle = edgeStroke;
+      if (e.dashed) ctx.setLineDash([6, 5]);
+
+      const baseAlpha = hasFocus
+        ? isLit
+          ? 0.94
+          : 0.12
+        : isPrimaryThreatEdge
+          ? 0.5
+          : 0.3;
+
+      if (isLit || (!hasFocus && isPrimaryThreatEdge)) {
+        ctx.globalAlpha = (isLit ? 0.18 : 0.08) * topologyReveal;
+        ctx.lineWidth = isLit ? 6.2 : 4.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(cpx, cpy, x2, y2);
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = baseAlpha * topologyReveal;
+      ctx.lineWidth = isLit ? 2.6 : isPrimaryThreatEdge ? 1.85 : 1.4;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo(_ctrlPt.x, _ctrlPt.y, x2, y2);
+      ctx.quadraticCurveTo(cpx, cpy, x2, y2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Directional signal packet along illuminated active branch
-      if (isLit && !prefersReducedMotion && topologyReveal > 0.85) {
-        const tPulse = (elapsedSec * 0.42 + i * 0.19) % 1;
-        evalQuadraticAt(x1, y1, _ctrlPt.x, _ctrlPt.y, x2, y2, tPulse, _pulsePt);
-
-        ctx.globalAlpha = 0.3;
-        ctx.fillStyle = edgeColor;
+      // Precision directional tick near target node port
+      if (!hasFocus || isLit) {
+        const targetAngle = Math.atan2(y2 - cpy, x2 - cpx);
+        ctx.fillStyle = edgeStroke;
         ctx.beginPath();
-        ctx.arc(_pulsePt.x, _pulsePt.y, 4.2, 0, Math.PI * 2);
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - Math.cos(targetAngle - 0.36) * 7.5, y2 - Math.sin(targetAngle - 0.36) * 7.5);
+        ctx.lineTo(x2 - Math.cos(targetAngle) * 4.4, y2 - Math.sin(targetAngle) * 4.4);
+        ctx.lineTo(x2 - Math.cos(targetAngle + 0.36) * 7.5, y2 - Math.sin(targetAngle + 0.36) * 7.5);
+        ctx.closePath();
         ctx.fill();
+      }
 
-        ctx.globalAlpha = 0.98;
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.arc(_pulsePt.x, _pulsePt.y, 1.9, 0, Math.PI * 2);
-        ctx.fill();
+      // Animated directional comet pulses along quadratic Bezier arcs (zero allocations)
+      if (!prefersReducedMotion && topologyReveal > 0.85 && (!hasFocus || isLit)) {
+        const isMajorFlow = isLit || isPrimaryThreatEdge;
+        const speed = isLit ? 0.56 : isPrimaryThreatEdge ? 0.35 : 0.22;
+        const tHead = (elapsedSec * speed + i * 0.19) % 1;
+        const pulseScale = isLit ? 1.15 : isPrimaryThreatEdge ? 0.88 : 0.62;
+        const trailCount = isMajorFlow ? 4 : 2;
+        for (let step = trailCount; step >= 0; step--) {
+          const ts = tHead - step * 0.022;
+          if (ts < 0) continue;
+          const omt = 1 - ts;
+          const px = omt * omt * x1 + 2 * omt * ts * cpx + ts * ts * x2;
+          const py = omt * omt * y1 + 2 * omt * ts * cpy + ts * ts * y2;
+          const alphaStep =
+            step === 0
+              ? isMajorFlow
+                ? 0.96
+                : 0.56
+              : isMajorFlow
+                ? Math.max(0.12, 0.58 - step * 0.14)
+                : 0.22;
+          ctx.globalAlpha = alphaStep * topologyReveal;
+          ctx.fillStyle = step === 0 ? '#f8fafc' : edgeStroke;
+          ctx.beginPath();
+          ctx.arc(
+            px,
+            py,
+            (step === 0 ? 2.4 : Math.max(1.0, 2.0 - step * 0.34)) * pulseScale,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
       }
 
       ctx.restore();
     }
 
-    // 4. Center Hub, Inner Lookalikes, Outer Transform Entities & Non-Overlapping Labels
-    const selectPulse = prefersReducedMotion ? 0 : 0.5 + 0.5 * Math.sin(elapsedSec * 2.8);
-    const labelRevealAlpha = clamp((topologyReveal - 0.18) / 0.82, 0, 1);
-
+    // 4. Clean Architectural Obsidian Nodes (Large Bold Typography, Zero Node Subtitles)
+    const selectPulse = prefersReducedMotion ? 0 : 0.5 + 0.5 * Math.sin(elapsedSec * 3.2);
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
       if (filterTier !== 'ALL' && n.kind === 'lookalike' && n.tier !== filterTier) continue;
 
       const sx = worldToScreenX(getDisplayWorldX(n));
       const sy = worldToScreenY(getDisplayWorldY(n));
-      const vr = n.radius;
+      const nodeScale = scale * (n.kind === 'root' ? 1 : revealScale);
+      const halfW = n.boxW * nodeScale * 0.5;
+      const halfH = n.boxH * nodeScale * 0.5;
 
       const isSelected = selectedNodeId === n.id;
       const isHovered = hoveredNodeId === n.id;
       const inBranch = activeBranchNodes.has(n.id);
-      const isDimmed = hasFocus && !inBranch;
-      const isThreatCritical = n.kind === 'lookalike' && n.tier === 'CRITICAL';
+      const isActiveAccent = isSelected || isHovered || (n.kind === 'root' && !hasFocus);
 
-      const nodeAlpha =
-        (isSelected || isHovered || inBranch || !hasFocus ? 1.0 : 0.28) *
-        (n.kind === 'root' ? 1 : 0.25 + 0.75 * topologyReveal);
+      const accentColor = isActiveAccent ? '#38bdf8' : n.color;
+      const outerGlow = isActiveAccent
+        ? 'rgba(56, 189, 248, 0.14)'
+        : NODE_GLOW_OUTER[n.color] ?? 'rgba(148, 163, 184, 0.08)';
 
       ctx.save();
-      ctx.globalAlpha = nodeAlpha;
+      const nodeOpacity = !hasFocus || isSelected || isHovered || inBranch || n.kind === 'root' ? 1 : 0.34;
+      ctx.globalAlpha = nodeOpacity * (n.kind === 'root' ? 1 : 0.2 + 0.8 * topologyReveal);
 
-      // Soft ambient disc halo around root, critical, and active nodes
-      if (n.kind === 'root' || isSelected || isHovered || isThreatCritical) {
-        ctx.fillStyle = n.color;
-        ctx.globalAlpha = nodeAlpha * (isSelected || isHovered ? 0.15 : 0.08);
-        ctx.beginPath();
-        ctx.arc(sx, sy, vr + 9, 0, Math.PI * 2);
+      // Subtle selection / hover atmospheric halo
+      if (isSelected || isHovered || n.kind === 'root') {
+        const haloPad = isSelected ? 6 + selectPulse * 2 : n.kind === 'root' ? 6 : 4;
+        traceChamferBoxPath(sx, sy, halfW + haloPad, halfH + haloPad, 8);
+        ctx.fillStyle = outerGlow;
         ctx.fill();
-        ctx.globalAlpha = nodeAlpha;
       }
 
-      // Calibration outer ring / 4-quadrant reticle on focus
-      if (n.kind === 'root' || isSelected || isHovered) {
-        const ringR =
-          n.kind === 'root'
-            ? vr + 6.5
-            : vr + 5.5 + (isSelected ? selectPulse * 1.1 : 0);
-        ctx.strokeStyle = isSelected ? '#f8fafc' : n.color;
-        ctx.lineWidth = isSelected ? 1.3 : 1.0;
-        ctx.globalAlpha = nodeAlpha * (isSelected || isHovered ? 0.8 : 0.42);
-        if (n.kind === 'root') {
-          ctx.beginPath();
-          ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          for (let q = 0; q < 4; q++) {
-            const a0 = q * (Math.PI * 0.5) + 0.24;
-            ctx.beginPath();
-            ctx.arc(sx, sy, ringR, a0, a0 + Math.PI * 0.5 - 0.48);
-            ctx.stroke();
-          }
-        }
-        ctx.globalAlpha = nodeAlpha;
-      }
-
-      // Entity Node Body
-      if (n.kind === 'root' || n.kind === 'lookalike') {
-        ctx.beginPath();
-        ctx.arc(sx, sy, vr, 0, Math.PI * 2);
-        ctx.fillStyle = '#07080A';
-        ctx.fill();
-        ctx.strokeStyle = isDimmed ? '#475569' : n.color;
-        ctx.lineWidth = isSelected ? 2.0 : 1.65;
+      // Precision 1px selection bracket outline
+      if (isSelected || isHovered) {
+        traceChamferBoxPath(sx, sy, halfW + 3.5, halfH + 3.5, 7);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = isSelected ? 1.5 : 1.1;
         ctx.stroke();
-
-        ctx.fillStyle = n.kind === 'root' ? '#e0f2fe' : isDimmed ? '#475569' : n.color;
-        ctx.beginPath();
-        ctx.arc(
-          sx,
-          sy,
-          n.kind === 'root' ? 3.1 : isSelected || isThreatCritical ? 2.6 : 1.9,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      } else {
-        drawDiamond(ctx, sx, sy, vr);
-        ctx.fillStyle = '#07080A';
-        ctx.fill();
-        ctx.strokeStyle = isDimmed ? '#475569' : n.color;
-        ctx.lineWidth = isSelected ? 1.9 : 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = isDimmed ? '#475569' : n.color;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
-        ctx.fill();
       }
 
-      // Unboxed JetBrains Mono Label clamped strictly inside [_safeBounds]
-      if (n.kind === 'root' || labelRevealAlpha > 0.05) {
-        ctx.globalAlpha = n.kind === 'root' ? nodeAlpha : nodeAlpha * labelRevealAlpha;
-        const startX = getClampedLabelStartX(n, sx);
-        const ly = clamp(sy + n.labelDy, _safeBounds.top + 10, _safeBounds.bottom - 10);
+      // Clean dark obsidian entity container + hairline border
+      traceChamferBoxPath(sx, sy, halfW, halfH, 6);
+      ctx.fillStyle = n.kind === 'root' ? '#151A20' : '#101318';
+      ctx.fill();
+      ctx.strokeStyle = isSelected || isHovered ? '#38bdf8' : 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = isSelected ? 1.6 : 1.15;
+      ctx.stroke();
 
-        ctx.font = n.kind === 'root' ? FONT_NODE_ROOT : FONT_NODE_LABEL;
+      if (n.kind === 'root') {
+        ctx.font = `700 ${Math.max(13, Math.round(15.5 * nodeScale))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.displayLabel, sx, sy + 0.5);
+      } else if (n.kind === 'lookalike') {
+        // Clean unboxed numeric risk score on the right (tabular numerals)
+        ctx.font = `700 ${Math.max(11, Math.round(13 * nodeScale))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = isSelected || isHovered ? '#38bdf8' : '#cbd5e1';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.tagLabel, sx + halfW - 14 * nodeScale, sy + 0.5);
+
+        // Centered bold domain label with soft organic cyan glyph aura on changed/homoglyph characters
+        const textLeft = sx - halfW + 16 * nodeScale;
+        const labelY = sy + 0.5;
+        const fontPx = Math.max(12, Math.round(14 * nodeScale));
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.strokeStyle = 'rgba(7, 8, 10, 0.96)';
-        ctx.lineWidth = 4;
-        ctx.lineJoin = 'round';
-
-        const primaryFill =
-          isSelected || isHovered
-            ? '#ffffff'
-            : n.kind === 'root'
-              ? '#e0f2fe'
-              : n.kind === 'lookalike'
-                ? '#cbd5e1'
-                : '#94a3b8';
-
-        ctx.strokeText(n.displayLabel, startX, ly);
-        ctx.fillStyle = primaryFill;
-        ctx.fillText(n.displayLabel, startX, ly);
-
-        if (n.scoreToken) {
-          ctx.font = FONT_NODE_SCORE;
-          ctx.strokeText(n.scoreToken, startX + n.labelW, ly);
-          ctx.fillStyle = isDimmed ? '#64748b' : n.color;
-          ctx.fillText(n.scoreToken, startX + n.labelW, ly);
+        if (n.diffRuns.length > 0) {
+          for (let rIdx = 0; rIdx < n.diffRuns.length; rIdx++) {
+            const run = n.diffRuns[rIdx];
+            const rx = textLeft + run.xOffset * nodeScale;
+            const rw = run.width * nodeScale;
+            if (run.kind === 'homoglyph' || run.kind === 'changed') {
+              const glyphCx = rx + rw * 0.5;
+              const isHomo = run.kind === 'homoglyph';
+              ctx.save();
+              ctx.fillStyle = isHomo ? 'rgba(56, 189, 248, 0.2)' : 'rgba(56, 189, 248, 0.14)';
+              ctx.beginPath();
+              ctx.arc(glyphCx, labelY, fontPx * 0.92, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = isHomo ? 'rgba(56, 189, 248, 0.34)' : 'rgba(56, 189, 248, 0.24)';
+              ctx.beginPath();
+              ctx.arc(glyphCx, labelY, fontPx * 0.52, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.font = `700 ${fontPx}px "JetBrains Mono", monospace`;
+              ctx.shadowColor = 'rgba(56, 189, 248, 0.92)';
+              ctx.shadowBlur = 11;
+              ctx.fillStyle = '#bae6fd';
+              ctx.fillText(run.text, rx, labelY);
+              ctx.restore();
+            } else {
+              ctx.font = `700 ${fontPx}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = isSelected || isHovered ? '#ffffff' : '#f1f5f9';
+              ctx.fillText(run.text, rx, labelY);
+            }
+          }
+        } else {
+          ctx.font = `700 ${fontPx}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = isSelected || isHovered ? '#ffffff' : '#f1f5f9';
+          ctx.fillText(n.displayLabel, textLeft, labelY);
         }
+      } else {
+        // Clean monochrome infrastructure pivot entity (IP / ASN / MX) without pill enclosure
+        const prefixX = sx - halfW + 14 * nodeScale;
+        ctx.font = `700 ${Math.max(10, Math.round(11 * nodeScale))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = accentColor === '#38bdf8' ? '#38bdf8' : '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.tagLabel, prefixX, sy + 0.5);
+
+        ctx.font = `600 ${Math.max(11, Math.round(12.5 * nodeScale))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = isSelected || isHovered ? '#ffffff' : '#e2e8f0';
+        ctx.fillText(n.displayLabel, prefixX + 34 * nodeScale, sy + 0.5);
       }
 
       ctx.restore();
@@ -1310,18 +1406,11 @@ export function createDomainConstellationScene(
     }
   };
 
-  let cachedCanvasRect: DOMRect | null = null;
-  const invalidateCanvasRect = () => {
-    cachedCanvasRect = null;
-  };
-
   const getLocalCoords = (clientX: number, clientY: number) => {
-    if (!cachedCanvasRect) {
-      cachedCanvasRect = canvas.getBoundingClientRect();
-    }
+    const rect = canvas.getBoundingClientRect();
     return {
-      sx: clientX - cachedCanvasRect.left,
-      sy: clientY - cachedCanvasRect.top,
+      sx: clientX - rect.left,
+      sy: clientY - rect.top,
     };
   };
 
@@ -1364,9 +1453,9 @@ export function createDomainConstellationScene(
         const dx = sx - dragStartScreenX;
         const dy = sy - dragStartScreenY;
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
-        const s = getScaleFactor();
-        node.x = dragStartNodeX + dx / s;
-        node.y = dragStartNodeY + dy / s;
+        const scale = getScaleFactor();
+        node.x = dragStartNodeX + dx / scale;
+        node.y = dragStartNodeY + dy / scale;
         node.pinned = true;
         if (prefersReducedMotion) renderStatic();
       }
@@ -1531,8 +1620,8 @@ export function createDomainConstellationScene(
     const nextScale = computeScaleForZoom(nextZoom);
 
     targetZoom = nextZoom;
-    targetPanX = sx - _safeBounds.centerX - beforeWx * nextScale;
-    targetPanY = sy - _safeBounds.centerY - beforeWy * nextScale;
+    targetPanX = sx - width * 0.5 - beforeWx * nextScale;
+    targetPanY = sy - height * 0.5 - beforeWy * nextScale;
 
     if (prefersReducedMotion) {
       zoom = targetZoom;
@@ -1565,13 +1654,11 @@ export function createDomainConstellationScene(
   const resizeObserver =
     typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(() => {
-          invalidateCanvasRect();
           resizeCanvas();
           if (prefersReducedMotion) renderStatic();
         })
       : null;
   resizeObserver?.observe(container);
-  window.addEventListener('scroll', invalidateCanvasRect, { passive: true });
 
   let observedIntersecting = true;
   const syncVisibility = () => {
@@ -1657,7 +1744,14 @@ export function createDomainConstellationScene(
       if (prefersReducedMotion) renderStatic();
     },
     setSearchQuery() {
-      // Uncluttered transform stage
+      // Search HUD handled externally
+    },
+    setViewportOffset(offsetX) {
+      targetViewportShiftX = offsetX;
+      if (prefersReducedMotion) {
+        viewportShiftX = offsetX;
+        renderStatic();
+      }
     },
     resetLayout() {
       targetPanX = 0;
@@ -1702,7 +1796,6 @@ export function createDomainConstellationScene(
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('dblclick', onDoubleClick);
-      window.removeEventListener('scroll', invalidateCanvasRect);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);

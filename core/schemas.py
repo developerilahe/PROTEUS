@@ -8,13 +8,15 @@ Ownership: Integration & Dashboard team maintains this file.
 """
 from __future__ import annotations
 
+import dataclasses
 import json
+from collections.abc import Mapping
 from datetime import datetime
 from enum import Enum
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from core.intelligence.assessment import legacy_assessment
 from core.verification import (
@@ -244,6 +246,306 @@ class ThreatAssessmentSchema(BaseModel):
         return cls(**assessment.to_dict())
 
 
+# ============================================================================
+# DIE-10: additive SHADOW / EXPERIMENTAL unified assessment envelope.
+#
+# The unified engine is authored in parallel and may be absent or incomplete.
+# Every path below fails closed to an explicit UNAVAILABLE envelope: no value
+# is inferred, invented or promoted into a legacy score, tier or gate.
+# ============================================================================
+
+UNIFIED_ASSESSMENT_ENFORCEMENT = "SHADOW_EXPERIMENTAL"
+UNIFIED_ASSESSMENT_UNAVAILABLE_REASON = "unified_assessment_engine_unavailable"
+
+_SHADOW_CONCERN_RANK = {
+    "INSUFFICIENT_EVIDENCE": 0,
+    "NO_ADVERSE_EVIDENCE_OBSERVED": 0,
+    "SUSPICIOUS": 1,
+    "HIGH_CONCERN": 2,
+    "CONFIRMED_THREAT": 3,
+}
+_LEGACY_CONCERN_RANK = {
+    "UNDETERMINED": 0, "LOW": 0, "WATCH": 1, "HIGH": 2, "CRITICAL": 3,
+}
+
+
+def _shadow_value(value: Any, *, depth: int = 0) -> Any:
+    """JSON-safe, size-bounded projection; never invents a missing value."""
+    if value is None or isinstance(value, (bool, int)):
+        return value
+    if isinstance(value, float):
+        return value if value == value and abs(value) != float("inf") else None
+    if isinstance(value, str):
+        return value[:400]
+    if isinstance(value, Enum):
+        return _shadow_value(value.value, depth=depth)
+    if depth >= 4:
+        return "[truncated]"
+    to_dict = getattr(value, "to_dict", None)
+    if callable(to_dict):
+        try:
+            return _shadow_value(to_dict(), depth=depth + 1)
+        except Exception:  # noqa: BLE001 - fall through to structural projection
+            pass
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return _shadow_value(dataclasses.asdict(value), depth=depth + 1)
+    if isinstance(value, Mapping):
+        return {
+            str(key)[:80]: _shadow_value(item, depth=depth + 1)
+            for key, item in list(value.items())[:12]
+        }
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_shadow_value(item, depth=depth + 1) for item in list(value)[:12]]
+    return str(value)[:200]
+
+
+def _shadow_attr(value: Any, *names: str) -> Any:
+    if isinstance(value, Mapping):
+        for name in names:
+            if name in value:
+                return value[name]
+        return None
+    for name in names:
+        if hasattr(value, name):
+            return getattr(value, name)
+    return None
+
+
+def _shadow_string_list(value: Any, *, limit: int = 12) -> list[str]:
+    projected = _shadow_value(value)
+    if isinstance(projected, str):
+        return [projected] if projected else []
+    if isinstance(projected, list):
+        return [str(item)[:160] for item in projected[:limit] if item is not None]
+    return []
+
+
+class UnifiedAssessmentEnvelope(BaseModel):
+    """Additive, fail-closed projection of one DIE-10 unified assessment.
+
+    Every field is optional/defaulted so historical payloads deserialize
+    without a migration. ``enforcement`` is always SHADOW_EXPERIMENTAL; this
+    envelope is never used by a legacy gate, tier or score.
+    """
+
+    status: str = "UNAVAILABLE"
+    reason: str = UNIFIED_ASSESSMENT_UNAVAILABLE_REASON
+    enforcement: str = UNIFIED_ASSESSMENT_ENFORCEMENT
+    policy_version: str = "unavailable"
+    calibration_status: str = "BLOCKED"
+    assessment_id: str | None = None
+    entity: str | None = None
+    brand_relevance: Any = None
+    threat_assessment: Any = None
+    evidence_confidence: Any = None
+    investigation_priority: Any = None
+    ownership_state: str | None = None
+    potential_impacts: list[str] = Field(default_factory=list)
+    eligible_evidence: list[str] = Field(default_factory=list)
+    excluded_evidence: list[str] = Field(default_factory=list)
+    supporting_evidence: list[str] = Field(default_factory=list)
+    contradictory_evidence: list[str] = Field(default_factory=list)
+    missing_evidence: list[str] = Field(default_factory=list)
+    contradictions: list[str] = Field(default_factory=list)
+    correlation_groups: list[str] = Field(default_factory=list)
+    rule_ids: list[str] = Field(default_factory=list)
+    explanation: str = ""
+    next_actions: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+    disagreements: list[dict[str, Any]] = Field(default_factory=list)
+
+    @classmethod
+    def unavailable(
+        cls, reason: str = UNIFIED_ASSESSMENT_UNAVAILABLE_REASON
+    ) -> "UnifiedAssessmentEnvelope":
+        return cls(status="UNAVAILABLE", reason=str(reason)[:160])
+
+    @classmethod
+    def from_assessment(
+        cls, assessment: Any, *, context: Mapping[str, Any] | None = None
+    ) -> "UnifiedAssessmentEnvelope":
+        ctx = dict(context or {})
+        policy = _shadow_attr(assessment, "policy_version", "ASSESSMENT_POLICY_VERSION")
+        calibration = _shadow_attr(assessment, "calibration_status", "CALIBRATION_STATUS")
+        contradictions = _shadow_string_list(
+            _shadow_attr(assessment, "contradictory_evidence", "contradictions"),
+            limit=8,
+        )
+        return cls(
+            status="AVAILABLE",
+            reason="",
+            policy_version=str(policy)[:120] if policy else "unavailable",
+            calibration_status=str(calibration)[:80] if calibration else "UNKNOWN",
+            enforcement=UNIFIED_ASSESSMENT_ENFORCEMENT,
+            assessment_id=(
+                str(_shadow_attr(assessment, "assessment_id"))[:80]
+                if _shadow_attr(assessment, "assessment_id") else None
+            ),
+            entity=(
+                str(_shadow_attr(assessment, "entity"))[:253]
+                if _shadow_attr(assessment, "entity") else None
+            ),
+            brand_relevance=_shadow_value(
+                _shadow_attr(assessment, "brand_relevance")
+            ),
+            threat_assessment=_shadow_value(
+                _shadow_attr(assessment, "threat_assessment")
+            ),
+            evidence_confidence=_shadow_value(
+                _shadow_attr(assessment, "evidence_confidence")
+            ),
+            investigation_priority=_shadow_value(
+                _shadow_attr(assessment, "investigation_priority")
+            ),
+            ownership_state=(
+                str(_shadow_attr(assessment, "ownership_state"))[:80]
+                if _shadow_attr(assessment, "ownership_state") else None
+            ),
+            potential_impacts=_shadow_string_list(
+                _shadow_attr(assessment, "potential_impacts")
+            ),
+            eligible_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "eligible_evidence")
+            ),
+            excluded_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "excluded_evidence")
+            ),
+            supporting_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "supporting_evidence")
+            ),
+            contradictory_evidence=contradictions,
+            missing_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "missing_evidence")
+            ),
+            contradictions=list(contradictions),
+            correlation_groups=_shadow_string_list(
+                _shadow_attr(assessment, "correlation_groups")
+            ),
+            rule_ids=_shadow_string_list(_shadow_attr(assessment, "rule_ids")),
+            explanation=str(_shadow_attr(assessment, "explanation") or "")[:600],
+            next_actions=_shadow_string_list(
+                _shadow_attr(assessment, "next_actions"), limit=8
+            ),
+            restrictions=_shadow_string_list(ctx.get("data_use_restrictions")),
+        )
+
+
+def _load_unified_engine() -> Any:
+    """Defensive import: parallel-authored engine may be absent/incomplete."""
+    try:
+        from core.assessment import UnifiedAssessmentEngine  # type: ignore
+    except Exception:  # noqa: BLE001 - absence is explicit unavailability
+        return None
+    if not callable(getattr(UnifiedAssessmentEngine, "assess", None)):
+        return None
+    return UnifiedAssessmentEngine
+
+
+def build_unified_assessment(
+    *, observations: Any, context: Mapping[str, Any] | None = None
+) -> UnifiedAssessmentEnvelope:
+    """Run the shadow engine on already-captured evidence only. No I/O here.
+
+    Eligibility and correlation are performed by the engine from the supplied
+    canonical observations; this bridge neither collects nor re-scores.
+    """
+    engine = _load_unified_engine()
+    if engine is None:
+        return UnifiedAssessmentEnvelope.unavailable()
+    payload = list(observations or [])
+    ctx = dict(context or {})
+    targets = [engine]
+    try:
+        instance = engine()
+    except Exception:  # noqa: BLE001 - class-level assess is the documented path
+        instance = None
+    if instance is not None and instance is not engine:
+        targets.append(instance)
+    for target in targets:
+        for candidate_ctx in (ctx, {}):
+            try:
+                result = target.assess(payload, context=candidate_ctx)
+            except TypeError:
+                continue
+            except Exception as exc:  # noqa: BLE001 - fail closed, never fabricate
+                return UnifiedAssessmentEnvelope.unavailable(
+                    f"engine_error:{type(exc).__name__}"
+                )
+            if result is None:
+                return UnifiedAssessmentEnvelope.unavailable(
+                    "engine_returned_no_assessment"
+                )
+            return UnifiedAssessmentEnvelope.from_assessment(result, context=ctx)
+    return UnifiedAssessmentEnvelope.unavailable("engine_interface_unavailable")
+
+
+def shadow_disagreements(
+    *, legacy_tier: str, legacy_score: int | None, assessment: UnifiedAssessmentEnvelope
+) -> list[dict[str, Any]]:
+    """Record material shadow/legacy disagreement with reasons; never act on it."""
+    if assessment.status != "AVAILABLE":
+        return []
+    shadow = assessment.threat_assessment
+    priority = assessment.investigation_priority
+    shadow_rank = _SHADOW_CONCERN_RANK.get(str(shadow), 0)
+    legacy_rank = _LEGACY_CONCERN_RANK.get(str(legacy_tier), 0)
+    out: list[dict[str, Any]] = []
+    if abs(shadow_rank - legacy_rank) >= 2:
+        out.append({
+            "kind": "threat_concern_mismatch",
+            "legacy_tier": str(legacy_tier),
+            "legacy_score": legacy_score,
+            "shadow_threat_assessment": str(shadow),
+            "reason": (
+                "Independent, uncalibrated shadow policy differs from the "
+                "authoritative legacy tier; recorded for review only, no promotion."
+            ),
+        })
+    if str(priority) in {"PRIORITY", "URGENT"} and legacy_rank <= 1:
+        out.append({
+            "kind": "investigation_priority_mismatch",
+            "legacy_tier": str(legacy_tier),
+            "legacy_score": legacy_score,
+            "shadow_investigation_priority": str(priority),
+            "reason": (
+                "Shadow investigation priority exceeds legacy triage; legacy "
+                "score/tier and finding gates remain authoritative in shadow mode."
+            ),
+        })
+    return out[:4]
+
+
+def scan_summary_unified_assessment(findings: Any) -> UnifiedAssessmentEnvelope:
+    """Bounded, non-fabricating scan-level rollup of per-finding envelopes."""
+    available = [
+        envelope for envelope in (
+            getattr(finding, "unified_assessment", None) for finding in findings
+        )
+        if isinstance(envelope, UnifiedAssessmentEnvelope)
+        and envelope.status == "AVAILABLE"
+    ]
+    if not available:
+        return UnifiedAssessmentEnvelope.unavailable("no_available_finding_assessment")
+    disagreements = [
+        dict(item) for envelope in available for item in envelope.disagreements[:4]
+    ][:20]
+    restrictions = sorted({
+        str(value) for envelope in available for value in envelope.restrictions
+    })[:12]
+    return UnifiedAssessmentEnvelope(
+        status="AVAILABLE",
+        reason="",
+        policy_version=available[0].policy_version,
+        calibration_status=available[0].calibration_status,
+        explanation=(
+            "Scan-level shadow rollup only; per-finding envelopes remain "
+            "authoritative for shadow review. No score or gate is changed."
+        )[:600],
+        restrictions=restrictions,
+        disagreements=disagreements,
+    )
+
+
 class DiscoveryCandidateSchema(BaseModel):
     """An unverified permutation preserved for future verification/monitoring.
 
@@ -395,6 +697,10 @@ class FindingSchema(BaseModel):
     verification_budget: dict[str, int] = Field(default_factory=dict)
     threat_assessment: ThreatAssessmentSchema = Field(
         default_factory=lambda: ThreatAssessmentSchema(**legacy_assessment().to_dict())
+    )
+    # DIE-10: additive shadow envelope. Legacy score/tier/gates remain authoritative.
+    unified_assessment: UnifiedAssessmentEnvelope = Field(
+        default_factory=UnifiedAssessmentEnvelope
     )
     # CP9.1E: the single authoritative analyst-facing classification.
     primary_threat_tier: str = ""
@@ -682,7 +988,19 @@ class ScanResults(BaseModel):
     # lower bound (number of retained rows), not an exact value.
     discovery_candidates_total_is_exact: bool = True
     evidence_tier_counts: dict[str, int] = Field(default_factory=dict)
+    # DIE-11: additive, server-generated descriptive relationship context.
+    relationship_associations: RelationshipAssociationSummary | None = None
     completed_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def unified_assessment(self) -> UnifiedAssessmentEnvelope:
+        """DIE-10: additive scan-level shadow rollup, derived from findings.
+
+        Computed rather than stored so historical payloads need no migration and
+        no stale rollup can be replayed as a new assessment.
+        """
+        return scan_summary_unified_assessment(self.findings)
 
 
 class ScanHistoryItem(BaseModel):
@@ -914,6 +1232,17 @@ class UrlInfrastructureSchema(BaseModel):
     tls_fingerprint: str | None = None
 
 
+class RelationshipAssociationSummary(BaseModel):
+    """Server-generated descriptive associations; never a verdict or score."""
+
+    algorithm_version: str = ""
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+    edges_observed: int = 0
+    associations: list[dict[str, Any]] = Field(default_factory=list)
+    excluded_evidence: list[str] = Field(default_factory=list)
+    persistence: str = "unavailable"
+
+
 class UrlRiskEvaluation(BaseModel):
     url: str
     final_url: str
@@ -935,6 +1264,12 @@ class UrlRiskEvaluation(BaseModel):
     evaluated_at: datetime
     inspection_id: UUID | None = None
     durable_evidence: DurableEvidenceStatusSchema | None = None
+    # DIE-10: additive shadow envelope; legacy URL risk_score/severity stay authoritative.
+    unified_assessment: UnifiedAssessmentEnvelope = Field(
+        default_factory=UnifiedAssessmentEnvelope
+    )
+    # DIE-11: additive, server-generated descriptive associations only.
+    relationship_associations: RelationshipAssociationSummary | None = None
 
 
 class UrlInspectionHistoryItem(BaseModel):
@@ -1087,6 +1422,79 @@ class ProteusAssistantResponse(BaseModel):
 
 
 # ============================================================================
+# DIE-13: evidence-grounded AI operations (advisory only).
+#
+# All identifiers are opaque lookup selectors. No evidence, verdict or
+# assessment value is accepted from the caller: the server rebuilds context
+# from authorized storage. Response fields that mark provenance are Literals,
+# so AI output cannot present itself as authoritative intelligence.
+# ============================================================================
+
+
+class AiOperation(str, Enum):
+    INVESTIGATION_SUMMARY = "investigation_summary"
+    QUESTION = "question"
+    HISTORICAL_COMPARISON = "historical_comparison"
+    RELATIONSHIP_EXPLANATION = "relationship_explanation"
+    MONITORING_ALERT = "monitoring_alert"
+    RECOMMENDED_ACTIONS = "recommended_actions"
+    REPORT_DRAFT = "report_draft"
+    # DIE-14 advisory case operations. They never mutate case state.
+    CASE_SUMMARY = "case_summary"
+    CASE_PROGRESS = "case_progress"
+    CASE_MISSING_INFORMATION = "case_missing_information"
+    CASE_TASKS = "case_tasks"
+    CASE_REPORT_DRAFT = "case_report_draft"
+
+
+class AiOperationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    operation: AiOperation
+    investigation_id: UUID | None = None
+    investigation_b_id: UUID | None = None
+    entity: str | None = Field(default=None, max_length=253)
+    cluster_id: str | None = Field(default=None, max_length=128)
+    alert_id: str | None = Field(default=None, max_length=128)
+    case_id: str | None = Field(default=None, max_length=128)
+    question: str | None = Field(default=None, max_length=600)
+    report_format: Literal["technical", "executive"] | None = None
+
+    @field_validator("entity", "cluster_id", "alert_id", "case_id")
+    @classmethod
+    def _no_empty_selector(cls, value: str | None) -> str | None:
+        return value.strip() or None if isinstance(value, str) else value
+
+
+class AiOperationClaim(BaseModel):
+    text: str
+    support_ids: list[str] = Field(default_factory=list, max_length=16)
+    basis: Literal["observed", "derived", "verdict", "inference"] = "observed"
+
+
+class AiOperationResponse(BaseModel):
+    provider: str
+    model: str
+    model_label: str
+    operation: AiOperation
+    ai_generated: Literal[True] = True
+    authoritative: Literal[False] = False
+    advisory_only: Literal[True] = True
+    in_scope: bool = True
+    summary: str = ""
+    claims: list[AiOperationClaim] = Field(default_factory=list, max_length=16)
+    unsupported_claims: list[str] = Field(default_factory=list, max_length=16)
+    inferences: list[str] = Field(default_factory=list, max_length=16)
+    contradictions: list[str] = Field(default_factory=list, max_length=16)
+    missing_information: list[str] = Field(default_factory=list, max_length=16)
+    limitations: list[str] = Field(default_factory=list, max_length=16)
+    next_steps: list[str] = Field(default_factory=list, max_length=16)
+    unsupported_references: list[str] = Field(default_factory=list, max_length=16)
+    assessment_policy_context: dict[str, Any] = Field(default_factory=dict)
+    evidence_context: dict[str, Any] = Field(default_factory=dict)
+
+
+# ============================================================================
 # AUTHENTICATION (CP2)
 # ============================================================================
 
@@ -1217,3 +1625,517 @@ class OwnershipTransferResponse(BaseModel):
     organization: OrganizationPublic
     previous_owner: MembershipPublic
     new_owner: MembershipPublic
+
+# DIE-11: read-only relationship API contracts. Associations are descriptive;
+# these models carry no score, probability, threat verdict or campaign claim.
+class RelationshipEntityRef(BaseModel):
+    kind: str
+    value: str
+    canonical_scope: str = ""
+    key: str = ""
+
+
+class RelationshipEdgeRecord(BaseModel):
+    relationship_id: str | None = None
+    edge_id: str | None = None
+    source_entity: dict[str, Any] | RelationshipEntityRef | None = None
+    target_entity: dict[str, Any] | RelationshipEntityRef | None = None
+    relationship_type: str
+    strength: str | None = None
+    relationship_level: str | None = None
+    status: str | None = None
+    direction: str | None = None
+    provenance: str | None = None
+    first_observed_at: Any | None = None
+    last_observed_at: Any | None = None
+    valid_from: Any | None = None
+    valid_to: Any | None = None
+    supporting_observation_ids: list[str] = Field(default_factory=list)
+    correlation_group: list[str] = Field(default_factory=list)
+    contradictions: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+    explanation: str = ""
+    algorithm_version: str | None = None
+    evidence_count: int | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipListResponse(BaseModel):
+    items: list[RelationshipEdgeRecord] = Field(default_factory=list)
+    next_cursor: str | None = None
+    entity: str | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipClusterItem(BaseModel):
+    cluster_id: str
+    label: str | None = None
+    status: str | None = None
+    version: int | None = None
+    version_id: str | None = None
+    updated_at: Any | None = None
+    category: str | None = None
+    member_count: int | None = None
+    members: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+
+
+class RelationshipClusterListResponse(BaseModel):
+    items: list[RelationshipClusterItem] = Field(default_factory=list)
+    next_offset: int | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipClusterDetailResponse(BaseModel):
+    cluster_id: str
+    cluster_key: str | None = None
+    status: str | None = None
+    current_version: int | None = None
+    current_version_id: str | None = None
+    created_at: Any | None = None
+    updated_at: Any | None = None
+    version: dict[str, Any] = Field(default_factory=dict)
+    members: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+    category: str | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipClusterMember(BaseModel):
+    edge_id: str
+    membership_status: str = "ACTIVE"
+    added_at: Any | None = None
+    removed_at: Any | None = None
+    version_id: str | None = None
+
+
+class RelationshipClusterMembersResponse(BaseModel):
+    items: list[RelationshipClusterMember] = Field(default_factory=list)
+    next_cursor: str | None = None
+    version_id: str | None = None
+
+
+class RelationshipSupportingEvidence(BaseModel):
+    evidence_ref: str
+    source: str | None = None
+    observed_at: Any | None = None
+    restrictions: list[str] = Field(default_factory=list)
+    reference_only: bool = True
+
+
+class RelationshipEvidenceListResponse(BaseModel):
+    items: list[RelationshipSupportingEvidence] = Field(default_factory=list)
+    next_offset: int | None = None
+
+
+class RelationshipVersionRecord(BaseModel):
+    version_id: str
+    version: int
+    previous_version_id: str | None = None
+    status: str | None = None
+    content_fingerprint: str | None = None
+    member_count: int | None = None
+    created_at: Any | None = None
+    superseded_at: Any | None = None
+    restrictions: list[str] = Field(default_factory=list)
+
+
+class RelationshipVersionListResponse(BaseModel):
+    items: list[RelationshipVersionRecord] = Field(default_factory=list)
+    next_cursor: str | None = None
+
+
+class RelationshipClusterChangesResponse(BaseModel):
+    from_version: int | None = None
+    to_version: int | None = None
+    added: list[str] = Field(default_factory=list)
+    removed: list[str] = Field(default_factory=list)
+    unchanged_count: int = 0
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class RelationshipGraphResponse(BaseModel):
+    items: list[RelationshipEdgeRecord] = Field(default_factory=list)
+    next_offset: int | None = None
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+# ---------------------------------------------------------------------------
+# DIE-12: bounded monitoring API contracts. Alerts carry evidence references
+# and explicit reasons only: there is no score, probability, verdict or cluster
+# size in these models. Automatic execution is never a caller-controlled field.
+# ---------------------------------------------------------------------------
+
+_MONITORING_INTERVAL = Field(default=3600, ge=60, le=604800)
+_MONITORING_TEXT = Field(min_length=1, max_length=253)
+
+
+class WatchlistCreateRequest(BaseModel):
+    entity: str = _MONITORING_TEXT
+    scope: str = Field(default="DOMAIN", min_length=1, max_length=32)
+    interval_seconds: int = _MONITORING_INTERVAL
+    authorization_state: Literal[
+        "UNKNOWN", "PENDING", "AUTHORIZED", "UNAUTHORIZED"
+    ] = "UNKNOWN"
+    reference_profile_id: str = Field(default="", max_length=128)
+    collection_options: dict[str, bool] = Field(default_factory=dict, max_length=12)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class WatchlistUpdateRequest(BaseModel):
+    entity: str | None = Field(default=None, min_length=1, max_length=253)
+    scope: str | None = Field(default=None, min_length=1, max_length=32)
+    interval_seconds: int | None = Field(default=None, ge=60, le=604800)
+    authorization_state: Literal[
+        "UNKNOWN", "PENDING", "AUTHORIZED", "UNAUTHORIZED"
+    ] | None = None
+    reference_profile_id: str | None = Field(default=None, max_length=128)
+    collection_options: dict[str, bool] | None = Field(default=None, max_length=12)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class WatchlistItemSchema(BaseModel):
+    tenant_id: str
+    item_id: str
+    entity: str
+    scope: str = "DOMAIN"
+    policy_version: str | None = None
+    authorization_state: str = "UNKNOWN"
+    lifecycle: str = "ACTIVE"
+    creator: str = ""
+    interval: int = 3600
+    reference_profile_id: str | None = None
+    collection_options: dict[str, bool] = Field(default_factory=dict, max_length=12)
+    automatic_execution_enabled: bool = False
+
+
+class WatchlistResponse(BaseModel):
+    item: WatchlistItemSchema | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class WatchlistListResponse(BaseModel):
+    items: list[WatchlistItemSchema] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None
+
+
+class ManualInvestigationRequest(BaseModel):
+    note: str | None = Field(default=None, max_length=512)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class ManualInvestigationResponse(BaseModel):
+    item_id: str
+    entity: str
+    allowed: bool = False
+    reasons: list[str] = Field(default_factory=list, max_length=12)
+    requested_at: str | None = None
+    policy_version: str | None = None
+    investigation_id: str | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class ScheduleConfigRequest(BaseModel):
+    interval_seconds: int = Field(default=3600, ge=60, le=604800)
+    enabled: bool = False
+    next_due_at: str | None = Field(default=None, max_length=64)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class ScheduleResponse(BaseModel):
+    schedule: dict[str, Any] | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class MonitoringJobItem(BaseModel):
+    job_id: str
+    item_id: str | None = None
+    target: str | None = None
+    status: str | None = None
+    attempt: int | None = None
+    due_at: str | None = None
+    next_due_at: str | None = None
+    error: str | None = None
+    updated_at: str | None = None
+
+
+class MonitoringJobStatusResponse(BaseModel):
+    job: MonitoringJobItem | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class MonitoringJobListResponse(BaseModel):
+    items: list[MonitoringJobItem] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None
+
+
+class MonitoringHealthResponse(BaseModel):
+    available: bool = False
+    reason: str = "monitoring_components_unavailable"
+    components: dict[str, str] = Field(default_factory=dict, max_length=12)
+    automatic_execution_enabled: bool = False
+    policy_version: str | None = None
+
+
+class AlertItemSchema(BaseModel):
+    alert_id: str
+    item_id: str | None = None
+    entity: str | None = None
+    kind: str | None = None
+    status: str = "OPEN"
+    reason_code: str | None = None
+    created_at: str | None = None
+    acknowledged_at: str | None = None
+    acknowledged_by: str | None = None
+    evidence_refs: list[str] = Field(default_factory=list, max_length=20)
+
+
+class AlertListResponse(BaseModel):
+    items: list[AlertItemSchema] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None
+
+
+class AlertDetailResponse(AlertItemSchema):
+    temporal: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    relationships: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    restrictions: list[str] = Field(default_factory=list, max_length=12)
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class AlertAcknowledgeResponse(BaseModel):
+    alert_id: str
+    acknowledged: bool = False
+    acknowledged_by: str | None = None
+    acknowledged_at: str | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class AlertLinksResponse(BaseModel):
+    alert_id: str
+    links: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class MonitoringHistoryItem(BaseModel):
+    event_id: str | None = None
+    item_id: str | None = None
+    job_id: str | None = None
+    alert_id: str | None = None
+    event_type: str
+    category: Literal["security", "operational"] = "operational"
+    created_at: str | None = None
+    detail: dict[str, Any] = Field(default_factory=dict)
+
+
+class MonitoringHistoryResponse(BaseModel):
+    items: list[MonitoringHistoryItem] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None
+
+
+# ============================================================================
+# DIE-14 ANALYST CASES
+# ============================================================================
+# Case requests carry only workflow selectors and analyst text. No field may
+# carry an authoritative assessment, verdict, alert acknowledgement or
+# condition resolution: extra="forbid" is a hard contract boundary.
+
+CaseStatusValue = Literal[
+    "OPEN", "TRIAGING", "INVESTIGATING", "AWAITING_EVIDENCE", "RESOLVED", "CLOSED"
+]
+CasePriorityValue = Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+CaseDispositionValue = Literal[
+    "insufficient_evidence", "legitimate_association",
+    "suspected_impersonation", "independently_confirmed_abuse",
+]
+CaseEvidenceKind = Literal[
+    "observation", "artifact", "investigation", "finding", "entity", "alert"
+]
+
+
+class CaseCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=4000)
+    priority: CasePriorityValue = "MEDIUM"
+    assignee_id: UUID | None = None
+    investigation_id: UUID | None = None
+    alert_id: str | None = Field(default=None, max_length=128)
+    idempotency_key: str | None = Field(default=None, max_length=128)
+    metadata: dict[str, str] = Field(default_factory=dict, max_length=16)
+
+    @field_validator("title", "description", "alert_id", "idempotency_key")
+    @classmethod
+    def _strip(cls, value: str | None) -> str | None:
+        return value.strip() if isinstance(value, str) else value
+
+
+class CaseUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=4000)
+    priority: CasePriorityValue | None = None
+    justification: str | None = Field(default=None, max_length=500)
+
+
+class CaseAssignRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    assignee_id: UUID | None = None
+
+
+class CaseTransitionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    to_status: CaseStatusValue | None = None
+    priority: CasePriorityValue | None = None
+    disposition: CaseDispositionValue | None = None
+    justification: str | None = Field(default=None, max_length=500)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=32)
+
+
+class CaseCommentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class CaseTaskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    assignee_id: UUID | None = None
+
+
+class CaseTaskCompletionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    completed: Literal[True] = True
+    version: int | None = Field(default=None, ge=1)
+
+
+class CaseEvidenceRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    evidence_kind: CaseEvidenceKind
+    evidence_ref: str = Field(min_length=1, max_length=320)
+    digest: str | None = Field(default=None, max_length=64)
+
+
+class CaseResponse(BaseModel):
+    id: str
+    organization_id: str
+    case_id: str
+    title: str
+    description: str = ""
+    creator_user_id: str | None = None
+    assignee_user_id: str | None = None
+    status: CaseStatusValue
+    priority: CasePriorityValue
+    disposition: CaseDispositionValue | None = None
+    justification: str | None = None
+    version: int
+    source_alert_id: str | None = None
+    source_investigation_id: str | None = None
+    created_at: str | None = None
+    updated_at: str | None = None
+    closed_at: str | None = None
+    archived_at: str | None = None
+
+
+class CaseCreateResponse(BaseModel):
+    case: CaseResponse
+    created: bool = True
+
+
+class CaseListResponse(BaseModel):
+    items: list[CaseResponse] = Field(default_factory=list, max_length=100)
+    limit: int = 20
+    offset: int = 0
+
+
+class CaseCommentResponse(BaseModel):
+    id: str
+    case_id: str
+    author_user_id: str | None = None
+    body: str
+    created_at: str | None = None
+
+
+class CaseCommentListResponse(BaseModel):
+    items: list[CaseCommentResponse] = Field(default_factory=list, max_length=100)
+
+
+class CaseTaskResponse(BaseModel):
+    id: str
+    task_id: str
+    case_id: str
+    title: str
+    description: str = ""
+    assignee_user_id: str | None = None
+    completed: bool = False
+    completed_by_user_id: str | None = None
+    completed_at: str | None = None
+    version: int = 1
+    created_at: str | None = None
+
+
+class CaseTaskListResponse(BaseModel):
+    items: list[CaseTaskResponse] = Field(default_factory=list, max_length=100)
+
+
+class CaseEvidenceResponse(BaseModel):
+    id: str
+    case_id: str
+    evidence_kind: str
+    evidence_ref: str
+    digest: str | None = None
+    available: bool = False
+    unavailable_reason: str | None = None
+    created_at: str | None = None
+
+
+class CaseEvidenceListResponse(BaseModel):
+    items: list[CaseEvidenceResponse] = Field(default_factory=list, max_length=32)
+
+
+class CaseActivityResponse(BaseModel):
+    id: str
+    case_id: str
+    actor_user_id: str | None = None
+    event_type: str
+    old_state: dict[str, Any] = Field(default_factory=dict)
+    new_state: dict[str, Any] = Field(default_factory=dict)
+    detail: dict[str, Any] = Field(default_factory=dict)
+    created_at: str | None = None
+
+
+class CaseActivityListResponse(BaseModel):
+    items: list[CaseActivityResponse] = Field(default_factory=list, max_length=200)
+
+
+class CaseAckResponse(BaseModel):
+    removed: bool = True

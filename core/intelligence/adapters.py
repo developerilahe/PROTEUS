@@ -40,6 +40,51 @@ from .evidence import (
 # the existing public name used by adapters and tests.
 EMPTY_RESULT_TTL_SECONDS = 60
 
+# Provenance is derived from the *mechanism* that produced an observation, not
+# from the presence of a source string and a timestamp. A source plus a time is
+# necessary but never sufficient: an untyped or synthetic record stays untyped.
+_NATIVE_DNS_SOURCES = frozenset({
+    "system dns", "dns", "ptr", "ip infrastructure", "reverse dns",
+})
+_NATIVE_PREFIXES = ("rdap:", "rdap.org", "ct:", "tls:", "certificate transparency:")
+_LOCAL_INSPECTION_SOURCES = frozenset({
+    "local-inspection", "local-url-inspection", "browser", "local-visual-analysis",
+})
+_EXTERNAL_PROVIDERS = frozenset({
+    "virustotal", "urlhaus", "ipinfo", "ipinfo:lite", "whoisjson",
+    "whois freaks", "whoisxml", "dnsniffer", "reputation", "virus total",
+})
+_FIXTURE_MARKERS = ("fixture", "synthetic", "offline fixture", "controlled fixture")
+
+
+def _mechanism_provenance(
+    *, source: str | None, evidence_type: EvidenceType, status: CollectionStatus
+) -> Provenance:
+    """Classify how a concrete LookupResult was actually collected.
+
+    Failures, unavailable results and untyped records never gain lineage. Only
+    a recognized native collection channel, a direct local observation or an
+    identified external provider is promoted; everything else is legacy unknown.
+    """
+    if status not in {CollectionStatus.OBSERVED, CollectionStatus.CACHE_HIT}:
+        return Provenance.LEGACY_UNKNOWN
+    raw = str(source or "").strip()
+    if not raw or raw.lower() in {"unknown", "none", "n/a"}:
+        return Provenance.LEGACY_UNKNOWN
+    lowered = raw.lower()
+    if any(marker in lowered for marker in _FIXTURE_MARKERS):
+        return Provenance.FIXTURE
+    if lowered in _NATIVE_DNS_SOURCES or lowered.startswith(_NATIVE_PREFIXES):
+        return Provenance.DIRECT_OBSERVATION
+    if lowered in _LOCAL_INSPECTION_SOURCES:
+        return Provenance.DIRECT_OBSERVATION
+    provider = lowered.split(":")[0].strip()
+    if provider in _EXTERNAL_PROVIDERS or (
+        evidence_type is EvidenceType.THREAT_REPORT and provider not in _NATIVE_DNS_SOURCES
+    ):
+        return Provenance.PROVIDER_REPORTED
+    return Provenance.LEGACY_UNKNOWN
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -131,6 +176,13 @@ def _lookup_observation(
         error_class=result.detail if polarity is EvidencePolarity.INCONCLUSIVE else None,
         observation_identity=result.detail,
         raw_ref=None,
+        # Lineage follows the trusted collection mechanism on this result. A
+        # source string and a timestamp alone never upgrade unknown evidence.
+        provenance=_mechanism_provenance(
+            source=result.source or provider_id,
+            evidence_type=evidence_type,
+            status=status,
+        ),
     )
 
 
@@ -252,6 +304,9 @@ def observations_from_enrichment(
             status=status,
             error_class="stale report" if threat_intel.get("stale") else None,
             observation_identity=str(threat_intel.get("fingerprint") or ""),
+            provenance=_mechanism_provenance(
+                source=source, evidence_type=EvidenceType.THREAT_REPORT, status=status,
+            ),
         ))
 
     if inspection and (inspection.get("final_url") or inspection.get("title")):
@@ -271,6 +326,11 @@ def observations_from_enrichment(
             polarity=EvidencePolarity.POSITIVE,
             value=str(inspection.get("final_url") or inspection.get("title"))[:256],
             status=CollectionStatus.OBSERVED,
+            provenance=_mechanism_provenance(
+                source="local-inspection",
+                evidence_type=EvidenceType.WEBSITE_INSPECTION,
+                status=CollectionStatus.OBSERVED,
+            ),
         ))
 
     # Fixture-origin DNS facts carry their own source; never present them as
@@ -291,6 +351,9 @@ def observations_from_enrichment(
             polarity=EvidencePolarity.LEGACY,
             value=",".join(facts.a_records) if facts.a_records else "no A records",
             status=CollectionStatus.OBSERVED,
+            # Controlled-test status is retained: a fixture never becomes a
+            # live observation, regardless of its source or timestamp fields.
+            provenance=Provenance.FIXTURE,
         ))
     return out
 
@@ -737,6 +800,7 @@ def observations_from_url_evaluation(
             status=CollectionStatus.OBSERVED,
             tenant_id=tenant_id,
             current_observation_credit=False,
+            provenance=Provenance.DIRECT_OBSERVATION,
         )
         out.append(obs.to_dict())
 
@@ -760,6 +824,7 @@ def observations_from_url_evaluation(
             status=CollectionStatus.OBSERVED,
             tenant_id=tenant_id,
             current_observation_credit=False,
+            provenance=Provenance.DIRECT_OBSERVATION,
         )
         record = obs.to_dict()
         record["source_times"] = source_times
@@ -783,6 +848,7 @@ def observations_from_url_evaluation(
             status=CollectionStatus.OBSERVED,
             tenant_id=tenant_id,
             current_observation_credit=False,
+            provenance=Provenance.DIRECT_OBSERVATION,
         )
         record = obs.to_dict()
         record["source_times"] = {

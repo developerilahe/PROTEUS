@@ -1,0 +1,116 @@
+{
+  "schema_version": "die11-export-and-relationship-integration-v1",
+  "generated_at": "2026-11-30T12:05:00Z",
+  "label": "SYNTHETIC_CONTROLLED",
+  "status": "COMPLETE_CONTROLLED",
+  "network_policy": {
+    "live_provider_requests": 0,
+    "provider_activation": false,
+    "unified_policy_promotion": false,
+    "scoring_changes": 0,
+    "new_external_ai_calls": 0,
+    "targets": "loopback uvicorn, db_safety-verified disposable loopback PostgreSQL, controlled local HTTP fixtures"
+  },
+  "export_root_cause": {
+    "reproduction": "Real authenticated uvicorn + disposable loopback PostgreSQL + controlled fixture DNS/URL inspection. /api/scan/{id}/results returned 200 in 0.066s; all three export routes timed out at 20s and /health/live then timed out at 5s.",
+    "underlying_defect": "core.exporters._finding_to_dict serialized the inspection with model_dump() (Python mode), which left nested screenshot reference timestamps as datetime objects. json.dumps in export_json raised TypeError: Object of type datetime is not JSON serializable (path: findings[0].inspection.screenshots.viewport.timestamp). The top-level inspection timestamp was converted but nested references were not.",
+    "amplifier": "The DIE-10 harness starts uvicorn with stdout=subprocess.PIPE/stderr=STDOUT and never drains the pipe. The unhandled traceback filled the OS pipe buffer, blocking the single uvicorn process on its log write; that froze the event loop, so /api/export/csv, /api/takedown and /health/live also appeared to time out even though only JSON had a code defect. Draining the pipe in a controlled probe produced JSON 500 / CSV 200 / takedown 200 / health 200, confirming the mechanism.",
+    "fix": "Inspection is projected with model_dump(mode='json') so nested datetimes become ISO strings; _json_with_durable_context and export_json use a narrow deterministic JSON default for datetime/date/time/UUID/Decimal/Enum and still raise on unknown objects instead of inventing a value. No timeout was extended.",
+    "files_changed": [
+      "core/exporters.py",
+      "app.py"
+    ]
+  },
+  "export_http_validation": {
+    "controlled_fixture_probe": {
+      "method": "real uvicorn process, real authenticated session, copied cookies, controlled DNS/inspection fixtures, no browser pages",
+      "json": {"status": 200, "bytes": 16474, "content_type": "application/json", "elapsed_s": 0.028},
+      "csv": {"status": 200, "bytes": 1984, "content_type": "text/csv; charset=utf-8", "elapsed_s": 0.020},
+      "takedown": {"status": 200, "bytes": 5317, "content_type": "application/json", "elapsed_s": 0.023},
+      "health_after_exports": {"status": 200, "elapsed_s": 0.002}
+    },
+    "die10_browser_export_check": {
+      "previously": "UNAVAILABLE - all three export routes read-timeout at 20s",
+      "now": "PASS at HTTP level inside the real browser E2E run",
+      "successful_status": 200,
+      "response_bytes": 16474,
+      "provenance_label_present": true,
+      "shadow_marker_present": true,
+      "sensitive_token_hits": [],
+      "check": "authorized_report_export_sanitized=PASS",
+      "artifact_note": "The DIE-10 artifact files were restored to their committed content after this validation run; this artifact records the observed result without rewriting their reports."
+    },
+    "transport_tests": "tests/test_die11_export.py: 6 passed (structure, content type, bounded size, tenant isolation, provider restriction, shadow policy/historical provenance, unknown-object fail-closed)"
+  },
+  "die10_bounded_followup": {
+    "legacy_defects_inspected": [
+      {
+        "id": "E1",
+        "location": "core/analysis/risk.py calculate_risk",
+        "finding": "Technique baseline + lexical similarity + generic infra/freshness signals can reach CRITICAL with no independent abuse observation.",
+        "disposition": "Not modified (file not owned and legacy is authoritative). Recorded as a shadow/legacy disagreement; the shadow envelope never changes legacy score/tier."
+      },
+      {
+        "id": "E2",
+        "location": "core/scoring.py _infra_signals/_lure_signals",
+        "finding": "Infrastructure and lexical tokens are additive legacy points without a provenance gate.",
+        "disposition": "Not modified (file not owned). Export regressions verify signal provenance and unified fields remain distinct rather than silently promoted."
+      },
+      {
+        "id": "E3",
+        "location": "core/analysis/impact.py assess_business_impact",
+        "finding": "Similarity/brand-deception alone yields impact categories and takedown guidance; related_domains_count >= 3 adds campaign-scale guidance from cluster size.",
+        "disposition": "Not modified (file not owned). Reports/exports continue to label shadow output as UNCALIBRATED/SHADOW and the takedown report keeps evidence-based action wording; no cluster-size-derived risk points were added."
+      }
+    ],
+    "zero_useful_conclusion_diagnostic": {
+      "basis": "frozen die10_ablations.json R0-R6 (96 controlled cases, 64 hard negatives)",
+      "explanations": [
+        "R2_NATIVE_INFRA -> R3_VISUAL: 0 incremental useful conclusions, 0 priority changes; corroborating families remain native_infra only. Visual observations are supporting-only; GENERATED_ONLY_INELIGIBLE (6) and UNSUPPORTED_TEMPORAL_COMPARATOR (2) prevent a new admissible contribution.",
+        "R3_VISUAL -> R4_BEHAVIORAL: 0 incremental useful conclusions, 0 priority changes; no independent upstream attribution, so behavioral evidence stays CONTEXT_ONLY and cannot corroborate a conclusion.",
+        "R4_BEHAVIORAL -> R5_TEMPORAL: 0 incremental useful conclusions, 0 priority changes; STALE_EVIDENCE (4), UNSUPPORTED_TEMPORAL_COMPARATOR (2) and non-overlap rules keep temporal evidence timeline-only."
+      ],
+      "eligibility": "Identical exclusion profile across R3/R4/R5: GENERATED_ONLY_INELIGIBLE=6, RESERVED_SIBLING_INELIGIBLE=4, STALE_EVIDENCE=4, UNSUPPORTED_TEMPORAL_COMPARATOR=2.",
+      "priority": "R2->R3, R3->R4, R4->R5 each changed priority in 0/96 cases; only R1->R2 (8) and R5->R6 (8) changed priority.",
+      "combination": "R5->R6 produced 6 useful conclusions and added the 'independent' corroborating family (8 cases). Visual/behavioral/temporal families never appear in corroborating_family_names, so their combination with native infrastructure added no admissible corroboration.",
+      "guardrails": "No arbitrary risk points, no held-out tuning, no new threshold; precision/recall remain UNKNOWN with 0 independent labels."
+    }
+  },
+  "die11_relationship_integration": {
+    "flow": "existing investigation -> DIE-10/eligibility gate -> real RelationshipEngine -> real RelationshipStore -> bounded tenant-scoped API",
+    "domain_investigations": "observations_by_domain (already collected) are reused in _run_scan_job; no new collection, expansion scan or budget change",
+    "url_investigations": "observations_from_url_evaluation records (already derived for DIE-10) are reused in /api/inspect-url; the engine result is attached to the response as bounded server-generated associations. Standalone URL inspections have no scans row, so the current migration's scan-only investigation FK cannot anchor persisted edges; persistence fails closed and is additive (no scan row is fabricated). URL-derived relationships remain available through the engine result and entity/graph reads for scan-backed evidence.",
+    "real_database_smoke": {
+      "method": "disposable loopback PostgreSQL at alembic 0014_relationship_intelligence, real RelationshipEngine + RelationshipStore, two controlled DNS observations sharing one IP",
+      "outcome": "available=true, enforcement=SHADOW_EXPERIMENTAL, edges_written=2, evidence_written=2, cluster_versions=1",
+      "entity_read": "1 RESOLVES_TO edge, strength limited_association, 1 evidence reference",
+      "investigation_cluster_read": "1 ACTIVE infrastructure cluster, restrictions ASSOCIATION_ONLY_NO_COMMON_CONTROL/NO_THREAT_VERDICT_INHERITANCE/SHADOW_EXPERIMENTAL",
+      "filtered_graph_read": "1 bounded edge with stable ordering and enforcement marker"
+    },
+    "endpoints": [
+      "GET /api/relationships/entities/{entity}/relationships",
+      "GET /api/relationships/investigations/{investigation_id}/clusters",
+      "GET /api/relationships/clusters/{cluster_id}",
+      "GET /api/relationships/clusters/{cluster_id}/members",
+      "GET /api/relationships/clusters/{cluster_id}/evidence",
+      "GET /api/relationships/clusters/{cluster_id}/versions",
+      "GET /api/relationships/clusters/{cluster_id}/changes",
+      "GET /api/relationships/graph"
+    ],
+    "limits": "entity/graph/cluster reads capped (graph <=100, others <=200), investigation/evidence/graph offset <=1000, stable descending timestamp/id ordering, cursor pagination on store-backed reads, no generic graph query route (POST /api/relationships/graph/query returns 404)",
+    "restrictions": "tenant context + organization_id filter, provider-policy sink on persisted evidence, ownership context-only signals, artifact references only (no raw bodies/paths), SHADOW_EXPERIMENTAL enforced on every response",
+    "ai": "Only persisted server-generated explanations with source=SERVER_GENERATED enter the prompt; forged caller relationship data is dropped; no new external AI call",
+    "semantics": "edges are typed associations with strength categories, never scores; cluster size never implies impact, common control or inherited threat verdicts",
+    "tests": "tests/test_die11_integration.py: 13 passed; relationship engine/persistence/evaluation suites and DIE-10 integration: 117 passed, 36 skipped in the broader targeted run"
+  },
+  "boundaries": {
+    "not_done": [
+      "no unified-policy activation or promotion",
+      "no scoring weight/threshold/probability change",
+      "no provider activation or live network request",
+      "no migration, frontend, CI or third-party file modified",
+      "no commit or push"
+    ],
+    "independent_failure_note": "tests/test_relationship_persistence.py::test_concurrent_cluster_updates_do_not_corrupt_state fails on Python 3.14 with 'There is no current event loop in thread MainThread' in another agent's file; unrelated to this work and not modified."
+  }
+}

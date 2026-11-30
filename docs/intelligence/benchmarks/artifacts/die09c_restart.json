@@ -3,7 +3,7 @@
   "blockers": [],
   "checks": [
     {
-      "evidence": "history=2, digests_a=fb40fce89cb2/fb40fce89cb2, digests_b=64add98f53b0/64add98f53b0",
+      "evidence": "history=2, digests_a=f2f6dc539feb/f2f6dc539feb, digests_b=9e14bff1ee48/9e14bff1ee48",
       "name": "investigations_survive_real_process_restart",
       "result": "PASS"
     },
@@ -13,17 +13,17 @@
       "result": "PASS"
     },
     {
-      "evidence": "{\"available\": true, \"status_code\": 200, \"versions\": [{\"reference_id\": \"33e7c358-c7b5-4fc3-bf4e-19acb10920a7\", \"version_id\": \"9a8461c6-12e8-4ffc-a5a8-536cb79834bd\", \"brand\": \"acmecorp-login.com\", \"version\": \"V2\", \"registered_at\": \"2026-11-30T05:40:01.073579+00:00\", \"status\": \"IMMUTABLE\", \"content_fingerprint\": \"a1e4e809f3bd760bddd36587a5f0fa54ad259f29b2f34824fcc575b2424ec636\"}, {\"reference_id\": \"33e7c358-c7b5-4fc3-bf4e-19acb10920a7\", \"version_id\": \"3d8577b7-ec19-49db-8afe-355c81c203d2\", \"brand\": ",
+      "evidence": "{\"available\": true, \"status_code\": 200, \"versions\": [{\"reference_id\": \"e23667a5-e175-4c61-b41b-d580d95d62b5\", \"version_id\": \"36a16bfa-533e-4508-91e1-4ca50ae5c29e\", \"brand\": \"acmecorp-login.com\", \"version\": \"V2\", \"registered_at\": \"2026-11-30T08:32:18.652230+00:00\", \"status\": \"IMMUTABLE\", \"content_fingerprint\": \"40c8c308220debcfaecddb601f6cd3f6054dd73c58231a907e9cc4d306365571\"}, {\"reference_id\": \"e23667a5-e175-4c61-b41b-d580d95d62b5\", \"version_id\": \"2bb9bc41-7c61-4755-b866-827d38a72534\", \"brand\": ",
       "name": "reference_asset_hashes_preserved_after_restart",
       "result": "PASS"
     },
     {
-      "evidence": "{\"available\": true, \"status_code\": 200, \"count\": 2, \"items\": [{\"observation_id\": \"f2f09019-8309-51f8-8470-ebc6a39a98c9\", \"domain\": \"acmecorp\", \"entity_type\": \"domain\", \"evidence_type\": \"WEBSITE_INSPECTION\", \"investigation_id\": \"0ab204fa-aeac-4d12-9a7c-0c3dd62b9244\", \"observed_at\": \"2026-11-30T05:39:59.152905+00:00\", \"collected_at\": \"2026-11-30T05:39:59.445483+00:00\", \"source_reported_first_seen_at\": null, \"source_reported_last_seen_at\": null, \"registration_created_at\": null, \"certificate_issuanc",
+      "evidence": "{\"available\": true, \"status_code\": 200, \"count\": 2, \"items\": [{\"observation_id\": \"e24a3fdc-d53f-5ee0-98d2-f1444fa764ed\", \"domain\": \"acmecorp\", \"entity_type\": \"domain\", \"evidence_type\": \"WEBSITE_INSPECTION\", \"investigation_id\": \"55055b64-e7c1-4985-80ce-2f63ab6af42a\", \"observed_at\": \"2026-11-30T08:32:16.650769+00:00\", \"collected_at\": \"2026-11-30T08:32:16.953324+00:00\", \"source_reported_first_seen_at\": null, \"source_reported_last_seen_at\": null, \"registration_created_at\": null, \"certificate_issuanc",
       "name": "historical_observations_after_restart",
       "result": "PASS"
     },
     {
-      "evidence": "{\"available\": true, \"status_code\": 200, \"changes\": [{\"outcome\": \"ADDED\", \"entity_key\": \"acmecorp\", \"field\": \"form_categories\", \"previous_value\": null, \"current_value\": [\"login\"], \"previous_observation_id\": \"f2f09019-8309-51f8-8470-ebc6a39a98c9\", \"current_observation_id\": \"fcbfd677-66f4-50b8-8765-80fa3a60e808\", \"previous_at\": \"2026-11-30T05:39:59.152905+00:00\", \"current_at\": \"2026-11-30T05:40:00.123497+00:00\", \"sources\": [\"browser\"], \"method\": \"durable-observation\", \"version\": \"1\", \"uncertainty\":",
+      "evidence": "{\"available\": true, \"status_code\": 200, \"changes\": [{\"outcome\": \"ADDED\", \"entity_key\": \"acmecorp\", \"field\": \"form_categories\", \"previous_value\": null, \"current_value\": [\"login\"], \"previous_observation_id\": \"e24a3fdc-d53f-5ee0-98d2-f1444fa764ed\", \"current_observation_id\": \"4690093f-1ea4-56bc-92b4-ef3da1d206a5\", \"previous_at\": \"2026-11-30T08:32:16.650769+00:00\", \"current_at\": \"2026-11-30T08:32:17.640969+00:00\", \"sources\": [\"browser\"], \"method\": \"durable-observation\", \"version\": \"1\", \"uncertainty\":",
       "name": "historical_comparison_after_restart",
       "result": "PASS"
     },
@@ -59,7 +59,7 @@
     "reference_available_to_foreign": false,
     "results_status": 404
   },
-  "generated_at": "2026-11-30T05:39:56.589263+00:00",
+  "generated_at": "2026-11-30T08:32:13.943824+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "network_policy": {
     "controlled_local_fixture": true,
@@ -73,8 +73,8 @@
       "available": true,
       "changes": [
         {
-          "current_at": "2026-11-30T05:40:00.123497+00:00",
-          "current_observation_id": "fcbfd677-66f4-50b8-8765-80fa3a60e808",
+          "current_at": "2026-11-30T08:32:17.640969+00:00",
+          "current_observation_id": "4690093f-1ea4-56bc-92b4-ef3da1d206a5",
           "current_value": [
             "login"
           ],
@@ -82,8 +82,8 @@
           "field": "form_categories",
           "method": "durable-observation",
           "outcome": "ADDED",
-          "previous_at": "2026-11-30T05:39:59.152905+00:00",
-          "previous_observation_id": "f2f09019-8309-51f8-8470-ebc6a39a98c9",
+          "previous_at": "2026-11-30T08:32:16.650769+00:00",
+          "previous_observation_id": "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed",
           "previous_value": null,
           "reason": "behavioral: field appeared; static signals only; order-insensitive category set; no threat verdict; no verdict inference; no scoring inference.",
           "sources": [
@@ -93,15 +93,15 @@
           "version": "1"
         },
         {
-          "current_at": "2026-11-30T05:40:00.123497+00:00",
-          "current_observation_id": "fcbfd677-66f4-50b8-8765-80fa3a60e808",
+          "current_at": "2026-11-30T08:32:17.640969+00:00",
+          "current_observation_id": "4690093f-1ea4-56bc-92b4-ef3da1d206a5",
           "current_value": 0,
           "entity_key": "acmecorp",
           "field": "redirect_count",
           "method": "durable-observation",
           "outcome": "UNCHANGED",
-          "previous_at": "2026-11-30T05:39:59.152905+00:00",
-          "previous_observation_id": "f2f09019-8309-51f8-8470-ebc6a39a98c9",
+          "previous_at": "2026-11-30T08:32:16.650769+00:00",
+          "previous_observation_id": "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed",
           "previous_value": 0,
           "reason": "behavioral: static signals only; not proof of credential harvesting; no threat verdict; no verdict inference; no scoring inference.",
           "sources": [
@@ -129,18 +129,18 @@
       "items": [
         {
           "available": true,
-          "created_at": "2026-11-30 05:39:59.833804+00:00",
+          "created_at": "2026-11-30 08:32:17.346951+00:00",
           "entity_type": "scan",
-          "investigation_id": "c792d758-49f1-45d8-94cc-70de8408b723",
+          "investigation_id": "cf586236-822f-4d47-8561-598b71cba7b8",
           "investigation_type": "scan",
           "observation_count": null,
           "status": "completed"
         },
         {
           "available": true,
-          "created_at": "2026-11-30 05:39:58.703875+00:00",
+          "created_at": "2026-11-30 08:32:16.198316+00:00",
           "entity_type": "scan",
-          "investigation_id": "0ab204fa-aeac-4d12-9a7c-0c3dd62b9244",
+          "investigation_id": "55055b64-e7c1-4985-80ce-2f63ab6af42a",
           "investigation_type": "scan",
           "observation_count": null,
           "status": "completed"
@@ -156,16 +156,16 @@
         {
           "attribution": null,
           "certificate_issuance_at": null,
-          "collected_at": "2026-11-30T05:39:59.445483+00:00",
+          "collected_at": "2026-11-30T08:32:16.953324+00:00",
           "data_use_restrictions": [],
           "domain": "acmecorp",
           "entity_type": "domain",
           "evidence_type": "WEBSITE_INSPECTION",
-          "fingerprint": "09d350dfef4fcfc2b3ce92976c52429fc769dfc5dc73060ff5ae317e8e20b85a",
-          "investigation_id": "0ab204fa-aeac-4d12-9a7c-0c3dd62b9244",
+          "fingerprint": "37af8535ec8c04b78b700bd95bc7e33ab4ed7ac3c17611531d337f3b2bd372d4",
+          "investigation_id": "55055b64-e7c1-4985-80ce-2f63ab6af42a",
           "license_ref": null,
-          "observation_id": "f2f09019-8309-51f8-8470-ebc6a39a98c9",
-          "observed_at": "2026-11-30T05:39:59.152905+00:00",
+          "observation_id": "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed",
+          "observed_at": "2026-11-30T08:32:16.650769+00:00",
           "provenance": "LEGACY_UNKNOWN",
           "registration_created_at": null,
           "source_reported_first_seen_at": null,
@@ -175,16 +175,16 @@
         {
           "attribution": null,
           "certificate_issuance_at": null,
-          "collected_at": "2026-11-30T05:40:00.392067+00:00",
+          "collected_at": "2026-11-30T08:32:17.947588+00:00",
           "data_use_restrictions": [],
           "domain": "acmecorp",
           "entity_type": "domain",
           "evidence_type": "WEBSITE_INSPECTION",
-          "fingerprint": "3c2a08e67f3dee66856c4dd98fb259ff480d01e6259693ee4e508f4508220003",
-          "investigation_id": "c792d758-49f1-45d8-94cc-70de8408b723",
+          "fingerprint": "ada7b2890b5849adcdc388ca9ce2113a07713d946d66f57eb1ccfd75b7ca1791",
+          "investigation_id": "cf586236-822f-4d47-8561-598b71cba7b8",
           "license_ref": null,
-          "observation_id": "fcbfd677-66f4-50b8-8765-80fa3a60e808",
-          "observed_at": "2026-11-30T05:40:00.123497+00:00",
+          "observation_id": "4690093f-1ea4-56bc-92b4-ef3da1d206a5",
+          "observed_at": "2026-11-30T08:32:17.640969+00:00",
           "provenance": "LEGACY_UNKNOWN",
           "registration_created_at": null,
           "source_reported_first_seen_at": null,
@@ -208,26 +208,26 @@
       "versions": [
         {
           "brand": "acmecorp-login.com",
-          "content_fingerprint": "a1e4e809f3bd760bddd36587a5f0fa54ad259f29b2f34824fcc575b2424ec636",
-          "reference_id": "33e7c358-c7b5-4fc3-bf4e-19acb10920a7",
-          "registered_at": "2026-11-30T05:40:01.073579+00:00",
+          "content_fingerprint": "40c8c308220debcfaecddb601f6cd3f6054dd73c58231a907e9cc4d306365571",
+          "reference_id": "e23667a5-e175-4c61-b41b-d580d95d62b5",
+          "registered_at": "2026-11-30T08:32:18.652230+00:00",
           "status": "IMMUTABLE",
           "version": "V2",
-          "version_id": "9a8461c6-12e8-4ffc-a5a8-536cb79834bd"
+          "version_id": "36a16bfa-533e-4508-91e1-4ca50ae5c29e"
         },
         {
           "brand": "acmecorp-login.com",
-          "content_fingerprint": "e6afc6292049ad029d0c60c24697b6df2825c5bdaff4f5345018d3400e31737e",
-          "reference_id": "33e7c358-c7b5-4fc3-bf4e-19acb10920a7",
-          "registered_at": "2026-11-30T05:39:58.689508+00:00",
+          "content_fingerprint": "b75ea3d78e53ac029288cf1ab91d5f8b77d681c3c322bced758bc977d417c080",
+          "reference_id": "e23667a5-e175-4c61-b41b-d580d95d62b5",
+          "registered_at": "2026-11-30T08:32:16.184236+00:00",
           "status": "IMMUTABLE",
           "version": "V1",
-          "version_id": "3d8577b7-ec19-49db-8afe-355c81c203d2"
+          "version_id": "2bb9bc41-7c61-4755-b866-827d38a72534"
         }
       ]
     },
-    "results_a_digest": "fb40fce89cb20dd9f192ef8473ca6b7cf0b62d9bd88e10af1cf37836a7f610d6",
-    "results_b_digest": "64add98f53b0e6bdd2ab2ef2a60672d4abc0f8cb5165669074573be4375fbadc",
+    "results_a_digest": "f2f6dc539febb08ead6312e9b2b2b1f703a899ec0cd50a651eeafba5c2ae5fc0",
+    "results_b_digest": "9e14bff1ee48ff3b642f39b52f304d39a7f5417598959a0bd1599803483eb9ce",
     "screenshot_a": {
       "available": true,
       "byte_length": 10623,
@@ -248,8 +248,8 @@
       "available": true,
       "changes": [
         {
-          "current_at": "2026-11-30T05:40:00.123497+00:00",
-          "current_observation_id": "fcbfd677-66f4-50b8-8765-80fa3a60e808",
+          "current_at": "2026-11-30T08:32:17.640969+00:00",
+          "current_observation_id": "4690093f-1ea4-56bc-92b4-ef3da1d206a5",
           "current_value": [
             "login"
           ],
@@ -257,8 +257,8 @@
           "field": "form_categories",
           "method": "durable-observation",
           "outcome": "ADDED",
-          "previous_at": "2026-11-30T05:39:59.152905+00:00",
-          "previous_observation_id": "f2f09019-8309-51f8-8470-ebc6a39a98c9",
+          "previous_at": "2026-11-30T08:32:16.650769+00:00",
+          "previous_observation_id": "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed",
           "previous_value": null,
           "reason": "behavioral: field appeared; static signals only; order-insensitive category set; no threat verdict; no verdict inference; no scoring inference.",
           "sources": [
@@ -268,15 +268,15 @@
           "version": "1"
         },
         {
-          "current_at": "2026-11-30T05:40:00.123497+00:00",
-          "current_observation_id": "fcbfd677-66f4-50b8-8765-80fa3a60e808",
+          "current_at": "2026-11-30T08:32:17.640969+00:00",
+          "current_observation_id": "4690093f-1ea4-56bc-92b4-ef3da1d206a5",
           "current_value": 0,
           "entity_key": "acmecorp",
           "field": "redirect_count",
           "method": "durable-observation",
           "outcome": "UNCHANGED",
-          "previous_at": "2026-11-30T05:39:59.152905+00:00",
-          "previous_observation_id": "f2f09019-8309-51f8-8470-ebc6a39a98c9",
+          "previous_at": "2026-11-30T08:32:16.650769+00:00",
+          "previous_observation_id": "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed",
           "previous_value": 0,
           "reason": "behavioral: static signals only; not proof of credential harvesting; no threat verdict; no verdict inference; no scoring inference.",
           "sources": [
@@ -293,22 +293,22 @@
     "dns_fixture_v2_sha256": "b53d274d71ce18afac1203fcd02b128e6fdc3b420561be5c7442db31e7c45be9",
     "evidence_a": {
       "artifact_ids": [
-        "7c7c6ab4-c7eb-53f9-a90f-a71dd72ded4c"
+        "867a7b97-7dbb-560b-8fab-38fc51724859"
       ],
       "available": true,
       "observation_ids": [
-        "f2f09019-8309-51f8-8470-ebc6a39a98c9"
+        "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed"
       ],
       "reason": "durable_evidence_recorded",
       "status_code": 200
     },
     "evidence_b": {
       "artifact_ids": [
-        "e016c1c6-21f0-59ca-8371-0341a3820956"
+        "b0483079-62de-53b4-a209-9afb633cd618"
       ],
       "available": true,
       "observation_ids": [
-        "fcbfd677-66f4-50b8-8765-80fa3a60e808"
+        "4690093f-1ea4-56bc-92b4-ef3da1d206a5"
       ],
       "reason": "durable_evidence_recorded",
       "status_code": 200
@@ -318,18 +318,18 @@
       "items": [
         {
           "available": true,
-          "created_at": "2026-11-30 05:39:59.833804+00:00",
+          "created_at": "2026-11-30 08:32:17.346951+00:00",
           "entity_type": "scan",
-          "investigation_id": "c792d758-49f1-45d8-94cc-70de8408b723",
+          "investigation_id": "cf586236-822f-4d47-8561-598b71cba7b8",
           "investigation_type": "scan",
           "observation_count": null,
           "status": "completed"
         },
         {
           "available": true,
-          "created_at": "2026-11-30 05:39:58.703875+00:00",
+          "created_at": "2026-11-30 08:32:16.198316+00:00",
           "entity_type": "scan",
-          "investigation_id": "0ab204fa-aeac-4d12-9a7c-0c3dd62b9244",
+          "investigation_id": "55055b64-e7c1-4985-80ce-2f63ab6af42a",
           "investigation_type": "scan",
           "observation_count": null,
           "status": "completed"
@@ -348,16 +348,16 @@
         {
           "attribution": null,
           "certificate_issuance_at": null,
-          "collected_at": "2026-11-30T05:39:59.445483+00:00",
+          "collected_at": "2026-11-30T08:32:16.953324+00:00",
           "data_use_restrictions": [],
           "domain": "acmecorp",
           "entity_type": "domain",
           "evidence_type": "WEBSITE_INSPECTION",
-          "fingerprint": "09d350dfef4fcfc2b3ce92976c52429fc769dfc5dc73060ff5ae317e8e20b85a",
-          "investigation_id": "0ab204fa-aeac-4d12-9a7c-0c3dd62b9244",
+          "fingerprint": "37af8535ec8c04b78b700bd95bc7e33ab4ed7ac3c17611531d337f3b2bd372d4",
+          "investigation_id": "55055b64-e7c1-4985-80ce-2f63ab6af42a",
           "license_ref": null,
-          "observation_id": "f2f09019-8309-51f8-8470-ebc6a39a98c9",
-          "observed_at": "2026-11-30T05:39:59.152905+00:00",
+          "observation_id": "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed",
+          "observed_at": "2026-11-30T08:32:16.650769+00:00",
           "provenance": "LEGACY_UNKNOWN",
           "registration_created_at": null,
           "source_reported_first_seen_at": null,
@@ -375,16 +375,16 @@
         {
           "attribution": null,
           "certificate_issuance_at": null,
-          "collected_at": "2026-11-30T05:39:59.445483+00:00",
+          "collected_at": "2026-11-30T08:32:16.953324+00:00",
           "data_use_restrictions": [],
           "domain": "acmecorp",
           "entity_type": "domain",
           "evidence_type": "WEBSITE_INSPECTION",
-          "fingerprint": "09d350dfef4fcfc2b3ce92976c52429fc769dfc5dc73060ff5ae317e8e20b85a",
-          "investigation_id": "0ab204fa-aeac-4d12-9a7c-0c3dd62b9244",
+          "fingerprint": "37af8535ec8c04b78b700bd95bc7e33ab4ed7ac3c17611531d337f3b2bd372d4",
+          "investigation_id": "55055b64-e7c1-4985-80ce-2f63ab6af42a",
           "license_ref": null,
-          "observation_id": "f2f09019-8309-51f8-8470-ebc6a39a98c9",
-          "observed_at": "2026-11-30T05:39:59.152905+00:00",
+          "observation_id": "e24a3fdc-d53f-5ee0-98d2-f1444fa764ed",
+          "observed_at": "2026-11-30T08:32:16.650769+00:00",
           "provenance": "LEGACY_UNKNOWN",
           "registration_created_at": null,
           "source_reported_first_seen_at": null,
@@ -394,16 +394,16 @@
         {
           "attribution": null,
           "certificate_issuance_at": null,
-          "collected_at": "2026-11-30T05:40:00.392067+00:00",
+          "collected_at": "2026-11-30T08:32:17.947588+00:00",
           "data_use_restrictions": [],
           "domain": "acmecorp",
           "entity_type": "domain",
           "evidence_type": "WEBSITE_INSPECTION",
-          "fingerprint": "3c2a08e67f3dee66856c4dd98fb259ff480d01e6259693ee4e508f4508220003",
-          "investigation_id": "c792d758-49f1-45d8-94cc-70de8408b723",
+          "fingerprint": "ada7b2890b5849adcdc388ca9ce2113a07713d946d66f57eb1ccfd75b7ca1791",
+          "investigation_id": "cf586236-822f-4d47-8561-598b71cba7b8",
           "license_ref": null,
-          "observation_id": "fcbfd677-66f4-50b8-8765-80fa3a60e808",
-          "observed_at": "2026-11-30T05:40:00.123497+00:00",
+          "observation_id": "4690093f-1ea4-56bc-92b4-ef3da1d206a5",
+          "observed_at": "2026-11-30T08:32:17.640969+00:00",
           "provenance": "LEGACY_UNKNOWN",
           "registration_created_at": null,
           "source_reported_first_seen_at": null,
@@ -421,19 +421,19 @@
       "versions": [
         {
           "brand": "acmecorp-login.com",
-          "content_fingerprint": "e6afc6292049ad029d0c60c24697b6df2825c5bdaff4f5345018d3400e31737e",
-          "reference_id": "33e7c358-c7b5-4fc3-bf4e-19acb10920a7",
-          "registered_at": "2026-11-30T05:39:58.689508+00:00",
+          "content_fingerprint": "b75ea3d78e53ac029288cf1ab91d5f8b77d681c3c322bced758bc977d417c080",
+          "reference_id": "e23667a5-e175-4c61-b41b-d580d95d62b5",
+          "registered_at": "2026-11-30T08:32:16.184236+00:00",
           "status": "IMMUTABLE",
           "version": "V1",
-          "version_id": "3d8577b7-ec19-49db-8afe-355c81c203d2"
+          "version_id": "2bb9bc41-7c61-4755-b866-827d38a72534"
         }
       ]
     },
-    "results_a_digest": "fb40fce89cb20dd9f192ef8473ca6b7cf0b62d9bd88e10af1cf37836a7f610d6",
-    "results_b_digest": "64add98f53b0e6bdd2ab2ef2a60672d4abc0f8cb5165669074573be4375fbadc",
-    "scan_a": "0ab204fa-aeac-4d12-9a7c-0c3dd62b9244",
-    "scan_b": "c792d758-49f1-45d8-94cc-70de8408b723",
+    "results_a_digest": "f2f6dc539febb08ead6312e9b2b2b1f703a899ec0cd50a651eeafba5c2ae5fc0",
+    "results_b_digest": "9e14bff1ee48ff3b642f39b52f304d39a7f5417598959a0bd1599803483eb9ce",
+    "scan_a": "55055b64-e7c1-4985-80ce-2f63ab6af42a",
+    "scan_b": "cf586236-822f-4d47-8561-598b71cba7b8",
     "screenshot_a": {
       "available": true,
       "byte_length": 10623,
@@ -441,10 +441,10 @@
       "declared_sha256": "20bab2b0db918451e7c4878c62e34a8d3c15c7e14a8f57b748674e11d8f56c15",
       "domain": "acmecorp-login.com",
       "kind": "viewport",
-      "reference_id": "c1fe1223c6a083b6_1796017199396_viewport",
+      "reference_id": "578be50230843d7f_1796027536904_viewport",
       "sha256": "20bab2b0db918451e7c4878c62e34a8d3c15c7e14a8f57b748674e11d8f56c15",
       "status_code": 200,
-      "timestamp": "2026-11-30T05:39:59.396643Z"
+      "timestamp": "2026-11-30T08:32:16.904271Z"
     },
     "screenshot_b": {
       "available": true,
@@ -453,10 +453,10 @@
       "declared_sha256": "992e2d5544605114457d31d06c268da4976ef25ae6b93ec36549a63a5fe41357",
       "domain": "acmecorp-login.com",
       "kind": "viewport",
-      "reference_id": "efc13fb2e0349325_1796017200345_viewport",
+      "reference_id": "3d3d1ca42c2f57b8_1796027537847_viewport",
       "sha256": "992e2d5544605114457d31d06c268da4976ef25ae6b93ec36549a63a5fe41357",
       "status_code": 200,
-      "timestamp": "2026-11-30T05:40:00.345340Z"
+      "timestamp": "2026-11-30T08:32:17.847559Z"
     },
     "status_a": "complete",
     "status_b": "complete",
@@ -569,72 +569,72 @@
   },
   "reference_v1": {
     "asset_hashes": {
-      "3f32ce1b-07f5-53be-b26b-08eb26c99889": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644",
-      "4137413c-9a11-5c1f-a5ae-c24f4be2ffa1": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
-      "bcd55b2b-6259-5af5-bea0-7016f3a58714": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb"
+      "04027882-5e04-53e5-83f4-53ec92ca4dcb": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb",
+      "085a349d-b7ff-51c1-9f4c-b17ae7d3d4c6": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
+      "9a764bb4-9f7d-5e7b-867b-62fe95643655": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644"
     },
     "assets": {
       "favicon": {
-        "asset_id": "4137413c-9a11-5c1f-a5ae-c24f4be2ffa1",
+        "asset_id": "085a349d-b7ff-51c1-9f4c-b17ae7d3d4c6",
         "byte_length": 180,
         "sha256": "b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
         "status_code": 200
       },
       "logo": {
-        "asset_id": "3f32ce1b-07f5-53be-b26b-08eb26c99889",
+        "asset_id": "9a764bb4-9f7d-5e7b-867b-62fe95643655",
         "byte_length": 180,
         "sha256": "de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644",
         "status_code": 200
       },
       "screenshot": {
-        "asset_id": "bcd55b2b-6259-5af5-bea0-7016f3a58714",
+        "asset_id": "04027882-5e04-53e5-83f4-53ec92ca4dcb",
         "byte_length": 180,
         "sha256": "a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb",
         "status_code": 200
       }
     },
-    "content_fingerprint": "49df58ec539dab62ed374c1fab597cd4fb7d6ef11953ed751430d7016b8d81df",
+    "content_fingerprint": "8920e4d8734b95cf55a086793ba4820104e08e6b2b2002470c6cabf5f945c6ed",
     "created_via_application": true,
     "profile_status": 200,
-    "reference_id": "33e7c358-c7b5-4fc3-bf4e-19acb10920a7",
+    "reference_id": "e23667a5-e175-4c61-b41b-d580d95d62b5",
     "version": "V1",
-    "version_id": "3d8577b7-ec19-49db-8afe-355c81c203d2",
+    "version_id": "2bb9bc41-7c61-4755-b866-827d38a72534",
     "version_status": 200
   },
   "reference_v2": {
     "asset_hashes": {
-      "a09859c0-7ffc-52f3-bba0-8a5acbabc1e9": "sha256:08adc0eae1b6d1845d748f2e9c53bad2ed14131010e74bea1f7f38ac7d86dcb5",
-      "b4ede0b7-98f6-502b-a203-0cc83dc4beaa": "sha256:11ed6f17ef2a917338eabc82c5fb0b94cae4ea11e23d4b1070aac9a5da57d849",
-      "d93e88c5-f072-5acb-9255-ebc882bfae79": "sha256:10473afc8261bb7fa36e75714f7e7b208bf3880736584b244fe7fd8b53d9ae61"
+      "5a338109-455d-5d18-ba10-ec7b487dac9c": "sha256:10473afc8261bb7fa36e75714f7e7b208bf3880736584b244fe7fd8b53d9ae61",
+      "d0e4df9c-c670-5f89-bfe3-7d69536fc21d": "sha256:11ed6f17ef2a917338eabc82c5fb0b94cae4ea11e23d4b1070aac9a5da57d849",
+      "df68fffd-60bb-51c0-9332-12ffe0ea1ff5": "sha256:08adc0eae1b6d1845d748f2e9c53bad2ed14131010e74bea1f7f38ac7d86dcb5"
     },
     "assets": {
       "favicon": {
-        "asset_id": "b4ede0b7-98f6-502b-a203-0cc83dc4beaa",
+        "asset_id": "d0e4df9c-c670-5f89-bfe3-7d69536fc21d",
         "byte_length": 175,
         "sha256": "11ed6f17ef2a917338eabc82c5fb0b94cae4ea11e23d4b1070aac9a5da57d849",
         "status_code": 200
       },
       "logo": {
-        "asset_id": "a09859c0-7ffc-52f3-bba0-8a5acbabc1e9",
+        "asset_id": "df68fffd-60bb-51c0-9332-12ffe0ea1ff5",
         "byte_length": 179,
         "sha256": "08adc0eae1b6d1845d748f2e9c53bad2ed14131010e74bea1f7f38ac7d86dcb5",
         "status_code": 200
       },
       "screenshot": {
-        "asset_id": "d93e88c5-f072-5acb-9255-ebc882bfae79",
+        "asset_id": "5a338109-455d-5d18-ba10-ec7b487dac9c",
         "byte_length": 179,
         "sha256": "10473afc8261bb7fa36e75714f7e7b208bf3880736584b244fe7fd8b53d9ae61",
         "status_code": 200
       }
     },
-    "content_fingerprint": "0d806be4a4e6a63b7bd0867f5f2ef2b0352be6544170bf21d6ecc52e5ffe05c8",
+    "content_fingerprint": "00fa46a71554f7e6071c2824d1e2b726fdb7d52e8e03e62f8a872a944db3c89e",
     "created_via_application": true,
-    "reference_id": "33e7c358-c7b5-4fc3-bf4e-19acb10920a7",
+    "reference_id": "e23667a5-e175-4c61-b41b-d580d95d62b5",
     "version": "V2",
-    "version_id": "9a8461c6-12e8-4ffc-a5a8-536cb79834bd",
+    "version_id": "36a16bfa-533e-4508-91e1-4ca50ae5c29e",
     "version_status": 200
   },
-  "run_id": "d3e7de08e651",
+  "run_id": "09b06ebb14ab",
   "schema_version": "die09c-real-restart-browser-v1",
   "seams": {
     "core.artifacts.storage": {
@@ -705,83 +705,83 @@
   "status": "PASSED",
   "steps": [
     {
-      "at": "2026-11-30T05:39:58.326668+00:00",
+      "at": "2026-11-30T08:32:15.752755+00:00",
       "name": "process_1_started",
-      "pid": 5528
+      "pid": 4688
     },
     {
-      "at": "2026-11-30T05:39:58.407047+00:00",
+      "at": "2026-11-30T08:32:15.828183+00:00",
       "name": "authenticated_process_1",
-      "organization_id_prefix": "cad59f96"
+      "organization_id_prefix": "68f1135e"
     },
     {
       "asset_hashes": {
-        "3f32ce1b-07f5-53be-b26b-08eb26c99889": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644",
-        "4137413c-9a11-5c1f-a5ae-c24f4be2ffa1": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
-        "bcd55b2b-6259-5af5-bea0-7016f3a58714": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb"
+        "04027882-5e04-53e5-83f4-53ec92ca4dcb": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb",
+        "085a349d-b7ff-51c1-9f4c-b17ae7d3d4c6": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
+        "9a764bb4-9f7d-5e7b-867b-62fe95643655": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644"
       },
       "assets": {
         "favicon": {
-          "asset_id": "4137413c-9a11-5c1f-a5ae-c24f4be2ffa1",
+          "asset_id": "085a349d-b7ff-51c1-9f4c-b17ae7d3d4c6",
           "byte_length": 180,
           "sha256": "b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
           "status_code": 200
         },
         "logo": {
-          "asset_id": "3f32ce1b-07f5-53be-b26b-08eb26c99889",
+          "asset_id": "9a764bb4-9f7d-5e7b-867b-62fe95643655",
           "byte_length": 180,
           "sha256": "de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644",
           "status_code": 200
         },
         "screenshot": {
-          "asset_id": "bcd55b2b-6259-5af5-bea0-7016f3a58714",
+          "asset_id": "04027882-5e04-53e5-83f4-53ec92ca4dcb",
           "byte_length": 180,
           "sha256": "a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb",
           "status_code": 200
         }
       },
-      "at": "2026-11-30T05:39:58.700899+00:00",
-      "content_fingerprint": "49df58ec539dab62ed374c1fab597cd4fb7d6ef11953ed751430d7016b8d81df",
+      "at": "2026-11-30T08:32:16.195753+00:00",
+      "content_fingerprint": "8920e4d8734b95cf55a086793ba4820104e08e6b2b2002470c6cabf5f945c6ed",
       "created_via_application": true,
       "name": "reference_profile_v1",
       "profile_status": 200,
-      "reference_id": "33e7c358-c7b5-4fc3-bf4e-19acb10920a7",
+      "reference_id": "e23667a5-e175-4c61-b41b-d580d95d62b5",
       "version": "V1",
-      "version_id": "3d8577b7-ec19-49db-8afe-355c81c203d2",
+      "version_id": "2bb9bc41-7c61-4755-b866-827d38a72534",
       "version_status": 200
     },
     {
-      "at": "2026-11-30T05:39:59.829898+00:00",
+      "at": "2026-11-30T08:32:17.343028+00:00",
       "name": "phase_a_complete",
-      "scan_id": "0ab204fa-aeac-4d12-9a7c-0c3dd62b9244",
+      "scan_id": "55055b64-e7c1-4985-80ce-2f63ab6af42a",
       "screenshot_bytes": 10623,
       "screenshot_sha256": "20bab2b0db918451e7c4878c62e34a8d3c15c7e14a8f57b748674e11d8f56c15"
     },
     {
-      "at": "2026-11-30T05:40:01.118571+00:00",
+      "at": "2026-11-30T08:32:18.700378+00:00",
       "distinct_ids": true,
       "name": "phase_b_complete",
-      "scan_id": "c792d758-49f1-45d8-94cc-70de8408b723",
+      "scan_id": "cf586236-822f-4d47-8561-598b71cba7b8",
       "screenshot_changed": true
     },
     {
-      "at": "2026-11-30T05:40:01.213041+00:00",
+      "at": "2026-11-30T08:32:18.804756+00:00",
       "name": "process_1_stopped"
     },
     {
-      "at": "2026-11-30T05:40:02.773957+00:00",
+      "at": "2026-11-30T08:32:20.395263+00:00",
       "name": "process_2_started",
       "new_process": true,
-      "pid": 5544
+      "pid": 16612
     },
     {
-      "at": "2026-11-30T05:40:02.849873+00:00",
+      "at": "2026-11-30T08:32:20.452102+00:00",
       "name": "re_authenticated_process_2"
     }
   ],
   "timings_ms": {
-    "process_1_shutdown": 0.9,
-    "process_1_start": 1565.4,
-    "process_2_start": 1560.9
+    "process_1_shutdown": 1.1,
+    "process_1_start": 1597.9,
+    "process_2_start": 1590.5
   }
 }

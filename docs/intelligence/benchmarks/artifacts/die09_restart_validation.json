@@ -1,27 +1,13 @@
 {
   "artifact": "die09_restart_validation",
-  "blockers": [],
-  "checks": {
-    "durable_reference_version": false,
-    "durable_screenshots": false,
-    "foreign_tenant_denied": true,
-    "investigation_survives_real_restart": true
-  },
-  "database_identity": {
-    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
-    "database": "proteus",
-    "host": "127.0.0.1",
-    "marker": "die07b-disposable-marker",
-    "marker_environment": "disposable-test",
-    "neon": false,
-    "port": 55434,
-    "server_address": "127.0.0.1/32",
-    "verified_role": "proteus_owner"
-  },
-  "generated_at": "2026-11-29T19:09:48.587021+00:00",
+  "blockers": [
+    "no db_safety-verified disposable PostgreSQL"
+  ],
+  "database_identity": null,
+  "generated_at": "2026-11-30T08:32:13.329782+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "restart_method": "terminate real uvicorn process; start a NEW uvicorn process; new authenticated HTTP session; no in-memory service reuse",
-  "run_id": "acf6f6c694d7",
+  "run_id": "27a790d3e958",
   "schema_version": "die09-controlled-storage-v1",
   "seams": {
     "app_history_api": {
@@ -49,86 +35,7 @@
       "reason": ""
     }
   },
-  "status": "PARTIAL",
-  "steps": [
-    {
-      "name": "process_1_started",
-      "pid": 19596
-    },
-    {
-      "email_domain": "example.com",
-      "name": "authenticated_process_1"
-    },
-    {
-      "name": "investigation_persisted",
-      "scan_id": "144e8ac6-06b7-4140-bc15-621f16bb5602"
-    },
-    {
-      "digest": "d5ec67c0d0bc2048fa59ad020f267c00b54295ea4ef30f9121df37556679c531",
-      "name": "results_persisted_before_restart",
-      "top_level_keys": [
-        "brand",
-        "clusters",
-        "completed_at",
-        "discovery_candidates",
-        "discovery_candidates_total",
-        "discovery_candidates_total_is_exact",
-        "evidence_tier_counts",
-        "findings",
-        "generated",
-        "geo",
-        "impact",
-        "inspect_websites",
-        "online_enrich",
-        "scan_id",
-        "scan_pass",
-        "tiers"
-      ]
-    },
-    {
-      "name": "process_1_stopped"
-    },
-    {
-      "name": "process_2_started",
-      "new_process": true,
-      "pid": 3684
-    },
-    {
-      "name": "re_authenticated_process_2"
-    },
-    {
-      "contains_investigation": true,
-      "history_items": 1,
-      "name": "history_after_restart"
-    },
-    {
-      "digest_after": "d5ec67c0d0bc2048fa59ad020f267c00b54295ea4ef30f9121df37556679c531",
-      "digest_before": "d5ec67c0d0bc2048fa59ad020f267c00b54295ea4ef30f9121df37556679c531",
-      "identical": true,
-      "name": "investigation_retrieved_after_restart"
-    },
-    {
-      "name": "authorized_screenshot_after_restart",
-      "reason": "no authorized screenshot reference or durable artifact",
-      "result": "UNAVAILABLE",
-      "status_code": null
-    },
-    {
-      "name": "original_reference_version_after_restart",
-      "reason": "no durable reference version available",
-      "result": "UNAVAILABLE",
-      "status_code": 200,
-      "versions": 0
-    },
-    {
-      "denied": true,
-      "name": "foreign_tenant_denial",
-      "status_code": 404
-    }
-  ],
-  "timings_ms": {
-    "process_1_shutdown": 1.0,
-    "process_1_start": 1588.8,
-    "process_2_start": 1552.9
-  }
+  "status": "SKIPPED",
+  "steps": [],
+  "timings_ms": {}
 }
