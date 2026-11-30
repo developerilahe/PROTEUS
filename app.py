@@ -87,6 +87,7 @@ from core.schemas import (
     HistoricalIntelligenceSchema,
     ScanRequest,
     ScanResponse,
+    ScanPass,
     ScanProgress,
     ScanResults,
     FindingSchema,
@@ -1729,6 +1730,9 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         worker_id=worker_id,
         results=results,
     )
+    # DIE-12 monitoring reuses these already-collected results for alert
+    # evaluation. Returning them is additive and changes no scan behaviour.
+    return results
 
 
 async def run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
@@ -1768,6 +1772,207 @@ def _schedule_scan(scan_id: UUID, organization_id: UUID) -> None:
     )
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
+
+
+def _monitoring_type(module: str, name: str):
+    """Defensive access to parallel-authored DIE-12 components."""
+    try:
+        import importlib
+        return getattr(importlib.import_module(module), name)
+    except Exception:  # noqa: BLE001 - absent seam means explicitly unavailable
+        return None
+
+
+async def run_monitoring_target(
+    *,
+    manager,
+    tenant_id: UUID,
+    item_id: str,
+    activation,
+    context=None,
+) -> dict[str, Any]:
+    """Execute one explicitly activated monitoring target end to end.
+
+    No scheduler endpoint calls this and no background worker starts it. The
+    caller must supply an explicit activation context; without one the target
+    is denied and no collection occurs. The investigation engine is the same
+    function used by ``/api/scan``, and its already-collected observations are
+    the only input to alert evaluation.
+    """
+    summary: dict[str, Any] = {
+        "executed": False, "reason": "monitoring_target_denied",
+        "scan_id": None, "job_id": None, "alerts": [],
+    }
+    ctx = dict(context or {})
+    tenant = str(tenant_id)
+    verification = await persistence_service.verify_monitoring_target(
+        manager, tenant_id=tenant_id, item_id=item_id, activation=activation
+    )
+    if not verification.get("allowed"):
+        summary["reason"] = str(verification.get("reason") or "monitoring_target_denied")
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id, event_type="MONITORING_TARGET_DENIED",
+            category="operational", detail={"item_id": item_id, "reason": summary["reason"]},
+        )
+        return summary
+
+    item = dict(verification.get("item") or {})
+    entity = str(item.get("entity") or "")
+    if not entity:
+        summary["reason"] = "monitoring_target_has_no_entity"
+        return summary
+    components = persistence_service.monitoring_components(manager)
+    quotas = components.get("quotas")
+    quota_kind = _monitoring_type("core.monitoring.quotas", "QuotaKind")
+    if quotas is None or quota_kind is None:
+        summary["reason"] = "monitoring_quota_unavailable"
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id, event_type="QUOTA_UNAVAILABLE",
+            category="operational", detail={"item_id": item_id},
+        )
+        return summary
+    decision = quotas.reserve(tenant, quota_kind.SCHEDULED_DAY)
+    if not getattr(decision, "allowed", False):
+        summary["reason"] = "monitoring_quota_denied"
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id, event_type="BUDGET_EXHAUSTED",
+            category="operational",
+            detail={"item_id": item_id, "reason": getattr(decision, "reason", "")},
+        )
+        return summary
+
+    job = None
+    claimer = components.get("claimer")
+    store = components.get("store")
+    job_cls = _monitoring_type("core.monitoring.scheduler", "Job")
+    now = datetime.now(timezone.utc)
+    try:
+        if job_cls is not None and store is not None and claimer is not None:
+            job_id = "mj-" + hashlib.sha256(
+                f"{tenant}|{item_id}|{now.isoformat()}".encode("utf-8")
+            ).hexdigest()[:20]
+            job = job_cls(
+                job_id=job_id, tenant_id=tenant, item_id=item_id, target=entity,
+                schedule_id=str(item.get("schedule_id") or ""),
+                due_at=now,
+                policy_version=str(item.get("policy_version") or ""),
+            )
+            creator = getattr(store, "create_job", None)
+            if callable(creator):
+                created = creator(job)
+                if getattr(inspect, "isawaitable", None) and inspect.isawaitable(created):
+                    created = await created
+                if created:
+                    claim = claimer.claim()
+                    summary["job_id"] = getattr(claim, "job_id", None)
+            if summary["job_id"] is None:
+                job = None  # no durable job: never report a fabricated one
+    except Exception:  # noqa: BLE001 - durable job is additive to the investigation
+        logger.exception("Monitoring job creation failed for %s", item_id)
+        job = None
+        summary["job_id"] = None
+
+    user_raw = ctx.get("user_id")
+    try:
+        user_id = user_raw if isinstance(user_raw, UUID) else UUID(str(user_raw))
+    except (TypeError, ValueError):
+        summary["reason"] = "monitoring_actor_required"
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id, event_type="MONITORING_ACTOR_REQUIRED",
+            category="operational", detail={"item_id": item_id},
+        )
+        return summary
+
+    try:
+        async with manager.session() as db:
+            scan = await persistence_service.create_scan(
+                db,
+                organization_id=tenant_id,
+                created_by_user_id=user_id,
+                request=ScanRequest(
+                    brand=entity[:120], scan_pass=ScanPass.BASELINE,
+                    online_enrich=False, inspect_websites=False,
+                    allowlist=[entity[:253]],
+                ),
+            )
+            await db.commit()
+        summary["scan_id"] = str(scan.id)
+        results = await _run_scan_job(scan.id, tenant_id, WORKER_ID)
+    except Exception:  # noqa: BLE001 - failure is operational, never a threat alert
+        logger.exception("Monitoring investigation failed for %s", item_id)
+        summary["reason"] = "monitoring_investigation_failed"
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id, event_type="JOB_FAILURE",
+            category="operational", detail={"item_id": item_id},
+        )
+        return summary
+
+    # A second authorization/activation check at execution time: a target
+    # paused or revoked while the investigation ran cannot emit alerts.
+    recheck = await persistence_service.verify_monitoring_target(
+        manager, tenant_id=tenant_id, item_id=item_id, activation=activation
+    )
+    if not recheck.get("allowed"):
+        summary["reason"] = str(recheck.get("reason") or "monitoring_target_revoked")
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id, event_type="MONITORING_TARGET_REVOKED",
+            category="operational", detail={"item_id": item_id, "scan_id": summary["scan_id"]},
+        )
+        return summary
+
+    # Reuse the observations the investigation already collected. No provider
+    # call, second scan or cluster-size inference happens here.
+    current: list[dict[str, Any]] = []
+    for finding in getattr(results, "findings", []) or []:
+        for observation in getattr(finding, "evidence_observations", []) or []:
+            payload = (
+                observation.model_dump(mode="json")
+                if hasattr(observation, "model_dump") else dict(observation)
+            )
+            payload.setdefault("entity", entity)
+            current.append(payload)
+    associations = getattr(getattr(results, "relationship_associations", None), "associations", None)
+    for association in list(associations or [])[:20]:
+        record = dict(association) if isinstance(association, Mapping) else {}
+        record.setdefault("kind", "RELATIONSHIP")
+        record.setdefault("entity", entity)
+        current.append(record)
+    history = await persistence_service.entity_observation_history(
+        manager, organization_id=tenant_id, entity_type="domain", entity=entity, limit=20
+    )
+    previous = history.get("items") or []
+    evaluation = await persistence_service.evaluate_monitoring_alerts(
+        manager, tenant_id=tenant_id, item_id=item_id, entity=entity,
+        previous_observations=previous, current_observations=current,
+        context={
+            "tenant_id": tenant, "entity": entity, "entity_scope": item.get("scope") or "DOMAIN",
+            "observed_at": now.isoformat(), "item_id": item_id,
+            "scan_id": summary["scan_id"], "evidence_available": bool(current),
+        },
+    )
+    if not evaluation.get("available"):
+        summary["reason"] = str(evaluation.get("reason") or "alert_evaluation_unavailable")
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id, event_type="ALERT_EVALUATION_UNAVAILABLE",
+            category="operational", detail={"item_id": item_id},
+        )
+        return summary
+    summary["alerts"] = evaluation.get("alerts") or []
+    for alert in summary["alerts"]:
+        await persistence_service.record_monitoring_history(
+            manager, tenant_id=tenant_id,
+            event_type=str(alert.get("event_type") or "ALERT"), category="security",
+            detail={"item_id": item_id, "alert_id": alert.get("alert_id"),
+                    "scan_id": summary["scan_id"]},
+        )
+    if job is not None and claimer is not None:
+        try:
+            claimer.complete(job)
+        except Exception:  # noqa: BLE001 - job completion is best-effort
+            logger.debug("Monitoring job completion failed", exc_info=True)
+    summary["executed"] = True
+    summary["reason"] = "monitoring_executed"
+    return summary
 
 
 async def _cancel_background_tasks() -> None:

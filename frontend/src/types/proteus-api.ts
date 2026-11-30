@@ -929,3 +929,197 @@ export interface RelationshipIntelligenceDto {
   status?: string | null;
   reason?: string | null;
 }
+
+/* ------------------------------------------------------------------ */
+/* DIE-12: controlled monitoring dashboard and alert inbox             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * These DTOs are additive and optional. A missing value is never a clean
+ * result, a disabled global control always wins over a per-watch flag, and
+ * no field is a probability or a detection verdict.
+ */
+export interface MonitoringActivationDto {
+  status?: string | null;
+  enabled?: boolean | null;
+  globally_enabled?: boolean | null;
+  reason?: string | null;
+  evaluated_at?: string | null;
+}
+
+export interface MonitoringScopeDto {
+  approved?: boolean | null;
+  approval_status?: string | null;
+  scope_id?: string | null;
+  domains?: string[] | null;
+  brands?: string[] | null;
+  permission?: string | null;
+}
+
+export interface MonitoringReferenceProfileDto {
+  reference_id?: string | null;
+  brand?: string | null;
+  version?: string | null;
+  approved?: boolean | null;
+  status?: string | null;
+}
+
+export interface MonitoringCollectionOptionsDto {
+  dns?: boolean | null;
+  registration?: boolean | null;
+  website?: boolean | null;
+  visual?: boolean | null;
+  behavioral?: boolean | null;
+  threat_intel?: boolean | null;
+  [key: string]: boolean | null | undefined;
+}
+
+export interface MonitoringResourceLimitsDto {
+  max_investigations_per_day?: number | null;
+  max_domains_per_investigation?: number | null;
+  max_concurrent_jobs?: number | null;
+  max_requests_per_minute?: number | null;
+  max_visual_captures?: number | null;
+  [key: string]: number | null | undefined;
+}
+
+export interface MonitoringQuotaDto {
+  period?: string | null;
+  used?: number | null;
+  limit?: number | null;
+  remaining?: number | null;
+  unit?: string | null;
+  reset_at?: string | null;
+  status?: string | null;
+}
+
+export interface WatchedEntityDto {
+  /** Backend `WatchlistItemSchema` fields. */
+  item_id?: string | null;
+  entity?: string | null;
+  scope?: string | null;
+  authorization_state?: string | null;
+  lifecycle?: string | null;
+  policy_version?: string | null;
+  /** Backend interval is in seconds; `interval_minutes` is a client alias. */
+  interval?: number | null;
+  reference_profile_id?: string | null;
+  automatic_execution_enabled?: boolean | null;
+  /** Local aliases kept for grouped dashboard envelopes. */
+  watch_id?: string | null;
+  brand?: string | null;
+  status?: string | null;
+  enabled?: boolean | null;
+  paused?: boolean | null;
+  interval_minutes?: number | null;
+  approved_scope?: MonitoringScopeDto | null;
+  reference_profile?: MonitoringReferenceProfileDto | null;
+  collection_options?: MonitoringCollectionOptionsDto | null;
+  resource_limits?: MonitoringResourceLimitsDto | null;
+  next_investigation_at?: string | null;
+  last_investigation_at?: string | null;
+  last_investigation_status?: string | null;
+  created_at?: string | null;
+}
+
+export interface MonitoringJobDto {
+  job_id?: string | null;
+  /** Backend aliases: `item_id`, `target`, `attempt`. */
+  item_id?: string | null;
+  target?: string | null;
+  attempt?: number | null;
+  updated_at?: string | null;
+  watch_id?: string | null;
+  entity?: string | null;
+  kind?: string | null;
+  status?: string | null;
+  due_at?: string | null;
+  next_due_at?: string | null;
+  attempted_at?: string | null;
+  attempts?: number | null;
+  error?: string | null;
+}
+
+export interface MonitoringHistoryItemDto {
+  /** Backend `MonitoringHistoryItem` fields are kept alongside local aliases. */
+  event_id?: string | null;
+  item_id?: string | null;
+  job_id?: string | null;
+  alert_id?: string | null;
+  event_type?: string | null;
+  category?: 'security' | 'operational' | string | null;
+  created_at?: string | null;
+  detail?: Record<string, unknown> | null;
+  investigation_id?: string | null;
+  entity?: string | null;
+  brand?: string | null;
+  status?: string | null;
+  completed_at?: string | null;
+  started_at?: string | null;
+  findings_count?: number | null;
+}
+
+export interface MonitoringAlertDto {
+  /** Backend `AlertItemSchema` fields. */
+  alert_id?: string | null;
+  item_id?: string | null;
+  entity?: string | null;
+  kind?: string | null;
+  status?: string | null;
+  reason_code?: string | null;
+  created_at?: string | null;
+  acknowledged_at?: string | null;
+  acknowledged_by?: string | null;
+  evidence_refs?: string[] | null;
+  summary?: string | null;
+  uncertainty?: string[] | string | null;
+  family?: string | null;
+  severity_category?: string | null;
+  fingerprint?: string | null;
+  investigation_id?: string | null;
+  /** Local aliases for richer dashboard envelopes. */
+  id?: string | null;
+  event_type?: string | null;
+  category?: string | null;
+  state?: string | null;
+  first_seen_at?: string | null;
+  last_seen_at?: string | null;
+  occurrence_count?: number | null;
+  evidence_explanation?: string | null;
+  related_investigation_id?: string | null;
+  related_scan_id?: string | null;
+}
+
+export interface MonitoringEnvelopeDto {
+  /** Backend `MonitoringHealthResponse` fields. */
+  available?: boolean | null;
+  components?: Record<string, string> | null;
+  automatic_execution_enabled?: boolean | null;
+  policy_version?: string | null;
+  /** List-response alias used by watchlist endpoints. */
+  items?: WatchedEntityDto[] | null;
+  next_offset?: number | null;
+  status?: string | null;
+  reason?: string | null;
+  global_enabled?: boolean | null;
+  activation?: MonitoringActivationDto | null;
+  entities?: WatchedEntityDto[] | null;
+  watches?: WatchedEntityDto[] | null;
+  watchlists?: WatchedEntityDto[] | null;
+  jobs?: MonitoringJobDto[] | null;
+  quotas?: MonitoringQuotaDto[] | null;
+  history?: MonitoringHistoryItemDto[] | null;
+  alerts?: MonitoringAlertDto[] | null;
+  generated_at?: string | null;
+}
+
+export interface MonitoringAlertsEnvelopeDto {
+  status?: string | null;
+  reason?: string | null;
+  available?: boolean | null;
+  alerts?: MonitoringAlertDto[] | null;
+  /** Backend `AlertListResponse` uses `items`. */
+  items?: MonitoringAlertDto[] | null;
+  next_offset?: number | null;
+  generated_at?: string | null;
+}

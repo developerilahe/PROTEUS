@@ -11,6 +11,7 @@ import { ProtectedRoute } from './app/auth/ProtectedRoute.tsx';
 import { BriefingPage } from './app/pages/BriefingPage.tsx';
 import { DashboardRedirect } from './app/pages/DashboardRedirect.tsx';
 import { HistoryPage } from './app/pages/HistoryPage.tsx';
+import { MonitoringPage } from './app/pages/MonitoringPage.tsx';
 import { HomePage } from './app/pages/HomePage.tsx';
 import { LoginPage } from './app/pages/LoginPage.tsx';
 import { NotFoundPage } from './app/pages/NotFoundPage.tsx';
@@ -94,6 +95,12 @@ function renderRoute(match: RouteMatch): React.ReactNode {
       return (
         <ProtectedRoute>
           <HistoryPage />
+        </ProtectedRoute>
+      );
+    case 'monitoring':
+      return (
+        <ProtectedRoute>
+          <MonitoringPage />
         </ProtectedRoute>
       );
     case 'settings':

@@ -131,6 +131,14 @@ def _lookup_observation(
         error_class=result.detail if polarity is EvidencePolarity.INCONCLUSIVE else None,
         observation_identity=result.detail,
         raw_ref=None,
+        # A collected lookup with a real source and observation time has
+        # provider-reported lineage; it is not an untyped legacy record.
+        provenance=(
+            Provenance.PROVIDER_REPORTED
+            if status in {CollectionStatus.OBSERVED, CollectionStatus.CACHE_HIT}
+            and result.checked_at and (result.source or provider_id)
+            else Provenance.LEGACY_UNKNOWN
+        ),
     )
 
 

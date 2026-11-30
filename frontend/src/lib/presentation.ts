@@ -9,6 +9,16 @@ import type {
   HistoricalIntelligenceDto,
   HistoricalScreenshotRefDto,
   InvestigationClusterDto,
+  MonitoringActivationDto,
+  MonitoringAlertDto,
+  MonitoringAlertsEnvelopeDto,
+  MonitoringCollectionOptionsDto,
+  MonitoringEnvelopeDto,
+  MonitoringJobDto,
+  MonitoringQuotaDto,
+  MonitoringReferenceProfileDto,
+  MonitoringResourceLimitsDto,
+  MonitoringScopeDto,
   RelationshipEdgeDto,
   RelationshipEntityDto,
   RelationshipExplanationDto,
@@ -16,6 +26,7 @@ import type {
   RelationshipIntelligenceDto,
   VisualEvidenceDto,
   VisualHistoryDto,
+  WatchedEntityDto,
 } from '../types/proteus-api.ts';
 
 const FRESHNESS_DAYS = 7;
@@ -1704,4 +1715,557 @@ export function layoutRelationshipGraph(graph: RelationshipGraphDto): {
     return [{ edge, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y }];
   });
   return { nodes, edges };
+}
+
+// --- DIE-12: controlled monitoring dashboard and alert inbox --------------
+// Additive and read-only. The global control always wins over a per-watch
+// flag, an uncalibrated numeric claim is never a detection verdict, and a
+// collapsed alert group is displayed once with its occurrence count.
+
+export const MONITORING_SCOPE_NOTE =
+  'Monitoring covers only approved, in-scope entities. Internet-wide brand discovery is NOT claimed and remains gated. Similarity, scores and triage labels are method outputs, not threat probabilities or detection verdicts.';
+export const MONITORING_UNAVAILABLE = 'UNAVAILABLE — no value supplied by the backend';
+export const MONITORING_WITHHELD =
+  'WITHHELD — uncalibrated numeric or probability claim cannot be shown as a detection verdict';
+export const MONITORING_NOT_APPROVED =
+  'NOT APPROVED — no approved scope recorded; no monitoring is claimed for this entity';
+export const MONITORING_ENDPOINTS = {
+  overview: '/api/monitoring/overview',
+  health: '/api/monitoring/health',
+  alerts: '/api/monitoring/alerts',
+  jobs: '/api/monitoring/jobs',
+  history: '/api/monitoring/history',
+  watchlist: '/api/monitoring/watchlist',
+  watch: (id: string) => `/api/monitoring/watches/${encodeURIComponent(id)}`,
+  pause: (id: string) => `${MONITORING_ENDPOINTS.watch(id)}/pause`,
+  resume: (id: string) => `${MONITORING_ENDPOINTS.watch(id)}/resume`,
+  acknowledge: (id: string) =>
+    `/api/monitoring/alerts/${encodeURIComponent(id)}/acknowledge`,
+};
+
+const MONITORING_UNCALIBRATED_CLAIM =
+  /(?:\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*\/\s*\d+)[\s\S]{0,80}\b(?:probab\w*|likelihood|chance|certaint\w*|confidence|malicious|phish\w*|fraud|compromis\w*)|\b(?:threat[- ]probab\w*|probab\w*\s+of\s+(?:phish\w*|fraud|compromis\w*)|confirmed\s+malicious)\b/i;
+
+/** Prose supplied by a backend must not become an uncalibrated verdict. */
+export function presentMonitoringText(value: unknown): string {
+  if (value === null || value === undefined || value === '') return MONITORING_UNAVAILABLE;
+  if (Array.isArray(value)) {
+    return value.length
+      ? value.slice(0, 8).map((item) => presentMonitoringText(item)).join(' · ')
+      : MONITORING_UNAVAILABLE;
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>)
+      .slice(0, 8)
+      .map(([key, item]) => `${key}: ${presentMonitoringText(item)}`)
+      .join(' · ') || MONITORING_UNAVAILABLE;
+  }
+  const text = String(value);
+  return MONITORING_UNCALIBRATED_CLAIM.test(text) ? MONITORING_WITHHELD : text;
+}
+
+export type MonitoringActivation = 'ENABLED' | 'DISABLED' | 'PAUSED' | 'UNAVAILABLE';
+export type WatchedEntityState = 'ACTIVE' | 'PAUSED' | 'DISABLED' | 'UNAVAILABLE';
+export type MonitoringAlertKind = 'security' | 'operational' | 'unclassified';
+export type MonitoringAlertState = 'new' | 'acknowledged' | 'resolved';
+
+function monitoringBoolean(value: boolean | null | undefined): boolean | null {
+  return typeof value === 'boolean' ? value : null;
+}
+
+/** A disabled or unavailable global control can never be rendered as active. */
+export function monitoringActivation(
+  envelope: MonitoringEnvelopeDto | null | undefined
+): MonitoringActivation {
+  const activation: MonitoringActivationDto | null = envelope?.activation ?? null;
+  if (
+    !activation &&
+    !envelope?.status &&
+    envelope?.automatic_execution_enabled === undefined &&
+    envelope?.available === undefined
+  ) {
+    return 'UNAVAILABLE';
+  }
+  const status = String(activation?.status ?? envelope?.status ?? '').trim().toUpperCase();
+  const flagged = monitoringBoolean(activation?.globally_enabled)
+    ?? monitoringBoolean(activation?.enabled)
+    ?? monitoringBoolean(envelope?.global_enabled)
+    ?? monitoringBoolean(envelope?.automatic_execution_enabled);
+  if (status === 'DISABLED' || flagged === false) return 'DISABLED';
+  if (envelope?.available === false || status === 'UNAVAILABLE') return 'UNAVAILABLE';
+  if (status === 'PAUSED') return 'PAUSED';
+  if (status === 'ENABLED' || flagged === true) return 'ENABLED';
+  return 'UNAVAILABLE';
+}
+
+export function formatMonitoringActivation(
+  activation: MonitoringActivation,
+  reason?: string | null
+): string {
+  const base =
+    activation === 'ENABLED'
+      ? 'ENABLED — approved scope only; no internet-wide discovery claimed'
+      : activation === 'DISABLED'
+        ? 'DISABLED — global monitoring control is off'
+        : activation === 'PAUSED'
+          ? 'PAUSED — no investigations scheduled while paused'
+          : `${MONITORING_UNAVAILABLE} (global monitoring status)`;
+  return reason ? `${base} · reason: ${presentMonitoringText(reason)}` : base;
+}
+
+/** The global envelope overrides any per-watch "enabled" flag. */
+export function watchedEntityState(
+  entity: WatchedEntityDto,
+  activation: MonitoringActivation
+): WatchedEntityState {
+  if (activation === 'DISABLED') return 'DISABLED';
+  if (activation === 'PAUSED') return 'PAUSED';
+  if (activation === 'UNAVAILABLE') return 'UNAVAILABLE';
+  const status = String(entity.status ?? entity.lifecycle ?? '').trim().toUpperCase();
+  if (status === 'DISABLED' || entity.enabled === false) return 'DISABLED';
+  if (status === 'PAUSED' || entity.paused === true) return 'PAUSED';
+  if (status === 'ACTIVE' || entity.enabled === true) return 'ACTIVE';
+  return 'UNAVAILABLE';
+}
+
+export function formatWatchedEntityState(
+  state: WatchedEntityState,
+  activation: MonitoringActivation
+): string {
+  if (activation === 'DISABLED') return 'Disabled — global monitoring control is off';
+  if (activation === 'PAUSED') return 'Paused — no investigations scheduled';
+  if (activation === 'UNAVAILABLE') return `${MONITORING_UNAVAILABLE} (global status)`;
+  if (state === 'ACTIVE') return 'Enabled — approved scope only';
+  if (state === 'PAUSED') return 'Paused — no investigations scheduled';
+  if (state === 'DISABLED') return 'Disabled for this watch';
+  return `${MONITORING_UNAVAILABLE} (watch status)`;
+}
+
+export function monitoredEntities(envelope: MonitoringEnvelopeDto | null | undefined): WatchedEntityDto[] {
+  return (envelope?.entities ?? envelope?.watches ?? envelope?.watchlists ?? envelope?.items ?? []).filter(
+    (entity): entity is WatchedEntityDto => Boolean(entity) && typeof entity === 'object'
+  );
+}
+
+export function formatMonitoringInterval(minutes: number | null | undefined): string {
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes <= 0) {
+    return `${NOT_COLLECTED} (no valid interval supplied)`;
+  }
+  return `Every ${minutes} minutes`;
+}
+
+function monitoringTimestamp(value: string | null | undefined, label: string): string {
+  return value ? `${label} ${formatTimestamp(value)}` : `${label} ${NOT_COLLECTED}`;
+}
+
+export function describeMonitoringScope(scope: MonitoringScopeDto | null | undefined): string {
+  if (!scope) return `${MONITORING_UNAVAILABLE} (no scope supplied)`;
+  const approved =
+    scope.approved === true || String(scope.approval_status ?? '').trim().toUpperCase() === 'APPROVED';
+  if (!approved) return MONITORING_NOT_APPROVED;
+  const entries = [...(scope.domains ?? []), ...(scope.brands ?? [])].filter(Boolean);
+  const details = [
+    entries.length ? entries.join(', ') : 'no scope entries supplied',
+    scope.scope_id ? `scope ${opaqueReferenceId(scope.scope_id)}` : '',
+    scope.permission ? `permission ${presentMonitoringText(scope.permission)}` : '',
+  ].filter(Boolean);
+  return `Approved scope: ${details.join(' · ')}`;
+}
+
+/** Backend authorization state is the authority; UNKNOWN is never approval. */
+export function describeMonitoringAuthorization(
+  state: string | null | undefined,
+  scope?: string | null
+): string {
+  const key = String(state ?? '').trim().toUpperCase();
+  const scopeLabel = scope ? ` · scope ${presentMonitoringText(scope)}` : '';
+  if (key === 'AUTHORIZED') return `Authorized${scopeLabel}`;
+  if (key === 'PENDING') return `PENDING — authorization not recorded${scopeLabel}`;
+  if (key === 'UNAUTHORIZED') return `UNAUTHORIZED — monitoring not permitted${scopeLabel}`;
+  return `${MONITORING_NOT_APPROVED}${scopeLabel}`;
+}
+
+export function describeMonitoringReferenceProfile(
+  profile: MonitoringReferenceProfileDto | null | undefined,
+  fallbackId?: string | null
+): string {
+  if (!profile && fallbackId) {
+    return `reference ${opaqueReferenceId(fallbackId)} · version ${NOT_COLLECTED} · brand ${NOT_COLLECTED} · approval not recorded`;
+  }
+  if (!profile) return `${NOT_COLLECTED} (no registered reference selected)`;
+  const parts = [
+    `reference ${opaqueReferenceId(profile.reference_id)}`,
+    `version ${profile.version ?? NOT_COLLECTED}`,
+    `brand ${profile.brand ?? NOT_COLLECTED}`,
+    profile.approved === true ? 'approved' : 'approval not recorded',
+    profile.status ? `status ${presentMonitoringText(profile.status)}` : '',
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
+export function describeMonitoringCollectionOptions(
+  options: MonitoringCollectionOptionsDto | null | undefined
+): string {
+  if (!options) return `${NOT_COLLECTED} (no collection options supplied)`;
+  const labels: Array<[string, string]> = [
+    ['dns', 'DNS'],
+    ['registration', 'Registration'],
+    ['website', 'Website'],
+    ['visual', 'Visual'],
+    ['behavioral', 'Behavioral'],
+    ['threat_intel', 'Threat intelligence'],
+  ];
+  return labels
+    .map(([key, label]) => {
+      const value = options[key];
+      return `${label} ${value === true ? 'on' : value === false ? 'off' : NOT_COLLECTED}`;
+    })
+    .join(' · ');
+}
+
+export function describeMonitoringResourceLimits(
+  limits: MonitoringResourceLimitsDto | null | undefined
+): string {
+  if (!limits) return `${NOT_COLLECTED} (no resource limits supplied)`;
+  const entries = Object.entries(limits)
+    .filter(([, value]) => typeof value === 'number' && Number.isFinite(value))
+    .slice(0, 8)
+    .map(([key, value]) => `${key} ${String(value)}`);
+  return entries.length ? entries.join(' · ') : `${NOT_COLLECTED} (no numeric limits supplied)`;
+}
+
+export interface MonitoringEntityRow {
+  id: string;
+  entity: string;
+  state: string;
+  interval: string;
+  nextInvestigation: string;
+  lastInvestigation: string;
+  scope: string;
+  profile: string;
+  collection: string;
+  limits: string;
+}
+
+export function buildMonitoringEntityRows(
+  envelope: MonitoringEnvelopeDto | null | undefined
+): MonitoringEntityRow[] {
+  const activation = monitoringActivation(envelope);
+  return monitoredEntities(envelope).map((entity, index) => {
+    // Backend intervals are seconds; only the minutes label is analyst-facing.
+    const minutes = entity.interval_minutes
+      ?? (typeof entity.interval === 'number' && Number.isFinite(entity.interval)
+        ? entity.interval / 60
+        : null);
+    return {
+      id: entity.item_id ?? entity.watch_id ?? `watch-${index + 1}`,
+      entity: presentMonitoringText(entity.entity ?? entity.brand),
+      state: formatWatchedEntityState(watchedEntityState(entity, activation), activation),
+      interval: formatMonitoringInterval(minutes),
+      nextInvestigation: monitoringTimestamp(entity.next_investigation_at, 'Next investigation'),
+      lastInvestigation: monitoringTimestamp(entity.last_investigation_at, 'Last investigation'),
+      scope: entity.approved_scope
+        ? describeMonitoringScope(entity.approved_scope)
+        : entity.authorization_state
+          ? describeMonitoringAuthorization(entity.authorization_state, entity.scope)
+          : describeMonitoringScope(null),
+      profile: describeMonitoringReferenceProfile(
+        entity.reference_profile,
+        entity.reference_profile_id
+      ),
+      collection: describeMonitoringCollectionOptions(entity.collection_options),
+      limits: describeMonitoringResourceLimits(entity.resource_limits),
+    };
+  });
+}
+
+const MONITORING_OVERDUE_STATUSES = ['overdue', 'late', 'missed'];
+const MONITORING_FAILED_STATUSES = ['failed', 'error', 'errored'];
+
+export function formatMonitoringJobStatus(status: string | null | undefined): string {
+  const key = String(status ?? '').trim().toLowerCase();
+  if (MONITORING_OVERDUE_STATUSES.includes(key)) {
+    return 'OVERDUE — scheduled time passed; no result collected';
+  }
+  if (MONITORING_FAILED_STATUSES.includes(key)) {
+    return 'FAILED — no result collected; not a clean result';
+  }
+  if (!key) return MONITORING_UNAVAILABLE;
+  return `Unclassified job status (${presentMonitoringText(status)})`;
+}
+
+export function isOverdueOrFailedJob(job: MonitoringJobDto): boolean {
+  const key = String(job.status ?? '').trim().toLowerCase();
+  return MONITORING_OVERDUE_STATUSES.includes(key) || MONITORING_FAILED_STATUSES.includes(key);
+}
+
+export interface MonitoringJobRow {
+  id: string;
+  entity: string;
+  kind: string;
+  status: string;
+  due: string;
+  error: string;
+}
+
+export function buildMonitoringJobRows(
+  envelope: MonitoringEnvelopeDto | null | undefined
+): MonitoringJobRow[] {
+  const jobs = (envelope?.jobs ?? []).filter((job): job is MonitoringJobDto => Boolean(job));
+  return jobs.map((job, index) => ({
+    id: job.job_id ?? `job-${index + 1}`,
+    entity: presentMonitoringText(job.entity ?? job.target ?? job.item_id ?? job.watch_id),
+    kind: presentMonitoringText(job.kind ?? job.item_id),
+    status: formatMonitoringJobStatus(job.status),
+    due: monitoringTimestamp(job.due_at ?? job.next_due_at ?? job.updated_at, 'Due'),
+    error: job.error ? presentMonitoringText(job.error) : 'No error reported',
+  }));
+}
+
+export function describeMonitoringQuota(quota: MonitoringQuotaDto | null | undefined): string {
+  if (!quota) return `${MONITORING_UNAVAILABLE} (no quota supplied)`;
+  const valid = (value: number | null | undefined): value is number =>
+    typeof value === 'number' && Number.isFinite(value);
+  const used = valid(quota.used) ? quota.used : null;
+  const limit = valid(quota.limit) ? quota.limit : null;
+  const remaining = valid(quota.remaining)
+    ? quota.remaining
+    : used !== null && limit !== null
+      ? limit - used
+      : null;
+  const parts = [
+    quota.period ? `period ${presentMonitoringText(quota.period)}` : 'period not supplied',
+    used !== null ? `used ${used}` : `${NOT_COLLECTED} (usage not supplied)`,
+    limit !== null ? `limit ${limit}` : `${NOT_COLLECTED} (limit not supplied)`,
+    remaining !== null
+      ? `remaining capacity ${remaining}${valid(quota.remaining) ? '' : ' (derived from used and limit)'}`
+      : `${NOT_COLLECTED} (remaining capacity not supplied)`,
+    quota.unit ? `unit ${presentMonitoringText(quota.unit)}` : '',
+    monitoringTimestamp(quota.reset_at, 'Resets'),
+    quota.status ? `status ${presentMonitoringText(quota.status)}` : '',
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
+export interface MonitoringHistoryRow {
+  id: string;
+  investigation: string;
+  entity: string;
+  status: string;
+  completed: string;
+  findings: string;
+}
+
+export function buildMonitoringHistory(
+  envelope: MonitoringEnvelopeDto | null | undefined
+): MonitoringHistoryRow[] {
+  const history = envelope?.history ?? [];
+  return history.filter((item): item is NonNullable<typeof item> => Boolean(item)).map((item, index) => {
+    const id = item.investigation_id ?? item.event_id ?? item.alert_id ?? item.job_id;
+    const detail = item.detail ?? {};
+    const detailEntity = typeof detail.entity === 'string' ? detail.entity : null;
+    const category = item.category ? ` · ${presentMonitoringText(item.category)}` : '';
+    return {
+      id: id ?? `investigation-${index + 1}`,
+      investigation: opaqueReferenceId(id),
+      entity: presentMonitoringText(detailEntity ?? item.entity ?? item.brand),
+      status: `${presentMonitoringText(item.status ?? item.event_type)}${category}`,
+      completed: monitoringTimestamp(item.completed_at ?? item.created_at ?? item.started_at, 'Completed'),
+      findings: typeof item.findings_count === 'number'
+        ? `${item.findings_count} findings`
+        : `${NOT_COLLECTED} (finding count not supplied)`,
+    };
+  });
+}
+
+/** Only an opaque id is rendered; path-like values are withheld. */
+export function monitoringInvestigationId(value: string | null | undefined): string {
+  return opaqueReferenceId(value);
+}
+
+export function classifyMonitoringAlert(alert: MonitoringAlertDto): MonitoringAlertKind {
+  const explicit = String(alert.kind ?? alert.category ?? '').trim().toUpperCase();
+  const severity = String(alert.severity_category ?? '').trim().toLowerCase();
+  if (/OPERATIONAL|OPS|SCHEDULER|COLLECTION|PROVIDER|QUOTA|RATE_LIMIT|BUDGET/.test(explicit)) {
+    return 'operational';
+  }
+  if (explicit === 'SECURITY' || /SECURITY/.test(severity)) return 'security';
+  if (severity === 'operational') return 'operational';
+  const event = String(alert.event_type ?? alert.reason_code ?? '').trim().toUpperCase();
+  if (/^(OPS_|OPERATIONAL_)/.test(event)) return 'operational';
+  if (/^(SECURITY_|ALERT_)/.test(event)) return 'security';
+  // Informational or unlabelled events are never silently filed as security.
+  return 'unclassified';
+}
+
+export function monitoringAlertState(alert: MonitoringAlertDto): MonitoringAlertState {
+  const raw = String(alert.status ?? alert.state ?? '').trim().toUpperCase();
+  if (/RESOLVED/.test(raw)) return 'resolved';
+  if (/ACK/.test(raw)) return 'acknowledged';
+  return 'new';
+}
+
+function monitoringAlertKey(alert: MonitoringAlertDto): string {
+  const id = String(alert.alert_id ?? alert.id ?? '').trim();
+  if (id) return `id:${opaqueReferenceId(id)}`;
+  return [
+    'signature',
+    String(alert.entity ?? ''),
+    String(alert.event_type ?? ''),
+    classifyMonitoringAlert(alert),
+    String(alert.first_seen_at ?? ''),
+  ].join('|');
+}
+
+export interface MonitoringAlertRow {
+  key: string;
+  id: string;
+  entity: string;
+  eventType: string;
+  kind: MonitoringAlertKind;
+  state: MonitoringAlertState;
+  firstSeen: string;
+  lastSeen: string;
+  occurrenceCount: number | null;
+  evidence: string;
+  uncertainty: string;
+  investigationId: string;
+  duplicatesCollapsed: number;
+}
+
+function earliest(values: string[]): string {
+  const valid = values.filter(Boolean).sort();
+  return valid[0] ?? '';
+}
+
+function latest(values: string[]): string {
+  const valid = values.filter(Boolean).sort();
+  return valid[valid.length - 1] ?? '';
+}
+
+/** One row per alert identity; repeated records become an occurrence count. */
+export function dedupeMonitoringAlerts(
+  alerts: MonitoringAlertDto[] | null | undefined
+): MonitoringAlertRow[] {
+  const groups = new Map<string, MonitoringAlertDto[]>();
+  for (const alert of alerts ?? []) {
+    if (!alert || typeof alert !== 'object') continue;
+    const key = monitoringAlertKey(alert);
+    const group = groups.get(key);
+    if (group) group.push(alert);
+    else groups.set(key, [alert]);
+  }
+  return [...groups.entries()].map(([key, group]) => {
+    const first = group.find((alert) => alert.alert_id ?? alert.id) ?? group[0];
+    const counts = group
+      .map((alert) => (typeof alert.occurrence_count === 'number' ? alert.occurrence_count : null))
+      .filter((value): value is number => value !== null && Number.isFinite(value));
+    const evidence = group
+      .map((alert) => alert.evidence_explanation ?? alert.summary)
+      .find(Boolean)
+      ?? group.map((alert) => alert.evidence_refs?.join(' · ')).find(Boolean);
+    const uncertainty = group.map((alert) => alert.uncertainty).find(Boolean);
+    const investigation = group
+      .map((alert) => alert.related_investigation_id ?? alert.investigation_id ?? alert.related_scan_id)
+      .find(Boolean);
+    const states = group.map(monitoringAlertState);
+    const state: MonitoringAlertState = states.includes('acknowledged')
+      ? 'acknowledged'
+      : states.includes('resolved')
+        ? 'resolved'
+        : 'new';
+    return {
+      key,
+      id: monitoringInvestigationId(first.alert_id ?? first.id),
+      entity: presentMonitoringText(first.entity),
+      eventType: presentMonitoringText(first.event_type ?? first.reason_code),
+      kind: classifyMonitoringAlert(first),
+      state,
+      firstSeen: earliest(group.map((alert) => alert.first_seen_at ?? alert.created_at ?? '')),
+      lastSeen: latest(group.map((alert) =>
+        alert.last_seen_at ?? alert.acknowledged_at ?? alert.first_seen_at ?? alert.created_at ?? '')),
+      occurrenceCount: counts.length ? Math.max(...counts) : null,
+      evidence: evidence ? presentMonitoringText(evidence) : `${NOT_COLLECTED} (no evidence explanation supplied)`,
+      uncertainty: uncertainty
+        ? presentMonitoringText(uncertainty)
+        : 'No uncertainty statement supplied',
+      investigationId: investigation
+        ? monitoringInvestigationId(investigation)
+        : `${NOT_COLLECTED} (no related investigation)`,
+      duplicatesCollapsed: group.length - 1,
+    };
+  });
+}
+
+export function formatAlertOccurrences(row: MonitoringAlertRow): string {
+  const count = row.occurrenceCount === null
+    ? `${NOT_COLLECTED} (occurrence count not supplied)`
+    : `${row.occurrenceCount} occurrence${row.occurrenceCount === 1 ? '' : 's'}`;
+  return row.duplicatesCollapsed > 0
+    ? `${count} · deduplicated (${row.duplicatesCollapsed} duplicate record(s) collapsed)`
+    : count;
+}
+
+export interface MonitoringAlertInbox {
+  security: MonitoringAlertRow[];
+  operational: MonitoringAlertRow[];
+  unclassified: MonitoringAlertRow[];
+  newCount: number;
+  acknowledgedCount: number;
+  resolvedCount: number;
+}
+
+/** Operational failures never share a list with security alerts. */
+export function buildAlertInbox(
+  alerts: MonitoringAlertDto[] | null | undefined
+): MonitoringAlertInbox {
+  const rows = dedupeMonitoringAlerts(alerts);
+  return {
+    security: rows.filter((row) => row.kind === 'security'),
+    operational: rows.filter((row) => row.kind === 'operational'),
+    unclassified: rows.filter((row) => row.kind === 'unclassified'),
+    newCount: rows.filter((row) => row.state === 'new').length,
+    acknowledgedCount: rows.filter((row) => row.state === 'acknowledged').length,
+    resolvedCount: rows.filter((row) => row.state === 'resolved').length,
+  };
+}
+
+export function monitoringAlerts(
+  overview: MonitoringEnvelopeDto | null | undefined,
+  inbox: MonitoringAlertsEnvelopeDto | null | undefined
+): MonitoringAlertDto[] {
+  if (inbox?.alerts?.length) return inbox.alerts;
+  if (inbox?.items?.length) return inbox.items;
+  return overview?.alerts ?? [];
+}
+
+export interface MonitoringMutationContext {
+  activation: MonitoringActivation;
+  organizationId: string | null | undefined;
+  csrfToken: string | null | undefined;
+  kind?: 'watch' | 'alert';
+}
+
+/** Watch mutations require an enabled (or paused) global control, org and CSRF. */
+export function canMutateMonitoring(context: MonitoringMutationContext): boolean {
+  if (!context.organizationId || !context.csrfToken) return false;
+  if (context.kind === 'watch') {
+    return context.activation === 'ENABLED' || context.activation === 'PAUSED';
+  }
+  return context.activation !== 'UNAVAILABLE';
+}
+
+/** Mirrors the existing CSRF/auth pattern: cookies via apiFetch, header on writes. */
+export function monitoringRequestHeaders(options: {
+  organizationId?: string | null;
+  csrfToken?: string | null;
+  mutation?: boolean;
+}): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (options.organizationId) headers['X-Organization-Id'] = options.organizationId;
+  if (options.mutation) {
+    headers['Content-Type'] = 'application/json';
+    if (options.csrfToken) headers['X-CSRF-Token'] = options.csrfToken;
+  }
+  return headers;
 }

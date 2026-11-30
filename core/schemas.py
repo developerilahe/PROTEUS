@@ -1685,3 +1685,193 @@ class RelationshipGraphResponse(BaseModel):
     items: list[RelationshipEdgeRecord] = Field(default_factory=list)
     next_offset: int | None = None
     enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+# ---------------------------------------------------------------------------
+# DIE-12: bounded monitoring API contracts. Alerts carry evidence references
+# and explicit reasons only: there is no score, probability, verdict or cluster
+# size in these models. Automatic execution is never a caller-controlled field.
+# ---------------------------------------------------------------------------
+
+_MONITORING_INTERVAL = Field(default=3600, ge=60, le=604800)
+_MONITORING_TEXT = Field(min_length=1, max_length=253)
+
+
+class WatchlistCreateRequest(BaseModel):
+    entity: str = _MONITORING_TEXT
+    scope: str = Field(default="DOMAIN", min_length=1, max_length=32)
+    interval_seconds: int = _MONITORING_INTERVAL
+    authorization_state: Literal[
+        "UNKNOWN", "PENDING", "AUTHORIZED", "UNAUTHORIZED"
+    ] = "UNKNOWN"
+    reference_profile_id: str = Field(default="", max_length=128)
+    collection_options: dict[str, bool] = Field(default_factory=dict, max_length=12)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class WatchlistUpdateRequest(BaseModel):
+    entity: str | None = Field(default=None, min_length=1, max_length=253)
+    scope: str | None = Field(default=None, min_length=1, max_length=32)
+    interval_seconds: int | None = Field(default=None, ge=60, le=604800)
+    authorization_state: Literal[
+        "UNKNOWN", "PENDING", "AUTHORIZED", "UNAUTHORIZED"
+    ] | None = None
+    reference_profile_id: str | None = Field(default=None, max_length=128)
+    collection_options: dict[str, bool] | None = Field(default=None, max_length=12)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class WatchlistItemSchema(BaseModel):
+    tenant_id: str
+    item_id: str
+    entity: str
+    scope: str = "DOMAIN"
+    policy_version: str | None = None
+    authorization_state: str = "UNKNOWN"
+    lifecycle: str = "ACTIVE"
+    creator: str = ""
+    interval: int = 3600
+    reference_profile_id: str | None = None
+    collection_options: dict[str, bool] = Field(default_factory=dict, max_length=12)
+    automatic_execution_enabled: bool = False
+
+
+class WatchlistResponse(BaseModel):
+    item: WatchlistItemSchema | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class WatchlistListResponse(BaseModel):
+    items: list[WatchlistItemSchema] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None
+
+
+class ManualInvestigationRequest(BaseModel):
+    note: str | None = Field(default=None, max_length=512)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class ManualInvestigationResponse(BaseModel):
+    item_id: str
+    entity: str
+    allowed: bool = False
+    reasons: list[str] = Field(default_factory=list, max_length=12)
+    requested_at: str | None = None
+    policy_version: str | None = None
+    investigation_id: str | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class ScheduleConfigRequest(BaseModel):
+    interval_seconds: int = Field(default=3600, ge=60, le=604800)
+    enabled: bool = False
+    next_due_at: str | None = Field(default=None, max_length=64)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class ScheduleResponse(BaseModel):
+    schedule: dict[str, Any] | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class MonitoringJobItem(BaseModel):
+    job_id: str
+    item_id: str | None = None
+    target: str | None = None
+    status: str | None = None
+    attempt: int | None = None
+    due_at: str | None = None
+    next_due_at: str | None = None
+    error: str | None = None
+    updated_at: str | None = None
+
+
+class MonitoringJobStatusResponse(BaseModel):
+    job: MonitoringJobItem | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class MonitoringJobListResponse(BaseModel):
+    items: list[MonitoringJobItem] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None
+
+
+class MonitoringHealthResponse(BaseModel):
+    available: bool = False
+    reason: str = "monitoring_components_unavailable"
+    components: dict[str, str] = Field(default_factory=dict, max_length=12)
+    automatic_execution_enabled: bool = False
+    policy_version: str | None = None
+
+
+class AlertItemSchema(BaseModel):
+    alert_id: str
+    item_id: str | None = None
+    entity: str | None = None
+    kind: str | None = None
+    status: str = "OPEN"
+    reason_code: str | None = None
+    created_at: str | None = None
+    acknowledged_at: str | None = None
+    acknowledged_by: str | None = None
+    evidence_refs: list[str] = Field(default_factory=list, max_length=20)
+
+
+class AlertListResponse(BaseModel):
+    items: list[AlertItemSchema] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None
+
+
+class AlertDetailResponse(AlertItemSchema):
+    temporal: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    relationships: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    restrictions: list[str] = Field(default_factory=list, max_length=12)
+    enforcement: Literal["SHADOW_EXPERIMENTAL"] = "SHADOW_EXPERIMENTAL"
+
+
+class AlertAcknowledgeResponse(BaseModel):
+    alert_id: str
+    acknowledged: bool = False
+    acknowledged_by: str | None = None
+    acknowledged_at: str | None = None
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class AlertLinksResponse(BaseModel):
+    alert_id: str
+    links: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+
+
+class MonitoringHistoryItem(BaseModel):
+    event_id: str | None = None
+    item_id: str | None = None
+    job_id: str | None = None
+    alert_id: str | None = None
+    event_type: str
+    category: Literal["security", "operational"] = "operational"
+    created_at: str | None = None
+    detail: dict[str, Any] = Field(default_factory=dict)
+
+
+class MonitoringHistoryResponse(BaseModel):
+    items: list[MonitoringHistoryItem] = Field(default_factory=list, max_length=100)
+    available: bool = False
+    reason: str = "monitoring_store_unavailable"
+    next_offset: int | None = None

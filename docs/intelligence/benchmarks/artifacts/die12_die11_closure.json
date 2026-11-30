@@ -1,0 +1,588 @@
+{
+  "artifact": "die12_die11_closure",
+  "checks": {
+    "A_relationship_browser_e2e": {
+      "checks": [
+        {
+          "evidence": "real scan results carry no relationship DTO; envelope_count=0; collected observations have provenance LEGACY_UNKNOWN -> INCOMPLETE_LINEAGE (ineligible), so the engine emitted 0 edges",
+          "name": "distinct_shared_relationship_investigation",
+          "result": "UNAVAILABLE"
+        },
+        {
+          "evidence": "no related entities rendered: 0 graph nodes / 0 envelopes",
+          "name": "related_entity_display",
+          "result": "UNAVAILABLE"
+        },
+        {
+          "evidence": "no persisted explanation: no eligible observation reached the engine",
+          "name": "relationship_explanation",
+          "result": "UNAVAILABLE"
+        },
+        {
+          "evidence": "no relationship evidence rows: evidence references require stored edges",
+          "name": "evidence_references",
+          "result": "UNAVAILABLE"
+        },
+        {
+          "evidence": "no shared-infrastructure safeguard displayed: 0 envelopes",
+          "name": "shared_infrastructure_safeguards",
+          "result": "UNAVAILABLE"
+        },
+        {
+          "evidence": "CDN hard-negative site had no relationship edge; 0 envelopes",
+          "name": "cdn_hard_negative",
+          "result": "UNAVAILABLE"
+        },
+        {
+          "evidence": "two dated scans (2) produced timestamped durable observations but no cluster versions (0 clusters)",
+          "name": "historical_cluster_update",
+          "result": "UNAVAILABLE"
+        },
+        {
+          "evidence": "no stable cluster/relationship identity available: 0 envelopes",
+          "name": "stable_identity_version",
+          "result": "UNAVAILABLE"
+        }
+      ],
+      "database_identity": {
+        "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+        "database": "proteus",
+        "host": "127.0.0.1",
+        "marker": "die07b-disposable-marker",
+        "marker_environment": "disposable-test",
+        "neon": false,
+        "port": 55434,
+        "server_address": "172.17.0.3/32",
+        "verified_role": "proteus_owner"
+      },
+      "denominators": {
+        "controlled_local_websites": 5,
+        "pass": 0,
+        "relationship_assertions": 8,
+        "scans": 2,
+        "unavailable": 8
+      },
+      "evidence": {
+        "api_events": [
+          {
+            "context": "owner",
+            "path": "/api/auth/me",
+            "status": 401
+          },
+          {
+            "context": "owner",
+            "path": "/api/auth/me",
+            "status": 401
+          },
+          {
+            "context": "owner",
+            "path": "/api/auth/login",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/auth/me",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/auth/me",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/preferences",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/status",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/organizations",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/preferences",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/status",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/results",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/status",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/results",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/status",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/status",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scans",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scans",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/results",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/684955a5-802c-45ba-9040-af28ddf96cb9/results",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scans",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scans",
+            "status": 200
+          },
+          {
+            "context": "owner",
+            "path": "/api/scan/9069af72-6f2d-417e-9b5b-911fb72cb539/results",
+            "status": 200
+          }
+        ],
+        "browser": {
+          "api_event_count": 22,
+          "external_requests_aborted": 4,
+          "foreign_dto_present": false,
+          "foreign_results_status": 404,
+          "pageerror_count": 0,
+          "relationships_tab_rendered": true,
+          "text_sample": "Skip to main content\nPROTEUS\nSCAN · ACMECORP\nHow It Works\ndie12-owner-519f99fb0275's workspace (personal)\nHistory\nOrganizations\nSettings\nNew scan\nTHREAT MAP\n1 country · 2 mapped domains\nHide Threat Map\nUS · 2\nCritical threat cluster\nWatch / High\nLow / Baseline\n1 country · 2 domains · 2 active threat"
+        },
+        "eligibility_diagnostic": {
+          "ineligible_reason": "INCOMPLETE_LINEAGE (provenance LEGACY_UNKNOWN)",
+          "observed_provenance": [
+            "LEGACY_UNKNOWN"
+          ],
+          "source": "core/relationships/eligibility.py:_BAD_PROVENANCE/LEGACY_UNKNOWN"
+        },
+        "investigation": {
+          "canonical_identity_families": [
+            "acmecorp",
+            "cobalt",
+            "unrelated-cdn-tenant"
+          ],
+          "dns_fixture_sha256": [
+            "ab38ec60e675f5069f9dc7969c34e73e495f96824aff9e6b9f7a634fda0232df",
+            "2e749342534e4f663e6884d8b6de701d8f5b45fcc19dc81f1fe3c35d5e5c9c28"
+          ],
+          "durable_observations": 4,
+          "findings": 2,
+          "inert_form_present": true,
+          "scan_ids": [
+            "9069af72-6f2d-417e-9b5b-911fb72cb539",
+            "684955a5-802c-45ba-9040-af28ddf96cb9"
+          ],
+          "shared_favicon_sha256": "e151444a9d4068b416ebe813007fe64bc9dbca97f0a0323e720a02d1fc80e2c1",
+          "timestamped_collections": 4
+        },
+        "readback_diagnostic": {
+          "load_results_restores_field": false,
+          "scan_results_field": "relationship_associations",
+          "source": "persistence/service.py:load_results"
+        },
+        "relationship_intelligence": {
+          "cluster_items": 0,
+          "edge_count": 0,
+          "envelope_count": 0,
+          "evidence_rows": 0,
+          "graph_items": 0,
+          "graph_nodes": 0,
+          "scan_associations": null
+        },
+        "restart": {
+          "findings_stable": true,
+          "scan_id_stable": true
+        },
+        "seam_discovery": {
+          "openapi_path_count": 76,
+          "relationship_dto_in_schema": false,
+          "relationship_paths": [
+            "/api/relationships/clusters/{cluster_id}",
+            "/api/relationships/clusters/{cluster_id}/changes",
+            "/api/relationships/clusters/{cluster_id}/evidence",
+            "/api/relationships/clusters/{cluster_id}/members",
+            "/api/relationships/clusters/{cluster_id}/versions",
+            "/api/relationships/entities/{entity}/relationships",
+            "/api/relationships/graph",
+            "/api/relationships/investigations/{investigation_id}/clusters"
+          ]
+        }
+      },
+      "network_policy": {
+        "controlled_fixtures_only": true,
+        "deployment": false,
+        "external_browser_responses_observed": 0,
+        "live_provider_requests": 0,
+        "mocked_fetch": false,
+        "neon": false
+      },
+      "prior_unavailable_steps": [
+        "distinct_shared_relationship_investigation",
+        "related_entity_display",
+        "relationship_explanation",
+        "evidence_references",
+        "shared_infrastructure_safeguards",
+        "cdn_hard_negative",
+        "historical_cluster_update",
+        "stable_identity_version"
+      ],
+      "status": "UNAVAILABLE",
+      "unresolved": [
+        "distinct_shared_relationship_investigation",
+        "related_entity_display",
+        "relationship_explanation",
+        "evidence_references",
+        "shared_infrastructure_safeguards",
+        "cdn_hard_negative",
+        "historical_cluster_update",
+        "stable_identity_version"
+      ]
+    },
+    "B_mandatory_database_tests": {
+      "command": [
+        "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-p",
+        "die12_die11_followup_db_plugin",
+        "-q",
+        "--junitxml=<tmp>",
+        "tests/test_relationship_engine.py",
+        "tests/test_relationship_persistence.py",
+        "tests/test_tenancy_rls.py",
+        "tests/test_persistence_rls.py",
+        "tests/test_die09_migration_rls.py",
+        "tests/test_die10_integration.py"
+      ],
+      "database_mode": "B",
+      "execution_matrix": [
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_app_role_without_tenant_context_cannot_insert",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_artifact_dedup_opaque_ids_and_no_path_leakage",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_concurrent_duplicate_writes_create_one_artifact_and_observation",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_corrupted_or_missing_artifact_is_unavailable_and_repairable",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_failed_commit_leaves_no_observable_artifact",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_migration_rls_policies_composite_fks_and_narrow_grants",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_observation_identity_idempotency_distinct_times_and_paging",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_observation_requires_available_artifact_and_rolls_back",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_reference_versions_are_immutable_and_tenant_scoped",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_retention_dry_run_then_apply_does_not_delete_referenced_bytes",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_storage_abstraction_contract_and_no_plaintext_secret",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_die09_migration_rls.py::test_tenant_isolation_for_observations_and_references",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_persistence_rls.py::test_cross_tenant_writes_and_deletes_are_blocked",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_persistence_rls.py::test_missing_context_sees_no_cp4_rows",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_persistence_rls.py::test_rls_flags_and_privileges",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_persistence_rls.py::test_tenant_context_scopes_children_and_wrong_context_is_blocked",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_persistence_rls.py::test_user_context_scopes_scans_to_memberships",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_tenancy_rls.py::test_cross_tenant_delete_is_blocked",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_tenancy_rls.py::test_incorrect_context_cannot_expose_other_tenant",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_tenancy_rls.py::test_missing_organization_context_has_no_tenant_rows",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_tenancy_rls.py::test_no_context_sees_no_tenant_rows",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_tenancy_rls.py::test_pool_reuse_and_rollback_context_isolation",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_tenancy_rls.py::test_rls_flags_and_application_privileges",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        },
+        {
+          "nodeid": "tests/test_tenancy_rls.py::test_user_and_organization_context_scoping",
+          "originally_skipped": true,
+          "outcome": "PASSED"
+        }
+      ],
+      "harness_accommodation": "Python 3.14 Windows: psycopg async needs SelectorEventLoop while Playwright needs ProactorEventLoop. A test-only pytest shim prevents BrowserService from launching a browser in DB-only TestClient fixtures; no DB, RLS, migration or tenancy assertion is modified.",
+      "junit_file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die12-die11-db-519f99fb0275.xml",
+      "resolved_count": 24,
+      "returncode": 0,
+      "skip_markers_removed": false,
+      "stderr_tail": " removal in Python 3.16\n  if hasattr(asyncio, \"WindowsSelectorEventLoopPolicy\"):\nC:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die12_die11_followup_db_plugin.py:7: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16\n  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())\nC:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die12_die11_followup_db_plugin.py:7: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16\n  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())\n",
+      "stdout_tail": ".......................................................                  [100%]\n55 passed in 15.78s\n",
+      "summary_line": "55 passed in 15.78s",
+      "tests_discovered": 55
+    },
+    "C_legacy_monitoring_safety": {
+      "conclusion": "None of E1-E3 can convert an uncalibrated score or cluster membership into a security/threat alert through DIE-12 monitoring. Monitoring must remain evidence-backed and qualitative; no production change was made.",
+      "findings": [
+        {
+          "can_convert_uncalibrated_score_or_cluster_membership_to_alert": false,
+          "finding": "Technique/lexical/generic infra points can reach HIGH/CRITICAL without independent abuse observation.",
+          "id": "E1",
+          "location": "core/analysis/risk.py:calculate_risk",
+          "present_in_current_source": true,
+          "reason": "DIE-12 monitoring policy erases score/legacy_score/uncalibrated_score from context (R095_LEGACY_SCORE_IGNORED) and emits only INFORMATIONAL RELATIONSHIP alerts for cluster membership with R052/R097 and explicit no-threat-verdict wording. Legacy scoring/impact outputs never enter monitoring.evaluate() as alert inputs.",
+          "sha256": "f9dc570e1a7bf392ae4f9c66db610cdc806cbfd979e32f5e0e69e74e09030839"
+        },
+        {
+          "can_convert_uncalibrated_score_or_cluster_membership_to_alert": false,
+          "finding": "Infrastructure and lexical tokens are additive legacy points without a provenance gate.",
+          "id": "E2",
+          "location": "core/scoring.py:_infra_signals/_lure_signals",
+          "present_in_current_source": true,
+          "reason": "DIE-12 monitoring policy erases score/legacy_score/uncalibrated_score from context (R095_LEGACY_SCORE_IGNORED) and emits only INFORMATIONAL RELATIONSHIP alerts for cluster membership with R052/R097 and explicit no-threat-verdict wording. Legacy scoring/impact outputs never enter monitoring.evaluate() as alert inputs.",
+          "sha256": "ff00515dbafdc07a3c04bcba8e58ff2959c70ef292cf32c12363bbd2571e7756"
+        },
+        {
+          "can_convert_uncalibrated_score_or_cluster_membership_to_alert": false,
+          "finding": "Similarity/brand deception yields impact/takedown guidance; related_domains_count >= 3 adds campaign-scale wording from cluster size.",
+          "id": "E3",
+          "location": "core/analysis/impact.py:assess_business_impact",
+          "present_in_current_source": true,
+          "reason": "DIE-12 monitoring policy erases score/legacy_score/uncalibrated_score from context (R095_LEGACY_SCORE_IGNORED) and emits only INFORMATIONAL RELATIONSHIP alerts for cluster membership with R052/R097 and explicit no-threat-verdict wording. Legacy scoring/impact outputs never enter monitoring.evaluate() as alert inputs.",
+          "sha256": "fbc659624c70b5eebbe4e3c37032200b3ba6875cab654e2b5fa5eced52b1fe1c"
+        }
+      ],
+      "guards": {
+        "cluster_membership_informational_only": true,
+        "legacy_score_ignored": true,
+        "no_threat_verdict_inheritance": true
+      },
+      "monitoring_policy_sha256": "c58a4ed9f1d41fd4f43df49a20babfee1943e9ccd7b35ca810f12af282e45f8f",
+      "production_changes_by_this_track": 0,
+      "status": "INSPECTED"
+    },
+    "D_integration_harness_draining": {
+      "continuous_drain_verified": false,
+      "export_regression_tests_active": true,
+      "export_tests": {
+        "tests/test_die11_export.py": "d66a95f2f6c2e66036c208933e688b2e1f58adfa1b336da7936789e87a57800a",
+        "tests/test_die11_integration.py": "aa5a7806a5fce899067b6e8fe00b18b609fd7b2f58d49dd920f60fe4cafcc7d1"
+      },
+      "finding": "Application (uvicorn) and Vite subprocesses are started with stdout=PIPE/stderr=STDOUT but no continuous reader thread in die09c_workflow.start_backend() or the listed browser harnesses; pipes are only drained by communicate() on early-startup failure. A verbose/crashing child can fill the pipe and stall the harness. The previously diagnosed uvicorn stdout backpressure remains a risk.",
+      "harnesses": [
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": true,
+          "file": "scripts/bench/die09c_workflow.py",
+          "result": "NOT_DRAINED",
+          "sha256": "3a32a55d0565d864a29a3923d512772477235d1b4b29bed050895cfb542b2a36",
+          "uses_stdout_pipe": true
+        },
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": true,
+          "file": "scripts/bench/die07c_benchmark.py",
+          "result": "NOT_DRAINED",
+          "sha256": "8890b10c1908da908a90532a6ed4b63d5f12fcd092837808a08d9ef988bb668a",
+          "uses_stdout_pipe": true
+        },
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": false,
+          "file": "tests/test_die07c_browser_e2e.py",
+          "result": "NOT_DRAINED",
+          "sha256": "ccc9a7b1038d68b7c716d133221ea3ae3377bf4aacf312148cdf6ca24f54c5c2",
+          "uses_stdout_pipe": true
+        },
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": false,
+          "file": "tests/test_die08_browser_e2e.py",
+          "result": "NOT_DRAINED",
+          "sha256": "401450f03c25bbad346ad211affe0e138e511cfcd2ec6ae525f9af9a9c17d5cf",
+          "uses_stdout_pipe": true
+        },
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": true,
+          "file": "tests/test_die09_restart_e2e.py",
+          "result": "NOT_DRAINED",
+          "sha256": "f70af1b197f0389516b611fc8712575daa45b48ef20c38db3036dc2f649833a9",
+          "uses_stdout_pipe": true
+        },
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": false,
+          "file": "tests/test_die09c_browser_e2e.py",
+          "result": "NOT_DRAINED",
+          "sha256": "c1c0753e231824b2f53b682dd5b7d449e7d5f96217f795c6a57890301d8cce18",
+          "uses_stdout_pipe": true
+        },
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": false,
+          "file": "tests/test_die10_browser_e2e.py",
+          "result": "NOT_DRAINED",
+          "sha256": "c910fe433bdfa1536a575c3bf7e7c57e447f0e5ffeaae579ccac1208b4eb87d8",
+          "uses_stdout_pipe": true
+        },
+        {
+          "continuously_drained": false,
+          "drains_only_at_communicate": false,
+          "file": "tests/test_die11_browser_e2e.py",
+          "result": "NOT_DRAINED",
+          "sha256": "cb7df0ed70c0525a18b9ad25cd71497bd55261376ab3c80179cc1134b4cefb8d",
+          "uses_stdout_pipe": true
+        }
+      ],
+      "production_changes_by_this_track": 0,
+      "status": "INSPECTED"
+    }
+  },
+  "environment": {
+    "database": {
+      "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+      "database": "proteus",
+      "host": "127.0.0.1",
+      "marker": "die07b-disposable-marker",
+      "marker_environment": "disposable-test",
+      "neon": false,
+      "port": 55434,
+      "server_address": "172.17.0.3/32",
+      "verified_role": "proteus_owner"
+    },
+    "python": "3.14.7",
+    "python_executable": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
+    "pythondontwritebytecode": "1"
+  },
+  "generated_at": "2026-11-30T09:16:08.254425+00:00",
+  "hashes": {
+    "artifacts_read": {
+      "die11_browser_e2e.json": "737385166b861fad2caab7ecbebfb82990936bb9546fb72d8064de2161ef23ad",
+      "die11_export_validation.json": "386efd4768a30dd193c74d8b2f363ad1ed38ff8f333ba8757c92d14b557bc093",
+      "die11_test_execution_matrix.json": "5650bba165872c0dd11abd685e6d33fd1060684d17cbcb076387b4894ff4caec"
+    },
+    "harness": "1f67c790dd85565c9e75936f62a0615011e7c16d6786bb1b1c207b736f5b0763"
+  },
+  "label": "SYNTHETIC_CONTROLLED",
+  "run_id": "519f99fb0275",
+  "schema_version": "die12-die11-followup-closure-v1",
+  "scope": {
+    "commit_or_push": false,
+    "not_proved": [
+      "production deployment",
+      "live provider requests",
+      "empirical precision/recall",
+      "independent threat labels",
+      "populated relationship UI"
+    ],
+    "production_code_changed": 0,
+    "purpose": "bounded DIE-11 follow-up for DIE-12"
+  },
+  "started_at": "2026-11-30T09:15:36.674931+00:00",
+  "status": "COMPLETE_WITH_BLOCKERS"
+}
