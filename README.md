@@ -167,6 +167,7 @@ Enable **Live Enrich** in the Workbench or send `"online_enrich": true` to `POST
 
 ## Additional Documentation
 
+- **Wazuh SIEM Integration**: [`docs/wazuh_integration.md`](docs/wazuh_integration.md)
 - **Shared Neon Development Guide**: [`docs/SHARED_NEON_DEVELOPMENT.md`](docs/SHARED_NEON_DEVELOPMENT.md)
 - **Repeatable Demo & Pre-Event Checklist**: [`docs/DEMO_AND_TESTING_RUNBOOK.md`](docs/DEMO_AND_TESTING_RUNBOOK.md)
 - **Frontend Architecture & Proxy Details**: [`frontend/README.md`](frontend/README.md)

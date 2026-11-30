@@ -8,6 +8,8 @@ frontend/dist
 __pycache__
 *.pyc
 .pytest_cache
+.venv
+data/siem
 data/dev-mail
 docs
 tests

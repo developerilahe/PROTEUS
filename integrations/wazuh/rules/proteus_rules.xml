@@ -1,0 +1,56 @@
+<group name="proteus,">
+  <rule id="110100" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="source" type="pcre2">^proteus$</field>
+    <field name="schema_version" type="pcre2">^1$</field>
+    <description>PROTEUS security event</description>
+  </rule>
+  <rule id="110101" level="3">
+    <if_sid>110100</if_sid>
+    <field name="event_type" type="pcre2">^lookalike_domain_observed$</field>
+    <field name="evidence_status" type="pcre2">^current_observation$</field>
+    <field name="alert_level" type="pcre2">^3$</field>
+    <description>PROTEUS: observed lookalike $(candidate); maliciousness unconfirmed</description>
+    <group>proteus_observation,</group>
+  </rule>
+  <rule id="110102" level="5">
+    <if_sid>110100</if_sid>
+    <field name="event_type" type="pcre2">^lookalike_domain_observed$</field>
+    <field name="evidence_status" type="pcre2">^current_observation$</field>
+    <field name="alert_level" type="pcre2">^5$</field>
+    <description>PROTEUS: suspicious lookalike infrastructure $(candidate); investigate</description>
+    <group>proteus_infrastructure,</group>
+  </rule>
+  <rule id="110103" level="8">
+    <if_sid>110100</if_sid>
+    <field name="event_type" type="pcre2">^potential_impersonation$</field>
+    <field name="evidence_status" type="pcre2">^current_observation$</field>
+    <field name="alert_level" type="pcre2">^8$</field>
+    <description>PROTEUS: possible brand impersonation at $(candidate); investigate</description>
+    <group>proteus_impersonation,</group>
+  </rule>
+  <rule id="110104" level="10">
+    <if_sid>110100</if_sid>
+    <field name="event_type" type="pcre2">^credential_form_detected$</field>
+    <field name="evidence_status" type="pcre2">^current_observation$</field>
+    <field name="alert_level" type="pcre2">^10$</field>
+    <description>PROTEUS: credential-entry form at $(candidate); theft unconfirmed</description>
+    <group>proteus_credential_indicator,</group>
+  </rule>
+  <rule id="110105" level="5">
+    <if_sid>110100</if_sid>
+    <field name="event_type" type="pcre2">^domain_infrastructure_changed$</field>
+    <field name="evidence_status" type="pcre2">^verified_change$</field>
+    <field name="alert_level" type="pcre2">^5$</field>
+    <description>PROTEUS: verified infrastructure change for $(candidate); no abuse verdict</description>
+    <group>proteus_change,</group>
+  </rule>
+  <rule id="110106" level="4">
+    <if_sid>110100</if_sid>
+    <field name="event_type" type="pcre2">^scan_failed$</field>
+    <field name="evidence_status" type="pcre2">^operational$</field>
+    <field name="alert_level" type="pcre2">^4$</field>
+    <description>PROTEUS: scan $(scan_id) failed</description>
+    <group>proteus_operational,</group>
+  </rule>
+</group>

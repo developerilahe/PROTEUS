@@ -8,3 +8,4 @@ data/screenshots/
 .env
 data/dev-mail/
 discovery_history.json
+data/siem/

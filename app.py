@@ -26,6 +26,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
 
 from core.deployment import validate_production_config
+from integrations.wazuh.service import (
+    export_scan as export_siem_scan,
+    export_failure as export_siem_failure,
+)
 from core.enrichment.cache import EnrichmentCache
 from core.enrichment.models import LookupStatus
 from core.normalize import to_ascii
@@ -1590,6 +1594,7 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         worker_id=worker_id,
         results=results,
     )
+    await export_siem_scan(results, organization_id)
 
 
 async def run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
@@ -1621,6 +1626,7 @@ async def run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 )
             except Exception:  # noqa: BLE001 - preserve original failure
                 logger.exception("Could not persist failure for scan %s", scan_id)
+        await export_siem_failure(scan_id, organization_id)
 
 
 def _schedule_scan(scan_id: UUID, organization_id: UUID) -> None:
