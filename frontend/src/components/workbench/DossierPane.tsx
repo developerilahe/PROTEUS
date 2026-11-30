@@ -3,6 +3,7 @@ import { Check, Copy, FileText, FileWarning, Share2, Sparkles } from 'lucide-rea
 import { readCsrfToken } from '../../api/auth.ts';
 import { apiFetch } from '../../api/client.ts';
 import { useOrganizations } from '../../app/organizations/OrganizationProvider.tsx';
+import { ReportDownloads } from '../../app/pages/IntegrationSettings.tsx';
 import type {
   AiContextSource,
   AiOperationResponseDto,
@@ -543,6 +544,7 @@ export function DossierPane({
   onChangeTab,
   onOpenTakedown,
 }: DossierPaneProps) {
+  const { activeOrganization: reportOrganization } = useOrganizations();
   const [copiedDomain, setCopiedDomain] = useState(false);
   const [aiContextSource, setAiContextSource] = useState<AiContextSource>('investigation');
   const [reportDraftRequestNonce, setReportDraftRequestNonce] = useState(0);
@@ -776,6 +778,9 @@ export function DossierPane({
           </div>
         </div>
 
+        {reportOrganization && currentScanId && <ReportDownloads
+          key={`${reportOrganization.id}:${currentScanId}`}
+          organizationId={reportOrganization.id} kind="investigation" sourceId={currentScanId} />}
         {isLiveThreat && currentScanId && (
           <div className="dossier-context-row">
             <div className="dossier-action-group">

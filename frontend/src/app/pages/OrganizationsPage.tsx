@@ -43,6 +43,7 @@ import { Link } from '../router.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
 import { DomainManagement } from '../organizations/DomainManagement.tsx';
 import { OrganizationAiSettings } from './OrganizationSettingsPage.tsx';
+import { IntegrationSettings } from './IntegrationSettings.tsx';
 
 function errorMessage(caught: unknown): string {
   if (caught instanceof AuthApiError) {
@@ -414,6 +415,9 @@ export function OrganizationsPage(): ReactNode {
                 canManage={activeRole === 'owner' || activeRole === 'admin'}
                 canAuthorize={activeRole === 'owner'}
               />
+              <IntegrationSettings key={activeOrganization.id}
+                organizationId={activeOrganization.id}
+                canManage={activeRole === 'owner' || activeRole === 'admin'} />
               <section className="org-panel">
                 <div className="org-panel-head">
                   <div>

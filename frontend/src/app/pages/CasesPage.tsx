@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { readCsrfToken } from '../../api/auth.ts';
 import { apiFetch } from '../../api/client.ts';
 import { DomainAiPanel } from '../../components/DomainAiPanel.tsx';
+import { ReportDownloads } from './IntegrationSettings.tsx';
 import {
   CASE_ENDPOINTS,
   CASE_NONE_RECORDED,
@@ -372,6 +373,8 @@ export function CasesPage(): ReactNode {
         <>
           <section className="auth-card" aria-labelledby="case-detail-title">
             <h2 id="case-detail-title" className="auth-title">Case {selectedId}</h2>
+            {organizationId && <ReportDownloads key={`${organizationId}:${selectedId}`}
+              organizationId={organizationId} kind="case" sourceId={selectedId} />}
             {!detail ? (
               <p className="auth-note" role="status">Case details are UNAVAILABLE.</p>
             ) : (

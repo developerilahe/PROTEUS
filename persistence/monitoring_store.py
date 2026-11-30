@@ -1255,6 +1255,8 @@ class MonitoringStore:
                 await self._set_tenant(session, tenant)
                 row = (await session.execute(stmt)).first()
                 result = _row(row, _OCCURRENCE_FIELDS)
+                from core.integrations.service import enqueue_monitoring
+                await enqueue_monitoring(session, tenant, result["occurrence_id"])
                 await session.commit()
                 return result
             except Exception:
