@@ -1,6 +1,12 @@
 import type {
+  AiCitationDto,
+  AiContextSource,
+  AiEvidenceContextDto,
+  AiStateCode,
+  AiStateDto,
   BehavioralEvidenceDto,
   ClusterDto,
+  DomainAiExplanationDto,
   Die10AssessmentDto,
   Die10ShadowValue,
   DnsFactsDto,
@@ -2269,3 +2275,325 @@ export function monitoringRequestHeaders(options: {
   }
   return headers;
 }
+
+// --- DIE-13: contextual AI, citations and answer-state presentation -------
+// Additive and read-only. AI prose is interpretation, never observed evidence.
+// Only authorized, display-permitted observations become clickable citations;
+// every state stays explicit instead of degrading into a clean answer.
+
+export const DIE13_AI_SCOPE_NOTE =
+  'AI output is analysis only, not observed evidence or a detection verdict. Observed facts, AI interpretation, recommendations and missing information are shown separately. No value here is a threat probability or a claim of confirmed maliciousness.';
+export const DIE13_REPORT_DRAFT_NOTE =
+  'Editable draft only. Nothing here is submitted, saved or distributed by the application; verify every statement against the dossier before any external use.';
+export const DIE13_SHADOW_EXPLANATION_LABEL =
+  `Unified assessment explanation — ${DIE10_SHADOW_LABEL}`;
+
+export const AI_STATE_LABELS: Record<AiStateCode, string> = {
+  READY: 'AI ANALYSIS AVAILABLE',
+  INSUFFICIENT_EVIDENCE: 'INSUFFICIENT EVIDENCE',
+  AI_UNAVAILABLE: 'AI UNAVAILABLE',
+  QUOTA_EXHAUSTED: 'QUOTA EXHAUSTED',
+  RESTRICTED_CONTEXT: 'RESTRICTED CONTEXT',
+  INVALID_PROVIDER_RESPONSE: 'INVALID PROVIDER RESPONSE',
+  UNSUPPORTED_QUESTION: 'UNSUPPORTED QUESTION',
+};
+
+const AI_STATE_MESSAGES: Record<AiStateCode, string> = {
+  READY: 'AI analysis is available. Treat every statement as interpretation and verify it against the collected evidence.',
+  INSUFFICIENT_EVIDENCE: 'Not enough authorized evidence was supplied to support an interpretation. No conclusion is offered; collect or verify evidence first.',
+  AI_UNAVAILABLE: 'The AI provider could not be reached. No interpretation was produced; the collected evidence is unchanged.',
+  QUOTA_EXHAUSTED: 'The AI provider quota or rate limit was reached. No interpretation was produced; retry later.',
+  RESTRICTED_CONTEXT: 'This context is not permitted for AI sharing. No provider request was made and no interpretation was produced.',
+  INVALID_PROVIDER_RESPONSE: 'The AI reply did not match the expected response shape and was discarded. No interpretation is shown.',
+  UNSUPPORTED_QUESTION: 'This question is outside the domain-scoped, defensive remit. No interpretation was produced.',
+};
+
+export interface AiStateNotice {
+  code: AiStateCode;
+  label: string;
+  message: string;
+}
+
+export function aiStateNotice(code: AiStateCode): AiStateNotice {
+  return { code, label: AI_STATE_LABELS[code], message: AI_STATE_MESSAGES[code] };
+}
+
+const AI_STATE_CODES = new Set<string>(Object.keys(AI_STATE_LABELS));
+
+export interface AiStateInput {
+  explicit?: AiStateDto | null;
+  httpStatus?: number | null;
+  detail?: string | null;
+  parseFailed?: boolean;
+  inScope?: boolean | null;
+  evidenceContext?: Pick<AiEvidenceContextDto, 'missing_evidence' | 'verified'> | null;
+  answerPresent?: boolean;
+}
+
+function aiStateFromText(text: string): AiStateCode | null {
+  if (/quota|rate limit|\b429\b/i.test(text)) return 'QUOTA_EXHAUSTED';
+  if (/restrict|unauthor|forbidden|not permitted|no externally shareable|policy_blocked|\b403\b/i.test(text)) {
+    return 'RESTRICTED_CONTEXT';
+  }
+  if (/unsupported|out of scope|not supported|scope guard/i.test(text)) return 'UNSUPPORTED_QUESTION';
+  if (/invalid|malformed|unparseable|could not be parsed|schema mismatch/i.test(text)) {
+    return 'INVALID_PROVIDER_RESPONSE';
+  }
+  if (/insufficient|not enough evidence|not enough authorized evidence|no permitted evidence/i.test(text)) {
+    return 'INSUFFICIENT_EVIDENCE';
+  }
+  if (/unavailable|not configured|timeout|timed out|upstream|provider|\b502\b|\b503\b|\b504\b/i.test(text)) {
+    return 'AI_UNAVAILABLE';
+  }
+  return null;
+}
+
+/** Backend state wins; HTTP status and failure text map to explicit states only. */
+export function classifyAiState(input: AiStateInput): AiStateCode {
+  const explicit = input.explicit ?? null;
+  const code = String(explicit?.code ?? '').trim().toUpperCase();
+  if (AI_STATE_CODES.has(code) && code !== 'READY') return code as AiStateCode;
+  const fromExplicit = aiStateFromText(
+    [explicit?.status, explicit?.reason, explicit?.detail].filter(Boolean).join(' ')
+  );
+  if (fromExplicit) return fromExplicit;
+  if (input.parseFailed) return 'INVALID_PROVIDER_RESPONSE';
+  const status = input.httpStatus ?? null;
+  if (status === 429) return 'QUOTA_EXHAUSTED';
+  if (status === 403) return 'RESTRICTED_CONTEXT';
+  if (status === 400 || status === 422) {
+    return aiStateFromText(String(input.detail ?? '')) ?? 'INVALID_PROVIDER_RESPONSE';
+  }
+  if (status !== null && status >= 500) return 'AI_UNAVAILABLE';
+  const fromDetail = aiStateFromText(String(input.detail ?? ''));
+  if (fromDetail) return fromDetail;
+  if (input.inScope === false) return 'UNSUPPORTED_QUESTION';
+  if (
+    input.answerPresent === false &&
+    (input.evidenceContext?.verified === false ||
+      (input.evidenceContext?.missing_evidence?.length ?? 0) > 0)
+  ) {
+    return 'INSUFFICIENT_EVIDENCE';
+  }
+  return 'READY';
+}
+
+const AI_UNCALIBRATED_CLAIM =
+  /(?:\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*\/\s*\d+)[\s\S]{0,80}\b(?:probab\w*|likelihood|chance|certaint\w*|confidence|malicious|phish\w*|fraud|compromis\w*)|\b(?:confirmed\s+malicious|threat[- ]probab\w*|probab\w*\s+of\s+(?:phish\w*|fraud|compromis\w*))\b/i;
+const AI_WITHHELD = 'WITHHELD — uncalibrated probability or confirmed-maliciousness claim';
+
+/** No AI-supplied prose may become a probability or a verdict. */
+export function presentAiText(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '';
+  if (Array.isArray(value)) {
+    return value.slice(0, 20).map((item) => presentAiText(item)).filter(Boolean).join(' · ');
+  }
+  if (typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>).slice(0, 8)
+      .map(([key, item]) => `${key}: ${presentAiText(item)}`).join(' · ');
+  }
+  if (typeof value === 'number') return String(value);
+  const text = String(value);
+  return AI_UNCALIBRATED_CLAIM.test(text) ? AI_WITHHELD : text;
+}
+
+/** A reply without the expected shape is discarded, not partially rendered. */
+export function isDomainAiExplanation(value: unknown): value is DomainAiExplanationDto {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<DomainAiExplanationDto>;
+  return typeof candidate.domain === 'string' && candidate.domain.length > 0 &&
+    typeof candidate.answer === 'string' &&
+    typeof candidate.in_scope === 'boolean' &&
+    typeof candidate.provider === 'string' &&
+    typeof candidate.model_label === 'string';
+}
+
+/** Deterministic fields only: these are collected facts, not AI outputs. */
+export function buildObservedFacts(finding: FindingDto): string[] {
+  const timeline = finding.historical_intelligence?.timeline ?? [];
+  const workspace = buildRelationshipWorkspace(finding);
+  return [
+    `Verification: ${describeVerification(finding)}`,
+    `DNS: ${describeDnsFreshness(finding.facts ?? null)}`,
+    `TLS: ${describeTlsFreshness(finding.facts ?? null)}`,
+    `Normalized observations: ${finding.evidence_observations?.length ?? 0} collected record(s); absence is not a clean result.`,
+    `Stored historical timeline: ${timeline.length} observation(s); unavailable entries are not removals.`,
+    `Relationship workspace: ${workspace.related.length} shared-resource association(s); shared resources do not establish common control.`,
+  ];
+}
+
+export interface AiAnswerSection {
+  key: string;
+  label: string;
+  items: string[];
+}
+
+/** Four separated sections plus an optional, explicitly shadow-labelled one. */
+export function buildAiAnswerSections(
+  response: DomainAiExplanationDto,
+  finding: FindingDto
+): AiAnswerSection[] {
+  const facts = (response.observed_facts ?? []).map(presentAiText).filter(Boolean);
+  const interpretations: string[] = [];
+  for (const item of [
+    response.executive_summary,
+    response.answer,
+    ...(response.interpretations ?? []),
+    ...(response.key_risk_drivers ?? []),
+    ...(response.infrastructure_and_registration_notes ?? []),
+  ]) {
+    const text = presentAiText(item);
+    if (text) interpretations.push(text);
+  }
+  const recommendations = (response.recommended_next_steps ?? [])
+    .map(presentAiText).filter(Boolean);
+  const missing = [
+    ...(response.missing_information ?? []),
+    ...(response.evidence_context?.missing_evidence ?? []),
+    ...(finding.confidence_missing ?? []),
+  ].map((item) => `Missing — no result collected; not a clean result. ${presentAiText(item)}`);
+
+  const sections: AiAnswerSection[] = [
+    {
+      key: 'observed_facts',
+      label: 'Observed facts (collected evidence)',
+      items: facts.length ? facts : buildObservedFacts(finding),
+    },
+    {
+      key: 'interpretation',
+      label: 'AI interpretation (unverified, not evidence)',
+      items: interpretations.length ? interpretations : ['No AI interpretation supplied.'],
+    },
+    {
+      key: 'recommendations',
+      label: 'AI recommendations (review before acting)',
+      items: recommendations.length ? recommendations : ['No recommendations supplied.'],
+    },
+    {
+      key: 'missing_information',
+      label: 'Missing information / limitations',
+      items: missing.length
+        ? [...new Set(missing)].slice(0, 12)
+        : ['No missing-information statement supplied (not proof of complete coverage).'],
+    },
+  ];
+  const shadow = presentAiText(response.unified_assessment_explanation ?? '');
+  if (shadow) {
+    sections.push({
+      key: 'shadow_explanation',
+      label: DIE13_SHADOW_EXPLANATION_LABEL,
+      items: [`${DIE10_SHADOW_LABEL} — ${shadow}`],
+    });
+  }
+  return sections;
+}
+
+export interface AiCitationRow {
+  id: string;
+  anchor: string;
+  label: string;
+  detail: string;
+}
+
+function citationAnchor(id: string): string {
+  const opaque = opaqueReferenceId(id);
+  const safe = opaque.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 48);
+  return `ai-evidence-${safe || 'reference'}`;
+}
+
+/** Only collected, non-synthetic, display-permitted observations are linkable. */
+export function buildAiCitations(
+  finding: FindingDto,
+  citations: AiCitationDto[] | null | undefined
+): AiCitationRow[] {
+  const observations = (finding.evidence_observations ?? []) as RelationshipEvidenceLike[];
+  const permitted = observations.filter((observation) =>
+    isRelationshipEvidencePermitted(observation));
+  const describe = (observation: RelationshipEvidenceLike): string => [
+    presentRelationshipValue(observation.provider_id ?? 'provider not supplied'),
+    presentRelationshipValue(observation.evidence_type ?? 'type not supplied'),
+    presentRelationshipValue(observation.upstream_source ?? 'upstream not supplied'),
+  ].join(' · ');
+
+  let selected: Array<{ id: string; label: string; detail: string }>;
+  const requested = (citations ?? []).filter((citation) => citation?.permitted !== false);
+  if (requested.length) {
+    selected = requested.flatMap((citation) => {
+      const match = permitted.find((item) =>
+        String(item.observation_id ?? '') === String(citation.observation_id ?? ''));
+      if (!match) return [];
+      return [{
+        id: String(match.observation_id),
+        label: presentAiText(citation.label ?? opaqueReferenceId(match.observation_id ?? null)) ||
+          opaqueReferenceId(match.observation_id ?? null),
+        detail: describe(match),
+      }];
+    });
+  } else {
+    selected = permitted.slice(0, 8).map((observation) => ({
+      id: String(observation.observation_id ?? 'unidentified observation'),
+      label: opaqueReferenceId(observation.observation_id ?? 'unidentified observation'),
+      detail: describe(observation),
+    }));
+  }
+  const seen = new Set<string>();
+  return selected.slice(0, 8).flatMap((row) => {
+    const anchor = citationAnchor(row.id);
+    if (seen.has(anchor)) return [];
+    seen.add(anchor);
+    return [{ ...row, anchor }];
+  });
+}
+
+/** Local, editable draft text. Never submitted, saved or distributed. */
+export function buildAiReportDraft(
+  response: DomainAiExplanationDto,
+  finding: FindingDto
+): string {
+  const lines = [
+    'PROTEUS AI REPORT DRAFT — NOT SUBMITTED OR DISTRIBUTED',
+    `Domain: ${finding.domain}`,
+    '',
+    DIE13_AI_SCOPE_NOTE,
+    '',
+  ];
+  const supplied = presentAiText(response.report_draft ?? '');
+  if (supplied) lines.push(supplied, '');
+  for (const section of buildAiAnswerSections(response, finding)) {
+    lines.push(`${section.label.toUpperCase()}:`);
+    lines.push(...section.items.map((item) => `- ${item}`));
+    lines.push('');
+  }
+  const citations = buildAiCitations(finding, response.citations ?? null);
+  lines.push('AUTHORIZED EVIDENCE CITATIONS (permitted references only):');
+  lines.push(...(citations.length
+    ? citations.map((row) => `- [${row.id}] ${row.label} — ${row.detail}`)
+    : ['- NONE RECORDED — not proof of complete coverage']));
+  lines.push('');
+  lines.push(`Unified assessment: ${DIE10_SHADOW_LABEL}. Not a detection verdict.`);
+  lines.push(DIE13_REPORT_DRAFT_NOTE);
+  return lines.join('\n');
+}
+
+/** Context-specific suggested questions; no answer is implied by a question. */
+export const AI_CONTEXT_QUESTIONS: Record<AiContextSource, string[]> = {
+  investigation: [
+    'Which statements are observed facts and which are AI interpretations?',
+  ],
+  history: [
+    'Summarize the stored timeline and separate observations from comparisons.',
+    'Which history entries are unavailable or stale, and what should I verify next?',
+  ],
+  relationships: [
+    'Explain the shared-resource relationships and their limitations.',
+    'Which related entities are infrastructure hubs or historical-only associations?',
+  ],
+  monitoring: [
+    'Summarize the monitoring alerts and state what evidence is missing.',
+    'Which alerts are operational failures rather than security findings?',
+  ],
+  report: [
+    'Draft a neutral report from the collected evidence and list what is missing.',
+    'Which draft statements are observations and which are interpretations?',
+  ],
+};

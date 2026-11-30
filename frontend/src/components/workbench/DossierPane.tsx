@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
-import type { ClusterDto, FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
+import type {
+  AiContextSource,
+  ClusterDto,
+  FindingDto,
+  ScanResultsDto,
+} from '../../types/proteus-api.ts';
 import {
   DIE10_ASSESSMENT_SCOPE_NOTE,
   DIE10_SHADOW_LABEL,
@@ -62,14 +67,32 @@ interface DossierPaneProps {
 }
 
 /** DIE-11: bounded relationship graph with an equivalent table/list fallback. */
+/** DIE-13: additive entry point only; never changes a determination. */
+function AiEntryButton({
+  label,
+  onAsk,
+}: {
+  label: string;
+  onAsk: () => void;
+}) {
+  return (
+    <button type="button" className="btn-inline-action" onClick={onAsk}>
+      <Sparkles size={12} aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
 function RelationshipsPanel({
   finding,
   findings,
   clusters,
+  onAskAi,
 }: {
   finding: FindingDto;
   findings: FindingDto[];
   clusters: ClusterDto[];
+  onAskAi: (source: AiContextSource) => void;
 }) {
   const workspace = buildRelationshipWorkspace(finding, findings, clusters);
   const [activeCategories, setActiveCategories] = useState<string[] | null>(null);
@@ -114,6 +137,12 @@ function RelationshipsPanel({
       <section>
         <div className="section-title">Relationship investigation</div>
         <p className="quiet-note">{RELATIONSHIP_SCOPE_NOTE}</p>
+        <div className="dossier-action-group" style={{ marginTop: 8 }}>
+          <AiEntryButton
+            label="Ask AI about relationships"
+            onAsk={() => onAskAi('relationships')}
+          />
+        </div>
         <div className="data-block" style={{ marginTop: 12 }}>
           <div className="data-row">
             <span className="data-label">Workspace status</span>
@@ -397,6 +426,14 @@ export function DossierPane({
   onOpenTakedown,
 }: DossierPaneProps) {
   const [copiedDomain, setCopiedDomain] = useState(false);
+  const [aiContextSource, setAiContextSource] = useState<AiContextSource>('investigation');
+  const askAi = useCallback(
+    (source: AiContextSource) => {
+      setAiContextSource(source);
+      onChangeTab('tab-ai');
+    },
+    [onChangeTab]
+  );
   const contentRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
@@ -981,6 +1018,12 @@ export function DossierPane({
                   score is capped at 100.
                 </p>
               ) : null}
+              <div className="dossier-action-group" style={{ marginTop: 8 }}>
+                <AiEntryButton
+                  label="Ask AI about these investigation details"
+                  onAsk={() => askAi('investigation')}
+                />
+              </div>
             </section>
 
             <section>
@@ -1064,7 +1107,11 @@ export function DossierPane({
 
         {dossierTab === 'tab-ai' && (
           <div className="dossier-stack">
-            <DomainAiPanel finding={activeFinding} scanId={currentScanId} />
+            <DomainAiPanel
+              finding={activeFinding}
+              scanId={currentScanId}
+              contextSource={aiContextSource}
+            />
           </div>
         )}
 
@@ -1383,6 +1430,12 @@ export function DossierPane({
         {dossierTab === 'tab-history' && (
           <div className="dossier-stack">
             <p className="quiet-note">{HISTORICAL_INTELLIGENCE_SCOPE_NOTE}</p>
+            <div className="dossier-action-group">
+              <AiEntryButton
+                label="Ask AI about this historical timeline"
+                onAsk={() => askAi('history')}
+              />
+            </div>
             <section>
               <div className="section-title">Visual history</div>
               {currentScanId && activeFinding?.inspection?.screenshots
@@ -1419,6 +1472,7 @@ export function DossierPane({
             finding={activeFinding}
             findings={currentData?.findings ?? []}
             clusters={currentData?.clusters ?? []}
+            onAskAi={askAi}
           />
         )}
 
@@ -1484,7 +1538,26 @@ export function DossierPane({
             </section>
 
             <section>
+              <div className="section-title">Monitoring alerts</div>
+              <p className="quiet-note">
+                Alert records are supplied by the authorized monitoring view. This entry point carries no alert data and makes no determination.
+              </p>
+              <div className="dossier-action-group" style={{ marginTop: 8 }}>
+                <AiEntryButton
+                  label="Ask AI about monitoring alerts"
+                  onAsk={() => askAi('monitoring')}
+                />
+              </div>
+            </section>
+
+            <section>
               <div className="section-title">Reports &amp; Feeds</div>
+              <div className="dossier-action-group" style={{ marginBottom: 8 }}>
+                <AiEntryButton
+                  label="Ask AI about these reports"
+                  onAsk={() => askAi('report')}
+                />
+              </div>
               {(activeFinding.osint.intel ?? []).length > 0 ? (
                 activeFinding.osint.intel!.map((n, i) => {
                   const href = safeExternalUrl(n.link);

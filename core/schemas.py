@@ -1422,6 +1422,72 @@ class ProteusAssistantResponse(BaseModel):
 
 
 # ============================================================================
+# DIE-13: evidence-grounded AI operations (advisory only).
+#
+# All identifiers are opaque lookup selectors. No evidence, verdict or
+# assessment value is accepted from the caller: the server rebuilds context
+# from authorized storage. Response fields that mark provenance are Literals,
+# so AI output cannot present itself as authoritative intelligence.
+# ============================================================================
+
+
+class AiOperation(str, Enum):
+    INVESTIGATION_SUMMARY = "investigation_summary"
+    QUESTION = "question"
+    HISTORICAL_COMPARISON = "historical_comparison"
+    RELATIONSHIP_EXPLANATION = "relationship_explanation"
+    MONITORING_ALERT = "monitoring_alert"
+    RECOMMENDED_ACTIONS = "recommended_actions"
+    REPORT_DRAFT = "report_draft"
+
+
+class AiOperationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    operation: AiOperation
+    investigation_id: UUID | None = None
+    investigation_b_id: UUID | None = None
+    entity: str | None = Field(default=None, max_length=253)
+    cluster_id: str | None = Field(default=None, max_length=128)
+    alert_id: str | None = Field(default=None, max_length=128)
+    question: str | None = Field(default=None, max_length=600)
+    report_format: Literal["technical", "executive"] | None = None
+
+    @field_validator("entity", "cluster_id", "alert_id")
+    @classmethod
+    def _no_empty_selector(cls, value: str | None) -> str | None:
+        return value.strip() or None if isinstance(value, str) else value
+
+
+class AiOperationClaim(BaseModel):
+    text: str
+    support_ids: list[str] = Field(default_factory=list, max_length=16)
+    basis: Literal["observed", "derived", "verdict", "inference"] = "observed"
+
+
+class AiOperationResponse(BaseModel):
+    provider: str
+    model: str
+    model_label: str
+    operation: AiOperation
+    ai_generated: Literal[True] = True
+    authoritative: Literal[False] = False
+    advisory_only: Literal[True] = True
+    in_scope: bool = True
+    summary: str = ""
+    claims: list[AiOperationClaim] = Field(default_factory=list, max_length=16)
+    unsupported_claims: list[str] = Field(default_factory=list, max_length=16)
+    inferences: list[str] = Field(default_factory=list, max_length=16)
+    contradictions: list[str] = Field(default_factory=list, max_length=16)
+    missing_information: list[str] = Field(default_factory=list, max_length=16)
+    limitations: list[str] = Field(default_factory=list, max_length=16)
+    next_steps: list[str] = Field(default_factory=list, max_length=16)
+    unsupported_references: list[str] = Field(default_factory=list, max_length=16)
+    assessment_policy_context: dict[str, Any] = Field(default_factory=dict)
+    evidence_context: dict[str, Any] = Field(default_factory=dict)
+
+
+# ============================================================================
 # AUTHENTICATION (CP2)
 # ============================================================================
 

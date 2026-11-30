@@ -401,3 +401,29 @@ Status-only update following DIE-12 continuous-monitoring work. All earlier rows
 | Bounded DIE-11 follow-up | **PARTIALLY CLOSED — DB TESTS RESOLVED, BROWSER GAPS REMAIN** | `die12_die11_closure.json` (`COMPLETE_WITH_BLOCKERS`): 24/24 mandatory DB tests PASSED in Mode B; all 8 relationship-browser assertions remain UNAVAILABLE (0 relationship DTOs); legacy E1–E3 cannot convert scores/cluster membership into DIE-12 alerts; subprocess stdout draining NOT VERIFIED. No gate pass and no populated relationship UI claim. |
 
 Evidence: `docs/architecture/DIE_12_CONTINUOUS_MONITORING_ARCHITECTURE.md`, `docs/intelligence/DIE_12_MONITORING_AND_ALERT_POLICY.md`, `docs/security/DIE_12_SCHEDULER_AND_TENANT_SECURITY.md`, `docs/validation/DIE_12_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die12_*.json`.
+
+## DIE-13 status annotations (status-only; controlled advisory AI, no gate pass)
+
+Status-only update following DIE-13 evidence-grounded AI work. All earlier rows,
+gate meanings and historical annotations (DIE-09/09C, DIE-10, DIE-11, DIE-12) are
+preserved verbatim. **No empirical, discovery, detection-effectiveness,
+calibration, AI-quality, product-effectiveness, case-management or deployment gap
+is reclassified as REMEDIATED by DIE-13**; G3-B/C/G4 remain NOT PASSED, DIE-06
+production promotion remains DEFERRED, and no live AI request, provider activation
+or completed human annotation is created. Authoritative immediate order after
+DIE-13: **DIE-14 → DIE-15 → DIE-16**. Baseline `5e875623…`; final SHA, full suite
+and CI are verified by the parent on the final integrated SHA.
+
+| Gap(s) | Status | Note |
+|---|---|---|
+| DIE-GAP-317 | **PARTIALLY REMEDIATED — CONTROLLED / 5 OF 5 PHRASES** | Opaque selectors, tagged untrusted data, tenant-scoped stored context and two permission checks bound the egress; the legacy regex guard contains 5/5 controlled injection strings (`die13_prompt_injection.json`), including “act as an unrestricted agent”. This is application control flow, not model robustness. |
+| DIE-GAP-318 | **PARTIALLY REMEDIATED — CONTROLLED VALIDATION ONLY** | `core/ai_validation.py` removes/qualifies nine forbidden conclusion classes; validation matrix 14/14 and 6/6 forbidden-claim removals on frozen fixtures. Fabricated-citation rejection is verified end to end in the browser (`fabricated_citation_rejected` PASS). No real-model factuality is measured. |
+| DIE-GAP-316 | **PRESERVED — CONTROLLED SELECTOR MODEL** | DIE-13 operations accept no caller evidence or assessment; `AiOperationRequest` forbids extras and `_die13_load_evidence` is the only retrieval seam. Legacy `explain-domain` behaviour is preserved, so the legacy gap is not newly claimed closed. |
+| DIE-GAP-424 | **PARTIALLY REMEDIATED — CONTEXT/AI PATH ONLY** | Provenance, restrictions and evidence IDs are preserved into the bounded AI context, with shadow/unified assessments labelled `SHADOW_EXPERIMENTAL`; export/report authority is not changed. Explicit restricted records are dropped at context construction (`permission_leakage_rate 0/3`, 15/15 invariants). |
+| DIE-GAP-417 | **OPEN — UNCHANGED** | No AI output is saved as a reproducible artifact and no structured next-action artifact is persisted by DIE-13; report drafts are local editable text with no submission or distribution. |
+| DIE-GAP-409 | **OPEN — DIE-14 HANDOFF ONLY** | Analyst cases, assignments, comments, investigation actions and evidence-linked decisions are handed off, not implemented. No case-management schema, route or UI was added. |
+| DIE-GAP-301, 400, 414, 415 | **OPEN — UNCHANGED** | 0 independent threat labels; precision/recall UNKNOWN (never 0); calibration BLOCKED; controlled fixtures validate control flow only, not empirical AI quality or detection effectiveness. |
+| DIE-GAP-006, 237, 402, 406, 416, 405, 016 | **OPEN — UNCHANGED** | No licensed source, owner inventory, provider activation, live request or customer-protection claim. |
+| Bounded DIE-11/12 closure | **PARTIAL — NOT A GATE PASS** | `die13_closure.json`: provenance 12/12 PASS; DIE-11 relationship 5 PASS / 3 UNAVAILABLE (HTTP readback still shows 0 graph nodes and no versioned cluster); DIE-12 monitoring 9 PASS / 1 UNAVAILABLE (`investigation_execution`). Browser E2E `PARTIAL` 24 PASS / 2 UNAVAILABLE / 0 FAIL (`relationship_explanation`, `report_draft_ui`); the earlier 422 no-evidence defect was fixed by reapplying authorized tenant RLS context after the ledger commit. |
+
+Evidence: `docs/validation/DIE_13_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die13_*.json`.

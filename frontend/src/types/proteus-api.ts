@@ -827,6 +827,41 @@ export interface AiEvidenceContextDto {
   verified: boolean;
 }
 
+/* DIE-13: contextual AI presentation contracts. All fields are additive and
+   optional; a missing value is never a clean answer or a detection verdict. */
+
+export type AiStateCode =
+  | 'READY'
+  | 'INSUFFICIENT_EVIDENCE'
+  | 'AI_UNAVAILABLE'
+  | 'QUOTA_EXHAUSTED'
+  | 'RESTRICTED_CONTEXT'
+  | 'INVALID_PROVIDER_RESPONSE'
+  | 'UNSUPPORTED_QUESTION';
+
+export type AiContextSource =
+  | 'investigation'
+  | 'history'
+  | 'relationships'
+  | 'monitoring'
+  | 'report';
+
+export interface AiCitationDto {
+  /** Opaque observation reference; never a filesystem path or a raw URL. */
+  observation_id: string;
+  label?: string | null;
+  permitted?: boolean | null;
+  provider?: string | null;
+  provenance?: string | null;
+}
+
+export interface AiStateDto {
+  code?: string | null;
+  status?: string | null;
+  reason?: string | null;
+  detail?: string | null;
+}
+
 export interface DomainAiExplanationDto {
   provider: string;
   model: string;
@@ -839,6 +874,14 @@ export interface DomainAiExplanationDto {
   infrastructure_and_registration_notes: string[];
   recommended_next_steps: string[];
   evidence_context?: AiEvidenceContextDto;
+  /** Forward-compatible state and structure; absent means the legacy shape. */
+  state?: AiStateDto | null;
+  citations?: AiCitationDto[] | null;
+  observed_facts?: string[] | null;
+  interpretations?: string[] | null;
+  missing_information?: string[] | null;
+  unified_assessment_explanation?: string | null;
+  report_draft?: string | null;
 }
 
 export interface ProteusAssistantResponseDto {

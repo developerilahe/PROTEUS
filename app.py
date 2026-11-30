@@ -112,6 +112,9 @@ from core.schemas import (
     UrlRiskEvaluation,
     AiExplainRequest,
     AiAssistantRequest,
+    AiOperation,
+    AiOperationRequest,
+    AiOperationResponse,
     DomainAiExplanation,
     ProteusAssistantResponse,
     build_unified_assessment,
@@ -124,8 +127,15 @@ from core.ai_analyst import (
     AiUpstreamError,
     ask_assistant,
     explain_domain,
+    run_operation,
     trusted_provenance,
     unverified_provenance,
+)
+from core.ai_context import (
+    CallableEvidenceSource,
+    ContextPermissions,
+    EvidenceContextBuilder,
+    EvidenceIdentifiers,
 )
 from core.ratelimit import SharedRateLimiter, SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
@@ -139,7 +149,7 @@ from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
 from tenancy.routes import router as tenancy_router
 from persistence import service as persistence_service
-from core.providers.enforcement import DownstreamOperation
+from core.providers.enforcement import DownstreamOperation, ProviderPolicyViolation
 from persistence.config import PersistenceSettings
 from persistence.deps import (
     get_header_tenant_context,
@@ -552,6 +562,13 @@ AI_EXPLAIN_LIMITER = SharedRateLimiter(
 AI_ASSISTANT_LIMITER = SharedRateLimiter(
     "operation",
     int(os.environ.get("PROTEUS_AI_RATE_LIMIT_ASSISTANT", "12") or "12"),
+    60,
+)
+# DIE-13 operations follow the same accounting conventions as the existing AI
+# endpoints; this counter is independent of provider quotas and scan limits.
+AI_OPERATIONS_LIMITER = SharedRateLimiter(
+    "operation",
+    int(os.environ.get("PROTEUS_AI_RATE_LIMIT_OPERATIONS", "12") or "12"),
     60,
 )
 
@@ -2622,6 +2639,296 @@ async def ai_assistant(
         raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
     except AccountingError:
         raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except AiRateLimitError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except AiConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AiUpstreamError as exc:
+        raise HTTPException(
+            status_code=_ai_http_status(exc.status),
+            detail=_ai_http_detail(exc.status),
+        ) from exc
+
+
+# ---------------------------------------------------------------------------
+# DIE-13: evidence-grounded AI operations.
+#
+# The only inputs accepted from the caller are opaque identifiers. Evidence is
+# rebuilt from this tenant's persisted storage; nothing caller-supplied is
+# admitted to the context. This loader is the single trusted retrieval seam and
+# is intentionally monkeypatchable for controlled-fixture tests.
+# ---------------------------------------------------------------------------
+
+
+def _die13_section(items: Any, section: str) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, dict):
+            out.append({**item, "section": section, "tenant_id": str(item.get("tenant_id") or "")})
+    return out
+
+
+async def _die13_load_evidence(
+    *,
+    request: Request,
+    tenant: Any,
+    investigation_id: Any = None,
+    investigation_b_id: Any = None,
+    entity: str | None = None,
+    cluster_id: str | None = None,
+    alert_id: str | None = None,
+) -> dict[str, list[dict[str, Any]]]:
+    """Tenant-scoped retrieval of permitted stored evidence, by identifier only."""
+    from sqlalchemy import select
+    from db.models import Scan
+
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        return {}
+    tenant_id = tenant.organization.id
+    # The AI ledger dependency commits the tenant session before the endpoint
+    # body runs, which clears the transaction-local RLS context. Re-apply the
+    # already-authorized tenant context so persisted evidence stays readable.
+    try:
+        from tenancy.db_context import set_organization_context, set_user_context
+
+        user_id = getattr(getattr(tenant, "auth", None), "user", None)
+        if user_id is not None:
+            await set_user_context(tenant.db, user_id.id)
+        await set_organization_context(tenant.db, tenant_id)
+    except Exception:  # noqa: BLE001 - fail closed below if context cannot bind
+        logger.debug("DIE-13 tenant context rebind failed", exc_info=True)
+    sections: dict[str, list[dict[str, Any]]] = {
+        key: [] for key in (
+            "identity", "network", "visual", "behavioral", "historical",
+            "monitoring", "ownership", "relationships", "clusters",
+            "legacy_assessment", "unified_assessment",
+        )
+    }
+
+    if investigation_id is not None:
+        try:
+            scan = (
+                await tenant.db.execute(
+                    select(Scan).where(
+                        Scan.id == investigation_id,
+                        Scan.organization_id == tenant_id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if scan is not None:
+                # The persisted investigation itself is authoritative context
+                # even when its optional durable-evidence status is missing.
+                status: dict[str, Any] = {}
+                try:
+                    status = await persistence_service.investigation_evidence_status(
+                        manager, organization_id=tenant_id, db=tenant.db,
+                        investigation_id=str(investigation_id),
+                    )
+                except Exception:  # noqa: BLE001 - optional status, not identity
+                    logger.debug("DIE-13 durable status unavailable", exc_info=True)
+                sections["identity"].append({
+                    "evidence_id": f"investigation:{investigation_id}",
+                    "source": "persisted_investigation",
+                    "scope": str(investigation_id),
+                    "outcome": getattr(scan, "status", None),
+                    "observed_at": str(scan.created_at) if getattr(scan, "created_at", None) else None,
+                    "accepted_observations": status.get("accepted_observations"),
+                    "observation_ids": status.get("observation_ids") or [],
+                    "restrictions": status.get("denied") or [],
+                    "provenance": "DIRECT_OBSERVATION",
+                })
+                results = await persistence_service.load_results(tenant.db, scan)
+                for finding in results.findings:
+                    candidate = getattr(finding, "candidate", None)
+                    domain = str(getattr(candidate, "domain", "") or "")
+                    if entity and domain.lower() != entity.lower():
+                        continue
+                    legacy = getattr(finding, "threat_assessment", None)
+                    if legacy is not None and hasattr(legacy, "to_dict"):
+                        sections["legacy_assessment"].append({
+                            "evidence_id": f"assessment:{investigation_id}:{domain}",
+                            "source": "server_generated_legacy_assessment",
+                            "scope": domain,
+                            "outcome": "AUTHORITATIVE_LEGACY",
+                            "value": legacy.to_dict(),
+                            "restrictions": ["advisory_context_only"],
+                        })
+                    envelope = getattr(finding, "unified_assessment", None)
+                    if envelope is not None:
+                        payload = (
+                            envelope.model_dump(mode="json")
+                            if hasattr(envelope, "model_dump") else dict(envelope)
+                        )
+                        sections["unified_assessment"].append({
+                            "evidence_id": f"shadow:{investigation_id}:{domain}",
+                            "source": "server_generated_unified_assessment",
+                            "scope": domain,
+                            "outcome": payload.get("status"),
+                            "value": payload,
+                            "restrictions": ["SHADOW_EXPERIMENTAL", "not_an_authority"],
+                        })
+        except Exception:  # noqa: BLE001 - missing investigation is unavailable evidence
+            logger.exception("DIE-13 investigation evidence read failed")
+
+    if investigation_b_id is not None and investigation_id is not None:
+        try:
+            comparison = await persistence_service.compare_investigations(
+                manager, organization_id=tenant_id, db=tenant.db,
+                investigation_a=str(investigation_id),
+                investigation_b=str(investigation_b_id),
+            )
+            for index, change in enumerate(comparison.get("changes") or []):
+                sections["historical"].append({
+                    "evidence_id": f"change:{investigation_id}:{investigation_b_id}:{index}",
+                    "source": "server_generated_comparison",
+                    "scope": f"{investigation_id}..{investigation_b_id}",
+                    "value": change,
+                })
+        except Exception:  # noqa: BLE001
+            logger.exception("DIE-13 comparison evidence read failed")
+
+    if entity:
+        try:
+            history = await persistence_service.entity_observation_history(
+                manager, organization_id=tenant_id, entity_type="domain",
+                entity=entity, tenant_id=str(tenant_id),
+            )
+            for record in history.get("items") or []:
+                kind = str(record.get("evidence_type") or "").lower()
+                if any(word in kind for word in ("dns", "rdap", "tls", "cert", "infra", "network")):
+                    target = "network"
+                elif any(word in kind for word in ("visual", "screenshot", "logo", "favicon")):
+                    target = "visual"
+                elif any(word in kind for word in ("behavior", "form", "redirect", "http")):
+                    target = "behavioral"
+                elif any(word in kind for word in ("owner", "registrant")):
+                    target = "ownership"
+                else:
+                    target = "historical"
+                sections[target].append(record)
+        except Exception:  # noqa: BLE001
+            logger.exception("DIE-13 entity observation read failed")
+        try:
+            edges = await persistence_service.relationship_explanations_for_entity(
+                manager, tenant_id=tenant_id, entity=entity,
+            )
+            sections["relationships"].extend(_die13_section(edges, "relationships"))
+        except Exception:  # noqa: BLE001
+            logger.exception("DIE-13 relationship read failed")
+
+    if cluster_id is not None:
+        try:
+            evidence = await persistence_service.list_cluster_supporting_evidence(
+                tenant.db, tenant_id=tenant_id, cluster_id=cluster_id,
+            )
+            sections["clusters"].extend(
+                _die13_section(evidence.get("items") or [], "clusters")
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("DIE-13 cluster evidence read failed")
+
+    if alert_id is not None:
+        try:
+            detail = await persistence_service.alert_detail(
+                manager, tenant_id=tenant_id, alert_id=str(alert_id)[:128],
+            )
+            alert = detail.get("alert") if isinstance(detail, dict) else None
+            if isinstance(alert, dict):
+                sections["monitoring"].append({
+                    **alert, "evidence_id": f"alert:{alert_id}", "section": "monitoring",
+                })
+            links = await persistence_service.alert_links(
+                manager, tenant_id=tenant_id, alert_id=str(alert_id)[:128],
+            )
+            for key, value in (links or {}).items():
+                if isinstance(value, list):
+                    sections["monitoring"].extend(_die13_section(value, "monitoring"))
+        except Exception:  # noqa: BLE001
+            logger.exception("DIE-13 alert evidence read failed")
+    return sections
+
+
+async def _die13_context(
+    *, req: AiOperationRequest, request: Request, tenant: Any,
+) -> dict[str, Any]:
+    """Build the permission-checked, prompt-ready context for an operation."""
+    def loader(**selectors: Any) -> Any:
+        # The builder supplies a tenant marker for its own permission checks;
+        # the trusted loader is already tenant-bound and does not accept it.
+        selectors.pop("tenant_id", None)
+        return _die13_load_evidence(
+            request=request,
+            tenant=tenant,
+            investigation_b_id=(
+                str(req.investigation_b_id) if req.investigation_b_id else None
+            ),
+            **selectors,
+        )
+
+    source = CallableEvidenceSource(loader)
+    permissions = ContextPermissions(
+        tenant_id=str(tenant.organization.id),
+        role=getattr(tenant, "role", None),
+        runtime_mode=os.environ.get("PROTEUS_RUNTIME_MODE"),
+    )
+    identifiers = EvidenceIdentifiers(
+        investigation_id=str(req.investigation_id) if req.investigation_id else None,
+        entity=req.entity,
+        cluster_id=str(req.cluster_id) if req.cluster_id else None,
+        alert_id=str(req.alert_id) if req.alert_id else None,
+    )
+    builder = EvidenceContextBuilder(
+        source=source, permissions=permissions, identifiers=identifiers,
+    )
+    context = await builder.build()
+    return builder.for_transmission(context)
+
+
+@app.post("/api/ai/operations", response_model=AiOperationResponse)
+async def ai_operation(
+    req: AiOperationRequest,
+    request: Request,
+    response: Response,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Evidence-grounded, advisory AI operation over authorized stored evidence."""
+    await _enforce_ai_rate_limit(
+        limiter=AI_OPERATIONS_LIMITER,
+        ledger=ledger,
+        key=f"ai:operations:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+    # The shared ledger already labels this path "assistant", the valid CP5
+    # operation value for advisory assistant requests. The specific operation
+    # type is carried in the response contract, not in the constrained column.
+    context = await _die13_context(req=req, request=request, tenant=tenant)
+    if not any(
+        context.get(section) for section in ("observed_facts", "derived_associations", "verdicts")
+    ):
+        raise HTTPException(
+            status_code=422, detail="No permitted stored evidence for the supplied selector"
+        )
+    try:
+        return await run_operation(
+            operation=req.operation,
+            context=context,
+            client_key=_client_key(request),
+            question=req.question,
+            report_format=req.report_format,
+            ledger=ledger,
+        )
+    except IdempotencyConflict as exc:
+        raise HTTPException(status_code=409, detail=exc.detail) from None
+    except QuotaExceeded as exc:
+        raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
+    except AccountingError:
+        raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
+    except (PermissionError, ProviderPolicyViolation):
+        raise HTTPException(status_code=403, detail="Evidence is not permitted for AI analysis") from None
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AiRateLimitError as exc:

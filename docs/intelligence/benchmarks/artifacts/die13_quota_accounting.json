@@ -1,0 +1,137 @@
+{
+  "checkpoint": "DIE-13",
+  "result_kind": "deterministic_fixture",
+  "offline": true,
+  "live_ai_requests": 0,
+  "limitations": "In-process fixture accounting only. Provider calls are injected deterministic callables; no live AI quota was consumed. Measured token counts are fixture-provided provider counters, not real provider telemetry. This is not empirical effectiveness, calibration or detection evidence.",
+  "correction_note": "Regenerated after the bounded DIE-13 defect fixes: denied/failed receipts now carry the full structured contract, restricted records are dropped before context construction, failed provider attempts are counted, and the injection guard matches 'act as an unrestricted agent'. Values above reflect the corrected integrated code.",
+  "fixture_configuration": {
+    "provider": "injected_deterministic_callable",
+    "quota_capacity": 4,
+    "max_attempts": 2,
+    "max_repair_attempts": 2,
+    "max_context_tokens": 8192,
+    "max_output_tokens": 1024,
+    "attempt_timeout_seconds": 2,
+    "concurrency": {
+      "capacity": 4,
+      "max_in_flight": 1
+    }
+  },
+  "token_accounting": {
+    "measured": {
+      "prompt_tokens": 10,
+      "candidate_tokens": 20,
+      "total_tokens": 30,
+      "token_source": "provider",
+      "reported_as_estimate": false
+    },
+    "partial": {
+      "prompt_tokens": 1,
+      "candidate_tokens": 2,
+      "total_tokens": null,
+      "token_source": "partial"
+    },
+    "unavailable": {
+      "prompt_tokens": null,
+      "candidate_tokens": null,
+      "total_tokens": null,
+      "token_source": "unavailable"
+    },
+    "estimate_only": {
+      "chars": 4,
+      "estimated_tokens": 1,
+      "reported_as_measured": false
+    }
+  },
+  "gateway_cases": {
+    "commit_then_replay": {
+      "provider_calls": 1,
+      "quota_consumed": 1,
+      "outcomes": ["committed", "replayed"],
+      "duplicate_consumption": 0
+    },
+    "retry_then_failure": {
+      "attempts": [1, 2],
+      "provider_calls": 2,
+      "quota_consumed": 1,
+      "outcome": "failed",
+      "key_material_in_errors": false,
+      "note": "Receipts count every invocation that reaches the provider, including failed and timed-out attempts. The earlier value 0 under-reported two real attempts and was superseded."
+    },
+    "quota_exhaustion": {
+      "provider_calls": 1,
+      "quota_consumed": 1,
+      "second_outcome": "denied"
+    },
+    "concurrency_ceiling": {
+      "outcomes": ["committed", "denied"],
+      "quota_consumed": 1,
+      "residual_in_flight": 0
+    },
+    "context_token_bound": {
+      "outcome": "rejected",
+      "provider_calls": 0,
+      "quota_consumed": 0
+    },
+    "output_token_bound": {
+      "outcome": "failed",
+      "token_source": "unavailable"
+    },
+    "restricted_data_egress": {
+      "outcome": "denied",
+      "provider_calls": 0,
+      "quota_consumed": 0
+    },
+    "validation_no_provider_call": {
+      "provider_calls": 0,
+      "quota_consumed": 0
+    }
+  },
+  "validation_cases": {
+    "schema": {
+      "valid_accepted": true,
+      "non_object_fallback": true,
+      "empty_answer_fallback": true
+    },
+    "grounding": {
+      "unknown_citation_removed": true,
+      "revoked_citation_removed": true,
+      "cross_tenant_citation_removed": true,
+      "citation_alone_insufficient": true,
+      "numeric_mismatch_removed": true,
+      "categorical_mismatch_removed": true,
+      "unverifiable_status_preserved": true,
+      "section_based_context_normalized": true
+    },
+    "forbidden_claim_rules": [
+      "PHISHING_FROM_RESEMBLANCE",
+      "CREDENTIAL_THEFT_FROM_LOGIN",
+      "COMMON_CONTROL_FROM_SHARED_INFRA",
+      "SAFETY_FROM_MISSING_EVIDENCE",
+      "REMOVAL_FROM_TIMEOUT",
+      "FINANCIAL_LOSS_WITHOUT_RECORDS",
+      "CALIBRATED_PROBABILITY",
+      "INTERNET_WIDE_MONITORING",
+      "PRIORITY_EQUALS_MALICIOUSNESS"
+    ],
+    "assessment_labels": {
+      "authoritative_preserved": true,
+      "shadow_promotion_blocked": true,
+      "shadow_labels_never_replaced": true
+    },
+    "repair": {
+      "bounded_attempts_max": 2,
+      "replacement_evidence_fabricated": false
+    }
+  },
+  "test_execution": {
+    "command": "python -m pytest -p no:cacheprovider tests/test_ai_validation.py -q",
+    "environment": "ci2-clean-venv",
+    "python_version": "3.14.7",
+    "pytest_version": "9.2.0",
+    "passed": 31,
+    "failed": 0,
+    "skipped": 0
+  }
+}

@@ -15,6 +15,9 @@ browser visible text is capped at 256 KiB) while remaining bounded.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Any, Mapping, Sequence
+
 from starlette.responses import JSONResponse
 
 # Whole-request cap. A worst-case inspected finding (~270 KiB) fits twice over.
@@ -106,3 +109,73 @@ class BodySizeLimitMiddleware:
             {"detail": "Request body too large."}, status_code=413
         )
         await response(scope, receive, send)
+
+
+# --- DIE-13: gateway context/output and validation bounds --------------------
+# These are conservative ceilings. The provider's *measured* token counts, when
+# returned, always take precedence over the deterministic estimates below.
+
+AI_MAX_CONTEXT_TOKENS = 8192
+AI_MAX_OUTPUT_TOKENS = 1024
+AI_MAX_HISTORY_TURNS = 8
+AI_MAX_REPAIR_ATTEMPTS = 2
+AI_CHARS_PER_TOKEN_ESTIMATE = 4
+
+AI_VALIDATION_MAX_CLAIMS = 64
+AI_VALIDATION_MAX_TEXT = 4000
+AI_VALIDATION_MAX_LIST_ITEMS = 12
+AI_VALIDATION_MAX_EVIDENCE_IDS = 128
+
+
+@dataclass(frozen=True)
+class TokenBudget:
+    """A bounded token view. `source` is always explicit: measured provider
+    counts are never presented as estimates and estimates are never presented
+    as measured values."""
+
+    prompt_tokens: int
+    output_tokens: int
+
+    @property
+    def total_tokens(self) -> int:
+        return self.prompt_tokens + self.output_tokens
+
+
+def estimate_tokens(*parts: Any) -> int:
+    """Deterministic, conservative estimate for a bundle of strings.
+
+    This is an upper-bound approximation used for admission control only; it is
+    not a provider measurement and is never recorded as one.
+    """
+    total = 0
+    for part in parts:
+        if isinstance(part, str):
+            total += (len(part) + AI_CHARS_PER_TOKEN_ESTIMATE - 1) // AI_CHARS_PER_TOKEN_ESTIMATE
+        elif isinstance(part, (Mapping, Sequence)) and not isinstance(part, (str, bytes)):
+            total += estimate_tokens(*[
+                value for value in (
+                    list(part.values()) if isinstance(part, Mapping) else list(part)
+                )
+            ])
+    return total
+
+
+def bound_history(
+    history: Any,
+    *,
+    max_turns: int = AI_MAX_HISTORY_TURNS,
+    max_chars: int = AI_MAX_HISTORY_TEXT,
+) -> list[dict[str, str]]:
+    """Keep only the most recent bounded turns with sanitized text."""
+    if not isinstance(history, (list, tuple)):
+        return []
+    turns = max(0, min(int(max_turns), AI_MAX_HISTORY_TURNS))
+    out: list[dict[str, str]] = []
+    for item in history[-turns:] if turns else []:
+        if not isinstance(item, Mapping):
+            continue
+        role = "assistant" if item.get("role") == "assistant" else "user"
+        text = str(item.get("text") or "")[:max_chars]
+        if text.strip():
+            out.append({"role": role, "text": text})
+    return out
