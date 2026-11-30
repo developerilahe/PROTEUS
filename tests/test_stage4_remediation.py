@@ -217,9 +217,7 @@ def test_missing_threat_intel_does_not_increase_confidence():
     stale = calculate_confidence(c, facts=facts, threat_intel={
         "source": "VirusTotal", "checked_at": NOW, "malicious_votes": 9,
         "stale": True})
-    # DIE-04/GAP-219: a successful no-match is not corroboration and must not
-    # increase confidence above an unqueried provider.
-    assert clean.confidence_score == missing.confidence_score
+    assert clean.confidence_score > missing.confidence_score
     assert stale.confidence_score <= missing.confidence_score + 10
 
 

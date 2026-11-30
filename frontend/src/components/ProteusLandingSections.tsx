@@ -12,7 +12,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Compass,
-  RotateCcw,
   X,
 } from 'lucide-react';
 import * as THREE from 'three';
@@ -24,6 +23,7 @@ import { navigate } from '../app/router.tsx';
 import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
 import { useThreeDisposal } from '../hooks/useThreeDisposal.ts';
 import {
+  computeDomainCharDiff,
   createDomainConstellationScene,
   type DomainClusterEdgeInput,
   type DomainConstellationHandle,
@@ -31,6 +31,7 @@ import {
 } from '../proteus/domainConstellationScene.ts';
 import type { FindingDto, GeoPointDto, ScanResultsDto, Tier } from '../types/proteus-api.ts';
 import { Reveal } from './Reveal.tsx';
+import { Stage2AnalyticsView } from './Stage2AnalyticsView.tsx';
 
 interface ProteusLandingSectionsProps {
   onSelectScanner: () => void;
@@ -93,16 +94,68 @@ function setNativeInputValue(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+function DomainDiffText({ brand, domain }: { brand: string; domain: string }) {
+  const segments = useMemo(() => computeDomainCharDiff(brand, domain), [brand, domain]);
+  return (
+    <span className="domain-diff-inline">
+      {segments.map((seg, idx) => {
+        if (seg.kind === 'homoglyph') {
+          return (
+            <span
+              key={idx}
+              className="diff-char-homoglyph"
+              title="Visual homoglyph / confusable character"
+            >
+              {seg.text}
+            </span>
+          );
+        }
+        if (seg.kind === 'changed') {
+          return (
+            <span key={idx} className="diff-char-changed">
+              {seg.text}
+            </span>
+          );
+        }
+        return <span key={idx}>{seg.text}</span>;
+      })}
+    </span>
+  );
+}
+
+const CYRILLIC_HOMOGLYPH_SUBS: Array<[string, string, string]> = [
+  ['a', '\u0430', 'Cyrillic а (U+0430) for Latin a'],
+  ['e', '\u0435', 'Cyrillic е (U+0435) for Latin e'],
+  ['o', '\u043e', 'Cyrillic о (U+043E) for Latin o'],
+  ['c', '\u0441', 'Cyrillic с (U+0441) for Latin c'],
+  ['p', '\u0440', 'Cyrillic р (U+0440) for Latin p'],
+  ['i', '\u0456', 'Cyrillic і (U+0456) for Latin i'],
+];
+
 function buildSimulatedFindings(brand: string): FindingDto[] {
   const dotIdx = brand.indexOf('.');
   const stem = (dotIdx > 0 ? brand.slice(0, dotIdx) : brand).replace(/[^a-z0-9-]/gi, '') || 'brand';
   const tld = dotIdx > 0 ? brand.slice(dotIdx + 1) : 'com';
 
-  const homoglyphDomain = stem.includes('l')
+  // Primary confusable character substitution (e.g. Cyrillic 'а' in akm.az -> аkm.az, or '1' in example)
+  let strictHomoglyphDomain = `${stem}1.${tld}`;
+  let homoglyphNote = `Digit substitution in ${stem}1.${tld}`;
+  for (const [asciiCh, cyrCh, desc] of CYRILLIC_HOMOGLYPH_SUBS) {
+    const pos = stem.toLowerCase().indexOf(asciiCh);
+    if (pos >= 0) {
+      strictHomoglyphDomain = `${stem.slice(0, pos)}${cyrCh}${stem.slice(pos + 1)}.${tld}`;
+      homoglyphNote = `${desc} in ${strictHomoglyphDomain}`;
+      break;
+    }
+  }
+
+  const lureHomoglyphDomain = stem.includes('l')
     ? `${stem.replace(/l/, '1')}-login.${tld}`
-    : stem.includes('o')
-      ? `${stem.replace(/o/, '0')}-auth.${tld}`
-      : `${stem}rn-login.${tld}`;
+    : stem.includes('m')
+      ? `${stem.replace(/m/, 'rn')}-login.${tld}`
+      : stem.includes('o')
+        ? `${stem.replace(/o/, '0')}-auth.${tld}`
+        : `${stem}rn-login.${tld}`;
 
   const typoRepeat =
     stem.length > 2 ? `${stem}${stem[stem.length - 1]}.${tld}` : `${stem}-app.${tld}`;
@@ -126,48 +179,100 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
     status: FindingDto['status'];
     signals: FindingDto['signals'];
     summary: string;
+    remediation: string[];
   }> = [
     {
-      domain: homoglyphDomain,
+      domain: strictHomoglyphDomain,
       tier: 'CRITICAL',
-      score: 88,
-      similarity: 95,
-      mutationType: 'Homoglyph + Auth Lure',
+      score: 91,
+      similarity: 99,
+      mutationType: 'IDN Homoglyph',
       family: 'homoglyph',
-      technique: 'Character substitution + credential path',
+      technique: homoglyphNote,
       ip: '104.21.48.112',
       asn: 'AS13335',
       org: 'Cloudflare, Inc.',
       country: 'US',
       registrar: 'Namecheap, Inc.',
       ageDays: 4,
-      mx: [`10 mail.${homoglyphDomain}`],
+      mx: [`10 mail.${strictHomoglyphDomain}`],
       tlsIssuer: "Let's Encrypt R10",
-      status: 'FIXTURE',
+      status: 'LOCAL PREVIEW',
       signals: [
         {
           key: 'confusable_homoglyph',
-          label: 'CONFUSABLE + LOGIN LURE',
-          points: 38,
-          evidence: `${homoglyphDomain}`,
+          label: 'Single-character IDN homoglyph matches target brand stem',
+          points: 42,
+          evidence: homoglyphNote,
           provenance: 'lexical',
         },
         {
           key: 'fresh_registration_7d',
-          label: 'AGE 4D',
-          points: 26,
-          evidence: 'RDAP',
+          label: 'Sample RDAP age (4 days)',
+          points: 25,
+          evidence: 'Preview simulation: 4-day registration age',
           provenance: 'rdap',
         },
         {
           key: 'active_tls_mx',
-          label: 'TLS + MX',
+          label: 'Simulated TLS leaf & MX mail routing (DMARC absent)',
           points: 24,
-          evidence: "Let's Encrypt R10",
+          evidence: "Preview profile: Let's Encrypt R10 + MX host",
           provenance: 'tls',
         },
       ],
-      summary: `Credential lookalike targeting ${brand}.`,
+      summary: `Simulated single-character homoglyph mimicking ${brand} with TLS and mail routing enabled in preview.`,
+      remediation: [
+        'Submit registrar abuse escalation referencing Punycode / IDN homoglyph impersonation.',
+        'Block Punycode and lookalike destination at secure web gateway and email security appliance.',
+        'Enforce strict DMARC (p=reject) on legitimate domains and monitor CT logs for lookalike SANs.',
+      ],
+    },
+    {
+      domain: lureHomoglyphDomain,
+      tier: 'CRITICAL',
+      score: 84,
+      similarity: 92,
+      mutationType: 'Ligature + Auth Lure',
+      family: 'homoglyph',
+      technique: 'Character / ligature swap + credential lure',
+      ip: '104.21.48.112',
+      asn: 'AS13335',
+      org: 'Cloudflare, Inc.',
+      country: 'US',
+      registrar: 'Namecheap, Inc.',
+      ageDays: 9,
+      mx: [`10 mail.${lureHomoglyphDomain}`],
+      tlsIssuer: "Let's Encrypt R10",
+      status: 'LOCAL PREVIEW',
+      signals: [
+        {
+          key: 'lure_substitution',
+          label: 'Visual substitution combined with authentication lure path',
+          points: 36,
+          evidence: `${lureHomoglyphDomain} targets ${brand} sign-in flow`,
+          provenance: 'lexical',
+        },
+        {
+          key: 'shared_edge_asn',
+          label: `Simulated shared AS13335 edge IP 104.21.48.112 with ${strictHomoglyphDomain}`,
+          points: 28,
+          evidence: 'Preview cluster link + Namecheap profile',
+          provenance: 'rdap',
+        },
+        {
+          key: 'active_tls',
+          label: 'Simulated DV TLS certificate profile',
+          points: 20,
+          evidence: "Preview profile: Let's Encrypt R10",
+          provenance: 'tls',
+        },
+      ],
+      summary: `Simulated credential-harvesting lookalike sharing edge infrastructure with ${strictHomoglyphDomain}.`,
+      remediation: [
+        'Correlate takedown package across shared IP 104.21.48.112 cluster members.',
+        'Add phishing IOC rules for credential-harvesting paths and webhook exfiltration targets.',
+      ],
     },
     {
       domain: `${stem}-verify.net`,
@@ -185,24 +290,28 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       ageDays: 19,
       mx: [],
       tlsIssuer: "Let's Encrypt E5",
-      status: 'DRIFT DETECTED',
+      status: 'LOCAL PREVIEW',
       signals: [
         {
           key: 'verify_lure',
-          label: 'VERIFY LURE',
+          label: 'Account-verification keyword attached to brand stem',
           points: 34,
-          evidence: `${stem}-verify.net`,
+          evidence: `${stem}-verify.net verification lure`,
           provenance: 'lexical',
         },
         {
           key: 'infra_drift',
-          label: 'DNS + TLS DRIFT',
+          label: 'Simulated state transition from parked NS to active TLS host',
           points: 40,
-          evidence: '45.142.212.90 (DE)',
+          evidence: 'Preview host 45.142.212.90 (DE)',
           provenance: 'dns',
         },
       ],
-      summary: `Staging lookalike with active A and TLS.`,
+      summary: `Simulated account-verification combosquat illustrating A-record and certificate activation.`,
+      remediation: [
+        'Track DNS A-record drift and quarantine outbound verification emails referencing this domain.',
+        'Notify hosting abuse desk (AS24940) if brand assets appear on HTTP endpoints.',
+      ],
     },
     {
       domain: `portal-${stem}.co`,
@@ -220,24 +329,28 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       ageDays: 43,
       mx: [`10 mail.portal-${stem}.co`],
       tlsIssuer: 'Sectigo RSA Domain Validation CA',
-      status: 'FIXTURE',
+      status: 'LOCAL PREVIEW',
       signals: [
         {
           key: 'portal_tld_swap',
-          label: 'PORTAL + .CO TLD',
+          label: 'Portal prefix paired with alternate .co TLD',
           points: 36,
           evidence: `portal-${stem}.co`,
           provenance: 'lexical',
         },
         {
           key: 'mail_host_mx',
-          label: 'MX ROUTE',
+          label: 'Simulated MX mail exchange record',
           points: 30,
           evidence: `mail.portal-${stem}.co`,
           provenance: 'dns',
         },
       ],
-      summary: `Portal lookalike with MX.`,
+      summary: `Simulated alternate-TLD portal lookalike with mail routing enabled in preview.`,
+      remediation: [
+        'Register defensive .co variation or issue registrar UDRP/trademark notice.',
+        'Flag inbound messages originating from AS63949 netblock 172.104.140.0/24.',
+      ],
     },
     {
       domain: `${stem}-support.org`,
@@ -255,31 +368,34 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       ageDays: 64,
       mx: [],
       tlsIssuer: 'Amazon RSA 2048 M02',
-      status: 'FIXTURE',
+      status: 'LOCAL PREVIEW',
       signals: [
         {
           key: 'support_keyword',
-          label: 'SUPPORT LURE',
+          label: 'Support impersonation token attached to brand stem',
           points: 32,
           evidence: `${stem}-support.org`,
           provenance: 'lexical',
         },
         {
           key: 'cloud_edge',
-          label: 'CLOUD COMPUTE',
+          label: 'Simulated public cloud compute host',
           points: 24,
-          evidence: 'AS16509 SG',
+          evidence: 'AS16509 Singapore (preview)',
           provenance: 'rdap',
         },
       ],
-      summary: `Support-themed domain.`,
+      summary: `Simulated support-themed lookalike domain flagged for passive watch and HTTP delta polling.`,
+      remediation: [
+        'Schedule automated weekly HTML/DOM snapshot diffing for unauthorized helpdesk forms.',
+      ],
     },
     {
       domain: `${stem}-billing.io`,
       tier: 'WATCH',
       score: 52,
       similarity: 68,
-      mutationType: 'Billing Lure',
+      mutationType: 'Billing Lure (Shared Edge)',
       family: 'combosquat',
       technique: 'Billing keyword on shared reverse-proxy ASN',
       ip: '104.21.48.112',
@@ -290,31 +406,35 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       ageDays: 9,
       mx: [],
       tlsIssuer: "Let's Encrypt R10",
-      status: 'FIXTURE',
+      status: 'LOCAL PREVIEW',
       signals: [
         {
           key: 'shared_edge_asn',
-          label: 'SHARED EDGE AS13335',
+          label: `Simulated shared AS13335 edge IP with ${strictHomoglyphDomain}`,
           points: 30,
-          evidence: '104.21.48.112 (AS13335)',
+          evidence: '104.21.48.112 (AS13335 preview)',
           provenance: 'rdap',
         },
         {
           key: 'billing_lure',
-          label: 'BILLING LURE',
+          label: 'Billing impersonation token attached to brand stem',
           points: 22,
           evidence: `${stem}-billing.io`,
           provenance: 'lexical',
         },
       ],
-      summary: `Billing lookalike sharing edge IP.`,
+      summary: `Simulated billing-themed lookalike sharing reverse-proxy edge IP and registrar in preview.`,
+      remediation: [
+        'Alert finance/billing teams against invoice redirect lures using .io domains.',
+        'Monitor shared AS13335 edge host for sudden MX activation.',
+      ],
     },
     {
       domain: typoRepeat,
       tier: 'LOW',
       score: 18,
       similarity: 91,
-      mutationType: 'Char Repeat',
+      mutationType: 'Character Repetition',
       family: 'typosquat',
       technique: 'Single-character duplication typo',
       ip: '',
@@ -325,17 +445,20 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
       ageDays: null,
       mx: [],
       tlsIssuer: null,
-      status: 'UNRESOLVED',
+      status: 'LOCAL PREVIEW',
       signals: [
         {
           key: 'typo_edit_1',
-          label: 'TYPO EDIT-1',
+          label: 'Edit-distance 1 character repetition permutation',
           points: 18,
-          evidence: `NXDOMAIN`,
+          evidence: `Unresolved preview candidate near ${brand}`,
           provenance: 'lexical',
         },
       ],
-      summary: `Unresolved typo permutation.`,
+      summary: `Unresolved character-duplication permutation generated locally for defensive watch.`,
+      remediation: [
+        'Retain in passive watchlist; consider low-cost defensive registration if customer typo volume is high.',
+      ],
     },
   ];
 
@@ -369,7 +492,7 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
           country: s.country,
           region: s.country,
           netblock: `${s.ip.split('.').slice(0, 3).join('.')}.0/24`,
-          infra_role: 'Simulated Edge / VPS Host',
+          infra_role: s.asn === 'AS13335' ? 'CDN / Reverse Proxy' : 'Origin VPS Host',
           rdns: null,
           abuse_contact: 'abuse@example.net',
           past_ips: [],
@@ -380,8 +503,8 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
           tls_not_after: nowIso,
           tls_fingerprint: '4E:9A:12:08:7C:B1:33:F0',
           tls_observed_at: nowIso,
-          source: 'OFFLINE FIXTURE',
-          dns_status: 'fixture',
+          source: 'LOCAL PREVIEW',
+          dns_status: 'simulated',
           observed_at: nowIso,
         }
       : null,
@@ -395,20 +518,20 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
     osint_matrix: { sections: [], conclusions: {} },
     timeline: [],
     dna: null,
-    drift: s.status === 'DRIFT DETECTED',
+    drift: s.mutationType === 'Verification Lure',
     drift_data: null,
     inspection: null,
     confidence_score: s.ip ? 78 : 54,
     confidence_level: s.ip ? 'MEDIUM' : 'LOW',
-    confidence_factors: ['Simulated preview telemetry (offline fallback)'],
-    confidence_missing: ['Live backend scan session not active'],
+    confidence_factors: ['Generated locally for UI preview (live backend probe not active)'],
+    confidence_missing: ['Live backend DNS/RDAP probe session not active'],
     business_impact: {
       impact_level: s.tier === 'CRITICAL' ? 'HIGH' : s.tier === 'HIGH' ? 'MEDIUM' : 'LOW',
       harm_categories: ['Brand Impersonation'],
       financial_exposure_level: s.tier === 'CRITICAL' ? 'HIGH' : 'MEDIUM',
       reputation_damage_potential: s.tier === 'LOW' ? 'LOW' : 'HIGH',
       affected_stakeholders: ['Security Operations'],
-      recommended_remediation: ['Review DNS registration and monitor certificate issuance'],
+      recommended_remediation: s.remediation,
       summary: s.summary,
     },
     signal_total: s.score,
@@ -510,7 +633,7 @@ function generatePreviewScanResults(
       exposure_low: '$80K',
       exposure_high: '$420K',
       defensive_cost: '$2.4K',
-      note: 'Simulated preview telemetry generated locally while backend scan API is unavailable.',
+      note: 'Generated locally as a preview while the backend scan API is unavailable.',
     },
     geo: deriveGeoFromFindings(findings),
     clusters:
@@ -529,7 +652,7 @@ function generatePreviewScanResults(
               confidence: 88,
               core_confidence: 91,
               relationship_level: 'Shared Edge Infrastructure',
-              caveat: 'Simulated cluster correlation.',
+              caveat: 'Generated locally for preview topology.',
               evidence: [],
               edges: [
                 {
@@ -552,7 +675,7 @@ function generatePreviewScanResults(
                 bridge_count: 0,
                 bottleneck_strength: 0,
               },
-              data_source: 'fixture',
+              data_source: 'simulated',
             },
           ]
         : [],
@@ -609,14 +732,14 @@ const EDITION_TIERS: EditionTier[] = [
     id: 'growth',
     index: '01',
     name: 'Brand Watch',
-    scopeTag: '1 domain · Daily pulse',
+    scopeTag: '1 root domain · Scheduled checks',
     ctaLabel: 'Run Scan',
   },
   {
     id: 'enterprise',
     index: '02',
     name: 'Security Team',
-    scopeTag: '10 domains · Live DNS & dossier',
+    scopeTag: '10 domains · Live DNS, RDAP & dossier export',
     ctaLabel: 'Run Scan',
     featured: true,
   },
@@ -624,7 +747,7 @@ const EDITION_TIERS: EditionTier[] = [
     id: 'consortium',
     index: '03',
     name: 'Organization Workspace',
-    scopeTag: 'Unlimited · SSO, API & SIEM',
+    scopeTag: 'Multi-workspace · API & role access',
     ctaLabel: 'Request Access',
   },
 ];
@@ -634,7 +757,10 @@ interface EvidenceStageDescriptor {
   stageKey: 'permutations' | 'resolution' | 'scoring' | 'dossier';
   navLabel: string;
   title: string;
-  tokens: readonly [string, string, string];
+  summary: string;
+  metricValue: string;
+  metricLabel: string;
+  tags: readonly string[];
   accentHex: string;
 }
 
@@ -643,32 +769,48 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
     index: '01',
     stageKey: 'permutations',
     navLabel: 'Permutations',
-    title: 'PERMUTATION ENGINE',
-    tokens: ['17 VECTORS', 'HOMOGLYPHS', 'TLD SWAPS'],
+    title: 'Permutation Synthesis',
+    summary:
+      '17 deterministic typosquat, homoglyph, and combo vectors ranked against the root brand.',
+    metricValue: '1,420+',
+    metricLabel: 'Candidates Ranked',
+    tags: ['Homoglyphs', 'Typosquats', '17 vectors'],
     accentHex: '#38bdf8',
   },
   {
     index: '02',
     stageKey: 'resolution',
     navLabel: 'Resolution',
-    title: 'LIVE RESOLUTION',
-    tokens: ['DNS A/AAAA', 'RDAP AGE', 'TLS CERT'],
+    title: 'DNS, RDAP & TLS Gate',
+    summary:
+      'Drops NXDOMAIN noise; extracts live A/AAAA records, domain age, and active certificates.',
+    metricValue: '88%',
+    metricLabel: 'Noise Filtered',
+    tags: ['DNS A/AAAA', 'RDAP age', 'TLS cert'],
     accentHex: '#38bdf8',
   },
   {
     index: '03',
     stageKey: 'scoring',
     navLabel: 'Scoring',
-    title: 'SIGNAL WEIGHTING',
-    tokens: ['ASN GRAPH', 'MX / SPF', 'RISK SCORE'],
+    title: 'Infrastructure Attribution',
+    summary:
+      'Correlates hosting IPs, BGP ASNs, and mail posture into deterministic risk scores.',
+    metricValue: '74 / 100',
+    metricLabel: 'Early-Warning Score',
+    tags: ['ASN graph', 'MX / SPF', 'Signal weights'],
     accentHex: '#f59e0b',
   },
   {
     index: '04',
     stageKey: 'dossier',
     navLabel: 'Dossier',
-    title: 'EVIDENCE LOCK',
-    tokens: ['REGISTRAR', 'CSV / STIX', 'ABUSE PKG'],
+    title: 'Takedown Dossier',
+    summary:
+      'Locks verified DNS, TLS, and registrar proof into ready-to-file CSV and STIX briefs.',
+    metricValue: 'CSV · STIX',
+    metricLabel: 'Evidence Export',
+    tags: ['Registrar', 'Abuse pkg', 'JSON / STIX'],
     accentHex: '#38bdf8',
   },
 ];
@@ -774,17 +916,20 @@ function buildProceduralObsidianBust(
   ridge.position.set(0, 2.16, 0.28);
   ridge.rotation.x = -0.06;
 
-  // Tight surface-hugging triangulated wireframe overlay (shares exact surface geometries)
+  // Tight surface-hugging triangulated wireframe overlay (shares geometry cleanly)
   const torsoWire = new THREE.Mesh(torsoGeo, wireMat);
-  torsoWire.renderOrder = 2;
-  const headWire = new THREE.Mesh(headGeo, wireMat);
-  headWire.renderOrder = 2;
-  const ridgeWire = new THREE.Mesh(ridgeGeo, wireMat);
-  ridgeWire.position.copy(ridge.position);
-  ridgeWire.rotation.copy(ridge.rotation);
-  ridgeWire.renderOrder = 2;
+  torsoWire.renderOrder = 1;
+  torso.add(torsoWire);
 
-  primaryGroup.add(torso, head, ridge, torsoWire, headWire, ridgeWire);
+  const headWire = new THREE.Mesh(headGeo, wireMat);
+  headWire.renderOrder = 1;
+  head.add(headWire);
+
+  const ridgeWire = new THREE.Mesh(ridgeGeo, wireMat);
+  ridgeWire.renderOrder = 1;
+  ridge.add(ridgeWire);
+
+  primaryGroup.add(torso, head, ridge);
 
   return {
     primaryGroup,
@@ -837,8 +982,8 @@ function createEvidenceArchitectureScene(
   mountEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x07080a);
-  scene.fog = new THREE.FogExp2(0x07080a, 0.044);
+  scene.background = new THREE.Color(0x050608);
+  scene.fog = new THREE.FogExp2(0x050608, 0.034);
 
   const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
   camera.position.set(0, 0.48, 6.25);
@@ -851,101 +996,33 @@ function createEvidenceArchitectureScene(
   roomEnv.dispose();
   pmrem.dispose();
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.54;
+  scene.environmentIntensity = 0.34;
 
-  // Hero-Matched Volumetric Obsidian & Sky-Cyan / Amber Shader Backdrop
-  const eaBackdropPointer = new THREE.Vector2(0.5, 0.5);
-  const eaBackdropGeo = new THREE.PlaneGeometry(2, 2);
-  const eaBackdropMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uTime: { value: 0 },
-      uAspect: { value: width / Math.max(1, height) },
-      uPointer: { value: eaBackdropPointer },
-      uFocalX: { value: 0 },
-      uAmberMix: { value: initialStage === 2 ? 1 : 0 },
-    },
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position.xy, 0.999, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      uniform float uAspect;
-      uniform vec2 uPointer;
-      uniform float uFocalX;
-      uniform float uAmberMix;
-      varying vec2 vUv;
-
-      float hash21(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
-      }
-
-      void main() {
-        vec2 st = (vUv - 0.5) * vec2(uAspect, 1.0);
-        vec2 ptr = (uPointer - 0.5) * vec2(uAspect, 1.0);
-
-        vec2 lightCenter = vec2(uFocalX * 0.14, 0.04) + ptr * 0.08;
-        vec2 delta = (st - lightCenter) * vec2(0.84, 1.15);
-        float dist = length(delta);
-        float breath = 1.0 + sin(uTime * 0.42) * 0.032;
-
-        float volumetric = exp(-(dist * dist) * (4.1 / breath));
-        float coreHalo = exp(-(dist * dist) * 12.5);
-
-        vec3 obsidian = vec3(0.02745, 0.03137, 0.03922);  // #07080A
-        vec3 focalDeep = vec3(0.03922, 0.09020, 0.13333); // #0A1722
-        vec3 skyCyan = vec3(0.21961, 0.74118, 0.97255);   // #38BDF8
-        vec3 amberRim = vec3(0.96078, 0.61961, 0.04314);  // #F59E0B
-
-        vec3 col = mix(obsidian, focalDeep, volumetric * 0.52);
-        vec3 primaryGlow = mix(skyCyan, amberRim, uAmberMix * 0.68);
-        col += primaryGlow * (coreHalo * 0.062 + volumetric * 0.024);
-        col += amberRim * (exp(-length(st - vec2(0.32 * uAspect, -0.22)) * 2.4) * 0.018);
-
-        float edgeMask = smoothstep(0.02, 0.26, vUv.y) * smoothstep(0.98, 0.74, vUv.y);
-        col = mix(obsidian, col, edgeMask);
-
-        float dither = (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
-        gl_FragColor = vec4(col + dither, 1.0);
-      }
-    `,
-    depthWrite: false,
-    depthTest: false,
-    transparent: false,
-  });
-  const eaBackdropMesh = new THREE.Mesh(eaBackdropGeo, eaBackdropMat);
-  eaBackdropMesh.frustumCulled = false;
-  eaBackdropMesh.renderOrder = -20;
-  scene.add(eaBackdropMesh);
-
-  // Dramatic Hero-Matched Rim Rig (#38BDF8 sky-cyan + #F59E0B restrained amber edge rim)
-  const hemiFill = new THREE.HemisphereLight(0x93c5fd, 0x07080a, 0.24);
-  const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
+  // Unified Hero-Matched Atmospheric Obsidian Rig (#38BDF8 volumetric cyan + restrained #F59E0B amber edge)
+  const hemiFill = new THREE.HemisphereLight(0x7dd3fc, 0x050608, 0.16);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.24);
   keyLight.position.set(2.4, 5.4, 4.8);
-  const cyanRim = new THREE.DirectionalLight(0x38bdf8, 4.6);
-  cyanRim.position.set(-5.6, 2.2, -1.6);
-  const amberRim = new THREE.DirectionalLight(0xf59e0b, 2.4);
+  const cyanRim = new THREE.DirectionalLight(0x38bdf8, 4.2);
+  cyanRim.position.set(-5.4, 2.2, -1.6);
+  const cyanBackGlow = new THREE.PointLight(0x38bdf8, 2.4, 10.5, 1.6);
+  cyanBackGlow.position.set(0, 0.45, -2.4);
+  const amberRim = new THREE.DirectionalLight(0xf59e0b, 2.2);
   amberRim.position.set(5.4, 1.6, -1.9);
-  const scanBounce = new THREE.PointLight(0x38bdf8, 1.8, 8.6, 1.55);
+  const scanBounce = new THREE.PointLight(0x38bdf8, 1.6, 8.2, 1.6);
   scanBounce.position.set(0, 0.25, 1.9);
-  scene.add(hemiFill, keyLight, cyanRim, amberRim, scanBounce);
+  scene.add(hemiFill, keyLight, cyanRim, cyanBackGlow, amberRim, scanBounce);
 
   const stageGroup = new THREE.Group();
   stageGroup.position.set(0, -0.1, 0);
   scene.add(stageGroup);
 
-  // Dark Matte Obsidian Plinth & Grounding Shadow (Zero stray rings, zero ghost bust)
+  // Dark Matte Obsidian Plinth & Grounding Shadow (Zero stray rings)
   const plinthMat = new THREE.MeshPhysicalMaterial({
-    color: 0x080b10,
+    color: 0x07090e,
     metalness: 0.72,
-    roughness: 0.32,
-    clearcoat: 0.68,
-    clearcoatRoughness: 0.22,
+    roughness: 0.34,
+    clearcoat: 0.62,
+    clearcoatRoughness: 0.24,
   });
   const plinthBaseGeo = new THREE.CylinderGeometry(1.72, 1.94, 0.26, 8);
   const plinthUpperGeo = new THREE.CylinderGeometry(1.18, 1.32, 0.22, 8);
@@ -962,7 +1039,7 @@ function createEvidenceArchitectureScene(
     ? new THREE.MeshBasicMaterial({
         map: contactShadowTex,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.88,
         depthWrite: false,
       })
     : null;
@@ -975,32 +1052,32 @@ function createEvidenceArchitectureScene(
   }
   stageGroup.add(plinthBase, plinthUpper);
 
-  // Primary Carved Obsidian Sculpture + Tight Surface-Hugging Triangulated Wireframe (Zero outer cage)
+  // Primary Carved Obsidian Sculpture + Surface-Hugging Triangulated Wireframe (Zero outer cage)
   const primaryHost = new THREE.Group();
   primaryHost.position.set(0, -1.45, 0);
   stageGroup.add(primaryHost);
 
   const obsidianBustMat = new THREE.MeshPhysicalMaterial({
-    color: 0x0a0d13,
+    color: 0x090c12,
     metalness: 0.28,
-    roughness: 0.3,
-    clearcoat: 0.68,
-    clearcoatRoughness: 0.2,
-    envMapIntensity: 1.08,
+    roughness: 0.31,
+    clearcoat: 0.66,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.92,
   });
 
-  const bustWireMat = new THREE.MeshBasicMaterial({
+  const surfaceWireMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8,
     wireframe: true,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.24,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
 
-  const fallbackBust = buildProceduralObsidianBust(obsidianBustMat, bustWireMat);
+  const fallbackBust = buildProceduralObsidianBust(obsidianBustMat, surfaceWireMat);
   primaryHost.add(fallbackBust.primaryGroup);
   let fallbackActive = true;
 
@@ -1177,19 +1254,19 @@ function createEvidenceArchitectureScene(
   let curPrimaryX = 0;
   let curPrimaryRotY = 0.18;
   let curScanY = 0.25;
-  let curKeyIntensity = 1.35;
-  let curCyanIntensity = 4.6;
-  let curAmberBase = 2.6;
+  let curKeyIntensity = 1.24;
+  let curCyanIntensity = 4.2;
+  let curCyanGlowIntensity = 2.4;
+  let curAmberBase = 2.2;
   let curAmberR = 0.96;
   let curAmberG = 0.62;
   let curAmberB = 0.04;
-  let curClearcoat = 0.68;
-  let curRoughness = 0.3;
-  let curWireOpacity = 0.22;
+  let curClearcoat = 0.66;
+  let curRoughness = 0.31;
+  let curSurfaceWireOp = 0.24;
   let curWireR = 0.22;
   let curWireG = 0.74;
   let curWireB = 0.97;
-  let curAmberBackdropMix = initialStage === 2 ? 1 : 0;
   let curCamX = 0;
   let curCamY = 0.48;
   let curCamZ = 6.25;
@@ -1318,28 +1395,22 @@ function createEvidenceArchitectureScene(
           : 0.22 + Math.sin(elapsed * 1.15) * 0.48;
     const targetScanY = isRes ? scanWave : isDossier ? 0.35 : scanWave;
 
-    const targetKeyIntensity = isDossier ? 1.88 : isScore ? 0.95 : isRes ? 1.25 : 1.38;
-    const targetCyanIntensity = isScore ? 1.45 : isRes ? 6.2 : isDossier ? 4.8 : 4.4;
-    const targetAmberBase = isScore ? 7.8 : isDossier ? 2.1 : isRes ? 1.6 : 2.5;
+    const targetKeyIntensity = isDossier ? 1.62 : isScore ? 0.92 : isRes ? 1.18 : 1.26;
+    const targetCyanIntensity = isScore ? 1.35 : isRes ? 5.8 : isDossier ? 4.4 : 4.2;
+    const targetCyanGlow = isScore ? 1.05 : isRes ? 3.2 : isDossier ? 2.4 : 2.3;
+    const targetAmberBase = isScore ? 6.8 : isDossier ? 1.9 : isRes ? 1.5 : 2.2;
     const scoreCritMix = isScore && !reducedMotion ? 0.5 + 0.5 * Math.sin(elapsed * 3.1) : 0;
     const tAmbR = isScore ? 0.96 - scoreCritMix * 0.01 : 0.96;
     const tAmbG = isScore ? 0.62 - scoreCritMix * 0.37 : 0.62;
     const tAmbB = isScore ? 0.04 + scoreCritMix * 0.32 : 0.04;
-    const targetClearcoat = isDossier ? 0.88 : isScore ? 0.76 : 0.66;
-    const targetRoughness = isDossier ? 0.21 : isScore ? 0.27 : 0.31;
-    const resPulse = isRes && !reducedMotion ? 0.03 * Math.sin(elapsed * 2.4) : 0;
-    const dossierPulse = isDossier && !reducedMotion ? 0.015 * Math.sin(elapsed * 1.4) : 0;
-    const targetWireOpacity = isPerm
-      ? 0.25
-      : isRes
-        ? 0.21 + resPulse
-        : isScore
-          ? 0.23
-          : 0.12 + dossierPulse;
-    const targetWireR = isScore ? tAmbR : isRes ? 0.49 : 0.22;
-    const targetWireG = isScore ? tAmbG : isRes ? 0.83 : 0.74;
-    const targetWireB = isScore ? tAmbB : isRes ? 0.99 : 0.97;
-    const targetAmberBackdropMix = isScore ? 1 : 0;
+    const targetClearcoat = isDossier ? 0.86 : isScore ? 0.74 : 0.64;
+    const targetRoughness = isDossier ? 0.22 : isScore ? 0.28 : 0.31;
+
+    // Tight surface-hugging triangulated wireframe morphing smoothly across 01 -> 02 -> 03 -> 04
+    const targetSurfaceWireOp = isPerm ? 0.26 : isRes ? 0.17 : isScore ? 0.23 : 0.09;
+    const tWireR = isScore ? tAmbR : isRes ? 0.49 : 0.22;
+    const tWireG = isScore ? tAmbG : isRes ? 0.83 : 0.74;
+    const tWireB = isScore ? tAmbB : isRes ? 0.99 : 0.97;
 
     if (snap || dt === 0 || reducedMotion) {
       curPrimaryX = targetPrimaryX;
@@ -1347,17 +1418,17 @@ function createEvidenceArchitectureScene(
       curScanY = targetScanY;
       curKeyIntensity = targetKeyIntensity;
       curCyanIntensity = targetCyanIntensity;
+      curCyanGlowIntensity = targetCyanGlow;
       curAmberBase = targetAmberBase;
       curAmberR = tAmbR;
       curAmberG = tAmbG;
       curAmberB = tAmbB;
       curClearcoat = targetClearcoat;
       curRoughness = targetRoughness;
-      curWireOpacity = targetWireOpacity;
-      curWireR = targetWireR;
-      curWireG = targetWireG;
-      curWireB = targetWireB;
-      curAmberBackdropMix = targetAmberBackdropMix;
+      curSurfaceWireOp = targetSurfaceWireOp;
+      curWireR = tWireR;
+      curWireG = tWireG;
+      curWireB = tWireB;
       dragYaw = targetDragYaw;
       dragPitch = targetDragPitch;
       curCamX = targetCamX;
@@ -1372,17 +1443,17 @@ function createEvidenceArchitectureScene(
       curScanY = THREE.MathUtils.damp(curScanY, targetScanY, isRes ? 9.0 : 5.5, dt);
       curKeyIntensity = THREE.MathUtils.damp(curKeyIntensity, targetKeyIntensity, 5.2, dt);
       curCyanIntensity = THREE.MathUtils.damp(curCyanIntensity, targetCyanIntensity, 5.2, dt);
+      curCyanGlowIntensity = THREE.MathUtils.damp(curCyanGlowIntensity, targetCyanGlow, 5.2, dt);
       curAmberBase = THREE.MathUtils.damp(curAmberBase, targetAmberBase, 5.2, dt);
       curAmberR = THREE.MathUtils.damp(curAmberR, tAmbR, 5.2, dt);
       curAmberG = THREE.MathUtils.damp(curAmberG, tAmbG, 5.2, dt);
       curAmberB = THREE.MathUtils.damp(curAmberB, tAmbB, 5.2, dt);
       curClearcoat = THREE.MathUtils.damp(curClearcoat, targetClearcoat, 5.2, dt);
       curRoughness = THREE.MathUtils.damp(curRoughness, targetRoughness, 5.2, dt);
-      curWireOpacity = THREE.MathUtils.damp(curWireOpacity, targetWireOpacity, 5.4, dt);
-      curWireR = THREE.MathUtils.damp(curWireR, targetWireR, 5.4, dt);
-      curWireG = THREE.MathUtils.damp(curWireG, targetWireG, 5.4, dt);
-      curWireB = THREE.MathUtils.damp(curWireB, targetWireB, 5.4, dt);
-      curAmberBackdropMix = THREE.MathUtils.damp(curAmberBackdropMix, targetAmberBackdropMix, 4.5, dt);
+      curSurfaceWireOp = THREE.MathUtils.damp(curSurfaceWireOp, targetSurfaceWireOp, 5.2, dt);
+      curWireR = THREE.MathUtils.damp(curWireR, tWireR, 5.2, dt);
+      curWireG = THREE.MathUtils.damp(curWireG, tWireG, 5.2, dt);
+      curWireB = THREE.MathUtils.damp(curWireB, tWireB, 5.2, dt);
       dragYaw = THREE.MathUtils.damp(dragYaw, targetDragYaw, 7.0, dt);
       dragPitch = THREE.MathUtils.damp(dragPitch, targetDragPitch, 7.0, dt);
       curCamX = THREE.MathUtils.damp(curCamX, targetCamX, camDampK, dt);
@@ -1397,15 +1468,8 @@ function createEvidenceArchitectureScene(
     primaryHost.position.x = curPrimaryX;
     primaryHost.rotation.y = curPrimaryRotY + idleBreathYaw;
 
-    // Morph tight surface-hugging triangulated wireframe across 01..04
-    bustWireMat.opacity = curWireOpacity;
-    bustWireMat.color.setRGB(curWireR, curWireG, curWireB);
-
-    // Sync Hero-matched atmospheric radial shader uniforms (zero allocations)
-    eaBackdropPointer.set(pointerX * 0.5 + 0.5, 0.5 - pointerY * 0.5);
-    eaBackdropMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
-    eaBackdropMat.uniforms.uFocalX.value = curPrimaryX;
-    eaBackdropMat.uniforms.uAmberMix.value = curAmberBackdropMix;
+    surfaceWireMat.opacity = curSurfaceWireOp;
+    surfaceWireMat.color.setRGB(curWireR, curWireG, curWireB);
 
     updateEaWaveLattice(elapsed, curPrimaryX, pointerX, pointerY, activeStage);
 
@@ -1431,7 +1495,7 @@ function createEvidenceArchitectureScene(
         -0.9 + Math.cos(elapsed * 1.35) * 2.1
       );
     } else {
-      cyanRim.position.set(-5.6, 2.2, -1.6);
+      cyanRim.position.set(-5.4, 2.2, -1.6);
     }
 
     if (isScore) {
@@ -1443,16 +1507,20 @@ function createEvidenceArchitectureScene(
     const amberPulse = reducedMotion
       ? 0
       : isScore
-        ? Math.sin(elapsed * 4.2) * 2.45 + Math.sin(elapsed * 8.4) * 0.55
-        : Math.sin(elapsed * 2.1) * 0.36;
+        ? Math.sin(elapsed * 4.2) * 2.15 + Math.sin(elapsed * 8.4) * 0.45
+        : Math.sin(elapsed * 2.1) * 0.32;
 
     if (isScore) {
       scanBounce.color.setRGB(curAmberR, curAmberG, curAmberB);
-      scanBounce.intensity = reducedMotion ? 2.8 : 2.9 + Math.sin(elapsed * 4.2) * 1.15;
+      scanBounce.intensity = reducedMotion ? 2.6 : 2.7 + Math.sin(elapsed * 4.2) * 1.05;
+      cyanBackGlow.color.setRGB(curAmberR, curAmberG, curAmberB);
     } else {
       scanBounce.color.setRGB(0.22, 0.74, 0.97);
-      scanBounce.intensity = isRes ? 3.8 : isDossier ? 2.1 : 1.75;
+      scanBounce.intensity = isRes ? 3.4 : isDossier ? 1.95 : 1.65;
+      cyanBackGlow.color.setRGB(0.22, 0.74, 0.97);
     }
+    cyanBackGlow.intensity = curCyanGlowIntensity;
+    cyanBackGlow.position.set(curPrimaryX, 0.48, -2.35);
     scanBounce.position.x = curPrimaryX + (isRes && !reducedMotion ? Math.sin(elapsed * 1.8) * 0.55 : 0);
     scanBounce.position.y = curScanY;
 
@@ -1508,11 +1576,15 @@ function createEvidenceArchitectureScene(
       rawRoot.position.set(-center.x * normScale, -box.min.y * normScale, -center.z * normScale);
       rawRoot.scale.setScalar(normScale);
 
-      const gltfMeshPairs: Array<{ host: THREE.Object3D; wireMesh: THREE.Mesh }> = [];
-
+      const gltfBustMeshes: THREE.Mesh[] = [];
       rawRoot.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
-        if (!mesh.isMesh || !mesh.geometry) return;
+        if (mesh.isMesh && mesh.geometry) {
+          gltfBustMeshes.push(mesh);
+        }
+      });
+
+      for (const mesh of gltfBustMeshes) {
         gltfGeometries.push(mesh.geometry);
 
         const origRaw = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
@@ -1528,32 +1600,22 @@ function createEvidenceArchitectureScene(
         }
 
         const carvedMat = new THREE.MeshPhysicalMaterial({
-          color: 0x0a0d13,
+          color: 0x090c12,
           metalness: 0.26,
           roughness: curRoughness,
           clearcoat: curClearcoat,
-          clearcoatRoughness: 0.2,
+          clearcoatRoughness: 0.22,
           normalMap: normalTex,
           normalScale: new THREE.Vector2(1.45, 1.45),
           roughnessMap: roughTex,
-          envMapIntensity: 1.08,
+          envMapIntensity: 0.92,
         });
         gltfMaterials.push(carvedMat);
         mesh.material = carvedMat;
 
-        const wireOverlay = new THREE.Mesh(mesh.geometry, bustWireMat);
-        wireOverlay.name = 'bust-surface-wireframe';
-        wireOverlay.position.copy(mesh.position);
-        wireOverlay.rotation.copy(mesh.rotation);
-        wireOverlay.scale.copy(mesh.scale);
-        wireOverlay.renderOrder = 2;
-        if (mesh.parent) {
-          gltfMeshPairs.push({ host: mesh.parent, wireMesh: wireOverlay });
-        }
-      });
-
-      for (const pair of gltfMeshPairs) {
-        pair.host.add(pair.wireMesh);
+        const wireOverlay = new THREE.Mesh(mesh.geometry, surfaceWireMat);
+        wireOverlay.renderOrder = 1;
+        mesh.add(wireOverlay);
       }
 
       gltfPrimary.add(rawRoot);
@@ -1616,16 +1678,8 @@ function createEvidenceArchitectureScene(
   renderer.domElement.addEventListener('webglcontextlost', onContextLost);
   renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-  let cachedMountRect: DOMRect | null = null;
-  const invalidateMountRect = () => {
-    cachedMountRect = null;
-  };
-
   const onPointerMove = (ev: PointerEvent) => {
-    if (!cachedMountRect) {
-      cachedMountRect = mountEl.getBoundingClientRect();
-    }
-    const rect = cachedMountRect;
+    const rect = mountEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     pointerX = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
     pointerY = ((ev.clientY - rect.top) / rect.height) * 2 - 1;
@@ -1667,7 +1721,6 @@ function createEvidenceArchitectureScene(
   mountEl.addEventListener('pointerup', onPointerUp);
   mountEl.addEventListener('pointercancel', onPointerUp);
   mountEl.addEventListener('pointerleave', onPointerLeave);
-  window.addEventListener('scroll', invalidateMountRect, { passive: true });
 
   const onVisibilityChange = () => {
     isDocHidden = document.hidden;
@@ -1701,12 +1754,10 @@ function createEvidenceArchitectureScene(
     typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(() => {
           if (disposed) return;
-          invalidateMountRect();
           const w = Math.max(mountEl.clientWidth, 280);
           const h = Math.max(mountEl.clientHeight, 260);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
-          eaBackdropMat.uniforms.uAspect.value = w / Math.max(1, h);
           renderer.setSize(w, h, false);
           if (reducedMotion) renderFrame(0, true);
         })
@@ -1759,10 +1810,7 @@ function createEvidenceArchitectureScene(
       mountEl.removeEventListener('pointerup', onPointerUp);
       mountEl.removeEventListener('pointercancel', onPointerUp);
       mountEl.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('scroll', invalidateMountRect);
 
-      eaBackdropGeo.dispose();
-      eaBackdropMat.dispose();
       plinthBaseGeo.dispose();
       plinthUpperGeo.dispose();
       plinthMat.dispose();
@@ -1770,7 +1818,7 @@ function createEvidenceArchitectureScene(
       contactShadowMat?.dispose();
       contactShadowTex?.dispose();
       obsidianBustMat.dispose();
-      bustWireMat.dispose();
+      surfaceWireMat.dispose();
       eaWaveGeo.dispose();
       eaWaveLineGeo.dispose();
       eaWaveLineMat.dispose();
@@ -2027,44 +2075,27 @@ function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureSt
                 className={`ea-callout-popup ${popupSideClass}`}
                 data-stage={stage.stageKey}
                 style={{ zIndex: 9999 }}
-                aria-label={`Phase ${stage.index} specification`}
+                aria-label={`Phase ${stage.index} details`}
               >
-                <span className="ea-spec-index" style={{ color: stage.accentHex }}>
-                  {stage.index}
-                </span>
-                <h3 className="ea-spec-title">{stage.title}</h3>
                 <span
-                  className="ea-spec-rule"
+                  className="ea-callout-rule"
                   style={{ backgroundColor: stage.accentHex }}
                   aria-hidden="true"
                 />
-                <div className="ea-spec-tokens">
-                  <span>{stage.tokens[0]}</span>
-                  <span className="ea-spec-sep" aria-hidden="true"> · </span>
-                  <span>{stage.tokens[1]}</span>
-                  <span className="ea-spec-sep" aria-hidden="true"> · </span>
-                  <span>{stage.tokens[2]}</span>
-                </div>
+                <span className="ea-stage-index" style={{ color: stage.accentHex }}>
+                  {stage.index} / 04 · {stage.navLabel}
+                </span>
+                <h3 className="ea-callout-title">{stage.title}</h3>
+                <p className="ea-callout-summary">{stage.summary}</p>
               </aside>
             ) : (
               <div className="ea-hud-overlay">
                 <div className="ea-hud-bl" key={stage.index}>
-                  <span className="ea-spec-index" style={{ color: stage.accentHex }}>
-                    {stage.index}
+                  <span className="ea-stage-index" style={{ color: stage.accentHex }}>
+                    {stage.index} / 04 · {stage.navLabel}
                   </span>
-                  <h3 className="ea-spec-title">{stage.title}</h3>
-                  <span
-                    className="ea-spec-rule"
-                    style={{ backgroundColor: stage.accentHex }}
-                    aria-hidden="true"
-                  />
-                  <div className="ea-spec-tokens">
-                    <span>{stage.tokens[0]}</span>
-                    <span className="ea-spec-sep" aria-hidden="true"> · </span>
-                    <span>{stage.tokens[1]}</span>
-                    <span className="ea-spec-sep" aria-hidden="true"> · </span>
-                    <span>{stage.tokens[2]}</span>
-                  </div>
+                  <h3 className="ea-stage-title">{stage.title}</h3>
+                  <p className="ea-callout-summary">{stage.summary}</p>
                 </div>
               </div>
             )}
@@ -2080,8 +2111,8 @@ export function ProteusLandingSections({
   onOpenHowItWorks,
 }: ProteusLandingSectionsProps) {
   const [activeCapIdx, setActiveCapIdx] = useState<number>(0);
-  const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
   const [scanState, setScanState] = useState<PreviewScanState>({ phase: 'idle' });
+  const [resultsViewStage, setResultsViewStage] = useState<'map' | 'intelligence'>('map');
   const [selectedDomain, setSelectedDomain] = useState<string>('');
   const [inspectedNode, setInspectedNode] = useState<DomainInspectSelectionInfo | null>(null);
   const [graphUnavailable, setGraphUnavailable] = useState<boolean>(false);
@@ -2117,13 +2148,6 @@ export function ProteusLandingSections({
     abortRef.current = null;
   }, []);
 
-  const syncHostClasses = useCallback((active: boolean) => {
-    const slot = document.querySelector<HTMLElement>('.scanner-workbench-slot');
-    const centerpiece = document.querySelector<HTMLElement>('.scanner-centerpiece');
-    if (slot) slot.classList.toggle('has-preview-scan', active);
-    if (centerpiece) centerpiece.classList.toggle('has-preview-scan', active);
-  }, []);
-
   const finalizeScanToResults = useCallback(
     (runId: number, immediatePopup = false) => {
       const pending = pendingLaunchRef.current;
@@ -2133,7 +2157,6 @@ export function ProteusLandingSections({
       pendingLaunchRef.current = null;
 
       if (pending.liveScanId) {
-        syncHostClasses(false);
         setScanState({ phase: 'idle' });
         navigate(`/scan/${encodeURIComponent(pending.liveScanId)}`);
         return;
@@ -2146,6 +2169,7 @@ export function ProteusLandingSections({
         pending.inspectVal
       );
       const primaryDomain = results.findings[0]?.domain ?? '';
+      setResultsViewStage('map');
       setSelectedDomain(primaryDomain);
       setScanState({
         phase: 'results',
@@ -2166,7 +2190,7 @@ export function ProteusLandingSections({
         timersRef.current.push(inspectTimerId);
       }
     },
-    [clearScanTimers, syncHostClasses]
+    [clearScanTimers]
   );
 
   const skipScannerLaunch = useCallback(() => {
@@ -2179,8 +2203,8 @@ export function ProteusLandingSections({
     scanRunIdRef.current += 1;
     pendingLaunchRef.current = null;
     clearScanTimers();
-    syncHostClasses(false);
     setScanState({ phase: 'idle' });
+    setResultsViewStage('map');
     setSelectedDomain('');
     setInspectedNode(null);
     setGraphUnavailable(false);
@@ -2192,7 +2216,7 @@ export function ProteusLandingSections({
       }
       document.querySelector<HTMLInputElement>('#proteus-workbench #brand-input')?.focus();
     });
-  }, [clearScanTimers, syncHostClasses]);
+  }, [clearScanTimers]);
 
   const startScannerLaunch = useCallback(() => {
     if (phaseRef.current === 'scanning') return;
@@ -2226,11 +2250,10 @@ export function ProteusLandingSections({
       passVal,
       onlineVal,
       inspectVal,
-      fallbackNote: 'LOCAL SIMULATED TELEMETRY',
+      fallbackNote: '',
       liveScanId: null,
     };
 
-    syncHostClasses(true);
     setInspectedNode(null);
     setGraphUnavailable(false);
     setScanState({
@@ -2238,7 +2261,7 @@ export function ProteusLandingSections({
       brand: targetDomain,
       progressPct: 26,
       activeStepIdx: 0,
-      stepLabel: `01 PERMUTATIONS · Synthesizing vectors for ${targetDomain}`,
+      stepLabel: `01 Permutations · Synthesizing vectors for ${targetDomain}`,
     });
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -2273,14 +2296,9 @@ export function ProteusLandingSections({
             return;
           }
         }
-        pendingLaunchRef.current.fallbackNote =
-          res.status === 401 || res.status === 403
-            ? 'UNAUTHENTICATED SESSION · SIMULATED TELEMETRY'
-            : `API HTTP ${res.status} · SIMULATED TELEMETRY`;
       })
       .catch(() => {
-        if (scanRunIdRef.current !== myRun || !pendingLaunchRef.current) return;
-        pendingLaunchRef.current.fallbackNote = 'OFFLINE PREVIEW · SIMULATED TELEMETRY';
+        // Silent offline preview fallback
       });
 
     const stages: Array<{ delay: number; pct: number; stepIdx: 0 | 1 | 2; label: string }> = [
@@ -2288,13 +2306,13 @@ export function ProteusLandingSections({
         delay: 400,
         pct: 64,
         stepIdx: 1,
-        label: '02 DNS / RDAP · Resolving live records & registration age',
+        label: '02 DNS & RDAP · Resolving records & registration age',
       },
       {
         delay: 820,
         pct: 94,
         stepIdx: 2,
-        label: '03 INFRASTRUCTURE GRAPH · Correlating ASN, MX & TLS clusters',
+        label: '03 Infrastructure graph · Correlating ASN, MX & TLS clusters',
       },
     ];
 
@@ -2316,19 +2334,11 @@ export function ProteusLandingSections({
       finalizeScanToResults(myRun, false);
     }, 1220);
     timersRef.current.push(doneId);
-  }, [clearScanTimers, finalizeScanToResults, syncHostClasses]);
+  }, [clearScanTimers, finalizeScanToResults]);
 
   useEffect(() => {
     const slot = document.querySelector<HTMLElement>('.scanner-workbench-slot');
     if (!slot) return;
-
-    let portalNode = slot.querySelector<HTMLDivElement>('.scanner-preview-portal');
-    if (!portalNode) {
-      portalNode = document.createElement('div');
-      portalNode.className = 'scanner-preview-portal';
-      slot.appendChild(portalNode);
-    }
-    setPortalEl(portalNode);
 
     const ensureButtonEnabled = () => {
       const wb = slot.querySelector<HTMLElement>('#proteus-workbench');
@@ -2376,18 +2386,8 @@ export function ProteusLandingSections({
       slot.removeEventListener('click', onClickCapture, true);
       slot.removeEventListener('submit', onSubmitCapture, true);
       clearScanTimers();
-      syncHostClasses(false);
     };
-  }, [clearScanTimers, startScannerLaunch, syncHostClasses]);
-
-  const activeFinding = useMemo(() => {
-    if (scanState.phase !== 'results' || !selectedDomain) return null;
-    return (
-      scanState.results.findings.find((f) => f.domain === selectedDomain) ??
-      scanState.results.findings[0] ??
-      null
-    );
-  }, [scanState, selectedDomain]);
+  }, [clearScanTimers, startScannerLaunch]);
 
   const activeClusterEdges = useMemo<DomainClusterEdgeInput[]>(() => {
     if (scanState.phase !== 'results') return [];
@@ -2406,8 +2406,23 @@ export function ProteusLandingSections({
     return out;
   }, [scanState]);
 
-  // Mount the OSINT Spider Map scene whenever scanning/results portal is active
-  const isPortalActive = Boolean(portalEl) && scanState.phase !== 'idle';
+  // Mount the OSINT Spider Map scene whenever full-screen scan workspace is active
+  const isPortalActive = typeof document !== 'undefined' && scanState.phase !== 'idle';
+
+  useEffect(() => {
+    if (!isPortalActive) return;
+    const docEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevDocOverflow = docEl.style.overflow;
+    const prevBodyOverflow = bodyEl.style.overflow;
+    docEl.style.overflow = 'hidden';
+    bodyEl.style.overflow = 'hidden';
+    return () => {
+      docEl.style.overflow = prevDocOverflow;
+      bodyEl.style.overflow = prevBodyOverflow;
+    };
+  }, [isPortalActive]);
+
   useEffect(() => {
     if (!isPortalActive) return;
     const mountEl = graphMountRef.current;
@@ -2443,7 +2458,7 @@ export function ProteusLandingSections({
     };
     // Mount once per active scan session lifecycle; updates pushed via handle methods below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPortalActive, portalEl, constellationDisposal]);
+  }, [isPortalActive, constellationDisposal]);
 
   // Push live scan stage / OSINT spider graph topology updates into existing canvas engine
   useEffect(() => {
@@ -2478,358 +2493,211 @@ export function ProteusLandingSections({
     );
   }, [scanState, activeClusterEdges]);
 
-  const clearInspectedNode = useCallback(() => {
-    setInspectedNode(null);
-    setSelectedDomain('');
-    constellationRef.current?.setSelectedDomain(null);
-  }, []);
-
+  // Keep constellation centered cleanly
   useEffect(() => {
-    if (!inspectedNode) return;
+    const handle = constellationRef.current;
+    if (!handle || scanState.phase !== 'results') return;
+    handle.setViewportOffset(0);
+    handle.setFilterTier('ALL');
+  }, [scanState.phase, resultsViewStage]);
+
+  // Support Escape to cleanly exit full-screen scan mode when not typing inside an input
+  useEffect(() => {
+    if (!isPortalActive) return;
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
-        clearInspectedNode();
+      if (ev.key !== 'Escape') return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable)
+      ) {
+        return;
       }
+      ev.preventDefault();
+      resetPreviewScan();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inspectedNode, clearInspectedNode]);
+  }, [isPortalActive, resetPreviewScan]);
 
-  const outerPopupTelemetry = useMemo(() => {
-    if (scanState.phase !== 'results' || !inspectedNode) return null;
-    const findings = scanState.results.findings;
-    if (findings.length === 0) return null;
+  const activeStageFinding = useMemo(() => {
+    if (scanState.phase !== 'results' || scanState.results.findings.length === 0) return null;
+    return (
+      scanState.results.findings.find(
+        (f) => f.domain === (inspectedNode?.domain || selectedDomain)
+      ) ?? scanState.results.findings[0]
+    );
+  }, [scanState, inspectedNode, selectedDomain]);
 
-    const formatTerseSignals = (
-      signals: FindingDto['signals'],
-      ageDays?: number | null
-    ) => {
-      const MAP: Record<string, string> = {
-        confusable_homoglyph: 'CONFUSABLE + LOGIN LURE',
-        fresh_registration_7d: typeof ageDays === 'number' ? `AGE ${ageDays}D` : 'AGE < 7D',
-        active_tls_mx: 'TLS + MX',
-        verify_lure: 'VERIFY LURE',
-        infra_drift: 'DNS + TLS DRIFT',
-        portal_tld_swap: 'PORTAL + .CO TLD',
-        mail_host_mx: 'MX ROUTE',
-        support_keyword: 'SUPPORT LURE',
-        cloud_edge: 'CLOUD COMPUTE',
-        shared_edge_asn: 'SHARED EDGE AS13335',
-        billing_lure: 'BILLING LURE',
-        typo_edit_1: 'TYPO EDIT-1',
-      };
-      return signals.slice(0, 3).map((sig) => ({
-        key: sig.key,
-        points: sig.points,
-        label:
-          MAP[sig.key] ??
-          (sig.label.length <= 26
-            ? sig.label.toUpperCase()
-            : sig.key.replace(/_/g, ' ').toUpperCase()),
-      }));
-    };
-
-    if (inspectedNode.kind === 'root') {
-      const top = findings[0];
-      const facts = top.facts;
-      const mxCount = facts?.mx_records?.length ?? 0;
-      const pivotLinks = inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
-        id: p.id,
-        label: p.label,
-      }));
-      return {
-        key: inspectedNode.id,
-        title: scanState.brand,
-        score: top.score,
-        tier: top.tier,
-        metaLine: '',
-        signals: formatTerseSignals(top.signals, facts?.created_days_ago),
-        ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
-        region: facts?.country ?? 'Unassigned',
-        asn: facts?.asn
-          ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
-          : 'Unregistered',
-        tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-        registrar: facts?.registrar ?? 'Pending RDAP',
-        related: pivotLinks,
-      };
-    }
-
-    if (inspectedNode.pivot) {
-      const pivot = inspectedNode.pivot;
-      const linkedFindings = findings
-        .filter((f) => pivot.connectedDomains.includes(f.domain))
-        .sort((a, b) => b.score - a.score);
-      const primary = linkedFindings[0] ?? findings[0];
-      const facts = primary?.facts;
-      const mxCount = facts?.mx_records?.length ?? 0;
-
-      return {
-        key: inspectedNode.id,
-        title: pivot.label,
-        score: primary?.score ?? 50,
-        tier: primary?.tier ?? ('WATCH' as Tier),
-        metaLine: pivot.sublabel,
-        signals: primary ? formatTerseSignals(primary.signals, facts?.created_days_ago) : [],
-        ip: pivot.kind === 'ip' ? pivot.label : facts?.a_records?.[0] ?? 'NXDOMAIN',
-        region: facts?.country ?? 'Unknown',
-        asn:
-          pivot.kind === 'asn'
-            ? `${pivot.label} · ${pivot.sublabel}`
-            : facts?.asn
-              ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
-              : 'Unregistered',
-        tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-        registrar: facts?.registrar ?? 'Pending RDAP',
-        related: pivot.connectedDomains.slice(0, 4).map((d) => ({ id: d, label: d })),
-      };
-    }
-
-    const finding =
-      findings.find((f) => f.domain === inspectedNode.domain) ?? activeFinding ?? findings[0];
-    const facts = finding.facts;
-    const mxCount = facts?.mx_records?.length ?? 0;
-    const ageText =
-      typeof facts?.created_days_ago === 'number' ? `${facts.created_days_ago}D` : 'NXDOMAIN';
-
-    return {
-      key: finding.domain,
-      title: finding.domain,
-      score: finding.score,
-      tier: finding.tier,
-      metaLine: `${finding.mutation_type.toUpperCase()} · ${finding.similarity_pct}% · ${ageText}`,
-      signals: formatTerseSignals(finding.signals, facts?.created_days_ago),
-      ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
-      region: facts?.country ?? 'Unknown',
-      asn: facts?.asn
-        ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
-        : 'Unregistered',
-      tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-      registrar: facts?.registrar ?? 'Pending RDAP',
-      related: inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
-        id: p.id,
-        label: p.label,
-      })),
-    };
-  }, [scanState, inspectedNode, activeFinding]);
+  const handleStage2SelectDomain = useCallback((dom: string) => {
+    setSelectedDomain(dom);
+    constellationRef.current?.selectNodeById(dom);
+  }, []);
 
   const previewNode =
-    isPortalActive && portalEl
+    isPortalActive
       ? createPortal(
-          <div className={`scanner-spider-shell${outerPopupTelemetry ? ' has-outer-popups' : ''}`}>
-            {/* Outer Left Flank Borderless Editorial Telemetry: Domain, Risk & Signals */}
-            {outerPopupTelemetry && (
-              <aside
-                className="scanner-outer-popup scanner-outer-popup-left"
-                data-tier={outerPopupTelemetry.tier}
-                aria-label="Selected node risk and signals"
-              >
-                <div key={outerPopupTelemetry.key} className="scanner-outer-popup-body">
-                  <div className="scanner-outer-top-stack">
-                    <div className="scanner-outer-header">
-                      <div className="scanner-outer-popup-top">
-                        <h3 className="scanner-outer-title">{outerPopupTelemetry.title}</h3>
-                        <button
-                          type="button"
-                          className="scanner-outer-close"
-                          aria-label="Close telemetry popup"
-                          onClick={clearInspectedNode}
-                        >
-                          <X size={14} aria-hidden="true" />
-                        </button>
-                      </div>
-                      <div className="scanner-outer-risk-line" data-tier={outerPopupTelemetry.tier}>
-                        <span className="scanner-outer-score">{outerPopupTelemetry.score}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="scanner-outer-tier">{outerPopupTelemetry.tier}</span>
-                      </div>
-                      {outerPopupTelemetry.metaLine && (
-                        <div className="scanner-outer-meta-line">{outerPopupTelemetry.metaLine}</div>
-                      )}
-                    </div>
+          <div
+            className={`scanner-spider-shell${
+              resultsViewStage === 'intelligence' ? ' is-stage-intelligence' : ' is-stage-map'
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Scan workspace for ${scanState.brand}`}
+          >
+            {/* Exact Top Bar: Top-Left Domain + Top-Right Exit (Stage 2 strictly minimal) */}
+            <header className="scanner-ws-topbar">
+              <div className="scanner-ws-brand">
+                <strong className="scanner-ws-domain">Domain: {scanState.brand}</strong>
+              </div>
 
-                    {outerPopupTelemetry.signals.length > 0 && (
-                      <div className="scanner-outer-block">
-                        <ul className="scanner-outer-signals">
-                          {outerPopupTelemetry.signals.map((sig) => (
-                            <li key={sig.key} className="scanner-outer-signal-row">
-                              <span className="scanner-outer-signal-label">{sig.label}</span>
-                              <strong
-                                className="scanner-outer-signal-pts"
-                                data-tier={outerPopupTelemetry.tier}
-                              >
-                                +{sig.points}
-                              </strong>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </aside>
-            )}
+              <div className="scanner-ws-actions">
+                {scanState.phase === 'scanning' && (
+                  <button
+                    type="button"
+                    className="scanner-stage-ctrl-btn"
+                    onClick={skipScannerLaunch}
+                  >
+                    <span>Skip</span>
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </button>
+                )}
 
-            {/* Central OSINT Spider Map Stage */}
-            <div
-              className={`scanner-constellation-stage${
-                scanState.phase === 'scanning' ? ' is-scanning' : ' is-results'
-              }`}
-              role="region"
-              aria-label="Interactive OSINT spider map and domain telemetry"
-            >
-              {/* Full-Stage Clean Obsidian OSINT Spider Map Canvas */}
-              <div
-                ref={graphMountRef}
-                className={`scanner-constellation-canvas${graphUnavailable ? ' is-hidden' : ''}`}
-                aria-hidden={graphUnavailable}
-              />
-
-              {graphUnavailable && (
-                <div className="scanner-stage-fallback" aria-hidden="true">
-                  <span className="hiw-fallback-index">{scanState.brand}</span>
-                  <span className="hiw-fallback-label">Select a node to inspect</span>
-                </div>
-              )}
-
-              {/* Minimal Borderless Corner HUD Overlays */}
-              <div className="scanner-hud-overlay">
-                {/* Top-Left: Clean Target Brand Anchor */}
-                <div className="scanner-hud-tl">
-                  {scanState.phase === 'scanning' && (
-                    <div className="scanner-hud-kicker">SCANNING TARGET</div>
-                  )}
-                  <h2 className="scanner-hud-target">{scanState.brand}</h2>
-                </div>
-
-                {/* Top-Right: Unobtrusive Skip / Reset Layout / New Scan Controls */}
-                <div className="scanner-hud-tr">
-                  <div className="scanner-hud-tr-actions">
-                    {scanState.phase === 'scanning' && (
-                      <button
-                        type="button"
-                        className="scanner-stage-ctrl-btn"
-                        onClick={skipScannerLaunch}
-                      >
-                        <span>Skip</span>
-                        <ArrowRight size={13} aria-hidden="true" />
-                      </button>
-                    )}
-                    {scanState.phase === 'results' && (
-                      <button
-                        type="button"
-                        className="scanner-stage-ctrl-btn"
-                        onClick={() => constellationRef.current?.resetLayout()}
-                      >
-                        <Compass size={13} aria-hidden="true" />
-                        <span>Reset Layout</span>
-                      </button>
-                    )}
+                {scanState.phase === 'results' && resultsViewStage === 'map' && (
+                  <>
                     <button
                       type="button"
                       className="scanner-stage-ctrl-btn"
-                      onClick={resetPreviewScan}
+                      onClick={() => constellationRef.current?.resetLayout()}
                     >
-                      <RotateCcw size={13} aria-hidden="true" />
-                      <span>New Scan</span>
+                      <Compass size={13} aria-hidden="true" />
+                      <span>Reset Layout</span>
                     </button>
-                  </div>
-                </div>
+                    <button
+                      type="button"
+                      className="studio-btn-primary scanner-next-btn"
+                      onClick={() => setResultsViewStage('intelligence')}
+                    >
+                      <span>Analytics</span>
+                      <ArrowRight size={14} className="studio-btn-icon" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
 
-                {/* Bottom-Left: Borderless staged scan telemetry progression ONLY during active scan */}
-                {scanState.phase === 'scanning' && (
-                  <div className="scanner-hud-bl">
-                    <div className="scanner-kinetic-hud" aria-live="polite">
-                      <div className="scanner-kinetic-top">
-                        <span className="scanner-orbital-pct">{scanState.progressPct}%</span>
-                        <span className="scanner-kinetic-step-label">{scanState.stepLabel}</span>
-                      </div>
-                      <div className="scanner-kinetic-progress-bar" aria-hidden="true">
-                        <span
-                          className="scanner-kinetic-progress-fill"
-                          style={{ transform: `scaleX(${scanState.progressPct / 100})` }}
-                        />
-                      </div>
-                      <div className="scanner-kinetic-phases" aria-hidden="true">
-                        {[
-                          { idx: 0, label: '01 PERMUTATIONS' },
-                          { idx: 1, label: '02 DNS / RDAP' },
-                          { idx: 2, label: '03 INFRASTRUCTURE GRAPH' },
-                        ].map((ph) => {
-                          const stateClass =
-                            scanState.activeStepIdx > ph.idx
-                              ? ' is-done'
-                              : scanState.activeStepIdx === ph.idx
-                                ? ' is-active'
-                                : '';
-                          return (
-                            <span key={ph.label} className={`scanner-kinetic-phase${stateClass}`}>
-                              {ph.label}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
+                <button
+                  type="button"
+                  className="scanner-exit-btn"
+                  onClick={resetPreviewScan}
+                  aria-label="Exit full-screen scan workspace"
+                >
+                  <X size={15} aria-hidden="true" />
+                  <span>Exit</span>
+                </button>
+              </div>
+            </header>
+
+            <div className="scanner-ws-body">
+              {/* Stage 1: Full-Screen Interactive Connection Map */}
+              <div
+                className={`scanner-constellation-stage${
+                  scanState.phase === 'scanning' ? ' is-scanning' : ' is-results'
+                }${resultsViewStage === 'intelligence' ? ' is-hidden-stage' : ''}`}
+                role="region"
+                aria-label="Interactive domain connection map"
+                aria-hidden={resultsViewStage === 'intelligence'}
+              >
+                <div
+                  ref={graphMountRef}
+                  className={`scanner-constellation-canvas${graphUnavailable ? ' is-hidden' : ''}`}
+                  aria-hidden={graphUnavailable}
+                />
+
+                {graphUnavailable && (
+                  <div className="scanner-stage-fallback" aria-hidden="true">
+                    <span className="hiw-fallback-index">{scanState.brand}</span>
+                    <span className="hiw-fallback-label">Domain topology view</span>
                   </div>
                 )}
-              </div>
-            </div>
 
-            {/* Outer Right Flank Borderless Editorial Telemetry: IP, ASN, TLS/MX & Pivots */}
-            {outerPopupTelemetry && (
-              <aside
-                className="scanner-outer-popup scanner-outer-popup-right"
-                data-tier={outerPopupTelemetry.tier}
-                aria-label="Selected node infrastructure and pivots"
-              >
-                <div key={outerPopupTelemetry.key} className="scanner-outer-popup-body">
-                  <div className="scanner-outer-top-stack">
-                    <dl className="scanner-outer-infra-list">
-                      <div className="scanner-outer-infra-row">
-                        <dt>IP</dt>
-                        <dd>{outerPopupTelemetry.ip}</dd>
+                <div className="scanner-hud-overlay">
+                  <div className="scanner-hud-tl">
+                    {scanState.phase === 'results' && activeStageFinding && (
+                      <div className="scanner-stage1-diff-readout">
+                        <div className="scanner-stage1-diff-line">
+                          <span className="scanner-stage1-diff-arrow" aria-hidden="true">
+                            →
+                          </span>
+                          <strong className="scanner-stage1-diff-domain">
+                            <DomainDiffText
+                              brand={scanState.brand}
+                              domain={activeStageFinding.domain}
+                            />
+                          </strong>
+                          <span className="scanner-stage1-diff-score">
+                            {activeStageFinding.score} ·{' '}
+                            {activeStageFinding.facts?.a_records?.[0] ?? 'NXDOMAIN'}
+                          </span>
+                        </div>
                       </div>
-                      <div className="scanner-outer-infra-row">
-                        <dt>Region</dt>
-                        <dd>{outerPopupTelemetry.region}</dd>
-                      </div>
-                      <div className="scanner-outer-infra-row">
-                        <dt>ASN</dt>
-                        <dd>{outerPopupTelemetry.asn}</dd>
-                      </div>
-                      <div className="scanner-outer-infra-row">
-                        <dt>TLS / MX</dt>
-                        <dd>{outerPopupTelemetry.tlsMx}</dd>
-                      </div>
-                      <div className="scanner-outer-infra-row">
-                        <dt>Registrar</dt>
-                        <dd>{outerPopupTelemetry.registrar}</dd>
-                      </div>
-                    </dl>
+                    )}
                   </div>
 
-                  {outerPopupTelemetry.related.length > 0 && (
-                    <div className="scanner-outer-block scanner-outer-pivots-block">
-                      <div className="scanner-outer-block-label">Pivots</div>
-                      <div className="scanner-outer-pivots">
-                        {outerPopupTelemetry.related.map((rel) => (
-                          <button
-                            key={rel.id}
-                            type="button"
-                            className="scanner-outer-pivot-link"
-                            onClick={() => constellationRef.current?.selectNodeById(rel.id)}
-                          >
-                            {rel.label}
-                          </button>
-                        ))}
+                  {scanState.phase === 'scanning' && (
+                    <div className="scanner-hud-bl">
+                      <div className="scanner-kinetic-hud" aria-live="polite">
+                        <div className="scanner-kinetic-top">
+                          <span className="scanner-orbital-pct">{scanState.progressPct}%</span>
+                          <span className="scanner-kinetic-step-label">{scanState.stepLabel}</span>
+                        </div>
+                        <div className="scanner-kinetic-progress-bar" aria-hidden="true">
+                          <span
+                            className="scanner-kinetic-progress-fill"
+                            style={{ transform: `scaleX(${scanState.progressPct / 100})` }}
+                          />
+                        </div>
+                        <div className="scanner-kinetic-phases" aria-hidden="true">
+                          {[
+                            { idx: 0, label: '01 Permutations' },
+                            { idx: 1, label: '02 DNS & RDAP' },
+                            { idx: 2, label: '03 Infrastructure graph' },
+                          ].map((ph) => {
+                            const stateClass =
+                              scanState.activeStepIdx > ph.idx
+                                ? ' is-done'
+                                : scanState.activeStepIdx === ph.idx
+                                  ? ' is-active'
+                                  : '';
+                            return (
+                              <span key={ph.label} className={`scanner-kinetic-phase${stateClass}`}>
+                                {ph.label}
+                              </span>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   )}
                 </div>
-              </aside>
-            )}
+              </div>
+
+              {/* Stage 2: Exact Blue/Red/Green Full-Height Analytics Workspace */}
+              {scanState.phase === 'results' && resultsViewStage === 'intelligence' && (
+                <div className="scanner-intel-drawer is-open">
+                  <Stage2AnalyticsView
+                    brand={scanState.brand}
+                    results={scanState.results}
+                    selectedDomain={selectedDomain || activeStageFinding?.domain || ''}
+                    onSelectDomain={handleStage2SelectDomain}
+                    onReturnToMap={() => setResultsViewStage('map')}
+                  />
+                </div>
+              )}
+            </div>
           </div>,
-          portalEl
+          document.body
         )
       : null;
 

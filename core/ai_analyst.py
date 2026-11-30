@@ -22,12 +22,10 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-from typing import Any, Mapping, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
 from core.ai_config import AiSettings
 from core.ai_provider import ProviderReply, ProviderUsage
-from core.enrichment.infrastructure import infrastructure_facts_view
-from core.providers.enforcement import DownstreamOperation, require_sink
 from core.ratelimit import SlidingWindowLimiter
 
 if TYPE_CHECKING:
@@ -61,39 +59,6 @@ _INJECTION_RE = re.compile(
     re.IGNORECASE,
 )
 _CONTROL_CHARS_RE = re.compile(r"[\u0000-\u001f\u007f]")
-
-
-def _infrastructure_facts_snapshot(facts: dict) -> dict:
-    """Bounded, explicit infrastructure semantics for the model snapshot."""
-    view = infrastructure_facts_view(facts)
-    return {
-        "ip": _truncate(view["ip"], 64),
-        "ip_version": view["ip_version"] if isinstance(view["ip_version"], int) else None,
-        "asn_basis": _truncate(view["asn_basis"], 120),
-        "country_basis": _truncate(view["country_basis"], 120),
-        "network_registration_name": _truncate(view["network_registration_name"], 120),
-        "network_registration_handle": _truncate(view["network_registration_handle"], 80),
-        "network_registration_range": _truncate(view["network_registration_range"], 64),
-        "network_registration_country": _truncate(view["network_registration_country"], 80),
-        "provider_asn": _truncate(view["provider_asn"], 40),
-        "provider_asn_org": _truncate(view["provider_asn_org"], 120),
-        "provider_asn_domain": _truncate(view["provider_asn_domain"], 120),
-        "provider_country": _truncate(view["provider_country"], 80),
-        "provider_continent": _truncate(view["provider_continent"], 80),
-        "provider_source": _truncate(view["provider_source"], 60),
-        "provider_observed_at": _truncate(view["provider_observed_at"], 60),
-        "provider_collected_at": _truncate(view["provider_collected_at"], 60),
-        "license_ref": _truncate(view["license_ref"], 80),
-        "attribution": _truncate(view["attribution"], 240),
-        "ptr_records": _string_list(list(view["ptr_records"]), 6, 120),
-        "legacy_unverified": _string_list(list(view["legacy_unverified"]), 6, 60),
-        "conflicts": [
-            {key: _truncate(value, 120) if isinstance(value, str) else value
-             for key, value in item.items()}
-            for item in view["conflicts"][:6]
-        ],
-    }
-
 
 _limiter = SlidingWindowLimiter(
     int(os.environ.get("PROTEUS_AI_RATE_LIMIT", DEFAULT_RATE_LIMIT) or DEFAULT_RATE_LIMIT),
@@ -272,8 +237,6 @@ def _evidence_context(
             missing.append("TLS/certificate-transparency metadata unavailable")
         if not facts.get("asn") and not facts.get("asn_org"):
             missing.append("Hosting ASN/network metadata unavailable")
-        elif not facts.get("provider_asn") and facts.get("asn_org"):
-            missing.append("ASN not provider-verified; asn_org may be an unverified registration name")
 
     if not inspection:
         missing.append("Website inspection was not performed")
@@ -341,57 +304,8 @@ def _assessment_snapshot(value: Any) -> dict | None:
     }
 
 
-def _shadow_text(value: Any, limit: int = 80) -> str | None:
-    if value is None:
-        return None
-    return _truncate(value if isinstance(value, str) else str(value), limit)
-
-
-def _unified_snapshot(value: Any) -> dict | None:
-    """DIE-10 SHADOW envelope, accepted only from a server-generated source.
-
-    It is context for explanation, never an authority: policy is experimental,
-    calibration is blocked, and no value here changes a score, tier or gate.
-    """
-    if not isinstance(value, dict):
-        return None
-    status = _shadow_text(value.get("status"), 24)
-    if status not in {"AVAILABLE", "UNAVAILABLE"}:
-        return None
-    disagreements = value.get("disagreements")
-    return {
-        "status": status,
-        "reason": _shadow_text(value.get("reason"), 120),
-        "enforcement": _shadow_text(value.get("enforcement"), 32),
-        "policy_version": _shadow_text(value.get("policy_version"), 80),
-        "calibration_status": _shadow_text(value.get("calibration_status"), 48),
-        "brand_relevance": _shadow_text(value.get("brand_relevance"), 48),
-        "threat_assessment": _shadow_text(value.get("threat_assessment"), 48),
-        "evidence_confidence": _shadow_text(value.get("evidence_confidence"), 48),
-        "investigation_priority": _shadow_text(value.get("investigation_priority"), 48),
-        "potential_impacts": _string_list(value.get("potential_impacts"), 6, 80),
-        "excluded_evidence": _string_list(value.get("excluded_evidence"), 6, 80),
-        "restrictions": _string_list(value.get("restrictions"), 6, 80),
-        "disagreement_kinds": (
-            _string_list(
-                [
-                    item.get("kind")
-                    for item in disagreements[:6]
-                    if isinstance(item, dict)
-                ],
-                6,
-                48,
-            )
-            if isinstance(disagreements, list) else []
-        ),
-    }
-
-
 def _safe_finding_snapshot(
-    domain: str,
-    finding: dict[str, Any],
-    trusted: dict[str, Any] | None = None,
-    unified_assessment: dict[str, Any] | None = None,
+    domain: str, finding: dict[str, Any], trusted: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     candidate = finding.get("candidate") if isinstance(finding.get("candidate"), dict) else {}
     facts = finding.get("facts") if isinstance(finding.get("facts"), dict) else None
@@ -421,9 +335,6 @@ def _safe_finding_snapshot(
         "primary_threat_tier": _truncate(finding.get("primary_threat_tier"), 24),
         "assessment_basis": _truncate(finding.get("assessment_basis"), 24),
         "threat_assessment": _assessment_snapshot(finding.get("threat_assessment")),
-        # DIE-10: only the explicit server-side argument is forwarded. Any
-        # caller-supplied `finding["unified_assessment"]` is ignored here.
-        "unified_assessment": _unified_snapshot(unified_assessment),
         "status": status,
         "evidence_context": _evidence_context(
             status=status,
@@ -490,10 +401,6 @@ def _safe_finding_snapshot(
                 "tls_not_before": _truncate(facts.get("tls_not_before"), 40),
                 "tls_not_after": _truncate(facts.get("tls_not_after"), 40),
                 "tls_sans": _string_list(facts.get("tls_sans"), 6, 120),
-                # DIE-07A: legacy keys above remain readable; the explicit
-                # fields below keep registration labels separate from provider
-                # labels and record which legacy values are unverified.
-                **_infrastructure_facts_snapshot(facts),
             }
             if facts
             else None
@@ -561,25 +468,11 @@ and never describe the evidence as confirmed live. Treat score, similarity, \
 confidence and business_impact as modeled estimates, never as observed real-world loss. \
 For modern findings, primary_threat_tier and threat_assessment.threat_risk_tier are \
 the authoritative analyst-facing classification; legacy score/tier are compatibility \
-values and must not override them. A `unified_assessment` field, when present, is \
-server-generated SHADOW/EXPERIMENTAL context from an uncalibrated policy: describe \
-it only as shadow review context with its policy_version and calibration_status; it \
-is never a score, probability, verdict or authority and must never override the \
-authoritative tier or promote a legacy value. Caller-supplied assessments are \
-stripped and never appear here. UNDETERMINED means insufficient evidence, never \
+values and must not override them. UNDETERMINED means insufficient evidence, never \
 safe or LOW. Evidence confidence is independent of threat risk: low confidence does \
 not mean low risk. Never infer maliciousness from registration alone, NXDOMAIN from \
 non-resolution, safety from a missing reputation match, current activity from \
-historical CT, or phishing from high similarity. An ASN organization, provider \
-AS name or IP registration name is a network/registration label, never website \
-ownership, a verified abuse desk or a campaign attribution; an IP registration \
-country or provider country is not a physical server location. A provider label \
-with provider_observed_at null has unknown observation time: provider_collected_at \
-is collection time only and is not a current observation. A shared ASN is an \
-association, not common ownership. If legacy_unverified contains asn_org or \
-country, say the legacy value is unverified and prefer the explicit provider_* \
-and network_registration_* fields. When attribution/license_ref are present, \
-retain the attribution if you repeat IPinfo Lite-derived labels.
+historical CT, or phishing from high similarity.
 5. Never claim confirmed phishing, active credential harvesting or confirmed \
 malicious intent unless direct live evidence in <telemetry_data> substantiates it. \
 Lexical similarity, fixture data or missing evidence alone are risk indicators, \
@@ -791,37 +684,6 @@ def _strip_code_fence(text: str) -> str:
     return cleaned.strip()
 
 
-def _safe_relationship_explanations(
-    records: Any, *, limit: int = 8
-) -> list[dict[str, str]]:
-    """Server-generated relationship text only; no caller-supplied claims.
-
-    Only records explicitly marked ``SERVER_GENERATED`` and carrying a bounded
-    explanation string are admitted. Restrictions travel with the text so the
-    model cannot turn an association into a threat verdict or common-control
-    claim. No relationship field is treated as evidence or as a score.
-    """
-    out: list[dict[str, str]] = []
-    for raw in list(records or ())[: max(0, min(int(limit), 8))]:
-        if not isinstance(raw, Mapping):
-            continue
-        if str(raw.get("source") or "").strip().upper() != "SERVER_GENERATED":
-            continue
-        explanation = str(raw.get("explanation") or "").strip()
-        if not explanation:
-            continue
-        out.append({
-            "source": "SERVER_GENERATED",
-            "explanation": _truncate(explanation, 400),
-            "strength": _truncate(str(raw.get("strength") or "UNKNOWN"), 64),
-            "restrictions": "; ".join(
-                _truncate(str(value), 64)
-                for value in list(raw.get("restrictions") or ())[:8]
-            ),
-        })
-    return out
-
-
 async def explain_domain(
     *,
     client_key: str,
@@ -831,18 +693,7 @@ async def explain_domain(
     history: list[dict[str, str]],
     ledger: UsageLedger | None = None,
     trusted_provenance: dict[str, Any] | None = None,
-    runtime_mode: Any = None,
-    tenant_id: Any = None,
-    unified_assessment: dict[str, Any] | None = None,
-    relationship_explanations: Any = None,
 ) -> dict[str, Any]:
-    # The prompt is an external-model egress. Provider-labelled telemetry is
-    # never forwarded, and a tenant-scoped caller cannot reuse another
-    # tenant's provider record. This runs before any prompt is assembled.
-    require_sink(
-        finding, DownstreamOperation.EXTERNAL_AI,
-        runtime_mode=runtime_mode, tenant_id=tenant_id,
-    )
     if not _limiter.allow(client_key):
         raise AiRateLimitError("AI request limit reached. Please wait a moment and retry.")
 
@@ -871,10 +722,7 @@ async def explain_domain(
             "recommended_next_steps": [],
         }
 
-    snapshot = _safe_finding_snapshot(
-        clean_domain, finding, trusted_provenance,
-        unified_assessment=unified_assessment,
-    )
+    snapshot = _safe_finding_snapshot(clean_domain, finding, trusted_provenance)
     history_slice = [
         {
             "role": "assistant" if item.get("role") == "assistant" else "user",
@@ -883,7 +731,6 @@ async def explain_domain(
         for item in history[-4:]
     ]
     history_slice = [item for item in history_slice if item["text"]]
-    safe_relationships = _safe_relationship_explanations(relationship_explanations)
 
     effective_question = clean_question or (
         f"Provide a grounded defensive investigation analysis of {clean_domain} using "
@@ -898,15 +745,6 @@ async def explain_domain(
             "<telemetry_data>",
             json.dumps(snapshot, indent=2),
             "</telemetry_data>",
-            (
-                "<server_relationship_explanations>\n"
-                + json.dumps(safe_relationships, indent=2)
-                + "\n</server_relationship_explanations>\n"
-                "These are server-generated descriptive associations only. "
-                "They are not threat verdicts, common-control claims or scores."
-                if safe_relationships
-                else ""
-            ),
             (
                 "<conversation_history>\n"
                 + json.dumps(history_slice)

@@ -5,10 +5,6 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createThreeDisposalService } from '../hooks/useThreeDisposal.ts';
-import {
-  createWebGLLoopGate,
-  getWebGLCapabilities,
-} from './webglLifecycle.ts';
 
 // Pre-allocated scratch helpers (zero-GC in animation loop)
 const _vA = new THREE.Vector3();
@@ -19,27 +15,48 @@ const _pointerNdc = new THREE.Vector2();
 const _hoverHits: THREE.Intersection[] = [];
 
 const PALETTE = {
-  bg: 0x090b0e,
-  graphite: 0x151a20,
-  face: 0xd8d9d3,
-  subFace: 0xb9a06a,
-  highlightFace: 0x38bdf8,
-  extrudeTop: 0xb9a06a,
-  extrudeMid: 0x151a20,
-  extrudeBottom: 0x090b0e,
+  bg: 0x050608,
+  face: 0xf8fafc,
+  subFace: 0x7dd3fc,
+  extrudeTop: 0x38bdf8,
+  extrudeMid: 0x0a1622,
+  extrudeBottom: 0x050608,
   cursor: 0x38bdf8,
-  obsidian: 0x090b0e,
-  titanium: 0x151a20,
-  collar: 0x151a20,
+  obsidian: 0x06080b,
+  titanium: 0x0c1926,
+  collar: 0x102230,
   halo: 0x38bdf8,
 };
 
-const FONT_SPEC_BOLD = '800 164px "Syne", "Manrope", system-ui, sans-serif';
-const FONT_SPEC_SUB = '500 164px "JetBrains Mono", "Manrope", system-ui, sans-serif';
+const FONT_SPEC_BOLD = '800 172px "Syne", "Manrope", system-ui, sans-serif';
+const FONT_SPEC_SUB = '500 172px "Manrope", system-ui, sans-serif';
 const SUBLINE_SCALE = 0.36;
 const WORLD_PER_PX = 1 / 26;
 const EXTRUDE_LAYERS = 4;
 const EXTRUDE_STEP_Z = 0.24;
+
+interface WebGLCaps {
+  available: boolean;
+  software: boolean;
+}
+
+function detectWebGLCaps(): WebGLCaps {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    if (!gl) return { available: false, software: true };
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return {
+      available: true,
+      software: /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu),
+    };
+  } catch {
+    return { available: false, software: true };
+  }
+}
 
 /**
  * Restrained architectural spring-settle curve with tactile overshoot.
@@ -136,11 +153,11 @@ function createGlyphAsset(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  // Restrained forensic edge separation in paper contrast & signal amber
+  // Consistent, restrained sky-cyan ambient luminescence across hero display headlines
   ctx.save();
-  ctx.shadowColor = variant === 'bold' ? 'rgba(185, 160, 106, 0.28)' : 'rgba(56, 189, 248, 0.24)';
-  ctx.shadowBlur = variant === 'bold' ? 9 : 7;
-  ctx.fillStyle = 'rgba(216, 217, 211, 0.24)';
+  ctx.shadowColor = variant === 'bold' ? 'rgba(56, 189, 248, 0.34)' : 'rgba(125, 211, 252, 0.24)';
+  ctx.shadowBlur = variant === 'bold' ? 11 : 7;
+  ctx.fillStyle = 'rgba(224, 242, 254, 0.26)';
   ctx.fillText(ch, canvasW * 0.5, canvasH * 0.66);
   ctx.restore();
 
@@ -188,7 +205,6 @@ interface LetterActor {
   hoverTiltX: number;
   hoverTiltY: number;
   hoverGlow: number;
-  isHighlighted: boolean;
   exiting: boolean;
   isNewline: boolean;
   tiltX: number;
@@ -202,8 +218,7 @@ interface WaveImpulse {
 }
 
 export interface KineticTypingHandle {
-  setText: (text: string, highlightIndices?: number[]) => void;
-  setHighlightIndices: (highlightIndices: number[]) => void;
+  setText: (text: string) => void;
   refreshFont: () => void;
   setScrollProgress: (progress: number) => void;
   dispose: () => void;
@@ -219,11 +234,14 @@ export function createVoxelTypingScene(
   initialText = '',
   options: KineticSceneOptions = {}
 ): KineticTypingHandle | null {
-  const glCaps = getWebGLCapabilities();
+  const glCaps = detectWebGLCaps();
   if (!glCaps.available) return null;
   const isSoftwareGl = glCaps.software;
-  // Declared before any closure that reads it; assigned once state is known.
-  let prefersReducedMotion = false;
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -237,7 +255,7 @@ export function createVoxelTypingScene(
 
   const disposal = createThreeDisposalService();
   const getCappedDpr = () =>
-    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, glCaps.maxDpr);
+    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.bg);
@@ -271,19 +289,19 @@ export function createVoxelTypingScene(
   scene.environmentIntensity = 0.28;
   pmrem.dispose();
 
-  // Restrained forensic obsidian lighting (#090B0E / #151A20) + paper key + signal amber & selective cyan rim
-  const hemiLight = new THREE.HemisphereLight(0xd8d9d3, 0x090b0e, 0.16);
+  // Near-pure dark obsidian lighting with one clean sky-cyan focal key/rim and subtle amber restraint
+  const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x050608, 0.09);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xd8d9d3, 1.24);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.24);
   keyLight.position.set(14, 24, 28);
   scene.add(keyLight);
 
-  const cyanRimLight = new THREE.PointLight(0x38bdf8, 4.4, 105, 1.45);
+  const cyanRimLight = new THREE.PointLight(0x38bdf8, 8.8, 115, 1.45);
   cyanRimLight.position.set(0, 4, -14);
   scene.add(cyanRimLight);
 
-  const indigoRimLight = new THREE.PointLight(0xb9a06a, 3.2, 90, 1.5);
+  const indigoRimLight = new THREE.PointLight(0xf59e0b, 1.4, 85, 1.6);
   indigoRimLight.position.set(-20, -6, -18);
   scene.add(indigoRimLight);
 
@@ -389,29 +407,29 @@ export function createVoxelTypingScene(
         vec2 st = (vUv - 0.5) * vec2(uAspect, 1.0);
         vec2 ptr = (uPointer - 0.5) * vec2(uAspect, 1.0);
 
-        // Deep obsidian (#07080A) base with soft radial sky-cyan volumetric illumination & restrained amber rim warmth
+        // Near-pure dark black (#050608) base with a single clean, smooth centered focal light
         vec2 lightCenter = vec2(0.0, 0.02 - uScroll * 0.08) + ptr * 0.14;
         vec2 lightDelta = (st - lightCenter) * vec2(0.82, 1.18);
         float focalDist = length(lightDelta);
-        float breath = 1.0 + sin(uTime * 0.42) * 0.032;
+        float breath = 1.0 + sin(uTime * 0.45) * 0.035;
 
-        float singleLight = exp(-(focalDist * focalDist) * (4.1 / breath));
-        float coreHalo = exp(-(focalDist * focalDist) * 13.5);
+        float singleLight = exp(-(focalDist * focalDist) * (4.4 / breath));
+        float coreHalo = exp(-(focalDist * focalDist) * 14.0);
 
-        // Subtle damped pointer proximity lift without cluttering the dark obsidian perimeter
+        // Subtle damped pointer proximity lift without cluttering the dark black edges
         float ptrDist = length(st - ptr);
         float ptrInfluence = exp(-ptrDist * ptrDist * 8.5) * (0.35 + uRippleStrength * 0.65);
 
-        vec3 pureBlack = vec3(0.03529, 0.04314, 0.05490);  // #090B0E
-        vec3 focalDeep = vec3(0.08235, 0.10196, 0.12549);  // #151A20
+        vec3 pureBlack = vec3(0.01961, 0.02353, 0.03137);  // #050608
+        vec3 focalDeep = vec3(0.03922, 0.09020, 0.13333);  // #0A1722
         vec3 skyCyan = vec3(0.21961, 0.74118, 0.97255);    // #38BDF8
-        vec3 amberEdge = vec3(0.72549, 0.62745, 0.41569);  // #B9A06A
+        vec3 amberEdge = vec3(0.96078, 0.61961, 0.04314);  // #F59E0B
 
-        vec3 col = mix(pureBlack, focalDeep, singleLight * 0.56);
-        col += skyCyan * (coreHalo * 0.028 + ptrInfluence * 0.014);
-        col += amberEdge * (coreHalo * 0.022 + singleLight * 0.012);
+        vec3 col = mix(pureBlack, focalDeep, singleLight * 0.46);
+        col += skyCyan * (coreHalo * 0.055 + singleLight * 0.018 + ptrInfluence * 0.012);
+        col += amberEdge * (coreHalo * singleLight * 0.0045);
 
-        // Anchor outer perimeter strictly to #090B0E obsidian
+        // Anchor outer perimeter strictly to near-pure #050608 black
         float edgeMask = smoothstep(0.04, 0.28, vUv.y) * smoothstep(0.96, 0.72, vUv.y);
         col = mix(pureBlack, col, edgeMask);
 
@@ -560,17 +578,17 @@ export function createVoxelTypingScene(
         const normX = (c / (WAVE_COLS - 1) - 0.5) * 2;
         const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(normX), 1.9) * 0.9);
 
-        const w1 = Math.sin(x * 0.072 + t * 0.78) * 1.12;
-        const w2 = Math.cos(z * 0.105 - t * 0.58 + x * 0.024) * 0.78;
-        const harmonic = Math.sin((x * 0.038 - z * 0.056) + t * 0.44) * 0.36;
+        const w1 = Math.sin(x * 0.082 + t * 0.9) * 1.28;
+        const w2 = Math.cos(z * 0.115 - t * 0.68 + x * 0.032) * 0.92;
+        const harmonic = Math.sin((x * 0.045 - z * 0.065) + t * 0.52) * 0.46;
 
         const dxPtr = x - ptrWorldX;
         const dzPtr = z - ptrWorldZ;
         const ptrDistSq = dxPtr * dxPtr + dzPtr * dzPtr;
-        const ptrProx = Math.exp(-ptrDistSq / 440);
+        const ptrProx = Math.exp(-ptrDistSq / 420);
         const ptrWave =
           ptrProx *
-          (1.05 + Math.cos(Math.sqrt(ptrDistSq) * 0.32 - t * 2.8) * 0.72) *
+          (1.25 + Math.cos(Math.sqrt(ptrDistSq) * 0.36 - t * 3.2) * 0.85) *
           ptrEnergy;
 
         let impulseLift = 0;
@@ -580,26 +598,26 @@ export function createVoxelTypingScene(
           if (age < 0 || age > 1.85 || imp.strength <= 0) continue;
           const radius = age * 30;
           const dist = Math.abs(Math.hypot((x - imp.x) * 0.72, z + 26) - radius);
-          const env = Math.exp(-age * 1.85) * Math.exp(-(dist * dist) / 22);
-          impulseLift += Math.cos(dist * 0.52) * env * imp.strength * 1.65;
+          const env = Math.exp(-age * 1.8) * Math.exp(-(dist * dist) / 22);
+          impulseLift += Math.cos(dist * 0.55) * env * imp.strength * 1.85;
         }
 
         const crest =
-          (w1 + w2 + harmonic) * 0.42 + 1.02 + Math.max(0, impulseLift) * 0.52 + ptrProx * 0.62;
-        const normCrest = Math.max(0, Math.min(1, crest / 2.35));
-        const amberPeak = Math.max(0, impulseLift * 0.26 + ptrProx * liquidRippleSmooth * 0.42);
+          (w1 + w2 + harmonic) * 0.44 + 1.05 + Math.max(0, impulseLift) * 0.55 + ptrProx * 0.65;
+        const normCrest = Math.max(0, Math.min(1, crest / 2.45));
+        const amberPeak = Math.max(0, impulseLift * 0.28 + ptrProx * liquidRippleSmooth * 0.45);
 
         wavePositions[idx * 3 + 1] =
           -12.5 +
-          depthNorm * (4.0 - waveScrollGain * 1.25) +
-          (w1 + w2 + harmonic) * 0.68 * scrollAmp +
+          depthNorm * (4.1 - waveScrollGain * 1.35) +
+          (w1 + w2 + harmonic) * 0.76 * scrollAmp +
           ptrWave +
           impulseLift;
 
-        const intensity = (0.2 + normCrest * 0.54 + ptrProx * 0.22) * depthFade * edgeFade;
-        waveColors[idx * 3] = Math.min(1, (0.14 + normCrest * 0.24 + amberPeak * 0.42) * intensity);
-        waveColors[idx * 3 + 1] = Math.min(1, (0.18 + normCrest * 0.28 + amberPeak * 0.34) * intensity);
-        waveColors[idx * 3 + 2] = Math.min(1, (0.21 + normCrest * 0.32 - amberPeak * 0.1) * intensity);
+        const intensity = (0.24 + normCrest * 0.62 + ptrProx * 0.28) * depthFade * edgeFade;
+        waveColors[idx * 3] = Math.min(1, (0.04 + normCrest * 0.16 + amberPeak * 0.45) * intensity);
+        waveColors[idx * 3 + 1] = Math.min(1, (0.14 + normCrest * 0.52 + amberPeak * 0.22) * intensity);
+        waveColors[idx * 3 + 2] = Math.min(1, (0.24 + normCrest * 0.66 - amberPeak * 0.12) * intensity);
       }
     }
     wavePosAttr.needsUpdate = true;
@@ -632,7 +650,6 @@ export function createVoxelTypingScene(
   let nextActorId = 1;
   let activeText = '';
   let activeActors: LetterActor[] = [];
-  let activeHighlightSet = new Set<number>();
   const exitingActors: LetterActor[] = [];
 
   let targetCamX = 0;
@@ -648,7 +665,6 @@ export function createVoxelTypingScene(
   const extrudeColorTop = new THREE.Color(PALETTE.extrudeTop);
   const extrudeColorMid = new THREE.Color(PALETTE.extrudeMid);
   const extrudeColorBottom = new THREE.Color(PALETTE.extrudeBottom);
-  const highlightExtrudeColor = new THREE.Color(PALETTE.highlightFace);
 
   function buildLetterActor(
     ch: string,
@@ -683,7 +699,6 @@ export function createVoxelTypingScene(
         hoverTiltX: 0,
         hoverTiltY: 0,
         hoverGlow: 0,
-        isHighlighted: false,
         exiting: false,
         isNewline: true,
         tiltX: 0,
@@ -724,7 +739,6 @@ export function createVoxelTypingScene(
         hoverTiltX: 0,
         hoverTiltY: 0,
         hoverGlow: 0,
-        isHighlighted: false,
         exiting: false,
         isNewline: false,
         tiltX: 0,
@@ -812,7 +826,6 @@ export function createVoxelTypingScene(
       hoverTiltX: 0,
       hoverTiltY: 0,
       hoverGlow: 0,
-      isHighlighted: false,
       exiting: false,
       isNewline: false,
       tiltX: -0.15,
@@ -830,7 +843,7 @@ export function createVoxelTypingScene(
       }
     }
 
-    const isProteusLockup = activeText.includes('\n');
+    const isProteusLockup = activeText.startsWith('PROTEUS');
     const lineHeight = 6.8;
     const totalLines = lines.length;
     const startY = isProteusLockup
@@ -883,7 +896,7 @@ export function createVoxelTypingScene(
 
     const aspect = Math.max(0.5, viewportW / Math.max(1, viewportH));
     const fovRad = THREE.MathUtils.degToRad(camera.fov * 0.5);
-    const targetWidthFill = viewportW < 640 ? 0.8 : 0.54;
+    const targetWidthFill = viewportW < 640 ? 0.76 : 0.46;
     const targetHeightFill = totalLines > 1 ? 0.32 : 0.21;
     const desiredSpan = Math.max(28, maxLineWidth);
     const desiredHeight = totalLines > 1 ? 14.5 : 7.5;
@@ -906,43 +919,11 @@ export function createVoxelTypingScene(
     exitingActors.push(actor);
   }
 
-  function applyHighlightsToActors() {
-    for (let i = 0; i < activeActors.length; i++) {
-      const actor = activeActors[i];
-      const highlighted = activeHighlightSet.has(i);
-      actor.isHighlighted = highlighted;
-      if (actor.frontMat) {
-        actor.frontMat.color.setHex(
-          highlighted
-            ? PALETTE.highlightFace
-            : actor.variant === 'sub'
-              ? PALETTE.subFace
-              : PALETTE.face
-        );
-      }
-      const frontExtrude = actor.extrudeMats[actor.extrudeMats.length - 1];
-      if (frontExtrude) {
-        frontExtrude.emissive.copy(highlighted ? highlightExtrudeColor : extrudeColorTop);
-      }
-    }
-  }
-
-  function setHighlightIndices(indices: number[]) {
-    activeHighlightSet = new Set(indices);
-    applyHighlightsToActors();
-  }
-
-  function setText(nextRaw: string, highlightIndices?: number[]) {
+  function setText(nextRaw: string) {
     const next = (nextRaw || '').slice(0, 48);
-    if (highlightIndices) {
-      activeHighlightSet = new Set(highlightIndices);
-    }
-    if (next === activeText) {
-      applyHighlightsToActors();
-      return;
-    }
+    if (next === activeText) return;
 
-    const isProteusLockup = next.includes('\n');
+    const isProteusLockup = next.startsWith('PROTEUS');
     const oldActors = activeActors;
     const newActors: LetterActor[] = [];
     const maxLen = Math.max(oldActors.length, next.length);
@@ -977,7 +958,6 @@ export function createVoxelTypingScene(
 
     activeActors = newActors;
     activeText = next;
-    applyHighlightsToActors();
     layoutActors();
 
     if (spawnedAny) {
@@ -1002,7 +982,7 @@ export function createVoxelTypingScene(
     activeActors = [];
     activeText = '';
     if (prev) {
-      const isProteusLockup = prev.includes('\n');
+      const isProteusLockup = prev.startsWith('PROTEUS');
       let prevChar: string | null = null;
       let lineIndex = 0;
       const rebuilt: LetterActor[] = [];
@@ -1028,7 +1008,6 @@ export function createVoxelTypingScene(
       }
       activeActors = rebuilt;
       activeText = prev;
-      applyHighlightsToActors();
       layoutActors();
       for (const a of activeActors) {
         if (a.group) {
@@ -1138,11 +1117,9 @@ export function createVoxelTypingScene(
   }
 
   let disposed = false;
+  let contextLost = false;
   let frameId = 0;
-  let canAnimate = true;
-  // createWebGLLoopGate() reconciles synchronously and invokes onStateChange
-  // before it returns, while the `loopGate` const below is still in its TDZ.
-  let gateReady = false;
+  let isVisible = true;
   const timer = new THREE.Timer();
   if (typeof document !== 'undefined') {
     timer.connect(document);
@@ -1156,59 +1133,21 @@ export function createVoxelTypingScene(
     }
   }
 
-  const loopGate = createWebGLLoopGate({
-    element: mountEl,
-    role: 'foreground',
-    threshold: 0.02,
-    onStateChange: (state) => {
-      if (!gateReady) return; // initial state is applied explicitly below
-      prefersReducedMotion = state.reducedMotion;
-      canAnimate = state.canAnimate;
-      if (!canAnimate) {
-        cancelScheduledLoop();
-        if (!disposed && !state.isDocHidden && state.isVisible) {
-          renderStaticFrame();
-        }
-      } else {
-        startLoop();
-      }
-    },
-  });
-  gateReady = true;
-
-  prefersReducedMotion = loopGate.isReducedMotion();
-  canAnimate = loopGate.canAnimate();
-
-  function renderStaticFrame() {
-    if (disposed || loopGate.isDocHidden()) return;
-    if (composer) {
-      composer.render();
-    } else {
-      renderer.render(scene, camera);
-    }
-  }
-
   function startLoop() {
-    if (disposed || frameId) return;
-    if (!loopGate.canAnimate()) {
-      if (!loopGate.isDocHidden() && loopGate.isVisible()) {
-        renderStaticFrame();
-      }
-      return;
-    }
+    if (disposed || contextLost || isDocHidden || !isVisible || frameId) return;
     timer.reset();
     frameId = requestAnimationFrame(tick);
   }
 
   function handleContextLost(e: Event) {
     e.preventDefault();
-    loopGate.setContextLost(true);
+    contextLost = true;
     cancelScheduledLoop();
     options.onContextLost?.();
   }
 
   function handleContextRestored() {
-    loopGate.setContextLost(false);
+    contextLost = false;
     options.onContextRestored?.();
     startLoop();
   }
@@ -1217,13 +1156,13 @@ export function createVoxelTypingScene(
   renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
   function afterDraw(cb: () => void) {
-    if (disposed || !loopGate.canAnimate()) return;
+    if (disposed || contextLost || isDocHidden || !isVisible) return;
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
     if (sync && gl.flush) {
       gl.flush();
       const poll = () => {
-        if (disposed || !loopGate.canAnimate()) {
+        if (disposed || contextLost || isDocHidden || !isVisible) {
           gl.deleteSync(sync);
           frameId = 0;
           return;
@@ -1243,7 +1182,7 @@ export function createVoxelTypingScene(
 
   function tick(timestamp?: number) {
     frameId = 0;
-    if (disposed || !loopGate.canAnimate()) return;
+    if (disposed || contextLost || isDocHidden || !isVisible) return;
     timer.update(timestamp);
     const dt = Math.min(0.033, Math.max(0.001, timer.getDelta()));
     elapsedTotal += dt;
@@ -1362,8 +1301,7 @@ export function createVoxelTypingScene(
 
       const frontExtrudeMat = actor.extrudeMats[actor.extrudeMats.length - 1];
       if (frontExtrudeMat) {
-        frontExtrudeMat.emissiveIntensity =
-          (actor.isHighlighted ? 0.56 : 0.18) + actor.hoverGlow * 0.44;
+        frontExtrudeMat.emissiveIntensity = 0.24 + actor.hoverGlow * 0.44;
       }
 
       if (actor.progress < 1) {
@@ -1442,7 +1380,7 @@ export function createVoxelTypingScene(
     );
     cursorMesh.visible = Math.floor(elapsedTotal * 2.2) % 2 === 0;
 
-    if (!disposed && loopGate.canAnimate()) {
+    if (isVisible && !isDocHidden && !disposed && !contextLost) {
       if (composer) {
         composer.render();
       } else {
@@ -1450,7 +1388,7 @@ export function createVoxelTypingScene(
       }
       if (isSoftwareGl) {
         afterDraw(() => {
-          if (!disposed && loopGate.canAnimate()) {
+          if (!disposed && isVisible && !isDocHidden && !contextLost) {
             frameId = requestAnimationFrame(tick);
           }
         });
@@ -1484,11 +1422,39 @@ export function createVoxelTypingScene(
   });
   resizeObserver.observe(mountEl);
 
-  // Pre-warm glyph textures for domain glyph-swap characters
-  for (const ch of 'example.com1acrnepashbаnkz0PROTEUS') {
+  const intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      const nextVisible = entries[0]?.isIntersecting ?? true;
+      if (nextVisible === isVisible) return;
+      isVisible = nextVisible;
+      if (!isVisible) {
+        cancelScheduledLoop();
+      } else {
+        startLoop();
+      }
+    },
+    { threshold: 0.02 }
+  );
+  intersectionObserver.observe(mountEl);
+
+  let isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
+  function onVisibilityChange() {
+    isDocHidden = document.hidden;
+    if (isDocHidden) {
+      cancelScheduledLoop();
+    } else {
+      startLoop();
+    }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
+
+  // Pre-warm glyph textures for headline characters
+  for (const ch of 'PROTEUSDECPIONHASAT. ') {
     createGlyphAsset(ch, maxAnisotropy, 'bold');
   }
-  for (const ch of 'l->1 m->rn a->а [HOMOGLYPH]TYPOSQUAT ') {
+  for (const ch of 'by entropy.') {
     createGlyphAsset(ch, maxAnisotropy, 'sub');
   }
 
@@ -1518,16 +1484,18 @@ export function createVoxelTypingScene(
 
   return {
     setText,
-    setHighlightIndices,
     refreshFont,
     setScrollProgress,
     dispose() {
       disposed = true;
       cancelScheduledLoop();
-      loopGate.dispose();
       timer.disconnect();
       timer.dispose();
       resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       if (typeof window !== 'undefined') {
         window.removeEventListener('scroll', invalidateRect);
       }

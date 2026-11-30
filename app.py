@@ -1,8 +1,4 @@
 import asyncio
-import base64
-import hashlib
-import inspect
-import json
 import logging
 import os
 import time
@@ -18,7 +14,7 @@ from dataclasses import asdict
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from uuid import UUID, uuid4
-from typing import Any, Mapping
+from typing import Any
 
 from fastapi import FastAPI, Response, HTTPException, BackgroundTasks, Request, Depends
 from fastapi.exceptions import RequestValidationError
@@ -30,28 +26,10 @@ from core.enrichment.cache import EnrichmentCache
 from core.enrichment.models import LookupStatus
 from core.normalize import to_ascii
 from core.permutations import generate, VERIFICATION_REQUEST_CAP
-from core.progressive import (
-    BudgetLedger,
-    CollectionEligibility,
-    ProgressiveConfig,
-    ProgressivePolicy,
-)
 from core.resolver import DynamicResolver
 from core.scoring import analyze_candidate
 from core.verification import assess_verification, should_emit_finding, budget_exhausted_assessment
-from core.analysis.evidence_finding import finding_from_evidence_assessment
-try:
-    from core.inspection.browser import load_inspection_fixture
-except ImportError:  # integrated tree enforces eligibility in the orchestrator
-    load_inspection_fixture = None
-
-from domain_ownership.integration import (
-    EvidenceState, load_ownership_context, ownership_adjustment,
-)
-from core.intelligence.adapters import (
-    observations_from_enrichment,
-    observations_from_url_evaluation,
-)
+from core.intelligence.adapters import observations_from_enrichment
 from core.intelligence.assessment import (
     ASSESSMENT_VERSION,
     assess_evidence,
@@ -71,10 +49,7 @@ from core.intel import (
     calculate_aggregate_impact,
     build_osint_matrix,
 )
-from core.visual.config import VisualConfig
-from core.visual.reference import ReferenceRegistry
 from core.analysis import assess_domain, calculate_confidence, assess_business_impact
-import core.exporters as exporters
 from core.exporters import (
     export_csv,
     export_json,
@@ -83,11 +58,8 @@ from core.exporters import (
 )
 from core.inspection.orchestrator import create_inspection_orchestrator
 from core.schemas import (
-    DurableEvidenceStatusSchema,
-    HistoricalIntelligenceSchema,
     ScanRequest,
     ScanResponse,
-    ScanPass,
     ScanProgress,
     ScanResults,
     FindingSchema,
@@ -103,19 +75,12 @@ from core.schemas import (
     EvidenceCorrelationSchema,
     ThreatAssessmentSchema,
     InspectionResultSchema,
-    VisualEvidenceSchema,
-    BehavioralEvidenceSchema,
-    VisualMetricSchema,
-    ReferenceIdentitySchema,
-    RelationshipAssociationSummary,
     UrlInspectRequest,
     UrlRiskEvaluation,
     AiExplainRequest,
     AiAssistantRequest,
     DomainAiExplanation,
     ProteusAssistantResponse,
-    build_unified_assessment,
-    shadow_disagreements,
 )
 from core.url_risk import UrlRiskError, evaluate_url_risk
 from core.ai_analyst import (
@@ -139,7 +104,6 @@ from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
 from tenancy.routes import router as tenancy_router
 from persistence import service as persistence_service
-from core.providers.enforcement import DownstreamOperation
 from persistence.config import PersistenceSettings
 from persistence.deps import (
     get_header_tenant_context,
@@ -157,25 +121,6 @@ logger = logging.getLogger(__name__)
 WORKER_ID = uuid4().hex
 PERSISTENCE_SETTINGS = PersistenceSettings.from_env()
 _background_tasks: set[asyncio.Task] = set()
-
-# Independent compromise is an external, corroborated abuse signal — not page
-# content. A login/payment form, a brand mention/logo, an external form action
-# or a common third-party auth destination are inspection context only. Reading
-# any of those as compromise would let a generic form override verified
-# ownership and emit a finding against a legitimately owned site.
-COMPROMISE_SIGNAL_KEYS = frozenset({
-    "blocklist_confirmed_hit", "threat_intel_flagged", "phishing_threat_tag",
-})
-
-
-def _independent_compromise(assessment: dict[str, Any]) -> bool:
-    """True only when a corroborated external abuse signal is present."""
-    return any(
-        signal.get("key") in COMPROMISE_SIGNAL_KEYS
-        for signal in assessment.get("signals", [])
-        if isinstance(signal, Mapping)
-    )
-
 
 app = FastAPI(title="PROTEUS - Threat Intel")
 app.add_middleware(BodySizeLimitMiddleware, limits=AI_BODY_LIMITS)
@@ -218,248 +163,6 @@ STATIC_DIR.mkdir(exist_ok=True)
 browser_service = None  # type: ignore
 inspection_orchestrator = None  # type: ignore
 
-# DIE-08: fallback method labels used only when the analyzer cannot be loaded.
-# The analyzer itself reports honest per-method statuses; no unavailable state
-# ever fails the investigation or becomes a guessed similarity.
-_VISUAL_METRICS = (
-    ("screenshot_hash", "screenshot_hash_enabled", "screenshot-sha256"),
-    ("structural", "structural_similarity_enabled", "perceptual-hash-comparison"),
-    ("logo", "logo_comparison_enabled", "logo-dhash"),
-    ("favicon", "favicon_comparison_enabled", "favicon-sha256"),
-    ("ocr", "ocr_enabled", "injectable-ocr"),
-    ("dom_similarity", "dom_comparison_enabled", "dom-signature-sha256"),
-)
-
-
-def _visual_settings() -> tuple[VisualConfig, ReferenceRegistry]:
-    """Application-level config/registry seam with inert defaults."""
-    config = getattr(app.state, "visual_config", None)
-    if config is None:
-        config = VisualConfig.from_env()
-        app.state.visual_config = config
-    registry = getattr(app.state, "reference_registry", None)
-    if registry is None:
-        registry = ReferenceRegistry()
-        app.state.reference_registry = registry
-    return config, registry
-
-
-def _visual_evidence(
-    brand: str,
-    config: VisualConfig,
-    registry: ReferenceRegistry,
-    inspection: InspectionResultSchema | None = None,
-    tenant_id: str | None = None,
-) -> VisualEvidenceSchema:
-    """Run the opt-in analyzer on caller-supplied data only.
-
-    No screenshot bytes or raw HTML are fetched here, so a missing reference
-    or missing input is reported as unavailable evidence. With a tenant, only
-    that tenant's exact profile version can be selected.
-    """
-    profile = (
-        registry.select(brand, tenant_id) if tenant_id else registry.get(brand)
-    )
-    payload: dict[str, Any] = (
-        inspection.model_dump(mode="json")
-        if inspection is not None and hasattr(inspection, "model_dump")
-        else {}
-    )
-    metrics: list[VisualMetricSchema] = []
-    analysis = None
-    try:
-        from core.visual.analyzer import VisualAnalyzer
-
-        analysis = VisualAnalyzer(config).analyze(
-            screenshot_bytes=None,
-            reference=profile,
-            html=None,
-            forms=payload.get("forms") or [],
-            redirects=payload.get("redirects") or [],
-            canonical_url=str(payload.get("final_url") or ""),
-            now=datetime.now(timezone.utc),
-        )
-    except Exception:  # noqa: BLE001 - visual analysis must never fail a scan
-        logger.warning("Visual analyzer unavailable; reporting evidence as unavailable")
-
-    if analysis is not None:
-        for method, result in sorted(analysis.methods.items()):
-            metrics.append(VisualMetricSchema(
-                name=method,
-                algorithm=f"{result.algorithm} v{result.version}",
-                status=result.status,
-                value=result.similarity,
-                reason=result.reason,
-                reference_id=profile.reference_id if profile else None,
-                reference_version=profile.version if profile else None,
-            ))
-    else:
-        metrics = [
-            VisualMetricSchema(
-                name=name, algorithm=algorithm, status="UNAVAILABLE",
-                reason="analyzer_unavailable",
-            )
-            for name, _flag, algorithm in _VISUAL_METRICS
-        ]
-
-    observed = [metric for metric in metrics if metric.status == "OBSERVED"]
-    if profile is None:
-        reason = "reference_not_registered"
-    elif observed:
-        reason = "computed from caller-supplied inputs"
-    else:
-        reason = "no collected comparison input supplied"
-    ocr_metric = next((metric for metric in metrics if metric.name == "ocr"), None)
-    return VisualEvidenceSchema(
-        status="OBSERVED" if observed else "UNAVAILABLE",
-        reason=reason,
-        collection_status="OBSERVED" if observed else "NOT_COLLECTED",
-        reference=(
-            ReferenceIdentitySchema(
-                brand=profile.brand,
-                reference_id=profile.reference_id,
-                version=profile.version,
-            )
-            if profile else None
-        ),
-        config=config.to_dict(),
-        metrics=metrics,
-        # The analyzer returns a digest, never raw OCR text; no text is invented.
-        ocr_text=None,
-        ocr_status=f"{ocr_metric.status} ({ocr_metric.reason})" if ocr_metric else "NOT_COLLECTED",
-    )
-
-
-def _behavioral_evidence(
-    inspection: InspectionResultSchema | None, config: VisualConfig
-) -> BehavioralEvidenceSchema:
-    if not config.behavioral_analysis_enabled:
-        return BehavioralEvidenceSchema(
-            status="UNAVAILABLE", reason="feature_disabled"
-        )
-    if inspection is None:
-        return BehavioralEvidenceSchema(
-            status="UNAVAILABLE", reason="website_inspection_not_collected"
-        )
-    payload = (
-        inspection.model_dump(mode="json")
-        if hasattr(inspection, "model_dump") else dict(inspection)
-    )
-    forms = payload.get("forms") or []
-    redirects = payload.get("redirects") or []
-    categories = sorted({
-        str(form.get("form_type") or "unknown") for form in forms
-    })
-    destinations = sorted({
-        str(form.get("destination_domain"))
-        for form in forms
-        if form.get("external_destination") and form.get("destination_domain")
-    })
-    available = bool(forms or redirects)
-    return BehavioralEvidenceSchema(
-        status="AVAILABLE" if available else "UNAVAILABLE",
-        reason=(
-            "website inspection observations"
-            if available else "no forms or redirects were collected"
-        ),
-        collection_status="OBSERVED" if available else "NOT_COLLECTED",
-        form_categories=categories,
-        forms=forms,
-        external_destinations=destinations,
-        redirects=redirects,
-    )
-
-
-def _build_provider_enricher(config: ProgressiveConfig):
-    """Construct the optional IP provider seam only under explicit opt-in.
-
-    A token alone never activates: a flag, a non-empty owner authorization and
-    a durable quota decision are all required, and the policy registry is still
-    consulted per request before the enricher is invoked.
-    """
-    if not (
-        config.ipinfo and config.authorized and config.quota_available()
-    ):
-        return None
-    try:
-        from core.providers.orchestration import IpinfoProviderEnricher
-
-        return IpinfoProviderEnricher(
-            enabled=True,
-            owner_authorization=config.owner_authorization,
-            enable_live_transport=True,
-            environment=config.environment,
-        )
-    except Exception:  # noqa: BLE001 - missing/blocked credential stays inert
-        logger.warning("IP provider seam could not be configured; staying inert")
-        return None
-
-
-def _build_whoisjson_fallback(
-    config: ProgressiveConfig,
-    *,
-    organization_id: str | None = None,
-    investigation_id: str | None = None,
-):
-    """Construct the opt-in WHOIS registration fallback for one request.
-
-    Mirrors the IP provider seam: a flag, a non-empty owner authorization and a
-    durable quota decision are all required. The transport and accountant are
-    injected by the caller (controlled transports in tests, the durable backend
-    in production); a credential alone never activates an external request.
-    """
-    if not (
-        config.whoisjson_whois and config.authorized and config.quota_available()
-    ):
-        return None
-    try:
-        from core.providers.orchestration import WhoisJsonFallbackEnricher
-
-        return WhoisJsonFallbackEnricher(
-            enabled=True,
-            transport=getattr(app.state, "whoisjson_transport", None),
-            enable_live_transport=False,
-            environment=config.environment,
-            owner_authorization=config.owner_authorization,
-            accountant=getattr(app.state, "whoisjson_accountant", None),
-            database_url=getattr(app.state, "whoisjson_database_url", None),
-            organization_id=str(organization_id) if organization_id else None,
-            investigation_id=str(investigation_id) if investigation_id else None,
-            account_request_ceiling=getattr(app.state, "whoisjson_request_ceiling", None),
-        )
-    except Exception:  # noqa: BLE001 - missing/blocked credential stays inert
-        logger.warning("WHOISJSON fallback seam could not be configured; staying inert")
-        return None
-
-
-def _build_progressive_resolver(
-    *,
-    online: bool,
-    cache: EnrichmentCache,
-    eligibility: CollectionEligibility,
-    budget: BudgetLedger | None = None,
-    organization_id: str | None = None,
-    investigation_id: str | None = None,
-) -> DynamicResolver:
-    """Single construction path shared by domain scans and URL inspection."""
-    config = getattr(app.state, "progressive_config", None)
-    if config is None:
-        config = ProgressiveConfig.from_env()
-    policy = getattr(app.state, "progressive_policy", None) or ProgressivePolicy()
-    return DynamicResolver(
-        FIXTURE,
-        online=online,
-        cache=cache,
-        provider_enricher=getattr(app.state, "provider_enricher", None),
-        progressive_policy=policy,
-        progressive_config=config,
-        budget_ledger=budget if budget is not None else BudgetLedger(),
-        eligibility=eligibility,
-        whoisjson_fallback=_build_whoisjson_fallback(
-            config, organization_id=organization_id, investigation_id=investigation_id
-        ),
-    )
-
 
 from contextlib import asynccontextmanager
 
@@ -479,13 +182,6 @@ async def app_lifespan(app: FastAPI):
     # configuration raises and prevents startup.
     db_manager = DatabaseManager(DatabaseSettings.from_env())
     app.state.db = db_manager
-    # DIE-07B: one progressive policy/config per process; budgets are per request.
-    app.state.progressive_config = ProgressiveConfig.from_env()
-    app.state.progressive_policy = ProgressivePolicy()
-    app.state.provider_enricher = _build_provider_enricher(app.state.progressive_config)
-    # DIE-08: inert by default; references are registered explicitly by the
-    # application, never fetched from a database or external service.
-    app.state.visual_config, app.state.reference_registry = _visual_settings()
     try:
         await db_manager.startup()
         try:
@@ -497,7 +193,6 @@ async def app_lifespan(app: FastAPI):
             inspection_orchestrator = create_inspection_orchestrator(
                 config=InspectionConfig(),
                 max_inspections=20,
-                browser_service=browser_service,
             )
             if db_manager.available:
                 try:
@@ -599,30 +294,6 @@ def _to_candidate_schema(c) -> CandidateSchema:
 def _to_dns_facts_schema(facts) -> DnsFactsSchema | None:
     if facts is None:
         return None
-    from core.enrichment.infrastructure import infrastructure_facts_view
-
-    view = infrastructure_facts_view(facts)
-    lineage: dict[str, Any] = {}
-    for labels in (getattr(facts, "provider_labels", None) or {}).values():
-        if not isinstance(labels, dict):
-            continue
-        provenance = labels.get("provenance") or {}
-        source = labels.get("source_id") or (
-            provenance.get("source_id") if isinstance(provenance, dict) else None
-        )
-        license_ref = labels.get("license_ref") or (
-            provenance.get("license_ref") if isinstance(provenance, dict) else None
-        )
-        attribution = labels.get("attribution") or (
-            provenance.get("attribution") if isinstance(provenance, dict) else None
-        )
-        if source or license_ref or attribution:
-            lineage = {
-                "provider_source": source,
-                "license_ref": license_ref,
-                "attribution": attribution,
-            }
-            break
     return DnsFactsSchema(
         a_records=list(facts.a_records),
         aaaa_records=list(facts.aaaa_records),
@@ -653,11 +324,6 @@ def _to_dns_facts_schema(facts) -> DnsFactsSchema | None:
         is_mail_enabled=facts.is_mail_enabled,
         dns_status=facts.dns_status,
         observed_at=facts.observed_at,
-        provider_source=lineage.get("provider_source") or view.get("provider_source"),
-        asn_basis=view.get("asn_basis"),
-        country_basis=view.get("country_basis"),
-        license_ref=lineage.get("license_ref") or view.get("license_ref"),
-        attribution=lineage.get("attribution") or view.get("attribution"),
     )
 
 
@@ -689,31 +355,12 @@ def _to_finding_schema(
     evidence_observations: list[EvidenceObservationSchema] | None = None,
     evidence_correlation: EvidenceCorrelationSchema | None = None,
     verification_budget: dict[str, int] | None = None,
-    visual_config: VisualConfig | None = None,
-    reference_registry: ReferenceRegistry | None = None,
-    reference_tenant_id: str | None = None,
 ) -> FindingSchema:
     dna = get_brand_dna(brand, f, scan_pass)
     drift, drift_data = get_drift_status(f, scan_pass)
     osint = get_osint_intel(brand, f, online_enrich)
     timeline = get_historical_timeline(f)
     osint_matrix = build_osint_matrix(brand, f)
-    if visual_config is None or reference_registry is None:
-        default_config, default_registry = _visual_settings()
-        visual_config = visual_config if visual_config is not None else default_config
-        reference_registry = (
-            reference_registry if reference_registry is not None else default_registry
-        )
-    visual_evidence = _visual_evidence(
-        brand, visual_config, reference_registry, inspection_result,
-        tenant_id=reference_tenant_id,
-    )
-    behavioral_evidence = _behavioral_evidence(inspection_result, visual_config)
-    # DIE-08: carried inside the existing `dna` envelope so the documented
-    # FindingSchema field contract (and persisted scans) stay unchanged.
-    if dna is not None:
-        dna["visual_evidence"] = visual_evidence.model_dump(mode="json")
-        dna["behavioral_evidence"] = behavioral_evidence.model_dump(mode="json")
 
     is_live = bool(f.facts and f.facts.is_live)
     if drift:
@@ -833,278 +480,6 @@ def _evidence_assessment_for(finding: FindingSchema, threat_intel: dict[str, Any
     )
 
 
-def _shadow_assessment_for(
-    finding: FindingSchema,
-    *,
-    observations: list[EvidenceObservationSchema],
-    organization_id: str | None = None,
-    investigation_id: str | None = None,
-):
-    """DIE-10 shadow projection from evidence already captured for legacy scoring.
-
-    No provider call, collection or re-scoring occurs here. The engine receives
-    the same canonical observations the legacy evidence-aware assessment used.
-    """
-    inspection = finding.inspection
-    if inspection is not None and hasattr(inspection, "model_dump"):
-        inspection = inspection.model_dump(mode="json")
-    canonical = [observation.model_dump(mode="json") for observation in observations]
-    restrictions = sorted({
-        str(value)
-        for observation in canonical
-        for value in (observation.get("data_use_restrictions") or ())
-    })[:12]
-    envelope = build_unified_assessment(
-        observations=canonical,
-        context={
-            "entity": finding.candidate.registrable,
-            "canonical_entity": finding.candidate.registrable,
-            "organization_id": organization_id,
-            "investigation_id": investigation_id,
-            "candidate": finding.candidate.model_dump(mode="json"),
-            "verification": finding.verification.model_dump(mode="json"),
-            "inspection": inspection,
-            "similarity_pct": finding.similarity_pct,
-            "legacy": {
-                "score": finding.score,
-                "tier": finding.tier.value,
-                "primary_threat_tier": finding.primary_threat_tier,
-            },
-            "data_use_restrictions": restrictions,
-        },
-    )
-    envelope.disagreements = shadow_disagreements(
-        legacy_tier=finding.tier.value,
-        legacy_score=finding.score,
-        assessment=envelope,
-    )
-    return envelope
-
-
-def _shadow_assessment_for_url(evaluation, records, *, organization_id: str):
-    """DIE-10 shadow projection for URL inspection; no second collection."""
-    canonical = list(records or [])
-    restrictions = sorted({
-        str(value)
-        for record in canonical if isinstance(record, dict)
-        for value in (record.get("data_use_restrictions") or ())
-    })[:12]
-    inspection = evaluation.inspection
-    if inspection is not None and hasattr(inspection, "model_dump"):
-        inspection = inspection.model_dump(mode="json")
-    tier = evaluation.severity.value if hasattr(evaluation.severity, "value") else str(evaluation.severity)
-    envelope = build_unified_assessment(
-        observations=canonical,
-        context={
-            "entity": evaluation.hostname,
-            "canonical_entity": evaluation.registrable,
-            "organization_id": organization_id,
-            "candidate": {
-                "domain": evaluation.hostname,
-                "registrable": evaluation.registrable,
-                "technique": "url_risk_check",
-            },
-            "inspection": inspection,
-            "similarity_pct": evaluation.similarity_pct,
-            "legacy": {"score": evaluation.risk_score, "tier": tier},
-            "data_use_restrictions": restrictions,
-        },
-    )
-    envelope.disagreements = shadow_disagreements(
-        legacy_tier=tier,
-        legacy_score=evaluation.risk_score,
-        assessment=envelope,
-    )
-    return envelope
-
-
-def _durable_comparison_fields(finding: FindingSchema, evidence_type: str):
-    """Structured, previously collected values for the temporal engine.
-
-    Only explicit fields are supplied: display strings and source-reported
-    times are never parsed into a new value. The engine makes no scoring change.
-    """
-    kind = {
-        "DNS_A": "dns", "DNS_AAAA": "dns", "DNS_MX": "dns", "DNS_NS": "dns",
-        "RDAP_REGISTRATION": "rdap", "CERTIFICATE_OBSERVATION": "tls",
-        "IP_INFRASTRUCTURE": "infrastructure",
-        "WEBSITE_INSPECTION": "behavioral",
-    }.get(str(evidence_type).upper())
-    if kind is None:
-        return None, {}
-    facts = finding.facts
-    if kind == "dns":
-        values = {} if facts is None else {
-            "A": list(facts.a_records), "AAAA": list(facts.aaaa_records),
-            "MX": list(facts.mx_records), "NS": list(facts.ns_records),
-        }
-    elif kind == "rdap":
-        values = {} if facts is None else {"registrar": facts.registrar}
-    elif kind == "tls":
-        values = {} if facts is None else {
-            "fingerprint": facts.tls_fingerprint, "issuer": facts.tls_issuer,
-            "san": list(facts.tls_sans),
-        }
-    elif kind == "infrastructure":
-        values = {} if facts is None else {
-            "asn": facts.asn, "asn_org": facts.asn_org,
-            "country": facts.country, "network": facts.netblock,
-            "ips": list(facts.a_records),
-        }
-    else:
-        inspection = finding.inspection
-        payload = (
-            inspection.model_dump(mode="json")
-            if inspection is not None and hasattr(inspection, "model_dump") else {}
-        )
-        values = {
-            "form_categories": [
-                form.get("form_type") for form in payload.get("forms", [])
-                if form.get("form_type")
-            ],
-            "external_destinations": [
-                form.get("destination_domain") for form in payload.get("forms", [])
-                if form.get("destination_domain")
-            ],
-            "redirect_count": len(payload.get("redirects") or []),
-        }
-    return kind, {key: value for key, value in values.items() if value not in (None, "", [])}
-
-
-def _durable_records_from_findings(findings, *, organization_id, cap=20):
-    records: list[dict[str, Any]] = []
-    artifacts: list[dict[str, Any]] = []
-    for finding in findings:
-        for observation in finding.evidence_observations[:4]:
-            if len(records) >= cap:
-                break
-            record = observation.model_dump(mode="json")
-            record["tenant_id"] = str(organization_id)
-            kind, fields = _durable_comparison_fields(
-                finding, record.get("evidence_type") or ""
-            )
-            record["comparison_kind"] = kind
-            record["comparison_fields"] = fields
-            records.append(record)
-        if len(records) >= cap:
-            break
-        # Screenshots carry an opaque reference, never a filesystem path; their
-        # verified bytes are copied into durable storage below when available.
-        screenshots = (
-            finding.inspection.screenshots
-            if finding.inspection is not None
-            and hasattr(finding.inspection, "screenshots") else {}
-        )
-        for _kind, ref in list(screenshots.items())[:1]:
-            item = {
-                "artifact_id": str(getattr(ref, "path", "") or "")[:128],
-                "content_type": "image/png",
-                "purpose": "screenshot",
-                "status": "DURABLE_CANDIDATE",
-                "data_use_restrictions": [
-                    "NO_THREAT_VERDICT", "PASSIVE_OBSERVATION_ONLY",
-                ],
-            }
-            # Copy actual BrowserService bytes into the durable artifact sink.
-            # The path stays inside the authorized screenshot directory and is
-            # never exposed; bytes are accepted only with a matching digest.
-            path = (
-                browser_service.get_screenshot_path(getattr(ref, "path", "") or "")
-                if browser_service is not None else None
-            )
-            try:
-                if path is not None and path.is_file():
-                    screenshot_dir = Path(browser_service._config.screenshot_dir).resolve()
-                    path.resolve().relative_to(screenshot_dir)
-                    if path.stat().st_size > persistence_service.MAX_DURABLE_BYTES:
-                        item["status"] = "TOO_LARGE"
-                    else:
-                        raw = path.read_bytes()
-                        digest = hashlib.sha256(raw).hexdigest()
-                        expected = str(getattr(ref, "sha256", "") or "").strip().lower()
-                        if len(expected) == 64 and digest != expected:
-                            item["status"] = "DIGEST_MISMATCH"
-                        else:
-                            item["data"] = raw
-                            item["sha256"] = digest
-            except (OSError, ValueError):
-                item["status"] = "PROCESS_LOCAL_ONLY"
-            artifacts.append(item)
-    return records, artifacts[:2]
-
-
-def _durable_reference(registry, brand: str, organization_id):
-    if registry is None:
-        return None
-    try:
-        # Tenant-scoped selection guarantees the durable comparison records the
-        # exact version used by the visual analyzer, not another tenant's pick.
-        profile = registry.select(brand, str(organization_id))
-    except Exception:  # noqa: BLE001 - missing reference stays unavailable
-        return None
-    if profile is None or not getattr(profile, "permission", ""):
-        return None
-    if getattr(profile, "tenant_id", "") and str(profile.tenant_id) != str(organization_id):
-        return None
-    asset_hashes = dict(getattr(profile, "asset_hashes", {}) or {})
-    identity = {
-        "brand": profile.brand, "reference_id": profile.reference_id,
-        "version": profile.version,
-        "asset_hashes": dict(sorted(asset_hashes.items())),
-    }
-    fingerprint = hashlib.sha256(json.dumps(
-        identity, separators=(",", ":"), sort_keys=True, default=str
-    ).encode("utf-8")).hexdigest()
-    return {
-        **identity, "tenant_id": str(organization_id),
-        "source": getattr(profile, "source", ""),
-        "permission": profile.permission,
-        "fingerprint": fingerprint,
-    }
-
-
-def _durable_context(findings, *, operation: DownstreamOperation, tenant_id: str):
-    records = [
-        observation.model_dump(mode="json")
-        for finding in findings
-        for observation in finding.evidence_observations[:4]
-    ]
-    return persistence_service.permitted_durable_context(
-        records, operation=operation, tenant_id=tenant_id
-    )
-
-
-def _json_with_durable_context(payload: str, context: list[dict[str, Any]]) -> str:
-    """Add permitted historical evidence to a JSON export without re-scoring."""
-    if not context:
-        return payload
-    try:
-        document = json.loads(payload)
-        if not isinstance(document, dict):
-            return payload
-        document["durable_evidence_context"] = context[:20]
-        return json.dumps(
-            document, indent=2, sort_keys=True, ensure_ascii=False,
-            default=exporters._json_default,
-        )
-    except (TypeError, ValueError):
-        return payload
-
-
-def _external_ai_safe_finding(finding: dict[str, Any], *, tenant_id: str):
-    safe = persistence_service.external_ai_safe_finding(
-        finding, tenant_id=tenant_id
-    )
-    if safe is None:
-        return None
-    context = persistence_service.permitted_durable_context(
-        [finding], operation=DownstreamOperation.EXTERNAL_AI, tenant_id=tenant_id
-    )
-    if context:
-        safe["durable_evidence_context"] = context
-    return safe
-
-
 def apply_primary_classification(finding: FindingSchema) -> str:
     """Single policy point for the analyst-facing threat classification."""
     if finding.threat_assessment.assessment_version == "legacy":
@@ -1157,7 +532,6 @@ def _align_cluster_assessments(clusters: list[dict], findings: list[FindingSchem
 
 async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     manager = app.state.db
-    visual_config, reference_registry = _visual_settings()
     async with manager.session() as claim_db:
         await set_organization_context(claim_db, organization_id)
         claimed = await persistence_service.claim_scan(
@@ -1225,18 +599,8 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     enrichment_cache = EnrichmentCache(
         source_ttl_overrides={"rdap": 86400, "crt.sh": 604800}
     )
-    resolver = _build_progressive_resolver(
-        online=req.online_enrich,
-        cache=enrichment_cache,
-        eligibility=CollectionEligibility(
-            candidate_eligible=True,
-            website_inspection_enabled=bool(
-                req.inspect_websites and inspection_orchestrator is not None
-            ),
-        ),
-        budget=BudgetLedger(),
-        organization_id=str(organization_id),
-        investigation_id=str(scan_id),
+    resolver = DynamicResolver(
+        FIXTURE, online=req.online_enrich, cache=enrichment_cache
     )
     # CP9.1C-1: prioritize lexically relevant candidates before bounded
     # verification. Discovery priority is not a maliciousness score.
@@ -1258,21 +622,13 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     correlation_by_domain: dict[str, EvidenceCorrelationSchema] = {}
     discovery_candidates: list[DiscoveryCandidateSchema] = []
     discovery_candidates_total = 0
+    # Bounded, deterministic sample of hypotheses for follow-up verification.
     DISCOVERY_CANDIDATE_CAP = 250
     threat_intel_by_domain: dict[str, dict[str, Any] | None] = {}
-    planned_state: dict[str, dict[str, Any]] = {}
-    final_assessments: dict[str, dict[str, Any]] = {}
-    inspection_results: dict[str, InspectionResultSchema] = {}
-    ownership_suppressed = 0
-    independent_compromise_preserved = 0
 
-    # DIE-04/GAP-005: ONE tenant-scoped ownership snapshot for the whole scan.
-    async with manager.session() as ownership_db:
-        await set_organization_context(ownership_db, organization_id)
-        ownership_context = await load_ownership_context(
-            ownership_db, organization_id, (c.domain for c in candidates)
-        )
-
+    # CP9.1C-2: deterministic, budget-aware scheduling. One request equals one
+    # resolver call (the existing live cap of 8); offline fixture scans are not
+    # request-limited because they make no external calls.
     scheduler = VerificationScheduler(
         max_requests=VERIFICATION_REQUEST_CAP if req.online_enrich else None,
     )
@@ -1287,6 +643,7 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
             pct=int((i + 1) / len(candidates) * 100) if candidates else 100,
             processed=i + 1,
         )
+
         if c.domain.lower() not in planned_domains:
             verification = VerificationSchema.from_assessment(
                 budget_exhausted_assessment()
@@ -1304,6 +661,8 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 )
             continue
 
+        # Live enrichment performs blocking DNS/HTTP work. Run it in a worker
+        # thread so status polling and the UI remain responsive during a scan.
         facts, enrichment = await asyncio.to_thread(
             resolver.resolve, c.registrable, c.registrable
         )
@@ -1316,11 +675,18 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         assessment = assess_verification(
             req.brand, c, facts, enrichment=enrichment, threat_intel=threat_intel
         )
+        verification = VerificationSchema.from_assessment(assessment)
+
+        # Normalize provider output into provider-independent observations.
+        # No new network calls are made by this layer.
         observations = observations_from_enrichment(
             c.registrable, enrichment=enrichment, facts=facts,
-            threat_intel=threat_intel, scan_started_at=scan_started_at,
+            threat_intel=threat_intel,
+            scan_started_at=scan_started_at,
         )
         correlation = correlate_evidence(observations)
+        # Bound serialized evidence so finding payloads stay well under the
+        # 1 MiB JSONB limit; fingerprints give a deterministic sample.
         observations_by_domain[c.domain] = [
             EvidenceObservationSchema.from_observation(obs)
             for obs in sorted(correlation.observations, key=lambda item: item.fingerprint)[:20]
@@ -1333,109 +699,26 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         plan.counters.failures += sum(
             1 for obs in correlation.observations if obs.error_class
         )
-        planned_state[c.domain] = {
-            "candidate": c, "facts": facts, "enrichment": enrichment,
-            "finding": finding, "assessment": assessment,
-            "threat_intel": threat_intel,
-            "decision": ownership_context.decision_for(c.domain),
-        }
 
-    # DIE-04/GAP-002: inspect eligible candidates BEFORE the final finding
-    # decision. Inspection does not imply maliciousness and keeps all caps.
-    if req.inspect_websites and inspection_orchestrator is not None and planned_state:
-        await progress(step="inspecting websites", force=True)
-        try:
-            fixture_targets = (
-                load_inspection_fixture() if load_inspection_fixture is not None else None
-            )
-            # The integrated orchestrator accepts prioritized Finding objects
-            # and enforces live-address/SSRF eligibility and its own cap.
-            items = [
-                state["finding"]
-                for state in planned_state.values()
-                if state["finding"] is not None
-                # Controlled fixture mode, when available, restricts targets.
-                and (not fixture_targets or state["candidate"].domain in fixture_targets)
-            ]
-            inspection_results = await inspection_orchestrator.inspect_findings(
-                items, req.brand
-            )
-        except Exception:  # noqa: BLE001 - inspection failure must not kill scan
-            logger.exception("Inspection orchestration failed for scan %s", scan_id)
-            await progress(step="inspection failed", force=True)
-
-    for domain, state in planned_state.items():
-        c = state["candidate"]
-        insp = inspection_results.get(domain)
-        insp_payload = insp.model_dump() if insp is not None else None
-        if insp_payload:
-            # DIE-09C: inspection is an observation channel, not just an
-            # assessment input. Persist it so historical comparisons have a
-            # comparable, source-attributed observation kind.
-            inspected_observations = observations_from_enrichment(
-                c.registrable, inspection=insp.model_dump(mode="json"),
-                scan_started_at=scan_started_at,
-            )
-            observations_by_domain.setdefault(c.domain, []).extend(
-                EvidenceObservationSchema.from_observation(obs)
-                for obs in inspected_observations[:4]
-            )
-        assessment = assess_verification(
-            req.brand, c, state["facts"], enrichment=state["enrichment"],
-            threat_intel=state["threat_intel"], inspection=insp_payload,
-        )
-        verification = VerificationSchema.from_assessment(assessment)
-        final = assess_domain(
-            brand=req.brand, candidate=c, dns_facts=state["facts"],
-            inspection=insp_payload, threat_intel=state["threat_intel"],
-            dna=(
-                get_brand_dna(req.brand, state["finding"], req.scan_pass.value)
-                if state["finding"] is not None else None
-            ),
-        )
-        finding = state["finding"]
-        if finding is None:
-            finding = finding_from_evidence_assessment(
-                brand=req.brand, candidate=c, facts=state["facts"],
-                assessment=final,
-            )
-        compromise = _independent_compromise(final)
-        evidence_state = (
-            EvidenceState.INDEPENDENT_COMPROMISE if compromise
-            else EvidenceState.UNSUPPORTED_EXTERNAL_SELF_IMPERSONATION
-            if finding is not None else EvidenceState.NONE
-        )
-        adjustment = ownership_adjustment(state["decision"], evidence_state)
-        if compromise and adjustment.preserve_compromise:
-            independent_compromise_preserved += 1
-        if adjustment.suppress_self_impersonation and not adjustment.preserve_compromise:
-            ownership_suppressed += 1
-            discovery_candidates_total += 1
-            if len(discovery_candidates) < DISCOVERY_CANDIDATE_CAP:
-                discovery_candidates.append(
-                    DiscoveryCandidateSchema(
-                        domain=c.domain, ascii_form=c.ascii_form,
-                        registrable=c.registrable, technique=c.technique,
-                        rule=c.rule, importance=c.importance, weight=c.weight,
-                        provenance=dict(c.provenance_dict),
-                        verification=verification,
-                    )
-                )
-            continue
         if should_emit_finding(finding is not None, assessment):
             findings.append(finding)
-            verification_by_domain[domain] = verification
+            verification_by_domain[c.domain] = verification
             verification_by_domain.setdefault(c.registrable, verification)
-            final_assessments[domain] = final
             await progress(found=len(findings))
         else:
+            # Hypotheses and inconclusive candidates are preserved separately.
+            # They never carry a risk score or tier in the main findings list.
             discovery_candidates_total += 1
             if len(discovery_candidates) < DISCOVERY_CANDIDATE_CAP:
                 discovery_candidates.append(
                     DiscoveryCandidateSchema(
-                        domain=c.domain, ascii_form=c.ascii_form,
-                        registrable=c.registrable, technique=c.technique,
-                        rule=c.rule, importance=c.importance, weight=c.weight,
+                        domain=c.domain,
+                        ascii_form=c.ascii_form,
+                        registrable=c.registrable,
+                        technique=c.technique,
+                        rule=c.rule,
+                        importance=c.importance,
+                        weight=c.weight,
                         provenance=dict(c.provenance_dict),
                         verification=verification,
                     )
@@ -1459,25 +742,64 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
             m_domain = m.get("domain", "") if isinstance(m, dict) else str(m)
             domain_cluster_count[m_domain] = cluster_size
 
-    # Assessments were computed once above from completed evidence using the
-    # authoritative assess_domain path; do not recompute or double-count.
-    from dataclasses import replace
+    # Inspect websites if requested and a browser service is available.
+    inspection_results: dict[str, InspectionResultSchema] = {}
+    if req.inspect_websites and inspection_orchestrator is not None and ordered:
+        await progress(step="inspecting websites", force=True)
+        try:
+            inspection_results = await inspection_orchestrator.inspect_findings(
+                findings=ordered,
+                brand=req.brand,
+            )
+        except Exception:  # noqa: BLE001 - inspection failure must not kill scan
+            logger.exception("Inspection orchestration failed for scan %s", scan_id)
+            await progress(step="inspection failed", force=True)
+
+    # Evidence-aware final reassessment: call assess_domain() for findings
+    # that were inspected, using actual InspectionResultSchema observations.
+    # Findings without inspection keep their initial assessment.
+    final_assessments: dict[str, dict[str, Any]] = {}
+    if req.inspect_websites and inspection_results:
+        for f in ordered:
+            insp = inspection_results.get(f.candidate.domain)
+            if insp is None:
+                continue
+            assessment = assess_domain(
+                brand=req.brand,
+                candidate=f.candidate,
+                dns_facts=f.facts,
+                inspection=insp.model_dump(),
+                threat_intel=threat_intel_by_domain.get(f.candidate.domain),
+                dna=get_brand_dna(req.brand, f, req.scan_pass.value),
+                related_domains_count=domain_cluster_count.get(
+                    f.candidate.domain, 0
+                ),
+            )
+            final_assessments[f.candidate.domain] = assessment
+
+    # Re-sort findings by final scores (assessment-adjusted where available).
+    def _final_score(finding: FindingSchema) -> int:
+        return final_assessments.get(finding.candidate.domain, {}).get(
+            "risk_score", finding.score
+        )
 
     ordered_final = sorted(
-        findings,
+        ordered,
         key=lambda f: (
             TIER_ORDER.get(
                 final_assessments.get(f.candidate.domain, {}).get("severity", f.tier),
                 TIER_ORDER.get(f.tier, 3),
             ),
-            -int(
-                final_assessments.get(f.candidate.domain, {}).get(
-                    "risk_score", f.score
-                )
-            ),
+            -_final_score(f),
             f.candidate.registrable,
         ),
     )
+
+    # Recalculate aggregate impact from final assessment tiers/scores.
+    # Build updated Finding objects with final tiers so calculate_aggregate_impact
+    # reflects post-inspection tier distribution.
+    from dataclasses import replace
+
     final_findings = []
     for f in ordered_final:
         assessment = final_assessments.get(f.candidate.domain)
@@ -1565,9 +887,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
                 evidence_observations=observations_by_domain.get(f.candidate.domain, []),
                 evidence_correlation=correlation_by_domain.get(f.candidate.domain),
                 verification_budget=budget_snapshot,
-                visual_config=visual_config,
-                reference_registry=reference_registry,
-                reference_tenant_id=str(organization_id),
             )
         )
 
@@ -1582,14 +901,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         )
         tier = apply_primary_classification(finding)
         evidence_tier_counts[tier] = evidence_tier_counts.get(tier, 0) + 1
-        # DIE-10: shadow-only. Never feeds the tier above, the finding gates or
-        # the legacy score; disagreements are recorded, not promoted.
-        finding.unified_assessment = _shadow_assessment_for(
-            finding,
-            observations=observations_by_domain.get(finding.candidate.domain, []),
-            organization_id=str(organization_id),
-            investigation_id=str(scan_id),
-        )
 
     # CP9.1F: build geography after classification so map severity agrees with
     # the findings list and the final inspected tiers.
@@ -1623,105 +934,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         completed_at=datetime.now(timezone.utc),
     )
 
-    # DIE-09: durable evidence is additive. The assessment above is already
-    # final; no durable write or comparison changes tier, score or confidence.
-    durable_records, durable_artifacts = _durable_records_from_findings(
-        finding_schemas, organization_id=organization_id
-    )
-    try:
-        durable_outcome = await persistence_service.prepare_durable_evidence(
-            app.state.db,
-            organization_id=organization_id,
-            investigation_id=str(scan_id),
-            entity=req.brand,
-            records=durable_records,
-            artifacts=durable_artifacts,
-            reference=_durable_reference(
-                reference_registry, req.brand, organization_id
-            ),
-            tenant_id=str(organization_id),
-        )
-    except Exception:  # noqa: BLE001 - durable failure never fails a scan
-        logger.exception("Durable evidence write failed for scan %s", scan_id)
-        durable_outcome = persistence_service.DurableOutcome(
-            False, "durable_write_unavailable"
-        )
-    # Project the bounded durable outcome onto each finding so the existing
-    # investigation UI can show history without widening persistence contracts.
-    historical = HistoricalIntelligenceSchema(
-        status="available" if durable_outcome.available else "unavailable",
-        reason=durable_outcome.reason,
-        timeline=[
-            {
-                "time": getattr(durable_outcome.temporal, "proteus_first_observed_at", None),
-                "kind": "durable_observation",
-                "event": "observation persisted",
-                "source": "PROTEUS",
-            }
-        ] if durable_outcome.available else [],
-        change_summary=[durable_outcome.comparison] if durable_outcome.comparison else [],
-        reference_management=(
-            {
-                "status": "available",
-                "active_profile": {
-                    "profile_id": _durable_reference(
-                        reference_registry, req.brand, organization_id
-                    ).get("reference_id"),
-                    "version": _durable_reference(
-                        reference_registry, req.brand, organization_id
-                    ).get("version"),
-                },
-            }
-            if _durable_reference(reference_registry, req.brand, organization_id)
-            else {"status": "unavailable", "reason": "no approved reference profile"}
-        ),
-    )
-    for finding in finding_schemas:
-        finding.historical_intelligence = historical
-    logger.info(
-        "DIE-09 outcome for scan %s: %s (%s observations)",
-        scan_id, durable_outcome.reason, durable_outcome.accepted_observations,
-    )
-
-    # DIE-11: associations are derived ONLY from evidence already collected by
-    # this investigation. No expansion scan, no provider call, no budget change
-    # and no shadow-to-authoritative promotion. Failure stays additive.
-    relationship_records = [
-        observation for group in observations_by_domain.values()
-        for observation in group
-    ]
-    if not relationship_records:
-        relationship_records = [
-            observation for finding in finding_schemas
-            for observation in (finding.evidence_observations or [])
-        ]
-    try:
-        relationship_outcome = await persistence_service.run_relationship_observe(
-            app.state.db,
-            tenant_id=organization_id,
-            investigation_id=scan_id,
-            records=relationship_records,
-            context={"evaluated_at": datetime.now(timezone.utc).isoformat()},
-        )
-    except Exception:  # noqa: BLE001 - additive intelligence never fails a scan
-        logger.exception("Relationship integration failed for scan %s", scan_id)
-        relationship_outcome = {"available": False, "reason": "relationship_unavailable"}
-    logger.info(
-        "DIE-11 outcome for scan %s: %s (%s edges)",
-        scan_id, relationship_outcome.get("reason", "ok"),
-        relationship_outcome.get("edges_observed", 0),
-    )
-    results.relationship_associations = RelationshipAssociationSummary(
-        algorithm_version=str(relationship_outcome.get("algorithm_version") or ""),
-        enforcement="SHADOW_EXPERIMENTAL",
-        edges_observed=int(relationship_outcome.get("edges_observed") or 0),
-        associations=list(relationship_outcome.get("associations") or [])[:100],
-        excluded_evidence=list(relationship_outcome.get("excluded_evidence") or [])[:20],
-        persistence=(
-            "stored" if relationship_outcome.get("available") else "unavailable"
-        ),
-    )
-
     await progress(step="persisting results", pct=99, force=True)
     await persistence_service.persist_results(
         app.state.db,
@@ -1730,9 +942,6 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         worker_id=worker_id,
         results=results,
     )
-    # DIE-12 monitoring reuses these already-collected results for alert
-    # evaluation. Returning them is additive and changes no scan behaviour.
-    return results
 
 
 async def run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
@@ -1772,207 +981,6 @@ def _schedule_scan(scan_id: UUID, organization_id: UUID) -> None:
     )
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
-
-
-def _monitoring_type(module: str, name: str):
-    """Defensive access to parallel-authored DIE-12 components."""
-    try:
-        import importlib
-        return getattr(importlib.import_module(module), name)
-    except Exception:  # noqa: BLE001 - absent seam means explicitly unavailable
-        return None
-
-
-async def run_monitoring_target(
-    *,
-    manager,
-    tenant_id: UUID,
-    item_id: str,
-    activation,
-    context=None,
-) -> dict[str, Any]:
-    """Execute one explicitly activated monitoring target end to end.
-
-    No scheduler endpoint calls this and no background worker starts it. The
-    caller must supply an explicit activation context; without one the target
-    is denied and no collection occurs. The investigation engine is the same
-    function used by ``/api/scan``, and its already-collected observations are
-    the only input to alert evaluation.
-    """
-    summary: dict[str, Any] = {
-        "executed": False, "reason": "monitoring_target_denied",
-        "scan_id": None, "job_id": None, "alerts": [],
-    }
-    ctx = dict(context or {})
-    tenant = str(tenant_id)
-    verification = await persistence_service.verify_monitoring_target(
-        manager, tenant_id=tenant_id, item_id=item_id, activation=activation
-    )
-    if not verification.get("allowed"):
-        summary["reason"] = str(verification.get("reason") or "monitoring_target_denied")
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id, event_type="MONITORING_TARGET_DENIED",
-            category="operational", detail={"item_id": item_id, "reason": summary["reason"]},
-        )
-        return summary
-
-    item = dict(verification.get("item") or {})
-    entity = str(item.get("entity") or "")
-    if not entity:
-        summary["reason"] = "monitoring_target_has_no_entity"
-        return summary
-    components = persistence_service.monitoring_components(manager)
-    quotas = components.get("quotas")
-    quota_kind = _monitoring_type("core.monitoring.quotas", "QuotaKind")
-    if quotas is None or quota_kind is None:
-        summary["reason"] = "monitoring_quota_unavailable"
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id, event_type="QUOTA_UNAVAILABLE",
-            category="operational", detail={"item_id": item_id},
-        )
-        return summary
-    decision = quotas.reserve(tenant, quota_kind.SCHEDULED_DAY)
-    if not getattr(decision, "allowed", False):
-        summary["reason"] = "monitoring_quota_denied"
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id, event_type="BUDGET_EXHAUSTED",
-            category="operational",
-            detail={"item_id": item_id, "reason": getattr(decision, "reason", "")},
-        )
-        return summary
-
-    job = None
-    claimer = components.get("claimer")
-    store = components.get("store")
-    job_cls = _monitoring_type("core.monitoring.scheduler", "Job")
-    now = datetime.now(timezone.utc)
-    try:
-        if job_cls is not None and store is not None and claimer is not None:
-            job_id = "mj-" + hashlib.sha256(
-                f"{tenant}|{item_id}|{now.isoformat()}".encode("utf-8")
-            ).hexdigest()[:20]
-            job = job_cls(
-                job_id=job_id, tenant_id=tenant, item_id=item_id, target=entity,
-                schedule_id=str(item.get("schedule_id") or ""),
-                due_at=now,
-                policy_version=str(item.get("policy_version") or ""),
-            )
-            creator = getattr(store, "create_job", None)
-            if callable(creator):
-                created = creator(job)
-                if getattr(inspect, "isawaitable", None) and inspect.isawaitable(created):
-                    created = await created
-                if created:
-                    claim = claimer.claim()
-                    summary["job_id"] = getattr(claim, "job_id", None)
-            if summary["job_id"] is None:
-                job = None  # no durable job: never report a fabricated one
-    except Exception:  # noqa: BLE001 - durable job is additive to the investigation
-        logger.exception("Monitoring job creation failed for %s", item_id)
-        job = None
-        summary["job_id"] = None
-
-    user_raw = ctx.get("user_id")
-    try:
-        user_id = user_raw if isinstance(user_raw, UUID) else UUID(str(user_raw))
-    except (TypeError, ValueError):
-        summary["reason"] = "monitoring_actor_required"
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id, event_type="MONITORING_ACTOR_REQUIRED",
-            category="operational", detail={"item_id": item_id},
-        )
-        return summary
-
-    try:
-        async with manager.session() as db:
-            scan = await persistence_service.create_scan(
-                db,
-                organization_id=tenant_id,
-                created_by_user_id=user_id,
-                request=ScanRequest(
-                    brand=entity[:120], scan_pass=ScanPass.BASELINE,
-                    online_enrich=False, inspect_websites=False,
-                    allowlist=[entity[:253]],
-                ),
-            )
-            await db.commit()
-        summary["scan_id"] = str(scan.id)
-        results = await _run_scan_job(scan.id, tenant_id, WORKER_ID)
-    except Exception:  # noqa: BLE001 - failure is operational, never a threat alert
-        logger.exception("Monitoring investigation failed for %s", item_id)
-        summary["reason"] = "monitoring_investigation_failed"
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id, event_type="JOB_FAILURE",
-            category="operational", detail={"item_id": item_id},
-        )
-        return summary
-
-    # A second authorization/activation check at execution time: a target
-    # paused or revoked while the investigation ran cannot emit alerts.
-    recheck = await persistence_service.verify_monitoring_target(
-        manager, tenant_id=tenant_id, item_id=item_id, activation=activation
-    )
-    if not recheck.get("allowed"):
-        summary["reason"] = str(recheck.get("reason") or "monitoring_target_revoked")
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id, event_type="MONITORING_TARGET_REVOKED",
-            category="operational", detail={"item_id": item_id, "scan_id": summary["scan_id"]},
-        )
-        return summary
-
-    # Reuse the observations the investigation already collected. No provider
-    # call, second scan or cluster-size inference happens here.
-    current: list[dict[str, Any]] = []
-    for finding in getattr(results, "findings", []) or []:
-        for observation in getattr(finding, "evidence_observations", []) or []:
-            payload = (
-                observation.model_dump(mode="json")
-                if hasattr(observation, "model_dump") else dict(observation)
-            )
-            payload.setdefault("entity", entity)
-            current.append(payload)
-    associations = getattr(getattr(results, "relationship_associations", None), "associations", None)
-    for association in list(associations or [])[:20]:
-        record = dict(association) if isinstance(association, Mapping) else {}
-        record.setdefault("kind", "RELATIONSHIP")
-        record.setdefault("entity", entity)
-        current.append(record)
-    history = await persistence_service.entity_observation_history(
-        manager, organization_id=tenant_id, entity_type="domain", entity=entity, limit=20
-    )
-    previous = history.get("items") or []
-    evaluation = await persistence_service.evaluate_monitoring_alerts(
-        manager, tenant_id=tenant_id, item_id=item_id, entity=entity,
-        previous_observations=previous, current_observations=current,
-        context={
-            "tenant_id": tenant, "entity": entity, "entity_scope": item.get("scope") or "DOMAIN",
-            "observed_at": now.isoformat(), "item_id": item_id,
-            "scan_id": summary["scan_id"], "evidence_available": bool(current),
-        },
-    )
-    if not evaluation.get("available"):
-        summary["reason"] = str(evaluation.get("reason") or "alert_evaluation_unavailable")
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id, event_type="ALERT_EVALUATION_UNAVAILABLE",
-            category="operational", detail={"item_id": item_id},
-        )
-        return summary
-    summary["alerts"] = evaluation.get("alerts") or []
-    for alert in summary["alerts"]:
-        await persistence_service.record_monitoring_history(
-            manager, tenant_id=tenant_id,
-            event_type=str(alert.get("event_type") or "ALERT"), category="security",
-            detail={"item_id": item_id, "alert_id": alert.get("alert_id"),
-                    "scan_id": summary["scan_id"]},
-        )
-    if job is not None and claimer is not None:
-        try:
-            claimer.complete(job)
-        except Exception:  # noqa: BLE001 - job completion is best-effort
-            logger.debug("Monitoring job completion failed", exc_info=True)
-    summary["executed"] = True
-    summary["reason"] = "monitoring_executed"
-    return summary
 
 
 async def _cancel_background_tasks() -> None:
@@ -2086,15 +1094,8 @@ async def get_csv(scan_ctx=Depends(get_scan_context_query)):
 @app.get("/api/export/json")
 async def get_json(scan_ctx=Depends(get_scan_context_query)):
     results = await _completed_results(scan_ctx)
-    context = _durable_context(
-        results.findings, operation=DownstreamOperation.EXPORT,
-        tenant_id=str(scan_ctx.scan.organization_id),
-    )
     return Response(
-        _json_with_durable_context(
-            export_json(results.findings, results.brand, clusters=results.clusters),
-            context,
-        ),
+        export_json(results.findings, results.brand, clusters=results.clusters),
         media_type="application/json",
         headers={
             "Content-Disposition": f"attachment; filename=proteus_triage_{scan_ctx.scan.id}.json"
@@ -2142,72 +1143,30 @@ async def get_takedown(
                 return {"error": "No active hosting observed. Takedown not applicable."}
             # CP9.1E: use the persisted finding so reports carry the same
             # verification, provenance and assessment version as the API.
-            context = _durable_context(
-                [f], operation=DownstreamOperation.REPORT_GENERATION,
-                tenant_id=str(scan_ctx.scan.organization_id),
-            )
             return {
                 "report": generate_takedown_report(f, channel),
                 "misp": generate_misp_event(f),
-                "durable_evidence_context": context[:20],
             }
     raise HTTPException(status_code=404, detail="Domain not found in current scan")
 
 
 @app.get("/api/screenshot/{scan_id}/{reference_id}")
 async def get_screenshot(reference_id: str, scan_ctx=Depends(get_scan_context)):
-    """Retrieve an authorized screenshot by opaque reference.
+    """Retrieve a live-process screenshot by opaque reference.
 
-    The digest persisted with the investigation is the identity: the durable
-    artifact is resolved first by deterministic tenant-scoped content identity,
-    and the process-local path is only a fallback for legacy scans.
+    Persistence of screenshots is deferred (CP4 design §9): the reference must
+    belong to this scan, but resolution still depends on the current process.
     """
     results = await _completed_results(scan_ctx)
-    authorized_ref = next(
-        (
-            ref
-            for f in results.findings
-            if f.inspection
-            for _kind, ref in f.inspection.screenshots.items()
-            if getattr(ref, "path", "") == reference_id
-        ),
-        None,
+
+    authorized = any(
+        ref.path == reference_id
+        for f in results.findings
+        if f.inspection
+        for _kind, ref in f.inspection.screenshots.items()
     )
-    if authorized_ref is None:
+    if not authorized:
         raise HTTPException(status_code=404, detail="Screenshot not found")
-
-    tenant_id = str(scan_ctx.scan.organization_id)
-    digest = str(getattr(authorized_ref, "sha256", "") or "").strip().lower()
-    lookup_id = reference_id
-    if len(digest) == 64 and all(char in "0123456789abcdef" for char in digest):
-        try:
-            from core.artifacts.storage import artifact_id_for
-
-            lookup_id = str(artifact_id_for(tenant_id, digest))
-        except Exception:  # noqa: BLE001 - fall back to the opaque reference
-            lookup_id = reference_id
-    try:
-        durable = await persistence_service.get_historical_artifact(
-            app.state.db,
-            organization_id=scan_ctx.scan.organization_id,
-            artifact_id=lookup_id,
-            tenant_id=tenant_id,
-        )
-        if durable.get("available") and durable.get("content_base64"):
-            content = base64.b64decode(durable["content_base64"])
-            metadata = durable.get("metadata") or {}
-            stored_digest = str(metadata.get("sha256") or "").lower()
-            if (
-                hashlib.sha256(content).hexdigest() == digest
-                and (not stored_digest or stored_digest == digest)
-            ):
-                return Response(
-                    content=content,
-                    media_type=str(durable.get("content_type") or "image/png"),
-                    headers={"Cache-Control": "private, no-store"},
-                )
-    except Exception:  # noqa: BLE001 - fall back to process-local path
-        logger.debug("Durable screenshot retrieval unavailable", exc_info=True)
 
     if browser_service is None:
         raise HTTPException(status_code=503, detail="Inspection service unavailable")
@@ -2223,9 +1182,6 @@ async def get_screenshot(reference_id: str, scan_ctx=Depends(get_scan_context)):
         raise HTTPException(
             status_code=403, detail="Screenshot path outside authorized directory"
         )
-    # A process-local fallback must still be the bytes named by the scan.
-    if hashlib.sha256(file_path.read_bytes()).hexdigest() != digest:
-        raise HTTPException(status_code=404, detail="Screenshot digest mismatch")
 
     return FileResponse(
         path=str(file_path),
@@ -2289,35 +1245,10 @@ async def inspect_url(
     # Do not hold a database transaction open across external network I/O.
     await tenant.db.rollback()
 
-    # Share the scan's collection-level decision and infrastructure projection:
-    # the same resolver/policy/budget construction drives both paths. Website
-    # inspection stays on its existing browser path; no visual intelligence.
-    url_resolver = _build_progressive_resolver(
-        online=True,
-        cache=EnrichmentCache(source_ttl_overrides={"rdap": 86400, "crt.sh": 604800}),
-        eligibility=CollectionEligibility(
-            candidate_eligible=True,
-            website_inspection_enabled=browser_service is not None,
-        ),
-        budget=BudgetLedger(),
-        organization_id=str(organization_id),
-        investigation_id=None,
-    )
-    evaluation_kwargs: dict[str, Any] = {
-        "browser_service": browser_service, "resolver": url_resolver
-    }
-    # Keep injected/test evaluators that predate the progressive resolver
-    # seam working without weakening the production call path.
     try:
-        params = inspect.signature(evaluate_url_risk).parameters
-        if "resolver" not in params and not any(
-            p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
-        ):
-            evaluation_kwargs.pop("resolver")
-    except (TypeError, ValueError):
-        pass
-    try:
-        evaluation = await evaluate_url_risk(req.url, req.brand, **evaluation_kwargs)
+        evaluation = await evaluate_url_risk(
+            req.url, req.brand, browser_service=browser_service
+        )
     except UrlRiskError as exc:
         try:
             async with manager.session() as db:
@@ -2334,16 +1265,6 @@ async def inspect_url(
         except Exception:  # noqa: BLE001 - preserve the 422 response
             logger.exception("Could not persist failed URL inspection")
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-    # DIE-10: derive canonical observations once from the evidence already
-    # collected by evaluate_url_risk; the shadow engine adds no collection and
-    # the same records are reused by the durable pipeline below.
-    durable_records = observations_from_url_evaluation(
-        evaluation, tenant_id=str(organization_id)
-    )
-    evaluation.unified_assessment = _shadow_assessment_for_url(
-        evaluation, durable_records, organization_id=str(organization_id)
-    )
 
     try:
         async with manager.session() as db:
@@ -2382,80 +1303,6 @@ async def inspect_url(
             status_code=500, detail="URL evaluation could not be saved"
         ) from None
 
-    # DIE-09: URL inspections use the same durable pipeline. The investigation
-    # id is the persisted inspection id, so history and comparison stay scoped.
-    # DIE-10: durable_records were derived above for the shadow projection too.
-    for record in durable_records:
-        evidence_type = str(record.get("evidence_type") or "").upper()
-        kind, fields = None, {}
-        if evidence_type == "RDAP_REGISTRATION":
-            kind = "rdap"
-            fields = {"registrar": evaluation.registration.registrar}
-        elif evidence_type == "CERTIFICATE_OBSERVATION":
-            kind = "tls"
-            fields = {
-                "fingerprint": evaluation.infrastructure.tls_fingerprint,
-                "issuer": evaluation.infrastructure.tls_issuer,
-                "san": list(
-                    getattr(evaluation.infrastructure, "tls_sans", None)
-                    or getattr(evaluation.infrastructure, "san_list", None)
-                    or []
-                ),
-            }
-        elif evidence_type == "WEBSITE_INSPECTION":
-            kind = "behavioral"
-            fields = {
-                "form_categories": [
-                    form.form_type for form in evaluation.inspection.forms
-                    if form.form_type
-                ],
-                "redirect_count": len(evaluation.inspection.redirects or []),
-            }
-        record["comparison_kind"] = kind
-        record["comparison_fields"] = {
-            key: value for key, value in fields.items()
-            if value not in (None, "", [])
-        }
-    try:
-        durable_outcome = await persistence_service.prepare_durable_evidence(
-            manager,
-            organization_id=organization_id,
-            investigation_id=str(row.id),
-            entity=evaluation.hostname,
-            records=durable_records,
-            tenant_id=str(organization_id),
-        )
-    except Exception:  # noqa: BLE001 - durable failure never fails a URL result
-        logger.exception("Durable evidence write failed for inspection %s", row.id)
-        durable_outcome = persistence_service.DurableOutcome(
-            False, "durable_write_unavailable"
-        )
-    evaluation.durable_evidence = DurableEvidenceStatusSchema(
-        **durable_outcome.to_dict()
-    )
-
-    # DIE-11: URL investigations reuse the same normalized observations; there
-    # is no second collection, no expansion crawl and no budget change.
-    try:
-        relationship_outcome = await persistence_service.run_relationship_observe(
-            manager,
-            tenant_id=organization_id,
-            investigation_id=row.id,
-            records=durable_records,
-            context={"evaluated_at": datetime.now(timezone.utc).isoformat()},
-        )
-        evaluation.relationship_associations = RelationshipAssociationSummary(
-            algorithm_version=str(relationship_outcome.get("algorithm_version") or ""),
-            edges_observed=int(relationship_outcome.get("edges_observed") or 0),
-            associations=list(relationship_outcome.get("associations") or [])[:100],
-            excluded_evidence=list(relationship_outcome.get("excluded_evidence") or [])[:20],
-            persistence=(
-                "stored" if relationship_outcome.get("available") else "unavailable"
-            ),
-        )
-    except Exception:  # noqa: BLE001 - additive, never fails a URL result
-        logger.exception("Relationship integration failed for URL %s", row.id)
-
     try:
         await persistence_service.cleanup_url_inspections(
             manager, PERSISTENCE_SETTINGS
@@ -2481,13 +1328,7 @@ async def ai_explain_domain(
         key=f"ai:explain:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
         response=response,
     )
-    # DIE-10 boundary: a caller-supplied unified assessment is never evidence.
-    # Strip it before any processing; only a server-generated envelope read
-    # from an authorized persisted scan may reach the AI context builder.
-    finding = dict(req.finding) if isinstance(req.finding, dict) else req.finding
-    if isinstance(finding, dict):
-        finding.pop("unified_assessment", None)
-    server_unified_assessment = None
+    finding = req.finding
     provenance = unverified_provenance()
     if req.scan_id is not None:
         tenant = getattr(ledger, "tenant", None)
@@ -2512,13 +1353,6 @@ async def ai_explain_domain(
             raise HTTPException(status_code=404, detail="Finding not found")
         persisted = matches[0]
         finding = persisted.model_dump(mode="json")
-        # Server-generated only; the submitted copy was stripped above.
-        # Test doubles and legacy rows may predate this additive field.
-        persisted_envelope = getattr(persisted, "unified_assessment", None)
-        if hasattr(persisted_envelope, "model_dump"):
-            server_unified_assessment = persisted_envelope.model_dump(mode="json")
-        elif isinstance(persisted_envelope, dict):
-            server_unified_assessment = dict(persisted_envelope)
         inspection = finding.get("inspection") or {}
         inspection_ok = (
             True if not scan_ctx.scan.inspect_websites
@@ -2536,34 +1370,6 @@ async def ai_explain_domain(
             inspection_ok=inspection_ok,
             observed_at=(finding.get("facts") or {}).get("observed_at"),
         )
-    # DIE-11: only server-generated relationship explanations from authorized
-    # persisted edges may reach the prompt. Caller-supplied relationship data is
-    # never accepted, and no additional provider/AI call is made here.
-    relationship_explanations: list[dict[str, Any]] = []
-    _ai_tenant = getattr(ledger, "tenant", None)
-    _ai_org = getattr(_ai_tenant, "organization_id", None)
-    if req.scan_id is not None and _ai_tenant is not None and _ai_org is not None:
-        try:
-            relationship_explanations = (
-                await persistence_service.relationship_explanations_for_entity(
-                    _ai_tenant.db,
-                    tenant_id=_ai_org,
-                    entity=req.domain,
-                )
-            )
-        except Exception:  # noqa: BLE001 - relationship context is additive
-            logger.exception("Relationship explanation read failed")
-            relationship_explanations = []
-    safe_finding = _external_ai_safe_finding(
-        finding, tenant_id=str(getattr(ledger, "organization_id", "") or "")
-    )
-    if safe_finding is None:
-        # No permitted evidence may be forwarded, so no provider call is made
-        # and no external AI quota is consumed.
-        raise HTTPException(
-            status_code=422, detail="Finding has no externally shareable evidence"
-        )
-    finding = safe_finding
     try:
         return await explain_domain(
             client_key=_client_key(request),
@@ -2573,8 +1379,6 @@ async def ai_explain_domain(
             history=[item.model_dump() for item in req.history],
             ledger=ledger,
             trusted_provenance=provenance,
-            unified_assessment=server_unified_assessment,
-            relationship_explanations=relationship_explanations,
         )
     except IdempotencyConflict as exc:
         raise HTTPException(status_code=409, detail=exc.detail) from None

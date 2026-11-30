@@ -40,7 +40,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from playwright.async_api import (
@@ -63,7 +63,6 @@ from .network import (
     validate_url_scheme,
 )
 
-from core.identity import ValidationStatus, parse_domain_identity
 from core.schemas import (
     FormEvidenceSchema,
     FormFieldSchema,
@@ -167,7 +166,6 @@ async def _intercept_request(
     *,
     blocked_redirects: list[dict[str, Any]],
     navigation_history: list[str],
-    fixture_origin: tuple[str, str] | None = None,
 ) -> None:
     """Validate one intercepted request and resolve it explicitly.
 
@@ -189,8 +187,7 @@ async def _intercept_request(
     to_url = ""
     try:
         to_url = route.request.url
-        if fixture_origin is None or not _same_origin(to_url, fixture_origin):
-            is_redirect_destination_allowed(to_url)
+        is_redirect_destination_allowed(to_url)
     except NavigationBlocked:
         if not any(
             entry.get("to_url") == to_url and entry.get("reason") == "ssrf_blocked"
@@ -268,340 +265,6 @@ async def _meta_refresh_target_from_response(
 class InspectionError(RuntimeError):
     """Raised when an inspection fails for reasons other than a blocked
     destination (e.g. navigation timeout, browser crash)."""
-
-
-class NavigationTimeout(InspectionError):
-    """Navigation exceeded the configured timeout. Inconclusive, not inactive."""
-
-
-class ConnectionFailure(InspectionError):
-    """The browser could not connect. Inconclusive, not nonexistent."""
-
-
-class BrowserFailure(InspectionError):
-    """The browser service itself failed to initialize or execute an inspection."""
-
-
-class FixturePolicyError(NavigationBlocked):
-    """A controlled inspection fixture was requested in a forbidden context."""
-
-
-@dataclass(frozen=True)
-class InspectionObservation(NavigationResult):
-    """Navigation result with the main-document HTTP response preserved.
-
-    The extra fields are additive: existing ``navigation_result_to_schema``
-    consumers continue to see an ordinary ``NavigationResult``.
-    """
-
-    http_status: int | None = None
-    main_response_url: str | None = None
-
-
-_INSPECTION_FIXTURE_ENV = "PROTEUS_INSPECTION_FIXTURE"
-
-
-def _fixture_origin(url: str) -> tuple[str, str]:
-    parts = urlsplit(url)
-    return parts.scheme.lower(), parts.netloc.lower()
-
-
-def _same_origin(url: str, origin: tuple[str, str]) -> bool:
-    return _fixture_origin(url) == origin
-
-
-def _append_bounded(items: list[Any], value: Any, cap: int) -> None:
-    """Record one passive observation without letting a page fill memory."""
-    if len(items) < cap:
-        items.append(value)
-
-
-def _host_matches(host: str, domain: str) -> bool:
-    host = host.lower().rstrip(".")
-    domain = domain.lower().rstrip(".")
-    return bool(host and domain and (host == domain or host.endswith("." + domain)))
-
-
-# Recognized third-party roles are names only: recognition never implies
-# legitimacy, safety, ownership or a maliciousness verdict.
-_IDP_DOMAINS: tuple[str, ...] = (
-    "accounts.google.com", "login.microsoftonline.com", "sts.windows.net",
-    "login.live.com", "auth0.com", "okta.com", "idp.apple.net",
-    "appleid.apple.com", "github.com", "gitlab.com",
-)
-_PAYMENT_DOMAINS: tuple[str, ...] = (
-    "stripe.com", "checkout.stripe.com", "paypal.com", "braintreegateway.com",
-    "adyen.com", "squareup.com", "klarna.com", "worldpay.com",
-)
-_SSO_ACTION_MARKERS: tuple[str, ...] = (
-    "sso", "oauth", "saml", "openid", "signin", "sign-in", "login",
-)
-
-
-def _classify_form_semantics(form: dict[str, Any]) -> tuple[str, str, str]:
-    """Controlled, local-only form classification.
-
-    Returns ``(legacy_form_type, semantic_type, basis)``. Inputs are field
-    names/types/autocomplete hints and the action URL; field *values* are
-    never read. Ambiguous forms stay ``unknown`` rather than being promoted
-    to login or payment evidence.
-    """
-    fields = form.get("fields") if isinstance(form.get("fields"), list) else []
-    names: list[str] = []
-    types: list[str] = []
-    hints: list[str] = []
-    for field in fields:
-        if not isinstance(field, dict):
-            continue
-        names.append(str(field.get("name") or "").lower())
-        types.append(str(field.get("type") or "").lower())
-        hints.append(str(field.get("autocomplete") or "").lower())
-        hints.append(str(field.get("placeholder") or "").lower())
-
-    joined_names = " ".join(names)
-    joined_hints = " ".join(hints)
-    action = str(form.get("action") or "").lower()
-
-    has_password = "password" in types or any(
-        "pass" in name or "secret" in name for name in names
-    ) or "current-password" in joined_hints or "new-password" in joined_hints
-    has_email = "email" in types or any("email" in name for name in names) or "email" in joined_hints
-    has_username = any(
-        "user" in name or "login" in name or name == "uname" for name in names
-    ) or "username" in joined_hints
-    has_card = any(
-        marker in joined_names or marker in joined_hints
-        for marker in ("card", "cc_", "cvv", "cvc", "expir", "pan", "iban", "cardnumber")
-    )
-    has_auth_code = any(
-        marker in joined_names or marker in joined_hints
-        for marker in ("otp", "verification_code", "verify_code", "auth_code", "confirm_code", "two_factor", "2fa")
-    )
-    has_recovery = any(
-        marker in joined_names or marker in action
-        for marker in ("reset", "recover", "forgot", "password-reset", "reset-password")
-    )
-    has_confirm_password = any(
-        marker in joined_names
-        for marker in ("confirm", "repeat", "password2", "password_2")
-    )
-    has_terms = "terms" in joined_names or "consent" in joined_names
-    has_name_fields = any(
-        marker in joined_names
-        for marker in ("firstname", "lastname", "fullname", "first_name", "last_name", "full_name")
-    ) or "name" in names
-    registration_action = any(
-        marker in action for marker in ("register", "signup", "sign_up", "create-account")
-    )
-    looks_like_registration = (
-        has_confirm_password or has_terms
-        or (has_name_fields and (has_password or has_email))
-        or registration_action
-    )
-    has_search = "search" in types or any(
-        name in {"q", "query", "search", "searchterm", "search_term"} or "search" in name
-        for name in names
-    )
-    has_newsletter = any(
-        marker in joined_names or marker in action
-        for marker in ("newsletter", "subscribe", "mailing_list", "mailing-list")
-    )
-    has_verify = any(marker in joined_names for marker in ("verify", "confirm"))
-
-    if has_card:
-        return "payment", "payment", "fields"
-    if has_auth_code:
-        return "otp", "auth_code", "fields"
-    if has_recovery:
-        return "unknown", "recovery", "fields"
-    if has_password and looks_like_registration:
-        return "registration", "registration", "fields"
-    if has_password and (has_email or has_username):
-        return "login", "login", "fields"
-    if has_password:
-        return "unknown", "password", "fields"
-    if has_email or has_username:
-        if has_newsletter:
-            return "unknown", "newsletter", "fields"
-        return "unknown", "username_email", "fields"
-    if has_search:
-        return "unknown", "search", "fields"
-    if has_newsletter:
-        return "unknown", "newsletter", "fields"
-    if has_verify:
-        return "verification", "auth_code", "fields"
-    if fields:
-        return "unknown", "other", "fields"
-    return "unknown", "unknown", "none"
-
-
-def _annotate_form_destinations(
-    forms: list[dict[str, Any]],
-    page_url: str,
-    approved_domains: Iterable[str] = (),
-) -> None:
-    """Describe a form destination without submitting it or entering data."""
-    try:
-        page_parts = urlsplit(page_url)
-        page_origin = (page_parts.scheme.lower(), page_parts.netloc.lower())
-    except ValueError:
-        page_origin = ("", "")
-    approved = tuple(
-        str(domain).lower().rstrip(".") for domain in approved_domains if domain
-    )
-    for form in forms:
-        if not isinstance(form, dict):
-            continue
-        legacy_type, semantic_type, basis = _classify_form_semantics(form)
-        form["form_type"] = legacy_type
-        form["semantic_type"] = semantic_type
-        form["classification_basis"] = basis
-
-        action = form.get("action")
-        resolved: str | None = None
-        destination_host = ""
-        relationship = "unknown"
-        origin_relationship = "unknown"
-        reference_relationship = "unknown"
-        recognized_role = "unknown"
-        outcome = "unavailable"
-        if isinstance(action, str) and action.strip() and not action.lower().startswith("javascript:"):
-            try:
-                resolved = urljoin(page_url, action)
-                parts = urlsplit(resolved)
-                destination_host = (parts.hostname or "").lower()
-                if parts.scheme.lower() in {"http", "https"} and destination_host:
-                    outcome = "observed"
-                    origin_relationship = (
-                        "same_origin"
-                        if (parts.scheme.lower(), parts.netloc.lower()) == page_origin
-                        else "cross_origin"
-                    )
-                    relationship = origin_relationship
-                    if any(_host_matches(destination_host, domain) for domain in approved):
-                        reference_relationship = "approved"
-                    elif origin_relationship == "same_origin":
-                        reference_relationship = "same_origin"
-                    elif any(_host_matches(destination_host, domain) for domain in _IDP_DOMAINS):
-                        recognized_role = "identity_provider"
-                        reference_relationship = "recognized_third_party"
-                    elif any(_host_matches(destination_host, domain) for domain in _PAYMENT_DOMAINS):
-                        recognized_role = "payment"
-                        reference_relationship = "recognized_third_party"
-                    elif any(marker in action.lower() for marker in _SSO_ACTION_MARKERS):
-                        recognized_role = "sso"
-            except ValueError:
-                resolved = None
-                destination_host = ""
-        form["destination_domain"] = destination_host or None
-        form["external_destination"] = origin_relationship == "cross_origin"
-        form["destination"] = {
-            "action": action if isinstance(action, str) else None,
-            "method": str(form.get("method") or "get").lower(),
-            "resolved_url": resolved,
-            "destination_domain": destination_host or None,
-            "canonical_domain": destination_host or None,
-            "origin_relationship": origin_relationship,
-            "reference_relationship": reference_relationship,
-            "relationship": relationship,
-            "recognized_role": recognized_role,
-            "outcome": outcome,
-        }
-
-
-def _image_format_and_dimensions(data: bytes) -> tuple[str, int | None, int | None]:
-    """Bounded local sniffing of a favicon's format and dimensions."""
-    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
-        return "png", int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
-    if data.startswith((b"GIF87a", b"GIF89a")) and len(data) >= 10:
-        return "gif", int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
-    if data.startswith(b"\xff\xd8\xff"):
-        return "jpeg", None, None
-    if len(data) >= 8 and data[:4] == b"\x00\x00\x01\x00":
-        width = data[6] or 256
-        height = data[7] or 256
-        return "ico", width, height
-    stripped = data[:512].lstrip().lower()
-    if stripped.startswith(b"<svg") or stripped.startswith(b"<?xml"):
-        return "svg", None, None
-    return "unknown", None, None
-
-
-def _production_environment() -> bool:
-    return os.environ.get("PROTEUS_ENV", "development").strip().lower() == "production"
-
-
-def load_inspection_fixture(
-    *, enabled: bool | None = None, path: str | os.PathLike[str] | None = None
-) -> dict[str, str]:
-    """Load a strictly test-only domain -> local-URL fixture mapping.
-
-    Environment-based loading requires BOTH ``PROTEUS_INSPECTION_FIXTURE``
-    and ``PROTEUS_INSPECTION_FIXTURE_ENABLED=1``, and is rejected when
-    ``PROTEUS_ENV`` is production or staging. Controlled tests may instead
-    inject ``path=...`` directly (dependency injection) without relying on a
-    process-wide environment exemption. Only exact canonical domains and
-    loopback URLs are accepted; arbitrary SSRF access remains blocked.
-    """
-    raw = str(path).strip() if path is not None else os.environ.get(_INSPECTION_FIXTURE_ENV, "").strip()
-    if not raw:
-        return {}
-    if enabled is False:
-        return {}
-    if path is None:
-        flag = os.environ.get("PROTEUS_INSPECTION_FIXTURE_ENABLED", "").strip().lower()
-        if flag not in {"1", "true", "yes", "on"}:
-            raise FixturePolicyError(
-                "Inspection fixtures require explicit test-run authorization", raw
-            )
-    environment = os.environ.get("PROTEUS_ENV", "development").strip().lower()
-    if environment in {"production", "staging"}:
-        raise FixturePolicyError(
-            f"Inspection fixtures are not allowed in {environment}", raw
-        )
-    try:
-        data = json.loads(Path(raw).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise FixturePolicyError(f"Unreadable inspection fixture mapping: {exc}", raw) from exc
-    if not isinstance(data, dict):
-        raise FixturePolicyError("Inspection fixture mapping must be a JSON object", raw)
-
-    mapping: dict[str, str] = {}
-    for domain, url in data.items():
-        if not isinstance(domain, str) or not isinstance(url, str):
-            raise FixturePolicyError(
-                "Inspection fixture mapping must contain string domain/URL pairs", raw
-            )
-        identity = parse_domain_identity(domain)
-        if (
-            identity.validation is not ValidationStatus.VALID
-            or not identity.registrable_domain
-            or identity.canonical_hostname != domain.lower().rstrip(".")
-        ):
-            raise FixturePolicyError(
-                f"Inspection fixture domain {domain!r} is not a canonical domain", raw
-            )
-        parts = urlsplit(url)
-        host = (parts.hostname or "").lower()
-        if (
-            parts.scheme.lower() not in {"http", "https"}
-            or host not in {"localhost", "127.0.0.1", "::1"}
-            or parts.username is not None
-            or parts.password is not None
-        ):
-            raise FixturePolicyError(
-                f"Inspection fixture URL for {domain!r} must be a local http(s) URL", raw
-            )
-        mapping[identity.canonical_hostname] = url
-    return mapping
-
-
-def _looks_like_connection_failure(exc: Exception) -> bool:
-    message = str(exc).lower()
-    return any(
-        marker in message
-        for marker in ("net::err_", "econnrefused", "connection refused", "connection reset")
-    )
 
 
 class BrowserService:
@@ -684,7 +347,7 @@ class BrowserService:
             self._started = True
         except Exception as exc:  # noqa: BLE001 - surface as domain error
             await self._close_browser_only()
-            raise BrowserFailure(f"Failed to initialize browser: {exc}") from exc
+            raise InspectionError(f"Failed to initialize browser: {exc}") from exc
 
     async def stop(self) -> None:
         """Close all contexts and shut down the browser process."""
@@ -934,15 +597,14 @@ class BrowserService:
                 error=str(exc),
             )
 
-    async def _extract_forms(
-        self, page: Page, approved_domains: Sequence[str] = ()
-    ) -> EvidenceItem:
+    async def _extract_forms(self, page: Page) -> EvidenceItem:
         """Detect forms in the actual DOM, including dynamically rendered ones.
 
         Inspects live DOM elements (not HTML source), records field types and
         relevant attributes, never submits forms or enters credentials, and
-        describes action destinations without interacting with them. Semantic
-        classification is applied locally in Python from field metadata only.
+        records external action destinations without interacting with them.
+        Classifies each form as login, registration, payment, otp, verification,
+        or unknown based on field names and types.
         """
         start = time.time()
         try:
@@ -1049,7 +711,6 @@ class BrowserService:
                 timeout=self._config.extraction_timeout,
             )
             if isinstance(forms, list):
-                _annotate_form_destinations(forms, page.url, approved_domains)
                 if forms:
                     return EvidenceItem(
                         source="DOM",
@@ -1181,314 +842,6 @@ class BrowserService:
                 error=str(exc),
             )
 
-    async def _extract_links(self, page: Page) -> EvidenceItem:
-        """Record passive link observations; never navigates to a link."""
-        start = time.time()
-        try:
-            links = await asyncio.wait_for(
-                page.evaluate(
-                    """
-                    () => Array.from(document.querySelectorAll('a[href]'), a => {
-                        const href = a.getAttribute('href') || '';
-                        let resolved = null;
-                        try { resolved = new URL(href, window.location.href).href; }
-                        catch (e) { resolved = null; }
-                        return {
-                            href,
-                            resolved_url: resolved,
-                            text: (a.innerText || a.textContent || '').trim().slice(0, 256),
-                            rel: a.getAttribute('rel') || null,
-                        };
-                    })
-                    """
-                ),
-                timeout=self._config.extraction_timeout,
-            )
-            if isinstance(links, list):
-                bounded = [
-                    link for link in links[: self._config.max_link_observations]
-                    if isinstance(link, dict)
-                ]
-                return EvidenceItem(
-                    source="DOM",
-                    timestamp=start,
-                    status=(
-                        EvidenceStatus.OBSERVED if bounded else EvidenceStatus.NOT_FOUND
-                    ),
-                    value=bounded,
-                )
-            return EvidenceItem(
-                source="DOM", timestamp=start, status=EvidenceStatus.FAILED,
-                value=None, error="Unexpected link data structure",
-            )
-        except Exception as exc:  # noqa: BLE001
-            return EvidenceItem(
-                source="DOM", timestamp=start, status=EvidenceStatus.FAILED,
-                value=None, error=str(exc),
-            )
-
-    async def _extract_html(self, page: Page) -> EvidenceItem:
-        """Capture a bounded HTML view for local visual feature extraction."""
-        start = time.time()
-        try:
-            html = await asyncio.wait_for(
-                page.evaluate("() => document.documentElement ? document.documentElement.outerHTML : ''"),
-                timeout=self._config.extraction_timeout,
-            )
-            if isinstance(html, str) and html:
-                encoded = html.encode("utf-8")[: self._config.html_capture_bytes]
-                return EvidenceItem(
-                    source="DOM", timestamp=start, status=EvidenceStatus.OBSERVED,
-                    value=encoded.decode("utf-8", "ignore"),
-                )
-            return EvidenceItem(
-                source="DOM", timestamp=start, status=EvidenceStatus.NOT_FOUND, value=""
-            )
-        except Exception as exc:  # noqa: BLE001
-            return EvidenceItem(
-                source="DOM", timestamp=start, status=EvidenceStatus.FAILED,
-                value=None, error=str(exc),
-            )
-
-    async def _wait_for_render_stability(self, page: Page) -> EvidenceItem:
-        """Bounded render-completeness policy; never waits for network idle.
-
-        A short, fixed budget waits for the load event, then samples a cheap
-        DOM signature until two consecutive samples agree or the budget is
-        spent. Timeout is recorded as ``partial``: it never claims that a
-        page failed to load or that a site is inactive.
-        """
-        start = time.time()
-
-        try:
-            budget = max(0.0, self._config.render_stability_budget_ms / 1000.0)
-            deadline = start + budget
-            try:
-                await asyncio.wait_for(
-                    page.wait_for_load_state("load"),
-                    timeout=max(0.001, min(budget, self._config.navigation_timeout)),
-                )
-                load_state = "load"
-            except Exception:  # noqa: BLE001 - bounded, inconclusive
-                load_state = "bounded_wait"
-
-            samples: list[str] = []
-            required = max(1, self._config.render_stability_samples)
-            for _ in range(required):
-                remaining = deadline - time.time()
-                if remaining <= 0:
-                    break
-                try:
-                    snapshot = await asyncio.wait_for(
-                        page.evaluate(
-                            """() => ({
-                                readyState: document.readyState,
-                                title: document.title || '',
-                                textLength: document.body ? document.body.innerText.length : 0,
-                                forms: document.querySelectorAll('form').length
-                            })"""
-                        ),
-                        timeout=min(remaining, 1.0),
-                    )
-                    samples.append(json.dumps(snapshot, sort_keys=True, default=str))
-                except Exception:  # noqa: BLE001
-                    samples.append("unavailable")
-                if len(samples) < required:
-                    await asyncio.sleep(
-                        min(
-                            self._config.render_stability_interval_ms / 1000.0,
-                            max(0.0, deadline - time.time()),
-                        )
-                    )
-            stable = len(samples) >= required and len(set(samples)) == 1
-            value = {
-                "load_state": load_state,
-                "samples": len(samples),
-                "stable": stable,
-                "policy": "time_bounded_dom_signature",
-                "budget_ms": self._config.render_stability_budget_ms,
-            }
-            return EvidenceItem(
-                source="browser event", timestamp=start,
-                status=EvidenceStatus.OBSERVED, value=value,
-            )
-        except Exception as exc:  # noqa: BLE001
-            return EvidenceItem(
-                source="browser event", timestamp=start, status=EvidenceStatus.FAILED,
-                value=None, error=str(exc),
-            )
-
-    async def _extract_favicons(
-        self,
-        page: Page,
-        context: BrowserContext,
-        page_url: str,
-        *,
-        authorized: bool,
-        fixture_origin: tuple[str, str] | None = None,
-    ) -> EvidenceItem:
-        """Bounded favicon observation within the existing destination policy.
-
-        Only declared favicons on the inspected origin are read; a same-origin
-        ``/favicon.ico`` fallback is requested only when explicitly authorized.
-        No arbitrary assets are downloaded and no favicon similarity is
-        asserted here — comparison belongs to the visual adapter, which keeps
-        it inconclusive unless an approved reference exists.
-        """
-        start = time.time()
-        if not authorized:
-            return EvidenceItem(
-                source="network request", timestamp=start,
-                status=EvidenceStatus.UNAVAILABLE, value=[],
-                error="favicon observation disabled",
-            )
-        try:
-            declared = await asyncio.wait_for(
-                page.evaluate(
-                    """
-                    () => Array.from(document.querySelectorAll('link[rel]'), l => {
-                        const rel = (l.getAttribute('rel') || '').toLowerCase();
-                        return rel.split(/\\s+/).includes('icon')
-                            ? { href: l.getAttribute('href'), sizes: l.getAttribute('sizes'),
-                                type: l.getAttribute('type'), rel }
-                            : null;
-                    }).filter(Boolean)
-                    """
-                ),
-                timeout=self._config.extraction_timeout,
-            )
-        except Exception as exc:  # noqa: BLE001
-            return EvidenceItem(
-                source="network request", timestamp=start,
-                status=EvidenceStatus.FAILED, value=[], error=str(exc),
-            )
-        if not isinstance(declared, list):
-            return EvidenceItem(
-                source="network request", timestamp=start,
-                status=EvidenceStatus.FAILED, value=[],
-                error="Unexpected favicon declaration structure",
-            )
-
-        page_origin = _fixture_origin(page_url)
-        candidates: list[dict[str, Any]] = []
-        blocked: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        for entry in declared[: self._config.favicon_max_count]:
-            if not isinstance(entry, dict):
-                continue
-            href = entry.get("href")
-            if not isinstance(href, str) or not href.strip():
-                continue
-            try:
-                url = urljoin(page_url, href)
-            except ValueError:
-                continue
-            if _fixture_origin(url) != page_origin:
-                # Record the declaration as blocked; never request it.
-                _append_bounded(
-                    blocked,
-                    {
-                        "source": "declared", "url": url, "outcome": "blocked",
-                        "comparison_outcome": "unavailable", "sha256": None,
-                        "dhash": None, "format": None, "width": None, "height": None,
-                        "content_type": None, "status_code": None, "bytes": 0,
-                    },
-                    self._config.favicon_max_count,
-                )
-                continue
-            if url in seen:
-                continue
-            seen.add(url)
-            candidates.append({"url": url, "source": "declared", "declared": entry})
-        if not declared and not candidates:
-            fallback = urljoin(page_url, "/favicon.ico")
-            if _fixture_origin(fallback) == page_origin:
-                candidates.append(
-                    {"url": fallback, "source": "fallback", "declared": {}}
-                )
-
-        observations: list[dict[str, Any]] = []
-        for candidate in candidates:
-            url = candidate["url"]
-            base = {
-                "source": candidate["source"],
-                "url": url,
-                "outcome": "unavailable",
-                "comparison_outcome": "unavailable",
-                "sha256": None,
-                "dhash": None,
-                "format": None,
-                "width": None,
-                "height": None,
-                "content_type": None,
-                "status_code": None,
-                "bytes": 0,
-            }
-            try:
-                allowed = fixture_origin is not None and _same_origin(url, fixture_origin)
-                if not allowed:
-                    allowed = _fixture_origin(url) == page_origin
-                if not allowed:
-                    base["outcome"] = "blocked"
-                    observations.append(base)
-                    continue
-                response = await asyncio.wait_for(
-                    context.request.get(
-                        url, max_redirects=0,
-                        timeout=int(self._config.favicon_timeout * 1000),
-                    ),
-                    timeout=self._config.favicon_timeout + 0.5,
-                )
-                base["status_code"] = response.status
-                base["content_type"] = response.headers.get("content-type")
-                if response.status >= 400:
-                    base["outcome"] = "unavailable"
-                    observations.append(base)
-                    continue
-                body = await asyncio.wait_for(
-                    response.body(), timeout=self._config.favicon_timeout
-                )
-                if not isinstance(body, bytes) or not body:
-                    base["outcome"] = "invalid"
-                    observations.append(base)
-                    continue
-                if len(body) > self._config.favicon_max_bytes:
-                    base["outcome"] = "invalid"
-                    observations.append(base)
-                    continue
-                fmt, width, height = _image_format_and_dimensions(body)
-                if fmt == "unknown":
-                    base["outcome"] = "invalid"
-                else:
-                    base["outcome"] = "observed"
-                base.update(
-                    sha256=self._sha256(body), format=fmt, width=width,
-                    height=height, bytes=len(body),
-                )
-                # Local perceptual hash only when the visual favicon method is
-                # explicitly authorized. No remote asset or file is read.
-                if fmt in {"png", "gif", "ico", "jpeg"}:
-                    try:
-                        from io import BytesIO
-
-                        from PIL import Image
-                        from core.visual.hashing import dhash, format_hash
-
-                        with Image.open(BytesIO(body)) as icon:
-                            base["dhash"] = format_hash(dhash(icon, 16), "dhash")
-                    except Exception:  # noqa: BLE001 - no hash, no comparison
-                        base["dhash"] = None
-            except Exception:  # noqa: BLE001 - unreadable asset is not evidence
-                base["outcome"] = "unavailable"
-            observations.append(base)
-
-        observations.extend(blocked)
-        return EvidenceItem(
-            source="network request", timestamp=start,
-            status=EvidenceStatus.OBSERVED if observations else EvidenceStatus.NOT_FOUND,
-            value=observations,
-        )
-
     async def _capture_screenshots(
         self, page: Page, domain: str
     ) -> EvidenceItem:
@@ -1547,13 +900,10 @@ class BrowserService:
         blocked_redirects: list[dict[str, Any]],
         message: str,
         start_time: float,
-        http_status: int | None = None,
-        main_response_url: str | None = None,
-    ) -> InspectionObservation:
+    ) -> NavigationResult:
         """Preserve blocked-redirect evidence when navigation cannot finish."""
-        # No document was observed: an attempted URL is not proof of a site.
-        final_url = ""
-        return InspectionObservation(
+        final_url = page.url if page is not None else url
+        return NavigationResult(
             url=url,
             final_url=final_url,
             title=EvidenceItem("DOM", start_time, EvidenceStatus.NOT_FOUND, None),
@@ -1576,22 +926,6 @@ class BrowserService:
             ),
             duration_ms=int((time.time() - start_time) * 1000),
             inspection_started_at=start_time,
-            http_status=http_status,
-            main_response_url=main_response_url,
-            main_document=EvidenceItem(
-                "HTTP response", start_time, EvidenceStatus.NOT_FOUND, None
-            ),
-            navigation_outcome=EvidenceItem(
-                "browser event", start_time, EvidenceStatus.OBSERVED,
-                {"outcome": "incomplete", "reason": message},
-            ),
-            render_completeness=EvidenceItem(
-                "browser event", start_time, EvidenceStatus.UNAVAILABLE, None,
-                "navigation did not complete",
-            ),
-            page_errors=EvidenceItem("browser event", start_time, EvidenceStatus.NOT_FOUND, []),
-            console_errors=EvidenceItem("browser event", start_time, EvidenceStatus.NOT_FOUND, []),
-            failed_resources=EvidenceItem("browser event", start_time, EvidenceStatus.NOT_FOUND, []),
         )
 
     # ------------------------------------------------------------------
@@ -1599,14 +933,7 @@ class BrowserService:
     # ------------------------------------------------------------------
 
     async def inspect(
-        self,
-        url: str,
-        brand: str | None = None,
-        *,
-        fixture_domain: str | None = None,
-        approved_domains: Sequence[str] = (),
-        observe_favicons: bool | None = None,
-        capture_html: bool = False,
+        self, url: str, brand: str | None = None
     ) -> NavigationResult:
         """Navigate to a URL in an isolated context and extract page data.
 
@@ -1616,16 +943,6 @@ class BrowserService:
         Args:
             url: The URL to inspect (must be http or https).
             brand: Optional brand name for brand mention detection.
-            fixture_domain: Controlled-test only. When supplied, the URL must
-                exactly match the mapping for this domain in
-                ``PROTEUS_INSPECTION_FIXTURE``; no other destination is exempted
-                from SSRF policy.
-            approved_domains: Reference domains used only to describe form
-                destination relationships; never authorizes navigation.
-            observe_favicons: Favicon observation is disabled by default; an
-                explicit True still allows only same-origin declared icons or
-                the same-origin fallback.
-            capture_html: Capture bounded HTML for local visual analysis only.
 
         Returns:
             A ``NavigationResult`` with all observations wrapped in
@@ -1638,20 +955,8 @@ class BrowserService:
                 is not started.
         """
         # Pre-flight SSRF validation (before touching Playwright).
-        target_url = url
-        fixture_url: str | None = None
-        fixture_origin: tuple[str, str] | None = None
-        if fixture_domain is not None:
-            fixture_url = load_inspection_fixture().get(fixture_domain)
-            if fixture_url is None or fixture_url != url:
-                raise NavigationBlocked(
-                    "Inspection fixture mapping does not authorize this URL", url
-                )
-            target_url = fixture_url
-            fixture_origin = _fixture_origin(fixture_url)
-        validate_url_scheme(target_url)
-        if fixture_url is None:
-            is_destination_allowed(target_url)
+        validate_url_scheme(url)
+        is_destination_allowed(url)
 
         await self._ensure_started()
         assert self._browser is not None
@@ -1660,14 +965,9 @@ class BrowserService:
             context: BrowserContext | None = None
             page: Page | None = None
             start_time = time.time()
-            main_status: int | None = None
-            main_response_url: str | None = None
             redirect_hops: list[dict[str, Any]] = []
             blocked_redirects: list[dict[str, Any]] = []
             navigation_errors: list[str] = []
-            page_errors: list[dict[str, Any]] = []
-            console_errors: list[dict[str, Any]] = []
-            failed_resources: list[dict[str, Any]] = []
 
             try:
                 # Fresh context per inspection: no shared cookies, storage,
@@ -1707,7 +1007,6 @@ class BrowserService:
                         route,
                         blocked_redirects=blocked_redirects,
                         navigation_history=navigation_history,
-                        fixture_origin=fixture_origin,
                     )
 
                 await context.route("**/*", on_request)
@@ -1732,10 +1031,7 @@ class BrowserService:
                                 )
                                 # Revalidate the resolved redirect destination.
                                 try:
-                                    if fixture_origin is None or not _same_origin(
-                                        resolved, fixture_origin
-                                    ):
-                                        is_redirect_destination_allowed(resolved)
+                                    is_redirect_destination_allowed(resolved)
                                 except NavigationBlocked:
                                     if not any(
                                         entry.get("to_url") == resolved
@@ -1758,93 +1054,34 @@ class BrowserService:
 
                 page = await context.new_page()
 
-                # Passive event capture: JavaScript errors, console errors and
-                # failed resources are observations only. They never alter the
-                # navigation decision and are bounded per inspection.
-                def on_page_error(error: Any) -> None:
-                    _append_bounded(
-                        page_errors,
-                        {"message": str(error)[:512], "kind": "javascript_error"},
-                        self._config.max_event_observations,
-                    )
-
-                def on_console(message: Any) -> None:
-                    try:
-                        kind = message.type
-                    except Exception:  # noqa: BLE001
-                        kind = "unknown"
-                    if str(kind).lower() == "error":
-                        _append_bounded(
-                            console_errors,
-                            {"message": str(message.text)[:512], "kind": "console_error"},
-                            self._config.max_event_observations,
-                        )
-
-                def on_request_failed(request: Any) -> None:
-                    try:
-                        failure = request.failure
-                        reason = failure if isinstance(failure, str) else str(getattr(failure, "error_text", ""))
-                        resource_url = request.url
-                        resource_type = request.resource_type
-                    except Exception:  # noqa: BLE001
-                        reason, resource_url, resource_type = "", "", ""
-                    _append_bounded(
-                        failed_resources,
-                        {
-                            "url": str(resource_url)[:512],
-                            "reason": str(reason)[:256],
-                            "resource_type": str(resource_type),
-                        },
-                        self._config.max_event_observations,
-                    )
-
-                page.on("pageerror", on_page_error)
-                page.on("console", on_console)
-                page.on("requestfailed", on_request_failed)
-
                 # Navigate with a hard timeout.
                 main_response = None
                 try:
                     main_response = await asyncio.wait_for(
-                        page.goto(target_url, wait_until="domcontentloaded"),
+                        page.goto(url, wait_until="domcontentloaded"),
                         timeout=self._config.navigation_timeout,
                     )
-                    if main_response is not None:
-                        main_status = main_response.status
-                        main_response_url = main_response.url
                 except asyncio.TimeoutError as exc:
                     message = (
                         f"Navigation timed out after {self._config.navigation_timeout}s"
                     )
                     if blocked_redirects:
                         return self._failure_result(
-                            url, page, blocked_redirects, message, start_time,
-                            main_status, main_response_url,
+                            url, page, blocked_redirects, message, start_time
                         )
-                    raise NavigationTimeout(message) from exc
+                    raise InspectionError(message) from exc
                 except Exception as exc:  # noqa: BLE001
                     message = f"Navigation failed: {exc}"
                     if blocked_redirects:
                         return self._failure_result(
-                            url, page, blocked_redirects, message, start_time,
-                            main_status, main_response_url,
+                            url, page, blocked_redirects, message, start_time
                         )
-                    if _looks_like_connection_failure(exc):
-                        raise ConnectionFailure(message) from exc
-                    raise BrowserFailure(message) from exc
+                    raise InspectionError(message) from exc
 
                 # Validate the final URL after navigation (DNS rebinding /
-                # redirect-to-prohibited mitigation). Controlled fixtures are
-                # exempt only for their exact local origin.
+                # redirect-to-prohibited mitigation).
                 try:
-                    if fixture_url is not None:
-                        if not _same_origin(page.url, _fixture_origin(fixture_url)):
-                            raise NavigationBlocked(
-                                f"Final fixture destination {page.url!r} is outside the mapped origin",
-                                page.url,
-                            )
-                    else:
-                        is_destination_allowed(page.url)
+                    is_destination_allowed(page.url)
                 except NavigationBlocked as exc:
                     raise NavigationBlocked(
                         f"Final destination {page.url!r} is prohibited", page.url
@@ -1911,31 +1148,16 @@ class BrowserService:
                         }
                     )
 
-                # Extract all evidence observations. Each extractor is bounded
-                # and reports its own collection outcome.
-                render_evidence = await self._wait_for_render_stability(page)
+                # Extract all evidence observations.
                 title_evidence = await self._extract_title(page)
                 visible_text_evidence = await self._extract_visible_text(page)
                 metadata_evidence = await self._extract_metadata(page)
                 brand_mentions_evidence = await self._extract_brand_mentions(
                     page, brand
                 )
-                forms_evidence = await self._extract_forms(page, approved_domains)
+                forms_evidence = await self._extract_forms(page)
                 screenshots_evidence = await self._capture_screenshots(page, url)
                 images_evidence = await self._extract_images(page)
-                links_evidence = await self._extract_links(page)
-                html_evidence = (
-                    await self._extract_html(page) if capture_html
-                    else EvidenceItem("DOM", start_time, EvidenceStatus.UNAVAILABLE, "", "HTML capture disabled")
-                )
-                favicon_enabled = (
-                    self._config.observe_favicons
-                    if observe_favicons is None else bool(observe_favicons)
-                )
-                favicons_evidence = await self._extract_favicons(
-                    page, context, page.url, authorized=favicon_enabled,
-                    fixture_origin=fixture_origin,
-                )
 
                 # Build redirect evidence.
                 all_redirects = redirect_hops + blocked_redirects
@@ -1964,44 +1186,10 @@ class BrowserService:
                     ),
                     value=navigation_errors,
                 )
-                if main_status is None:
-                    main_document_evidence = EvidenceItem(
-                        source="HTTP response", timestamp=start_time,
-                        status=EvidenceStatus.UNAVAILABLE, value=None,
-                        error="Main-document response was not observable",
-                    )
-                else:
-                    main_document_evidence = EvidenceItem(
-                        source="HTTP response", timestamp=start_time,
-                        status=EvidenceStatus.OBSERVED,
-                        value={
-                            "http_status": main_status,
-                            "response_url": main_response_url or page.url,
-                        },
-                    )
-                navigation_outcome_evidence = EvidenceItem(
-                    source="browser event", timestamp=start_time,
-                    status=EvidenceStatus.OBSERVED,
-                    value={
-                        "outcome": "navigated",
-                        "final_url": page.url,
-                        "requested_url": url,
-                        "http_status": main_status,
-                    },
-                )
-
-                def event_evidence(events: list[dict[str, Any]]) -> EvidenceItem:
-                    return EvidenceItem(
-                        source="browser event", timestamp=start_time,
-                        status=(
-                            EvidenceStatus.OBSERVED if events else EvidenceStatus.NOT_FOUND
-                        ),
-                        value=list(events),
-                    )
 
                 duration_ms = int((time.time() - start_time) * 1000)
 
-                return InspectionObservation(
+                return NavigationResult(
                     url=url,
                     final_url=page.url,
                     title=title_evidence,
@@ -2015,17 +1203,6 @@ class BrowserService:
                     errors=errors_evidence,
                     duration_ms=duration_ms,
                     inspection_started_at=start_time,
-                    http_status=main_status,
-                    main_response_url=main_response_url,
-                    main_document=main_document_evidence,
-                    navigation_outcome=navigation_outcome_evidence,
-                    render_completeness=render_evidence,
-                    page_errors=event_evidence(page_errors),
-                    console_errors=event_evidence(console_errors),
-                    failed_resources=event_evidence(failed_resources),
-                    links=links_evidence,
-                    favicons=favicons_evidence,
-                    html=html_evidence,
                 )
 
             except NavigationBlocked:
@@ -2033,7 +1210,7 @@ class BrowserService:
             except InspectionError:
                 raise
             except Exception as exc:  # noqa: BLE001
-                raise BrowserFailure(f"Inspection failed: {exc}") from exc
+                raise InspectionError(f"Inspection failed: {exc}") from exc
             finally:
                 if page is not None:
                     try:

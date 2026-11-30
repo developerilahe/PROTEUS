@@ -87,10 +87,10 @@ function conciseSignalTitle(key: string, fallback: string): string {
 }
 
 function formatExposureHeading(tier: FindingDto['tier']): string {
-  if (tier === 'CRITICAL') return 'CRITICAL EXPOSURE';
-  if (tier === 'HIGH') return 'HIGH EXPOSURE';
-  if (tier === 'WATCH') return 'ACTIVE WATCH';
-  return 'BASELINE CANDIDATE';
+  if (tier === 'CRITICAL') return 'Critical exposure';
+  if (tier === 'HIGH') return 'High exposure';
+  if (tier === 'WATCH') return 'Active watch';
+  return 'Baseline candidate';
 }
 
 export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewProps) {
@@ -181,6 +181,9 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
               <h2 className="demo-preview-heading">
                 Inspect <span className="demo-preview-mono">example.com</span> lookalikes
               </h2>
+              <p className="demo-preview-caption">
+                Saved fixture · 7 candidates across 4 infrastructure clusters
+              </p>
             </div>
 
             <div className="specimen-head-actions">
@@ -244,7 +247,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
               {/* Left Unboxed Candidate Selector Rail */}
               <div className="specimen-candidate-rail">
                 <div className="specimen-rail-head">
-                  <span className="specimen-rail-title">CANDIDATE INDEX</span>
+                  <span className="specimen-rail-title">Candidates</span>
                   <span className="specimen-rail-count">
                     {String(findings.length).padStart(2, '0')}
                   </span>
@@ -313,7 +316,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                   </div>
 
                   <div className="specimen-stage-score-col">
-                    <span className="specimen-stage-score-label">RISK SCORE</span>
+                    <span className="specimen-stage-score-label">Risk score</span>
                     <div className="specimen-stage-score-line">
                       <span
                         className="specimen-stage-score"
@@ -363,7 +366,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
 
                 {/* Concise Hairline Signal Ledger */}
                 <div className="specimen-signal-ledger">
-                  <div className="specimen-ledger-title">OBSERVED TELEMETRY SIGNALS</div>
+                  <div className="specimen-ledger-title">Observed signals</div>
                   <div className="specimen-signals-list">
                     {topSignals.map((sig) => (
                       <div key={sig.key} className="specimen-signal-row">

@@ -369,9 +369,7 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
         )}
 
         <div className="voxel-hero-eyebrow" aria-hidden="true">
-          <span className="voxel-eyebrow-rule" />
-          <span className="voxel-eyebrow-text">BRAND IMPERSONATION INTELLIGENCE</span>
-          <span className="voxel-eyebrow-rule" />
+          <span className="voxel-eyebrow-text">Brand impersonation intelligence</span>
         </div>
 
         <button

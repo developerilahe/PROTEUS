@@ -76,9 +76,6 @@ class DnsFacts:
     # unknown | fixture
     dns_status: str = "unknown"
     observed_at: str | None = None
-    # DIE-07C: provider labels must survive normalization into the facts DTO
-    # so licence and attribution survive persistence and customer display.
-    provider_labels: dict[str, dict] = field(default_factory=dict)
 
     @property
     def is_live(self) -> bool:

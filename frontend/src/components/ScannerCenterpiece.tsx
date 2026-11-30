@@ -101,7 +101,7 @@ export function ScannerCenterpiece({ children }: ScannerCenterpieceProps): React
             aria-label="Interactive sample domains"
           >
             <div className="sample-selector-row">
-              <span className="sample-selector-kicker">SAMPLE TARGETS</span>
+              <span className="sample-selector-kicker">Sample targets</span>
               <div
                 className="sample-selector-list"
                 role="group"

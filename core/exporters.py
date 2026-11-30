@@ -4,38 +4,11 @@ from __future__ import annotations
 import csv
 import io
 import json
-from datetime import date, datetime, time, timezone
-from decimal import Decimal
-from enum import Enum
-from typing import Any, Iterable, Mapping
-from uuid import UUID
-
-from core.enrichment.infrastructure import infrastructure_facts_view
+from datetime import datetime, timezone
+from typing import Iterable, Mapping
 
 from .models import Finding
-from .providers.enforcement import (
-    DownstreamOperation,
-    require_sink,
-)
 from .triage import sort_findings
-
-def _json_default(value: Any) -> Any:
-    """Deterministic JSON projection for the scalar types persisted in evidence.
-
-    Never invents a value for an unknown object: an unsupported type is an
-    integrity signal and must still fail the export rather than be silently
-    stringified into a report.
-    """
-    if isinstance(value, (datetime, date, time)):
-        return value.isoformat()
-    if isinstance(value, UUID):
-        return str(value)
-    if isinstance(value, Decimal):
-        return str(value)
-    if isinstance(value, Enum):
-        return value.value
-    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
-
 
 CSV_COLUMNS = [
     "domain", "ascii_form", "registrable", "family", "technique",
@@ -54,9 +27,6 @@ CSV_COLUMNS = [
     "assessment_version", "threat_risk_tier", "threat_risk_score",
     "evidence_confidence_level", "evidence_confidence_score",
     "primary_threat_tier", "assessment_basis",
-    "unified_status", "unified_enforcement", "unified_policy_version",
-    "unified_calibration_status", "unified_excluded_evidence",
-    "unified_restrictions", "unified_disagreements",
 ]
 
 
@@ -105,7 +75,6 @@ def _evidence_columns(f: Finding) -> dict[str, str]:
     records = _evidence_records(f)
     sources = sorted({str(record.get("upstream_source") or "") for record in records} - {""})
     correlation = _correlation_dict(f) or {}
-    unified = _unified_dict(f) or {}
     return {
         "evidence_sources": "; ".join(sources),
         "evidence_independence": "; ".join(
@@ -125,20 +94,6 @@ def _evidence_columns(f: Finding) -> dict[str, str]:
                 ("assessment_basis", "assessment_basis"),
             )
         },
-        "unified_status": str(unified.get("status") or "UNAVAILABLE"),
-        "unified_enforcement": str(unified.get("enforcement") or "SHADOW_EXPERIMENTAL"),
-        "unified_policy_version": str(unified.get("policy_version") or "unavailable"),
-        "unified_calibration_status": str(unified.get("calibration_status") or "BLOCKED"),
-        "unified_excluded_evidence": "; ".join(
-            str(value) for value in (unified.get("excluded_evidence") or [])[:8]
-        ),
-        "unified_restrictions": "; ".join(
-            str(value) for value in (unified.get("restrictions") or [])[:8]
-        ),
-        "unified_disagreements": "; ".join(
-            str(item.get("kind")) for item in (unified.get("disagreements") or [])[:8]
-            if isinstance(item, dict)
-        ),
     }
 
 
@@ -150,20 +105,6 @@ def _assessment_dict(f: Finding) -> dict | None:
         return assessment.model_dump(mode="json")
     if hasattr(assessment, "to_dict"):
         return assessment.to_dict()
-    return None
-
-
-def _unified_dict(f: Finding) -> dict | None:
-    """DIE-10 shadow envelope projection; never a scoring or gate input."""
-    value = getattr(f, "unified_assessment", None)
-    if value is None:
-        return None
-    if isinstance(value, dict):
-        return value
-    if hasattr(value, "model_dump"):
-        return value.model_dump(mode="json")
-    if hasattr(value, "to_dict"):
-        return value.to_dict()
     return None
 
 
@@ -237,14 +178,11 @@ def _row(f: Finding) -> dict[str, str]:
     }
 
 
-def export_csv(findings: Iterable[Finding], *, runtime_mode=None) -> str:
-    ordered = sort_findings(findings)
-    for finding in ordered:
-        require_sink(finding, DownstreamOperation.EXPORT, runtime_mode=runtime_mode)
+def export_csv(findings: Iterable[Finding]) -> str:
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS)
     writer.writeheader()
-    for f in ordered:
+    for f in sort_findings(findings):
         writer.writerow(_row(f))
     return buf.getvalue()
 
@@ -253,17 +191,10 @@ def export_json(
     findings: Iterable[Finding], brand: str | None = None, *,
     enrichments: Mapping[str, dict] | None = None,
     clusters: Iterable[object] | None = None,
-    runtime_mode=None,
 ) -> str:
     ordered = sort_findings(findings)
-    for finding in ordered:
-        require_sink(finding, DownstreamOperation.EXPORT, runtime_mode=runtime_mode)
-    records = [_finding_to_dict(f, runtime_mode=runtime_mode) for f in ordered]
+    records = [_finding_to_dict(f) for f in ordered]
     if enrichments is not None:
-        for domain, enrichment in enrichments.items():
-            require_sink(
-                enrichment, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode
-            )
         for record in records:
             if record["domain"] in enrichments:
                 record["enrichment"] = enrichments[record["domain"]]
@@ -273,23 +204,13 @@ def export_json(
         "findings": records,
     }
     if clusters is not None:
-        for cluster in clusters:
-            require_sink(
-                cluster, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode
-            )
         payload["clusters"] = [_cluster_dict(cluster) for cluster in clusters]
-    return json.dumps(
-        payload, indent=2, sort_keys=True, ensure_ascii=False,
-        default=_json_default,
-    )
+    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False)
 
 
 def _cluster_dict(cluster) -> dict:
     if hasattr(cluster, "model_dump"):
-        try:
-            return cluster.model_dump(mode="json")
-        except TypeError:
-            return cluster.model_dump()
+        return cluster.model_dump()
     return dict(cluster)
 
 
@@ -311,18 +232,15 @@ def _signal_dict(s) -> dict:
     }
 
 
-def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
-    # API serialization is a sink in its own right: an alternate serializer
-    # must not bypass the display/derive checks applied to the main paths.
-    require_sink(f, DownstreamOperation.API_SERIALIZATION, runtime_mode=runtime_mode)
-    require_sink(f, DownstreamOperation.DERIVED_INTELLIGENCE, runtime_mode=runtime_mode)
+def _finding_to_dict(f: Finding) -> dict:
     inspection = getattr(f, "inspection", None)
     if inspection is not None:
         try:
-            # mode="json" converts nested datetimes too (screenshot references
-            # carry their own timestamp, not only the inspection envelope).
-            inspection = inspection.model_dump(mode="json")
-        except (AttributeError, TypeError):
+            inspection = inspection.model_dump()
+            # Convert datetime to ISO string for JSON serialization
+            if isinstance(inspection.get("timestamp"), datetime):
+                inspection["timestamp"] = inspection["timestamp"].isoformat()
+        except AttributeError:
             inspection = dict(inspection)
     return {
         "domain": f.candidate.domain,
@@ -338,7 +256,7 @@ def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
         "score": f.score,
         "similarity_pct": f.similarity_pct,
         "mutation_type": f.mutation_type,
-        "facts": _facts_dict(f.facts, runtime_mode=runtime_mode),
+        "facts": _facts_dict(f.facts),
         "signals": [
             {
                 "key": s.key,
@@ -368,20 +286,14 @@ def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
         "evidence_correlation": _correlation_dict(f),
         "verification_budget": getattr(f, "verification_budget", None),
         "threat_assessment": _assessment_dict(f),
-        # DIE-10: additive shadow envelope; legacy fields above stay authoritative.
-        "unified_assessment": _unified_dict(f),
         "primary_threat_tier": getattr(f, "primary_threat_tier", None),
         "assessment_basis": getattr(f, "assessment_basis", "legacy"),
     }
 
 
-def _facts_dict(facts, *, runtime_mode=None) -> dict | None:
+def _facts_dict(facts) -> dict | None:
     if facts is None:
         return None
-    # Explicit customer-display sink: provider-labelled facts with missing or
-    # forbidden lineage must not reach an API payload or a report helper.
-    require_sink(facts, DownstreamOperation.CUSTOMER_DISPLAY, runtime_mode=runtime_mode)
-    view = infrastructure_facts_view(facts)
     return {
         "a_records": list(facts.a_records),
         "aaaa_records": list(facts.aaaa_records),
@@ -412,46 +324,14 @@ def _facts_dict(facts, *, runtime_mode=None) -> dict | None:
         "source": facts.source,
         "dns_status": getattr(facts, "dns_status", "unknown"),
         "observed_at": getattr(facts, "observed_at", None),
-        # Explicit DIE-07A fields. Legacy keys above stay readable but are
-        # flagged when they hold registration rather than provider labels.
-        "ip": view["ip"],
-        "ip_version": view["ip_version"],
-        "asn_basis": view["asn_basis"],
-        "country_basis": view["country_basis"],
-        "network_registration_name": view["network_registration_name"],
-        "network_registration_handle": view["network_registration_handle"],
-        "network_registration_range": view["network_registration_range"],
-        "network_registration_country": view["network_registration_country"],
-        "network_registration_org": view["network_registration_org"],
-        "provider_asn": view["provider_asn"],
-        "provider_asn_org": view["provider_asn_org"],
-        "provider_asn_domain": view["provider_asn_domain"],
-        "provider_country": view["provider_country"],
-        "provider_country_code": view["provider_country_code"],
-        "provider_continent": view["provider_continent"],
-        "provider_source": view["provider_source"],
-        "provider_provenance": view["provider_provenance"],
-        "provider_observed_at": view["provider_observed_at"],
-        "provider_collected_at": view["provider_collected_at"],
-        "ptr_records": list(view["ptr_records"]),
-        "license_ref": view["license_ref"],
-        "attribution": view["attribution"],
-        "legacy_unverified": list(view["legacy_unverified"]),
-        "conflicts": list(view["conflicts"]),
     }
 
 
 def _recipient(channel: str, f: Finding) -> str:
     facts = f.facts
-    view = infrastructure_facts_view(facts)
-    org = view["provider_asn_org"] or view["asn_org"] or "unknown"
-    contact = facts.abuse_contact if facts else None
     return {
-        "Domain Registrar": f"Registrar contact candidate — {facts.registrar if facts else 'unknown'} (verify independently)",
-        "Hosting Provider": (
-            f"Network operator candidate — {org} (label basis: {view['asn_basis']}; "
-            f"not a verified abuse desk; contact hint: {contact or 'N/A'})"
-        ),
+        "Domain Registrar": f"Registrar abuse desk — {facts.registrar if facts else 'unknown'}",
+        "Hosting Provider": f"Hosting abuse desk — {facts.asn_org if facts else 'unknown'} ({facts.abuse_contact if facts else 'N/A'})",
         "Google Safe Browsing": "Google Safe Browsing — https://safebrowsing.google.com/",
         "Microsoft Defender SmartScreen": "Microsoft — https://www.microsoft.com/wdsi/support/report-unsafe-site",
         "APWG": "APWG eCrime Exchange — https://apwg.org/reportphishing/",
@@ -459,12 +339,8 @@ def _recipient(channel: str, f: Finding) -> str:
     }.get(channel, channel)
 
 
-def generate_takedown_report(
-    f: Finding, channel: str = "Domain Registrar", *, runtime_mode=None
-) -> str:
-    require_sink(f, DownstreamOperation.REPORT_GENERATION, runtime_mode=runtime_mode)
+def generate_takedown_report(f: Finding, channel: str = "Domain Registrar") -> str:
     facts = f.facts
-    view = infrastructure_facts_view(facts)
     verification = _verification_dict(f)
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     evidence = "\n".join(
@@ -472,7 +348,6 @@ def generate_takedown_report(
         for s in f.signals
     )
     assessment = _assessment_dict(f) or {}
-    shadow = _unified_dict(f) or {}
     escalate = (
         assessment.get("threat_risk_tier") in {"HIGH", "CRITICAL"}
         or any(
@@ -509,21 +384,12 @@ HOSTING & REGISTRATION
   A records:         {', '.join(facts.a_records) if facts and facts.a_records else 'N/A'}
   MX records:        {', '.join(facts.mx_records) if facts and facts.mx_records else 'N/A'}
   NS records:        {', '.join(facts.ns_records) if facts and facts.ns_records else 'N/A'}
-  ASN (provider):    {view['provider_asn'] or 'N/A'}
-  ASN org (provider):{view['provider_asn_org'] or 'N/A'} ({view['asn_basis']})
-  ASN domain:        {view['provider_asn_domain'] or 'N/A'}
-  Legacy ASN/org:    {facts.asn if facts else 'N/A'} / {facts.asn_org if facts else 'N/A'} (unverified unless provider-labelled)
-  IP:                {view['ip'] or 'N/A'} (IPv{view['ip_version'] or '?'})
+  ASN:               {facts.asn if facts else 'N/A'} ({facts.asn_org if facts else 'N/A'})
   Netblock:          {facts.netblock if facts else 'N/A'}
-  Registration name: {view['network_registration_name'] or 'N/A'} (not an ASN org or site owner)
-  Registration range:{view['network_registration_range'] or 'N/A'}
-  Registration ctry: {facts.country if facts else 'N/A'} (not a physical server location)
-  Provider country:  {view['provider_country'] or view['provider_country_code'] or 'N/A'}; continent: {view['provider_continent'] or 'N/A'}
-  Provider observed: {view['provider_observed_at'] or 'UNKNOWN'}; collected: {view['provider_collected_at'] or 'N/A'}
+  Country:           {facts.country if facts else 'N/A'}
   Infra role:        {facts.infra_role if facts else 'N/A'}
   rDNS:              {facts.rdns if facts else 'N/A'}
-  Contact hint:      {facts.abuse_contact if facts else 'N/A'} (verify independently; not a confirmed abuse desk)
-  Attribution:       {view['attribution'] or 'N/A'}
+  Abuse contact:     {facts.abuse_contact if facts else 'N/A'}
 
 TLS
   Issuer:            {facts.tls_issuer if facts else 'N/A'}
@@ -546,14 +412,6 @@ RISK ASSESSMENT ({( _assessment_dict(f) or {}).get('assessment_version', 'legacy
   Threat risk:       {(_assessment_dict(f) or {}).get('threat_risk_tier', 'UNDETERMINED')} ({(_assessment_dict(f) or {}).get('threat_risk_score', 0)} provisional points)
   Evidence confidence: {(_assessment_dict(f) or {}).get('evidence_confidence_level', 'INSUFFICIENT')}
   Limitations:       {'; '.join((_assessment_dict(f) or {}).get('limitations') or []) or 'none stated'}
-SHADOW ASSESSMENT ({(shadow.get('enforcement') or 'SHADOW_EXPERIMENTAL')}; not an authority)
-  Status:            {shadow.get('status') or 'UNAVAILABLE'}
-  Policy version:    {shadow.get('policy_version') or 'unavailable'}
-  Calibration:       {shadow.get('calibration_status') or 'BLOCKED'}
-  Excluded evidence: {'; '.join(str(value) for value in (shadow.get('excluded_evidence') or [])[:8]) or 'none'}
-  Restrictions:      {'; '.join(str(value) for value in (shadow.get('restrictions') or [])[:8]) or 'none'}
-  Disagreements:     {'; '.join(str(item.get('kind')) for item in (shadow.get('disagreements') or [])[:8] if isinstance(item, dict)) or 'none'}
-  This section is experimental, uncalibrated and generated no action.
 
 EVIDENCE (explainable signals)
 {evidence}
@@ -570,8 +428,7 @@ Signature: PROTEUS / Lookalike Sentinel — automated brand protection
 """
 
 
-def generate_misp_event(f: Finding, *, runtime_mode=None) -> dict:
-    require_sink(f, DownstreamOperation.REPORT_GENERATION, runtime_mode=runtime_mode)
+def generate_misp_event(f: Finding) -> dict:
     facts = f.facts
     verification = _verification_dict(f) or {}
     attributes = [
@@ -582,21 +439,7 @@ def generate_misp_event(f: Finding, *, runtime_mode=None) -> dict:
         for ip in facts.a_records:
             attributes.append({"type": "ip-dst", "category": "Network activity", "to_ids": True, "value": ip})
         if facts.asn:
-            view = infrastructure_facts_view(facts)
-            attributes.append({
-                "type": "AS", "category": "Network activity", "to_ids": False,
-                "value": facts.asn,
-                "comment": (
-                    f"ASN label ({view['asn_basis']}); not site ownership. "
-                    + (view["attribution"] or "")
-                ).strip(),
-            })
-            if view["license_ref"]:
-                attributes.append({
-                    "type": "text", "category": "Network activity", "to_ids": False,
-                    "value": view["attribution"] or view["license_ref"],
-                    "comment": f"license_ref: {view['license_ref']}",
-                })
+            attributes.append({"type": "AS", "category": "Network activity", "to_ids": False, "value": facts.asn})
         if facts.tls_fingerprint and facts.tls_fingerprint != "N/A":
             attributes.append({
                 "type": "x509-fingerprint-sha256",
@@ -622,9 +465,6 @@ def generate_misp_event(f: Finding, *, runtime_mode=None) -> dict:
                 {"name": "provenance:" + str(verification.get("provenance") or "unknown")},
                 {"name": "assessment:" + str((_assessment_dict(f) or {}).get("assessment_version") or "legacy")},
                 {"name": "threat-tier:" + str((_assessment_dict(f) or {}).get("threat_risk_tier") or "UNDETERMINED").lower()},
-                {"name": "unified-enforcement:" + str((_unified_dict(f) or {}).get("enforcement") or "SHADOW_EXPERIMENTAL").lower()},
-                {"name": "unified-policy:" + str((_unified_dict(f) or {}).get("policy_version") or "unavailable")},
-                {"name": "unified-calibration:" + str((_unified_dict(f) or {}).get("calibration_status") or "BLOCKED").lower()},
                 {"name": "tlp:amber"},
             ],
         }

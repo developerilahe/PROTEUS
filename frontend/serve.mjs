@@ -1,40 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-const frontendDir = import.meta.dirname;
-const frontendDistDir = path.resolve(frontendDir, 'dist');
-const rootDistDir = path.resolve(frontendDir, '..', 'dist');
-
-function resolveDistDir() {
-  const candidates = [frontendDistDir, rootDistDir];
-  for (const dir of candidates) {
-    if (fs.existsSync(path.join(dir, 'index.html'))) {
-      return dir;
-    }
-  }
-
-  const viteBins = [
-    path.resolve(frontendDir, 'node_modules', 'vite', 'bin', 'vite.js'),
-    path.resolve(frontendDir, '..', 'node_modules', 'vite', 'bin', 'vite.js'),
-  ];
-  const viteBin = viteBins.find((binPath) => fs.existsSync(binPath));
-  if (viteBin) {
-    execFileSync(process.execPath, [viteBin, 'build'], { cwd: frontendDir, stdio: 'inherit' });
-  } else {
-    execFileSync('npm', ['run', 'build'], { cwd: frontendDir, stdio: 'inherit' });
-  }
-
-  for (const dir of candidates) {
-    if (fs.existsSync(path.join(dir, 'index.html'))) {
-      return dir;
-    }
-  }
-  return frontendDistDir;
-}
-
-const distDir = resolveDistDir();
+const distDir = path.resolve(import.meta.dirname, 'dist');
 const indexPath = path.join(distDir, 'index.html');
 const host = process.env.HOST || '0.0.0.0';
 const parsedPort = Number.parseInt(process.env.PORT || '3000', 10);
