@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
 import type { FindingDto, ScanResultsDto } from '../../types/proteus-api.ts';
 import {
+  DIE10_ASSESSMENT_SCOPE_NOTE,
+  DIE10_SHADOW_LABEL,
   HISTORICAL_INTELLIGENCE_SCOPE_NOTE,
   buildHistoricalIntelligence,
+  buildUnifiedAssessment,
   describeDnaMatch,
 } from '../../lib/presentation.ts';
 import { DomainAiPanel } from '../DomainAiPanel.tsx';
@@ -28,6 +31,7 @@ import {
 
 export type DossierTab =
   | 'tab-overview'
+  | 'tab-assessment'
   | 'tab-ai'
   | 'tab-infra'
   | 'tab-dna'
@@ -300,6 +304,7 @@ export function DossierPane({
         {(
           [
             ['tab-overview', 'Overview'],
+            ['tab-assessment', 'Assessment'],
             ['tab-ai', 'AI Analyst'],
             ['tab-infra', 'Server & DNS'],
             ['tab-dna', 'Brand Check'],
@@ -695,6 +700,28 @@ export function DossierPane({
             </section>
           </section>
           </>
+        )}
+
+        {dossierTab === 'tab-assessment' && (
+          <div className="dossier-stack">
+            <section>
+              <div className="section-title">Unified Assessment — {DIE10_SHADOW_LABEL}</div>
+              <p className="quiet-note">{DIE10_ASSESSMENT_SCOPE_NOTE}</p>
+            </section>
+            {buildUnifiedAssessment(activeFinding).map((category) => (
+              <section key={category.key}>
+                <div className="section-title">{category.label}</div>
+                <div className="data-block">
+                  {category.rows.map((row) => (
+                    <div className="data-row" key={`${category.key}-${row.label}`}>
+                      <span className="data-label">{row.label}</span>
+                      <span>{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
         )}
 
         {dossierTab === 'tab-ai' && (

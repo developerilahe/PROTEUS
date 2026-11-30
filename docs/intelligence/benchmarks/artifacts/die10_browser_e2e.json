@@ -1,0 +1,630 @@
+{
+  "api_events": [
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status",
+      "status": 404
+    }
+  ],
+  "artifact": "die10_browser_e2e",
+  "authorized_export": {
+    "attempts": [
+      {
+        "blocker": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out.",
+        "provenance_label_present": false,
+        "response_bytes": 0,
+        "route": "json",
+        "shadow_marker_present": false,
+        "status_code": null
+      },
+      {
+        "blocker": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)",
+        "provenance_label_present": false,
+        "response_bytes": 0,
+        "route": "csv",
+        "shadow_marker_present": false,
+        "status_code": null
+      },
+      {
+        "blocker": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)",
+        "provenance_label_present": false,
+        "response_bytes": 0,
+        "route": "takedown_report",
+        "shadow_marker_present": false,
+        "status_code": null
+      }
+    ],
+    "provenance_label_present": false,
+    "response_bytes": 0,
+    "sensitive_token_hits": [],
+    "shadow_marker_present": false,
+    "successful_status": null
+  },
+  "browser_detail": "Playwright Chromium launch succeeded",
+  "browser_error_assessment": {
+    "console_error_count": 12,
+    "expected_classification": [
+      "401 unauthorized",
+      "intentional foreign-tenant 403/404"
+    ],
+    "pageerror_count": 0,
+    "unexpected": []
+  },
+  "browser_events": [
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    }
+  ],
+  "checks": [
+    {
+      "evidence": "status=complete; findings=1; fixture_domain=acmecorp-login.com",
+      "name": "controlled_domain_investigation",
+      "result": "PASS"
+    },
+    {
+      "evidence": "inspected findings=1; screenshot_refs=1; fixture=127.0.0.1:16554",
+      "name": "controlled_url_inspection_via_browser_service",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"screenshot_references\": 1, \"authorized_screenshot_digest_matches\": 1, \"durable_observation_count\": 1}",
+      "name": "actual_evidence_collected",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"envelope_count\": 2, \"available_count\": 2, \"finding_available_count\": 1, \"policy_versions\": [\"die10-unified-assessment-policy-v1\"], \"calibration_statuses\": [\"UNCALIBRATED_POLICY\"], \"enforcement_modes\": [\"SHADOW_EXPERIMENTAL\"], \"assessment_id_sample\": \"ua-31d45e9a28579a8997d9eb2b\", \"envelope_digests\": [\"53e35f02dc2cbd7f\", \"2729e750eb06696b\"]}",
+      "name": "unified_shadow_assessment_executed_from_real_evidence",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"initial_assessment_ids\": [\"ua-31d45e9a28579a8997d9eb2b\"], \"refetched_assessment_ids\": [\"ua-31d45e9a28579a8997d9eb2b\"], \"identical\": true}",
+      "name": "assessment_persisted_and_retrieved",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{\"context\": \"owner\", \"path\": \"/api/auth/login\", \"status\": 200}]",
+      "name": "authentication_via_real_browser",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"unified_heading\": true, \"shadow_label\": true, \"legacy_comparison\": true, \"policy_version\": true, \"calibration_status\": true, \"calibration_unknown\": true, \"unavailable_presented\": true, \"shadow_scope_note\": true}",
+      "name": "legacy_vs_unified_comparison_displayed",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"unified_heading\": true, \"shadow_label\": true, \"legacy_comparison\": true, \"policy_version\": true, \"calibration_status\": true, \"calibration_unknown\": true, \"unavailable_presented\": true, \"shadow_scope_note\": true}",
+      "name": "provenance_policy_version_calibration_displayed",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"unified_heading\": true, \"shadow_label\": true, \"legacy_comparison\": true, \"policy_version\": true, \"calibration_status\": true, \"calibration_unknown\": true, \"unavailable_presented\": true, \"shadow_scope_note\": true}",
+      "name": "shadow_scope_and_unavailable_evidence_presented",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"url\": \"http://127.0.0.1:16556/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3\", \"signals\": {\"unified_heading\": true, \"shadow_label\": true, \"legacy_comparison\": true, \"policy_version\": true, \"calibration_status\": true, \"calibration_unknown\": true, \"unavailable_presented\": true, \"shadow_scope_note\": true}, \"text_identical\": true}",
+      "name": "refresh_preserves_unified_assessment",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"domain\": \"acmecorp.com\", \"created\": true, \"verified\": true, \"create_status\": 201, \"domain_id_prefix\": \"308bfb14\", \"challenge_status\": 201, \"verify_status\": 200, \"verification_reason\": \"VERIFIED\", \"brand_domain\": \"die10472f4fe2d352.com\", \"brand_domain_verification\": {\"domain\": \"die10472f4fe2d352.com\", \"created\": true, \"verified\": true, \"create_status\": 201, \"domain_id_prefix\": \"199a8101\", \"challenge_status\": 201, \"verify_status\": 200, \"verification_reason\": \"VERIFIED\"}, \"scan\": {\"scan_id\": \"b66",
+      "name": "ownership_verified_via_controlled_txt",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"scan_id\": \"b66a2815-5cf8-43c9-a19e-1bc749e8ec2a\", \"findings\": 1, \"finding_domains_sample\": [\"die10472f4fe2d352-login.com\"], \"owned_domain_findings\": [], \"suppressed_candidates\": 451, \"generated\": 452}",
+      "name": "verified_owned_domain_not_auto_flagged",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{\"context\": \"foreign\", \"path\": \"/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status\", \"status\": 404}, {\"context\": \"foreign\", \"path\": \"/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status\", \"status\": 404}, {\"context\": \"foreign\", \"path\": \"/api/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3/status\", \"status\": 404}]",
+      "name": "foreign_tenant_denied_in_real_browser",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[]",
+      "name": "zero_unexpected_javascript_errors",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{\"route\": \"json\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false, \"blocker\": \"ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out.\"}, {\"route\": \"csv\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false, \"blocker\": \"ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)\"}, {\"route\": \"takedown_report\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false",
+      "name": "authorized_report_export_sanitized",
+      "result": "UNAVAILABLE"
+    }
+  ],
+  "database_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "server_address": "172.17.0.3/32",
+    "verified_role": "proteus_owner"
+  },
+  "denominators": {
+    "browser_pages": 2,
+    "external_requests_observed": 7,
+    "findings_with_shadow_envelope": 1,
+    "investigations": 2,
+    "screenshot_digest_checks": 1
+  },
+  "evidence": {
+    "authorized_screenshot_digest_matches": 1,
+    "durable_observation_count": 1,
+    "screenshot_references": 1
+  },
+  "foreign_tenant_denial": {
+    "export_contains_owner_assessment_id": false,
+    "export_status": 404,
+    "results_denied": true,
+    "results_status": 404
+  },
+  "generated_at": "2026-11-30T07:03:26.461074+00:00",
+  "investigation": {
+    "findings": 1,
+    "generated": 309,
+    "observable_sample": [
+      "acmecorp-login.com"
+    ],
+    "scan_id": "c3ab36a9-aa7d-47a4-a359-0c1c72e645e3",
+    "status": "complete"
+  },
+  "label": "SYNTHETIC_CONTROLLED",
+  "legacy_vs_unified": {
+    "disagreements": 1,
+    "legacy_fields": [
+      {
+        "domain": "acmecorp-login.com",
+        "primary": "WATCH",
+        "score": 72,
+        "tier": "HIGH"
+      }
+    ],
+    "shadow_never_promotes": true
+  },
+  "network_policy": {
+    "controlled_fixtures_only": true,
+    "deployment": false,
+    "external_browser_requests_aborted": 7,
+    "external_browser_responses_observed": 0,
+    "live_provider_requests": 0,
+    "neon": false
+  },
+  "ownership_safety": {
+    "brand_domain": "die10472f4fe2d352.com",
+    "brand_domain_verification": {
+      "challenge_status": 201,
+      "create_status": 201,
+      "created": true,
+      "domain": "die10472f4fe2d352.com",
+      "domain_id_prefix": "199a8101",
+      "verification_reason": "VERIFIED",
+      "verified": true,
+      "verify_status": 200
+    },
+    "challenge_status": 201,
+    "create_status": 201,
+    "created": true,
+    "domain": "acmecorp.com",
+    "domain_id_prefix": "308bfb14",
+    "scan": {
+      "finding_domains_sample": [
+        "die10472f4fe2d352-login.com"
+      ],
+      "findings": 1,
+      "generated": 452,
+      "owned_domain_findings": [],
+      "scan_id": "b66a2815-5cf8-43c9-a19e-1bc749e8ec2a",
+      "suppressed_candidates": 451
+    },
+    "verification_reason": "VERIFIED",
+    "verified": true,
+    "verified_not_auto_flagged": true,
+    "verify_status": 200
+  },
+  "persisted_retrieval": {
+    "identical": true,
+    "initial_assessment_ids": [
+      "ua-31d45e9a28579a8997d9eb2b"
+    ],
+    "refetched_assessment_ids": [
+      "ua-31d45e9a28579a8997d9eb2b"
+    ]
+  },
+  "presentation": {
+    "signals": {
+      "calibration_status": true,
+      "calibration_unknown": true,
+      "legacy_comparison": true,
+      "policy_version": true,
+      "shadow_label": true,
+      "shadow_scope_note": true,
+      "unavailable_presented": true,
+      "unified_heading": true
+    },
+    "text_sample": "UNIFIED ASSESSMENT — SHADOW / EXPERIMENTAL — UNCALIBRATED\n\nDIE-10 unified assessment is a read-only shadow experiment. Values are provisional labels and triage hints, not detection verdicts or measured outcomes. Independent labels are unavailable, so calibration is not established. The legacy score, tier and takedown rules are unchanged.\n\nBRAND RELEVANCE\nRelevance (shadow): UNKNOWN\nLexical similarity (existing field): Domain-name lexical similarity 82% — not visual evidence, not a threat probability\nInterpretation: Brand association / lexical resemblance only; supporting context, not an owners"
+  },
+  "refresh": {
+    "signals": {
+      "calibration_status": true,
+      "calibration_unknown": true,
+      "legacy_comparison": true,
+      "policy_version": true,
+      "shadow_label": true,
+      "shadow_scope_note": true,
+      "unavailable_presented": true,
+      "unified_heading": true
+    },
+    "text_identical": true,
+    "url": "http://127.0.0.1:16556/scan/c3ab36a9-aa7d-47a4-a359-0c1c72e645e3"
+  },
+  "schema_version": "die10-real-app-browser-v1",
+  "status": "PARTIAL",
+  "steps": [],
+  "unified_assessment": {
+    "assessment_id_sample": "ua-31d45e9a28579a8997d9eb2b",
+    "available_count": 2,
+    "calibration_statuses": [
+      "UNCALIBRATED_POLICY"
+    ],
+    "enforcement_modes": [
+      "SHADOW_EXPERIMENTAL"
+    ],
+    "envelope_count": 2,
+    "envelope_digests": [
+      "53e35f02dc2cbd7f",
+      "2729e750eb06696b"
+    ],
+    "finding_available_count": 1,
+    "policy_versions": [
+      "die10-unified-assessment-policy-v1"
+    ]
+  },
+  "unresolved_steps": [
+    "authorized_report_export_sanitized"
+  ]
+}

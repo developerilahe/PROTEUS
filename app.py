@@ -111,6 +111,8 @@ from core.schemas import (
     AiAssistantRequest,
     DomainAiExplanation,
     ProteusAssistantResponse,
+    build_unified_assessment,
+    shadow_disagreements,
 )
 from core.url_risk import UrlRiskError, evaluate_url_risk
 from core.ai_analyst import (
@@ -828,6 +830,91 @@ def _evidence_assessment_for(finding: FindingSchema, threat_intel: dict[str, Any
     )
 
 
+def _shadow_assessment_for(
+    finding: FindingSchema,
+    *,
+    observations: list[EvidenceObservationSchema],
+    organization_id: str | None = None,
+    investigation_id: str | None = None,
+):
+    """DIE-10 shadow projection from evidence already captured for legacy scoring.
+
+    No provider call, collection or re-scoring occurs here. The engine receives
+    the same canonical observations the legacy evidence-aware assessment used.
+    """
+    inspection = finding.inspection
+    if inspection is not None and hasattr(inspection, "model_dump"):
+        inspection = inspection.model_dump(mode="json")
+    canonical = [observation.model_dump(mode="json") for observation in observations]
+    restrictions = sorted({
+        str(value)
+        for observation in canonical
+        for value in (observation.get("data_use_restrictions") or ())
+    })[:12]
+    envelope = build_unified_assessment(
+        observations=canonical,
+        context={
+            "entity": finding.candidate.registrable,
+            "canonical_entity": finding.candidate.registrable,
+            "organization_id": organization_id,
+            "investigation_id": investigation_id,
+            "candidate": finding.candidate.model_dump(mode="json"),
+            "verification": finding.verification.model_dump(mode="json"),
+            "inspection": inspection,
+            "similarity_pct": finding.similarity_pct,
+            "legacy": {
+                "score": finding.score,
+                "tier": finding.tier.value,
+                "primary_threat_tier": finding.primary_threat_tier,
+            },
+            "data_use_restrictions": restrictions,
+        },
+    )
+    envelope.disagreements = shadow_disagreements(
+        legacy_tier=finding.tier.value,
+        legacy_score=finding.score,
+        assessment=envelope,
+    )
+    return envelope
+
+
+def _shadow_assessment_for_url(evaluation, records, *, organization_id: str):
+    """DIE-10 shadow projection for URL inspection; no second collection."""
+    canonical = list(records or [])
+    restrictions = sorted({
+        str(value)
+        for record in canonical if isinstance(record, dict)
+        for value in (record.get("data_use_restrictions") or ())
+    })[:12]
+    inspection = evaluation.inspection
+    if inspection is not None and hasattr(inspection, "model_dump"):
+        inspection = inspection.model_dump(mode="json")
+    tier = evaluation.severity.value if hasattr(evaluation.severity, "value") else str(evaluation.severity)
+    envelope = build_unified_assessment(
+        observations=canonical,
+        context={
+            "entity": evaluation.hostname,
+            "canonical_entity": evaluation.registrable,
+            "organization_id": organization_id,
+            "candidate": {
+                "domain": evaluation.hostname,
+                "registrable": evaluation.registrable,
+                "technique": "url_risk_check",
+            },
+            "inspection": inspection,
+            "similarity_pct": evaluation.similarity_pct,
+            "legacy": {"score": evaluation.risk_score, "tier": tier},
+            "data_use_restrictions": restrictions,
+        },
+    )
+    envelope.disagreements = shadow_disagreements(
+        legacy_tier=tier,
+        legacy_score=evaluation.risk_score,
+        assessment=envelope,
+    )
+    return envelope
+
+
 def _durable_comparison_fields(finding: FindingSchema, evidence_type: str):
     """Structured, previously collected values for the temporal engine.
 
@@ -1489,6 +1576,14 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         )
         tier = apply_primary_classification(finding)
         evidence_tier_counts[tier] = evidence_tier_counts.get(tier, 0) + 1
+        # DIE-10: shadow-only. Never feeds the tier above, the finding gates or
+        # the legacy score; disagreements are recorded, not promoted.
+        finding.unified_assessment = _shadow_assessment_for(
+            finding,
+            observations=observations_by_domain.get(finding.candidate.domain, []),
+            organization_id=str(organization_id),
+            investigation_id=str(scan_id),
+        )
 
     # CP9.1F: build geography after classification so map severity agrees with
     # the findings list and the final inspected tiers.
@@ -1991,6 +2086,16 @@ async def inspect_url(
             logger.exception("Could not persist failed URL inspection")
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    # DIE-10: derive canonical observations once from the evidence already
+    # collected by evaluate_url_risk; the shadow engine adds no collection and
+    # the same records are reused by the durable pipeline below.
+    durable_records = observations_from_url_evaluation(
+        evaluation, tenant_id=str(organization_id)
+    )
+    evaluation.unified_assessment = _shadow_assessment_for_url(
+        evaluation, durable_records, organization_id=str(organization_id)
+    )
+
     try:
         async with manager.session() as db:
             await set_organization_context(db, organization_id)
@@ -2030,9 +2135,7 @@ async def inspect_url(
 
     # DIE-09: URL inspections use the same durable pipeline. The investigation
     # id is the persisted inspection id, so history and comparison stay scoped.
-    durable_records = observations_from_url_evaluation(
-        evaluation, tenant_id=str(organization_id)
-    )
+    # DIE-10: durable_records were derived above for the shadow projection too.
     for record in durable_records:
         evidence_type = str(record.get("evidence_type") or "").upper()
         kind, fields = None, {}
@@ -2107,7 +2210,13 @@ async def ai_explain_domain(
         key=f"ai:explain:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
         response=response,
     )
-    finding = req.finding
+    # DIE-10 boundary: a caller-supplied unified assessment is never evidence.
+    # Strip it before any processing; only a server-generated envelope read
+    # from an authorized persisted scan may reach the AI context builder.
+    finding = dict(req.finding) if isinstance(req.finding, dict) else req.finding
+    if isinstance(finding, dict):
+        finding.pop("unified_assessment", None)
+    server_unified_assessment = None
     provenance = unverified_provenance()
     if req.scan_id is not None:
         tenant = getattr(ledger, "tenant", None)
@@ -2132,6 +2241,13 @@ async def ai_explain_domain(
             raise HTTPException(status_code=404, detail="Finding not found")
         persisted = matches[0]
         finding = persisted.model_dump(mode="json")
+        # Server-generated only; the submitted copy was stripped above.
+        # Test doubles and legacy rows may predate this additive field.
+        persisted_envelope = getattr(persisted, "unified_assessment", None)
+        if hasattr(persisted_envelope, "model_dump"):
+            server_unified_assessment = persisted_envelope.model_dump(mode="json")
+        elif isinstance(persisted_envelope, dict):
+            server_unified_assessment = dict(persisted_envelope)
         inspection = finding.get("inspection") or {}
         inspection_ok = (
             True if not scan_ctx.scan.inspect_websites
@@ -2168,6 +2284,7 @@ async def ai_explain_domain(
             history=[item.model_dump() for item in req.history],
             ledger=ledger,
             trusted_provenance=provenance,
+            unified_assessment=server_unified_assessment,
         )
     except IdempotencyConflict as exc:
         raise HTTPException(status_code=409, detail=exc.detail) from None

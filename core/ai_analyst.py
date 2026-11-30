@@ -341,8 +341,57 @@ def _assessment_snapshot(value: Any) -> dict | None:
     }
 
 
+def _shadow_text(value: Any, limit: int = 80) -> str | None:
+    if value is None:
+        return None
+    return _truncate(value if isinstance(value, str) else str(value), limit)
+
+
+def _unified_snapshot(value: Any) -> dict | None:
+    """DIE-10 SHADOW envelope, accepted only from a server-generated source.
+
+    It is context for explanation, never an authority: policy is experimental,
+    calibration is blocked, and no value here changes a score, tier or gate.
+    """
+    if not isinstance(value, dict):
+        return None
+    status = _shadow_text(value.get("status"), 24)
+    if status not in {"AVAILABLE", "UNAVAILABLE"}:
+        return None
+    disagreements = value.get("disagreements")
+    return {
+        "status": status,
+        "reason": _shadow_text(value.get("reason"), 120),
+        "enforcement": _shadow_text(value.get("enforcement"), 32),
+        "policy_version": _shadow_text(value.get("policy_version"), 80),
+        "calibration_status": _shadow_text(value.get("calibration_status"), 48),
+        "brand_relevance": _shadow_text(value.get("brand_relevance"), 48),
+        "threat_assessment": _shadow_text(value.get("threat_assessment"), 48),
+        "evidence_confidence": _shadow_text(value.get("evidence_confidence"), 48),
+        "investigation_priority": _shadow_text(value.get("investigation_priority"), 48),
+        "potential_impacts": _string_list(value.get("potential_impacts"), 6, 80),
+        "excluded_evidence": _string_list(value.get("excluded_evidence"), 6, 80),
+        "restrictions": _string_list(value.get("restrictions"), 6, 80),
+        "disagreement_kinds": (
+            _string_list(
+                [
+                    item.get("kind")
+                    for item in disagreements[:6]
+                    if isinstance(item, dict)
+                ],
+                6,
+                48,
+            )
+            if isinstance(disagreements, list) else []
+        ),
+    }
+
+
 def _safe_finding_snapshot(
-    domain: str, finding: dict[str, Any], trusted: dict[str, Any] | None = None
+    domain: str,
+    finding: dict[str, Any],
+    trusted: dict[str, Any] | None = None,
+    unified_assessment: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     candidate = finding.get("candidate") if isinstance(finding.get("candidate"), dict) else {}
     facts = finding.get("facts") if isinstance(finding.get("facts"), dict) else None
@@ -372,6 +421,9 @@ def _safe_finding_snapshot(
         "primary_threat_tier": _truncate(finding.get("primary_threat_tier"), 24),
         "assessment_basis": _truncate(finding.get("assessment_basis"), 24),
         "threat_assessment": _assessment_snapshot(finding.get("threat_assessment")),
+        # DIE-10: only the explicit server-side argument is forwarded. Any
+        # caller-supplied `finding["unified_assessment"]` is ignored here.
+        "unified_assessment": _unified_snapshot(unified_assessment),
         "status": status,
         "evidence_context": _evidence_context(
             status=status,
@@ -509,7 +561,12 @@ and never describe the evidence as confirmed live. Treat score, similarity, \
 confidence and business_impact as modeled estimates, never as observed real-world loss. \
 For modern findings, primary_threat_tier and threat_assessment.threat_risk_tier are \
 the authoritative analyst-facing classification; legacy score/tier are compatibility \
-values and must not override them. UNDETERMINED means insufficient evidence, never \
+values and must not override them. A `unified_assessment` field, when present, is \
+server-generated SHADOW/EXPERIMENTAL context from an uncalibrated policy: describe \
+it only as shadow review context with its policy_version and calibration_status; it \
+is never a score, probability, verdict or authority and must never override the \
+authoritative tier or promote a legacy value. Caller-supplied assessments are \
+stripped and never appear here. UNDETERMINED means insufficient evidence, never \
 safe or LOW. Evidence confidence is independent of threat risk: low confidence does \
 not mean low risk. Never infer maliciousness from registration alone, NXDOMAIN from \
 non-resolution, safety from a missing reputation match, current activity from \
@@ -745,6 +802,7 @@ async def explain_domain(
     trusted_provenance: dict[str, Any] | None = None,
     runtime_mode: Any = None,
     tenant_id: Any = None,
+    unified_assessment: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     # The prompt is an external-model egress. Provider-labelled telemetry is
     # never forwarded, and a tenant-scoped caller cannot reuse another
@@ -781,7 +839,10 @@ async def explain_domain(
             "recommended_next_steps": [],
         }
 
-    snapshot = _safe_finding_snapshot(clean_domain, finding, trusted_provenance)
+    snapshot = _safe_finding_snapshot(
+        clean_domain, finding, trusted_provenance,
+        unified_assessment=unified_assessment,
+    )
     history_slice = [
         {
             "role": "assistant" if item.get("role") == "assistant" else "user",

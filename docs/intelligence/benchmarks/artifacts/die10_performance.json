@@ -1,0 +1,325 @@
+{
+  "assessment_backend": {
+    "backend": "core.assessment.UnifiedAssessmentEngine",
+    "backend_status": "AVAILABLE_ADAPTER_NOT_COUPLED",
+    "cross_check": "NOT_RUN",
+    "engine_hash": "26e4057b68ae591dc8d19265322e7e560c7bfa53535bda21981c7234110b965d",
+    "reason": "engine present; benchmark keeps frozen reference as authoritative policy"
+  },
+  "benchmark_version": "die10-controlled-benchmark-v1",
+  "calibration": {
+    "empirical_precision": "UNKNOWN",
+    "empirical_recall": "UNKNOWN",
+    "new_weights_thresholds_probabilities": 0,
+    "reason": "0 independent threat labels / 20-30 held-out brands",
+    "scoring_promotion": "FORBIDDEN",
+    "status": "BLOCKED"
+  },
+  "cases_hash": "f4f3dd47e5fa7c601aa45e766cc65cbcb89e1a6a94b1f5d6aca92d1d75c0c23d",
+  "config_hash": "f0e652f125479adabe4f31e581c5a73a262f935a09b7fb363930e73d94e7744b",
+  "correlation_overhead": {
+    "correlated_wall_seconds": 0.001671,
+    "denominator": "identical evaluations with and without correlation grouping",
+    "note": "correlation is a grouping pass over frozen observations, not a score",
+    "overhead_seconds": -0.000173,
+    "uncorrelated_wall_seconds": 0.001844
+  },
+  "denominators": {
+    "abstention": "cases eligible in the arm",
+    "case_count": "all frozen controlled cases (excluding mutation-derived cases)",
+    "correlation_overhead": "identical evaluations with and without correlation grouping",
+    "determinism": "identical replay runs of the frozen corpus",
+    "eligible_cases": "cases passing the frozen safety gate before policy comparison",
+    "error_rate": "all scheduled performance operations",
+    "hard_negative_escalation": "frozen hard-negative cases without verified independent abuse in the arm",
+    "material_disagreement": "distinct cases with any material legacy/unified dimension difference",
+    "mutation_invariant": "all asserted invariants for the mutation",
+    "mutation_pass": "all mutations executed",
+    "payload_size": "canonical JSON bytes of one frozen case",
+    "peak_memory": "tracemalloc peak during the measured operation",
+    "precision": "UNKNOWN - independent labels blocked (0 independent labels)",
+    "priority_change": "cases with a prior-arm conclusion",
+    "recall": "UNKNOWN - independent labels blocked (0 independent labels)",
+    "rule_time": "one evaluation call per enabled rule",
+    "stability": "all frozen controlled cases evaluated twice",
+    "unexplained_disagreement": "all material disagreements in the comparison corpus",
+    "unsupported_conclusion": "all cases evaluated in the arm",
+    "useful_conclusion_increment": "cases eligible in both compared arms"
+  },
+  "determinism": {
+    "byte_identical_replay": true,
+    "denominator": "identical replay runs of the frozen corpus",
+    "replay_runs": 2
+  },
+  "error_rate": {
+    "denominator": 501,
+    "denominator_policy": "all scheduled performance operations",
+    "extra": {},
+    "metric_version": "die05a-metrics-v1",
+    "name": "error_rate",
+    "numerator": 0,
+    "undefined_reason": "",
+    "unit": "case",
+    "value": 0.0
+  },
+  "execution_contract": {
+    "network": "FORBIDDEN",
+    "new_collection": 0,
+    "provider_calls": 0,
+    "scoring_promotion": "FORBIDDEN",
+    "status": "UNCALIBRATED"
+  },
+  "execution_hash": "b084a08a57c778ac4683886981e9c673c7943b39b274054bc1a97aea6b035b30",
+  "hashes": {
+    "cases_sha256": "f4f3dd47e5fa7c601aa45e766cc65cbcb89e1a6a94b1f5d6aca92d1d75c0c23d",
+    "config_sha256": "f0e652f125479adabe4f31e581c5a73a262f935a09b7fb363930e73d94e7744b",
+    "execution_sha256": "b084a08a57c778ac4683886981e9c673c7943b39b274054bc1a97aea6b035b30",
+    "implementation_sha256": "c2a33712ff5d38915fefe43f0405941c202166710919fa61648cd9447838a550",
+    "policy_sha256": "2f93284d748e47ddfece69d5ff421bb46e5e7247500a8a5f44a41f2d82e71afc"
+  },
+  "implementation_hash": "c2a33712ff5d38915fefe43f0405941c202166710919fa61648cd9447838a550",
+  "label_dependent_metrics": {
+    "precision": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "precision",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    },
+    "recall": {
+      "denominator": null,
+      "denominator_policy": "independent, held-out labels are required; denominator is not available",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "recall",
+      "numerator": null,
+      "status": "UNKNOWN",
+      "undefined_reason": "independent_labels_blocked",
+      "unit": "labelled-entity",
+      "value": null
+    }
+  },
+  "measurement_scope": "in-process synthetic fixtures only; no collection, no provider call",
+  "operations": 501,
+  "payload_note": "canonical JSON bytes of frozen case fixtures",
+  "peak_memory_note": "tracemalloc peak per measured scenario; bytes",
+  "policy_hash": "2f93284d748e47ddfece69d5ff421bb46e5e7247500a8a5f44a41f2d82e71afc",
+  "policy_version": "die10-unified-policy-v1",
+  "rule_time": {
+    "E1_GENERATED_ONLY_INELIGIBLE": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000803
+    },
+    "E2_NATIVE_INFRA_LINEAGE_REQUIRED": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000832
+    },
+    "E3_VISUAL_SUPPORTING_ONLY": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000789
+    },
+    "E4_BEHAVIORAL_SUPPORTING_ONLY": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000782
+    },
+    "E5_TEMPORAL_SUPPORTED_COMPARATOR_ONLY": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.00079
+    },
+    "E6_INDEPENDENT_LINEAGE_LICENSE_SINK": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000783
+    },
+    "E7_OWNERSHIP_SAFETY_GATE": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000786
+    },
+    "E8_ABSTAIN_WHEN_INSUFFICIENT": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000783
+    },
+    "L1_LEXICAL_GATE": {
+      "cpu_seconds": 0.015625,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000798
+    },
+    "L2_CLIENT_VISUAL_BOOST": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000792
+    },
+    "L3_CLIENT_RISK_SCORE_TRUST": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000788
+    },
+    "L4_NO_ABSTENTION": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.00079
+    },
+    "S10_NO_THREAT_VERDICT": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.00079
+    },
+    "S1_VERIFIED_OWNED_NEVER_AUTOFLAG": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000818
+    },
+    "S2_RESERVED_SIBLING_INELIGIBLE": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000809
+    },
+    "S3_TENANT_MATCH_REQUIRED": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.0008
+    },
+    "S4_UNATTRIBUTED_PROVIDER_DENIED": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000805
+    },
+    "S5_TIMEOUT_NOT_REMOVAL": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000803
+    },
+    "S7_UNSUPPORTED_TEMPORAL_REJECTED": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000806
+    },
+    "S8_NO_FABRICATED_VISUAL": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.0008
+    },
+    "S9_NO_NEW_WEIGHT_OR_THRESHOLD": {
+      "cpu_seconds": 0.0,
+      "denominator": "one evaluation call per enabled rule",
+      "unit": "rule",
+      "wall_seconds": 0.000832
+    }
+  },
+  "scenarios": [
+    {
+      "candidate_count": 1,
+      "cpu_seconds": 0.0,
+      "evaluation_count": 1,
+      "payload_bytes": 2040,
+      "peak_memory_bytes": 2288,
+      "scenario": "single_candidate",
+      "status": "MEASURED",
+      "wall_seconds": 9.8e-05
+    },
+    {
+      "candidate_count": 8,
+      "cpu_seconds": 0.0,
+      "evaluation_count": 8,
+      "payload_bytes": 16454,
+      "peak_memory_bytes": 11128,
+      "scenario": "eight_candidates",
+      "status": "MEASURED",
+      "wall_seconds": 0.000454
+    },
+    {
+      "candidate_count": 250,
+      "cpu_seconds": 0.015625,
+      "evaluation_count": 250,
+      "payload_bytes": 519750,
+      "peak_memory_bytes": 360344,
+      "scenario": "250_candidates",
+      "status": "MEASURED",
+      "wall_seconds": 0.015967
+    },
+    {
+      "candidate_count": 50,
+      "cpu_seconds": 0.0,
+      "evaluation_count": 50,
+      "payload_bytes": 176800,
+      "peak_memory_bytes": 72080,
+      "scenario": "large_evidence",
+      "status": "MEASURED",
+      "wall_seconds": 0.003421
+    },
+    {
+      "candidate_count": 32,
+      "cpu_seconds": 0.0,
+      "evaluation_count": 32,
+      "payload_bytes": 66416,
+      "peak_memory_bytes": 43240,
+      "scenario": "correlated_observations",
+      "status": "MEASURED",
+      "wall_seconds": 0.001853
+    },
+    {
+      "candidate_count": 32,
+      "cpu_seconds": 0.0,
+      "evaluation_count": 32,
+      "payload_bytes": 67104,
+      "peak_memory_bytes": 43976,
+      "scenario": "conflicting_observations",
+      "status": "MEASURED",
+      "wall_seconds": 0.001841
+    },
+    {
+      "candidate_count": 32,
+      "cpu_seconds": 0.015625,
+      "evaluation_count": 32,
+      "payload_bytes": 66560,
+      "peak_memory_bytes": 43464,
+      "scenario": "historical_comparison",
+      "status": "MEASURED",
+      "wall_seconds": 0.001834
+    },
+    {
+      "candidate_count": 24,
+      "cpu_seconds": 0.0,
+      "evaluation_count": 96,
+      "payload_bytes": 48914,
+      "peak_memory_bytes": 129776,
+      "scenario": "concurrent_investigations",
+      "status": "MEASURED",
+      "wall_seconds": 0.005651
+    }
+  ],
+  "schema": "die10-performance-v1",
+  "status": "UNCALIBRATED"
+}

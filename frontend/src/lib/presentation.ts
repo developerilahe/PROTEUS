@@ -1,5 +1,7 @@
 import type {
   BehavioralEvidenceDto,
+  Die10AssessmentDto,
+  Die10ShadowValue,
   DnsFactsDto,
   FindingDto,
   FindingStatus,
@@ -994,5 +996,202 @@ export function buildHistoricalIntelligence(finding: FindingDto): IntelligenceCa
     ...buildChangeSummary(finding),
     ...buildVisualHistory(finding),
     ...buildReferenceManagement(finding),
+  ];
+}
+
+// --- DIE-10: shadow-only unified assessment -------------------------------
+// Additive read-only presentation of the backend `UnifiedAssessmentEnvelope`.
+// Every field is optional and missing values stay explicitly UNAVAILABLE; no
+// row feeds the legacy score, tier or takedown decision, and no value is
+// described as a detection verdict.
+
+export const DIE10_SHADOW_LABEL = 'SHADOW / EXPERIMENTAL — UNCALIBRATED';
+export const DIE10_ASSESSMENT_SCOPE_NOTE =
+  'DIE-10 unified assessment is a read-only shadow experiment. Values are provisional labels and triage hints, not detection verdicts or measured outcomes. Independent labels are unavailable, so calibration is not established. The legacy score, tier and takedown rules are unchanged.';
+export const DIE10_UNAVAILABLE = 'UNAVAILABLE — no value supplied by the backend';
+
+const DIE10_UNCALIBRATED_CLAIM =
+  /(\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*\/\s*100\b)[\s\S]{0,80}\b(probab\w*|likelihood|certaint\w*|phish\w*|fraud\w*|compromis\w*)/i;
+const DIE10_WITHHELD = 'WITHHELD — uncalibrated numeric claim cannot be shown as a detection verdict';
+
+/** Backend prose must not turn an uncalibrated number into a verdict claim. */
+export function presentAssessmentValue(value: Die10ShadowValue | undefined): string {
+  if (value === null || value === undefined || value === '') return DIE10_UNAVAILABLE;
+  if (typeof value === 'number') return 'WITHHELD — uncalibrated numeric value';
+  if (Array.isArray(value)) {
+    return value.length
+      ? value.slice(0, 8).map((item) => presentAssessmentValue(item as Die10ShadowValue)).join(' · ')
+      : DIE10_UNAVAILABLE;
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value).slice(0, 8)
+      .map(([key, item]) => `${key}: ${presentAssessmentValue(item as Die10ShadowValue)}`);
+    return entries.length ? entries.join(' · ') : DIE10_UNAVAILABLE;
+  }
+  const text = String(value);
+  return DIE10_UNCALIBRATED_CLAIM.test(text) ? DIE10_WITHHELD : text;
+}
+
+export function unifiedAssessment(finding: FindingDto): Die10AssessmentDto | null {
+  const candidate = finding.unified_assessment;
+  return candidate && typeof candidate === 'object' ? candidate : null;
+}
+
+/** The backend enforces SHADOW_EXPERIMENTAL; anything else stays shadow-labelled. */
+export function isShadowAssessment(assessment: Die10AssessmentDto | null): boolean {
+  if (!assessment) return true;
+  const enforcement = String(assessment.enforcement ?? '').trim().toUpperCase();
+  return enforcement !== 'ACTIVE' || String(assessment.status ?? '').toUpperCase() !== 'AVAILABLE';
+}
+
+function die10List(values: string[] | undefined): string {
+  return values?.length
+    ? values.slice(0, 8).map((item) => presentAssessmentValue(item)).join(' · ')
+    : DIE10_UNAVAILABLE;
+}
+
+function die10IdList(values: string[] | undefined, prefix: string): string {
+  return values?.length
+    ? values.slice(0, 8).map((id) => `${prefix} ${presentAssessmentValue(id)}`).join(' · ')
+    : `${DIE10_UNAVAILABLE} (no ids supplied)`;
+}
+
+export function die10EvidenceExplanation(finding: FindingDto): IntelligenceRow[] {
+  const assessment = unifiedAssessment(finding);
+  const contradictions = assessment?.contradictions ?? [];
+  const conflicting = die10IdList(assessment?.contradictory_evidence, 'Observation');
+  return [
+    { label: 'Supporting evidence', value: die10IdList(assessment?.supporting_evidence, 'Observation') },
+    {
+      label: 'Conflicting evidence',
+      value: contradictions.length
+        ? `${conflicting} · contradictions: ${die10List(contradictions)}`
+        : conflicting,
+    },
+    {
+      label: 'Unavailable evidence',
+      value: `Missing — no result collected; not a clean result. ${die10IdList(assessment?.missing_evidence, 'Observation')}`,
+    },
+    {
+      label: 'Excluded evidence',
+      value: `Excluded from this assessment. ${die10IdList(assessment?.excluded_evidence, 'Observation')}`,
+    },
+    { label: 'Eligible evidence', value: die10IdList(assessment?.eligible_evidence, 'Observation') },
+    { label: 'Explanation (shadow)', value: presentAssessmentValue(assessment?.explanation) },
+  ];
+}
+
+function die10ProvenanceRows(finding: FindingDto): IntelligenceRow[] {
+  const assessment = unifiedAssessment(finding);
+  const disagreements = assessment?.disagreements ?? [];
+  return [
+    { label: 'Status', value: presentAssessmentValue(assessment?.status) },
+    { label: 'Reason', value: presentAssessmentValue(assessment?.reason) },
+    { label: 'Enforcement', value: presentAssessmentValue(assessment?.enforcement) },
+    { label: 'Policy version', value: presentAssessmentValue(assessment?.policy_version) },
+    {
+      label: 'Evaluated at',
+      value: assessment?.evaluated_at
+        ? formatTimestamp(assessment.evaluated_at)
+        : `${DIE10_UNAVAILABLE} (current envelope omits a timestamp)`,
+    },
+    {
+      label: 'Calibration status',
+      value: presentAssessmentValue(assessment?.calibration_status ?? 'UNCALIBRATED — no independent labels'),
+    },
+    { label: 'Assessment ID', value: presentAssessmentValue(assessment?.assessment_id) },
+    { label: 'Rule IDs', value: die10List(assessment?.rule_ids) },
+    { label: 'Restrictions', value: die10List(assessment?.restrictions) },
+    {
+      label: 'Shadow / legacy disagreements',
+      value: disagreements.length
+        ? disagreements.slice(0, 4)
+          .map((item) => `${item.kind ?? 'unclassified'}: ${item.reason ?? 'no reason recorded'}`)
+          .join(' · ')
+        : 'None recorded',
+    },
+    {
+      label: 'Calibration note',
+      value: 'No independent threat labels are available; precision and recall remain UNKNOWN.',
+    },
+  ];
+}
+
+/** Seven concise, separated shadow sections in a fixed analyst-facing order. */
+export function buildUnifiedAssessment(finding: FindingDto): IntelligenceCategory[] {
+  const assessment = unifiedAssessment(finding);
+  return [
+    {
+      key: 'die10_brand_relevance',
+      label: 'Brand relevance',
+      rows: [
+        { label: 'Relevance (shadow)', value: presentAssessmentValue(assessment?.brand_relevance) },
+        { label: 'Lexical similarity (existing field)', value: describeLexicalSimilarity(finding) },
+        {
+          label: 'Interpretation',
+          value: 'Brand association / lexical resemblance only; supporting context, not an ownership or detection claim.',
+        },
+      ],
+    },
+    {
+      key: 'die10_threat_assessment',
+      label: 'Threat assessment',
+      rows: [
+        { label: 'Concern (shadow)', value: presentAssessmentValue(assessment?.threat_assessment) },
+        {
+          label: 'Existing production classification',
+          value: `${formatPrimaryTier(finding)} · ${isLegacyAssessment(finding) ? 'legacy heuristic (compatibility)' : 'evidence-aware'}`,
+        },
+        {
+          label: 'Scope',
+          value: 'Shadow concern label never overrides the production score, tier or takedown decision.',
+        },
+      ],
+    },
+    {
+      key: 'die10_evidence_confidence',
+      label: 'Evidence confidence',
+      rows: [
+        { label: 'Confidence (shadow)', value: presentAssessmentValue(assessment?.evidence_confidence) },
+        {
+          label: 'Interpretation',
+          value: 'Descriptor of coverage and corroboration, not a verdict.',
+        },
+      ],
+    },
+    {
+      key: 'die10_investigation_priority',
+      label: 'Investigation priority',
+      rows: [
+        { label: 'Priority (shadow)', value: presentAssessmentValue(assessment?.investigation_priority) },
+        { label: 'Next actions (shadow)', value: die10List(assessment?.next_actions) },
+        {
+          label: 'Use',
+          value: 'Triage ordering hint only; does not change the production tier or initiate takedown.',
+        },
+      ],
+    },
+    {
+      key: 'die10_ownership_context',
+      label: 'Ownership context',
+      rows: [
+        { label: 'Ownership state (shadow)', value: presentAssessmentValue(assessment?.ownership_state) },
+        { label: 'Potential impacts (shadow)', value: die10List(assessment?.potential_impacts) },
+        {
+          label: 'Authority note',
+          value: 'Only verified ownership or explicit authorization is authoritative. Lexical, registration, TLS and visual resemblance never establish ownership; conflicted, expired or revoked context is not a clean result.',
+        },
+      ],
+    },
+    {
+      key: 'die10_evidence_explanation',
+      label: 'Evidence explanation',
+      rows: die10EvidenceExplanation(finding),
+    },
+    {
+      key: 'die10_provenance',
+      label: 'Assessment provenance',
+      rows: die10ProvenanceRows(finding),
+    },
   ];
 }

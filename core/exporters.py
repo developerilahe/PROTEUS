@@ -33,6 +33,9 @@ CSV_COLUMNS = [
     "assessment_version", "threat_risk_tier", "threat_risk_score",
     "evidence_confidence_level", "evidence_confidence_score",
     "primary_threat_tier", "assessment_basis",
+    "unified_status", "unified_enforcement", "unified_policy_version",
+    "unified_calibration_status", "unified_excluded_evidence",
+    "unified_restrictions", "unified_disagreements",
 ]
 
 
@@ -81,6 +84,7 @@ def _evidence_columns(f: Finding) -> dict[str, str]:
     records = _evidence_records(f)
     sources = sorted({str(record.get("upstream_source") or "") for record in records} - {""})
     correlation = _correlation_dict(f) or {}
+    unified = _unified_dict(f) or {}
     return {
         "evidence_sources": "; ".join(sources),
         "evidence_independence": "; ".join(
@@ -100,6 +104,20 @@ def _evidence_columns(f: Finding) -> dict[str, str]:
                 ("assessment_basis", "assessment_basis"),
             )
         },
+        "unified_status": str(unified.get("status") or "UNAVAILABLE"),
+        "unified_enforcement": str(unified.get("enforcement") or "SHADOW_EXPERIMENTAL"),
+        "unified_policy_version": str(unified.get("policy_version") or "unavailable"),
+        "unified_calibration_status": str(unified.get("calibration_status") or "BLOCKED"),
+        "unified_excluded_evidence": "; ".join(
+            str(value) for value in (unified.get("excluded_evidence") or [])[:8]
+        ),
+        "unified_restrictions": "; ".join(
+            str(value) for value in (unified.get("restrictions") or [])[:8]
+        ),
+        "unified_disagreements": "; ".join(
+            str(item.get("kind")) for item in (unified.get("disagreements") or [])[:8]
+            if isinstance(item, dict)
+        ),
     }
 
 
@@ -111,6 +129,20 @@ def _assessment_dict(f: Finding) -> dict | None:
         return assessment.model_dump(mode="json")
     if hasattr(assessment, "to_dict"):
         return assessment.to_dict()
+    return None
+
+
+def _unified_dict(f: Finding) -> dict | None:
+    """DIE-10 shadow envelope projection; never a scoring or gate input."""
+    value = getattr(f, "unified_assessment", None)
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        return value
+    if hasattr(value, "model_dump"):
+        return value.model_dump(mode="json")
+    if hasattr(value, "to_dict"):
+        return value.to_dict()
     return None
 
 
@@ -310,6 +342,8 @@ def _finding_to_dict(f: Finding, *, runtime_mode=None) -> dict:
         "evidence_correlation": _correlation_dict(f),
         "verification_budget": getattr(f, "verification_budget", None),
         "threat_assessment": _assessment_dict(f),
+        # DIE-10: additive shadow envelope; legacy fields above stay authoritative.
+        "unified_assessment": _unified_dict(f),
         "primary_threat_tier": getattr(f, "primary_threat_tier", None),
         "assessment_basis": getattr(f, "assessment_basis", "legacy"),
     }
@@ -412,6 +446,7 @@ def generate_takedown_report(
         for s in f.signals
     )
     assessment = _assessment_dict(f) or {}
+    shadow = _unified_dict(f) or {}
     escalate = (
         assessment.get("threat_risk_tier") in {"HIGH", "CRITICAL"}
         or any(
@@ -485,6 +520,14 @@ RISK ASSESSMENT ({( _assessment_dict(f) or {}).get('assessment_version', 'legacy
   Threat risk:       {(_assessment_dict(f) or {}).get('threat_risk_tier', 'UNDETERMINED')} ({(_assessment_dict(f) or {}).get('threat_risk_score', 0)} provisional points)
   Evidence confidence: {(_assessment_dict(f) or {}).get('evidence_confidence_level', 'INSUFFICIENT')}
   Limitations:       {'; '.join((_assessment_dict(f) or {}).get('limitations') or []) or 'none stated'}
+SHADOW ASSESSMENT ({(shadow.get('enforcement') or 'SHADOW_EXPERIMENTAL')}; not an authority)
+  Status:            {shadow.get('status') or 'UNAVAILABLE'}
+  Policy version:    {shadow.get('policy_version') or 'unavailable'}
+  Calibration:       {shadow.get('calibration_status') or 'BLOCKED'}
+  Excluded evidence: {'; '.join(str(value) for value in (shadow.get('excluded_evidence') or [])[:8]) or 'none'}
+  Restrictions:      {'; '.join(str(value) for value in (shadow.get('restrictions') or [])[:8]) or 'none'}
+  Disagreements:     {'; '.join(str(item.get('kind')) for item in (shadow.get('disagreements') or [])[:8] if isinstance(item, dict)) or 'none'}
+  This section is experimental, uncalibrated and generated no action.
 
 EVIDENCE (explainable signals)
 {evidence}
@@ -553,6 +596,9 @@ def generate_misp_event(f: Finding, *, runtime_mode=None) -> dict:
                 {"name": "provenance:" + str(verification.get("provenance") or "unknown")},
                 {"name": "assessment:" + str((_assessment_dict(f) or {}).get("assessment_version") or "legacy")},
                 {"name": "threat-tier:" + str((_assessment_dict(f) or {}).get("threat_risk_tier") or "UNDETERMINED").lower()},
+                {"name": "unified-enforcement:" + str((_unified_dict(f) or {}).get("enforcement") or "SHADOW_EXPERIMENTAL").lower()},
+                {"name": "unified-policy:" + str((_unified_dict(f) or {}).get("policy_version") or "unavailable")},
+                {"name": "unified-calibration:" + str((_unified_dict(f) or {}).get("calibration_status") or "BLOCKED").lower()},
                 {"name": "tlp:amber"},
             ],
         }

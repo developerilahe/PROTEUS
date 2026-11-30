@@ -6,10 +6,13 @@ import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
 import {
+  DIE10_ASSESSMENT_SCOPE_NOTE,
+  DIE10_SHADOW_LABEL,
   HISTORICAL_INTELLIGENCE_SCOPE_NOTE,
   VISUAL_EVIDENCE_SCOPE_NOTE,
   buildBehavioralIntelligence,
   buildHistoricalIntelligence,
+  buildUnifiedAssessment,
   buildVisualIntelligence,
   formatPrimaryTier,
 } from '../lib/presentation.ts';
@@ -407,6 +410,27 @@ export function DomainAiPanel({ finding, compact = false, scanId = null }: Domai
             <ul className="ai-bullet-list">
               {category.rows.map((row) => (
                 <li key={`${category.key}-${row.label}`}>
+                  <strong>{row.label}:</strong> {row.value}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className="ai-result-card"
+        role="group"
+        aria-label="Unified assessment (shadow)"
+      >
+        <div className="ai-block-title">Unified Assessment — {DIE10_SHADOW_LABEL}</div>
+        <p className="ai-disclaimer">{DIE10_ASSESSMENT_SCOPE_NOTE}</p>
+        {buildUnifiedAssessment(finding).map((category) => (
+          <div className="ai-block" key={`die10-${category.key}`}>
+            <div className="ai-block-title">{category.label}</div>
+            <ul className="ai-bullet-list">
+              {category.rows.map((row) => (
+                <li key={`die10-${category.key}-${row.label}`}>
                   <strong>{row.label}:</strong> {row.value}
                 </li>
               ))}

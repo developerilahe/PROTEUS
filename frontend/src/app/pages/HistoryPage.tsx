@@ -66,6 +66,11 @@ export function HistoryPage(): ReactNode {
     setError(null);
     if (organizationStatus === 'ready' && organizationId) {
       void load(0, false);
+    } else if (organizationStatus === 'error') {
+      // A failed organization lookup is terminal: never leave the page on an
+      // indefinite loading state while the session itself is still valid.
+      setLoading(false);
+      setError('Could not load organizations. Select a workspace to view scan history.');
     } else if (organizationStatus === 'ready') {
       setLoading(false);
     }

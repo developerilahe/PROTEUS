@@ -26,6 +26,7 @@ from core.schemas import (
     FindingSchema,
     ScanRequest,
     ScanResults,
+    UnifiedAssessmentEnvelope,
     UrlRiskEvaluation,
 )
 from db.models import (
@@ -143,6 +144,26 @@ class UrlInspectionRecord:
 
 def now_utc() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def project_unified_assessment(payload: Mapping[str, Any] | Any) -> UnifiedAssessmentEnvelope:
+    """Project a stored DIE-10 envelope without recomputing or rewriting it.
+
+    Historical payloads have no envelope and deserialize to the explicit
+    UNAVAILABLE default; malformed/untrusted values never become an assessment.
+    """
+    if not isinstance(payload, Mapping):
+        return UnifiedAssessmentEnvelope.unavailable("invalid_stored_assessment")
+    raw = payload.get("unified_assessment")
+    if raw is None:
+        return UnifiedAssessmentEnvelope()
+    try:
+        envelope = UnifiedAssessmentEnvelope.model_validate(raw)
+    except Exception:  # noqa: BLE001 - fail closed, never fabricate an assessment
+        return UnifiedAssessmentEnvelope.unavailable("invalid_stored_assessment")
+    if envelope.enforcement != "SHADOW_EXPERIMENTAL":
+        return UnifiedAssessmentEnvelope.unavailable("unsupported_assessment_policy")
+    return envelope
 
 
 def _check_size(payload: Any, maximum: int = MAX_PAYLOAD_BYTES) -> None:
@@ -472,7 +493,10 @@ async def load_results(db: AsyncSession, scan: Scan) -> ScanResults:
                 stored_candidate_total = stored
             discovery_candidates.append(DiscoveryCandidateSchema.model_validate(payload))
         else:
-            findings.append(FindingSchema.model_validate(row.payload))
+            finding = FindingSchema.model_validate(row.payload)
+            # DIE-10: projection only; historical payloads stay untouched.
+            finding.unified_assessment = project_unified_assessment(row.payload)
+            findings.append(finding)
 
     clusters: list[ClusterSchema] = []
     for row in cluster_rows:
@@ -597,6 +621,8 @@ def url_inspection_record(inspection: UrlInspection) -> UrlInspectionRecord:
                 f"Unsupported URL payload version {inspection.payload_version}"
             )
         evaluation = UrlRiskEvaluation.model_validate(inspection.result)
+        # DIE-10: read-only projection; no URL re-evaluation or rewriting.
+        evaluation.unified_assessment = project_unified_assessment(inspection.result)
     return UrlInspectionRecord(inspection=inspection, evaluation=evaluation)
 
 

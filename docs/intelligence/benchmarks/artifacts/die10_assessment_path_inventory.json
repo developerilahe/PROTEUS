@@ -1,0 +1,248 @@
+{
+  "artifact": "die10_assessment_path_inventory",
+  "title": "PROTEUS DIE-10 active assessment-path inventory",
+  "date": "2026-11-30",
+  "status": "SHADOW_EXPERIMENTAL",
+  "boundary": {
+    "live_network": false,
+    "provider_activation": false,
+    "scoring_promotion": false,
+    "new_migration": false,
+    "calibration": "BLOCKED: 0 independent threat labels; precision/recall UNKNOWN, never 0",
+    "policy": "Legacy score/tier/confidence/gates remain authoritative; unified assessment is additive shadow context only."
+  },
+  "method": "Static read of owned and adjacent modules with exact function/line citations; no requests, no provider calls, no fixture mutation.",
+  "authoritative_functions": [
+    {
+      "id": "A1",
+      "file": "core/scoring.py",
+      "function": "analyze_candidate",
+      "lines": "184-213",
+      "role": "Primary finding construction for domain scans; delegates scoring to core.analysis.risk.calculate_risk at lines 199-201 so initial and post-inspection states use one path.",
+      "disposition": "left unchanged"
+    },
+    {
+      "id": "A2",
+      "file": "core/analysis/risk.py",
+      "function": "calculate_risk",
+      "lines": "573-674",
+      "role": "Authoritative 0-100 legacy score and tier. Reuses four scoring.py helpers (589-595) and its own five extractors (626-641); caps sum at 100 (665) and calls scoring._tier (666).",
+      "disposition": "left unchanged"
+    },
+    {
+      "id": "A3",
+      "file": "core/analysis/__init__.py",
+      "function": "assess_domain",
+      "lines": "62-153",
+      "role": "Unified analytical envelope: risk + confidence + business impact + signals; called once after inspection in app.py.",
+      "disposition": "left unchanged"
+    },
+    {
+      "id": "A4",
+      "file": "core/intelligence/assessment.py",
+      "function": "assess_evidence",
+      "lines": "158-432",
+      "role": "CP9.1D evidence-aware ThreatAssessmentSchema source; separates provisional threat points from confidence; attaches in app.py.",
+      "disposition": "left unchanged"
+    },
+    {
+      "id": "A5",
+      "file": "app.py",
+      "function": "apply_primary_classification",
+      "lines": "1103-1109",
+      "role": "Single policy point for analyst-facing primary_threat_tier; legacy version falls back to legacy tier, modern version to evidence-aware tier.",
+      "disposition": "left unchanged; shadow envelope explicitly excluded from this function"
+    },
+    {
+      "id": "A6",
+      "file": "core/verification.py",
+      "function": "should_emit_finding",
+      "lines": "342-344",
+      "role": "Finding gate: heuristic finding AND verification.eligible. Called at app.py:1420.",
+      "disposition": "left unchanged"
+    },
+    {
+      "id": "A7",
+      "file": "core/assessment/engine.py",
+      "function": "UnifiedAssessmentEngine.assess",
+      "lines": "18-54",
+      "role": "Parallel-authored DIE-10 engine: gate -> correlate -> policy evaluate; no I/O. Invoked defensively from core.schemas.build_unified_assessment.",
+      "disposition": "shadow only; imported defensively"
+    }
+  ],
+  "duplicate_scoring_implementations": [
+    {
+      "id": "D1",
+      "file": "core/scoring.py",
+      "functions": "_technique_signal, _similarity_signals, _lure_signals, _infra_signals, _tier, compute_similarity_pct",
+      "lines": "65-177",
+      "evidence": "Parallel category helpers with their own caps and point values; calculate_risk imports four of them at risk.py:589-595 while also running overlapping extractors.",
+      "disposition": "not consolidated; consolidation would alter legacy scores"
+    },
+    {
+      "id": "D2",
+      "file": "core/analysis/risk.py",
+      "functions": "extract_technique_signals, extract_similarity_signals, extract_registration_signals, extract_dns_infra_signals",
+      "lines": "114-361",
+      "evidence": "Standalone extractors duplicate the active scoring.py categories with different point values; docstring at lines 41-43 admits they are not part of calculate_risk's active categories.",
+      "disposition": "unused by authoritative path; left unchanged"
+    },
+    {
+      "id": "D3",
+      "file": "core/url_risk.py",
+      "functions": "_build_signals, _severity",
+      "lines": "75-82, 266-433",
+      "evidence": "Independent URL signal summation and a second 75/55/35 tier ladder; module docstring (11-13) states it does not use the brand-candidate scorer.",
+      "disposition": "left unchanged; shadow envelope added without changing risk_score/severity"
+    },
+    {
+      "id": "D4",
+      "file": "core/analysis/nist_risk.py",
+      "function": "assess_nist_risk",
+      "lines": "69-138",
+      "evidence": "Independent qualitative likelihood/impact matrix with its own vocabulary; not called by app.py or url_risk.py.",
+      "disposition": "standalone, not wired"
+    },
+    {
+      "id": "D5",
+      "file": "core/intelligence/assessment.py",
+      "function": "assess_evidence",
+      "lines": "158-432",
+      "evidence": "Third scoring policy (caps 15/0/40/30, overall 85, thresholds 70/45/20 at lines 21-30) coexisting with scoring.py and url_risk.py ladders.",
+      "disposition": "authoritative for CP9.1D analyst tier only; shadow engine kept separate"
+    }
+  ],
+  "unused_scoring_functions": [
+    {"file": "core/analysis/risk.py", "function": "extract_technique_signals", "lines": "114-136"},
+    {"file": "core/analysis/risk.py", "function": "extract_similarity_signals", "lines": "139-225"},
+    {"file": "core/analysis/risk.py", "function": "extract_registration_signals", "lines": "228-296"},
+    {"file": "core/analysis/risk.py", "function": "extract_dns_infra_signals", "lines": "299-361"},
+    {"file": "core/analysis/clustering.py", "function": "cluster_campaigns", "lines": "47-152", "note": "Not used by app.py; app.py uses core.intel.build_campaign_clusters."},
+    {"file": "core/analysis/nist_risk.py", "function": "assess_nist_risk", "lines": "69-138"},
+    {"file": "core/triage.py", "function": "triage_high_confidence_threats", "lines": "45-54", "note": "Second confidence gate (60) not used by app.py."}
+  ],
+  "conflicting_thresholds": [
+    {"id": "T1", "file": "core/scoring.py", "function": "_tier", "lines": "169-177", "values": "CRITICAL 75 (subdomain impersonation 60), HIGH 55, WATCH 35"},
+    {"id": "T2", "file": "core/analysis/risk.py", "function": "SEVERITY_THRESHOLDS", "lines": "54-59", "values": "75/55/35/0; declared but not used by calculate_risk, which calls scoring._tier"},
+    {"id": "T3", "file": "core/url_risk.py", "function": "_severity", "lines": "75-82", "values": "75/55/35 duplicate ladder for URL path"},
+    {"id": "T4", "file": "core/intelligence/assessment.py", "function": "module constants", "lines": "21-30", "values": "CRITICAL 70, HIGH 45, WATCH 20, overall cap 85, EXISTENCE_INFRASTRUCTURE cap 0"},
+    {"id": "T5", "file": "core/ai_analyst.py", "function": "_EXPLAIN_SYSTEM", "lines": "539-...", "values": "Narrative rule that CP9.1D tier is authoritative; separate from any numeric gate"},
+    {"id": "T6", "file": "core/assessment/contract.py", "function": "ThreatAssessment enum", "lines": "28-34", "values": "Qualitative vocabulary (INSUFFICIENT_EVIDENCE..CONFIRMED_THREAT); no numeric tier; deliberately incommensurable with legacy ladders"}
+  ],
+  "legacy_score_dependencies": [
+    {"file": "app.py", "function": "_run_scan_job", "lines": "1383-1399", "evidence": "Final tier/score are replaced from assess_domain output and used to sort findings; legacy score remains externally visible."},
+    {"file": "app.py", "function": "_run_scan_job", "lines": "1510-1517", "evidence": "tiers=tier_counts(finding_schemas) is computed from legacy tiers."},
+    {"file": "core/exporters.py", "function": "_row / _finding_to_dict", "lines": "158-216, 287-...", "evidence": "score, tier, signal points and initial_score drive CSV/JSON exports."},
+    {"file": "core/intel.py", "function": "build_geo_data", "lines": "521-522", "evidence": "Geo 'threats' count depends on legacy tier CRITICAL/HIGH."},
+    {"file": "core/intel.py", "function": "calculate_aggregate_impact", "lines": "1211-1234", "evidence": "Dollar planning range is a function of finding count, liveness and legacy CRITICAL count."},
+    {"file": "core/ai_analyst.py", "function": "_safe_finding_snapshot", "lines": "390-...", "evidence": "Legacy score/tier forwarded as compatibility values with explicit instruction not to override modern tier."}
+  ],
+  "fixture_derived_values": [
+    {"file": "core/intel.py", "function": "get_brand_dna", "lines": "53-106", "evidence": "logo_match/visual_match/login_form forced null, synthetic=True, eligible_for_evidence=False; similarity_pct is lexical only."},
+    {"file": "core/intel.py", "function": "get_historical_timeline", "lines": "139-...", "evidence": "Only genuine timestamped observations; hash-derived dates excluded."},
+    {"file": "core/intel.py", "function": "calculate_aggregate_impact", "lines": "1211-1234", "evidence": "is_modeled_estimate=True, synthetic=True, collection_status=NOT_COLLECTED; dollar values are hypothetical."},
+    {"file": "core/analysis/confidence.py", "function": "calculate_confidence", "lines": "82-84", "evidence": "Fixture DNS adds +5 confidence explicitly labelled synthetic, not live corroboration."},
+    {"file": "core/url_risk.py", "function": "_infrastructure_from", "lines": "223-233", "evidence": "Legacy facts.country retained only with country_basis=LEGACY_UNVERIFIED; TLS fingerprint suppressed for CT-only facts."},
+    {"file": "core/intel.py", "function": "build_geo_data", "lines": "556-573", "evidence": "country_provenance/synthetic_country flags fixture-only countries; physical_server_location is always None."}
+  ],
+  "evidence_independent_escalation": [
+    {
+      "id": "E1",
+      "file": "core/analysis/risk.py",
+      "function": "calculate_risk",
+      "lines": "604-666",
+      "evidence": "Technique baseline (up to 50) plus lexical similarity (up to 25), lure tokens, risky TLD, A/MX records, fresh registration and missing SPF/DMARC can reach CRITICAL with no independent abuse observation. CP9.1D deliberately caps EXISTENCE_INFRASTRUCTURE at 0 (intelligence/assessment.py:23).",
+      "disposition": "legacy behavior preserved; recorded as a shadow/legacy disagreement only"
+    },
+    {
+      "id": "E2",
+      "file": "core/scoring.py",
+      "function": "_infra_signals / _lure_signals",
+      "lines": "127-166",
+      "evidence": "Infrastructure and lexical tokens are additive legacy points with no provenance gate.",
+      "disposition": "left unchanged"
+    },
+    {
+      "id": "E3",
+      "file": "core/analysis/impact.py",
+      "function": "assess_business_impact",
+      "lines": "79-120",
+      "evidence": "similarity_pct >= 80 alone yields MODERATE impact; brand deception keys yield HIGH reputation damage even with no active abuse (remediation is downgraded to monitoring at 83-89).",
+      "disposition": "left unchanged"
+    }
+  ],
+  "missing_data_interpretations": [
+    {"file": "core/intelligence/assessment.py", "function": "assess_evidence", "lines": "228-239", "evidence": "Negative-only or absent observations do not create positive evidence; UNDETERMINED when no positive evidence."},
+    {"file": "core/analysis/confidence.py", "function": "calculate_confidence", "lines": "129-150", "evidence": "Threat-intel no-match is an explicit narrow-scope negative, not benignness and not a confidence bonus (DIE-GAP-219)."},
+    {"file": "app.py", "function": "_threat_intel_from_enrichment", "lines": "804-837", "evidence": "Stale hits flagged, unavailable/failed lookups return None rather than a clean result."},
+    {"file": "core/verification.py", "function": "budget_exhausted_assessment", "lines": "321-339", "evidence": "Budget exhaustion is INCONCLUSIVE, not GENERATED_ONLY."},
+    {"file": "core/assessment/eligibility.py", "function": "EvidenceEligibilityGate.evaluate", "lines": "266-269, 302-317", "evidence": "Timeout/failure is UNAVAILABLE, never a negative; STALE/EXPIRED excluded; unknown freshness cannot acquire THREAT use."},
+    {"file": "docs/intelligence/DIE_10_RISK_ASSESSMENT_HANDOFF.md", "function": "section 3", "lines": "30-43", "evidence": "Explicit exclusions: fabricated visual values, unavailable OCR, unsupported comparisons, timeout-as-removal, unattributed provider rows, expired/prohibited evidence."}
+  ],
+  "ownership_suppression": [
+    {"file": "app.py", "function": "_independent_compromise", "lines": "169-175", "evidence": "Only blocklist_confirmed_hit/threat_intel_flagged/phishing_threat_tag count as independent compromise; forms and brand mentions are context only."},
+    {"file": "app.py", "function": "_run_scan_job", "lines": "1396-1420", "evidence": "ownership_adjustment can suppress self-impersonation into a discovery candidate (incrementing ownership_suppressed) unless preserve_compromise is set; COMPROMISE_SIGNAL_KEYS at lines 161-166."},
+    {"file": "domain_ownership/integration.py", "function": "ownership_adjustment", "lines": "342-393", "evidence": "Owner-signed inventory dominates; verified-owned names are never auto-flagged."},
+    {"file": "core/assessment/policy.py", "function": "R070-R074 ownership rules", "lines": "47-51, 198-202", "evidence": "Shadow policy keeps UNKNOWN ownership separate from NOT_OWNED and preserves compromise evidence."}
+  ],
+  "correlated_inflation": [
+    {"file": "core/analysis/correlation.py", "function": "build_correlation_index", "lines": "43-179", "evidence": "Shared IP (+40), NS (+25), TLS (+35), ASN (+10) weights are summed and capped at 100 for pairwise confidence."},
+    {"file": "core/intel.py", "function": "_pair_metrics", "lines": "790-802", "evidence": "Cluster edge weights are summed; confidence = min(90, total*0.9 + independent bonus), so many correlated edges can inflate confidence."},
+    {"file": "core/intel.py", "function": "build_campaign_clusters", "lines": "872-1209", "evidence": "Connected components, cores/bridges/cohesion; explicitly refuses 'confirmed campaign membership' (883)."},
+    {"file": "core/analysis/impact.py", "function": "assess_business_impact", "lines": "102-105", "evidence": "related_domains_count >= 3 adds a distributed-campaign harm category and takedown guidance based on cluster size alone."},
+    {"file": "core/assessment/correlation.py", "function": "group_observations", "lines": "115-...", "evidence": "Shadow engine instead gives at most one contribution per upstream source group (CONTRIBUTION_PER_GROUP=1, line 16); shared upstream never becomes independent corroboration."}
+  ],
+  "unsupported_impact_estimates": [
+    {"file": "core/intel.py", "function": "calculate_aggregate_impact", "lines": "1211-1234", "evidence": "Baseline $8,000 + live*4,500 + critical*6,000, high = low*3 + 25,000; explicitly uncalibrated and synthetic."},
+    {"file": "core/analysis/impact.py", "function": "assess_business_impact", "lines": "27-144", "evidence": "HIGH/MEDIUM/LOW financial exposure levels derived from form/tier signals, not observed loss."},
+    {"file": "core/ai_analyst.py", "function": "_safe_finding_snapshot", "lines": "390-...", "evidence": "business_impact snapshot sets is_modeled_estimate=True."},
+    {"file": "docs/intelligence/DIE_10_RISK_ASSESSMENT_HANDOFF.md", "function": "section 1", "lines": "9-11", "evidence": "No weight, threshold or probability proposed; calibration blocked with zero independent labels."}
+  ],
+  "api_serialization_and_persistence": [
+    {"file": "app.py", "function": "_to_finding_schema", "lines": "699-801", "evidence": "Legacy FindingSchema construction: final score/tier/signals from assess_domain, verification/observations/correlation passed through."},
+    {"file": "core/exporters.py", "function": "_finding_to_dict / export_json / export_csv", "lines": "19-36, 83-..., 221-..., 287-...", "evidence": "Alternate serializers and sink checks; DIE-10 shadow columns/fields added additively."},
+    {"file": "core/exporters.py", "function": "generate_takedown_report / generate_misp_event", "lines": "436-..., 547-...", "evidence": "Reports now carry shadow policy version, calibration, exclusions and restrictions without treating them as authority."},
+    {"file": "persistence/service.py", "function": "persist_results", "lines": "289-...", "evidence": "FindingSchema.model_dump(payload) validated before insert; no update/overwrite path for existing rows."},
+    {"file": "persistence/service.py", "function": "load_results", "lines": "456-...", "evidence": "Historical payloads deserialize via defaults; project_unified_assessment is read-only."},
+    {"file": "persistence/service.py", "function": "persist_url_success / url_inspection_record", "lines": "561-..., 616-...", "evidence": "URL evaluation payload stored verbatim and projected on read; no re-evaluation."},
+    {"file": "core/schemas.py", "function": "FindingSchema / ScanResults.unified_assessment / UrlRiskEvaluation", "lines": "684-..., 973-..., 1227-...", "evidence": "Finding/URL envelopes are defaulted model fields; the scan-level envelope is a computed_field derived from findings so no stored payload or payload_version changes. Legacy fields and tier enum unchanged."}
+  ],
+  "ai_context_boundary": [
+    {"file": "app.py", "function": "ai_explain_domain", "lines": "2200-2290", "evidence": "Caller-supplied finding.unified_assessment is popped at 2220; only a persisted envelope (2250-2252) is passed explicitly at 2289."},
+    {"file": "core/ai_analyst.py", "function": "_unified_snapshot / _safe_finding_snapshot", "lines": "350-..., 390-...", "evidence": "Shadow context is accepted only via the explicit unified_assessment argument; finding dict values are ignored."},
+    {"file": "core/ai_analyst.py", "function": "_EXPLAIN_SYSTEM", "lines": "539-...", "evidence": "Prompt states shadow context is experimental/uncalibrated, never a verdict or authority, and never overrides the authoritative tier."},
+    {"file": "persistence/service.py", "function": "external_ai_safe_finding / permitted_durable_context", "lines": "2075-..., 2120-...", "evidence": "Provider-restricted nodes and unpermitted records are dropped before any external AI call."},
+    {"file": "core/schemas.py", "function": "AiExplainRequest", "lines": "1344-...", "evidence": "Finding payload is bounded by key/depth/byte limits; no provider call occurs in this task."}
+  ],
+  "frontend_read_only": [
+    {"file": "frontend/src/types/proteus-api.ts", "function": "ThreatAssessmentDto / FindingApiDto / ScanResultsApiDto / UrlRiskEvaluationDto", "lines": "406-408, 477-491, 522-523, 584-610, 629-638, 704-706", "evidence": "Frontend consumes legacy score/tier and CP9.1D primary_threat_tier; additive DIE-10 fields are not declared and do not break existing DTOs."},
+    {"file": "frontend/src/api/normalize.ts", "function": "normalizeFinding / normalizeScanResults", "lines": "15-26", "evidence": "Spread-through normalization preserves unknown additive fields without re-scoring."}
+  ],
+  "shadow_integration_points": [
+    {"file": "core/schemas.py", "function": "UnifiedAssessmentEnvelope / build_unified_assessment", "lines": "323-..., 444-...", "evidence": "Fail-closed envelope and defensive import; engine absence/error yields explicit UNAVAILABLE with reason."},
+    {"file": "app.py", "function": "_shadow_assessment_for / _shadow_assessment_for_url", "lines": "834-..., 882-...", "evidence": "Same canonical observations already captured for legacy scoring; context carries lineage/restrictions; no external collection."},
+    {"file": "app.py", "function": "_run_scan_job", "lines": "1582-1587, 1618", "evidence": "Per-finding shadow assignment after CP9.1D classification; scan-level rollup added to ScanResults."},
+    {"file": "app.py", "function": "inspect_url", "lines": "2094-2104", "evidence": "URL observations derived once, shadow computed before persistence, records reused by durable pipeline."},
+    {"file": "core/schemas.py", "function": "shadow_disagreements / scan_summary_unified_assessment", "lines": "482-..., 518-...", "evidence": "Material disagreements recorded with reasons; no gate reads them."}
+  ],
+  "integrity_defects_observed_not_changed": [
+    {
+      "id": "I1",
+      "summary": "Legacy risk can escalate on infrastructure/lexical signals alone despite a zero-infrastructure cap in the evidence-aware policy.",
+      "evidence": "core/analysis/risk.py:604-666 vs core/intelligence/assessment.py:21-26",
+      "disposition": "NOT corrected: changing it would alter legacy externally visible score/tier. Recorded as shadow/legacy disagreement."
+    },
+    {
+      "id": "I2",
+      "summary": "Four parallel tier ladders (75/55/35; 70/45/20; URL 75/55/35; qualitative DIE-10 vocabulary) are not commensurable.",
+      "evidence": "core/scoring.py:169-177, core/intelligence/assessment.py:21-30, core/url_risk.py:75-82, core/assessment/contract.py:28-34",
+      "disposition": "NOT consolidated: shadow vocabulary kept separate; no silent mapping or promotion."
+    },
+    {
+      "id": "I3",
+      "summary": "Dollar impact figures and campaign-footprint escalation are modeled from volume, not observed loss or verified control.",
+      "evidence": "core/intel.py:1211-1234, core/analysis/impact.py:102-105, core/intel.py:790-802",
+      "disposition": "NOT changed: labels and notes already mark them synthetic/uncalibrated; shadow report preserves provenance."
+    }
+  ]
+}

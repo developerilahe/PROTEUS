@@ -8,13 +8,15 @@ Ownership: Integration & Dashboard team maintains this file.
 """
 from __future__ import annotations
 
+import dataclasses
 import json
+from collections.abc import Mapping
 from datetime import datetime
 from enum import Enum
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from core.intelligence.assessment import legacy_assessment
 from core.verification import (
@@ -244,6 +246,306 @@ class ThreatAssessmentSchema(BaseModel):
         return cls(**assessment.to_dict())
 
 
+# ============================================================================
+# DIE-10: additive SHADOW / EXPERIMENTAL unified assessment envelope.
+#
+# The unified engine is authored in parallel and may be absent or incomplete.
+# Every path below fails closed to an explicit UNAVAILABLE envelope: no value
+# is inferred, invented or promoted into a legacy score, tier or gate.
+# ============================================================================
+
+UNIFIED_ASSESSMENT_ENFORCEMENT = "SHADOW_EXPERIMENTAL"
+UNIFIED_ASSESSMENT_UNAVAILABLE_REASON = "unified_assessment_engine_unavailable"
+
+_SHADOW_CONCERN_RANK = {
+    "INSUFFICIENT_EVIDENCE": 0,
+    "NO_ADVERSE_EVIDENCE_OBSERVED": 0,
+    "SUSPICIOUS": 1,
+    "HIGH_CONCERN": 2,
+    "CONFIRMED_THREAT": 3,
+}
+_LEGACY_CONCERN_RANK = {
+    "UNDETERMINED": 0, "LOW": 0, "WATCH": 1, "HIGH": 2, "CRITICAL": 3,
+}
+
+
+def _shadow_value(value: Any, *, depth: int = 0) -> Any:
+    """JSON-safe, size-bounded projection; never invents a missing value."""
+    if value is None or isinstance(value, (bool, int)):
+        return value
+    if isinstance(value, float):
+        return value if value == value and abs(value) != float("inf") else None
+    if isinstance(value, str):
+        return value[:400]
+    if isinstance(value, Enum):
+        return _shadow_value(value.value, depth=depth)
+    if depth >= 4:
+        return "[truncated]"
+    to_dict = getattr(value, "to_dict", None)
+    if callable(to_dict):
+        try:
+            return _shadow_value(to_dict(), depth=depth + 1)
+        except Exception:  # noqa: BLE001 - fall through to structural projection
+            pass
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return _shadow_value(dataclasses.asdict(value), depth=depth + 1)
+    if isinstance(value, Mapping):
+        return {
+            str(key)[:80]: _shadow_value(item, depth=depth + 1)
+            for key, item in list(value.items())[:12]
+        }
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_shadow_value(item, depth=depth + 1) for item in list(value)[:12]]
+    return str(value)[:200]
+
+
+def _shadow_attr(value: Any, *names: str) -> Any:
+    if isinstance(value, Mapping):
+        for name in names:
+            if name in value:
+                return value[name]
+        return None
+    for name in names:
+        if hasattr(value, name):
+            return getattr(value, name)
+    return None
+
+
+def _shadow_string_list(value: Any, *, limit: int = 12) -> list[str]:
+    projected = _shadow_value(value)
+    if isinstance(projected, str):
+        return [projected] if projected else []
+    if isinstance(projected, list):
+        return [str(item)[:160] for item in projected[:limit] if item is not None]
+    return []
+
+
+class UnifiedAssessmentEnvelope(BaseModel):
+    """Additive, fail-closed projection of one DIE-10 unified assessment.
+
+    Every field is optional/defaulted so historical payloads deserialize
+    without a migration. ``enforcement`` is always SHADOW_EXPERIMENTAL; this
+    envelope is never used by a legacy gate, tier or score.
+    """
+
+    status: str = "UNAVAILABLE"
+    reason: str = UNIFIED_ASSESSMENT_UNAVAILABLE_REASON
+    enforcement: str = UNIFIED_ASSESSMENT_ENFORCEMENT
+    policy_version: str = "unavailable"
+    calibration_status: str = "BLOCKED"
+    assessment_id: str | None = None
+    entity: str | None = None
+    brand_relevance: Any = None
+    threat_assessment: Any = None
+    evidence_confidence: Any = None
+    investigation_priority: Any = None
+    ownership_state: str | None = None
+    potential_impacts: list[str] = Field(default_factory=list)
+    eligible_evidence: list[str] = Field(default_factory=list)
+    excluded_evidence: list[str] = Field(default_factory=list)
+    supporting_evidence: list[str] = Field(default_factory=list)
+    contradictory_evidence: list[str] = Field(default_factory=list)
+    missing_evidence: list[str] = Field(default_factory=list)
+    contradictions: list[str] = Field(default_factory=list)
+    correlation_groups: list[str] = Field(default_factory=list)
+    rule_ids: list[str] = Field(default_factory=list)
+    explanation: str = ""
+    next_actions: list[str] = Field(default_factory=list)
+    restrictions: list[str] = Field(default_factory=list)
+    disagreements: list[dict[str, Any]] = Field(default_factory=list)
+
+    @classmethod
+    def unavailable(
+        cls, reason: str = UNIFIED_ASSESSMENT_UNAVAILABLE_REASON
+    ) -> "UnifiedAssessmentEnvelope":
+        return cls(status="UNAVAILABLE", reason=str(reason)[:160])
+
+    @classmethod
+    def from_assessment(
+        cls, assessment: Any, *, context: Mapping[str, Any] | None = None
+    ) -> "UnifiedAssessmentEnvelope":
+        ctx = dict(context or {})
+        policy = _shadow_attr(assessment, "policy_version", "ASSESSMENT_POLICY_VERSION")
+        calibration = _shadow_attr(assessment, "calibration_status", "CALIBRATION_STATUS")
+        contradictions = _shadow_string_list(
+            _shadow_attr(assessment, "contradictory_evidence", "contradictions"),
+            limit=8,
+        )
+        return cls(
+            status="AVAILABLE",
+            reason="",
+            policy_version=str(policy)[:120] if policy else "unavailable",
+            calibration_status=str(calibration)[:80] if calibration else "UNKNOWN",
+            enforcement=UNIFIED_ASSESSMENT_ENFORCEMENT,
+            assessment_id=(
+                str(_shadow_attr(assessment, "assessment_id"))[:80]
+                if _shadow_attr(assessment, "assessment_id") else None
+            ),
+            entity=(
+                str(_shadow_attr(assessment, "entity"))[:253]
+                if _shadow_attr(assessment, "entity") else None
+            ),
+            brand_relevance=_shadow_value(
+                _shadow_attr(assessment, "brand_relevance")
+            ),
+            threat_assessment=_shadow_value(
+                _shadow_attr(assessment, "threat_assessment")
+            ),
+            evidence_confidence=_shadow_value(
+                _shadow_attr(assessment, "evidence_confidence")
+            ),
+            investigation_priority=_shadow_value(
+                _shadow_attr(assessment, "investigation_priority")
+            ),
+            ownership_state=(
+                str(_shadow_attr(assessment, "ownership_state"))[:80]
+                if _shadow_attr(assessment, "ownership_state") else None
+            ),
+            potential_impacts=_shadow_string_list(
+                _shadow_attr(assessment, "potential_impacts")
+            ),
+            eligible_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "eligible_evidence")
+            ),
+            excluded_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "excluded_evidence")
+            ),
+            supporting_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "supporting_evidence")
+            ),
+            contradictory_evidence=contradictions,
+            missing_evidence=_shadow_string_list(
+                _shadow_attr(assessment, "missing_evidence")
+            ),
+            contradictions=list(contradictions),
+            correlation_groups=_shadow_string_list(
+                _shadow_attr(assessment, "correlation_groups")
+            ),
+            rule_ids=_shadow_string_list(_shadow_attr(assessment, "rule_ids")),
+            explanation=str(_shadow_attr(assessment, "explanation") or "")[:600],
+            next_actions=_shadow_string_list(
+                _shadow_attr(assessment, "next_actions"), limit=8
+            ),
+            restrictions=_shadow_string_list(ctx.get("data_use_restrictions")),
+        )
+
+
+def _load_unified_engine() -> Any:
+    """Defensive import: parallel-authored engine may be absent/incomplete."""
+    try:
+        from core.assessment import UnifiedAssessmentEngine  # type: ignore
+    except Exception:  # noqa: BLE001 - absence is explicit unavailability
+        return None
+    if not callable(getattr(UnifiedAssessmentEngine, "assess", None)):
+        return None
+    return UnifiedAssessmentEngine
+
+
+def build_unified_assessment(
+    *, observations: Any, context: Mapping[str, Any] | None = None
+) -> UnifiedAssessmentEnvelope:
+    """Run the shadow engine on already-captured evidence only. No I/O here.
+
+    Eligibility and correlation are performed by the engine from the supplied
+    canonical observations; this bridge neither collects nor re-scores.
+    """
+    engine = _load_unified_engine()
+    if engine is None:
+        return UnifiedAssessmentEnvelope.unavailable()
+    payload = list(observations or [])
+    ctx = dict(context or {})
+    targets = [engine]
+    try:
+        instance = engine()
+    except Exception:  # noqa: BLE001 - class-level assess is the documented path
+        instance = None
+    if instance is not None and instance is not engine:
+        targets.append(instance)
+    for target in targets:
+        for candidate_ctx in (ctx, {}):
+            try:
+                result = target.assess(payload, context=candidate_ctx)
+            except TypeError:
+                continue
+            except Exception as exc:  # noqa: BLE001 - fail closed, never fabricate
+                return UnifiedAssessmentEnvelope.unavailable(
+                    f"engine_error:{type(exc).__name__}"
+                )
+            if result is None:
+                return UnifiedAssessmentEnvelope.unavailable(
+                    "engine_returned_no_assessment"
+                )
+            return UnifiedAssessmentEnvelope.from_assessment(result, context=ctx)
+    return UnifiedAssessmentEnvelope.unavailable("engine_interface_unavailable")
+
+
+def shadow_disagreements(
+    *, legacy_tier: str, legacy_score: int | None, assessment: UnifiedAssessmentEnvelope
+) -> list[dict[str, Any]]:
+    """Record material shadow/legacy disagreement with reasons; never act on it."""
+    if assessment.status != "AVAILABLE":
+        return []
+    shadow = assessment.threat_assessment
+    priority = assessment.investigation_priority
+    shadow_rank = _SHADOW_CONCERN_RANK.get(str(shadow), 0)
+    legacy_rank = _LEGACY_CONCERN_RANK.get(str(legacy_tier), 0)
+    out: list[dict[str, Any]] = []
+    if abs(shadow_rank - legacy_rank) >= 2:
+        out.append({
+            "kind": "threat_concern_mismatch",
+            "legacy_tier": str(legacy_tier),
+            "legacy_score": legacy_score,
+            "shadow_threat_assessment": str(shadow),
+            "reason": (
+                "Independent, uncalibrated shadow policy differs from the "
+                "authoritative legacy tier; recorded for review only, no promotion."
+            ),
+        })
+    if str(priority) in {"PRIORITY", "URGENT"} and legacy_rank <= 1:
+        out.append({
+            "kind": "investigation_priority_mismatch",
+            "legacy_tier": str(legacy_tier),
+            "legacy_score": legacy_score,
+            "shadow_investigation_priority": str(priority),
+            "reason": (
+                "Shadow investigation priority exceeds legacy triage; legacy "
+                "score/tier and finding gates remain authoritative in shadow mode."
+            ),
+        })
+    return out[:4]
+
+
+def scan_summary_unified_assessment(findings: Any) -> UnifiedAssessmentEnvelope:
+    """Bounded, non-fabricating scan-level rollup of per-finding envelopes."""
+    available = [
+        envelope for envelope in (
+            getattr(finding, "unified_assessment", None) for finding in findings
+        )
+        if isinstance(envelope, UnifiedAssessmentEnvelope)
+        and envelope.status == "AVAILABLE"
+    ]
+    if not available:
+        return UnifiedAssessmentEnvelope.unavailable("no_available_finding_assessment")
+    disagreements = [
+        dict(item) for envelope in available for item in envelope.disagreements[:4]
+    ][:20]
+    restrictions = sorted({
+        str(value) for envelope in available for value in envelope.restrictions
+    })[:12]
+    return UnifiedAssessmentEnvelope(
+        status="AVAILABLE",
+        reason="",
+        policy_version=available[0].policy_version,
+        calibration_status=available[0].calibration_status,
+        explanation=(
+            "Scan-level shadow rollup only; per-finding envelopes remain "
+            "authoritative for shadow review. No score or gate is changed."
+        )[:600],
+        restrictions=restrictions,
+        disagreements=disagreements,
+    )
+
+
 class DiscoveryCandidateSchema(BaseModel):
     """An unverified permutation preserved for future verification/monitoring.
 
@@ -395,6 +697,10 @@ class FindingSchema(BaseModel):
     verification_budget: dict[str, int] = Field(default_factory=dict)
     threat_assessment: ThreatAssessmentSchema = Field(
         default_factory=lambda: ThreatAssessmentSchema(**legacy_assessment().to_dict())
+    )
+    # DIE-10: additive shadow envelope. Legacy score/tier/gates remain authoritative.
+    unified_assessment: UnifiedAssessmentEnvelope = Field(
+        default_factory=UnifiedAssessmentEnvelope
     )
     # CP9.1E: the single authoritative analyst-facing classification.
     primary_threat_tier: str = ""
@@ -684,6 +990,16 @@ class ScanResults(BaseModel):
     evidence_tier_counts: dict[str, int] = Field(default_factory=dict)
     completed_at: datetime
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def unified_assessment(self) -> UnifiedAssessmentEnvelope:
+        """DIE-10: additive scan-level shadow rollup, derived from findings.
+
+        Computed rather than stored so historical payloads need no migration and
+        no stale rollup can be replayed as a new assessment.
+        """
+        return scan_summary_unified_assessment(self.findings)
+
 
 class ScanHistoryItem(BaseModel):
     scan_id: UUID
@@ -935,6 +1251,10 @@ class UrlRiskEvaluation(BaseModel):
     evaluated_at: datetime
     inspection_id: UUID | None = None
     durable_evidence: DurableEvidenceStatusSchema | None = None
+    # DIE-10: additive shadow envelope; legacy URL risk_score/severity stay authoritative.
+    unified_assessment: UnifiedAssessmentEnvelope = Field(
+        default_factory=UnifiedAssessmentEnvelope
+    )
 
 
 class UrlInspectionHistoryItem(BaseModel):

@@ -452,6 +452,64 @@ export interface EvidenceCorrelationDto {
   coverage_by_dimension?: Record<string, number>;
 }
 
+/* ------------------------------------------------------------------ */
+/* DIE-10: shadow-only unified assessment                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Client mirror of the backend `UnifiedAssessmentEnvelope` (core/schemas.py).
+ * The envelope is optional and fail-closed: when it is absent or UNAVAILABLE
+ * the UI renders explicit UNAVAILABLE rows instead of inventing values. Nothing
+ * here feeds the legacy score, tier or takedown eligibility.
+ */
+export type Die10ShadowValue =
+  | string
+  | number
+  | boolean
+  | Record<string, unknown>
+  | unknown[]
+  | null;
+
+export interface Die10DisagreementDto {
+  kind?: string | null;
+  legacy_tier?: string | null;
+  legacy_score?: number | null;
+  shadow_threat_assessment?: string | null;
+  shadow_investigation_priority?: string | null;
+  reason?: string | null;
+}
+
+export interface Die10AssessmentDto {
+  status?: string;
+  reason?: string;
+  /** Always SHADOW_EXPERIMENTAL in the current backend. */
+  enforcement?: string;
+  policy_version?: string;
+  calibration_status?: string;
+  assessment_id?: string | null;
+  entity?: string | null;
+  brand_relevance?: Die10ShadowValue;
+  threat_assessment?: Die10ShadowValue;
+  evidence_confidence?: Die10ShadowValue;
+  investigation_priority?: Die10ShadowValue;
+  ownership_state?: string | null;
+  potential_impacts?: string[];
+  eligible_evidence?: string[];
+  excluded_evidence?: string[];
+  supporting_evidence?: string[];
+  contradictory_evidence?: string[];
+  missing_evidence?: string[];
+  contradictions?: string[];
+  correlation_groups?: string[];
+  rule_ids?: string[];
+  explanation?: string;
+  next_actions?: string[];
+  restrictions?: string[];
+  disagreements?: Die10DisagreementDto[];
+  /** Not in the current envelope; rendered when a future backend supplies it. */
+  evaluated_at?: string | null;
+}
+
 export interface DiscoveryCandidateDto {
   domain: string;
   ascii_form: string;
@@ -486,6 +544,8 @@ export interface FindingDto {
   verification_budget?: Record<string, number>;
   /** DIE-09: durable historical intelligence; absent means not collected. */
   historical_intelligence?: HistoricalIntelligenceDto | null;
+  /** DIE-10 shadow envelope; absent means no unified assessment was supplied. */
+  unified_assessment?: Die10AssessmentDto | null;
   threat_assessment?: ThreatAssessmentDto;
   /** CP9.1E: authoritative analyst-facing tier for modern findings. */
   primary_threat_tier?: string;

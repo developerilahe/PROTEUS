@@ -1,0 +1,199 @@
+{
+  "artifact": "die10_production_validation",
+  "authorized_export": {
+    "attempts": [
+      {
+        "blocker": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out.",
+        "provenance_label_present": false,
+        "response_bytes": 0,
+        "route": "json",
+        "shadow_marker_present": false,
+        "status_code": null
+      },
+      {
+        "blocker": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)",
+        "provenance_label_present": false,
+        "response_bytes": 0,
+        "route": "csv",
+        "shadow_marker_present": false,
+        "status_code": null
+      },
+      {
+        "blocker": "ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)",
+        "provenance_label_present": false,
+        "response_bytes": 0,
+        "route": "takedown_report",
+        "shadow_marker_present": false,
+        "status_code": null
+      }
+    ],
+    "provenance_label_present": false,
+    "response_bytes": 0,
+    "sensitive_token_hits": [],
+    "shadow_marker_present": false,
+    "successful_status": null
+  },
+  "checks": [
+    {
+      "evidence": "login via real API; org/CSRF headers set for all subsequent calls",
+      "name": "authenticated_tenant_scoped_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "enforcement=['SHADOW_EXPERIMENTAL']; calibration=['UNCALIBRATED_POLICY']; no probability/threshold/promotion asserted",
+      "name": "shadow_enforcement_and_calibration_block",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"legacy_fields\": [{\"domain\": \"acmecorp-login.com\", \"score\": 72, \"tier\": \"HIGH\", \"primary\": \"WATCH\"}], \"disagreements\": 1, \"shadow_never_promotes\": true}",
+      "name": "legacy_authoritative_unchanged",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{\"results_status\": 404, \"export_status\": 404, \"results_denied\": true, \"export_contains_owner_assessment_id\": false}",
+      "name": "foreign_tenant_denied_by_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "attempts aborted=7; successful external responses=0; no live provider request",
+      "name": "no_external_browser_requests",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[]",
+      "name": "no_server_errors",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{\"route\": \"json\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false, \"blocker\": \"ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out.\"}, {\"route\": \"csv\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false, \"blocker\": \"ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=16555): Read timed out. (read timeout=20)\"}, {\"route\": \"takedown_report\", \"status_code\": null, \"response_bytes\": 0, \"provenance_label_present\": false, \"shadow_marker_present\": false",
+      "name": "authorized_report_export_sanitized",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "evidence": "loopback DB marker verified; 0 live provider requests; no deployment performed",
+      "name": "no_deployment_no_neon_no_live_provider",
+      "result": "PASS"
+    }
+  ],
+  "database_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "server_address": "172.17.0.3/32",
+    "verified_role": "proteus_owner"
+  },
+  "denominators": {
+    "browser_pages": 2,
+    "external_requests_observed": 7,
+    "findings_with_shadow_envelope": 1,
+    "investigations": 2,
+    "screenshot_digest_checks": 1
+  },
+  "foreign_tenant_denial": {
+    "export_contains_owner_assessment_id": false,
+    "export_status": 404,
+    "results_denied": true,
+    "results_status": 404
+  },
+  "generated_at": "2026-11-30T07:03:26.461088+00:00",
+  "investigation": {
+    "findings": 1,
+    "generated": 309,
+    "observable_sample": [
+      "acmecorp-login.com"
+    ],
+    "scan_id": "c3ab36a9-aa7d-47a4-a359-0c1c72e645e3",
+    "status": "complete"
+  },
+  "label": "SYNTHETIC_CONTROLLED",
+  "network_policy": {
+    "controlled_fixtures_only": true,
+    "deployment": false,
+    "external_browser_requests_aborted": 7,
+    "external_browser_responses_observed": 0,
+    "live_provider_requests": 0,
+    "neon": false
+  },
+  "ownership_safety": {
+    "brand_domain": "die10472f4fe2d352.com",
+    "brand_domain_verification": {
+      "challenge_status": 201,
+      "create_status": 201,
+      "created": true,
+      "domain": "die10472f4fe2d352.com",
+      "domain_id_prefix": "199a8101",
+      "verification_reason": "VERIFIED",
+      "verified": true,
+      "verify_status": 200
+    },
+    "challenge_status": 201,
+    "create_status": 201,
+    "created": true,
+    "domain": "acmecorp.com",
+    "domain_id_prefix": "308bfb14",
+    "scan": {
+      "finding_domains_sample": [
+        "die10472f4fe2d352-login.com"
+      ],
+      "findings": 1,
+      "generated": 452,
+      "owned_domain_findings": [],
+      "scan_id": "b66a2815-5cf8-43c9-a19e-1bc749e8ec2a",
+      "suppressed_candidates": 451
+    },
+    "verification_reason": "VERIFIED",
+    "verified": true,
+    "verified_not_auto_flagged": true,
+    "verify_status": 200
+  },
+  "schema_version": "die10-real-app-browser-v1",
+  "scope": {
+    "not_proved": [
+      "production deployment",
+      "replica/multi-worker behaviour",
+      "live provider requests",
+      "empirical precision/recall",
+      "independent threat labels"
+    ],
+    "proved": "real FastAPI + React + Chromium on db_safety-verified disposable loopback PostgreSQL with controlled local fixtures"
+  },
+  "status": "PARTIAL",
+  "steps": [
+    {
+      "at": "2026-11-30T07:03:28.161831+00:00",
+      "name": "backend_started",
+      "port": 16555
+    },
+    {
+      "at": "2026-11-30T07:03:28.277586+00:00",
+      "name": "authenticated",
+      "organization_id_prefix": "82335854"
+    }
+  ],
+  "unified_assessment": {
+    "assessment_id_sample": "ua-31d45e9a28579a8997d9eb2b",
+    "available_count": 2,
+    "calibration_statuses": [
+      "UNCALIBRATED_POLICY"
+    ],
+    "enforcement_modes": [
+      "SHADOW_EXPERIMENTAL"
+    ],
+    "envelope_count": 2,
+    "envelope_digests": [
+      "53e35f02dc2cbd7f",
+      "2729e750eb06696b"
+    ],
+    "finding_available_count": 1,
+    "policy_versions": [
+      "die10-unified-assessment-policy-v1"
+    ]
+  },
+  "unresolved_steps": [
+    "authorized_report_export_sanitized"
+  ]
+}

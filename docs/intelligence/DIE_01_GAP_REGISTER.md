@@ -352,3 +352,19 @@ Status-only update following DIE-09C durability/temporal closure work. All earli
 | DIE-GAP-006, 237, 402, 406, 416, 400, 414, 415 | **OPEN — UNCHANGED** | Controlled reconciliation and durable storage are not licensed discovery, independent threat labels, real-world detection effectiveness, customer protection or a scoring/calibration change. Precision/recall `UNKNOWN` with 0 independent threat labels; no new scoring weights, thresholds or threat probabilities. |
 
 Evidence: `docs/validation/DIE_09C_DURABILITY_AND_TEMPORAL_CLOSURE.md`, `docs/security/DIE_09C_ARTIFACT_RECOVERY_AND_RETENTION_VALIDATION.md`, `docs/intelligence/DIE_10_RISK_ASSESSMENT_HANDOFF.md`, `docs/intelligence/benchmarks/artifacts/die09c_temporal_benchmark.json`, `docs/intelligence/benchmarks/artifacts/die09_*.json`.
+
+## DIE-10 status annotations (status-only; controlled shadow implementation, no gate pass)
+
+Status-only update following DIE-10 unified shadow assessment work. All earlier rows, gate meanings and historical annotations (including DIE-09 and DIE-09C) are preserved verbatim. **No empirical, discovery, detection-effectiveness, calibration or deployment gap is reclassified as REMEDIATED by DIE-10**; G3-B, G3-C and G4 remain NOT PASSED, DIE-06 production promotion remains DEFERRED, and no acquisition, provider activation, live request, completed human annotation, campaign or new weight/threshold/probability is created. Authoritative order after DIE-10: **DIE-10 → DIE-11 → DIE-12 → DIE-13–16**. Final SHA / tests / CI are recorded by the parent session.
+
+| Gap(s) | Status | Note |
+|---|---|---|
+| DIE-GAP-300 | **PARTIALLY REMEDIATED — SHADOW / CONTROLLED ONLY** | Unified assessment is a separate, additive dimension envelope (`SHADOW_EXPERIMENTAL`); no competing authoritative number is introduced and legacy score/tier remain authoritative. Real-browser comparison display verified. Not a promotion or a replacement of the dual-model gap. |
+| DIE-GAP-301 | **OPEN — UNCHANGED** | Calibration status `UNCALIBRATED_POLICY`; 0 independent threat labels / 20–30 held-out brands. Precision/recall UNKNOWN (never 0); PR curve, Brier and ECE undefined; no new weight/threshold/probability. |
+| DIE-GAP-302, 309, 313 | **OPEN — SHADOW MITIGATION ONLY** | Controlled unified arms abstain on generated-only evidence (74/96) and escalate 0/64 hard negatives; legacy production gates and infrastructure/common-control presentation are unchanged. DIE-11 handoff forbids common-control conclusions from infrastructure-only edges; no campaign implementation. |
+| DIE-GAP-424 | **PARTIALLY REMEDIATED — CONTROLLED EXPORT/AI READ-BACK; EXPORT E2E UNAVAILABLE** | Shadow envelope is projected additively into export/AI/report/read-back with provenance and calibration fields; real-browser authorized export step recorded `UNAVAILABLE` (20 s read timeout on all export routes), so end-to-end export survival is not claimed. |
+| DIE-GAP-400, 414, 415 | **OPEN — UNCHANGED** | Controlled policy compliance (96 cases, 14/14 mutations, deterministic replay) is not empirical detection accuracy. `NO_THREAT_VERDICT` is not a benign label. |
+| DIE-GAP-006, 237, 402, 406, 416, 405, 016 | **OPEN — UNCHANGED** | No licensed discovery source, owner inventory, provider activation, live request or customer protection claim. |
+| DIE-GAP-411, 412, 422 | **OPEN — UNCHANGED** | No new migration, scheduler, idempotency or multi-worker work; replica/host-loss behaviour remains NOT MEASURED. |
+
+Evidence: `docs/architecture/DIE_10_UNIFIED_ASSESSMENT_ARCHITECTURE.md`, `docs/intelligence/DIE_10_CONTROLLED_ASSESSMENT_BENCHMARK.md`, `docs/intelligence/DIE_10_CALIBRATION_AND_PROMOTION_REQUIREMENTS.md`, `docs/validation/DIE_10_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die10_*.json`.
