@@ -12,6 +12,7 @@ import {
   DIE13_AI_SCOPE_NOTE,
   DIE13_REPORT_DRAFT_NOTE,
   HISTORICAL_INTELLIGENCE_SCOPE_NOTE,
+  INTELLIGENCE_SCOPE_NOTE,
   VISUAL_EVIDENCE_SCOPE_NOTE,
   aiStateNotice,
   type AiStateInput,
@@ -19,6 +20,7 @@ import {
   buildAiCitations,
   buildAiReportDraft,
   buildBehavioralIntelligence,
+  buildCollectedIntelligence,
   buildHistoricalIntelligence,
   buildUnifiedAssessment,
   buildVisualIntelligence,
@@ -40,6 +42,11 @@ interface DomainAiPanelProps {
   scanId?: string | null;
   // Which dossier view opened the panel; controls suggested questions only.
   contextSource?: AiContextSource;
+  /** DIE-14: analyst case selector; never widens evidence authorization. */
+  caseId?: string | null;
+  caseContext?: string | null;
+  /** Incremented by a dossier action to open the local-only report draft. */
+  reportDraftRequestNonce?: number;
 }
 
 interface QaTurn {
@@ -94,17 +101,22 @@ export function DomainAiPanel({
   compact = false,
   scanId = null,
   contextSource = 'investigation',
+  caseId = null,
+  caseContext = null,
+  reportDraftRequestNonce = 0,
 }: DomainAiPanelProps) {
   const { user } = useAuth();
   const { activeOrganization } = useOrganizations();
   const organizationId = activeOrganization?.id;
-  const cacheKey = aiCacheKey({
+  // A case-scoped answer must never reuse a scan-scoped cache entry.
+  const cacheKey = `${aiCacheKey({
     userId: user?.id,
     organizationId,
     domain: finding.domain,
     scanId,
-  });
+  })}|case:${caseId || 'none'}`;
   const [questionInput, setQuestionInput] = useState<string>('');
+  const [reportDraftOpen, setReportDraftOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [aiStateInput, setAiStateInput] = useState<AiStateInput | null>(null);
@@ -125,6 +137,10 @@ export function DomainAiPanel({
       activeRequestRef.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    if (reportDraftRequestNonce > 0) setReportDraftOpen(true);
+  }, [reportDraftRequestNonce]);
 
   useEffect(() => {
     requestSeqRef.current += 1;
@@ -189,6 +205,9 @@ export function DomainAiPanel({
             finding,
             history: historyPayload,
             scan_id: scanId || undefined,
+            // DIE-14: case selector only; it never widens evidence access.
+            case_id: caseId || undefined,
+            case_context: caseContext || undefined,
             // Additive hint only; the backend never accepts caller-supplied
             // provenance and ignores fields it does not model.
             context: contextSource,
@@ -270,7 +289,7 @@ export function DomainAiPanel({
         if (isStillCurrent()) setLoading(false);
       }
     },
-    [finding, user, organizationId, cacheKey, scanId, contextSource]
+    [finding, user, organizationId, cacheKey, scanId, contextSource, caseId, caseContext]
   );
 
   const quickQuestions = [
@@ -365,7 +384,7 @@ export function DomainAiPanel({
       <p className="ai-disclaimer">{DIE13_AI_SCOPE_NOTE}</p>
 
       {showStateNotice && (
-        <div className="ai-result-card" role="status" aria-live="polite">
+        <div className="ai-state-card" role="status" aria-live="polite">
           <div className="ai-block-title">{notice.label}</div>
           <p className="ai-block-copy">{notice.message}</p>
         </div>
@@ -407,7 +426,7 @@ export function DomainAiPanel({
       {error && <div className="ai-error-box">{error}</div>}
 
       {currentAnalysis && currentAnalysis.in_scope && aiState === 'READY' && (
-        <div className="ai-result-card" role="group" aria-label="Contextual AI answer">
+        <div className="ai-answer-card" role="group" aria-label="Contextual AI answer">
           {answerSections.map((section) => (
             <div className="ai-block" key={section.key}>
               <div className="ai-block-title">{section.label}</div>
@@ -422,7 +441,7 @@ export function DomainAiPanel({
       )}
 
       {currentAnalysis && currentAnalysis.in_scope && aiState === 'READY' && (
-        <div className="ai-result-card" role="group" aria-label="Authorized evidence citations">
+        <div className="ai-citation-card" role="group" aria-label="Authorized evidence citations">
           <div className="ai-block-title">Authorized evidence citations</div>
           <p className="ai-disclaimer">
             Only collected, non-synthetic, display-permitted observations are shown. Select a citation to jump to its evidence detail below.
@@ -456,23 +475,58 @@ export function DomainAiPanel({
         </div>
       )}
 
-      {currentAnalysis && currentAnalysis.in_scope && aiState === 'READY' && (
-        <div className="ai-result-card" role="group" aria-label="Editable report draft">
-          <div className="ai-block-title">Report draft — editable, not submitted</div>
-          <p className="ai-disclaimer">{DIE13_REPORT_DRAFT_NOTE}</p>
-          <textarea
-            className="ai-ask-input"
-            aria-label="Editable AI report draft"
-            value={reportDraft}
-            rows={10}
-            style={{ width: '100%', resize: 'vertical', fontFamily: 'var(--font-data)', fontSize: 11.5, lineHeight: 1.5 }}
-            onChange={(event) => setReportDraft(event.target.value)}
-          />
-          <p className="ai-disclaimer">
-            <FileText size={12} aria-hidden="true" /> Draft text stays in this panel; the application provides no submit or distribution action.
-          </p>
-        </div>
-      )}
+      <div className="ai-report-card" role="group" aria-label="Editable report draft">
+        <div className="ai-block-title">Takedown Report — editable local draft</div>
+        <p className="ai-disclaimer">{DIE13_REPORT_DRAFT_NOTE}</p>
+        <button
+          type="button"
+          className="btn-inline-action"
+          aria-expanded={reportDraftOpen}
+          onClick={() => setReportDraftOpen((open) => !open)}
+        >
+          <FileText size={12} aria-hidden="true" />
+          <span>{reportDraftOpen ? 'Hide Takedown Report draft' : 'Open Takedown Report draft'}</span>
+        </button>
+        {reportDraftOpen && (
+          <>
+            {!currentAnalysis && (
+              <p className="ai-block-copy">
+                No AI analysis is available to prefill this draft. Local notes are permitted; no text is generated or sent.
+              </p>
+            )}
+            <textarea
+              className="ai-ask-input"
+              aria-label="Editable AI report draft"
+              value={reportDraft}
+              rows={10}
+              style={{ width: '100%', resize: 'vertical', fontFamily: 'var(--font-data)', fontSize: 11.5, lineHeight: 1.5 }}
+              onChange={(event) => setReportDraft(event.target.value)}
+            />
+            <p className="ai-disclaimer">
+              <FileText size={12} aria-hidden="true" /> LOCAL ONLY — draft text stays in this panel; the application provides no submit or distribution action.
+            </p>
+          </>
+        )}
+      </div>
+
+      <div
+        className="ai-result-card"
+        role="group"
+        aria-label="Collected Intelligence (by source)"
+      >
+        <div className="ai-block-title">Collected Intelligence (by source)</div>
+        <p className="ai-disclaimer">{INTELLIGENCE_SCOPE_NOTE}</p>
+        {buildCollectedIntelligence(finding).map((category) => (
+          <div className="ai-block" key={`collected-${category.key}`}>
+            <div className="ai-block-title">{category.label}</div>
+            <ul className="ai-bullet-list">
+              {category.items.map((row, idx) => (
+                <li key={`${category.key}-${idx}`}>{row}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
 
       <div
         className="ai-result-card"

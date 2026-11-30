@@ -1,0 +1,124 @@
+{
+  "artifact": "die14_modeb_reconciliation",
+  "checkpoint": "DIE-14",
+  "schema_version": "die14-modeb-reconciliation-v1",
+  "label": "SYNTHETIC_CONTROLLED",
+  "baseline_sha": "73c46d484d043255800e1cf73fc411655a8ed134",
+  "workspace": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\security-restore-main",
+  "baseline_worktree": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14-baseline-wt",
+  "python": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
+  "python_version": "3.14.7",
+  "bytecode_policy": "PYTHONDONTWRITEBYTECODE=1 in both runner scripts",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 55434,
+    "database": "proteus",
+    "marker": "die07b-disposable-marker",
+    "marker_row": ["disposable-test", "die07b-disposable-marker"],
+    "identity": ["proteus", "proteus_owner", "127.0.0.1/32"],
+    "authorization": "disposable-postgresql-authorized",
+    "neon": false,
+    "live_provider": false,
+    "deployment": false,
+    "alembic_version_at_final_run": "0016_analyst_cases"
+  },
+  "runner_commands": {
+    "mode_b": "powershell -File C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14_modeb_run.ps1 <pytest args>",
+    "baseline": "powershell -File C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14_baseline_run.ps1 <pytest args>",
+    "pytest_prefix": "python -m pytest -p no:cacheprovider -q",
+    "env": "All five PROTEUS_TEST_* URLs on 127.0.0.1:55434; PROTEUS_TEST_DB_MARKER=die07b-disposable-marker; PROTEUS_TEST_DB_AUTHORIZATION=disposable-postgresql-authorized; PROTEUS_TEST_DB_SSLMODE=disable; GEMINI_API_KEY=test-key; PROTEUS_MAILER=unconfigured"
+  },
+  "hashes_sha256": {
+    "before": {
+      "tests/test_die07c_browser_e2e.py": "ccc9a7b1038d68b7c716d133221ea3ae3377bf4aacf312148cdf6ca24f54c5c2",
+      "tests/test_die08_browser_e2e.py": "704baea128bed7ac611ab280b27eb0318f03f4b0c18d3ad576ca4367e27e9823",
+      "tests/test_inspection_remediation_lifecycle.py": "c228d1df708044405d3b40651e7c6e51d2af229f5d87384be488d79d306f4ecc",
+      "tests/test_visual_presentation.py": "b86beb9642ebe84fcee81c7937a0672268f1cd6323d3e5767c0711b42515fb81",
+      "core/visual/config.py": "9d96c0dceb341a7270d0ab5d5d80e273e5506c82f06ae01a9cfa16430e44cec6",
+      "core/visual/presentation.py": "ABSENT - no edit needed"
+    },
+    "after_harness_fixes": {
+      "tests/test_die07c_browser_e2e.py": "7d4a7734c7e2789d9d1a82bbbc9d8f6fe545c184ea36f06fd88f2ddaa402cc21",
+      "tests/test_die08_browser_e2e.py": "46f36a49aa15e00748709e60e084a00e67406ad55a7fac1dfa91c1043b145d32",
+      "tests/test_inspection_remediation_lifecycle.py": "deab754006ee3b43655f308ab6882e24c811c5a07963bf09e899a8b2a62ca4eb"
+    },
+    "after_integrated_vite_lock_change": {
+      "tests/test_die07c_browser_e2e.py": "02d68865402a3c29502da5ecfe8adc49bf3696ecc4f70af0b9951b6256720d78",
+      "tests/test_die08_browser_e2e.py": "2cd721880b571dea5debb7fa0bda59b63804b3e3072bc6e28501fbf9b0b18fbe",
+      "tests/test_inspection_remediation_lifecycle.py": "deab754006ee3b43655f308ab6882e24c811c5a07963bf09e899a8b2a62ca4eb",
+      "tests/test_visual_presentation.py": "b86beb9642ebe84fcee81c7937a0672268f1cd6323d3e5767c0711b42515fb81",
+      "core/visual/config.py": "9d96c0dceb341a7270d0ab5d5d80e273e5506c82f06ae01a9cfa16430e44cec6"
+    }
+  },
+  "ci_reconciliation": "CI backend/evaluation runs in Mode A from a fresh checkout: no verified disposable DB, no browser frontend runtime for those assertions, and the evaluation workflow runs only tests/evaluation. The five browser/dependent assertions therefore skip or never execute there, and app.state starts with default-off VisualConfig. Mode B in one process activates the browser harnesses, their app.state seams, Playwright process trees and in-suite artifact regeneration. A green CI Mode A is not evidence of full browser/DB behavior; Mode B is the discriminating gate.",
+  "failures": [
+    {
+      "test": "tests/test_die07c_browser_e2e.py::test_die07c_browser_e2e",
+      "before": "FAIL at line 866: Playwright strict-mode violation, locator('.ai-result-card') resolved to 3 elements (Visual and behavioral evidence, Historical intelligence, Unified assessment (shadow)); committed artifact FAILED with 3/3 checks before the exception.",
+      "root_cause": "Harness defect: a bare class selector became ambiguous after DIE-13 added cards. Implementation defect: commit f0214235 removed the 'Collected Intelligence (by source)' card while buildIntelligenceCategories/attributionNotice remained unused, so native/provider intelligence was absent from the React AI panel.",
+      "affected_capability": "Browser evidence display, source provenance, attribution, ASN/country semantics",
+      "correction": "Owned test scopes initial and post-refresh locators to the card containing the '.ai-block-title' 'Collected Intelligence (by source)'. Frontend owner restored that card in DomainAiPanel.tsx (no frontend edit by this agent); integrated Vite harness uses --bypass-lock for concurrent harness runs.",
+      "after": "PASS; artifact die07c_browser_e2e.json PASSED with 16/16 checks."
+    },
+    {
+      "test": "tests/test_die08_browser_e2e.py::test_die08_browser_e2e",
+      "before": "FAIL with gaps reference_attribution_visible and refresh_preserves_persisted_visual_evidence; API visual.reference=null, reason=reference_not_registered, DOM 'NOT COLLECTED (no registered reference selected)'. Later runs also hit Vite lock/startup contention.",
+      "root_cause": "Harness defect: fixture registered ReferenceProfile(tenant_id='die08-e2e-tenant') while the real app calls registry.select(brand, organization_id) for the authenticated personal workspace; the fake tenant could never match. The fake enabled config also leaked into later tests.",
+      "affected_capability": "Registered-reference attribution and refresh persistence of visual/behavioral evidence",
+      "correction": "Fixture derives the real personal org id through POST /api/auth/login + GET /api/organizations (Origin=frontend_url), registers the profile in a fresh ReferenceRegistry for that tenant, and restores app.state reference_registry/visual_config through MonkeyPatch teardown. Vite harness uses --bypass-lock. No assertion weakened.",
+      "after": "PASS; artifact die08_browser_e2e.json PASSED with 13/13 checks; reference/version present before and after reload."
+    },
+    {
+      "test": "tests/test_inspection_remediation_lifecycle.py::test_shutdown_leaves_no_orphan_browser_processes",
+      "before": "PASSED alone, FAILED in full Mode B (DIE-13 record): orphan browser processes left by earlier browser E2E modules in the same pytest process.",
+      "root_cause": "Harness attribution defect: the test snapshotted every Chrome descendant of the pytest PID instead of only the BrowserService it starts.",
+      "affected_capability": "Bounded browser lifecycle; no orphans after service.stop()",
+      "correction": "Snapshot pre-existing browser PIDs before service.start() and assert liveness only for newly launched descendants. Zero-orphan assertion for this service unchanged.",
+      "after": "PASS in ordered runs and both complete Mode B runs."
+    },
+    {
+      "test": "tests/test_visual_presentation.py::test_visual_config_flags_default_off_and_are_explicit",
+      "before": "PASSED alone; FAILED in full Mode B after browser E2E: all seven VisualConfig flags true in app._visual_settings().",
+      "root_cause": "The DIE-08 fixture permanently assigned app.state.visual_config/reference_registry; the app seam returns them for the rest of the process.",
+      "affected_capability": "Default-off, explicit opt-in visual feature configuration",
+      "correction": "DIE-08 sets both seams through the already-active MonkeyPatch context so teardown restores prior values. Assertion unchanged.",
+      "after": "PASS in complete Mode B."
+    },
+    {
+      "test": "tests/test_visual_presentation.py::test_finding_dto_conversion_attaches_evidence_without_synthetic_values",
+      "before": "PASSED alone; FAILED in full Mode B: behavioral_evidence.reason=website_inspection_not_collected instead of feature_disabled.",
+      "root_cause": "Same leaked enabled VisualConfig; behavioral analysis was enabled without inspection input.",
+      "affected_capability": "Finding DTO conversion honesty; no synthetic values",
+      "correction": "Same seam restoration; no assertion or production reason string changed.",
+      "after": "PASS in complete Mode B."
+    }
+  ],
+  "verification_runs": [
+    "baseline runner -q -rfE tests/test_die07c_browser_e2e.py::test_die07c_browser_e2e => 1 failed, exact strict-mode violation reproduced",
+    "baseline runner -q -rfE tests/test_die08_browser_e2e.py::test_die08_browser_e2e => 1 failed, gaps=reference_attribution_visible,refresh_preserves_persisted_visual_evidence",
+    "baseline runner -q -rfE --junitxml=die14-baseline-full.xml => 14 failed, 2095 passed, 45 skipped, 448 errors, 20 subtests passed (errors from in-flight migration revision 0016_analyst_cases)",
+    "baseline runner -q -rfE <die08 + test_visual_presentation.py> => 9 passed after harness fix",
+    "baseline runner -q -rfE <four owned files> => 17 passed, 1 failed (DIE-07C before frontend card restoration)",
+    "mode_b runner -q -rfE --junitxml=die14-modeb-after.xml => 2578 passed, 45 skipped, 13 failed, 9 errors, 20 subtests passed",
+    "mode_b runner -q -rfE <five owned node ids> => 5 passed in 41.38s",
+    "mode_b runner -q -rfE --junitxml=die14-modeb-final.xml => FINAL COMPLETE RUN: 2578 passed, 45 skipped, 12 failed, 10 errors, 20 subtests passed in 718.14s; JUnit confirms all five owned node ids PASS"
+  ],
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider -q --tb=line tests/test_die07c_browser_e2e.py tests/test_die08_browser_e2e.py tests/test_inspection_remediation_lifecycle.py::test_shutdown_leaves_no_orphan_browser_processes tests/test_visual_presentation.py",
+    "result": "3 passed for the two browser tests plus the orphan-process check; 10 passed when the visual presentation file was included in the same run",
+    "final_browser_check": "3 passed (die07c, die08, inspection shutdown)",
+    "frontend_check": "npm test 149 passed / 0 failed / 2 skipped; npm run lint exit 0; npm run build exit 0",
+    "historical_artifacts_rewritten": false,
+    "tests_deleted_or_skipped": false
+  },
+  "remaining_full_suite_blockers": [
+    "8 artifact/hash-drift failures (whoisfreaks replay, DIE-05D, DIE-08 visual fixture, DIE-10, DIE-11 relationships, DIE-09C temporal, DIE-12 follow-up, test_identity) from in-suite regeneration plus concurrent uncommitted implementation changes; DIE_13_IMPLEMENTATION_REPORT.md records CI-fresh-checkout-only green.",
+    "2 harness-state errors/failures (test_die09_integration, test_die09c_reference_api): PROTEUS_MIGRATION_DATABASE_URL runtime requirement in concurrent DIE-14 code, outside this agent's ownership.",
+    "8 test_monitoring_persistence setup errors: concurrent migration revision 0016_analyst_cases versus test expectation 0015_monitoring.",
+    "3 browser E2E failures (DIE-11/DIE-13/DIE-14): zero_unexpected_javascript_errors / e2e_harness_completed under concurrently modified frontend.",
+    "1 cp51_database_foundation setup error and 1 die07c_whoisjson_path failure in the final run, from concurrent code outside this agent's ownership."
+  ],
+  "unexplained_failures_in_owned_scope": 0,
+  "commit_or_push": false,
+  "limitations": "These are controlled, deterministic fixtures on disposable infrastructure. No live provider, external AI request, Neon access, external response action or deployment was used."
+}

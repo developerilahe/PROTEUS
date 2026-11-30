@@ -9,6 +9,7 @@ import { OrganizationProvider } from './app/organizations/OrganizationProvider.t
 import { PublicLayout } from './app/layouts/PublicLayout.tsx';
 import { ProtectedRoute } from './app/auth/ProtectedRoute.tsx';
 import { BriefingPage } from './app/pages/BriefingPage.tsx';
+import { CasesPage } from './app/pages/CasesPage.tsx';
 import { DashboardRedirect } from './app/pages/DashboardRedirect.tsx';
 import { HistoryPage } from './app/pages/HistoryPage.tsx';
 import { MonitoringPage } from './app/pages/MonitoringPage.tsx';
@@ -101,6 +102,12 @@ function renderRoute(match: RouteMatch): React.ReactNode {
       return (
         <ProtectedRoute>
           <MonitoringPage />
+        </ProtectedRoute>
+      );
+    case 'cases':
+      return (
+        <ProtectedRoute>
+          <CasesPage />
         </ProtectedRoute>
       );
     case 'settings':

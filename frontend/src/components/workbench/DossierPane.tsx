@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy, FileWarning, Share2, Sparkles } from 'lucide-react';
+import { Check, Copy, FileText, FileWarning, Share2, Sparkles } from 'lucide-react';
+import { readCsrfToken } from '../../api/auth.ts';
+import { apiFetch } from '../../api/client.ts';
+import { useOrganizations } from '../../app/organizations/OrganizationProvider.tsx';
 import type {
   AiContextSource,
+  AiOperationResponseDto,
   ClusterDto,
   FindingDto,
   ScanResultsDto,
@@ -23,8 +27,10 @@ import {
   formatObservedWindow,
   formatRelationshipCategory,
   layoutRelationshipGraph,
+  presentRelationshipValue,
   relationshipEvidenceRows,
 } from '../../lib/presentation.ts';
+import { CASE_ENDPOINTS } from '../../lib/cases.ts';
 import { DomainAiPanel } from '../DomainAiPanel.tsx';
 import { RiskTrendChart } from './RiskTrendChart.tsx';
 import {
@@ -80,6 +86,102 @@ function AiEntryButton({
       <Sparkles size={12} aria-hidden="true" />
       <span>{label}</span>
     </button>
+  );
+}
+
+/** DIE-13 gap closure: render the operations readback when it actually exists. */
+function RelationshipOperationsExplanation({ entity }: { entity: string }) {
+  const { activeOrganization } = useOrganizations();
+  const organizationId = activeOrganization?.id ?? null;
+  const [response, setResponse] = useState<AiOperationResponseDto | null>(null);
+  const [unavailable, setUnavailable] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setResponse(null);
+    setUnavailable(true);
+    if (!entity || !organizationId) return;
+    const controller = new AbortController();
+    setLoading(true);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-Organization-Id': organizationId,
+    };
+    const csrf = readCsrfToken();
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+    void (async () => {
+      try {
+        const res = await apiFetch(CASE_ENDPOINTS.operations, {
+          method: 'POST',
+          headers,
+          credentials: 'include',
+          signal: controller.signal,
+          body: JSON.stringify({ operation: 'relationship_explanation', entity }),
+        });
+        if (!res.ok || controller.signal.aborted) return;
+        const data = (await res.json()) as AiOperationResponseDto;
+        if (controller.signal.aborted) return;
+        const hasReadback = Boolean(
+          data?.summary || data?.explanation || (data?.claims ?? []).length ||
+          (data?.relationships ?? []).length
+        );
+        if (hasReadback) {
+          setResponse(data);
+          setUnavailable(false);
+        }
+      } catch {
+        // A failed or empty readback stays explicitly unavailable.
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => controller.abort();
+  }, [entity, organizationId]);
+
+  const rows: Array<[string, string]> = [];
+  if (response) {
+    const claims = [
+      ...(response.claims ?? []).map((claim) =>
+        `${claim.text || RELATIONSHIP_NONE_RECORDED} · basis ${presentRelationshipValue(claim.basis)} · support ${presentRelationshipValue(claim.support_ids ?? [])}`
+      ),
+      ...(response.relationships ?? []).map((claim) =>
+        `${claim.text || RELATIONSHIP_NONE_RECORDED} · support ${presentRelationshipValue(claim.support_ids ?? [])}`
+      ),
+    ];
+    rows.push(
+      ['Source', `${presentRelationshipValue(response.provider)} · ${presentRelationshipValue(response.model_label)} · advisory only`],
+      ['Explanation', presentRelationshipValue(response.explanation ?? response.summary)],
+      ['Supported claims', claims.length ? presentRelationshipValue(claims) : RELATIONSHIP_NONE_RECORDED],
+      ['Unsupported claims', presentRelationshipValue(response.unsupported_claims ?? [])],
+      ['Inferences', presentRelationshipValue(response.inferences ?? [])],
+      ['Contradictions', presentRelationshipValue(response.contradictions ?? [])],
+      ['Missing information', presentRelationshipValue(response.missing_information ?? [])],
+      ['Limitations', presentRelationshipValue(response.limitations ?? [])],
+      ['Next steps', presentRelationshipValue(response.next_steps ?? [])]
+    );
+  }
+
+  if (unavailable) {
+    return (
+      <p className="quiet-note">
+        {loading
+          ? 'Loading operations readback…'
+          : 'UNAVAILABLE — no permitted stored relationship explanation was returned by the operations readback. No explanation is inferred.'}
+      </p>
+    );
+  }
+  return (
+    <div className="data-block">
+      {rows.map(([label, value]) => (
+        <div className="data-row" key={label}>
+          <span className="data-label">{label}</span>
+          <span>{value}</span>
+        </div>
+      ))}
+      <p className="quiet-note">
+        AI-generated, advisory only. Shared infrastructure never establishes common control, ownership or attribution; no value here is a threat probability.
+      </p>
+    </div>
   );
 }
 
@@ -358,6 +460,14 @@ function RelationshipsPanel({
       </section>
 
       <section>
+        <div className="section-title">AI relationship explanation (operations readback)</div>
+        <p className="quiet-note">
+          Shown only when the authorized operations response supplies an explanation. An unavailable readback is never replaced with generated prose.
+        </p>
+        <RelationshipOperationsExplanation entity={finding.domain} />
+      </section>
+
+      <section>
         <div className="section-title">Permitted supporting evidence</div>
         {evidence.length ? (
           evidence.map((row) => (
@@ -427,6 +537,7 @@ export function DossierPane({
 }: DossierPaneProps) {
   const [copiedDomain, setCopiedDomain] = useState(false);
   const [aiContextSource, setAiContextSource] = useState<AiContextSource>('investigation');
+  const [reportDraftRequestNonce, setReportDraftRequestNonce] = useState(0);
   const askAi = useCallback(
     (source: AiContextSource) => {
       setAiContextSource(source);
@@ -642,6 +753,17 @@ export function DossierPane({
             >
               <Sparkles size={12} aria-hidden="true" />
               <span>Ask Gemini AI</span>
+            </button>
+            <button
+              type="button"
+              className="btn-inline-action"
+              onClick={() => {
+                setReportDraftRequestNonce((nonce) => nonce + 1);
+                onChangeTab('tab-ai');
+              }}
+            >
+              <FileText size={12} aria-hidden="true" />
+              <span>Takedown Report (local draft)</span>
             </button>
           </div>
         </div>
@@ -1111,6 +1233,7 @@ export function DossierPane({
               finding={activeFinding}
               scanId={currentScanId}
               contextSource={aiContextSource}
+              reportDraftRequestNonce={reportDraftRequestNonce}
             />
           </div>
         )}

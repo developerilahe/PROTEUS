@@ -2422,6 +2422,47 @@ export function buildObservedFacts(finding: FindingDto): string[] {
   ];
 }
 
+/**
+ * Collected intelligence grouped by its real source. Purely deterministic:
+ * these rows come from persisted observations, never from AI output.
+ */
+export function buildCollectedIntelligence(finding: FindingDto): AiAnswerSection[] {
+  const facts = finding.facts ?? null;
+  const provenance = observationRows(finding);
+  for (const observation of (finding.evidence_observations ?? []) as ObservationPresentationLike[]) {
+    const attribution = observation.attribution ?? '';
+    if (/ipinfo/i.test(attribution) && /cc\s*by-sa\s*4\.0/i.test(attribution)) {
+      const label = 'IPinfo Lite data: CC BY-SA 4.0';
+      if (!provenance.some((row) => row.includes(label))) provenance.push(label);
+    }
+  }
+  return [
+    { key: 'source-provenance', label: 'Source provenance', items: provenance },
+    {
+      key: 'ip-infrastructure',
+      label: 'IP infrastructure',
+      items: [
+        `ASN: ${presentValue(facts?.asn)}`,
+        `ASN organization (network operator, not website owner): ${presentValue(facts?.asn_org)}`,
+      ],
+    },
+    {
+      key: 'registration',
+      label: 'Registration',
+      items: [
+        `Country / region (provider-reported, not a hosting location): ${presentValue(facts?.country)}`,
+        ...((finding.evidence_observations ?? []) as ObservationPresentationLike[])
+          .filter((obs) => {
+            const source = String(obs.upstream_source ?? '').toLowerCase();
+            return source.includes('rdap') || source.includes('whois');
+          })
+          .slice(0, 4)
+          .map((obs) => `${presentValue(obs.provider_id)} · source: ${presentValue(obs.upstream_source)} · provenance: ${presentValue(obs.provenance)} · status: ${presentValue(obs.status)}`),
+      ],
+    },
+  ];
+}
+
 export interface AiAnswerSection {
   key: string;
   label: string;

@@ -1,10 +1,14 @@
-"""DIE-13 evidence-grounded AI context builder.
+"""DIE-13 evidence-grounded AI context builder, extended for DIE-14 cases.
 
 The context handed to an external model is assembled **only** from stored,
 authorized evidence. Callers supply opaque lookup selectors (investigation,
-entity, cluster and alert identifiers); they never supply intelligence,
+entity, cluster, alert and case identifiers); they never supply intelligence,
 assessments or evidence content. A caller-supplied assessment or evidence blob
 is not a supported input and cannot influence the context.
+
+Case selectors are admitted only through a trusted, tenant-bound loader. Case
+comments and investigation notes are carried as explicitly untrusted data and
+are never citable as evidence.
 
 Design invariants:
 - Permissions are applied when the context is constructed and again immediately
@@ -45,8 +49,25 @@ OBSERVED_SECTIONS: tuple[str, ...] = (
 )
 DERIVED_SECTIONS: tuple[str, ...] = ("relationships", "clusters")
 VERDICT_SECTIONS: tuple[str, ...] = ("legacy_assessment", "unified_assessment")
+# DIE-14: case state is supplied only by the trusted case loader and is indexed
+# by an authorized case_id selector. Server-managed case facts stay observed;
+# links to other objects stay derived; comments/notes are untrusted data and
+# explicitly unavailable/expired/prohibited evidence never becomes a fact.
+CASE_OBSERVED_SECTIONS: tuple[str, ...] = (
+    "case_metadata", "case_assignment", "case_task", "case_activity",
+)
+CASE_DERIVED_SECTIONS: tuple[str, ...] = (
+    "case_linked_investigation", "case_linked_alert", "case_linked_finding",
+    "case_linked_entity", "case_linked_evidence",
+)
+CASE_UNTRUSTED_SECTIONS: tuple[str, ...] = ("case_comment", "case_investigation_note")
+CASE_UNAVAILABLE_SECTIONS: tuple[str, ...] = ("case_unavailable_evidence",)
+CASE_SECTIONS: tuple[str, ...] = (
+    CASE_OBSERVED_SECTIONS + CASE_DERIVED_SECTIONS
+    + CASE_UNTRUSTED_SECTIONS + CASE_UNAVAILABLE_SECTIONS
+)
 SECTION_KEYS: frozenset[str] = frozenset(
-    OBSERVED_SECTIONS + DERIVED_SECTIONS + VERDICT_SECTIONS
+    OBSERVED_SECTIONS + DERIVED_SECTIONS + VERDICT_SECTIONS + CASE_SECTIONS
 )
 
 KNOWN_ROLES: frozenset[str] = frozenset({"owner", "admin", "member", "viewer"})
@@ -75,10 +96,13 @@ _CONTROL_CHARS_RE = re.compile(r"[\u0000-\u001f\u007f]")
 
 _SECTION_PRIORITY: dict[str, int] = {}
 for _rank, _names in enumerate(
-    (VERDICT_SECTIONS, OBSERVED_SECTIONS, DERIVED_SECTIONS)
+    (VERDICT_SECTIONS, OBSERVED_SECTIONS + CASE_OBSERVED_SECTIONS,
+     DERIVED_SECTIONS + CASE_DERIVED_SECTIONS, CASE_UNTRUSTED_SECTIONS)
 ):
     for _name in _names:
         _SECTION_PRIORITY[_name] = 10 - _rank
+for _name in CASE_UNAVAILABLE_SECTIONS:
+    _SECTION_PRIORITY[_name] = 6
 
 
 def _clean_text(value: Any, limit: int = DEFAULT_MAX_CHARS_PER_FIELD) -> str | None:
@@ -149,6 +173,21 @@ def _first(raw: Mapping[str, Any], *keys: str) -> Any:
     return None
 
 
+_EXPLICIT_UNAVAILABLE = frozenset({"unavailable", "expired", "prohibited"})
+
+
+def _availability(raw: Mapping[str, Any]) -> str | None:
+    """Explicit evidence availability state; never silently treated as a fact."""
+    for value in (
+        raw.get("availability"), raw.get("availability_state"),
+        raw.get("evidence_availability"), raw.get("lifecycle_state"),
+    ):
+        state = str(value or "").strip().lower()
+        if state in _EXPLICIT_UNAVAILABLE:
+            return state
+    return None
+
+
 @dataclass(frozen=True)
 class ContextPermissions:
     """Authorization facts supplied by the trusted request layer only.
@@ -193,12 +232,17 @@ class EvidenceIdentifiers:
     entity: str | None = None
     cluster_id: str | None = None
     alert_id: str | None = None
+    # DIE-14: an authorized case selector. Existing selectors are unchanged.
+    case_id: str | None = None
 
     @property
     def present(self) -> bool:
         return any(
             isinstance(value, str) and value.strip()
-            for value in (self.investigation_id, self.entity, self.cluster_id, self.alert_id)
+            for value in (
+                self.investigation_id, self.entity, self.cluster_id,
+                self.alert_id, self.case_id,
+            )
         )
 
 
@@ -209,6 +253,8 @@ class EvidenceContext:
     observed_facts: list[dict[str, Any]] = field(default_factory=list)
     derived_associations: list[dict[str, Any]] = field(default_factory=list)
     verdicts: list[dict[str, Any]] = field(default_factory=list)
+    # Explicitly untrusted case comments / investigation notes. Never citable.
+    untrusted_user_content: list[dict[str, Any]] = field(default_factory=list)
     unavailable: list[dict[str, Any]] = field(default_factory=list)
     truncation: dict[str, Any] = field(
         default_factory=lambda: {"truncated": False, "dropped": {}, "note": ""}
@@ -272,6 +318,20 @@ class EvidenceContextBuilder:
             return False
         if not isinstance(raw, Mapping):
             return False
+        case_selector = (
+            self._identifiers.case_id.strip()
+            if isinstance(self._identifiers.case_id, str) else ""
+        )
+        if section in CASE_SECTIONS:
+            # Case state must always be reached through an authorized selector;
+            # an entity/investigation selector alone cannot unlock it.
+            if not case_selector:
+                return False
+            stored_case = _first(raw, "case_id")
+            if stored_case is not None and str(stored_case).strip() != case_selector:
+                return False
+        if _availability(raw) is not None:
+            return False
         stored_tenant = _first(raw, "tenant_id", "organization_id")
         if stored_tenant is not None and str(stored_tenant).strip() != self._permissions.tenant_id:
             return False
@@ -303,6 +363,7 @@ class EvidenceContextBuilder:
             "entity", "outcome", "status", "disposition", "verdict", "provenance",
             "uncertainty", "confidence", "evidence_confidence_level",
             "data_use_restrictions", "restrictions", "priority", "evidence_type",
+            "case_id", "availability", "availability_state", "data_class",
         }
         payload: dict[str, Any] = {}
         for key, value in raw.items():
@@ -319,9 +380,13 @@ class EvidenceContextBuilder:
             if isinstance(explicit_priority, int) and not isinstance(explicit_priority, bool)
             else _SECTION_PRIORITY.get(section, 0)
         )
+        untrusted = section in CASE_UNTRUSTED_SECTIONS
         return {
             "evidence_id": evidence_id,
             "section": section,
+            "data_class": "untrusted_user_content" if untrusted else "stored_evidence",
+            "trusted": not untrusted,
+            "case_id": _clean_text(_first(raw, "case_id"), 128),
             "evidence_type": _clean_text(_first(raw, "evidence_type", "type"), 64) or section.upper(),
             "source": _clean_text(_first(raw, "source", "provider_source"), 80) or "unspecified",
             "observed_at": _clean_text(_first(raw, "observed_at", "source_observed_at"), 60),
@@ -364,6 +429,7 @@ class EvidenceContextBuilder:
             "entity": self._identifiers.entity,
             "cluster_id": self._identifiers.cluster_id,
             "alert_id": self._identifiers.alert_id,
+            "case_id": self._identifiers.case_id,
         })
         if self._deny_all:
             context.unavailable.append({
@@ -379,6 +445,7 @@ class EvidenceContextBuilder:
                 entity=self._identifiers.entity,
                 cluster_id=self._identifiers.cluster_id,
                 alert_id=self._identifiers.alert_id,
+                case_id=self._identifiers.case_id,
                 tenant_id=self._permissions.tenant_id,
             )
             if hasattr(loaded, "__await__"):
@@ -397,7 +464,8 @@ class EvidenceContextBuilder:
             return context
 
         grouped: dict[str, list[dict[str, Any]]] = {
-            "observed_facts": [], "derived_associations": [], "verdicts": []
+            "observed_facts": [], "derived_associations": [], "verdicts": [],
+            "untrusted_user_content": [],
         }
         dropped: dict[str, int] = {}
         for section in sorted(SECTION_KEYS):
@@ -415,6 +483,16 @@ class EvidenceContextBuilder:
             for raw in raw_items:
                 if not self._permitted(raw, section):
                     denied += 1
+                    if section in CASE_UNAVAILABLE_SECTIONS or isinstance(raw, Mapping):
+                        state = _availability(raw) if isinstance(raw, Mapping) else None
+                        context.unavailable.append({
+                            "section": section,
+                            "reason": state or "permission_denied",
+                            "detail": (
+                                f"record withheld: {state}" if state
+                                else "record withheld by policy"
+                            ),
+                        })
                     continue
                 permitted.append(self._normalize(raw, section))
             if denied:
@@ -426,16 +504,26 @@ class EvidenceContextBuilder:
                 dropped[section] = len(permitted) - self._max_per_section
             target = (
                 "verdicts" if section in VERDICT_SECTIONS
-                else "derived_associations" if section in DERIVED_SECTIONS
+                else "derived_associations" if (
+                    section in DERIVED_SECTIONS or section in CASE_DERIVED_SECTIONS
+                )
+                else "untrusted_user_content" if section in CASE_UNTRUSTED_SECTIONS
                 else "observed_facts"
             )
             grouped[target].extend(self._ordered(permitted)[: self._max_per_section])
 
+        # Untrusted case text is context, never evidence: it is excluded from
+        # the citation pool and dropped first when the character budget binds.
+        untrusted = self._ordered(grouped["untrusted_user_content"])[: self._max_per_section]
+        context.untrusted_user_content = [
+            {key: value for key, value in item.items() if key != "_priority"}
+            for item in untrusted
+        ]
         chosen: list[dict[str, Any]] = []
         final: dict[str, list[dict[str, Any]]] = {}
         for target in ("verdicts", "observed_facts", "derived_associations"):
             items = self._ordered(grouped[target])
-            room = max(0, self._max_total - len(chosen))
+            room = max(0, self._max_total - len(chosen) - len(untrusted))
             if len(items) > room:
                 dropped[target] = dropped.get(target, 0) + (len(items) - room)
                 items = items[:room]
@@ -446,6 +534,9 @@ class EvidenceContextBuilder:
                 {key: value for key, value in item.items() if key != "_priority"}
                 for item in items
             ])
+        if len(context.unavailable) > 32:
+            dropped["unavailable"] = len(context.unavailable) - 32
+            context.unavailable = context.unavailable[:32]
 
         def serialized() -> str:
             return json.dumps(
@@ -453,14 +544,17 @@ class EvidenceContextBuilder:
                     "observed_facts": context.observed_facts,
                     "derived_associations": context.derived_associations,
                     "verdicts": context.verdicts,
+                    "untrusted_user_content": context.untrusted_user_content,
                 },
                 sort_keys=True, default=str,
             )
 
         if len(serialized()) > self._max_chars:
-            # Drop lowest-priority items first: associations, then observations,
-            # then verdicts (verdicts are authoritative context and kept last).
-            for section in ("derived_associations", "observed_facts", "verdicts"):
+            # Drop lowest-trust/lowest-priority items first: untrusted text,
+            # then associations, then observations, then verdicts (authoritative
+            # context is kept last).
+            for section in ("untrusted_user_content", "derived_associations",
+                            "observed_facts", "verdicts"):
                 while len(serialized()) > self._max_chars and getattr(context, section):
                     removed = getattr(context, section).pop()
                     dropped[section] = dropped.get(section, 0) + 1
@@ -486,7 +580,8 @@ class EvidenceContextBuilder:
         """
         blocked: dict[str, int] = {}
         sections: dict[str, list[dict[str, Any]]] = {
-            "observed_facts": [], "derived_associations": [], "verdicts": []
+            "observed_facts": [], "derived_associations": [], "verdicts": [],
+            "untrusted_user_content": [],
         }
         for target, items in sections.items():
             for item in getattr(context, target):
@@ -511,6 +606,7 @@ class EvidenceContextBuilder:
             "observed_facts": sections["observed_facts"],
             "derived_associations": sections["derived_associations"],
             "verdicts": sections["verdicts"],
+            "untrusted_user_content": sections["untrusted_user_content"],
             "unavailable": unavailable,
             "truncation": dict(context.truncation),
             "identifiers": dict(context.identifiers),

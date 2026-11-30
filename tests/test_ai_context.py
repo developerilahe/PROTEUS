@@ -264,10 +264,21 @@ def fake_provider(monkeypatch):
 
 @pytest.mark.parametrize("operation", [op for op in AiOperation])
 def test_all_operations_return_validated_contract(operation):
-    builder, context = build(fixtures())
+    # Case operations require an authorized opaque selector in the built
+    # context; without it they correctly fail closed. Add one here to exercise
+    # the happy-path contract for every enum value.
+    case_id = "case-fixture-1" if operation.value.startswith("case_") else None
+    ids = (
+        EvidenceIdentifiers(
+            investigation_id="inv-1", entity="lookalike.example", case_id=case_id
+        )
+        if case_id else None
+    )
+    builder, context = build(fixtures(), ids=ids)
     payload = builder.for_transmission(context)
     result = run(ai.run_operation(
         operation=operation, context=payload, client_key=f"ip-{operation.value}",
+        case_id=case_id,
     ))
     assert result["operation"] == operation.value
     assert result["ai_generated"] is True

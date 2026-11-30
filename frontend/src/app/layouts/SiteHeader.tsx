@@ -60,6 +60,13 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               >
                 History
               </Link>
+              <Link
+                to="/cases"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'cases' ? 'page' : undefined}
+              >
+                Cases
+              </Link>
               <Link to="/organizations" className="app-bar-btn">
                 Organizations
               </Link>

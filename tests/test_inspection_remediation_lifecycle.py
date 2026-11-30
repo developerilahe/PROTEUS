@@ -278,10 +278,19 @@ async def test_orchestrator_three_sequential_findings(tmp_path):
 @pytest.mark.asyncio
 async def test_shutdown_leaves_no_orphan_browser_processes(server, tmp_path):
     service = BrowserService(_config(tmp_path))
+    # Earlier tests in a full-suite run may still own browser descendants of
+    # this pytest process; only the processes launched by THIS service are
+    # this test's shutdown responsibility.
+    preexisting = {
+        proc["ProcessId"] for proc in _own_browser_processes()
+    }
     await service.start()
     await service.inspect(f"http://127.0.0.1:{server}/")
     await service.inspect(f"http://127.0.0.1:{server}/")
-    browser_pids = [proc["ProcessId"] for proc in _own_browser_processes()]
+    browser_pids = [
+        proc["ProcessId"] for proc in _own_browser_processes()
+        if proc["ProcessId"] not in preexisting
+    ]
     assert browser_pids
     await service.stop()
 

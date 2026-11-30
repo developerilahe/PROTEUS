@@ -884,6 +884,34 @@ export interface DomainAiExplanationDto {
   report_draft?: string | null;
 }
 
+/** DIE-13/DIE-14: advisory AI operation readback. Never authoritative. */
+export interface AiOperationClaimDto {
+  text: string;
+  support_ids?: string[] | null;
+  basis?: string | null;
+}
+
+export interface AiOperationResponseDto {
+  operation?: string | null;
+  provider?: string | null;
+  model_label?: string | null;
+  summary?: string | null;
+  claims?: AiOperationClaimDto[] | null;
+  unsupported_claims?: string[] | null;
+  inferences?: string[] | null;
+  contradictions?: string[] | null;
+  missing_information?: string[] | null;
+  limitations?: string[] | null;
+  next_steps?: string[] | null;
+  evidence_context?: Record<string, unknown> | null;
+  in_scope?: boolean | null;
+  advisory_only?: boolean | null;
+  authoritative?: boolean | null;
+  /** Additive backend readback; absent means no explanation was supplied. */
+  explanation?: string | null;
+  relationships?: AiOperationClaimDto[] | null;
+}
+
 export interface ProteusAssistantResponseDto {
   provider: string;
   model: string;

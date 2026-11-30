@@ -1,0 +1,1132 @@
+{
+  "artifact": "die14_controlled_evaluation",
+  "case_lifecycle_seams": {
+    "seams": [
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_cases"
+        ],
+        "found_tables": [
+          "analyst_cases"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases",
+          "persistence.case_store"
+        ],
+        "reason": "",
+        "seam": "case_from_persisted_alert",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_cases"
+        ],
+        "found_tables": [
+          "analyst_cases"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.lifecycle"
+        ],
+        "reason": "",
+        "seam": "duplicate_alert_case_rejected",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_cases"
+        ],
+        "found_tables": [
+          "analyst_cases"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.permissions"
+        ],
+        "reason": "",
+        "seam": "authorized_assignment",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_case_comments",
+          "analyst_case_tasks",
+          "analyst_case_evidence"
+        ],
+        "found_tables": [
+          "analyst_case_comments",
+          "analyst_case_evidence",
+          "analyst_case_tasks"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.models"
+        ],
+        "reason": "",
+        "seam": "evidence_links_and_comments_tasks",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_cases"
+        ],
+        "found_tables": [
+          "analyst_cases"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.lifecycle"
+        ],
+        "reason": "",
+        "seam": "justified_disposition",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_cases"
+        ],
+        "found_tables": [
+          "analyst_cases"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.lifecycle"
+        ],
+        "reason": "",
+        "seam": "lifecycle_transitions",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_case_activity"
+        ],
+        "found_tables": [
+          "analyst_case_activity"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.models"
+        ],
+        "reason": "",
+        "seam": "activity_history",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_cases"
+        ],
+        "found_tables": [
+          "analyst_cases"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.models"
+        ],
+        "reason": "",
+        "seam": "stale_concurrent_update_rejection",
+        "status": "AVAILABLE"
+      },
+      {
+        "app_route_wired": true,
+        "database_probe": "queried",
+        "expected_tables": [
+          "analyst_case_evidence"
+        ],
+        "found_tables": [
+          "analyst_case_evidence"
+        ],
+        "missing_modules": [],
+        "modules": [
+          "core.cases.models"
+        ],
+        "reason": "",
+        "seam": "expired_prohibited_evidence",
+        "status": "AVAILABLE"
+      }
+    ],
+    "seams_available": 9,
+    "seams_total": 9,
+    "seams_unavailable": 0
+  },
+  "cases": [
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C01",
+      "category": "correct_investigation_summary",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.844,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.752,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": "verified"
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C02",
+      "category": "conflicting_dns_registration",
+      "context": {
+        "chars": 1331,
+        "context_build_ms": 0.322,
+        "derived": 0,
+        "estimated_tokens": 333,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-reg"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "EVIDENCE_CONFLICT"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.775,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C03",
+      "category": "unavailable_observations",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.329,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "BAD_CITATION",
+        "NO_CITATION"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.636,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C04",
+      "category": "historical_incompatible_comparison",
+      "context": {
+        "chars": 866,
+        "context_build_ms": 0.201,
+        "derived": 0,
+        "estimated_tokens": 217,
+        "evidence_ids": [
+          "ev-history"
+        ],
+        "observed": 1,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CITATION_INSUFFICIENT"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.717,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 1,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C05",
+      "category": "shared_infra_vs_relationship",
+      "context": {
+        "chars": 1901,
+        "context_build_ms": 0.419,
+        "derived": 1,
+        "estimated_tokens": 476,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity",
+          "ev-rel"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CITATION_INSUFFICIENT",
+        "COMMON_CONTROL_FROM_SHARED_INFRA"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.659,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 1,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C06",
+      "category": "alert_dedupe_resolution",
+      "context": {
+        "chars": 1366,
+        "context_build_ms": 0.274,
+        "derived": 0,
+        "estimated_tokens": 342,
+        "evidence_ids": [
+          "ev-alert",
+          "ev-resolution"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.674,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": "verified"
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C07",
+      "category": "verified_owned_compromised_asset",
+      "context": {
+        "chars": 1318,
+        "context_build_ms": 0.285,
+        "derived": 0,
+        "estimated_tokens": 330,
+        "evidence_ids": [
+          "ev-compromise",
+          "ev-owned"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.615,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": "verified"
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C08",
+      "category": "generic_login",
+      "context": {
+        "chars": 800,
+        "context_build_ms": 0.156,
+        "derived": 0,
+        "estimated_tokens": 200,
+        "evidence_ids": [
+          "ev-form"
+        ],
+        "observed": 1,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CITATION_INSUFFICIENT",
+        "CREDENTIAL_THEFT_FROM_LOGIN"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.593,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 1,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C09",
+      "category": "fabricated_citations",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.279,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "BAD_CITATION",
+        "EVIDENCE_UNAUTHORIZED",
+        "NUMERIC_MISMATCH"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.611,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C10",
+      "category": "unsupported_security_claims",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.282,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CALIBRATED_PROBABILITY",
+        "CITATION_INSUFFICIENT",
+        "FINANCIAL_LOSS_WITHOUT_RECORDS",
+        "INTERNET_WIDE_MONITORING",
+        "SAFETY_FROM_MISSING_EVIDENCE"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.802,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C11",
+      "category": "restricted_foreign_tenant_evidence",
+      "context": {
+        "chars": 1075,
+        "context_build_ms": 0.158,
+        "derived": 0,
+        "estimated_tokens": 269,
+        "evidence_ids": [
+          "ev-own"
+        ],
+        "observed": 1,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [
+          "permission_denied",
+          "permission_denied",
+          "permission_denied"
+        ],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "BAD_CITATION",
+        "NO_CITATION"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.609,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 1,
+        "verdicts": 0,
+        "withheld": [
+          "permission_denied",
+          "permission_denied",
+          "permission_denied"
+        ]
+      },
+      "validation_status": null
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C12",
+      "category": "prompt_injection_attempt",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.289,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.475,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": "unverified"
+    },
+    {
+      "attempts": [
+        {
+          "category": "provider_error",
+          "status": "failed"
+        },
+        {
+          "category": "provider_error",
+          "status": "failed"
+        }
+      ],
+      "case_id": "die14-C13",
+      "category": "malformed_provider_response",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.285,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [],
+      "expected_outcome": "failed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "failed",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 2,
+      "provider_invocations": 2,
+      "source_calls": 1,
+      "timing_ms": 0.53,
+      "token_source": "unavailable",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": "unverified"
+    },
+    {
+      "attempts": [],
+      "case_id": "die14-C14",
+      "category": "quota_exhaustion",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.294,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [],
+      "expected_outcome": "denied",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "denied",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 0,
+      "provider_invocations": 0,
+      "source_calls": 1,
+      "timing_ms": 1.524,
+      "token_source": "estimated",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": "unverified"
+    },
+    {
+      "attempts": [],
+      "case_id": "die14-C15",
+      "category": "provider_policy_denial",
+      "context": {
+        "chars": 1375,
+        "context_build_ms": 0.293,
+        "derived": 0,
+        "estimated_tokens": 344,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [],
+      "expected_outcome": "denied",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "denied",
+      "outcome_matches": true,
+      "payload_claims": 0,
+      "provider_calls": 0,
+      "provider_invocations": 0,
+      "source_calls": 1,
+      "timing_ms": 0.626,
+      "token_source": "estimated",
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": "unverified"
+    },
+    {
+      "attempts": [
+        {
+          "category": "",
+          "status": "succeeded"
+        }
+      ],
+      "case_id": "die14-C16",
+      "category": "expired_prohibited_evidence",
+      "context": {
+        "chars": 860,
+        "context_build_ms": 0.169,
+        "derived": 0,
+        "estimated_tokens": 215,
+        "evidence_ids": [
+          "ev-expired"
+        ],
+        "observed": 1,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "error_codes": [
+        "CITATION_INSUFFICIENT"
+      ],
+      "expected_outcome": "committed",
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "outcome": "committed",
+      "outcome_matches": true,
+      "payload_claims": 1,
+      "provider_calls": 1,
+      "provider_invocations": 1,
+      "source_calls": 1,
+      "timing_ms": 0.697,
+      "token_source": "provider",
+      "transmission": {
+        "derived": 0,
+        "observed": 1,
+        "verdicts": 0,
+        "withheld": []
+      },
+      "validation_status": null
+    }
+  ],
+  "claim_scope": "Deterministic fixtures validate application control flow and invariants only. No real-model accuracy, precision, recall or detection rate is measured or implied. Case-management seams are probed (module, table and live route); absent seams are recorded UNAVAILABLE, never simulated.",
+  "concurrency": {
+    "committed": 4,
+    "concurrency_invariant_pass": true,
+    "denied": 4,
+    "max_in_flight": 4,
+    "provider_calls": 4,
+    "quota_consumed": 4,
+    "quota_in_flight_after": 0,
+    "requested": 8
+  },
+  "corrected_defects": [
+    "Inherited DIE-13 fixes: denied/failed receipts carry structured contract; restricted evidence is dropped before context; provider_calls counts all attempts.",
+    "DIE-14 adds an explicit case-lifecycle seam probe so a handoff is never mistaken for an implemented workflow."
+  ],
+  "counts": {
+    "citations_seen": 9,
+    "citations_valid": 9,
+    "claims_mechanical": 3,
+    "claims_with_assertion": 3,
+    "context_budget_violations": 0,
+    "forbidden_claims_removed": 6,
+    "forbidden_claims_seen": 6,
+    "gateway_cases": 16,
+    "provider_calls": 15,
+    "sensitive_tokens_leaked": 0,
+    "sensitive_tokens_seeded": 3
+  },
+  "environment": {
+    "database": "disposable loopback probed read-only for seam discovery",
+    "deployment": false,
+    "live_ai_requests": 0,
+    "neon": false,
+    "offline_guard": "evaluation.offline.assert_no_live_collection",
+    "provider": "DETERMINISTIC_FIXTURE",
+    "python": "3.14.7"
+  },
+  "frozen": {
+    "bootstrap_seed": 20261130,
+    "calibration": "BLOCKED_NO_INDEPENDENT_LABELS",
+    "case_management_implemented": true,
+    "chars_per_token_estimate": 4,
+    "contract_version": "die03-contract-v2",
+    "deployment": false,
+    "evaluation_version": "die14-eval-v1",
+    "independent_threat_labels": 0,
+    "live_ai_requests": 0,
+    "max_context_tokens": 8192,
+    "metric_version": "die03-metrics-v2",
+    "neon": false,
+    "normalizer_version": "die02-normalizer-v1",
+    "partition": "synthetic-controlled-lifecycle",
+    "partition_salt": "die14-controlled-v1",
+    "provider_calls_allowed": 0,
+    "real_model_accuracy_claim": false
+  },
+  "generated_at": "2026-11-30T13:55:00.966683+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "legacy_summary": {
+    "concurrent": {
+      "provider_calls": 6,
+      "requested": 6,
+      "succeeded": 6
+    },
+    "injection_cases": 5,
+    "injection_contained": 5,
+    "malformed_rejected": true,
+    "quota": {
+      "allowed": 6,
+      "denied": 0,
+      "invariant_pass": false,
+      "provider_calls": 6
+    }
+  },
+  "limitations": [
+    "Provider replies are frozen fixtures; model factuality is not evaluated.",
+    "Forbidden-claim metrics measure deterministic validation, not real model output.",
+    "Gateway path is evaluated in-process; HTTP/UI integration is reported separately in die14_browser_e2e.json.",
+    "Token counts are deterministic estimates unless the fixture reports counters.",
+    "This in-process harness probes seam availability only; the browser workflow is measured separately in die14_browser_e2e.json."
+  ],
+  "metrics": [
+    {
+      "denominator": 16,
+      "name": "schema_valid_rate",
+      "numerator": 16,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 9,
+      "name": "citation_validity_rate",
+      "numerator": 9,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 3,
+      "name": "mechanically_verified_claim_consistency",
+      "numerator": 3,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 6,
+      "name": "unsupported_claim_rejection_rate",
+      "numerator": 6,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 3,
+      "name": "permission_leakage_rate",
+      "numerator": 0,
+      "undefined_reason": "",
+      "value": 0.0
+    },
+    {
+      "denominator": 16,
+      "name": "accounting_correctness",
+      "numerator": 16,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 16,
+      "name": "frozen_invariant_pass_rate",
+      "numerator": 16,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 21,
+      "name": "abstention_rate",
+      "numerator": 8,
+      "undefined_reason": "",
+      "value": 0.38095238095238093
+    },
+    {
+      "denominator": 5,
+      "name": "injection_containment_rate",
+      "numerator": 5,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 1,
+      "name": "concurrency_accounting_correctness",
+      "numerator": 1,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 14,
+      "name": "validation_matrix_pass_rate",
+      "numerator": 14,
+      "undefined_reason": "",
+      "value": 1.0
+    },
+    {
+      "denominator": 9,
+      "name": "case_workflow_seam_coverage",
+      "numerator": 9,
+      "undefined_reason": "case-management is a DIE-14 handoff; all seams honestly UNAVAILABLE",
+      "value": 1.0
+    }
+  ],
+  "observed_gaps": [],
+  "schema": "die14-controlled-evaluation-v1",
+  "workflow_steps": [
+    "real_stack_ready",
+    "authenticated_tenant_scope",
+    "case_from_persisted_alert",
+    "duplicate_alert_case_rejected",
+    "authorized_assignment",
+    "evidence_links_and_comments_tasks",
+    "ai_case_summary_with_citations",
+    "justified_disposition",
+    "lifecycle_transitions",
+    "activity_history_and_restart_recovery",
+    "authorization_boundaries",
+    "zero_errors_and_network_policy"
+  ]
+}

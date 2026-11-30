@@ -20,7 +20,10 @@ from datetime import datetime, timezone, timedelta
 from uuid import UUID, uuid4
 from typing import Any, Mapping
 
-from fastapi import FastAPI, Response, HTTPException, BackgroundTasks, Request, Depends
+from fastapi import (
+    FastAPI, Response, HTTPException, BackgroundTasks, Request, Depends,
+    Query, Header,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
@@ -117,10 +120,30 @@ from core.schemas import (
     AiOperationResponse,
     DomainAiExplanation,
     ProteusAssistantResponse,
+    CaseAckResponse,
+    CaseActivityListResponse,
+    CaseAssignRequest,
+    CaseCommentListResponse,
+    CaseCommentRequest,
+    CaseCommentResponse,
+    CaseCreateRequest,
+    CaseCreateResponse,
+    CaseEvidenceListResponse,
+    CaseEvidenceRequest,
+    CaseEvidenceResponse,
+    CaseListResponse,
+    CaseResponse,
+    CaseTaskCompletionRequest,
+    CaseTaskListResponse,
+    CaseTaskRequest,
+    CaseTaskResponse,
+    CaseTransitionRequest,
+    CaseUpdateRequest,
     build_unified_assessment,
     shadow_disagreements,
 )
 from core.url_risk import UrlRiskError, evaluate_url_risk
+import core.ai_analyst as ai_analyst_module
 from core.ai_analyst import (
     AiConfigurationError,
     AiRateLimitError,
@@ -137,6 +160,8 @@ from core.ai_context import (
     EvidenceContextBuilder,
     EvidenceIdentifiers,
 )
+from core.cases import models as case_models
+from core.cases.service import CaseService
 from core.ratelimit import SharedRateLimiter, SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
 from core.ai_config import AiSettings
@@ -149,6 +174,7 @@ from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
 from tenancy.routes import router as tenancy_router
 from persistence import service as persistence_service
+from persistence.case_store import CaseStore
 from core.providers.enforcement import DownstreamOperation, ProviderPolicyViolation
 from persistence.config import PersistenceSettings
 from persistence.deps import (
@@ -2670,6 +2696,23 @@ def _die13_section(items: Any, section: str) -> list[dict[str, Any]]:
     return out
 
 
+def _case_service(request: Request) -> CaseService:
+    """Build the tenant-bound DIE-14 case service for a request."""
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    return CaseService(CaseStore(manager))
+
+
+def _case_http_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, case_models.CaseError):
+        return HTTPException(
+            status_code=getattr(exc, "status", 400),
+            detail=getattr(exc, "code", "case_error"),
+        )
+    return HTTPException(status_code=503, detail="case service unavailable")
+
+
 async def _die13_load_evidence(
     *,
     request: Request,
@@ -2679,6 +2722,7 @@ async def _die13_load_evidence(
     entity: str | None = None,
     cluster_id: str | None = None,
     alert_id: str | None = None,
+    case_id: str | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Tenant-scoped retrieval of permitted stored evidence, by identifier only."""
     from sqlalchemy import select
@@ -2705,6 +2749,11 @@ async def _die13_load_evidence(
             "identity", "network", "visual", "behavioral", "historical",
             "monitoring", "ownership", "relationships", "clusters",
             "legacy_assessment", "unified_assessment",
+            "case_metadata", "case_assignment", "case_task", "case_activity",
+            "case_linked_investigation", "case_linked_alert",
+            "case_linked_finding", "case_linked_entity", "case_linked_evidence",
+            "case_comment", "case_investigation_note",
+            "case_unavailable_evidence",
         )
     }
 
@@ -2848,6 +2897,26 @@ async def _die13_load_evidence(
                     sections["monitoring"].extend(_die13_section(value, "monitoring"))
         except Exception:  # noqa: BLE001
             logger.exception("DIE-13 alert evidence read failed")
+
+    if case_id is not None:
+        try:
+            service = _case_service(request)
+            loaded = await service.ai_sections(
+                org=tenant.organization.id, actor=tenant.user.id,
+                case_id=UUID(str(case_id)),
+            )
+            for section, items in loaded.items():
+                sections.setdefault(section, []).extend(items)
+        except Exception:  # noqa: BLE001 - unreadable case is unavailable evidence
+            logger.debug("DIE-14 case evidence read failed", exc_info=True)
+            sections["case_unavailable_evidence"].append({
+                "evidence_id": f"case:{str(case_id)[:128]}",
+                "case_id": str(case_id)[:128],
+                "tenant_id": str(tenant.organization.id),
+                "source": "case_store",
+                "availability": "unavailable",
+                "detail": "case_evidence_read_failed",
+            })
     return sections
 
 
@@ -2879,6 +2948,7 @@ async def _die13_context(
         entity=req.entity,
         cluster_id=str(req.cluster_id) if req.cluster_id else None,
         alert_id=str(req.alert_id) if req.alert_id else None,
+        case_id=str(req.case_id) if req.case_id else None,
     )
     builder = EvidenceContextBuilder(
         source=source, permissions=permissions, identifiers=identifiers,
@@ -2905,14 +2975,60 @@ async def ai_operation(
     # The shared ledger already labels this path "assistant", the valid CP5
     # operation value for advisory assistant requests. The specific operation
     # type is carried in the response contract, not in the constrained column.
+    case_operation = req.operation.value in getattr(
+        ai_analyst_module, "CASE_OPERATIONS", ()
+    )
+    if case_operation:
+        if not req.case_id:
+            raise HTTPException(
+                status_code=422, detail="case_id is required for case assistance"
+            )
+        try:
+            case_selector = UUID(str(req.case_id))
+        except (ValueError, AttributeError, TypeError):
+            raise HTTPException(status_code=422, detail="case_id must be a UUID") from None
+        # Fail before any context build if the caller cannot read this case.
+        try:
+            await _case_service(request).get_case(
+                org=tenant.organization.id, actor=tenant.user.id,
+                case_id=case_selector,
+            )
+        except case_models.CaseError as exc:
+            raise _case_http_error(exc) from None
+
     context = await _die13_context(req=req, request=request, tenant=tenant)
-    if not any(
-        context.get(section) for section in ("observed_facts", "derived_associations", "verdicts")
-    ):
+    evidence_sections = ("observed_facts", "derived_associations", "verdicts")
+    if case_operation:
+        evidence_sections += ("untrusted_user_content",)
+        if str(context.get("identifiers", {}).get("case_id") or "") != str(req.case_id).strip():
+            raise HTTPException(
+                status_code=422, detail="case_id selector does not match the authorized context"
+            )
+    if not any(context.get(section) for section in evidence_sections):
         raise HTTPException(
             status_code=422, detail="No permitted stored evidence for the supplied selector"
         )
+
+    handler = None
+    if case_operation:
+        # Resolve by exported name at request time; a missing handler fails
+        # closed instead of falling back to an unrelated operation.
+        handler = getattr(ai_analyst_module, req.operation.value, None)
+        if not callable(handler):
+            raise HTTPException(
+                status_code=503, detail="case AI handler is unavailable"
+            )
     try:
+        if handler is not None:
+            return await handler(
+                context=context,
+                client_key=_client_key(request),
+                question=req.question,
+                report_format=req.report_format,
+                ledger=ledger,
+                case_id=str(req.case_id).strip(),
+                operation=req.operation,
+            )
         return await run_operation(
             operation=req.operation,
             context=context,
@@ -2940,6 +3056,266 @@ async def ai_operation(
             status_code=_ai_http_status(exc.status),
             detail=_ai_http_detail(exc.status),
         ) from exc
+
+
+# ---------------------------------------------------------------------------
+# DIE-14 analyst cases. Tenant-scoped by the existing header context, ordered
+# and bounded. Writes require a trusted origin and CSRF; every operation
+# rechecks the actor's live membership and explicit permission.
+# ---------------------------------------------------------------------------
+
+
+def _case_uuid(value: str, *, field: str = "case_id") -> UUID:
+    try:
+        return UUID(str(value))
+    except (ValueError, AttributeError, TypeError):
+        raise HTTPException(status_code=422, detail=f"{field} must be a UUID") from None
+
+
+async def _run_case(service: CaseService, method: str, kwargs: dict[str, Any]) -> Any:
+    try:
+        return await getattr(service, method)(**kwargs)
+    except case_models.CaseError as exc:
+        raise _case_http_error(exc) from None
+
+
+@app.post("/api/cases", response_model=CaseCreateResponse)
+async def create_case(
+    req: CaseCreateRequest,
+    request: Request,
+    idempotency_key: str | None = Header(
+        default=None, alias="Idempotency-Key", max_length=128
+    ),
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseCreateResponse:
+    payload = req.model_dump()
+    if idempotency_key and not payload.get("idempotency_key"):
+        payload["idempotency_key"] = idempotency_key.strip()
+    result = await _run_case(_case_service(request), "create_case",
+                             {"org": tenant.organization.id,
+                              "actor": tenant.user.id, "payload": payload})
+    if not result["created"]:
+        raise HTTPException(status_code=409, detail="duplicate_case_request")
+    return CaseCreateResponse(**result)
+
+
+@app.get("/api/cases", response_model=CaseListResponse)
+async def list_cases(
+    request: Request,
+    status: str | None = Query(default=None, max_length=24),
+    priority: str | None = Query(default=None, max_length=16),
+    assignee: str | None = Query(default=None, max_length=64),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+    tenant: Any = Depends(get_header_tenant_context),
+) -> CaseListResponse:
+    result = await _run_case(_case_service(request), "list_cases", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "status": status, "priority": priority,
+        "assignee": _case_uuid(assignee, field="assignee") if assignee else None,
+        "limit": limit, "offset": offset,
+    })
+    return CaseListResponse(**result)
+
+
+@app.get("/api/cases/{case_id}", response_model=CaseResponse)
+async def get_case(
+    case_id: str, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+) -> CaseResponse:
+    result = await _run_case(_case_service(request), "get_case", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id),
+    })
+    return CaseResponse(**result["case"])
+
+
+@app.patch("/api/cases/{case_id}", response_model=CaseResponse)
+async def patch_case(
+    case_id: str, req: CaseUpdateRequest, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseResponse:
+    result = await _run_case(_case_service(request), "patch_case", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "expected_version": req.version,
+        "payload": req.model_dump(exclude_none=True, exclude={"version"}),
+    })
+    return CaseResponse(**result["case"])
+
+
+@app.post("/api/cases/{case_id}/assign", response_model=CaseResponse)
+async def assign_case(
+    case_id: str, req: CaseAssignRequest, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseResponse:
+    result = await _run_case(_case_service(request), "assign_case", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "expected_version": req.version,
+        "assignee_id": req.assignee_id,
+    })
+    return CaseResponse(**result["case"])
+
+
+@app.post("/api/cases/{case_id}/transitions", response_model=CaseResponse)
+async def transition_case(
+    case_id: str, req: CaseTransitionRequest, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseResponse:
+    result = await _run_case(_case_service(request), "transition_case", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "expected_version": req.version,
+        "payload": req.model_dump(exclude_none=True, exclude={"version"}),
+    })
+    return CaseResponse(**result["case"])
+
+
+@app.post("/api/cases/{case_id}/comments", response_model=CaseCommentResponse)
+async def add_case_comment(
+    case_id: str, req: CaseCommentRequest, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseCommentResponse:
+    result = await _run_case(_case_service(request), "add_comment", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "body": req.body,
+    })
+    return CaseCommentResponse(**result["comment"])
+
+
+@app.get("/api/cases/{case_id}/comments", response_model=CaseCommentListResponse)
+async def list_case_comments(
+    case_id: str, request: Request,
+    limit: int = Query(default=20, ge=1, le=100),
+    tenant: Any = Depends(get_header_tenant_context),
+) -> CaseCommentListResponse:
+    result = await _run_case(_case_service(request), "list_comments", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "limit": limit,
+    })
+    return CaseCommentListResponse(**result)
+
+
+@app.post("/api/cases/{case_id}/tasks", response_model=CaseTaskResponse)
+async def add_case_task(
+    case_id: str, req: CaseTaskRequest, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseTaskResponse:
+    result = await _run_case(_case_service(request), "add_task", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id),
+        "payload": req.model_dump(exclude_none=True),
+    })
+    return CaseTaskResponse(**result["task"])
+
+
+@app.patch("/api/cases/{case_id}/tasks/{task_id}", response_model=CaseTaskResponse)
+async def complete_case_task(
+    case_id: str, task_id: str, req: CaseTaskCompletionRequest, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseTaskResponse:
+    result = await _run_case(_case_service(request), "complete_task", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id),
+        "task_id": _case_uuid(task_id, field="task_id"),
+        "payload": req.model_dump(exclude_none=True),
+    })
+    return CaseTaskResponse(**result["task"])
+
+
+@app.get("/api/cases/{case_id}/tasks", response_model=CaseTaskListResponse)
+async def list_case_tasks(
+    case_id: str, request: Request,
+    limit: int = Query(default=20, ge=1, le=100),
+    tenant: Any = Depends(get_header_tenant_context),
+) -> CaseTaskListResponse:
+    result = await _run_case(_case_service(request), "list_tasks", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "limit": limit,
+    })
+    return CaseTaskListResponse(**result)
+
+
+@app.post("/api/cases/{case_id}/evidence", response_model=CaseEvidenceResponse)
+async def add_case_evidence(
+    case_id: str, req: CaseEvidenceRequest, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseEvidenceResponse:
+    result = await _run_case(_case_service(request), "add_evidence", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "payload": req.model_dump(exclude_none=True),
+    })
+    return CaseEvidenceResponse(**result["evidence"])
+
+
+@app.get("/api/cases/{case_id}/evidence", response_model=CaseEvidenceListResponse)
+async def list_case_evidence(
+    case_id: str, request: Request,
+    limit: int = Query(default=20, ge=1, le=32),
+    tenant: Any = Depends(get_header_tenant_context),
+) -> CaseEvidenceListResponse:
+    result = await _run_case(_case_service(request), "list_evidence", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "limit": limit,
+    })
+    return CaseEvidenceListResponse(**result)
+
+
+@app.delete("/api/cases/{case_id}/evidence/{evidence_id}",
+            response_model=CaseAckResponse)
+async def delete_case_evidence(
+    case_id: str, evidence_id: str, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseAckResponse:
+    result = await _run_case(_case_service(request), "remove_evidence", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id),
+        "evidence_id": _case_uuid(evidence_id, field="evidence_id"),
+    })
+    return CaseAckResponse(**result)
+
+
+@app.post("/api/cases/{case_id}/archive", response_model=CaseResponse)
+async def archive_case(
+    case_id: str, request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    _origin: None = Depends(require_trusted_origin),
+    _csrf: None = Depends(require_csrf),
+) -> CaseResponse:
+    result = await _run_case(_case_service(request), "archive_case", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id),
+    })
+    return CaseResponse(**result["case"])
+
+
+@app.get("/api/cases/{case_id}/activity", response_model=CaseActivityListResponse)
+async def list_case_activity(
+    case_id: str, request: Request,
+    limit: int = Query(default=20, ge=1, le=200),
+    tenant: Any = Depends(get_header_tenant_context),
+) -> CaseActivityListResponse:
+    result = await _run_case(_case_service(request), "list_activity", {
+        "org": tenant.organization.id, "actor": tenant.user.id,
+        "case_id": _case_uuid(case_id), "limit": limit,
+    })
+    return CaseActivityListResponse(**result)
 
 
 @app.get("/health/live")

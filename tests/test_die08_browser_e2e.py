@@ -31,6 +31,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import pytest
+import requests
 from playwright.sync_api import sync_playwright
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
@@ -47,7 +48,7 @@ from core.schemas import (
     InspectionResultSchema,
 )
 from core.visual.config import VisualConfig
-from core.visual.reference import ReferenceProfile
+from core.visual.reference import ReferenceProfile, ReferenceRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_PATH = ROOT / "docs" / "intelligence" / "benchmarks" / "artifacts" / "die08_browser_e2e.json"
@@ -602,9 +603,27 @@ def harness():
             _wait_http(backend_url + "/health/live")
             _record(state, "server", "backend_http_ready", port=backend_port)
 
+            # A reference is tenant-scoped in the real app: _visual_evidence()
+            # calls registry.select(brand, organization_id). Register it for the
+            # actual authenticated workspace, not a synthetic tenant string.
+            api = requests.Session()
+            api.headers.update({"Origin": frontend_url})
+            login = api.post(
+                backend_url + "/api/auth/login",
+                json={"email": owner_email, "password": PASSWORD}, timeout=30,
+            )
+            assert login.status_code == 200, login.text[:300]
+            api.headers.update({"X-CSRF-Token": login.json()["csrf_token"]})
+            organizations = api.get(backend_url + "/api/organizations", timeout=30)
+            assert organizations.status_code == 200, organizations.text[:300]
+            orgs = organizations.json()
+            items = orgs["organizations"] if isinstance(orgs, dict) else orgs
+            org_id = str(next(item for item in items
+                              if item["kind"] == "personal")["id"])
+            api.close()
             profile = ReferenceProfile(
                 brand_id=BRAND,
-                tenant_id="die08-e2e-tenant",
+                tenant_id=org_id,
                 version="controlled-1",
                 official_domains=("acmecorp.example",),
                 created_at=NOW,
@@ -612,21 +631,26 @@ def harness():
                 permission="benchmark-only",
                 reference_id=REFERENCE_ID,
             )
-            app_module.app.state.reference_registry.add(profile)
-            app_module.app.state.visual_config = VisualConfig(
+            registry = ReferenceRegistry()
+            registry.add(profile)
+            config = VisualConfig(
                 screenshot_hash=True, structural=True, logo=True, favicon=True,
                 ocr=True, dom_similarity=True, behavioral=True,
             )
+            # Restore the application seams when the module fixture ends; a
+            # leaked enabled config changes later tests' default-off contract.
+            mp.setattr(app_module.app.state, "reference_registry", registry, raising=False)
+            mp.setattr(app_module.app.state, "visual_config", config, raising=False)
             _record(state, "config", "reference_registered",
                     reference_id=REFERENCE_ID, version=profile.version,
-                    flags=app_module.app.state.visual_config.to_dict())
+                    tenant_id_prefix=org_id[:8], flags=config.to_dict())
 
             vite_env = os.environ.copy()
             vite_env["PROTEUS_API_TARGET"] = backend_url
             vite_env["DISABLE_HMR"] = "true"
             vite = subprocess.Popen(
                 [str(NODE_BIN), str(VITE_BIN), "--host", "127.0.0.1",
-                 "--port", str(frontend_port), "--strictPort"],
+                 "--port", str(frontend_port), "--strictPort", "--bypass-lock"],
                 cwd=str(ROOT / "frontend"), env=vite_env,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),

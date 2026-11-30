@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { apiFetch } from '../../api/client.ts';
 import { readCsrfToken } from '../../api/auth.ts';
+import { CASE_ENDPOINTS, alertToCaseKey } from '../../lib/cases.ts';
 import {
   MONITORING_ENDPOINTS,
   MONITORING_SCOPE_NOTE,
@@ -51,6 +52,8 @@ function AlertTable({
   pending,
   onAcknowledge,
   canAcknowledge,
+  onAlertToCase,
+  caseLinks,
 }: {
   title: string;
   description: string;
@@ -59,6 +62,8 @@ function AlertTable({
   pending: string | null;
   onAcknowledge: (row: MonitoringAlertRow) => void;
   canAcknowledge: boolean;
+  onAlertToCase: (row: MonitoringAlertRow) => void;
+  caseLinks: Record<string, string>;
 }): ReactNode {
   return (
     <section aria-labelledby={`monitoring-alerts-${title.replace(/\s+/g, '-').toLowerCase()}`}>
@@ -81,13 +86,14 @@ function AlertTable({
             <th scope="col" style={{ textAlign: 'left' }}>Evidence explanation</th>
             <th scope="col" style={{ textAlign: 'left' }}>Uncertainty</th>
             <th scope="col" style={{ textAlign: 'left' }}>Related investigation</th>
+            <th scope="col" style={{ textAlign: 'left' }}>Case</th>
             <th scope="col" style={{ textAlign: 'left' }}>Action</th>
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={10} style={CELL_STYLE}>
+              <td colSpan={11} style={CELL_STYLE}>
                 No {title.toLowerCase()} recorded. This is not proof of complete coverage.
               </td>
             </tr>
@@ -105,19 +111,31 @@ function AlertTable({
                 <td style={CELL_STYLE}>{row.evidence}</td>
                 <td style={CELL_STYLE}>{row.uncertainty}</td>
                 <td style={CELL_STYLE}>{row.investigationId}</td>
+                <td style={CELL_STYLE}>{caseLinks[row.id] ?? 'No case recorded'}</td>
                 <td style={CELL_STYLE}>
-                  {row.state === 'new' && isOpaqueId(row.id) ? (
-                    <button
-                      type="button"
-                      className="btn-inline-action"
-                      disabled={!canAcknowledge || pending === `ack:${row.key}`}
-                      onClick={() => onAcknowledge(row)}
-                    >
-                      {pending === `ack:${row.key}` ? 'Acknowledging…' : 'Acknowledge'}
-                    </button>
-                  ) : (
-                    'No action available'
-                  )}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {row.state === 'new' && isOpaqueId(row.id) ? (
+                      <button
+                        type="button"
+                        className="btn-inline-action"
+                        disabled={!canAcknowledge || pending === `ack:${row.key}`}
+                        onClick={() => onAcknowledge(row)}
+                      >
+                        {pending === `ack:${row.key}` ? 'Acknowledging…' : 'Acknowledge'}
+                      </button>
+                    ) : null}
+                    {isOpaqueId(row.id) && !caseLinks[row.id] ? (
+                      <button
+                        type="button"
+                        className="btn-inline-action"
+                        disabled={pending === `case:${row.key}`}
+                        onClick={() => onAlertToCase(row)}
+                      >
+                        {pending === `case:${row.key}` ? 'Creating case…' : 'Create case'}
+                      </button>
+                    ) : null}
+                    {!isOpaqueId(row.id) && row.state !== 'new' ? 'No action available' : null}
+                  </div>
                 </td>
               </tr>
             ))
@@ -142,6 +160,7 @@ export function MonitoringPage(): ReactNode {
   const [pending, setPending] = useState<string | null>(null);
   const [onlyNew, setOnlyNew] = useState(false);
   const [draftIntervals, setDraftIntervals] = useState<Record<string, number>>({});
+  const [caseLinks, setCaseLinks] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     if (!organizationId) return;
@@ -268,6 +287,50 @@ export function MonitoringPage(): ReactNode {
       `ack:${row.key}`,
       'Alert acknowledged.'
     );
+  };
+
+  /** DIE-14: analyst-triggered, deterministic idempotency; no automatic action. */
+  const createCaseFromAlert = async (row: MonitoringAlertRow): Promise<void> => {
+    if (!canMutateMonitoring(alertContext)) {
+      setActionError('This change is unavailable without an active workspace, CSRF token and monitoring control.');
+      return;
+    }
+    const idempotencyKey = alertToCaseKey(row.id);
+    if (!idempotencyKey) return;
+    setPending(`case:${row.key}`);
+    setActionError(null);
+    try {
+      const response = await apiFetch(CASE_ENDPOINTS.alertToCase, {
+        method: 'POST',
+        headers: {
+          ...monitoringRequestHeaders({
+            organizationId,
+            csrfToken,
+            mutation: true,
+          }),
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify({ alert_id: row.id, source_alert_id: row.id }),
+      });
+      if (response.status === 409) {
+        setActionError('This alert is already linked to a case; no duplicate was created.');
+        return;
+      }
+      if (!response.ok) {
+        setActionError('A case could not be created from this alert.');
+        return;
+      }
+      const linked = (await response.json()) as { case_id?: string; caseId?: string; id?: string };
+      const caseIdValue = linked.case_id ?? linked.caseId ?? linked.id;
+      if (caseIdValue) {
+        setCaseLinks((previous) => ({ ...previous, [row.id]: caseIdValue }));
+      }
+      setActionError(caseIdValue ? `Alert linked to case ${caseIdValue}.` : 'Case action recorded.');
+    } catch {
+      setActionError('A case could not be created from this alert.');
+    } finally {
+      setPending(null);
+    }
   };
 
   return (
@@ -532,6 +595,8 @@ export function MonitoringPage(): ReactNode {
           pending={pending}
           onAcknowledge={acknowledge}
           canAcknowledge={canMutateMonitoring(alertContext)}
+          onAlertToCase={(row) => void createCaseFromAlert(row)}
+          caseLinks={caseLinks}
         />
         <AlertTable
           title="Operational failures"
@@ -541,6 +606,8 @@ export function MonitoringPage(): ReactNode {
           pending={pending}
           onAcknowledge={acknowledge}
           canAcknowledge={canMutateMonitoring(alertContext)}
+          onAlertToCase={(row) => void createCaseFromAlert(row)}
+          caseLinks={caseLinks}
         />
         <AlertTable
           title="Unclassified events"
@@ -550,6 +617,8 @@ export function MonitoringPage(): ReactNode {
           pending={pending}
           onAcknowledge={acknowledge}
           canAcknowledge={canMutateMonitoring(alertContext)}
+          onAlertToCase={(row) => void createCaseFromAlert(row)}
+          caseLinks={caseLinks}
         />
       </section>
     </AppLayout>

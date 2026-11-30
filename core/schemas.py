@@ -1439,6 +1439,12 @@ class AiOperation(str, Enum):
     MONITORING_ALERT = "monitoring_alert"
     RECOMMENDED_ACTIONS = "recommended_actions"
     REPORT_DRAFT = "report_draft"
+    # DIE-14 advisory case operations. They never mutate case state.
+    CASE_SUMMARY = "case_summary"
+    CASE_PROGRESS = "case_progress"
+    CASE_MISSING_INFORMATION = "case_missing_information"
+    CASE_TASKS = "case_tasks"
+    CASE_REPORT_DRAFT = "case_report_draft"
 
 
 class AiOperationRequest(BaseModel):
@@ -1450,10 +1456,11 @@ class AiOperationRequest(BaseModel):
     entity: str | None = Field(default=None, max_length=253)
     cluster_id: str | None = Field(default=None, max_length=128)
     alert_id: str | None = Field(default=None, max_length=128)
+    case_id: str | None = Field(default=None, max_length=128)
     question: str | None = Field(default=None, max_length=600)
     report_format: Literal["technical", "executive"] | None = None
 
-    @field_validator("entity", "cluster_id", "alert_id")
+    @field_validator("entity", "cluster_id", "alert_id", "case_id")
     @classmethod
     def _no_empty_selector(cls, value: str | None) -> str | None:
         return value.strip() or None if isinstance(value, str) else value
@@ -1941,3 +1948,194 @@ class MonitoringHistoryResponse(BaseModel):
     available: bool = False
     reason: str = "monitoring_store_unavailable"
     next_offset: int | None = None
+
+
+# ============================================================================
+# DIE-14 ANALYST CASES
+# ============================================================================
+# Case requests carry only workflow selectors and analyst text. No field may
+# carry an authoritative assessment, verdict, alert acknowledgement or
+# condition resolution: extra="forbid" is a hard contract boundary.
+
+CaseStatusValue = Literal[
+    "OPEN", "TRIAGING", "INVESTIGATING", "AWAITING_EVIDENCE", "RESOLVED", "CLOSED"
+]
+CasePriorityValue = Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+CaseDispositionValue = Literal[
+    "insufficient_evidence", "legitimate_association",
+    "suspected_impersonation", "independently_confirmed_abuse",
+]
+CaseEvidenceKind = Literal[
+    "observation", "artifact", "investigation", "finding", "entity", "alert"
+]
+
+
+class CaseCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=4000)
+    priority: CasePriorityValue = "MEDIUM"
+    assignee_id: UUID | None = None
+    investigation_id: UUID | None = None
+    alert_id: str | None = Field(default=None, max_length=128)
+    idempotency_key: str | None = Field(default=None, max_length=128)
+    metadata: dict[str, str] = Field(default_factory=dict, max_length=16)
+
+    @field_validator("title", "description", "alert_id", "idempotency_key")
+    @classmethod
+    def _strip(cls, value: str | None) -> str | None:
+        return value.strip() if isinstance(value, str) else value
+
+
+class CaseUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=4000)
+    priority: CasePriorityValue | None = None
+    justification: str | None = Field(default=None, max_length=500)
+
+
+class CaseAssignRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    assignee_id: UUID | None = None
+
+
+class CaseTransitionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(ge=1)
+    to_status: CaseStatusValue | None = None
+    priority: CasePriorityValue | None = None
+    disposition: CaseDispositionValue | None = None
+    justification: str | None = Field(default=None, max_length=500)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=32)
+
+
+class CaseCommentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: str = Field(min_length=1, max_length=2000)
+
+
+class CaseTaskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    assignee_id: UUID | None = None
+
+
+class CaseTaskCompletionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    completed: Literal[True] = True
+    version: int | None = Field(default=None, ge=1)
+
+
+class CaseEvidenceRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    evidence_kind: CaseEvidenceKind
+    evidence_ref: str = Field(min_length=1, max_length=320)
+    digest: str | None = Field(default=None, max_length=64)
+
+
+class CaseResponse(BaseModel):
+    id: str
+    organization_id: str
+    case_id: str
+    title: str
+    description: str = ""
+    creator_user_id: str | None = None
+    assignee_user_id: str | None = None
+    status: CaseStatusValue
+    priority: CasePriorityValue
+    disposition: CaseDispositionValue | None = None
+    justification: str | None = None
+    version: int
+    source_alert_id: str | None = None
+    source_investigation_id: str | None = None
+    created_at: str | None = None
+    updated_at: str | None = None
+    closed_at: str | None = None
+    archived_at: str | None = None
+
+
+class CaseCreateResponse(BaseModel):
+    case: CaseResponse
+    created: bool = True
+
+
+class CaseListResponse(BaseModel):
+    items: list[CaseResponse] = Field(default_factory=list, max_length=100)
+    limit: int = 20
+    offset: int = 0
+
+
+class CaseCommentResponse(BaseModel):
+    id: str
+    case_id: str
+    author_user_id: str | None = None
+    body: str
+    created_at: str | None = None
+
+
+class CaseCommentListResponse(BaseModel):
+    items: list[CaseCommentResponse] = Field(default_factory=list, max_length=100)
+
+
+class CaseTaskResponse(BaseModel):
+    id: str
+    task_id: str
+    case_id: str
+    title: str
+    description: str = ""
+    assignee_user_id: str | None = None
+    completed: bool = False
+    completed_by_user_id: str | None = None
+    completed_at: str | None = None
+    version: int = 1
+    created_at: str | None = None
+
+
+class CaseTaskListResponse(BaseModel):
+    items: list[CaseTaskResponse] = Field(default_factory=list, max_length=100)
+
+
+class CaseEvidenceResponse(BaseModel):
+    id: str
+    case_id: str
+    evidence_kind: str
+    evidence_ref: str
+    digest: str | None = None
+    available: bool = False
+    unavailable_reason: str | None = None
+    created_at: str | None = None
+
+
+class CaseEvidenceListResponse(BaseModel):
+    items: list[CaseEvidenceResponse] = Field(default_factory=list, max_length=32)
+
+
+class CaseActivityResponse(BaseModel):
+    id: str
+    case_id: str
+    actor_user_id: str | None = None
+    event_type: str
+    old_state: dict[str, Any] = Field(default_factory=dict)
+    new_state: dict[str, Any] = Field(default_factory=dict)
+    detail: dict[str, Any] = Field(default_factory=dict)
+    created_at: str | None = None
+
+
+class CaseActivityListResponse(BaseModel):
+    items: list[CaseActivityResponse] = Field(default_factory=list, max_length=200)
+
+
+class CaseAckResponse(BaseModel):
+    removed: bool = True
