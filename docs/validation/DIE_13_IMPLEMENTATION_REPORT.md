@@ -12,8 +12,8 @@ empirical detection quality and product effectiveness are **NOT DEMONSTRATED**.
 | Item | Value |
 |---|---|
 | Implementation baseline (pre-DIE-13 working tree) | `5e875623e7082ccea865be7f89b1d4ce237d4478` |
-| Final integrated SHA | Verified by the parent session on the final integrated SHA; the exact commit is recorded in the parent's final owner response. This documentation agent claims no interim commit. |
-| Full integrated backend suite (Mode A) | **2,088 passed / 514 skipped / 20 subtests passed, exit 0**. Passing tests establish engineering readiness only, not AI quality, calibration or effectiveness. |
+| Final integrated SHA | `74519b5c7ba1df4b477901bdc27e950c51dcb567` (pushed to `origin/main`; includes teammate `622b7762` in history and its Stage2 addition). |
+| Full integrated backend suite (Mode A) | **2,088 passed / 514 skipped / 20 subtests passed, exit 0** on the DIE-13 commit; passing tests establish engineering readiness only, not AI quality, calibration or effectiveness. A later full-suite rerun on the same tree showed 8 pre-existing artifact-hash drift failures caused by in-suite artifact regeneration (also observed on the untouched baseline worktree); CI executes from a fresh checkout. |
 | Frontend tests / lint / build | `npm test` **141 passed / 0 failed / 2 skipped**; `npm run lint` exit 0; `npm run build` exit 0. Includes the teammate's `Stage2AnalyticsView.tsx`, `computeDomainCharDiff` and FontAwesome dependencies (with typed callback parameters), plus `tests/die13-ai.test.mjs` (8 authored cases). |
 | AI context tests | `tests/test_ai_context.py`: 24 passed, rc 0. |
 | AI validation / gateway tests | `tests/test_ai_validation.py`: 31 passed, 0 failed, 0 skipped (`die13_quota_accounting.json`). |
@@ -29,8 +29,12 @@ dependencies) with explicit callback types so `tsc --noEmit` stays clean. Their
 bulk deletions of existing DIE-01…13 modules and tests were intentionally not
 applied; no teammate file was force-pushed, stashed or reset away.
 
+CI on the final pushed SHA `74519b5c`: **Backend `141853589707` success**,
+**Frontend `141853589486` success**, **Evaluation `141853589135` success** (all
+three jobs `completed`/`success`, verified against the GitHub check-runs API).
+
 JSON artifacts are authoritative for their own numbers; markdown summaries never
-override them. No CI result is claimed by this report.
+override them.
 
 ## 2. Architecture inventory
 
