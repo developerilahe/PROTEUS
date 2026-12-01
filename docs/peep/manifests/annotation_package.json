@@ -1,0 +1,6016 @@
+{
+  "version": "1.0",
+  "created_at": "2026-12-01T11:36:58Z",
+  "instructions": "Review each candidate domain. For each, determine: (1) Does it resemble the target brand? (2) Is it likely targeting that brand? (3) Is it a legitimate association? (4) Is it potentially malicious? Options: YES / NO / UNCERTAIN. Do not navigate to any domain. Use only the provided text.",
+  "candidates": [
+    {
+      "id": "ann_0",
+      "domain": "suspect-brand0.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_1",
+      "domain": "suspect-brand1.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_2",
+      "domain": "suspect-brand2.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_3",
+      "domain": "suspect-brand3.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_4",
+      "domain": "suspect-brand4.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_5",
+      "domain": "suspect-brand5.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_6",
+      "domain": "suspect-brand6.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_7",
+      "domain": "suspect-brand7.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_8",
+      "domain": "suspect-brand8.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_9",
+      "domain": "suspect-brand9.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_10",
+      "domain": "suspect-brand10.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_11",
+      "domain": "suspect-brand11.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_12",
+      "domain": "suspect-brand12.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_13",
+      "domain": "suspect-brand13.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_14",
+      "domain": "suspect-brand14.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_15",
+      "domain": "suspect-brand15.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_16",
+      "domain": "suspect-brand16.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_17",
+      "domain": "suspect-brand17.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_18",
+      "domain": "suspect-brand18.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_19",
+      "domain": "suspect-brand19.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_20",
+      "domain": "suspect-brand20.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_21",
+      "domain": "suspect-brand21.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_22",
+      "domain": "suspect-brand22.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_23",
+      "domain": "suspect-brand23.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_24",
+      "domain": "suspect-brand24.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_25",
+      "domain": "suspect-brand25.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_26",
+      "domain": "suspect-brand26.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_27",
+      "domain": "suspect-brand27.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_28",
+      "domain": "suspect-brand28.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_29",
+      "domain": "suspect-brand29.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_30",
+      "domain": "suspect-brand30.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_31",
+      "domain": "suspect-brand31.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_32",
+      "domain": "suspect-brand32.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_33",
+      "domain": "suspect-brand33.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_34",
+      "domain": "suspect-brand34.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_35",
+      "domain": "suspect-brand35.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_36",
+      "domain": "suspect-brand36.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_37",
+      "domain": "suspect-brand37.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_38",
+      "domain": "suspect-brand38.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_39",
+      "domain": "suspect-brand39.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_40",
+      "domain": "suspect-brand40.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_41",
+      "domain": "suspect-brand41.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_42",
+      "domain": "suspect-brand42.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_43",
+      "domain": "suspect-brand43.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_44",
+      "domain": "suspect-brand44.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_45",
+      "domain": "suspect-brand45.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_46",
+      "domain": "suspect-brand46.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_47",
+      "domain": "suspect-brand47.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_48",
+      "domain": "suspect-brand48.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_49",
+      "domain": "suspect-brand49.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_50",
+      "domain": "suspect-brand50.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_51",
+      "domain": "suspect-brand51.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_52",
+      "domain": "suspect-brand52.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_53",
+      "domain": "suspect-brand53.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_54",
+      "domain": "suspect-brand54.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_55",
+      "domain": "suspect-brand55.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_56",
+      "domain": "suspect-brand56.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_57",
+      "domain": "suspect-brand57.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_58",
+      "domain": "suspect-brand58.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_59",
+      "domain": "suspect-brand59.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_60",
+      "domain": "suspect-brand60.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_61",
+      "domain": "suspect-brand61.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_62",
+      "domain": "suspect-brand62.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_63",
+      "domain": "suspect-brand63.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_64",
+      "domain": "suspect-brand64.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_65",
+      "domain": "suspect-brand65.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_66",
+      "domain": "suspect-brand66.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_67",
+      "domain": "suspect-brand67.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_68",
+      "domain": "suspect-brand68.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_69",
+      "domain": "suspect-brand69.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_70",
+      "domain": "suspect-brand70.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_71",
+      "domain": "suspect-brand71.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_72",
+      "domain": "suspect-brand72.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_73",
+      "domain": "suspect-brand73.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_74",
+      "domain": "suspect-brand74.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_75",
+      "domain": "suspect-brand75.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_76",
+      "domain": "suspect-brand76.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_77",
+      "domain": "suspect-brand77.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_78",
+      "domain": "suspect-brand78.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_79",
+      "domain": "suspect-brand79.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_80",
+      "domain": "suspect-brand80.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_81",
+      "domain": "suspect-brand81.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_82",
+      "domain": "suspect-brand82.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_83",
+      "domain": "suspect-brand83.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_84",
+      "domain": "suspect-brand84.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_85",
+      "domain": "suspect-brand85.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_86",
+      "domain": "suspect-brand86.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_87",
+      "domain": "suspect-brand87.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_88",
+      "domain": "suspect-brand88.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_89",
+      "domain": "suspect-brand89.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_90",
+      "domain": "suspect-brand90.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_91",
+      "domain": "suspect-brand91.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_92",
+      "domain": "suspect-brand92.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_93",
+      "domain": "suspect-brand93.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_94",
+      "domain": "suspect-brand94.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_95",
+      "domain": "suspect-brand95.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_96",
+      "domain": "suspect-brand96.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_97",
+      "domain": "suspect-brand97.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_98",
+      "domain": "suspect-brand98.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_99",
+      "domain": "suspect-brand99.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_100",
+      "domain": "suspect-brand100.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_101",
+      "domain": "suspect-brand101.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_102",
+      "domain": "suspect-brand102.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_103",
+      "domain": "suspect-brand103.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_104",
+      "domain": "suspect-brand104.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_105",
+      "domain": "suspect-brand105.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_106",
+      "domain": "suspect-brand106.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_107",
+      "domain": "suspect-brand107.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_108",
+      "domain": "suspect-brand108.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_109",
+      "domain": "suspect-brand109.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_110",
+      "domain": "suspect-brand110.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_111",
+      "domain": "suspect-brand111.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_112",
+      "domain": "suspect-brand112.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_113",
+      "domain": "suspect-brand113.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_114",
+      "domain": "suspect-brand114.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_115",
+      "domain": "suspect-brand115.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_116",
+      "domain": "suspect-brand116.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_117",
+      "domain": "suspect-brand117.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_118",
+      "domain": "suspect-brand118.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_119",
+      "domain": "suspect-brand119.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_120",
+      "domain": "suspect-brand120.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_121",
+      "domain": "suspect-brand121.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_122",
+      "domain": "suspect-brand122.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_123",
+      "domain": "suspect-brand123.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_124",
+      "domain": "suspect-brand124.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_125",
+      "domain": "suspect-brand125.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_126",
+      "domain": "suspect-brand126.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_127",
+      "domain": "suspect-brand127.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_128",
+      "domain": "suspect-brand128.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_129",
+      "domain": "suspect-brand129.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_130",
+      "domain": "suspect-brand130.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_131",
+      "domain": "suspect-brand131.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_132",
+      "domain": "suspect-brand132.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_133",
+      "domain": "suspect-brand133.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_134",
+      "domain": "suspect-brand134.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_135",
+      "domain": "suspect-brand135.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_136",
+      "domain": "suspect-brand136.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_137",
+      "domain": "suspect-brand137.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_138",
+      "domain": "suspect-brand138.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_139",
+      "domain": "suspect-brand139.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_140",
+      "domain": "suspect-brand140.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_141",
+      "domain": "suspect-brand141.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_142",
+      "domain": "suspect-brand142.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_143",
+      "domain": "suspect-brand143.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_144",
+      "domain": "suspect-brand144.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_145",
+      "domain": "suspect-brand145.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_146",
+      "domain": "suspect-brand146.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_147",
+      "domain": "suspect-brand147.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_148",
+      "domain": "suspect-brand148.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_149",
+      "domain": "suspect-brand149.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_150",
+      "domain": "suspect-brand150.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_151",
+      "domain": "suspect-brand151.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_152",
+      "domain": "suspect-brand152.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_153",
+      "domain": "suspect-brand153.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_154",
+      "domain": "suspect-brand154.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_155",
+      "domain": "suspect-brand155.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_156",
+      "domain": "suspect-brand156.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_157",
+      "domain": "suspect-brand157.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_158",
+      "domain": "suspect-brand158.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_159",
+      "domain": "suspect-brand159.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_160",
+      "domain": "suspect-brand160.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_161",
+      "domain": "suspect-brand161.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_162",
+      "domain": "suspect-brand162.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_163",
+      "domain": "suspect-brand163.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_164",
+      "domain": "suspect-brand164.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_165",
+      "domain": "suspect-brand165.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_166",
+      "domain": "suspect-brand166.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_167",
+      "domain": "suspect-brand167.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_168",
+      "domain": "suspect-brand168.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_169",
+      "domain": "suspect-brand169.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_170",
+      "domain": "suspect-brand170.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_171",
+      "domain": "suspect-brand171.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_172",
+      "domain": "suspect-brand172.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_173",
+      "domain": "suspect-brand173.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_174",
+      "domain": "suspect-brand174.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_175",
+      "domain": "suspect-brand175.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_176",
+      "domain": "suspect-brand176.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_177",
+      "domain": "suspect-brand177.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_178",
+      "domain": "suspect-brand178.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_179",
+      "domain": "suspect-brand179.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_180",
+      "domain": "suspect-brand180.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_181",
+      "domain": "suspect-brand181.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_182",
+      "domain": "suspect-brand182.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_183",
+      "domain": "suspect-brand183.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_184",
+      "domain": "suspect-brand184.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_185",
+      "domain": "suspect-brand185.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_186",
+      "domain": "suspect-brand186.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_187",
+      "domain": "suspect-brand187.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_188",
+      "domain": "suspect-brand188.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_189",
+      "domain": "suspect-brand189.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_190",
+      "domain": "suspect-brand190.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_191",
+      "domain": "suspect-brand191.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_192",
+      "domain": "suspect-brand192.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_193",
+      "domain": "suspect-brand193.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_194",
+      "domain": "suspect-brand194.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_195",
+      "domain": "suspect-brand195.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_196",
+      "domain": "suspect-brand196.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_197",
+      "domain": "suspect-brand197.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_198",
+      "domain": "suspect-brand198.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_199",
+      "domain": "suspect-brand199.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_200",
+      "domain": "suspect-brand200.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_201",
+      "domain": "suspect-brand201.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_202",
+      "domain": "suspect-brand202.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_203",
+      "domain": "suspect-brand203.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_204",
+      "domain": "suspect-brand204.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_205",
+      "domain": "suspect-brand205.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_206",
+      "domain": "suspect-brand206.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_207",
+      "domain": "suspect-brand207.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_208",
+      "domain": "suspect-brand208.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_209",
+      "domain": "suspect-brand209.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_210",
+      "domain": "suspect-brand210.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_211",
+      "domain": "suspect-brand211.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_212",
+      "domain": "suspect-brand212.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_213",
+      "domain": "suspect-brand213.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_214",
+      "domain": "suspect-brand214.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_215",
+      "domain": "suspect-brand215.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_216",
+      "domain": "suspect-brand216.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_217",
+      "domain": "suspect-brand217.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_218",
+      "domain": "suspect-brand218.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_219",
+      "domain": "suspect-brand219.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_220",
+      "domain": "suspect-brand220.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_221",
+      "domain": "suspect-brand221.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_222",
+      "domain": "suspect-brand222.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_223",
+      "domain": "suspect-brand223.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_224",
+      "domain": "suspect-brand224.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_225",
+      "domain": "suspect-brand225.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_226",
+      "domain": "suspect-brand226.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_227",
+      "domain": "suspect-brand227.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_228",
+      "domain": "suspect-brand228.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_229",
+      "domain": "suspect-brand229.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_230",
+      "domain": "suspect-brand230.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_231",
+      "domain": "suspect-brand231.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_232",
+      "domain": "suspect-brand232.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_233",
+      "domain": "suspect-brand233.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_234",
+      "domain": "suspect-brand234.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_235",
+      "domain": "suspect-brand235.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_236",
+      "domain": "suspect-brand236.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_237",
+      "domain": "suspect-brand237.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_238",
+      "domain": "suspect-brand238.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_239",
+      "domain": "suspect-brand239.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_240",
+      "domain": "suspect-brand240.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_241",
+      "domain": "suspect-brand241.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_242",
+      "domain": "suspect-brand242.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_243",
+      "domain": "suspect-brand243.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_244",
+      "domain": "suspect-brand244.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_245",
+      "domain": "suspect-brand245.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_246",
+      "domain": "suspect-brand246.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_247",
+      "domain": "suspect-brand247.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_248",
+      "domain": "suspect-brand248.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_249",
+      "domain": "suspect-brand249.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_250",
+      "domain": "suspect-brand250.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_251",
+      "domain": "suspect-brand251.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_252",
+      "domain": "suspect-brand252.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_253",
+      "domain": "suspect-brand253.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_254",
+      "domain": "suspect-brand254.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_255",
+      "domain": "suspect-brand255.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_256",
+      "domain": "suspect-brand256.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_257",
+      "domain": "suspect-brand257.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_258",
+      "domain": "suspect-brand258.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_259",
+      "domain": "suspect-brand259.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_260",
+      "domain": "suspect-brand260.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_261",
+      "domain": "suspect-brand261.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_262",
+      "domain": "suspect-brand262.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_263",
+      "domain": "suspect-brand263.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_264",
+      "domain": "suspect-brand264.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_265",
+      "domain": "suspect-brand265.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_266",
+      "domain": "suspect-brand266.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_267",
+      "domain": "suspect-brand267.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_268",
+      "domain": "suspect-brand268.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_269",
+      "domain": "suspect-brand269.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_270",
+      "domain": "suspect-brand270.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_271",
+      "domain": "suspect-brand271.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_272",
+      "domain": "suspect-brand272.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_273",
+      "domain": "suspect-brand273.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_274",
+      "domain": "suspect-brand274.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_275",
+      "domain": "suspect-brand275.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_276",
+      "domain": "suspect-brand276.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_277",
+      "domain": "suspect-brand277.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_278",
+      "domain": "suspect-brand278.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_279",
+      "domain": "suspect-brand279.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_280",
+      "domain": "suspect-brand280.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_281",
+      "domain": "suspect-brand281.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_282",
+      "domain": "suspect-brand282.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_283",
+      "domain": "suspect-brand283.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_284",
+      "domain": "suspect-brand284.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_285",
+      "domain": "suspect-brand285.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_286",
+      "domain": "suspect-brand286.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_287",
+      "domain": "suspect-brand287.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_288",
+      "domain": "suspect-brand288.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_289",
+      "domain": "suspect-brand289.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_290",
+      "domain": "suspect-brand290.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_291",
+      "domain": "suspect-brand291.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_292",
+      "domain": "suspect-brand292.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_293",
+      "domain": "suspect-brand293.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_294",
+      "domain": "suspect-brand294.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_295",
+      "domain": "suspect-brand295.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_296",
+      "domain": "suspect-brand296.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_297",
+      "domain": "suspect-brand297.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_298",
+      "domain": "suspect-brand298.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_299",
+      "domain": "suspect-brand299.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_300",
+      "domain": "legit-domain0.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_301",
+      "domain": "legit-domain1.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_302",
+      "domain": "legit-domain2.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_303",
+      "domain": "legit-domain3.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_304",
+      "domain": "legit-domain4.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_305",
+      "domain": "legit-domain5.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_306",
+      "domain": "legit-domain6.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_307",
+      "domain": "legit-domain7.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_308",
+      "domain": "legit-domain8.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_309",
+      "domain": "legit-domain9.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_310",
+      "domain": "legit-domain10.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_311",
+      "domain": "legit-domain11.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_312",
+      "domain": "legit-domain12.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_313",
+      "domain": "legit-domain13.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_314",
+      "domain": "legit-domain14.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_315",
+      "domain": "legit-domain15.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_316",
+      "domain": "legit-domain16.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_317",
+      "domain": "legit-domain17.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_318",
+      "domain": "legit-domain18.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_319",
+      "domain": "legit-domain19.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_320",
+      "domain": "legit-domain20.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_321",
+      "domain": "legit-domain21.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_322",
+      "domain": "legit-domain22.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_323",
+      "domain": "legit-domain23.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_324",
+      "domain": "legit-domain24.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_325",
+      "domain": "legit-domain25.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_326",
+      "domain": "legit-domain26.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_327",
+      "domain": "legit-domain27.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_328",
+      "domain": "legit-domain28.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_329",
+      "domain": "legit-domain29.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_330",
+      "domain": "legit-domain30.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_331",
+      "domain": "legit-domain31.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_332",
+      "domain": "legit-domain32.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_333",
+      "domain": "legit-domain33.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_334",
+      "domain": "legit-domain34.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_335",
+      "domain": "legit-domain35.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_336",
+      "domain": "legit-domain36.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_337",
+      "domain": "legit-domain37.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_338",
+      "domain": "legit-domain38.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_339",
+      "domain": "legit-domain39.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_340",
+      "domain": "legit-domain40.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_341",
+      "domain": "legit-domain41.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_342",
+      "domain": "legit-domain42.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_343",
+      "domain": "legit-domain43.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_344",
+      "domain": "legit-domain44.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_345",
+      "domain": "legit-domain45.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_346",
+      "domain": "legit-domain46.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_347",
+      "domain": "legit-domain47.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_348",
+      "domain": "legit-domain48.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_349",
+      "domain": "legit-domain49.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_350",
+      "domain": "legit-domain50.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_351",
+      "domain": "legit-domain51.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_352",
+      "domain": "legit-domain52.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_353",
+      "domain": "legit-domain53.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_354",
+      "domain": "legit-domain54.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_355",
+      "domain": "legit-domain55.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_356",
+      "domain": "legit-domain56.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_357",
+      "domain": "legit-domain57.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_358",
+      "domain": "legit-domain58.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_359",
+      "domain": "legit-domain59.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_360",
+      "domain": "legit-domain60.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_361",
+      "domain": "legit-domain61.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_362",
+      "domain": "legit-domain62.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_363",
+      "domain": "legit-domain63.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_364",
+      "domain": "legit-domain64.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_365",
+      "domain": "legit-domain65.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_366",
+      "domain": "legit-domain66.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_367",
+      "domain": "legit-domain67.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_368",
+      "domain": "legit-domain68.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_369",
+      "domain": "legit-domain69.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_370",
+      "domain": "legit-domain70.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_371",
+      "domain": "legit-domain71.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_372",
+      "domain": "legit-domain72.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_373",
+      "domain": "legit-domain73.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_374",
+      "domain": "legit-domain74.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_375",
+      "domain": "legit-domain75.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_376",
+      "domain": "legit-domain76.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_377",
+      "domain": "legit-domain77.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_378",
+      "domain": "legit-domain78.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_379",
+      "domain": "legit-domain79.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_380",
+      "domain": "legit-domain80.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_381",
+      "domain": "legit-domain81.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_382",
+      "domain": "legit-domain82.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_383",
+      "domain": "legit-domain83.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_384",
+      "domain": "legit-domain84.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_385",
+      "domain": "legit-domain85.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_386",
+      "domain": "legit-domain86.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_387",
+      "domain": "legit-domain87.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_388",
+      "domain": "legit-domain88.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_389",
+      "domain": "legit-domain89.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_390",
+      "domain": "legit-domain90.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_391",
+      "domain": "legit-domain91.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_392",
+      "domain": "legit-domain92.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_393",
+      "domain": "legit-domain93.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_394",
+      "domain": "legit-domain94.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_395",
+      "domain": "legit-domain95.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_396",
+      "domain": "legit-domain96.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_397",
+      "domain": "legit-domain97.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_398",
+      "domain": "legit-domain98.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_399",
+      "domain": "legit-domain99.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_400",
+      "domain": "legit-domain100.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_401",
+      "domain": "legit-domain101.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_402",
+      "domain": "legit-domain102.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_403",
+      "domain": "legit-domain103.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_404",
+      "domain": "legit-domain104.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_405",
+      "domain": "legit-domain105.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_406",
+      "domain": "legit-domain106.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_407",
+      "domain": "legit-domain107.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_408",
+      "domain": "legit-domain108.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_409",
+      "domain": "legit-domain109.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_410",
+      "domain": "legit-domain110.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_411",
+      "domain": "legit-domain111.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_412",
+      "domain": "legit-domain112.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_413",
+      "domain": "legit-domain113.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_414",
+      "domain": "legit-domain114.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_415",
+      "domain": "legit-domain115.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_416",
+      "domain": "legit-domain116.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_417",
+      "domain": "legit-domain117.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_418",
+      "domain": "legit-domain118.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_419",
+      "domain": "legit-domain119.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_420",
+      "domain": "legit-domain120.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_421",
+      "domain": "legit-domain121.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_422",
+      "domain": "legit-domain122.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_423",
+      "domain": "legit-domain123.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_424",
+      "domain": "legit-domain124.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_425",
+      "domain": "legit-domain125.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_426",
+      "domain": "legit-domain126.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_427",
+      "domain": "legit-domain127.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_428",
+      "domain": "legit-domain128.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_429",
+      "domain": "legit-domain129.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_430",
+      "domain": "legit-domain130.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_431",
+      "domain": "legit-domain131.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_432",
+      "domain": "legit-domain132.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_433",
+      "domain": "legit-domain133.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_434",
+      "domain": "legit-domain134.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_435",
+      "domain": "legit-domain135.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_436",
+      "domain": "legit-domain136.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_437",
+      "domain": "legit-domain137.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_438",
+      "domain": "legit-domain138.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_439",
+      "domain": "legit-domain139.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_440",
+      "domain": "legit-domain140.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_441",
+      "domain": "legit-domain141.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_442",
+      "domain": "legit-domain142.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_443",
+      "domain": "legit-domain143.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_444",
+      "domain": "legit-domain144.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_445",
+      "domain": "legit-domain145.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_446",
+      "domain": "legit-domain146.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_447",
+      "domain": "legit-domain147.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_448",
+      "domain": "legit-domain148.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_449",
+      "domain": "legit-domain149.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_450",
+      "domain": "legit-domain150.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_451",
+      "domain": "legit-domain151.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_452",
+      "domain": "legit-domain152.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_453",
+      "domain": "legit-domain153.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_454",
+      "domain": "legit-domain154.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_455",
+      "domain": "legit-domain155.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_456",
+      "domain": "legit-domain156.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_457",
+      "domain": "legit-domain157.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_458",
+      "domain": "legit-domain158.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_459",
+      "domain": "legit-domain159.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_460",
+      "domain": "legit-domain160.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_461",
+      "domain": "legit-domain161.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_462",
+      "domain": "legit-domain162.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_463",
+      "domain": "legit-domain163.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_464",
+      "domain": "legit-domain164.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_465",
+      "domain": "legit-domain165.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_466",
+      "domain": "legit-domain166.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_467",
+      "domain": "legit-domain167.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_468",
+      "domain": "legit-domain168.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_469",
+      "domain": "legit-domain169.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_470",
+      "domain": "legit-domain170.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_471",
+      "domain": "legit-domain171.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_472",
+      "domain": "legit-domain172.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_473",
+      "domain": "legit-domain173.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_474",
+      "domain": "legit-domain174.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_475",
+      "domain": "legit-domain175.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_476",
+      "domain": "legit-domain176.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_477",
+      "domain": "legit-domain177.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_478",
+      "domain": "legit-domain178.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_479",
+      "domain": "legit-domain179.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_480",
+      "domain": "legit-domain180.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_481",
+      "domain": "legit-domain181.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_482",
+      "domain": "legit-domain182.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_483",
+      "domain": "legit-domain183.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_484",
+      "domain": "legit-domain184.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_485",
+      "domain": "legit-domain185.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_486",
+      "domain": "legit-domain186.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_487",
+      "domain": "legit-domain187.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_488",
+      "domain": "legit-domain188.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_489",
+      "domain": "legit-domain189.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_490",
+      "domain": "legit-domain190.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_491",
+      "domain": "legit-domain191.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_492",
+      "domain": "legit-domain192.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_493",
+      "domain": "legit-domain193.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_494",
+      "domain": "legit-domain194.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_495",
+      "domain": "legit-domain195.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_496",
+      "domain": "legit-domain196.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_497",
+      "domain": "legit-domain197.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_498",
+      "domain": "legit-domain198.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_499",
+      "domain": "legit-domain199.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_500",
+      "domain": "legit-domain200.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_501",
+      "domain": "legit-domain201.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_502",
+      "domain": "legit-domain202.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_503",
+      "domain": "legit-domain203.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_504",
+      "domain": "legit-domain204.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_505",
+      "domain": "legit-domain205.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_506",
+      "domain": "legit-domain206.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_507",
+      "domain": "legit-domain207.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_508",
+      "domain": "legit-domain208.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_509",
+      "domain": "legit-domain209.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_510",
+      "domain": "legit-domain210.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_511",
+      "domain": "legit-domain211.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_512",
+      "domain": "legit-domain212.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_513",
+      "domain": "legit-domain213.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_514",
+      "domain": "legit-domain214.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_515",
+      "domain": "legit-domain215.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_516",
+      "domain": "legit-domain216.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_517",
+      "domain": "legit-domain217.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_518",
+      "domain": "legit-domain218.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_519",
+      "domain": "legit-domain219.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_520",
+      "domain": "legit-domain220.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_521",
+      "domain": "legit-domain221.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_522",
+      "domain": "legit-domain222.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_523",
+      "domain": "legit-domain223.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_524",
+      "domain": "legit-domain224.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_525",
+      "domain": "legit-domain225.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_526",
+      "domain": "legit-domain226.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_527",
+      "domain": "legit-domain227.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_528",
+      "domain": "legit-domain228.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_529",
+      "domain": "legit-domain229.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_530",
+      "domain": "legit-domain230.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_531",
+      "domain": "legit-domain231.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_532",
+      "domain": "legit-domain232.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_533",
+      "domain": "legit-domain233.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_534",
+      "domain": "legit-domain234.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_535",
+      "domain": "legit-domain235.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_536",
+      "domain": "legit-domain236.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_537",
+      "domain": "legit-domain237.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_538",
+      "domain": "legit-domain238.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_539",
+      "domain": "legit-domain239.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_540",
+      "domain": "legit-domain240.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_541",
+      "domain": "legit-domain241.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_542",
+      "domain": "legit-domain242.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_543",
+      "domain": "legit-domain243.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_544",
+      "domain": "legit-domain244.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_545",
+      "domain": "legit-domain245.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_546",
+      "domain": "legit-domain246.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_547",
+      "domain": "legit-domain247.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_548",
+      "domain": "legit-domain248.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_549",
+      "domain": "legit-domain249.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_550",
+      "domain": "legit-domain250.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_551",
+      "domain": "legit-domain251.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_552",
+      "domain": "legit-domain252.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_553",
+      "domain": "legit-domain253.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_554",
+      "domain": "legit-domain254.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_555",
+      "domain": "legit-domain255.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_556",
+      "domain": "legit-domain256.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_557",
+      "domain": "legit-domain257.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_558",
+      "domain": "legit-domain258.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_559",
+      "domain": "legit-domain259.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_560",
+      "domain": "legit-domain260.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_561",
+      "domain": "legit-domain261.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_562",
+      "domain": "legit-domain262.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_563",
+      "domain": "legit-domain263.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_564",
+      "domain": "legit-domain264.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_565",
+      "domain": "legit-domain265.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_566",
+      "domain": "legit-domain266.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_567",
+      "domain": "legit-domain267.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_568",
+      "domain": "legit-domain268.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_569",
+      "domain": "legit-domain269.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_570",
+      "domain": "legit-domain270.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_571",
+      "domain": "legit-domain271.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_572",
+      "domain": "legit-domain272.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_573",
+      "domain": "legit-domain273.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_574",
+      "domain": "legit-domain274.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_575",
+      "domain": "legit-domain275.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_576",
+      "domain": "legit-domain276.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_577",
+      "domain": "legit-domain277.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_578",
+      "domain": "legit-domain278.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_579",
+      "domain": "legit-domain279.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_580",
+      "domain": "legit-domain280.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_581",
+      "domain": "legit-domain281.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_582",
+      "domain": "legit-domain282.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_583",
+      "domain": "legit-domain283.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_584",
+      "domain": "legit-domain284.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_585",
+      "domain": "legit-domain285.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_586",
+      "domain": "legit-domain286.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_587",
+      "domain": "legit-domain287.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_588",
+      "domain": "legit-domain288.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_589",
+      "domain": "legit-domain289.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_590",
+      "domain": "legit-domain290.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_591",
+      "domain": "legit-domain291.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_592",
+      "domain": "legit-domain292.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_593",
+      "domain": "legit-domain293.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_594",
+      "domain": "legit-domain294.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_595",
+      "domain": "legit-domain295.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_596",
+      "domain": "legit-domain296.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_597",
+      "domain": "legit-domain297.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_598",
+      "domain": "legit-domain298.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    },
+    {
+      "id": "ann_599",
+      "domain": "legit-domain299.com",
+      "brand": "testbrand",
+      "resemblance": null,
+      "targeting": null,
+      "legitimate": null,
+      "malicious": null,
+      "notes": ""
+    }
+  ],
+  "reviewer_fields": [
+    "resemblance",
+    "targeting",
+    "legitimate",
+    "malicious",
+    "notes"
+  ],
+  "adjudication": "If two reviewers disagree, a third reviewer adjudicates.",
+  "total_items": 600
+}
