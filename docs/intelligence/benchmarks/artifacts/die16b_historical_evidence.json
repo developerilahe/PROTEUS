@@ -1,0 +1,405 @@
+{
+  "artifact": "die16b_historical_evidence",
+  "baseline_sha": "fa139297105970c6a40dfebfc16f8cea2fc12ebf",
+  "items": [
+    {
+      "id": "HIST-RECALL-250-1OF44",
+      "name": "Historical generation Recall@250 = 1/44 (2.27%)",
+      "type": "experiment",
+      "evidence_path": [
+        "docs/intelligence/benchmarks/artifacts/baseline_historical_reproduction.json",
+        "docs/intelligence/DIE_02_BASELINE_RESULTS.md",
+        "docs/intelligence/DIE_01_DETECTION_BASELINE_AND_FUNNEL_ANALYSIS.md",
+        "docs/validation/CP9_2A_DETECTION_QUALITY_BASELINE_REPORT.md",
+        "tests/cp92a/data/baseline_results.json"
+      ],
+      "key_numbers": {
+        "cp92a_accepted_samples": 7289,
+        "lookalike_eligible_positives": 44,
+        "hits_at_250": 1,
+        "generation_recall_at_250": 0.022727272727272728,
+        "generation_recall_at_2000": 0.022727272727272728,
+        "wilson_ci95": [0.004023148385637013, 0.11807979131537633],
+        "mrr": 0.02040816326530612,
+        "final_classified_recall": 0,
+        "classification_confusion": {"tp": 0, "fp": 0, "tn": 108, "fn": 44, "abstentions": 49},
+        "only_real_hit": "kuronekoyamato.top vs kuronekoyamato.co.jp via tld_substitution, 0-based rank 48",
+        "independent_cp92c_production_strict": {"eligible": 22, "hits": 0, "recall_at_250": 0.0},
+        "independent_cp92c_broader": {"accepted_before_exclusion": 411, "accepted_after_exclusion": 410, "excluded_domain": "github.com"},
+        "provenance_contradiction": "accepted_count 7289 in baseline_historical_reproduction.json vs 7412 in die03_historical_reproduction.json; unresolved by owner"
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "conditional",
+      "notes": "1/44 is a deterministic permutation-GENERATION/regeneration coverage metric from a brand string, not discovery recall and not malicious-domain detection accuracy. CP9.2A scoring failed for 43/44 at transformation coverage and 1/44 at classification because no reputation/page-behaviour evidence exists; no maliciousness precision is claimed. The 22 strict independent positives come from one brand. Raw CP9.2A/CP9.2C artifacts exist locally outside the repository (C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp92a-data, cp92c-data) and their SHA-256 values match the committed manifests (brands.csv 038b324c..., phishing.csv 3869a4e0..., not-phishing.csv af07ef04..., independent_snapshot.json 54ab4d4b...). Reuse is historical/regression only under CC BY 4.0 with attribution; no new dataset was downloaded and no new labels were created."
+    },
+    {
+      "id": "ZENODO-8041387-HISTORICAL-DATASET",
+      "name": "Zenodo 8041387 historical regression dataset behind the 1/44 baseline",
+      "type": "dataset",
+      "evidence_path": [
+        "docs/intelligence/DIE_05C_BENCHMARK_AND_LABEL_INTEGRITY.md",
+        "docs/intelligence/DIE_02_DATASET_REGISTRY_AND_ACQUISITION_PLAN.md",
+        "docs/intelligence/benchmarks/artifacts/baseline_historical_reproduction.json"
+      ],
+      "key_numbers": {
+        "record": "Zenodo 8041387, DOI 10.5281/zenodo.8041387, published 2023-07-02, CC BY 4.0",
+        "captures": 10395,
+        "phishing_rows": 5151,
+        "legitimate_rows": 5244,
+        "brands_listed": 86,
+        "brands_used_in_cp92a": 12,
+        "duplicates_removed": 2007,
+        "label_conflicting_domains_quarantined": 45,
+        "lookalike_eligible_positives": 44,
+        "shared_hosting_subdomains": 3500,
+        "evaluation_cutoff": "2023-07-02T00:00:00Z"
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "conditional",
+      "notes": "Raw CSVs are present locally outside Git and hash-verified. Publisher phishing/legitimate labels and a publisher-attributed brands field are present, but there is no audited ownership claim, no reputation feed and no inspected page behaviour. This is already-used development/regression data, NOT a fresh held-out set, and no commercial ingestion was approved. 38.5 GB of HTML/screenshot ZIPs were never downloaded."
+    },
+    {
+      "id": "INDEPENDENT-LABEL-LIMITATIONS",
+      "name": "Previous independent-label and held-out benchmark limitations",
+      "type": "dataset",
+      "evidence_path": [
+        "docs/intelligence/DIE_05C_BENCHMARK_AND_LABEL_INTEGRITY.md",
+        "docs/intelligence/benchmarks/artifacts/die05c_label_partitions.json",
+        "docs/intelligence/benchmarks/artifacts/die05c_leakage_checks.json",
+        "docs/intelligence/benchmarks/artifacts/die05d_label_feasibility.json",
+        "docs/intelligence/DIE_02_BENCHMARK_SPECIFICATION.md",
+        "docs/intelligence/DIE_05C_COMPARATIVE_DISCOVERY_RESULTS.md"
+      ],
+      "key_numbers": {
+        "independent_label_sets": 0,
+        "owner_supplied_unseen_brands_required": "20-30",
+        "owner_supplied_unseen_brands_available": 0,
+        "benchmark_partitions_instantiated": 0,
+        "leakage_checks": "NOT_RUN - NO ELIGIBLE POPULATION (0 records, 0 partitions, 0 datasets evaluated)",
+        "l2_blind_annotation_rows": 100,
+        "completed_annotations": 0,
+        "owner_signed_inventory": 0,
+        "sources_with_all_17_dimensions_resolved_for_target_use": "0 of 15",
+        "label_dependent_metrics": "UNKNOWN (undefined_reason: independent_labels_blocked), never 0",
+        "gates": "G3-B NOT PASSED; G3-C NOT PASSED; G4 NOT PASSED"
+      },
+      "raw_data_available": false,
+      "reuse_permitted": "unresolved",
+      "notes": "No source supplies brand relationship, owner-signed authorization and an independent security verdict for the same entities under lawful exact-use rights. The blinded DIE-05D annotation CSV exists but all label fields are UNKNOWN by construction; no annotator identity or adjudication exists. A labelled dataset used as a discovery input would leak ground truth, so PhishTank/PhreshPhish/OpenPhish are held-out evaluation assets only. No brand counts, label totals or rights were assumed or fabricated here."
+    },
+    {
+      "id": "PHRESHPHISH-V101",
+      "name": "PhreshPhish v1.0.1 research dataset and licensing limits",
+      "type": "dataset",
+      "evidence_path": [
+        "docs/intelligence/benchmarks/artifacts/die05c_dataset_manifest.json",
+        "docs/intelligence/benchmarks/artifacts/baseline_historical_reproduction.json",
+        "docs/intelligence/benchmarks/artifacts/die05d_label_feasibility.json",
+        "docs/intelligence/DIE_05C_BENCHMARK_AND_LABEL_INTEGRITY.md",
+        "docs/intelligence/DIE_05C_DISCOVERY_SOURCE_QUALIFICATION.md"
+      ],
+      "key_numbers": {
+        "version": "v1.0.1, dated 2026-02-07, HF commit eca603e0..., arXiv:2507.10854",
+        "license": "CC BY 4.0 plus binding dataset-card sentence 'should only be used for anti-phishing research'",
+        "url_html_pairs": 666315,
+        "train": 498255,
+        "test": 168060,
+        "publisher_target_brand_classes": 335,
+        "benchmark_subsets": 975,
+        "base_rate_range": [0.0005, 0.05],
+        "local_metadata_snapshot_rows": 232540,
+        "local_snapshot_sha256": "54ab4d4b8e958fdb7b1e6de4af669677a3c50a59cff776cf60048d387a929d50",
+        "cp92c_brand_targeted_raw": 543,
+        "cp92c_accepted": 411,
+        "cp92c_after_github_com_exclusion": 410,
+        "cp92c_strict_positives": 22,
+        "cp92c_strict_brand_count": 1,
+        "snapshot_overlap": "NO - publication 2026-02-07 precedes the 2026-11-28 WhoisDS snapshot by about 9.7 months"
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "conditional",
+      "notes": "The local metadata-only snapshot is present at C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp92c-data\\independent_snapshot.json and its hash matches the manifest; the full ~36.6 GB corpus was not downloaded. Permitted for bounded anti-phishing-research regression only; commercial product use, ingestion and model training are prohibited absent written permission. The 'target' token is a publisher pipeline-derived brand attribution, not an audited ownership/authorization claim; no audited label-noise figure exists. It cannot serve as a held-out label set for the 2026-11-28 snapshot."
+    },
+    {
+      "id": "DNSNIFFER-RESEARCH-OBSERVATIONS",
+      "name": "DNSniffer bounded brand-conditioned research observations (candidate source)",
+      "type": "discovery",
+      "evidence_path": [
+        "docs/intelligence/benchmarks/artifacts/die05br_dnsniffer_results.json",
+        "docs/intelligence/benchmarks/artifacts/die05br_dnsniffer_manifest.json",
+        "docs/intelligence/benchmarks/artifacts/die05br_report_corrections.json",
+        "docs/intelligence/DIE_05BR_REAL_PROVIDER_EVALUATION.md",
+        "scripts/audit/die05br_dnsniffer_experiment.py"
+      ],
+      "key_numbers": {
+        "frozen_research_brands": 24,
+        "ownership_state": "UNKNOWN",
+        "raw_source_records": 1250,
+        "unique_valid_canonical_hostnames": 1248,
+        "observed_and_not_generated": 1248,
+        "overlap_with_generated": 0,
+        "matcher_relevant_candidates_m1_m4": 113,
+        "algorithm_fingerprint": "327de406fc1bba99d84241fe0376980aba1ca535fbff169d56c09b29128ab096",
+        "by_observation_type": {"REGISTRABLE_SEARCH": 100, "SUBDOMAIN_CT": 1150, "WEB_OBSERVATION": 1},
+        "emitted_observations": 1251,
+        "emitted_delta_cause": "UNRESOLVED (+1 WEB_OBSERVATION; duplicates_dropped=0)",
+        "d0_generated_pool": 6990,
+        "d1_retained_pool_cap": 250,
+        "d2_combined_pool": 7240,
+        "d2_selected_observed_not_generated": "4 of 8 slots",
+        "requests": {"planned": 28, "executed": 26, "cached_analyze_only": 28, "failed": 1, "AUTH_errors": 1, "diagnostics": 4, "ceiling": 30, "snapshots_used": 0},
+        "raw_response_files": 26,
+        "financial_cost_usd": 0
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "unresolved",
+      "notes": "These ARE genuinely observed provider records (not generated candidates): 1,250 raw source records yielding 1,248 unique valid canonical hostnames, all observed-and-not-generated with zero overlap against the 6,990 generated population. However the 113 figure is M1-M4 LEXICAL MATCHER relevance, explicitly NOT independently validated relevance: no labels, annotator or adjudication exist, and threat_verdict is NO_THREAT_VERDICT. The 1,248 are canonical hostnames, not ICANN registrable domains; hosted-subdomain token matches are 'hosted_subdomain_ambiguous' (score 0.0). D0/D1/D2 used different schedulers, so this is strategy-level, not a clean source-only ablation. Raw bodies are outside Git: 26 files confirmed at C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die05br\\dnsniffer\\responses. Terms permit security research/threat intelligence/'legitimate business purposes' but display, redistribution, derived data, retention, deletion status and benchmark publication remain UNRESOLVED (OD-01); no further live request, reuse or production activation is authorized."
+    },
+    {
+      "id": "WHOISDS-70000-RESEARCH-SNAPSHOT",
+      "name": "WhoisDS 70,000-record free domain-only NRD research snapshot",
+      "type": "discovery",
+      "evidence_path": [
+        "docs/intelligence/benchmarks/artifacts/die05d_acquisition_manifest.json",
+        "docs/intelligence/benchmarks/artifacts/die05d_real_observation_manifest.json",
+        "docs/intelligence/DIE_05D_SOURCE_ACQUISITION_AND_RESULTS.md",
+        "docs/intelligence/DIE_05C_DISCOVERY_SOURCE_QUALIFICATION.md"
+      ],
+      "key_numbers": {
+        "source_id": "whoisds_free_nrd_domains_only",
+        "product": "2026-11-28 free domain-only NRD list, no WHOIS data",
+        "access_date": "2026-11-29",
+        "manifest_sha256": "4236219dc5225e8ba97d43e444338a7174765e06610c50e7fef40169c5144e68",
+        "zip_sha256": "f81c61c6f000d523858c74c2a736ffa1643d5b340e839389c9f314aa65adac14",
+        "compressed_bytes": 583291,
+        "extracted_domain_names_bytes": 1153277,
+        "lines_read": 70000,
+        "malformed_rejected": 21,
+        "duplicates": 9,
+        "duplicate_rate": 0.00012857142857142858,
+        "eligible_observations": 69970,
+        "ineligible": 0,
+        "m4_positive_brand_matches": 0,
+        "scope": "1 snapshot, <=100000 records, <=100 MiB, 5 frozen research brands, USD 0, 7-day raw retention, 0 site visits, 0 enrichment calls",
+        "brand_profiles": {"count": 5, "ownership_state": "UNKNOWN", "sha256": "eef81057be0ca84d82b9f83e111a3125b4dd7d9e6eb0ab8f62a2fe989899858c"},
+        "l2_annotation": "100 blinded pairs, 0 completed reviews"
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "conditional",
+      "notes": "One real snapshot was acquired; the raw ZIP and extracted domain-names.txt are present outside Git at C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die05d\\raw and the ZIP SHA-256 was re-verified in this pass. These are genuinely observed newly registered domain names, NOT generated candidates; the frozen M4 matcher found 0 positive brand names (the single lexical hit megablender.co scored 0) and D2 equalled D0. Reuse is permitted by the explicit product-page commercial-reuse clause for this bounded internal snapshot, but the ToS 'NO REDISTRIBUTION' clause leaves storage, derived findings, customer display and benchmark publication UNRESOLVED/BLOCKED; raw redistribution is prohibited. This is a deterministic ~70,000/day subset, not full global NRD; NRD proves registration, not activation or maliciousness."
+    },
+    {
+      "id": "CERTIFICATE-TRANSPARENCY-EXPERIMENTS",
+      "name": "Certificate Transparency experiments and qualification (exact-domain vs discovery-capable)",
+      "type": "experiment",
+      "evidence_path": [
+        "docs/research/CP9_2E_PASSIVE_DISCOVERY_PROVIDER_EVALUATION.md",
+        "tests/cp92e/data/benchmark_results.json",
+        "docs/intelligence/DIE_05C_DISCOVERY_SOURCE_QUALIFICATION.md",
+        "docs/intelligence/DIE_05A_DISCOVERY_SOURCE_FEASIBILITY.md",
+        "docs/intelligence/DIE_01_CAPABILITY_MATRIX.md"
+      ],
+      "key_numbers": {
+        "controlled_live_test": "one unauthenticated GET api.certspotter.com/v1/issuances?domain=example.com, HTTP 200",
+        "normalized_observations": 6,
+        "observed_names": ["example.edu", "example.net", "example.org", "www.example.edu", "www.example.net", "www.example.org"],
+        "single_issuance_identifier": true,
+        "observed_at": "2025-12-02T00:00:00Z",
+        "collected_at": "2026-11-27T06:39Z",
+        "cost_usd": 0,
+        "false_brand_association": "all six reserved sibling TLDs scored STRONG by a label-only brand-association pass",
+        "cp92e_recall_at_250": {"cp92a_strict": 0.022727272727272728, "cp92c_broader": 0.0},
+        "chrome_log_list_version": "98.9, timestamp 2026-11-28T13:35:39Z",
+        "mmd": "86400 s (RFC-6962 logs), 60 s (tiled logs)",
+        "pricing": "SSLMate $0/$50/$500 per month; Firehose $1000/month; provisioned indexes from $100/month/domain",
+        "crt_sh_throttle": "5 req/min per IP (current maintainer statement; older 60/min figure obsolete)"
+      },
+      "raw_data_available": false,
+      "reuse_permitted": "conditional",
+      "notes": "The only live CT test was an exact-domain SSLMate Search evaluation query. Exact-domain lookup CANNOT discover an unknown misspelling and is ENRICHMENT only; a CT re-observation of a known domain is enrichment, not discovery. crt.sh brand pattern search is documented third-party behaviour but BLOCKED - LICENSING (Sectigo ToU personal/non-commercial only, no published data licence; PoC only). Direct public CT logs and SSLMate Firehose are discovery-capable but CONDITIONALLY QUALIFIED and not activated: RFC 6962 imposes no retrieval conditions but grants no product, storage, derived-data or publication right. The raw response was explicitly not committed; only normalized metadata was written to a temporary file outside the repository, whose continued presence was not verified here. CT proves issuance, not phishing, registration or current resolution; 'not_before' is not a reliable event time."
+    },
+    {
+      "id": "ICANN-CZDS-QUALIFICATION",
+      "name": "ICANN CZDS zone-file qualification (discovery-capable, not activated)",
+      "type": "discovery",
+      "evidence_path": [
+        "docs/intelligence/DIE_05C_DISCOVERY_SOURCE_QUALIFICATION.md",
+        "docs/intelligence/benchmarks/artifacts/die05c_source_manifest.json",
+        "docs/intelligence/DIE_05A_DISCOVERY_SOURCE_FEASIBILITY.md",
+        "docs/intelligence/DIE_02_DATASET_REGISTRY_AND_ACQUISITION_PLAN.md"
+      ],
+      "key_numbers": {
+        "status": "CONDITIONALLY QUALIFIED; NO SELECTION",
+        "access": "CZDS account + credential verification + per-TLD electronic agreement; NO account exists or is authorized",
+        "cadence": "one download per TLD per 24 h; access at least 3 months; gTLD only, no ccTLD obligation",
+        "coverage": "participating gTLDs only; no historical zone archive from CZDS",
+        "derived_data_rights": "UNRESOLVED; some registry supplemental policies require written consent and non-commercial purposes",
+        "cost": "no fee at acquisition; storage/processing quote-required",
+        "sources_assessed": "15 sources across 17 dimensions; 0 resolved for target use"
+      },
+      "raw_data_available": false,
+      "reuse_permitted": "unresolved",
+      "notes": "No zone file was downloaded and no agreement was accepted. Technically this is a broad-ingest DISCOVERY source (full delegated zone, local frozen brand-pattern filter), but zone presence is not registration recency and not ownership or maliciousness. Any use requires owner decision OD-D2/OD-D3 and per-TLD review; benchmark publication and derived exports are not granted."
+    },
+    {
+      "id": "COMMON-CRAWL-QUALIFICATION",
+      "name": "Common Crawl CDXJ/URL index qualification (discovery-capable, not activated)",
+      "type": "discovery",
+      "evidence_path": [
+        "docs/intelligence/DIE_05C_DISCOVERY_SOURCE_QUALIFICATION.md",
+        "docs/intelligence/benchmarks/artifacts/die05c_source_manifest.json",
+        "docs/intelligence/DIE_05A_DISCOVERY_SOURCE_FEASIBILITY.md"
+      ],
+      "key_numbers": {
+        "status": "CONDITIONALLY QUALIFIED - internal research only; commercial/AI use unresolved",
+        "terms": "ToU updated 2024-03-07: limited, non-assignable, non-transferable, non-exclusive licence; rights reserved; legal advice recommended before commercial use; section 9 indemnity covers AI/ML training and deployment",
+        "access": "free public CDXJ index / S3 files, no account; NO data downloaded in this research",
+        "cadence": "monthly crawls; no all-crawls combined index; unsuitable for same-day discovery",
+        "cost": "corpus USD 0; in-region compute/egress quote-required",
+        "method": "broad URL-index ingestion plus local brand filter; WARC content not required for name discovery"
+      },
+      "raw_data_available": false,
+      "reuse_permitted": "conditional",
+      "notes": "Qualification only: no crawl files, index captures or derived exports exist locally. Internal research is permitted with conditions; third-party content rights are retained and product use, derived intelligence, customer display and benchmark publication are UNRESOLVED, with an explicit AI/ML indemnity burden. Crawled hostnames are observations, not ownership or abuse verdicts."
+    },
+    {
+      "id": "WHOISFREAKS-DEFERRED",
+      "name": "WhoisFreaks deferred integration (research/offline replay only)",
+      "type": "discovery",
+      "evidence_path": [
+        "docs/intelligence/DIE_05B_WHOISFREAKS_PROVIDER_EVALUATION.md",
+        "docs/intelligence/benchmarks/artifacts/die05b_whoisfreaks_replay_metrics.json",
+        "docs/intelligence/DIE_05BR_PROVIDER_COMMERCIAL_LICENSING_MATRIX.md",
+        "docs/intelligence/DIE_05C_DISCOVERY_SOURCE_QUALIFICATION.md"
+      ],
+      "key_numbers": {
+        "status": "DEFERRED - credits 0; BLOCKED - OWNER AUTHORIZATION (OD-06)",
+        "account_key_agreement": "none",
+        "live_api_calls": 0,
+        "credits_used": 0,
+        "synthetic_fixtures": 8,
+        "synthetic_candidates_emitted": 2,
+        "candidate_cap": 250,
+        "result_kind": "SYNTHETIC_CONTROLLED_REPLAY; empirical_status NOT_CLAIMED",
+        "published_signup_entitlement": "500 free credits (UNVERIFIED - no account/balance check)",
+        "free_nrd_sample": "10,000 gTLD domains/day, no key; deliberately NOT downloaded",
+        "api_credit_costs": "live WHOIS 1, historical WHOIS 2, reverse WHOIS 5 per page, subdomain discovery 2, SSL 1 +1 per 2 certificates",
+        "paid_full_feed_usd_per_month": {"domains_only": 200, "with_whois": 400, "cleaned_whois": 600, "dns_enrichment": 600}
+      },
+      "raw_data_available": false,
+      "reuse_permitted": "unresolved",
+      "notes": "No WhoisFreaks domain observation exists: all 8 fixtures are synthetic, sanitized, reserved-domain shaped, with NO_THREAT_VERDICT and no ground-truth seeding. Terms grant a limited, revocable licence for the end-user's personal use inside an application and prohibit redistribution, derivative works and public making-available; no free-sample commercial, benchmark-publication or AI/ML right is published. Collection, caching and storage are blocked pending owner authorization; no sample was downloaded and no credit consumed."
+    },
+    {
+      "id": "DIE05C-SYNTHETIC-EQUAL-BUDGET-COMPARISON",
+      "name": "DIE-05C synthetic equal-budget comparison and NO_SELECTION",
+      "type": "experiment",
+      "evidence_path": [
+        "docs/intelligence/benchmarks/artifacts/die05c_frozen_config.json",
+        "docs/intelligence/benchmarks/artifacts/die05c_source_ablations.json",
+        "docs/intelligence/benchmarks/artifacts/die05c_scheduler_ablations.json",
+        "docs/intelligence/benchmarks/artifacts/die05c_candidate_funnel.json",
+        "docs/intelligence/benchmarks/artifacts/die05c_source_selection.json",
+        "docs/intelligence/DIE_05C_COMPARATIVE_DISCOVERY_RESULTS.md"
+      ],
+      "key_numbers": {
+        "frozen_config_sha256": "b64b247e616ea6c56aef602cee333441023f1ab05086bc0a7b60824cab2892bf",
+        "result_kind": "synthetic; empirical_status BLOCKED/NOT_CLAIMED; live requests 0",
+        "d0_distinct_entities": 2001,
+        "d1_distinct_entities": 1557,
+        "incremental_d1_not_d0": 1539,
+        "overlap": 18,
+        "union": 3540,
+        "overlap_jaccard": 0.00508,
+        "d2_minus_d0_matched": 1032,
+        "d2_minus_d1_matched": 802,
+        "d0_displaced_by_d2_at_k8": "6 of 8 (0.75)",
+        "per_brand_source_coverage_at_8": "2 of 285 (0.0070)",
+        "per_brand_abstention": "63 of 285 (0.2211)",
+        "label_dependent_metrics": "UNKNOWN - independent_labels_blocked",
+        "decision": "NO_SELECTION; G3-B/G3-C/G4 NOT_PASSED"
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "conditional",
+      "notes": "All values are synthetic-controlled coverage/volume/overlap/abstention metrics over six frozen synthetic brand profiles, NOT real provider observations and NOT labelled effectiveness. The 'relevant_fixture_entities' are synthetic reference fixtures, not independent held-out labels. DNSniffer raw-data reuse is explicitly prohibited and was not used. These numbers must not be reported as production improvement or malicious-domain detection."
+    },
+    {
+      "id": "WHOISJSON-EXISTING-ENRICHMENT",
+      "name": "Existing WhoisJSON enrichment (bounded experiment plus offline-gated adapter)",
+      "type": "enrichment",
+      "evidence_path": [
+        "docs/intelligence/benchmarks/artifacts/die05br_whoisjson_manifest.json",
+        "docs/intelligence/benchmarks/artifacts/die05br_whoisjson_results.json",
+        "docs/intelligence/benchmarks/artifacts/die07a_whoisjson_adapter_metrics.json",
+        "docs/intelligence/DIE_05BR_REAL_PROVIDER_EVALUATION.md",
+        "docs/intelligence/DIE_07_ENRICHMENT_IMPLEMENTATION_HANDOFF.md"
+      ],
+      "key_numbers": {
+        "frozen_domains": 12,
+        "authorized_requests": 60,
+        "requests_consumed": 37,
+        "transport_calls": 37,
+        "cache_hits": 1,
+        "dedup_hits": 0,
+        "failures": 0,
+        "force_refresh": false,
+        "whois_field_completeness_provider": 0.9048,
+        "whois_field_completeness_native_rdap": 0.7143,
+        "incremental_fields": 16,
+        "conflicts": 4,
+        "ssl_agreement": {"issuer": "12/12", "subject": "12/12", "serial": "12/12", "validity": "12/12", "fingerprint": "12/12", "san": "11/12"},
+        "chain_supplied": 0,
+        "ttl_supplied_for_domains": 0,
+        "plan": "Basic USD 0, 1,000 requests/month shared, 20 req/min, 3 h cache, _forceRefresh=1 costs 2x",
+        "adapter_status": "offline contract-test evidence; production_integration false; WHOIS fallback policy-permitted, DNS/TLS capability gated fail-closed"
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "conditional",
+      "notes": "ENRICHMENT source only, NOT discovery: 12 known public domains, no unknown-name discovery and no maliciousness verdict. Raw responses are outside Git; 75 files confirmed at C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die05br\\whoisjson\\20261129T073614Z. Official terms allow commercial SaaS/internal/client-dashboard use with ToS, attribution and GDPR/ICANN duties; OEM/resale/raw-data export require a written agreement (OD-02/OD-03). No production promotion from this 12-domain sample."
+    },
+    {
+      "id": "IPINFO-EXISTING-ENRICHMENT",
+      "name": "Existing IPinfo Lite infrastructure enrichment",
+      "type": "enrichment",
+      "evidence_path": [
+        "docs/intelligence/benchmarks/artifacts/die05br_ipinfo_manifest.json",
+        "docs/intelligence/benchmarks/artifacts/die05br_ipinfo_results.json",
+        "docs/intelligence/benchmarks/artifacts/die07a_ipinfo_adapter_metrics.json",
+        "docs/intelligence/benchmarks/artifacts/die05br_report_corrections.json",
+        "docs/intelligence/DIE_05BR_REAL_PROVIDER_EVALUATION.md"
+      ],
+      "key_numbers": {
+        "targets": 12,
+        "source_domains": 8,
+        "requests_used": 12,
+        "aborted_attempt_requests": 18,
+        "total_including_aborted": 30,
+        "request_ceiling": 30,
+        "errors": 0,
+        "reused_raw_responses": false,
+        "coverage": {"asn": "12/12", "as_name": "12/12", "as_domain": "12/12", "country": "12/12", "continent": "12/12"},
+        "existing_rdap_asn": 0,
+        "asn_org_vs_rdap_network_name_conflicts": "10/12",
+        "financial_cost_usd": 0,
+        "license": "CC BY-SA 4.0 with attribution required; resale/OEM needs written consent; no city/VPN/proxy fields",
+        "attribution_text": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0; source: https://ipinfo.io/"
+      },
+      "raw_data_available": true,
+      "reuse_permitted": "conditional",
+      "notes": "ENRICHMENT source only, NOT discovery: infrastructure labels for 12 already-known public IPs. Raw responses are outside Git; 12 files confirmed at C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die05br\\ipinfo\\raw. Attribution must travel with any derived value; resale/OEM is blocked without written consent (OD-04/OD-05). Attribution fact: the manifest records a results-file SHA (391a164a...) that does not match the committed results file (aa6f1d6c...) after offline reanalysis; manifests also record the pre-commit baseline SHA, not current HEAD. Reported projection defects (asn=None forcing, RDAP registration names presented as ASN organizations, missing attribution) were documented, not silently fixed here."
+    }
+  ],
+  "limitations": [
+    "Lexical matching results are NOT independently verified malicious-domain detection. The DNSniffer 113 'independently_validated_relevance' field is a documented misnomer for M1-M4 matcher relevance; no independent labels, annotator identities or adjudication exist, and threat_verdict is NO_THREAT_VERDICT.",
+    "Generated candidates are not discovered domains: every Recall@K in CP9.2A/B/C is permutation generation/regeneration coverage, not discovery coverage and not maliciousness accuracy. Genuinely observed provider records are distinguished explicitly above (1,250 DNSniffer records; 1,248 unique valid canonical hostnames; 0 overlap with generation; 69,970 WhoisDS eligible NRD observations).",
+    "No independent label set exists: 0 labels, 0 annotated records, 0 partitions, 0 leakage checks run, 0 owner-signed inventories. All label-dependent metrics are UNKNOWN, never 0. No label counts or rights were fabricated.",
+    "Historical baseline provenance conflict is unresolved: CP9.2A accepted_count 7289 (baseline_historical_reproduction.json) vs 7412 (die03_historical_reproduction.json).",
+    "Cohorts are narrow and development-used: 44 CP9.2A positives from 12 brands, 22 independent strict positives from one brand; the CP9.2B evaluation partition had 14 positives across 2 brands. These are not universal effectiveness estimates.",
+    "No provider was activated, no account/trial/purchase was made and no live provider request or dataset download was performed by this research; all prices and coverage are publisher statements at access date 2026-11-29, not audits.",
+    "G3-B, G3-C and G4 remain NOT PASSED; DIE-06 promotion remains deferred; no production discovery integration and no empirical AI/product-effectiveness claim follows from any artifact listed here.",
+    "Raw data reuse boundaries: DNSniffer display/derived/retention/deletion rights and WhoisDS NO-REDISTRIBUTION scope remain UNRESOLVED; WhoisDS raw retention is a 7-day bounded scope; PhreshPhish is research-only; WhoisFreaks has 0 credits and no sample; Common Crawl, CZDS and direct CT grant no product/derived/publication licence.",
+    "CT exact-domain search cannot discover unknown misspellings; reserved sibling TLDs were scored STRONG by label-only brand association, proving association strength is not maliciousness probability.",
+    "Hash/attribution caveats: manifests at DIE-05BR record the pre-commit baseline SHA rather than current HEAD; the IPinfo results-file SHA in its manifest does not match the committed results file after reanalysis. These are attribution facts, not new gate passes.",
+    "No network access, Neon, deployment or production code change was used by this consolidation; it is read-only evidence verification over existing local artifacts."
+  ]
+}

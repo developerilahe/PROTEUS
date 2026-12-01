@@ -442,4 +442,44 @@ Status-only update following DIE-14 analyst case lifecycle/case-management work.
 | Bounded DIE-11/12/13 closure | **CLOSED — CONTROLLED / NO GATE PASS** | `die14_closure.json` `COMPLETE`: DIE-11 relationship 8/8 PASS (related-entity display, historical cluster update, stable identity version); DIE-12 monitoring 10/10 PASS including `investigation_execution` (real internal scheduler claimed a durable job, reserved quota, executed the investigation engine, persisted evidence/alerts with fencing and idempotency); no public scheduler-execution endpoint; provenance 12/12. Two DIE-13 browser gaps (`relationship_explanation`, `report_draft_ui`) closed. Five Mode B failures reconciled (die07c, die08, orphan-process check, two order-dependent visual_presentation cases) with no test deleted/skipped and no history rewritten; CI Mode A passed because browser/DB paths are skipped there. |
 | DIE-GAP-400, 414, 415, 301, 401, 006, 237, 402, 406, 416 | **OPEN / UNCHANGED** | Controlled fixtures prove application behavior only; 0 independent threat labels, precision/recall `UNKNOWN` (never 0), calibration BLOCKED, no real-world analyst productivity or continuous-protection effectiveness claim. `NO_THREAT_VERDICT` is not benign. |
 
-Evidence: `docs/validation/DIE_14_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die14_*.json` (`die14_closure.json`, `die14_controlled_evaluation.json`, `die14_modeb_reconciliation.json`, `die14_browser_e2e.json`, `die14_performance.json`, `die14_prompt_injection.json`, `die14_context_validation.json`).
+Evidence: `docs/validation/DIE_14_IMPLEMENTATION_REPORT.md`, `docs/intelligence/benchmarks/artifacts/die14_*.json` (`die14_closure.json`, `die14_controlled_evaluation.json`, `die14_modeb_reconciliation.json`, `die14_browser_e2e.json`, `die14_performance.json`, `die14_prompt_injection.json`, `die14_context_validation.json`).\n\n## DIE-15 annotation (status-only; reporting, notifications and SOC integration)\n\nDIE-15 adds evidence-backed reporting formats, versioned security events, tenant-scoped integrations, signed HTTPS webhooks, durable PostgreSQL outbox delivery with fencing/retry/deduplication, constrained SMTP and controlled browser delivery evidence. Focused checks passed: contract 25, reporting 9, disposable outbox 3, local TLS delivery PASS. Full Mode A/B reruns and migration `0018` downgrade/re-upgrade on the final integrated SHA remain outstanding. G3-B/C/G4 remain NOT PASSED, DIE-06 promotion remains DEFERRED, DIE-14B limitations remain, and no live provider, deployment, external delivery, unified promotion or real-world effectiveness is claimed.
+
+## DIE-14B annotation (status-only; organization AI control, no gate pass)
+
+DIE-14B closes the controlled relationship response-type mismatch and adds
+default-disabled organization-level `MANAGED`/`BYOK` settings, tenant-bound
+authenticated credential encryption, rotation/revocation, and a write-only UI.
+Managed access additionally needs an explicit server opt-in; BYOK does not
+fall back to a managed key. CP5 quotas/accounting, evidence restrictions and
+advisory-only outputs remain in force. Verification and its remaining gates
+are recorded in `docs/validation/DIE_14B_IMPLEMENTATION_REPORT.md`.
+Earlier annotations and gap statuses are preserved: G3-B/C/G4 remain
+**NOT PASSED**, DIE-06 promotion **DEFERRED**, and real-model quality,
+real-world analyst outcomes, notification delivery and independent threat
+labels remain **NOT MEASURED / OPEN**. Next work remains DIE-15 → DIE-16;
+no live provider request, shared Neon migration or deployment is authorized.
+
+## DIE-16A annotation (status-only; engineering closure audit, no gate pass)
+
+DIE-16A closed all five carried-forward outstanding issues: eight unshimmed
+relationship assertions PASS, migration `0018` lifecycle verified on disposable
+PostgreSQL, Windows subprocess warnings explained as a CPython/Windows GC
+artifact with no orphan processes, remote Google Fonts removed, and report /
+MISP / STIX / SMTP validated through real parsers and a controlled local TLS
+receiver. A 16-capability inventory was classified from actual code and
+evidence. No critical or high engineering/security defect remained. G3-B/C/G4
+remain NOT PASSED, DIE-06 promotion DEFERRED, unified assessment
+SHADOW/UNCALIBRATED, and empirical AI quality and product effectiveness NOT
+DEMONSTRATED. DIE-16B research/acquisition requires separate owner authorization.
+
+## DIE-16B annotation (status-only; research at acquisition boundary, no gate pass)
+
+DIE-16B reconciled 13 historical discovery items, qualified six sources against
+current authoritative documentation, and completed offline evaluation using only
+frozen contract fixtures (13 records, 0 independent labels). Generation Recall@250
+1/44 remains regeneration, not independent discovery; D1/D2 are NOT MEASURABLE.
+Direct CT logs, WhoisDS free NRD and Common Crawl are the top three candidate
+sources, but commercial, derived-data, AI-processing and display rights are
+largely UNVERIFIED. G3-B/C/G4 remain NOT PASSED; five owner decisions remain OPEN;
+DIE-16C is not ready. No dataset acquisition, provider account, live request,
+scoring change, unified promotion or production activation was performed.

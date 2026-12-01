@@ -98,3 +98,56 @@ def test_engine_edges_are_descriptive_and_bounded():
         assert "Association only" in edge.explanation
         assert "ASSOCIATION_ONLY_NO_COMMON_CONTROL" in edge.restrictions
         assert "SHADOW_EXPERIMENTAL" in edge.restrictions
+
+
+def test_edge_record_accepts_shipped_projection_forms_without_weakening():
+    """The graph projects source/target as strings; dict/ref/None stay valid."""
+    from core.schemas import RelationshipEdgeRecord, RelationshipEntityRef
+
+    base = {
+        "relationship_type": "FORM_REFERENCES_DESTINATION",
+        "provenance": "DIRECT_OBSERVATION",
+        "restrictions": ["ASSOCIATION_ONLY_NO_COMMON_CONTROL"],
+        "supporting_observation_ids": ["o1"],
+        "explanation": "Association only",
+        "enforcement": "SHADOW_EXPERIMENTAL",
+    }
+    reference = RelationshipEntityRef(
+        kind="DOMAIN", value="a.example", canonical_scope="TENANT", key="k1")
+    for source, target in (
+        ("a.example", "javascript:void(0)"),
+        ({"kind": "DOMAIN", "value": "a.example"}, {"value": "javascript:void(0)"}),
+        (reference, reference),
+        (None, None),
+    ):
+        edge = RelationshipEdgeRecord(source_entity=source, target_entity=target, **base)
+        assert edge.source_entity == source
+        assert edge.target_entity == target
+        # No projection form weakens provenance, restrictions or identity.
+        assert edge.provenance == "DIRECT_OBSERVATION"
+        assert edge.restrictions == ["ASSOCIATION_ONLY_NO_COMMON_CONTROL"]
+        assert edge.supporting_observation_ids == ["o1"]
+        assert edge.explanation == "Association only"
+        assert edge.enforcement == "SHADOW_EXPERIMENTAL"
+
+
+def test_graph_and_list_responses_round_trip_string_projection():
+    from core.schemas import (
+        RelationshipEdgeRecord, RelationshipGraphResponse, RelationshipListResponse,
+    )
+
+    record = RelationshipEdgeRecord(
+        source_entity="a.example", target_entity="javascript:void(0)",
+        relationship_type="FORM_REFERENCES_DESTINATION",
+        provenance="DIRECT_OBSERVATION",
+        restrictions=["ASSOCIATION_ONLY_NO_COMMON_CONTROL"],
+        supporting_observation_ids=["o1"],
+    )
+    graph = RelationshipGraphResponse(items=[record], next_offset=1)
+    listing = RelationshipListResponse(items=[record], next_cursor="c1", entity="a.example")
+    assert graph.model_dump()["items"][0]["source_entity"] == "a.example"
+    assert listing.model_dump()["items"][0]["target_entity"] == "javascript:void(0)"
+    assert RelationshipGraphResponse.model_validate(graph.model_dump()).items[0] == record
+    assert RelationshipListResponse.model_validate(listing.model_dump()).items[0] == record
+    assert graph.model_dump()["items"][0]["restrictions"] == [
+        "ASSOCIATION_ONLY_NO_COMMON_CONTROL"]

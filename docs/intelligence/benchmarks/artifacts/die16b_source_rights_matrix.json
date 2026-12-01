@@ -1,0 +1,230 @@
+{
+  "artifact": "die16b_source_rights_matrix",
+  "generated_at": "2026-12-01",
+  "sources": [
+    {
+      "id": "direct_ct_logs",
+      "name": "Direct Certificate Transparency logs (RFC 6962 / static-ct-api; Chromium log list)",
+      "authority_urls": [
+        "https://www.rfc-editor.org/rfc/rfc6962.txt",
+        "https://www.rfc-editor.org/info/rfc6962",
+        "https://googlechrome.github.io/CertificateTransparency/log_policy.html",
+        "https://googlechrome.github.io/CertificateTransparency/log_lists.html",
+        "https://github.com/chromium/ct-policy/blob/master/log_policy.md",
+        "https://www.gstatic.com/ct/log_list/v3/log_list.json"
+      ],
+      "discovery_capability": "Full enumeration of publicly logged certificate entries via GET /ct/v1/get-sth and GET /ct/v1/get-entries?start=&end= (RFC 6962 sections 4.3 and 4.6); extract SAN/CN names locally and filter for brand substrings. This can discover names not previously known, unlike SSLMate CT Search exact-domain lookup noted in DIE_16B_HANDOFF.md. CT proves certificate issuance only, not registration, resolution, ownership or maliciousness.",
+      "coverage": "All DNS names in publicly trusted certificates accepted by each log; no TLD or geographic restriction in RFC 6962. Chrome policy requires logs to accept roots trusted by default across ChromeOS, Android, Linux, Windows, macOS, iOS (https://googlechrome.github.io/CertificateTransparency/log_policy.html). Coverage blind spot: domains without a publicly logged certificate. Chrome publishes log_list.json (Qualified/Usable/Retired) and all_logs_list.json, updated daily, with signed lists and a published schema (https://googlechrome.github.io/CertificateTransparency/log_lists.html).",
+      "frequency": "Continuous append-only logs. RFC 6962 section 3: log MUST incorporate a certificate within the Maximum Merge Delay; Chrome policy caps MMD at 4 hours for RFC 6962 logs and 1 minute for static-ct-api logs (https://googlechrome.github.io/CertificateTransparency/log_policy.html). Chrome log lists updated daily (https://googlechrome.github.io/CertificateTransparency/log_lists.html).",
+      "free_limits": "RFC 6962 section 4.6 permits logs to restrict the number of entries per get-entries request and return the maximum permissible sequential range; individual log endpoints publish their own caps. Chrome log policy requires per-client retrieval rates above log growth and prefers per-IP limits; no uniform published numeric quota (https://googlechrome.github.io/CertificateTransparency/log_policy.html). No account or key required for RFC 6962 read endpoints.",
+      "access": "HTTPS GET endpoints documented in RFC 6962 section 4 (get-sth, get-entries, get-proof-by-hash, get-roots); no API key. Log URLs from the signed Chrome log list JSON. Chrome's log-list Acceptable Use Policy restricts using the log list to facilitate CT enforcement in non-Chrome TLS clients without written permission (https://googlechrome.github.io/CertificateTransparency/log_lists.html).",
+      "rights": {
+        "commercial": "UNVERIFIED as a legal grant. RFC 6962 section 3 states 'Log operators MUST NOT impose any conditions on retrieving or sharing data from the log' and Chrome policy repeats 'Not impose conditions on retrieving or sharing data from the logs'; neither is a copyright/licence grant. No per-log commercial terms were retrieved.",
+        "internal_research": "EXPLICITLY CONTEMPLATED: RFC 6962 section 1 says 'anyone who wants can monitor the logs' and describes monitors inspecting every new entry; section 5.3 describes monitors keeping copies of entire logs (https://www.rfc-editor.org/rfc/rfc6962.txt).",
+        "storage": "UNVERIFIED as a legal right. RFC 6962 section 5.3 expressly describes monitors that 'may also want to keep copies of entire logs', but no retention grant or restriction was published by the log operators reviewed.",
+        "derived": "UNVERIFIED. No authoritative source states a right to publish derived CT datasets; the protocol's no-conditions rule is about log retrieval/sharing, not downstream derivation.",
+        "display": "UNVERIFIED. No authoritative source states customer-facing display rights for raw certificate data or SAN names.",
+        "ai_processing": "UNVERIFIED. No authoritative CT or Chrome policy document addresses AI/ML processing of log data.",
+        "export": "PARTIAL/UNVERIFIED. Protocol requires logs not to impose conditions on retrieving or sharing data (RFC 6962 section 3; Chrome log policy), but redistribution of aggregated/derived datasets is not expressly licensed. Chrome log-list AUP is a separate restriction on the list itself, not on log entries (https://googlechrome.github.io/CertificateTransparency/log_lists.html).",
+        "attribution": "NOT STATED for log data in RFC 6962 or Chrome log policy. Do not infer an attribution requirement, and do not infer none for third-party aggregators."
+      },
+      "cost": "USD 0 for documented log read endpoints; no account or purchase. Operational cost is local storage/compute for full-log or incremental ingestion (RFC 6962 section 5.3; Chrome rate-limit guidance).",
+      "limitations": "Certificates are required: unlogged/dormant domains are invisible. One certificate can yield many SANs, mostly subdomains, requiring Public Suffix List normalisation; first-seen in CT is not registration date. Temporal sharding and log removals change coverage over time. Chrome log-list AUP prohibits unauthorized CT enforcement use. This checkpoint performed no live log query and no download.",
+      "recommended_priority": true
+    },
+    {
+      "id": "whoisds_nrd_free",
+      "name": "WhoisDS.com newly registered domains (free 'Only Domains' daily zip)",
+      "authority_urls": [
+        "https://whoisds.com/newly-registered-domains",
+        "https://whoisds.com/terms-of-use",
+        "https://whoisds.com/api-documentation"
+      ],
+      "discovery_capability": "Bulk daily list of newly registered domain names (no WHOIS fields in free files) that can be filtered locally for brand-like strings. Unknown names are discoverable. Paid tiers add WHOIS contact data and date fields; those tiers were not acquired or reviewed for this experiment.",
+      "coverage": "Publisher states monitoring of more than 1500 TLDs/gTLDs and that ccTLD-specific lists exist (https://whoisds.com/newly-registered-domains). Publisher-reported global counts are about 1 million registrations/day (October 2026 table), but the four free daily files each contain 70,000 names, i.e. a capped subset (https://whoisds.com/newly-registered-domains).",
+      "frequency": "Daily files; free page showed 2026-11-27 through 2026-11-30 with creation dates 2026-11-28 through 2026-12-01. Terms state uploads at 10:30 PM CST / databases updated before 09:00 IST, uploaded file one day old and domains generally 24-48 hours old; provider stores 3 days (free page/terms) or 10 days on download page (terms) (https://whoisds.com/terms-of-use).",
+      "free_limits": "Four free daily 'Only Domains, No Whois Data' zips of 70,000 names each were listed (https://whoisds.com/newly-registered-domains). The documented API 'requires an active subscription' and embeds username/password in the URL (https://whoisds.com/api-documentation); no free API tier is documented.",
+      "access": "Anonymous HTTPS zip download from links published on the NRD page. No account for the four free files; subscription/login and API key only for paid feeds. No download was performed in this research.",
+      "rights": {
+        "commercial": "PERMITTED for the free domain-only lists: exact publisher text: 'The data provided below is daily list of Newly Registered Domains without whois database downloaded free of charge; except where otherwise stated, they may be reused, including for commercial purposes, without a license and without any payment.' (https://whoisds.com/newly-registered-domains)",
+        "internal_research": "PERMITTED by the same free-list reuse clause (https://whoisds.com/newly-registered-domains).",
+        "storage": "UNVERIFIED. Provider retention (3 days / 10 days in server download page) is stated, but no user-side retention right or limit for the free files is stated (https://whoisds.com/terms-of-use).",
+        "derived": "UNVERIFIED. 'May be reused' is stated, but derived-dataset rights are not expressly addressed.",
+        "display": "UNVERIFIED. No customer-facing display licence is stated.",
+        "ai_processing": "UNVERIFIED. No AI/ML clause was retrieved for the free lists.",
+        "export": "CONFLICT/UNVERIFIED. Free-list page grants reuse including commercial purposes without licence; site-wide Terms of Use state 'NO REDISTRIBUTION: You may NOT redistribute our data to other parties' (https://whoisds.com/terms-of-use). Reconciliation is unresolved; do not redistribute until clarified in writing.",
+        "attribution": "UNVERIFIED. No attribution requirement or Creative Commons licence was stated for the free lists."
+      },
+      "cost": "USD 0 for the four free daily files. Published paid packages: NRD only USD 60/month or USD 650/year; NRD with WHOIS USD 399/month or USD 3999/year; other date/email packages USD 99-149/month (https://whoisds.com/newly-registered-domains). No purchase was authorized or made.",
+      "limitations": "Free files are capped at 70,000 names/day versus roughly 1 million/day global counts, so coverage is partial. Terms conflict on redistribution. No WHOIS data in the free files; no documented free API. Dates are first-observation/registration mix with 24-48 hour lag. Publisher statements are not independent audits.",
+      "recommended_priority": true
+    },
+    {
+      "id": "icann_czds",
+      "name": "ICANN Centralized Zone Data Service (CZDS) gTLD zone files",
+      "authority_urls": [
+        "https://www.icann.org/resources/pages/zfa-2013-06-28-en",
+        "https://www.icann.org/resources/pages/czds-2014-03-03-en",
+        "https://czds.icann.org/",
+        "https://czds.icann.org/help",
+        "https://newgtlds.icann.org/en/program-status/czds/terms-conditions-30sep13-en.pdf",
+        "https://www.icann.org/en/system/files/files/sac-097-en.pdf",
+        "https://www.godaddy.com/legal/agreements/godaddy-czds-policy",
+        "https://www.discover.com/applications/nic-page/assets/dotDiscover_SupplementalZoneFile_September2016.pdf"
+      ],
+      "discovery_capability": "Full zone enumeration per approved gTLD; diff consecutive daily zones to obtain newly delegated names and match brand strings locally. Strongest bulk registration-style discovery among the reviewed free sources, but requires per-TLD approval.",
+      "coverage": "Participating generic TLDs only. ICANN states the contractual zone-file obligation 'does not apply to any ccTLD (such as .us, .de, or .uk)' and that a registry may deny or revoke access (https://www.icann.org/resources/pages/zfa-2013-06-28-en). CZDS portal describes 'participating generic Top-Level Domains' and directs users to contact a registry directly for a TLD not listed (https://czds.icann.org/).",
+      "frequency": "Registry operators must provide bulk gTLD zone files at least daily; approved users get access for at least three months and may download once per 24-hour period (https://www.icann.org/resources/pages/zfa-2013-06-28-en). ICANN contract does not set a deadline for processing access requests (same URL).",
+      "free_limits": "No fee stated. Account, per-TLD request with stated purpose and per-registry approval required; access grants of at least three months with renewal/reapplication (https://www.icann.org/resources/pages/zfa-2013-06-28-en; https://www.icann.org/en/system/files/files/sac-097-en.pdf).",
+      "access": "CZDS portal account plus electronic agreement and per-TLD approval; download via portal/API token. No account, agreement or download was created in this research.",
+      "rights": {
+        "commercial": "UNVERIFIED. ICANN states zone data is available at no cost 'for certain purposes' under an agreement with approved uses in the registry agreement (https://www.icann.org/resources/pages/zfa-2013-06-28-en). ICANN's SSAC report quotes the standard term allowing use 'for lawful purposes' (https://www.icann.org/en/system/files/files/sac-097-en.pdf). Registry-specific policies may be stricter: .discover supplemental policy requires 'lawful and non-commercial purposes' (https://www.discover.com/applications/nic-page/assets/dotDiscover_SupplementalZoneFile_September2016.pdf).",
+        "internal_research": "PERMITTED IF APPROVED: ICANN says every new gTLD registry must provide zone data to approved requesters including 'researchers' (https://www.icann.org/resources/pages/czds-2014-03-03-en); use must be lawful under the per-TLD agreement.",
+        "storage": "UNVERIFIED in retrieved ICANN documents. Access is time-limited (at least three months, renewal required) and a registry may revoke; no user retention term was retrieved.",
+        "derived": "UNVERIFIED. No authoritative statement of derivative-dataset rights was retrieved.",
+        "display": "UNVERIFIED. No customer-facing display right was stated.",
+        "ai_processing": "UNVERIFIED. No AI/ML clause was found in the retrieved ICANN documents; per-TLD agreements must be reviewed.",
+        "export": "RESTRICTED/UNVERIFIED. ICANN SSAC report records restrictions on disclosure/redistribution under the zone-file terms (https://www.icann.org/en/system/files/files/sac-097-en.pdf); the .discover supplemental policy expressly bars distributing data to another party without written consent (https://www.discover.com/applications/nic-page/assets/dotDiscover_SupplementalZoneFile_September2016.pdf); GoDaddy policy allows lawful use but requires an agreement (https://www.godaddy.com/legal/agreements/godaddy-czds-policy). Rights must be checked per TLD.",
+        "attribution": "UNVERIFIED. No attribution term was retrieved in the official pages; per-TLD agreements may impose terms."
+      },
+      "cost": "No data fee published (https://www.icann.org/resources/pages/zfa-2013-06-28-en). Own storage/processing cost is the material cost: a third-party operator guide estimates the .com zone alone at roughly 160 million delegated names and several GB per daily sorted copy (https://dnsniffer.com/guides/how-to-get-newly-registered-domains), but that figure is not an ICANN statement.",
+      "limitations": "gTLD only; per-TLD approval latency; daily download cap; access expiry/reapplication; zone files list delegations, not registrations (undelegated names invisible; re-registrations indistinguishable). The official CZDS Terms and Conditions PDF linked from ICANN (https://newgtlds.icann.org/en/program-status/czds/terms-conditions-30sep13-en.pdf) could not be rendered by the available webfetch tool, so the full agreement text is UNVERIFIED here.",
+      "recommended_priority": false
+    },
+    {
+      "id": "common_crawl",
+      "name": "Common Crawl (monthly web crawl corpus, CDXJ / URL Index)",
+      "authority_urls": [
+        "https://commoncrawl.org/terms-of-use",
+        "https://commoncrawl.org/faq",
+        "https://commoncrawl.org/overview",
+        "https://commoncrawl.org/latest-crawl",
+        "https://commoncrawl.org/url-index",
+        "https://registry.opendata.aws/commoncrawl"
+      ],
+      "discovery_capability": "Hostnames and URLs extracted from crawled pages via the CDXJ index or the columnar URL Index (fields include url_host_name, url_host_registered_domain, url_host_tld). Can surface web-observed names not present in generation, but it is content discovery, not registration or certificate discovery; no brand-name search endpoint is documented.",
+      "coverage": "Global sample of the web, not a complete crawl; FAQ says 'Common Crawl's dataset is a sample of the web, and we do not generally archive any entire website but a randomly selected subset' (https://commoncrawl.org/faq). AWS registry: over 300 billion pages, monthly updates (https://registry.opendata.aws/commoncrawl). Homepage states 3-5 billion new pages/month and 19 years of archives (https://commoncrawl.org/overview). Robots.txt is respected and an opt-out registry exists (https://commoncrawl.org/faq).",
+      "frequency": "Monthly crawls; latest listed crawl CC-MAIN-2026-47 (https://commoncrawl.org/latest-crawl); AWS registry lists update frequency monthly (https://registry.opendata.aws/commoncrawl).",
+      "free_limits": "Corpus access is free via HTTPS/S3; no published record cap. CDX API is 'frequently abused and therefore heavily rate limited'; 503 responses mean slow down and a temporarily blocked IP should wait 24 hours (https://commoncrawl.org/faq). Large-scale filtering should use the URL Index rather than CDX API (https://commoncrawl.org/url-index). AWS Athena is not free (https://commoncrawl.org/url-index).",
+      "access": "Bulk download from https://data.commoncrawl.org/ or s3://commoncrawl (no account for public S3/HTTPS); URL Index Parquet files at s3://commoncrawl/cc-index/table/cc-main/warc/; CDXJ API at https://index.commoncrawl.org; optional AWS Athena requires an AWS account (https://commoncrawl.org/url-index; https://commoncrawl.org/faq). No corpus download or API query was performed.",
+      "rights": {
+        "commercial": "UNVERIFIED. ToU grants a 'limited, non-assignable, non-transferable, non-sublicensable, non-exclusive, limited license to access and use the Service' and prohibits specific conduct, but does not expressly grant commercial-product use; ToU section 3 says CC 'strongly recommends that you obtain the advice of legal counsel before making any use, including commercial use' (https://commoncrawl.org/terms-of-use). FAQ says the non-profit provides the corpus to 'researchers, companies and individuals at no cost' for research and analysis (https://commoncrawl.org/faq).",
+        "internal_research": "PERMITTED: FAQ states Common Crawl provides a copy of the internet to researchers, companies and individuals at no cost 'for the purpose of research and analysis' (https://commoncrawl.org/faq).",
+        "storage": "UNVERIFIED as a licence term. Bulk download and in-region processing are expressly described, but no retention right is stated (https://commoncrawl.org/overview; https://commoncrawl.org/faq).",
+        "derived": "UNVERIFIED. ToU section 9 discusses 'Generated Content' but only as an indemnity trigger, not as a grant (https://commoncrawl.org/terms-of-use).",
+        "display": "UNVERIFIED/limited: ToU section 2(d) bars violating third parties' IP rights; section 2(l) bars collecting PII separately from the Crawled Content; section 3 requires users to respect copyrights in crawled material (https://commoncrawl.org/terms-of-use).",
+        "ai_processing": "NOT EXPRESSLY PROHIBITED BUT INDEMNIFIED: ToU section 9(ii) requires indemnification for claims arising from 'use of Crawled Content in connection with artificial intelligence, machine learning, or other similar technologies ... including ... developing, training, or deploying AI Systems' (https://commoncrawl.org/terms-of-use). No affirmative AI-processing grant was retrieved.",
+        "export": "UNVERIFIED. ToU does not state redistribution rights; section 3 preserves third-party copyrights and section 2 requires lawful use (https://commoncrawl.org/terms-of-use).",
+        "attribution": "CITATION RECOMMENDED, not stated as a legal condition: AWS Open Data registry says 'Common Crawl was accessed on DATE from https://registry.opendata.aws/commoncrawl' (https://registry.opendata.aws/commoncrawl). ToU contains no general attribution clause (https://commoncrawl.org/terms-of-use)."
+      },
+      "cost": "Data USD 0 (https://commoncrawl.org/overview; https://registry.opendata.aws/commoncrawl). Own storage/compute required; AWS Athena example states a single monthly URL Index partition is about 300 GB and an upper-bound full scan of about USD 1.50 as of September 2025, with Athena requiring an AWS account (https://commoncrawl.org/url-index).",
+      "limitations": "Monthly cadence makes it unsuitable for fresh-discovery claims; robots.txt/opt-out gaps; crawled pages remain subject to third-party rights; CDX rate limiting; no registration or certificate evidence. Local processing of URL Index files is substantial. No downloads or queries were performed.",
+      "recommended_priority": true
+    },
+    {
+      "id": "dnsniffer",
+      "name": "DNSniffer.com newly detected domains (CT + gTLD zone merge)",
+      "authority_urls": [
+        "https://dnsniffer.com/terms",
+        "https://dnsniffer.com/guides/how-to-get-newly-registered-domains",
+        "https://dnsniffer.com/new",
+        "https://dnsniffer.com/docs/api",
+        "https://dnsniffer.com/datasets"
+      ],
+      "discovery_capability": "Operator states it ingests gTLD zone files and reads CT logs directly, merging both into a domain table, and publishes a 'newly detected' slice as CSV; wildcard/keyword search and server-side monitors are documented. Newly detected is explicitly not newly registered: first observation by an observer, to be verified with RDAP (https://dnsniffer.com/guides/how-to-get-newly-registered-domains).",
+      "coverage": "Operator claims 379,602,303 active domains across 11,330 TLDs and daily new counts of 430,874 (24 h), 3,066,002 (7 d), 18,940,549 (30 d), rebuilt daily; these are self-published figures, not independently verified (https://dnsniffer.com/guides/how-to-get-newly-registered-domains). /new documents a real-time stream from CT logs and zone files and a no-auth WebSocket at wss://dnsniffer.com/ws (https://dnsniffer.com/new).",
+      "frequency": "Daily CSV rebuild plus continuous detection/stream; 200 messages/second per client WebSocket rate limit (https://dnsniffer.com/new). Guide dated September 1, 2026; daily export stated as last rebuilt November 30, 2026 (https://dnsniffer.com/guides/how-to-get-newly-registered-domains).",
+      "free_limits": "Datasets described as public CSV exports requiring no account; API described as read-only JSON with cursor pagination and a free key from the dashboard (https://dnsniffer.com/docs/api; https://dnsniffer.com/guides/how-to-get-newly-registered-domains). WebSocket no auth, 200 messages/sec/client (https://dnsniffer.com/new). No numeric download caps were published in retrieved docs.",
+      "access": "Anonymous HTTPS CSV downloads via /api/v1/datasets?category=newly_detected; free API key for REST; WebSocket without auth; monitor requires a free account (https://dnsniffer.com/guides/how-to-get-newly-registered-domains; https://dnsniffer.com/new; https://dnsniffer.com/docs/api). No downloads, keys, accounts or live requests were created.",
+      "rights": {
+        "commercial": "UNVERIFIED. ToU section 4 permits 'Legitimate business purposes' and threat intelligence, but section 6 states DNSniffer and its content are owned by the operator and protected by IP law; no express commercial data licence or sale/resale right was found (https://dnsniffer.com/terms).",
+        "internal_research": "PERMITTED: ToU section 4 expressly permits 'Security research and analysis', 'Threat intelligence gathering', 'Cybersecurity investigations' and 'Academic research' (https://dnsniffer.com/terms).",
+        "storage": "UNVERIFIED. No retention or storage right is stated in the ToU (https://dnsniffer.com/terms).",
+        "derived": "UNVERIFIED. No derived-data right is stated; ToU section 4 prohibits 'Data scraping or harvesting' (https://dnsniffer.com/terms).",
+        "display": "UNVERIFIED. No customer-facing display right is stated; section 6 reserves content ownership to the operator (https://dnsniffer.com/terms).",
+        "ai_processing": "UNVERIFIED. No AI/ML clause in the ToU (https://dnsniffer.com/terms).",
+        "export": "UNVERIFIED. Free CSV exports and API retrieval are documented, but redistribution/export rights are not addressed and scraping/harvesting is prohibited (https://dnsniffer.com/terms; https://dnsniffer.com/docs/api).",
+        "attribution": "UNVERIFIED. No attribution term was retrieved (https://dnsniffer.com/terms)."
+      },
+      "cost": "USD 0 for documented anonymous CSV/API/stream access (https://dnsniffer.com/guides/how-to-get-newly-registered-domains; https://dnsniffer.com/docs/api). No paid price list was retrieved; UNVERIFIED.",
+      "limitations": "ToU contains unfilled template placeholders ('[Your Jurisdiction]', '[Arbitration Organization]') and an 'api-terms.txt' marker, which weakens its authority as a finalized agreement (https://dnsniffer.com/terms). Operator-published counts are inconsistent across its own pages (391,115 / 491,676 / 430,874 in different snippets), so exact volumes are UNVERIFIED. 'Newly detected' is not registration evidence; provider may modify or discontinue service at any time (ToU section 8). Operator is identified as a DataChaser.com project (https://dnsniffer.com/terms).",
+      "recommended_priority": false
+    },
+    {
+      "id": "phishtank",
+      "name": "PhishTank (Cisco Talos) verified phish data dump and URL check API",
+      "authority_urls": [
+        "https://phishtank.net/terms.php",
+        "https://www.phishtank.com/faq.php",
+        "https://www.phishtank.com/developer_info.php",
+        "https://www.phishtank.com/api_info.php",
+        "https://www.cisco.com/c/en/us/about/legal/cloud-and-software/end_user_license_agreement.html"
+      ],
+      "discovery_capability": "Known, community-verified phishing URLs, delivered as hourly XML/CSV/JSON dumps (online-valid) or per-URL lookup API. It can supply candidate malicious domains, but it cannot discover unknown brand-lookalike names before they are reported; no brand-string search is documented (https://www.phishtank.com/developer_info.php). Data includes an optional 'target' brand field 'if it's known'.",
+      "coverage": "Global community-reported phishing URLs; coverage is biased toward reported/verified phishes and only online entries appear in the online-valid files (https://www.phishtank.com/developer_info.php). No geographic or TLD coverage guarantee was retrieved.",
+      "frequency": "Downloadable databases updated hourly, on the hour; unlimited ETag HEAD checks with an application key (https://www.phishtank.com/developer_info.php). Per-URL API rate limits are returned in X-Request-Limit-Interval / X-Request-Limit / X-Request-Count headers; over-limit returns HTTP 509 (https://www.phishtank.com/api_info.php).",
+      "free_limits": "Site and data free to everyone; API key obtained by free registration (https://www.phishtank.com/faq.php). Without an application key, database downloads are 'limited to a few downloads per day' and API requests are more limited; numeric limits are published dynamically in response headers (https://www.phishtank.com/developer_info.php; https://www.phishtank.com/api_info.php). Descriptive User-Agent required.",
+      "access": "HTTPS dumps at https://data.phishtank.com/data/online-valid.{xml,csv,json}[.gz|.bz2], keyed form https://data.phishtank.com/data/<app key>/online-valid.json.bz2; check API POST https://checkurl.phishtank.com/checkurl/ (https://www.phishtank.com/developer_info.php; https://www.phishtank.com/api_info.php). No key, registration, download or live request was created.",
+      "rights": {
+        "commercial": "PERMITTED IN ARCHIVED TERMS AND FAQ, CURRENT STATUS UNVERIFIED. Archived terms: 'The Site and the Service ... is provided only for your own personal use. However, the Data ... are available for commercial use without charge'; FAQ asks 'Is it OK to use the API for both commercial and non-commercial uses?' and answers 'Yes, it is OK.' The terms page now points to the Cisco End User License Agreement as the current terms (https://phishtank.net/terms.php; https://www.phishtank.com/faq.php). The Cisco EULA is served as a PDF and could not be rendered by webfetch, so current-terms permission is UNVERIFIED.",
+        "internal_research": "PERMITTED under archived terms/FAQ for Data and API; current Cisco EULA UNVERIFIED (https://phishtank.net/terms.php; https://www.phishtank.com/faq.php).",
+        "storage": "UNVERIFIED as an explicit right. Archived terms grant commercial use of Data and recommend periodically downloading a local copy for lookups, but do not state a retention licence (https://phishtank.net/terms.php; https://www.phishtank.com/api_info.php).",
+        "derived": "CONFLICT/UNVERIFIED. Archived terms prohibit creating derivative works from 'Content' but define 'Data' separately and grant commercial use of Data; no explicit derived-work right for Data is stated (https://phishtank.net/terms.php).",
+        "display": "UNVERIFIED for Data. Archived terms give only a 'limited, revocable, non-sublicensable license to reproduce and display the Content (excluding any software code) solely for your personal and non-commercial use' with notices retained; Data is excluded from that definition (https://phishtank.net/terms.php).",
+        "ai_processing": "UNVERIFIED. No AI/ML clause was found in the archived terms, FAQ or developer pages.",
+        "export": "UNVERIFIED. Archived terms include a general bar on copying/distributing/transferring rights for 'Content' and a CC BY-SA 2.5 notice for the work; the Data-specific grant does not expressly authorize redistribution (https://phishtank.net/terms.php). Current Cisco EULA not retrieved.",
+        "attribution": "ARCHIVED TERMS: Creative Commons Attribution-ShareAlike 2.5, 'We would appreciate a link to our home page https://www.phishtank.com/ if you do use the work, though the link is not required' (https://phishtank.net/terms.php). ShareAlike and applicability to API Data under current Cisco terms are UNVERIFIED."
+      },
+      "cost": "USD 0; free registration for API key (https://www.phishtank.com/faq.php). No purchase or account was made.",
+      "limitations": "Reactive feed: only already-reported and verified phishes; no independent brand ground truth (target is 'if known'), consistent with CP9_2C's finding of no brand ground truth. Current governing terms are a Cisco EULA PDF not retrievable here; archived CC BY-SA 2.5 may impose ShareAlike. Community votes are not proof of maliciousness. No live request was made.",
+      "recommended_priority": false
+    }
+  ],
+  "recommendations": [
+    {
+      "rank": 1,
+      "source_id": "direct_ct_logs",
+      "rationale": "Only reviewed source with an explicit protocol-level no-conditions rule on retrieving and sharing log data (RFC 6962 section 3; Chrome log policy), free unauthenticated read endpoints, daily-updated signed log lists, and documented global coverage of publicly logged certificates. It can enumerate unknown brand-containing names locally, addressing the structural gap that SSLMate CT Search (exact-domain only) cannot close per DIE_16B_HANDOFF.md and CP9_2E/CP9_2F.",
+      "preconditions": "Offline experiment only: implement get-sth/get-entries parsing from RFC 6962 section 4 and Public Suffix List normalization; no live queries, no account, no data acquisition. Before any live or product use, owner must review per-log terms, retention, derived-data and AI rights, which remain UNVERIFIED, and the Chrome log-list AUP.",
+      "citations": [
+        "https://www.rfc-editor.org/rfc/rfc6962.txt",
+        "https://googlechrome.github.io/CertificateTransparency/log_policy.html",
+        "https://googlechrome.github.io/CertificateTransparency/log_lists.html"
+      ]
+    },
+    {
+      "rank": 2,
+      "source_id": "whoisds_nrd_free",
+      "rationale": "Only source with an exact current publisher grant that free NRD files 'may be reused, including for commercial purposes, without a license and without any payment' (https://whoisds.com/newly-registered-domains). Gives bulk, no-account daily names across 1500+ TLDs including ccTLD listings, directly filling the registration-discovery gap that CZDS leaves for ccTLDs. Free files are capped at 70,000 names/day, which is adequate for a bounded offline format/throughput experiment, not a coverage claim.",
+      "preconditions": "Resolve the conflict with site-wide 'NO REDISTRIBUTION' (https://whoisds.com/terms-of-use) in writing before exporting or publishing derived data; AI-processing, display and storage rights remain UNVERIFIED. No paid subscription, API key or download was authorized or used.",
+      "citations": [
+        "https://whoisds.com/newly-registered-domains",
+        "https://whoisds.com/terms-of-use",
+        "https://whoisds.com/api-documentation"
+      ]
+    },
+    {
+      "rank": 3,
+      "source_id": "common_crawl",
+      "rationale": "Strongest explicit research-purpose permission (research and analysis at no cost for researchers, companies and individuals; https://commoncrawl.org/faq) plus fully documented bulk URL Index schema with url_host_registered_domain, free Parquet files and monthly cadence. Useful for a bounded offline discovery-format and host-extraction experiment, and for content evidence that CT/NRD cannot provide; it does not replace registration or certificate discovery.",
+      "preconditions": "Treat third-party page rights as unresolved: ToU section 3 requires respecting copyrights and section 9(ii) imposes indemnification for AI-system use (https://commoncrawl.org/terms-of-use). No AWS account, Athena spend, crawl download or live CDX query is authorized under this $0 budget.",
+      "citations": [
+        "https://commoncrawl.org/terms-of-use",
+        "https://commoncrawl.org/faq",
+        "https://commoncrawl.org/url-index",
+        "https://registry.opendata.aws/commoncrawl"
+      ]
+    }
+  ],
+  "caveats": [
+    "No dataset was downloaded, no account or API key was created, no provider was contacted, no purchase was made, and no live discovery query was issued. All statements are from public documentation retrieved with websearch/webfetch on 2026-12-01.",
+    "Public accessibility does not establish commercial permission. Availability of an API key is not acquisition authorization. UNVERIFIED means the authoritative terms could not be retrieved or were contradictory; permission must not be inferred from silence.",
+    "No seventh source was added. Existing research already covers the principal discovery categories and no genuinely free candidate was found that supplies a missing capability with clearer rights. Rapid7 Sonar was checked and rejected: its official page states access is provided through a commercial data licensing agreement with pricing determined by use case (https://sonardata.rapid7.com/about).",
+    "Repository constraints remain in force: PhreshPhish v1.0.1 is CC BY 4.0 research-only, OpenPhish prohibits commercial use, SSLMate CT Search cannot discover unknown domains, crt.sh has no published terms, CZDS is per-TLD approval, and Farsight DNSDB / WhoisXMLAPI / DomainTools terms restrict product and AI use (DIE_16B_HANDOFF.md; CP9_2D/CP9_2E/CP9_2F).",
+    "The ICANN CZDS Terms and Conditions PDF and the Cisco EULA PDF could not be rendered by webfetch; their full clauses are UNVERIFIED. ICANN SSAC SAC-097 and individual registry policies were used only as official secondary evidence of 'lawful purposes' and redistribution limits.",
+    "DNSniffer's Terms of Service contain unfilled placeholders and its own published volume figures conflict across pages; treat its rights and counts as UNVERIFIED until the operator supplies a finalized agreement.",
+    "CT's 'no conditions' requirement is a protocol/operator obligation, not a copyright grant; WhoisDS free-list reuse grant conflicts with site-wide redistribution terms; Common Crawl's limited license and AI indemnity do not amount to a product-use or AI-training permission.",
+    "G3-B NOT PASSED, G3-C NOT PASSED, G4 NOT PASSED, DIE-06 promotion DEFERRED; nothing here authorizes threshold tuning, live provider intelligence, quota consumption, or production integration. Candidate entities from any source must still pass ownership/allowlist/emission gates.",
+    "This matrix is documentation-based evidence for an owner decision, not legal advice. Rights labels are evidence classifications, not legal conclusions."
+  ]
+}

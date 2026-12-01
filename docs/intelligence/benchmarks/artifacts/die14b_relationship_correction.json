@@ -1,0 +1,966 @@
+{
+  "artifact": "die14b_relationship_correction",
+  "baseline_commit": "60efa37f53bf2358b805ee571f39cb2040d7bb39",
+  "blockers": [],
+  "checks": {
+    "A_core_regression": {
+      "blockers": [],
+      "junit_file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14-core-38234a86a618.xml",
+      "returncode": 0,
+      "status": "PASS",
+      "summary_line": "6 passed in 0.04s",
+      "tests_discovered": 6,
+      "tests_passed": 6
+    },
+    "A_provenance_regression": {
+      "adapters_sha256": "c386178531784e5ab3c0946850bc896438df741af43210da055a0555d941817a",
+      "blockers": [],
+      "command": [
+        "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "--junitxml=<tmp>",
+        "tests/test_die13_closure.py"
+      ],
+      "junit_file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die13-provenance-38234a86a618.xml",
+      "provenance_matrix": {
+        "CT:controlled": "DIRECT_OBSERVATION",
+        "PTR": "DIRECT_OBSERVATION",
+        "RDAP:arin": "DIRECT_OBSERVATION",
+        "System DNS": "DIRECT_OBSERVATION",
+        "VirusTotal": "PROVIDER_REPORTED",
+        "fixture:controlled": "FIXTURE",
+        "local-inspection": "DIRECT_OBSERVATION",
+        "unknown": "LEGACY_UNKNOWN"
+      },
+      "returncode": 0,
+      "status": "PASS",
+      "summary_line": "12 passed in 0.06s",
+      "test_sha256": "39ae155838eed66fa7ec343e204a9872061beaa3e5a2b95b6663c4e12b1dc9f8",
+      "tests_discovered": 12,
+      "tests_passed": 12
+    },
+    "B_relationship_closure": {
+      "blockers": [],
+      "checks": [
+        {
+          "evidence": "{\"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"count\": 2, \"versions\": [2, 1]}], \"clu",
+          "name": "distinct_shared_relationship_investigation",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"count\": 2, \"versions\": [2, 1]}], \"clu",
+          "name": "related_entity_display",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"relationship_edges\": 11, \"relationship_evidence\": 20, \"relationship_clusters\": 1, \"cluster_versions\": 2}",
+          "name": "evidence_references",
+          "result": "PASS"
+        },
+        {
+          "evidence": "[{\"relationship_id\": null, \"edge_id\": \"decbf80b-6f66-5bfa-b6e5-8250725f9db4\", \"source_entity\": \"cobalt-login.com\", \"target_entity\": \"as64500\", \"relationship_type\": \"ROUTED_VIA_ASN\", \"strength\": \"contextual_association\", \"relationship_level\": null, \"status\": null, \"direction\": \"DIRECTED\", \"provenance\": null, \"first_observed_at\": null, \"last_observed_at\": \"2026-12-01T03:39:21.145230+00:00\", \"valid_from\": null, \"valid_to\": null, \"supporting_observation_ids\": [], \"correlation_group\": [], \"contradictions\": [], \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"",
+          "name": "shared_infrastructure_safeguards",
+          "result": "PASS"
+        },
+        {
+          "evidence": "[{\"source_entity\": \"acmecorp-login.com\", \"target_entity\": \"as64500\", \"relationship_type\": \"ROUTED_VIA_ASN\", \"strength\": \"CONTEXTUAL_ASSOCIATION\", \"explanation\": \"ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.\", \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"NO_THREAT_VERDICT_INHERITANCE\", \"SHADOW_EXPERIMENTAL\", \"SHARED_RESOURCE_NO_COMMON_CONTROL\", \"TENANT_LOCAL_FREQUENCY_ONLY\"]},",
+          "name": "cdn_hard_negative",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"persisted\": {\"relationship_edges\": 11, \"relationship_evidence\": 20, \"relationship_clusters\": 1, \"cluster_versions\": 2}, \"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"count\": 2, \"versions\": [2, 1]}], \"cluster_detail_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"stable_cluster_ids\": ",
+          "name": "historical_cluster_update",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"persisted\": {\"relationship_edges\": 11, \"relationship_evidence\": 20, \"relationship_clusters\": 1, \"cluster_versions\": 2}, \"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void",
+          "name": "stable_identity_version",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"edge\": [{\"relationship_id\": null, \"edge_id\": \"decbf80b-6f66-5bfa-b6e5-8250725f9db4\", \"source_entity\": \"cobalt-login.com\", \"target_entity\": \"as64500\", \"relationship_type\": \"ROUTED_VIA_ASN\", \"strength\": \"contextual_association\", \"relationship_level\": null, \"status\": null, \"direction\": \"DIRECTED\", \"provenance\": null, \"first_observed_at\": null, \"last_observed_at\": \"2026-12-01T03:39:21.145230+00:00\", \"valid_from\": null, \"valid_to\": null, \"supporting_observation_ids\": [], \"correlation_group\": [], \"contradictions\": [], \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"NO_THREAT_VERDICT_INHERITANCE\", \"SHADOW_EXPERIMENTAL\", \"SHARED_RESOURCE_NO_COMMON_CONTROL\", \"TENANT_LOCAL_FREQUENCY_ONLY\"], \"explanation\": \"ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association",
+          "name": "relationship_explanation",
+          "result": "PASS"
+        }
+      ],
+      "database_identity": {
+        "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+        "database": "proteus",
+        "host": "127.0.0.1",
+        "marker": "die07b-disposable-marker",
+        "marker_environment": "disposable-test",
+        "neon": false,
+        "port": 55434,
+        "server_address": "127.0.0.1/32",
+        "verified_role": "proteus_owner"
+      },
+      "denominators": {
+        "controlled_local_websites": 5,
+        "pass": 8,
+        "relationship_assertions": 8,
+        "scans": 2,
+        "total": 8,
+        "unavailable": 0
+      },
+      "evidence": {
+        "ai_configuration": {
+          "credential_status": 200,
+          "live_provider_requests": 0,
+          "mode": "BYOK",
+          "provider": "gemini",
+          "settings_status": 200
+        },
+        "ai_operations": {
+          "blocked_external_urls": 0,
+          "claims": 1,
+          "derived_associations": 3,
+          "error_detail": "",
+          "in_scope": true,
+          "live_provider_requests": 0,
+          "operation": "relationship_explanation",
+          "provider_fixture_calls": 1,
+          "relationship_sections": 0,
+          "sections": [
+            "derived_associations"
+          ],
+          "status": 200,
+          "summary": "Controlled fixture relationship explanation from server evidence.",
+          "unsupported_claims": 0
+        },
+        "browser": {
+          "api_event_count": 0,
+          "browser_e2e": "not_required_for_closure",
+          "foreign_dto_present": false,
+          "foreign_graph_status": 200,
+          "foreign_results_status": 404
+        },
+        "in_process_relationship": {
+          "associations": [
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "acmecorp-login.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
+              "source_entity": "unrelated-cdn-tenant.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "https://cdn-tenant.example/inert"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
+              "source_entity": "cobalt-login.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "javascript:void(0)"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "acmecorp-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
+              "source_entity": "acmecorp-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "javascript:void(0)"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "cobalt-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
+              "source_entity": "cobalt-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "javascript:void(0)"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "unrelated-cdn-tenant.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
+              "source_entity": "acmecorp-login.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "https://controlled.example/v2-login"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "cobalt-login.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            }
+          ],
+          "available": true,
+          "edges_observed": 10,
+          "excluded_evidence": []
+        },
+        "investigation": {
+          "canonical_identity_families": [
+            "acmecorp",
+            "cobalt",
+            "unrelated-cdn-tenant"
+          ],
+          "dns_fixture_sha256": [
+            "ab38ec60e675f5069f9dc7969c34e73e495f96824aff9e6b9f7a634fda0232df",
+            "2e749342534e4f663e6884d8b6de701d8f5b45fcc19dc81f1fe3c35d5e5c9c28"
+          ],
+          "durable_observations": 4,
+          "findings": 2,
+          "inert_form_present": true,
+          "observed_provenance": [
+            "DIRECT_OBSERVATION"
+          ],
+          "scan_ids": [
+            "c708d0a8-1a01-42a3-98b5-e3e382adbb1b",
+            "272c03a9-99b0-4fc8-b77e-305bb147204f"
+          ],
+          "shared_favicon_sha256": "e151444a9d4068b416ebe813007fe64bc9dbca97f0a0323e720a02d1fc80e2c1",
+          "timestamped_collections": 4
+        },
+        "persisted_relationship_rows": {
+          "cluster_versions": 2,
+          "relationship_clusters": 1,
+          "relationship_edges": 11,
+          "relationship_evidence": 20
+        },
+        "relationship_intelligence": {
+          "ai_operations": {},
+          "cluster_detail_id": "9640f673-8d13-511a-9840-373bf54baa0c",
+          "cluster_items": 0,
+          "cluster_version_items": 2,
+          "cluster_version_pages": [
+            {
+              "cluster_id": "9640f673-8d13-511a-9840-373bf54baa0c",
+              "count": 2,
+              "versions": [
+                2,
+                1
+              ]
+            }
+          ],
+          "edge_count": 0,
+          "engine_stable_cluster_ids": [
+            "clu-3bc5326e94cfd5d59ec47c23",
+            "clu-9555571f0cb512aef7fb2ea9"
+          ],
+          "entity_items": 3,
+          "envelope_count": 11,
+          "evidence_rows": 0,
+          "graph_items": 11,
+          "graph_node_sample": [
+            "acmecorp-login.com",
+            "acmecorp-support.com",
+            "as64500",
+            "cobalt-login.com",
+            "cobalt-support.com",
+            "https://cdn-tenant.example/inert",
+            "https://controlled.example/v2-login",
+            "javascript:void(0)",
+            "unrelated-cdn-tenant.com"
+          ],
+          "graph_nodes": 9,
+          "http_readback_compatibility_shim": false,
+          "readback_status": {
+            "clusters": 200,
+            "detail": 200,
+            "entity": 200,
+            "graph": 200,
+            "versions": 200
+          },
+          "scan_associations": {
+            "algorithm_version": "die11-relationships-v1",
+            "associations": [],
+            "edges_observed": 0,
+            "enforcement": "SHADOW_EXPERIMENTAL",
+            "excluded_evidence": [],
+            "persistence": "stored"
+          },
+          "schema_widened_in_production": true,
+          "stable_cluster_ids": [
+            "9640f673-8d13-511a-9840-373bf54baa0c"
+          ]
+        },
+        "relationship_waves": {
+          "clusters_v1": [
+            {
+              "algorithm_version": "die11-relationships-v1",
+              "category": "behavioral",
+              "cluster_id": "clu-3bc5326e94cfd5d59ec47c23",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
+              "edges": [
+                "rel-1b94081bcdc37e1883ae0340"
+              ],
+              "lineage": [],
+              "members": [
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|https://cdn-tenant.example/inert|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|unrelated-cdn-tenant.com|"
+              ],
+              "previous_version": null,
+              "status": "PROVISIONAL",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-11-30T03:39:21.145209+00:00",
+              "version": 1
+            },
+            {
+              "algorithm_version": "die11-relationships-v1",
+              "category": "behavioral",
+              "cluster_id": "clu-9555571f0cb512aef7fb2ea9",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
+              "edges": [
+                "rel-386bd4d00e9c7a7d72bd4a12",
+                "rel-8a84a4c13a9097999b8ab666",
+                "rel-918b6ec872fb7c16dd2d63e2",
+                "rel-a39fb86c1050562aa992a8cf"
+              ],
+              "lineage": [],
+              "members": [
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|javascript:void(0)|"
+              ],
+              "previous_version": null,
+              "status": "PROVISIONAL",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-11-30T03:39:21.145209+00:00",
+              "version": 1
+            }
+          ],
+          "clusters_v2": [
+            {
+              "algorithm_version": "die11-relationships-v1",
+              "category": "behavioral",
+              "cluster_id": "clu-3bc5326e94cfd5d59ec47c23",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
+              "edges": [
+                "rel-1b94081bcdc37e1883ae0340"
+              ],
+              "lineage": [],
+              "members": [
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|https://cdn-tenant.example/inert|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|unrelated-cdn-tenant.com|"
+              ],
+              "previous_version": null,
+              "status": "PROVISIONAL",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-12-01T03:39:21.145230+00:00",
+              "version": 1
+            },
+            {
+              "algorithm_version": "die11-relationships-v1",
+              "category": "behavioral",
+              "cluster_id": "clu-9555571f0cb512aef7fb2ea9",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
+              "edges": [
+                "rel-386bd4d00e9c7a7d72bd4a12",
+                "rel-8a84a4c13a9097999b8ab666",
+                "rel-918b6ec872fb7c16dd2d63e2"
+              ],
+              "lineage": [
+                "clu-9555571f0cb512aef7fb2ea9@1:MEMBERSHIP_CHANGED"
+              ],
+              "members": [
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|javascript:void(0)|"
+              ],
+              "previous_version": 1,
+              "status": "PROVISIONAL",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-12-01T03:39:21.145230+00:00",
+              "version": 2
+            },
+            {
+              "algorithm_version": "die11-relationships-v1",
+              "category": "behavioral",
+              "cluster_id": "clu-c9d36376092b17cf363d5156",
+              "created_at": "2026-12-01T03:39:21.145230+00:00",
+              "edges": [
+                "rel-c83c8a2142bc9e6d5c2b620f"
+              ],
+              "lineage": [],
+              "members": [
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|https://controlled.example/v2-login|"
+              ],
+              "previous_version": null,
+              "status": "PROVISIONAL",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-12-01T03:39:21.145230+00:00",
+              "version": 1
+            }
+          ],
+          "destinations": {
+            "v1": "javascript:void(0)",
+            "v2": "https://controlled.example/v2-login"
+          },
+          "outcomes": [
+            {
+              "available": true,
+              "clusters": {
+                "clusters": 1,
+                "idempotent": 0,
+                "versions": 1
+              },
+              "edge_digests": [
+                "8728d0ab2ac4f9e03ca305441febbc2404c34cbefdeb31390572644bb269626f",
+                "b94f98cbccad26cec777aaf986a01ced911c16229ee49897c60acc585bbe9407",
+                "0b0eb97a65e7f1a978189546463f1b6c17861bb2de0d4daa0380e51e40064ae9",
+                "2c9da9eb2b25a3d799d4a863d96c30d089705299b254ae7ea9b06a20dfcbc5e0",
+                "20830b956ac50f378b43e18605ebca7766ece87547666e205d284eb70fc125f9",
+                "a5fdf89c87a1c7c1c4a76f02e9a5cf284394f4598771519d16efbc3ee03761a0",
+                "14fc02ee72e3554967b74ed0071dac2c099be892b139907e0f8a5df7e3694c8c",
+                "c69bec03a85e83375212236874fcc8204a4a922dca2918cbd40b74db0aff7bba",
+                "a70eb8e959d3c70aff311074eb53e4ae68dc34013fdf67276807e0c7b69e9f3e",
+                "decbf80b6f665bfaf6e58250725f9db4d0f8308e05193a52e9b02ea9b944304d"
+              ],
+              "edges_observed": 10
+            },
+            {
+              "available": true,
+              "clusters": {
+                "clusters": 1,
+                "idempotent": 0,
+                "versions": 1
+              },
+              "edge_digests": [
+                "8728d0ab2ac4f9e03ca305441febbc2404c34cbefdeb31390572644bb269626f",
+                "b94f98cbccad26cec777aaf986a01ced911c16229ee49897c60acc585bbe9407",
+                "0b0eb97a65e7f1a978189546463f1b6c17861bb2de0d4daa0380e51e40064ae9",
+                "2c9da9eb2b25a3d799d4a863d96c30d089705299b254ae7ea9b06a20dfcbc5e0",
+                "20830b956ac50f378b43e18605ebca7766ece87547666e205d284eb70fc125f9",
+                "a5fdf89c87a1c7c1c4a76f02e9a5cf284394f4598771519d16efbc3ee03761a0",
+                "14fc02ee72e3554967b74ed0071dac2c099be892b139907e0f8a5df7e3694c8c",
+                "a70eb8e959d3c70aff311074eb53e4ae68dc34013fdf67276807e0c7b69e9f3e",
+                "0d8e9b89269838044b4126be0a73c6892191c4cd75a8b04da726acdbb8cf9306",
+                "decbf80b6f665bfaf6e58250725f9db4d0f8308e05193a52e9b02ea9b944304d"
+              ],
+              "edges_observed": 10
+            }
+          ],
+          "scan_ids": [
+            "c708d0a8-1a01-42a3-98b5-e3e382adbb1b",
+            "272c03a9-99b0-4fc8-b77e-305bb147204f"
+          ],
+          "stable_cluster_ids": [
+            "clu-3bc5326e94cfd5d59ec47c23",
+            "clu-9555571f0cb512aef7fb2ea9"
+          ],
+          "timestamps": [
+            "2026-11-30T03:39:21.145209+00:00",
+            "2026-12-01T03:39:21.145230+00:00"
+          ]
+        },
+        "restart": {
+          "application_restart": "covered_in_track_C",
+          "findings_stable": true,
+          "graph_re_read_status": 200,
+          "scan_id_stable": true
+        }
+      },
+      "network_policy": {
+        "controlled_fixtures_only": true,
+        "deployment": false,
+        "external_browser_responses_observed": 0,
+        "live_provider_requests": 0,
+        "mocked_fetch": false,
+        "neon": false
+      },
+      "prior_unavailable_steps": [
+        "distinct_shared_relationship_investigation",
+        "related_entity_display",
+        "relationship_explanation",
+        "evidence_references",
+        "shared_infrastructure_safeguards",
+        "cdn_hard_negative",
+        "historical_cluster_update",
+        "stable_identity_version"
+      ],
+      "status": "PASS"
+    },
+    "C_monitoring_closure": {
+      "blockers": [],
+      "checks": [
+        {
+          "evidence": "{\"created\": true, \"job_ids\": [\"mj-19a92d9dd04239b2462b\"], \"durable_rows\": [[\"COMPLETED\", 1, \"monitoring-worker\"], [\"SCHEDULED\", 0, null]], \"statuses\": [\"COMPLETED\"]}",
+          "name": "real_job_claiming",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"first\": {\"tenant_id\": \"b58fd6d4-3652-4080-b426-136da3262256\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": true, \"reason\": \"RESERVED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"replay\": {\"tenant_id\": \"b58fd6d4-3652-4080-b426-136da3262256\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": true, \"reason\": \"RESERVED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"over_limit\": {\"tenant_id\": \"b58fd6d4-3652-4080-b426-136da3262256\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": false, \"reason\": \"BUDGET_EXHAUSTED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"durable_units\": 1}",
+          "name": "quota_reservation",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"executed\": true, \"reason\": \"monitoring_executed\", \"scan_id\": \"2f663842-1cbf-4984-bd79-4b769b234e83\", \"job_id\": null, \"alerts\": [], \"worker_alert_occurrences\": 1, \"observed_evidence\": 1, \"dns_fixture_sha256\": \"5dae7f91cf89e0ac178f8bc1d95f0d0868c6610335f8f06f06b5d3841c1372ae\"}",
+          "name": "investigation_execution",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"first_state\": \"NEW\", \"replay_state\": \"UNCHANGED\", \"replay_duplicate\": true, \"condition_rows\": [[\"a164950f3b5c495afba19dc19dcbbe56ad787bdac99a4993b3bd438a7182a87d\", \"ACTIVE\"], [\"aad24df412d466b468bf1c54cd91cb3dae56bff01513c26f5410a17204f8b601\", \"ACTIVE\"]], \"occurrence_rows\": [[\"fb50436638c7ff6236d9e02e93cfa07405f4c7fb933939aeec03a56bc575fc41\", \"NEW\"], [\"83193cabce6c0bb2789c29ec71f230dfe17ef3a2b8e6e8b6bebaac6eaf4eee09\", \"NEW\"]]}",
+          "name": "durable_alert_generation",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"status\": 200, \"count\": 2, \"sample\": [\"fb504366-38c7-5f62-b6d9-e02e93cfa074\", \"83193cab-ce6c-5bb2-b89c-29ec71f230df\"]}",
+          "name": "authenticated_inbox_retrieval",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"alert_id\": \"fb504366-38c7-5f62-b6d9-e02e93cfa074\", \"status\": 200, \"body\": \"{\\\"alert_id\\\":\\\"fb504366-38c7-5f62-b6d9-e02e93cfa074\\\",\\\"acknowledged\\\":true,\\\"acknowledged_by\\\":\\\"12975c92-629f-48f0-909a-29b515762a87\\\",\\\"acknowledged_at\\\":\\\"2026-12-01T03:39:24.506966+00:00\\\",\\\"available\\\":true,\\\"reason\\\":\\\"alert_acknowledged\\\"}\", \"durable\": [[\"ACKNOWLEDGED\", \"2026-12-01 03:39:24.500043+00:00\", null], [\"NEW\", null, null]]}",
+          "name": "acknowledgement_distinct_from_resolution",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"unavailable_evidence_returns_none\": true, \"missing_evidence_refs_returns_none\": true}",
+          "name": "failure_without_resolution",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"status\": 200, \"count\": 2, \"ids_stable\": true}",
+          "name": "restart_recovery",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"fence_job_created\": true, \"stale_heartbeat_accepted\": false, \"expired_rows\": 1, \"recovered\": 1, \"reclaim_token\": \"1\", \"stale_complete_accepted\": false}",
+          "name": "fencing_across_committed_effects",
+          "result": "PASS"
+        },
+        {
+          "evidence": "{\"materialize_inserted\": 0, \"materialize_skipped\": 1, \"alert_replay_state\": \"UNCHANGED\", \"condition_rows\": 2, \"occurrence_rows\": 2, \"quota_replay_used\": 1, \"quota_replay_reason\": \"RESERVED\", \"store_quota_replay_idempotent\": true, \"stale_replay_status\": \"FENCED\", \"investigation_replays\": 0, \"evidence_replay_inserted\": 0}",
+          "name": "idempotency_across_committed_effects",
+          "result": "PASS"
+        }
+      ],
+      "denominators": {
+        "pass": 10,
+        "total": 10,
+        "unavailable": 0
+      },
+      "evidence": {
+        "ack": {
+          "alert_id": "fb504366-38c7-5f62-b6d9-e02e93cfa074",
+          "body": "{\"alert_id\":\"fb504366-38c7-5f62-b6d9-e02e93cfa074\",\"acknowledged\":true,\"acknowledged_by\":\"12975c92-629f-48f0-909a-29b515762a87\",\"acknowledged_at\":\"2026-12-01T03:39:24.506966+00:00\",\"available\":true,\"reason\":\"alert_acknowledged\"}",
+          "durable": [
+            [
+              "ACKNOWLEDGED",
+              "2026-12-01 03:39:24.500043+00:00",
+              null
+            ],
+            [
+              "NEW",
+              null,
+              null
+            ]
+          ],
+          "status": 200
+        },
+        "actor_user_id": "12975c92",
+        "alerts": {
+          "condition_rows": [
+            [
+              "a164950f3b5c495afba19dc19dcbbe56ad787bdac99a4993b3bd438a7182a87d",
+              "ACTIVE"
+            ],
+            [
+              "aad24df412d466b468bf1c54cd91cb3dae56bff01513c26f5410a17204f8b601",
+              "ACTIVE"
+            ]
+          ],
+          "first_state": "NEW",
+          "occurrence_rows": [
+            [
+              "fb50436638c7ff6236d9e02e93cfa07405f4c7fb933939aeec03a56bc575fc41",
+              "NEW"
+            ],
+            [
+              "83193cabce6c0bb2789c29ec71f230dfe17ef3a2b8e6e8b6bebaac6eaf4eee09",
+              "NEW"
+            ]
+          ],
+          "replay_duplicate": true,
+          "replay_state": "UNCHANGED"
+        },
+        "controlled_entity": "acmecorp-login.com",
+        "database_identity": {
+          "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+          "database": "proteus",
+          "host": "127.0.0.1",
+          "marker": "die07b-disposable-marker",
+          "marker_environment": "disposable-test",
+          "neon": false,
+          "port": 55434,
+          "server_address": "127.0.0.1/32",
+          "verified_role": "proteus_owner"
+        },
+        "database_mode": "B",
+        "dns_fixture_sha256": "5dae7f91cf89e0ac178f8bc1d95f0d0868c6610335f8f06f06b5d3841c1372ae",
+        "fencing": {
+          "expired_rows": 1,
+          "fence_job_created": true,
+          "reclaim_token": "1",
+          "recovered": 1,
+          "stale_complete_accepted": false,
+          "stale_heartbeat_accepted": false
+        },
+        "idempotency": {
+          "alert_replay_state": "UNCHANGED",
+          "condition_rows": 2,
+          "evidence_replay_inserted": 0,
+          "investigation_replays": 0,
+          "materialize_inserted": 0,
+          "materialize_skipped": 1,
+          "occurrence_rows": 2,
+          "quota_replay_reason": "RESERVED",
+          "quota_replay_used": 1,
+          "stale_replay_status": "FENCED",
+          "store_quota_replay_idempotent": true
+        },
+        "inbox": {
+          "count": 2,
+          "sample": [
+            "fb504366-38c7-5f62-b6d9-e02e93cfa074",
+            "83193cab-ce6c-5bb2-b89c-29ec71f230df"
+          ],
+          "status": 200
+        },
+        "investigation": {
+          "alerts": [],
+          "dns_fixture_sha256": "5dae7f91cf89e0ac178f8bc1d95f0d0868c6610335f8f06f06b5d3841c1372ae",
+          "executed": true,
+          "job_id": null,
+          "observed_evidence": 1,
+          "reason": "monitoring_executed",
+          "scan_id": "2f663842-1cbf-4984-bd79-4b769b234e83",
+          "worker_alert_occurrences": 1
+        },
+        "job_claim": {
+          "created": true,
+          "durable_rows": [
+            [
+              "COMPLETED",
+              1,
+              "monitoring-worker"
+            ],
+            [
+              "SCHEDULED",
+              0,
+              null
+            ]
+          ],
+          "job_ids": [
+            "mj-19a92d9dd04239b2462b"
+          ],
+          "statuses": [
+            "COMPLETED"
+          ]
+        },
+        "owner_org": "b58fd6d4-3652-4080-b426-136da3262256",
+        "quota": {
+          "durable_units": 1,
+          "first": {
+            "allowed": true,
+            "category": "operational",
+            "kind": "SCHEDULED_DAY",
+            "limit": 3,
+            "reason": "RESERVED",
+            "remaining": 2,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          },
+          "over_limit": {
+            "allowed": false,
+            "category": "operational",
+            "kind": "SCHEDULED_DAY",
+            "limit": 3,
+            "reason": "BUDGET_EXHAUSTED",
+            "remaining": 2,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          },
+          "replay": {
+            "allowed": true,
+            "category": "operational",
+            "kind": "SCHEDULED_DAY",
+            "limit": 3,
+            "reason": "RESERVED",
+            "remaining": 2,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          }
+        },
+        "resolution": {
+          "missing_evidence_refs_returns_none": true,
+          "unavailable_evidence_returns_none": true
+        },
+        "restart": {
+          "count": 2,
+          "ids_stable": true,
+          "status": 200
+        },
+        "schedule_id": "91569776-6ba0-5893-b163-bf857c88db87",
+        "scheduler_quota_decisions": [
+          {
+            "allowed": true,
+            "category": "operational",
+            "kind": "SCHEDULED_DAY",
+            "limit": 3,
+            "reason": "RESERVED",
+            "remaining": 2,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          },
+          {
+            "allowed": true,
+            "category": "operational",
+            "kind": "CONCURRENCY",
+            "limit": 4,
+            "reason": "RESERVED",
+            "remaining": 3,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          },
+          {
+            "allowed": true,
+            "category": "operational",
+            "kind": "SCHEDULED_DAY",
+            "limit": 3,
+            "reason": "RESERVED",
+            "remaining": 2,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          },
+          {
+            "allowed": true,
+            "category": "operational",
+            "kind": "SCHEDULED_DAY",
+            "limit": 3,
+            "reason": "RESERVED",
+            "remaining": 2,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          },
+          {
+            "allowed": false,
+            "category": "operational",
+            "kind": "SCHEDULED_DAY",
+            "limit": 3,
+            "reason": "BUDGET_EXHAUSTED",
+            "remaining": 2,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          },
+          {
+            "allowed": true,
+            "category": "operational",
+            "kind": "CONCURRENCY",
+            "limit": 4,
+            "reason": "RESERVED",
+            "remaining": 3,
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
+            "used": 1
+          }
+        ],
+        "scheduler_run": {
+          "categories": [
+            "operational"
+          ],
+          "created_jobs": [
+            "mj-19a92d9dd04239b2462b"
+          ],
+          "enabled": true,
+          "occurrences": 1,
+          "statuses": [
+            "COMPLETED"
+          ]
+        },
+        "tenant": "b58fd6d4-3652-4080-b426-136da3262256",
+        "watchlist_id": "36281d3d-0acf-5996-89e6-3c75093fc861"
+      },
+      "network_policy": {
+        "deployment": false,
+        "live_provider_requests": 0,
+        "neon": false,
+        "public_scheduler_execution_endpoint_added": false
+      },
+      "status": "PASS"
+    }
+  },
+  "denominators": {
+    "core_regression_tests": 6,
+    "core_regression_tests_passed": 6,
+    "monitoring_assertions": 10,
+    "monitoring_pass": 10,
+    "monitoring_unavailable": 0,
+    "previously_unavailable": 4,
+    "previously_unavailable_resolved": 4,
+    "provenance_tests": 12,
+    "provenance_tests_passed": 12,
+    "relationship_assertions": 8,
+    "relationship_pass": 8,
+    "relationship_unavailable": 0
+  },
+  "environment": {
+    "database": {
+      "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+      "database": "proteus",
+      "host": "127.0.0.1",
+      "marker": "die07b-disposable-marker",
+      "marker_environment": "disposable-test",
+      "neon": false,
+      "port": 55434,
+      "server_address": "127.0.0.1/32",
+      "verified_role": "proteus_owner"
+    },
+    "database_mode": "B",
+    "python": "3.14.7",
+    "python_executable": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
+    "pythondontwritebytecode": "1"
+  },
+  "generated_at": "2026-12-01T03:39:26.301368+00:00",
+  "hashes": {
+    "baseline_artifact": "58cf976fde138f05c63634949d56d37a76cd96be7497db449a16e070bf056676",
+    "harness": "747131fd2ffc97c0f3e1fdbd9f418efb3bd01810d5f660723d5f28563571f669",
+    "owned_files": {
+      "scripts/eval/die14_closure.py": "747131fd2ffc97c0f3e1fdbd9f418efb3bd01810d5f660723d5f28563571f669",
+      "tests/test_die14_closure.py": "29bedbc640c679a84cd64bb4159bc1fc32a8081e075a2f009cc0851a44c6e06d"
+    },
+    "prior_artifacts_read": {
+      "die12_die11_closure.json": "340a115f4c4eabbcc20b61a4418c551ed2ed1a4aa84828c69dfddfb6605adbde",
+      "die13_browser_e2e.json": "ebff86e21dcea883f8857308a08c8b1f0794691a987c9de9068ebc1b6af85755",
+      "die13_closure.json": "58cf976fde138f05c63634949d56d37a76cd96be7497db449a16e070bf056676",
+      "die13_controlled_evaluation.json": "bdc2b2430b7b40ae60dd6880dabd1b49b7d7e3b5d1ad24752b5e45edefb80b6b"
+    }
+  },
+  "label": "SYNTHETIC_CONTROLLED",
+  "prior_baseline_sha256_prefix": "73c46d48",
+  "resolution_of": {
+    "die13_unavailable": [
+      "related_entity_display",
+      "historical_cluster_update",
+      "stable_identity_version",
+      "investigation_execution"
+    ],
+    "die14_test_only_shim": "RelationshipEdgeRecord.source_entity/target_entity now accept str | dict | RelationshipEntityRef | None in the shipped schema; the sitecustomize widening shim was removed from this harness."
+  },
+  "run_id": "38234a86a618",
+  "schema_version": "die14b-relationship-correction-v1",
+  "scope": {
+    "changed_owned_files": [
+      "core/schemas.py",
+      "frontend/src/types/proteus-api.ts",
+      "scripts/eval/die14_closure.py",
+      "tests/test_die14_closure.py",
+      "docs/intelligence/benchmarks/artifacts/die14b_relationship_correction.json"
+    ],
+    "commit_or_push": false,
+    "historical_artifacts_rewritten": false,
+    "no_deployment": true,
+    "no_live_provider": true,
+    "no_neon": true,
+    "not_proved": [
+      "production deployment",
+      "live provider requests",
+      "empirical precision/recall",
+      "independent threat labels"
+    ],
+    "production_code_changed": 2,
+    "public_scheduler_execution_endpoint_added": false,
+    "purpose": "DIE-14B production schema correction and closure re-run on baseline 60efa37f"
+  },
+  "started_at": "2026-12-01T03:39:14.376342+00:00",
+  "status": "COMPLETE"
+}

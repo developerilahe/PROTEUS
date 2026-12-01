@@ -133,6 +133,15 @@ def test_api_quota_denial_contract(client, monkeypatch, path, payload):
     usage = client.portal.call(ledger)
     email = client.portal.call(f._su_scalar, "SELECT email FROM users WHERE id=:u", {"u": usage.user_id})
     csrf, _ = _login(client, email)
+    monkeypatch.setenv("PROTEUS_ORG_AI_MANAGED_ENABLED", "true")
+    enabled = client.patch(
+        f"/api/organizations/{usage.organization_id}/ai/settings",
+        json={"mode": "MANAGED", "provider": "gemini",
+              "model": "gemini-4-hydrogen",
+              "external_ai_authorized": True, "version": 0},
+        headers=_headers(csrf, str(usage.organization_id)),
+    )
+    assert enabled.status_code == 200, enabled.text
     client.portal.call(limits, usage, 0, 1000, 25)
     calls = []
     monkeypatch.setenv("GEMINI_API_KEY", "test")

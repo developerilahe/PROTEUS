@@ -1,0 +1,43 @@
+{
+  "artifact": "die16a_remaining_blockers",
+  "baseline_sha": "1a851a152ec63d70e4965c42485d195593ca7db9",
+  "blockers": [
+    {
+      "id": "BLK-G3B", "severity": "HIGH", "capability": "source rights and authorization",
+      "evidence": "Roadmap and gap register preserve G3-B NOT PASSED",
+      "prevents": "commercial acceptance", "required": "independent source-rights verification and separate authorization", "checkpoint": "DIE-16B"
+    },
+    {
+      "id": "BLK-G3C", "severity": "HIGH", "capability": "independently labelled incremental discovery coverage",
+      "evidence": "G3-C NOT PASSED; no independent labels acquired",
+      "prevents": "commercial acceptance", "required": "independent labelled dataset and measurement", "checkpoint": "DIE-16B"
+    },
+    {
+      "id": "BLK-G4", "severity": "HIGH", "capability": "production discovery acceptance",
+      "evidence": "G4 NOT PASSED; DIE-06 promotion DEFERRED",
+      "prevents": "commercial acceptance", "required": "approved production acceptance protocol", "checkpoint": "DIE-16B/16D"
+    },
+    {
+      "id": "BLK-QUALITY", "severity": "HIGH", "capability": "AI quality and product effectiveness",
+      "evidence": "Controlled fixtures only; no empirical AI quality, calibration or real analyst outcomes",
+      "prevents": "commercial acceptance", "required": "separately authorized empirical evaluation", "checkpoint": "DIE-16B+"
+    },
+    {
+      "id": "BLK-MISP", "severity": "LOW", "capability": "MISP vendor compatibility",
+      "evidence": "die16a_format_validation.json: local structural schema only, no MISP instance",
+      "prevents": "neither (explicitly limited claim)", "required": "controlled MISP consumer validation if vendor claim desired", "checkpoint": "future"
+    },
+    {
+      "id": "BLK-DEVOPS", "severity": "LOW", "capability": "worker deployment and automatic monitoring",
+      "evidence": "Delivery worker runs on explicit CLI invocation; automatic external monitoring disabled",
+      "prevents": "commercial operational acceptance", "required": "separate deployment authorization", "checkpoint": "DIE-16D"
+    },
+    {
+      "id": "BLK-CI-NOISE", "severity": "LOW", "capability": "Windows CI cleanliness",
+      "evidence": "die16a_subprocess_investigation.json: CPython/Windows GC artifact, no product defect",
+      "prevents": "neither", "required": "optional narrow test-only cleanup", "checkpoint": "future"
+    }
+  ],
+  "engineering_acceptance_blockers": [],
+  "note": "No unresolved critical or high engineering/security defect identified in this checkpoint. Commercial-readiness blockers remain by design."
+}

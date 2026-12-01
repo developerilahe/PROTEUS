@@ -972,10 +972,21 @@ export interface InvestigationClusterDto {
   status?: string | null;
 }
 
+/** Structured entity reference; descriptive only, never an ownership claim. */
+export interface RelationshipEntityRefDto {
+  kind?: string | null;
+  value?: string | null;
+  canonical_scope?: string | null;
+  key?: string | null;
+}
+
 export interface RelationshipEdgeDto {
   from: string;
   to: string;
   category: string;
+  /** Backend projection: canonical string, structured ref, or raw dict. */
+  source_entity?: string | RelationshipEntityRefDto | Record<string, unknown> | null;
+  target_entity?: string | RelationshipEntityRefDto | Record<string, unknown> | null;
   temporal_state?: 'CURRENT' | 'HISTORICAL' | string;
   evidence_available?: boolean;
   provenance?: string | null;
@@ -1193,4 +1204,54 @@ export interface MonitoringAlertsEnvelopeDto {
   items?: MonitoringAlertDto[] | null;
   next_offset?: number | null;
   generated_at?: string | null;
+}
+
+/* ------------------------------------------------------------------ */
+/* DIE-14B: organization AI configuration (additive)                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Server readback only. Deliberately no key, ciphertext, secret reference,
+ * URL or endpoint field: credentials are write-only and never returned.
+ */
+export type OrgAiMode = 'DISABLED' | 'MANAGED' | 'BYOK';
+
+export interface OrgAiModelOptionDto {
+  /** Opaque server-approved model id; never a caller-supplied URL. */
+  id: string;
+  label?: string | null;
+}
+
+export interface OrgAiProviderOptionDto {
+  /** Opaque id from the server allowlist; never a caller-supplied URL. */
+  id: string;
+  label?: string | null;
+  models: OrgAiModelOptionDto[];
+}
+
+/** Safe metadata only: counts, period and reset time. No prompts or secrets. */
+export interface OrgAiUsageDto {
+  period?: string | null;
+  requests_used?: number | null;
+  requests_limit?: number | null;
+  tokens_used?: number | null;
+  reset_at?: string | null;
+  status?: string | null;
+}
+
+export interface OrgAiSettingsDto {
+  mode: OrgAiMode;
+  version: number;
+  availability?: string | null;
+  reason?: string | null;
+  provider?: string | null;
+  model?: string | null;
+  /** Stored-credential metadata only; never a value, ciphertext or secret. */
+  credential_configured?: boolean;
+  external_ai_authorized?: boolean;
+  managed_enabled?: boolean;
+  /** Server-supplied allowlists; arbitrary endpoints are not accepted. */
+  allowed_providers?: OrgAiProviderOptionDto[];
+  usage?: OrgAiUsageDto | null;
+  updated_at?: string | null;
 }

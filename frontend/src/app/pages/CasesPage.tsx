@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { readCsrfToken } from '../../api/auth.ts';
 import { apiFetch } from '../../api/client.ts';
 import { DomainAiPanel } from '../../components/DomainAiPanel.tsx';
+import { ReportDownloads } from './IntegrationSettings.tsx';
 import {
   CASE_ENDPOINTS,
   CASE_NONE_RECORDED,
@@ -27,6 +28,14 @@ import {
   type CaseFilters,
   type CaseLinkDto,
 } from '../../lib/cases.ts';
+import {
+  ORG_AI_ENDPOINTS,
+  ORG_AI_MODE_NOTICE,
+  normalizeOrgAiSettings,
+  orgAiStateSummary,
+  orgAiStatusNotice,
+  type OrgAiStateSummary,
+} from '../../lib/orgAi.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { AppLayout } from '../layouts/AppLayout.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
@@ -104,6 +113,7 @@ export function CasesPage(): ReactNode {
   const [evidenceSelection, setEvidenceSelection] = useState<string[]>([]);
   const [alertId, setAlertId] = useState('');
   const [alertTargetCase, setAlertTargetCase] = useState('');
+  const [orgAiState, setOrgAiState] = useState<OrgAiStateSummary | null>(null);
 
   const headers = useCallback((mutation = false): Record<string, string> => {
     const result: Record<string, string> = {
@@ -363,6 +373,8 @@ export function CasesPage(): ReactNode {
         <>
           <section className="auth-card" aria-labelledby="case-detail-title">
             <h2 id="case-detail-title" className="auth-title">Case {selectedId}</h2>
+            {organizationId && <ReportDownloads key={`${organizationId}:${selectedId}`}
+              organizationId={organizationId} kind="case" sourceId={selectedId} />}
             {!detail ? (
               <p className="auth-note" role="status">Case details are UNAVAILABLE.</p>
             ) : (

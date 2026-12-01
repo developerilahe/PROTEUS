@@ -1,0 +1,109 @@
+{
+  "artifact": "die16a_migration_lifecycle",
+  "database": "disposable-loopback-PostgreSQL",
+  "sha": "local",
+  "steps": [
+    {
+      "action": "initial_version",
+      "version": "0018_soc_delivery"
+    },
+    {
+      "action": "downgrade_to_0017",
+      "version": "0017_organization_ai",
+      "tables_present": {
+        "organization_integrations": false,
+        "security_events": false,
+        "notification_deliveries": false,
+        "notification_attempts": false,
+        "integration_audit": false
+      }
+    },
+    {
+      "action": "reupgrade_to_0018",
+      "version": "0018_soc_delivery",
+      "checks": {
+        "organization_integrations": {
+          "row_security": true,
+          "force_rls": true,
+          "app_grants": "INSERT,SELECT",
+          "policies": 2
+        },
+        "security_events": {
+          "row_security": true,
+          "force_rls": true,
+          "app_grants": "INSERT,SELECT",
+          "policies": 2
+        },
+        "notification_deliveries": {
+          "row_security": true,
+          "force_rls": true,
+          "app_grants": "INSERT,SELECT",
+          "policies": 2
+        },
+        "notification_attempts": {
+          "row_security": true,
+          "force_rls": true,
+          "app_grants": "INSERT,SELECT",
+          "policies": 2
+        },
+        "integration_audit": {
+          "row_security": true,
+          "force_rls": true,
+          "app_grants": "INSERT,SELECT",
+          "policies": 2
+        },
+        "indexes": [
+          "ix_notification_schedule"
+        ],
+        "tenant_fks": [
+          "integration_audit_actor_id_fkey",
+          "integration_audit_integration_id_organization_id_fkey",
+          "integration_audit_organization_id_fkey",
+          "notification_attempts_delivery_id_organization_id_fkey",
+          "notification_attempts_organization_id_fkey",
+          "notification_deliveries_event_id_organization_id_fkey",
+          "notification_deliveries_integration_id_organization_id_fkey",
+          "notification_deliveries_organization_id_fkey",
+          "organization_integrations_authorized_by_fkey",
+          "organization_integrations_organization_id_fkey",
+          "security_events_organization_id_fkey"
+        ],
+        "constraints": [
+          "notification_attempts_attempt_check",
+          "notification_attempts_http_status_check",
+          "notification_attempts_organization_id_delivery_id_fence_key",
+          "notification_attempts_pkey",
+          "notification_deliveries_attempt_check",
+          "notification_deliveries_check",
+          "notification_deliveries_fence_check",
+          "notification_deliveries_id_organization_id_key",
+          "notification_deliveries_organization_id_event_id_integratio_key",
+          "notification_deliveries_pkey",
+          "notification_deliveries_state_check",
+          "organization_integrations_check",
+          "organization_integrations_check1",
+          "organization_integrations_event_types_check",
+          "organization_integrations_id_organization_id_key",
+          "organization_integrations_kind_check",
+          "organization_integrations_pkey",
+          "organization_integrations_version_check",
+          "security_events_evidence_refs_check",
+          "security_events_id_organization_id_key",
+          "security_events_organization_id_event_type_source_id_versio_key",
+          "security_events_payload_check",
+          "security_events_pkey",
+          "security_events_source_kind_check",
+          "security_events_version_check"
+        ]
+      }
+    },
+    {
+      "action": "worker_post_reupgrade",
+      "method": "tests/test_die15_database.py::test_monitoring_transaction_worker_and_revoked_evidence",
+      "command": "die15-db-test.ps1 (verified disposable mode B)",
+      "result": "3 passed in 1.32s",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

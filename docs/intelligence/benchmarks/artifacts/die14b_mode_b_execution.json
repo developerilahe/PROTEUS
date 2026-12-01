@@ -1,0 +1,122 @@
+{
+  "artifact": "die14b_mode_b_execution",
+  "baseline_sha": "60efa37f53bf2358b805ee571f39cb2040d7bb39",
+  "status": "PASS",
+  "scope": "Full backend pytest run against the configured disposable loopback PostgreSQL, with DIE-14B worktree changes present.",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 55434,
+    "marker": "die07b-disposable-marker",
+    "authorization": "disposable-postgresql-authorized"
+  },
+  "result": {
+    "exit_code": 1,
+    "passed": 2590,
+    "failed": 15,
+    "skipped": 45,
+    "subtests_passed": 20,
+    "warnings": 4
+  },
+  "final_integrated_result": {
+    "status": "PASS",
+    "exit_code": 0,
+    "passed": 2616,
+    "failed": 0,
+    "skipped": 45,
+    "warnings": 4,
+    "subtests_passed": 20,
+    "elapsed_seconds": 757.38,
+    "database_boundary_guard": "PASS mode=B",
+    "warning_scope": "Windows async subprocess/pipe deallocator cleanup",
+    "logs": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14\\die14b-modeb-verified-final.txt"
+  },
+  "isolated_preflight": {
+    "checkout": "Detached baseline worktree with core.autocrlf=false; only the relationship production correction and its closure tests copied into this checkout for the initial run.",
+    "exit_code": 1,
+    "passed": 2599,
+    "failed": 3,
+    "skipped": 45,
+    "subtests_passed": 20,
+    "failure_names": [
+      "tests/test_die08_browser_e2e.py::test_die08_browser_e2e",
+      "tests/test_die11_browser_e2e.py::test_die11_real_application_browser_validation",
+      "tests/test_die13_browser_e2e.py::test_die13_real_browser_application_e2e"
+    ],
+    "observed_causes": [
+      "DIE-08 browser test tried to check Live DNS during preference restoration; diagnostic browser events showed the checkbox was already checked when the click toggled it off.",
+      "DIE-11 browser opened a dossier that automatically POSTed a relationship AI operation without permitted stored relationship evidence; the backend correctly returned 422, which surfaced as a browser console error.",
+      "DIE-13 browser test waited for .ai-result-card .ai-block-copy, a selector no longer present in the answer card; the actual Contextual AI answer group exists and its targeted corrected browser test passed."
+    ],
+    "logs": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14\\die14b-modeb-isolated.txt"
+  },
+  "corrected_isolated_preflight": {
+    "status": "PASS",
+    "exit_code": 0,
+    "passed": 2602,
+    "failed": 0,
+    "skipped": 45,
+    "warnings": 6,
+    "subtests_passed": 20,
+    "database": "verified disposable PostgreSQL on 127.0.0.1:55434",
+    "checkout": "LF checkout with relationship correction and three browser preflight corrections; organization BYOK backend not present in this run",
+    "logs": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14\\die14b-modeb-isolated-2.txt"
+  },
+  "first_integrated_byok_run": {
+    "status": "FAILED_WITH_BLOCKERS",
+    "exit_code": 1,
+    "passed": 2606,
+    "failed": 6,
+    "skipped": 45,
+    "warnings": 4,
+    "subtests_passed": 20,
+    "failure_categories": [
+      "CP5.2 revision-0006 historical test referenced new AI usage columns",
+      "two quota tests assumed unconfigured organizations could invoke AI",
+      "DIE-08 controlled browser launch input was duplicated",
+      "DIE-13 and DIE-14 browser fixtures did not explicitly enable managed AI"
+    ],
+    "logs": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14\\die14b-modeb-integrated.txt"
+  },
+  "second_integrated_byok_run": {
+    "status": "FAILED_WITH_BLOCKERS",
+    "exit_code": 1,
+    "passed": 2614,
+    "failed": 2,
+    "skipped": 45,
+    "warnings": 4,
+    "subtests_passed": 20,
+    "failure_categories": [
+      "verification checkout retained the obsolete db/models.py ORM columns",
+      "DIE-08 checkbox state-check/click race"
+    ],
+    "logs": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14\\die14b-modeb-final.txt"
+  },
+  "failure_names": [
+    "tests/discovery/test_whoisfreaks_adapter.py::test_replay_metrics_artifact_is_measured_and_explicit",
+    "tests/evaluation/test_die05d.py::test_deterministic_recomputation_and_committed_files",
+    "tests/evaluation/test_die08_visual.py::test_manifest_hashes_match_local_files",
+    "tests/evaluation/test_die10_benchmark.py::test_committed_artifacts_match_fresh_offline_regeneration",
+    "tests/evaluation/test_die11_relationships.py::test_committed_artifacts_match_fresh_offline_regeneration",
+    "tests/test_die07c_browser_e2e.py::test_die07c_browser_e2e",
+    "tests/test_die08_browser_e2e.py::test_die08_browser_e2e",
+    "tests/test_die09c_browser_e2e.py::test_die09c_real_restart_and_browser_workflow",
+    "tests/test_die09c_temporal.py::test_committed_artifact_is_immutable_and_matches_fresh_execution",
+    "tests/test_die10_browser_e2e.py::test_die10_real_application_browser_validation",
+    "tests/test_die11_browser_e2e.py::test_die11_real_application_browser_validation",
+    "tests/test_die12_die11_followup.py::test_artifact_contract",
+    "tests/test_die13_browser_e2e.py::test_die13_real_browser_application_e2e",
+    "tests/test_die14_browser_e2e.py::test_die14_real_browser_application_e2e",
+    "tests/test_identity.py::test_manifest_records_authoritative_data_versions_and_hashes"
+  ],
+  "observed_evidence": [
+    "The DIE-08 manifest check observed CRLF bytes and a 1900-byte file where the committed manifest expected 1869 bytes; core.autocrlf is true in this checkout.",
+    "The DIE-07C browser artifact recorded owner-side 404 responses for /api/organizations/{id}/ai/settings; the partial frontend requests this route but no backend settings route has been implemented.",
+    "DIE-13 and DIE-14 browser tests reported e2e_harness_completed failures; their root causes have not yet been established for this run.",
+    "The full logs are retained outside the repository under the approved OpenCode temporary directory."
+  ],
+  "limitations": [
+    "Historical failed runs are retained above; only final_integrated_result records the passing integrated gate.",
+    "No live AI request or new provider request was made.",
+    "The run is not evidence of BYOK security or production readiness."
+  ]
+}

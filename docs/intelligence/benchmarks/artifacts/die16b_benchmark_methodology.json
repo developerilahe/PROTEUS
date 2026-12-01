@@ -1,0 +1,30 @@
+{
+  "artifact": "die16b_benchmark_methodology",
+  "baseline_sha": "fa139297105970c6a40dfebfc16f8cea2fc12ebf",
+  "frozen_before_measurement": true,
+  "label_categories": [
+    {"id": "LEXICAL_OR_VISUAL_RESEMBLANCE", "definition": "Permutation/generation similarity only; not maliciousness", "completed_labels": 0},
+    {"id": "EVIDENCE_OF_BRAND_TARGETING", "definition": "Positive traceable observation of targeting; no maliciousness implied", "completed_labels": 0},
+    {"id": "LEGITIMATE_BRAND_ASSOCIATION", "definition": "Verified partner/reseller/authorized relationship", "completed_labels": 0},
+    {"id": "VERIFIED_AUTHORIZATION_OR_OWNERSHIP", "definition": "Owner-signed inventory or authoritative authorization", "completed_labels": 0},
+    {"id": "INDEPENDENTLY_DOCUMENTED_MALICIOUSNESS", "definition": "Independent documented maliciousness, separated from discovery input", "completed_labels": 0},
+    {"id": "UNKNOWN_OR_INSUFFICIENT_EVIDENCE", "definition": "Not a negative; excluded from precision/recall denominators", "completed_labels": 13}
+  ],
+  "completed_independent_maliciousness_labels": 0,
+  "hard_negatives_required": ["legitimate resellers and partners", "unrelated lexical collisions", "shared infrastructure", "CDN-hosted domains", "legitimate authentication services", "authorized brand domains", "benign newly registered domains"],
+  "separation_rules": [
+    "Discovery inputs are never ground-truth labels",
+    "A threat feed cannot simultaneously discover a name and independently prove it improved recall",
+    "Generated/supplied/label-seeded entities never count as independent discoveries",
+    "Negative answers and external mentions never introduce entities",
+    "Temporal, brand and related-domain group separation required where applicable",
+    "Unknown cases are never treated as negatives"
+  ],
+  "selection_rules": ["canonicalization via existing core.identity", "eligibility via existing allowlist and ownership gates", "ranking via existing generation policy", "K in 8,25,50,100,250"],
+  "sampling_limitations": [
+    "Only 13 frozen B2 contract fixtures available offline; all are hand-built, not observed",
+    "Historical DIE-02 denominator is 44 strict eligible positives from CP9.2A with one brand",
+    "No unseen-brand independently labelled dataset is available",
+    "Longer-term target is hundreds of independently documented positives across representative brands; not fabricated here"
+  ]
+}

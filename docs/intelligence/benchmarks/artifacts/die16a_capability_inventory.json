@@ -1,0 +1,224 @@
+{
+  "artifact": "die16a_capability_inventory",
+  "generated_at": "2026-12-01T03:42:21.521879Z",
+  "baseline_sha": "1a851a152ec63d70e4965c42485d195593ca7db9",
+  "capabilities": [
+    {
+      "id": "CAP-01",
+      "name": "Authentication and organization management",
+      "classification": "OPERATIONAL — CONTROLLED VALIDATED",
+      "evidence": [
+        "auth/routes.py:56 router prefix /api/auth; auth/routes.py:95 POST /login, :152 POST /logout, :167 GET /me, :188 POST /invitations/accept, :266 POST /password-reset/request, :315 POST /password-reset/confirm",
+        "tenancy/routes.py:43 router prefix /api; tenancy/routes.py:140 POST /organizations, :165 GET /organizations, :182 PATCH /organizations/{organization_id}, :216 GET members, :294 POST invitations, :396 POST transfer-ownership, :437 POST deactivate",
+        "migrations/versions/0003_identity.py:12-13 revision 0003_identity; migrations/versions/0004_tenancy.py:16-17 revision 0004_tenancy, :293 FORCE ROW LEVEL SECURITY on organizations",
+        "artifact die14_browser_e2e.json: steps authenticated_tenant_scope PASS, authenticated_via_real_ui PASS, foreign_tenant_denial_ui PASS; summary 12/12 steps and 21/21 checks PASS",
+        "artifact die14b_mode_b_execution.json: final_integrated_result exit_code 0, 2616 passed, 45 skipped with db_safety-verified disposable PostgreSQL"
+      ],
+      "justification": "Real-login, organization-scoped browser steps and full integrated suite evidence demonstrate controlled operational validation, not merely the presence of auth routes."
+    },
+    {
+      "id": "CAP-02",
+      "name": "Tenant authorization and role permissions",
+      "classification": "OPERATIONAL — CONTROLLED VALIDATED",
+      "evidence": [
+        "tenancy/authz.py:14-20 OWNER/ADMIN/MEMBER/VIEWER role constants, :23 require_admin, :30 require_owner, :43 can_invite, :69 can_change_role, :87 can_remove",
+        "tenancy/routes.py:227 PATCH /organizations/{organization_id}/members/{user_id}, :265 DELETE member, :396 transfer-ownership",
+        "migrations/versions/0004_tenancy.py:293-300 FORCE ROW LEVEL SECURITY for organizations and organization_invitations; migrations/versions/0015_monitoring.py:594 FORCE ROW LEVEL SECURITY for monitoring tables",
+        "artifact die09_migration_rls.json status MEASURED with active roles proteus_app/proteus_owner and tenant RLS flags; artifact die12_migration_rls.json records FORCE-RLS and composite tenant FKs",
+        "artifact die14b_tenancy.json cases die14b-T02 FOREIGN_TENANT_CREDENTIAL_DENIED and die14b-T03 viewer SETTINGS_MUTATION_DENIED both invariant_pass true; artifact die14_browser_e2e.json authorization_boundaries PASS with foreign-tenant denial"
+      ],
+      "justification": "Role rules, FORCE-RLS migrations and real foreign-tenant/viewer-denial checks together provide controlled validation of tenant authorization, even though one viewer action remained unprovisioned in the browser run."
+    },
+    {
+      "id": "CAP-03",
+      "name": "Domain generation and discovery",
+      "classification": "BLOCKED",
+      "evidence": [
+        "core/identity.py:56 POLICY_VERSION die03-identity-v1; core/discovery/pipeline.py:40 run_discovery, :237 export_discovery_json; core/permutations.py generation implementation",
+        "core/deployment.py:47-57 progressive discovery opt-in flags, all absent-by-default; core/progressive.py:121 website_inspection_enabled False in eligibility defaults",
+        "artifact die05c_source_selection.json decision NO_SELECTION, empirical_status BLOCKED, G3-B/G3-C/G4 NOT_PASSED, live_provider_acquisition false",
+        "artifact die05c_candidate_funnel.json and die05d_label_feasibility.json record synthetic-only candidates and no completed independent labels",
+        "artifact die05a_discovery_metrics.json labelled synthetic-controlled; roadmap line 72 records DIE-06 production discovery DEFERRED pending G4"
+      ],
+      "justification": "Generation and offline experiments exist, but licensed independent discovery is explicitly blocked by unresolved G3-B/C/G4 gates, so the discovery capability is not promoted."
+    },
+    {
+      "id": "CAP-04",
+      "name": "DNS, RDAP, TLS and provider enrichment",
+      "classification": "IMPLEMENTED — DISABLED BY DEFAULT",
+      "evidence": [
+        "core/enrichment/dns.py:144 NativeDnsEnrichment; core/enrichment/rdap.py:88 DomainRegistrationEvidence; core/enrichment/certificates.py:137 CertificateConsistency",
+        "core/deployment.py:29-45 provider enable flags and :47-57 progressive flags; core/deployment.py:63 provider_production_enabled returns false when the flag is absent",
+        "app.py:413-430 _build_provider_enricher and :438-461 _build_whoisjson_fallback (enable_live_transport False for fallback)",
+        "artifact die07b_validation.json records adapter integration with nine-condition activation gate, 48 targeted tests passed, live_provider_requests 0 and live_dns_rdap_tls_requests 0",
+        "artifact die07c_clean_validation.json request_accounting shows 0 live DNS/RDAP/TLS requests and all requests reconciled; artifacts die07a_ipinfo_adapter_metrics.json and die07a_whoisjson_adapter_metrics.json are controlled adapter metrics"
+      ],
+      "justification": "The native and provider enrichment seams are implemented and controlled-tested, but every production/progressive provider opt-in is absent-by-default and no live enrichment was exercised."
+    },
+    {
+      "id": "CAP-05",
+      "name": "Website inspection and visual/behavioral intelligence",
+      "classification": "IMPLEMENTED — DISABLED BY DEFAULT",
+      "evidence": [
+        "core/visual/config.py:20-26 FLAG_ENV_NAMES and :40-46 all seven boolean methods default False; core/visual/config.py:76 from_env opt-in parsing",
+        "core/progressive.py:121 website_inspection_enabled False; app.py:264-270 visual metric flags and :376-378 behavioral evidence returns status UNAVAILABLE reason feature_disabled when disabled",
+        "core/inspection/orchestrator.py:927 create_inspection_orchestrator with visual_enabled False default at :933; core/inspection/browser.py:301 controlled inspection fixture environment seam",
+        "frontend/src/components/UrlRiskEvaluator.tsx and app.py:2313 POST /api/inspect-url, with app.py:2347 website_inspection_enabled derived from browser_service",
+        "artifact die08_algorithm_results.json controlled confusion results with synthetic-only caveat; artifact die08_v0_v5_comparison.json shows incremental recovery under controlled transforms; artifact die08_browser_e2e.json status SKIPPED with all steps not_run"
+      ],
+      "justification": "Visual and behavioral methods are implemented behind per-method opt-in flags that all default to false, and the controlled algorithm benchmark does not establish real-world detection."
+    },
+    {
+      "id": "CAP-06",
+      "name": "Domain ownership verification",
+      "classification": "OPERATIONAL — CONTROLLED VALIDATED",
+      "evidence": [
+        "domain_ownership/routes.py:70 GET /organizations/{organization_id}/domains, :92 POST domains, :141 POST verification-challenges, :205 POST verify, :235 POST revoke, :260 GET verification-history",
+        "domain_ownership/service.py:29-34 token/TTL/TXT constants and RESERVED_NAMES, :198 issue_challenge, :258 verify",
+        "migrations/versions/0011_domain_ownership.py revision 0011_domain_ownership; migrations/versions/0004_tenancy.py:293 FORCE ROW LEVEL SECURITY",
+        "artifact die04_benchmark_results.json B7 ownership_safety_rate_after_expanded 13/13 value 1.0 and six-case baseline 6/6 status PASS; B8 records controlled ownership-gate observations",
+        "artifact die09_migration_rls.json verifies RLS on organization_domains, ownership_evidence, domain_verification_challenges and domain_verification_audit"
+      ],
+      "justification": "The verification routes and DNS challenge flow are backed by 13/13 controlled ownership-safety outcomes and RLS-protected durable verification records."
+    },
+    {
+      "id": "CAP-07",
+      "name": "Durable evidence and artifact retrieval",
+      "classification": "OPERATIONAL — CONTROLLED VALIDATED",
+      "evidence": [
+        "core/artifacts/storage.py:33 artifact_id_for tenant-keyed uuid5 identity, :90 FilesystemArtifactStorage; core/enrichment/cache.py bounded cache",
+        "persistence/routes.py:192 GET /durable/observations, :212 latest, :231 investigations, :277 GET /durable/artifacts/{artifact_id}, :358-502 reference profiles/assets/versions; app.py:2205 GET /api/screenshot/{scan_id}/{reference_id}",
+        "migrations/versions/0013_durable_evidence.py:11 revision 0013_durable_evidence, :28-258 five CREATE TABLE statements, :301 FORCE ROW LEVEL SECURITY",
+        "artifact die09c_recovery.json lists 13 cases all PASSED including write-failure rollback, corrupted-byte verification, concurrent writes, idempotent recovery and expired/deleted content denial",
+        "artifacts die09c_storage.json, die09_replay_idempotency.json, die09c_retention.json and die09_migration_rls.json provide controlled storage, replay, retention and RLS evidence"
+      ],
+      "justification": "Tenant-scoped artifact identity, digest validation and recovery behavior are validated by passing controlled recovery, replay, retention and migration/RLS artifacts."
+    },
+    {
+      "id": "CAP-08",
+      "name": "Historical comparisons",
+      "classification": "IMPLEMENTED — PARTIALLY VALIDATED",
+      "evidence": [
+        "core/temporal/change.py:28 authoritative negatives, :32 weak negatives, :40 ChangeOutcome; core/temporal/engine.py:112-line comparison engine, core/temporal/dns.py, rdap.py, tls.py and visual.py",
+        "persistence/routes.py:245 GET /durable/investigations/compare, :261 GET /durable/investigations/{investigation_id}/evidence, :289 GET /durable/references/{reference_id}/versions",
+        "artifact die09_temporal_comparison.json status COMPARED with case outcomes and assert_unavailable_is_not_removal guard",
+        "artifact die09c_temporal_benchmark.json reports 14 AGREE / 0 DISAGREE / 5 UNSUPPORTED with corrected plain-absence and context-only-field defects",
+        "artifact die09_browser_e2e.json status SKIPPED (0 steps) and roadmap lines 194-195 record restart/browser steps SKIPPED or UNAVAILABLE"
+      ],
+      "justification": "Comparison semantics are implemented and benchmarked on controlled cases, but unsupported cases, skipped browser/restart steps and absent full finding-history views leave validation partial."
+    },
+    {
+      "id": "CAP-09",
+      "name": "Legacy and unified assessments",
+      "classification": "EXPERIMENTAL",
+      "evidence": [
+        "core/assessment/engine.py:12 UnifiedAssessmentEngine; core/assessment/policy.py and eligibility.py implement additive policy dimensions without new scoring weights",
+        "app.py:883 _shadow_assessment_for, :931 _shadow_assessment_for_url, :1171 _align_cluster_assessments; frontend/src/lib/presentation.ts renders shadow envelope separately from legacy authority",
+        "artifact die10_assessment_path_inventory.json status SHADOW_EXPERIMENTAL with legacy score dependencies and unsupported-impact findings catalogued",
+        "artifact die10_legacy_vs_unified.json status UNCALIBRATED with disagreements and material_dimensions recorded rather than promoted",
+        "artifact die10_production_validation.json status PASSED but denominators show only findings_with_shadow_envelope 1; artifact die10_browser_e2e.json records PARTIAL real-browser coverage"
+      ],
+      "justification": "The unified assessment engine is deliberately additive, uncalibrated and shadow-only, so its controlled validation does not constitute promoted assessment behavior."
+    },
+    {
+      "id": "CAP-10",
+      "name": "Relationship intelligence",
+      "classification": "IMPLEMENTED — PARTIALLY VALIDATED",
+      "evidence": [
+        "core/relationships/engine.py:123 RelationshipEngine, core/relationships/graph.py, cluster.py, taxonomy.py; core/relationships/contract.py defines association-only restrictions",
+        "persistence/routes.py:534 GET /relationships/entities/{entity}/relationships, :555 clusters, :572 cluster detail, :628 evidence, :645 versions, :666 changes, :685 GET /relationships/graph",
+        "migrations/versions/0014_relationship_intelligence.py:16 revision 0014_relationship_intelligence, :333 FORCE ROW LEVEL SECURITY",
+        "artifact die14_closure.json relationship_assertions 8 pass / 0 unavailable and prior_unavailable steps resolved; artifact die14b_relationship_correction.json repeats 8/8 PASS",
+        "artifact die13_closure.json had 5 PASS / 3 UNAVAILABLE; artifact die11_c0_c6_comparison.json records backend_status AVAILABLE_ADAPTER_NOT_COUPLED and UNCALIBRATED calibration"
+      ],
+      "justification": "Relationship storage, read APIs and eight controlled assertions now pass, but calibration remains uncalibrated and earlier unavailable graph/version gaps show validation is still bounded."
+    },
+    {
+      "id": "CAP-11",
+      "name": "Monitoring schedules and jobs",
+      "classification": "OPERATIONAL — CONTROLLED VALIDATED",
+      "evidence": [
+        "core/monitoring/watchlist.py:23 AUTOMATIC_EXECUTION_ENABLED_BY_DEFAULT False and collection options default off; core/monitoring/schedule.py and engine.py provide explicit activation",
+        "core/monitoring/scheduler.py:150 JobClaimer with fencing/retry, :143 catchup_bound; app.py:1833 run_monitoring_target internal execution path",
+        "persistence/routes.py:728-812 watchlist routes, :826 POST /monitoring/watchlists/{item_id}/investigate, :861 PUT /monitoring/schedules/{item_id}, :893 GET /monitoring/jobs, :918 GET /monitoring/health",
+        "migrations/versions/0015_monitoring.py:22 revision 0015_monitoring, :594 FORCE ROW LEVEL SECURITY on monitoring tables",
+        "artifact die14_closure.json C_monitoring_closure 10/10 PASS including real_job_claiming, quota_reservation, investigation_execution, fencing and idempotency; artifact die14b_relationship_correction.json repeats 10/10; artifact die12_scheduler_concurrency.json measures 9 scenarios"
+      ],
+      "justification": "Automatic execution is opt-in, but real in-process claiming, quota reservation, execution, fencing and replay are validated 10/10 on controlled fixtures."
+    },
+    {
+      "id": "CAP-12",
+      "name": "Alerts and deduplication",
+      "classification": "OPERATIONAL — CONTROLLED VALIDATED",
+      "evidence": [
+        "core/monitoring/alerts.py:22 _FINGERPRINT_EXCLUDED, :87 condition_fingerprint, :212 AlertLifecycle; core/monitoring/policy.py severity and resolution policy",
+        "persistence/routes.py:924 GET /monitoring/alerts, :937 alert detail, :950 POST acknowledge, :964 GET /monitoring/alerts/{alert_id}/links",
+        "migrations/versions/0015_monitoring.py:160 and :223 create alert tables with tenant-scoped keys and FORCE ROW LEVEL SECURITY at :594",
+        "artifact die12_alert_dedup.json 23/23 scenarios match, INV-16 duplicate delivery suppressed 3/3 and INV-17 recurrence linked 1/1, no score/probability fields",
+        "artifact die14_closure.json checks durable_alert_generation PASS, acknowledgement_distinct_from_resolution PASS, restart_recovery PASS and idempotency_across_committed_effects PASS; artifact die15_controlled_delivery.json duplicate_job_suppression PASS"
+      ],
+      "justification": "Fingerprint dedup, acknowledgement separation, recurrence linking and restart/idempotency are all demonstrated in controlled and real-job artifacts despite blocked empirical calibration."
+    },
+    {
+      "id": "CAP-13",
+      "name": "AI analyst and BYOK",
+      "classification": "IMPLEMENTED — PARTIALLY VALIDATED",
+      "evidence": [
+        "app.py:2516 POST /api/ai/explain-domain, :2646 POST /api/ai/assistant, :2965 POST /api/ai/operations; core/ai_analyst.py:40-42 provider/model defaults and :238 _evidence_context",
+        "core/org_ai/routes.py:20 prefix /api/organizations/{organization_id}/ai, :121 GET /settings, :130 PATCH /settings, :158 POST /credential, :189 DELETE /credential, :205 POST /credential/rotate",
+        "core/ai_config.py ORG_AI_PROVIDERS/ORG_AI_APPROVED_MODELS/ORG_AI_MODES allow-lists; migrations/versions/0017_organization_ai.py:26 and :70 create settings and credential tables",
+        "artifact die13_controlled_evaluation.json 15 controlled cases with schema/accounting/invariants 15/15 and abstention 8/20; artifacts die14_controlled_evaluation.json, die14b_security.json and die14b_cp5_accounting.json cover case AI, redaction and quota accounting",
+        "artifact die15_die14b_followup.json browser_revocation_after_restart PASS with live_ai_requests 0 but relationship_eight_assertions PENDING_DIE15_RERUN and providers_and_models live_model_availability NOT_TESTED"
+      ],
+      "justification": "Advisory AI operations and tenant BYOK lifecycle are implemented and controlled-tested, but no live model was exercised and real-model quality plus several follow-ups remain unverified."
+    },
+    {
+      "id": "CAP-14",
+      "name": "Analyst cases and collaboration",
+      "classification": "OPERATIONAL — CONTROLLED VALIDATED",
+      "evidence": [
+        "app.py:3086 POST /api/cases, :3109 GET /api/cases, :3127 GET case, :3139 PATCH, :3154 assign, :3169 transitions, :3185/:3199 comments, :3211/:3226/:3243 tasks, :3256/:3269/:3282 evidence, :3298 archive, :3312 activity",
+        "core/cases/service.py:50 CaseService, core/cases/lifecycle.py lifecycle rules, core/cases/permissions.py role checks; frontend/src/app/pages/CasesPage.tsx",
+        "migrations/versions/0016_analyst_cases.py:22 revision 0016_analyst_cases, :43-231 five CREATE TABLE statements, :299 FORCE ROW LEVEL SECURITY",
+        "artifact die14_browser_e2e.json status PASSED, 12/12 steps and 21/21 checks including duplicate rejection, assignment, evidence links, justified disposition, lifecycle transitions, activity history and restart recovery",
+        "artifact die14_controlled_evaluation.json case lifecycle seams with 16/16 schema, 16/16 accounting and 9/9 case seam; artifact die14_context_validation.json and die14b_mode_b_execution.json full integrated PASS"
+      ],
+      "justification": "Case creation, collaboration, lifecycle and evidence-linking are validated end to end in a real controlled browser stack with tenant isolation and restart recovery."
+    },
+    {
+      "id": "CAP-15",
+      "name": "Reporting and exports",
+      "classification": "IMPLEMENTED — PARTIALLY VALIDATED",
+      "evidence": [
+        "app.py:2121 GET /api/export/csv, :2133 GET /api/export/json, :2153 GET /api/export/misp/{domain}, :2179 GET /api/takedown/{domain}",
+        "core/reporting/formats.py:18 MAX_RECORDS, :56 build_report, :91 render; core/exporters.py:240 export_csv, :252 export_json, :462 generate_takedown_report, :573 generate_misp_event",
+        "core/integrations/routes.py:122 GET /reports/{kind}/{source_id}; frontend/src/lib/delivery.ts report delivery surface",
+        "artifact die15_controlled_delivery.json renders json 1033 bytes, csv 1141 bytes, pdf 2494 bytes and stix 1118 bytes with report_load_ms 24.972 and 0 live deliveries",
+        "artifact die11_export_validation.json status COMPLETE_CONTROLLED with JSON provenance confirmed; artifact die11_test_execution_matrix.json summary PARTIAL 1 / PASSED 3 / SKIPPED 3; artifact die13_browser_e2e.json report_draft_ui was UNAVAILABLE"
+      ],
+      "justification": "Report formats render locally under permission gates, but STIX compatibility is only locally parsed, CSV/MISP provenance is not uniformly claimed and some browser/export steps remain partial."
+    },
+    {
+      "id": "CAP-16",
+      "name": "SOC integration and delivery workers",
+      "classification": "IMPLEMENTED — PARTIALLY VALIDATED",
+      "evidence": [
+        "core/integrations/routes.py:16 prefix /api/organizations/{organization_id}, :60-95 integration CRUD, :102 deliveries, :107 retry, :114 POST /events/{source_kind}/{source_id}",
+        "core/integrations/worker.py:23 run_once gate on enabled/authorized/credential and :85 _main entry point; persistence/integration_store.py:73 created_disabled; scripts/dev/soc_e2e.py:173 run_worker; scripts/eval/die15_controlled.py:139 controlled harness",
+        "migrations/versions/0018_soc_delivery.py:4 revision 0018_soc_delivery, :15-108 creates five FORCE-RLS delivery tables with tenant FKs and constraints",
+        "artifact die15_controlled_delivery.json signature PASS, duplicate_job_suppression PASS, retry_recovery PASS, connection_restart PASS, transport_requests 1, live_external_deliveries 0 and live_ai_requests 0",
+        "artifact die16a_migration_lifecycle.json status PASS for 0018→0017 downgrade→0018 re-upgrade with FORCE RLS, policies and tenant FKs; artifact die15_die14b_followup.json evaluation_ci PASS on the DIE-14B baseline"
+      ],
+      "justification": "Signed HTTPS outbox delivery and worker recovery pass controlled local checks and migration lifecycle, but integrations are created disabled and no external SOC ingestion or final integrated release evidence exists."
+    }
+  ],
+  "totals": {
+    "OPERATIONAL — CONTROLLED VALIDATED": 7,
+    "IMPLEMENTED — DISABLED BY DEFAULT": 2,
+    "IMPLEMENTED — PARTIALLY VALIDATED": 5,
+    "EXPERIMENTAL": 1,
+    "BLOCKED": 1,
+    "NOT IMPLEMENTED": 0,
+    "capabilities_total": 16
+  }
+}

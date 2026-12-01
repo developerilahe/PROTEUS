@@ -1638,8 +1638,10 @@ class RelationshipEntityRef(BaseModel):
 class RelationshipEdgeRecord(BaseModel):
     relationship_id: str | None = None
     edge_id: str | None = None
-    source_entity: dict[str, Any] | RelationshipEntityRef | None = None
-    target_entity: dict[str, Any] | RelationshipEntityRef | None = None
+    # The graph projection supplies canonical entity values as strings; dict
+    # and typed-ref forms remain valid for callers that emit structured refs.
+    source_entity: str | dict[str, Any] | RelationshipEntityRef | None = None
+    target_entity: str | dict[str, Any] | RelationshipEntityRef | None = None
     relationship_type: str
     strength: str | None = None
     relationship_level: str | None = None

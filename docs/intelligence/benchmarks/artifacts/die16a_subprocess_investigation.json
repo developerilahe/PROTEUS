@@ -1,0 +1,110 @@
+{
+  "artifact": "die16a_subprocess_investigation",
+  "status": "COMPLETE",
+  "warnings_observed": {
+    "source_log": "C:/Users/hm/AppData/Local/Temp/opencode/die14/die14b-modeb-verified-final.txt",
+    "count_in_final_mode_b": 4,
+    "count_in_intermediate_mode_b_run": 4,
+    "classes": [
+      "pytest.PytestUnraisableExceptionWarning from _ProactorBasePipeTransport.__del__",
+      "pytest.PytestUnraisableExceptionWarning from BaseSubprocessTransport.__del__"
+    ],
+    "exact_exception": "_warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self) -> repr -> self._sock.fileno() -> windows_utils.py:109 -> ValueError: I/O operation on closed pipe",
+    "attributed_nodeids": [
+      "tests/test_preferences_api.py::test_preferences_validation_and_csrf",
+      "tests/test_preferences_api.py::test_preferences_are_user_scoped",
+      "tests/test_tenancy_api.py::test_invitation_email_mismatch_expiry_revocation",
+      "tests/test_regional_discovery.py::test_english_combosquatting_generation[paymentpashabank.az]"
+    ],
+    "attribution_is_reliable": false,
+    "attribution_note": "pytest attributes unraisable exceptions to whichever test happens to be executing when GC finalizes the stale transport. The attributed DB-only and pure-generation tests spawn no asyncio subprocess themselves."
+  },
+  "root_cause": "Python 3.14 on Windows: CPython's asyncio deallocators _ProactorBasePipeTransport.__del__ (asyncio/proactor_events.py:117) and BaseSubprocessTransport.__del__ (asyncio/base_subprocess.py:134) emit a ResourceWarning with the transport embedded in the message ('unclosed transport {self!r}'). When the transport is garbage-collected AFTER the loop/proactor has already closed the underlying Windows pipe handle, rendering that repr calls PipeHandle.fileno() (asyncio/windows_utils.py:109), which raises ValueError('I/O operation on closed pipe') inside __del__. pytest's unraisable hook then reports that finalizer exception as PytestUnraisableExceptionWarning. The exception is entirely in warning-message formatting during GC ordering; it is not raised by PROTEUS request handling or teardown logic. In the Mode B run the underlying subprocess transports originate from Playwright's Node driver (and its browser child processes), which app.app_lifespan starts on every TestClient lifespan via BrowserService.start() -> async_playwright().start()/chromium.launch(); app_lifespan shutdown awaits BrowserService.stop(), which awaits browser.close() and playwright.stop(), while _terminate_browser_processes() is intentionally a no-op on non-Linux. A handful of driver transports survive until after their per-test event loop is torn down and are finalized by GC at an arbitrary later test boundary.",
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "source_read",
+      "finding": "app.py:507-573 app_lifespan unconditionally creates BrowserService and awaits browser_service.start() at startup; shutdown (555-570) awaits _cancel_background_tasks(), browser_service.stop(), orchestrator.stop(), then db_manager.shutdown(). Every FastAPI TestClient lifespan therefore spawns and stops a Playwright stack."
+    },
+    {
+      "id": "E2",
+      "kind": "source_read",
+      "finding": "core/inspection/browser.py:666-705 BrowserService.start() calls async_playwright().start() and chromium.launch() with chromium_sandbox=True; stop() awaits browser.close() and playwright.stop() under a lock, then calls _terminate_browser_processes(). Lines 637-639 make _terminate_browser_processes() return immediately on Windows ('not sys.platform.startswith(\"linux\")'), so driver reaping depends on playwright.stop()."
+    },
+    {
+      "id": "E3",
+      "kind": "log_traceback",
+      "finding": "die14b-modeb-verified-final.txt warnings summary shows both deallocators failing in ResourceWarning message formatting: proactor_events.py:117 _warn -> proactor_events.py:81 __repr__ -> windows_utils.py:109 fileno -> ValueError('I/O operation on closed pipe'); base_subprocess.py:134 _warn -> base_subprocess.py:73 __repr__ (stdin.pipe) -> proactor_events.py:81 -> windows_utils.py:109 -> same ValueError."
+    },
+    {
+      "id": "E4",
+      "kind": "attribution_check",
+      "finding": "The same DIE-14B final log attributes the two warnings to tests/test_preferences_api.py::test_preferences_validation_and_csrf AND tests/test_regional_discovery.py::test_english_combosquatting_generation[...] (a pure candidate-generation test). An intermediate Mode B log attributes them to test_preferences_api.py::test_preferences_are_user_scoped and tests/test_tenancy_api.py::test_invitation_email_mismatch_expiry_revocation. The changing attribution across runs confirms GC-timing attribution, not a defect in the named tests."
+    },
+    {
+      "id": "E5",
+      "kind": "prior_controlled_experiment",
+      "source": "docs/validation/ENRICHMENT_IMPLEMENTATION_AUDIT.md:207-213",
+      "finding": "tests/test_inspection_browser.py run alone produced exactly the same two warnings; test_inspection_evidence.py::test_redirect_capture_http_redirect run in isolation produced zero warnings. Prior audit concluded GC of Playwright driver transports occurs during whatever test is active and has no effect on assertions, while noting mild resource-hygiene residue."
+    },
+    {
+      "id": "E6",
+      "kind": "empirical_offline_pytest",
+      "command": "\"C:/Users/hm/AppData/Local/Temp/opencode/cp5-audit-reports/ci2-clean-venv/Scripts/python.exe\" -m pytest -p no:cacheprovider -q tests/test_die15_contract.py",
+      "result": "16 passed in 0.64s; zero warnings (browser-free, offline target). No database or live network use."
+    },
+    {
+      "id": "E7",
+      "kind": "empirical_minimal_reproduction",
+      "command": "Pure stdlib python 3.14.7 on Windows: create a Proactor pipe transport via loop.connect_read_pipe(PipeHandle), close the PipeHandle underneath the still-live transport, drop references, close the loop, gc.collect().",
+      "result": "Reproduced the exact unraisable signature without importing any PROTEUS code: 'Exception ignored while calling deallocator <function _ProactorBasePipeTransport.__del__ ...>' -> proactor_events.py:117 -> proactor_events.py:81 -> windows_utils.py:109 -> ValueError: I/O operation on closed pipe. This establishes the cause as CPython 3.14 Windows GC ordering, not application logic."
+    },
+    {
+      "id": "E8",
+      "kind": "mode_b_outcome",
+      "source": "docs/intelligence/benchmarks/artifacts/die14b_mode_b_execution.json:20-31",
+      "finding": "Final integrated Mode B: exit_code 0, 2616 passed, 0 failed, 45 skipped, 4 warnings, 20 subtests passed; warnings scoped as 'Windows async subprocess/pipe deallocator cleanup'. No assertion or test failure accompanies the warnings."
+    },
+    {
+      "id": "E9",
+      "kind": "environment_note",
+      "finding": "docs/intelligence/benchmarks/artifacts/die12_die11_closure.json:418 records a Windows 3.14 loop-policy conflict (psycopg async needs SelectorEventLoop; Playwright needs ProactorEventLoop) and a DB-only test shim that suppresses browser launch in TestClient fixtures. This is harness lifecycle complexity, not evidence of an orphaned process or product defect."
+    }
+  ],
+  "product_defect": false,
+  "recommended_action": "No source change, no suppression filter, and no deployment action warranted. Record as a known Python 3.14/Windows pytest-harness GC artifact: a few Playwright driver transports are finalized after their pipe handles are already closed, so the unclosed-transport ResourceWarning cannot render its own repr. Do NOT add a global warnings filter (it would mask genuine resource leaks) and do NOT alter BrowserService cleanup semantics based on these warnings. If CI output noise must be eliminated, use a narrow test-harness-only fix that makes finalization deterministic (ensure playwright.stop() is fully awaited and run gc.collect() before the TestClient portal loop/thread closes, or isolate browser E2E tests in their own process); this was not implemented in this audit. Production runs under a single long-lived lifespan loop, which this warning does not exercise; if production resource hygiene needs positive proof, reproduce under a real uvicorn/Granian lifespan rather than inferring a defect from these warnings.",
+  "orphan_process_check": {
+    "method": "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python|node|chrome|chromium' }",
+    "baseline_before_investigation": {
+      "mcp_node_servers": 3,
+      "mcp_details": [
+        "firefox-devtools-mcp/dist/index.js",
+        "@modelcontextprotocol/server-memory/dist/index.js",
+        "@modelcontextprotocol/server-github/dist/index.js"
+      ],
+      "other_agents_python": 2,
+      "other_agents_detail": "ci2-clean-venv python.exe launcher + child running scripts/eval/die16a_migration_lifecycle.py (not started by this investigation; left untouched)",
+      "chrome_or_chromium": 0,
+      "playwright_driver_node": 0
+    },
+    "after_offline_pytest_and_reproductions": {
+      "mcp_node_servers": 3,
+      "other_agents_python": 0,
+      "chrome_or_chromium": 0,
+      "playwright_driver_node": 0,
+      "pytest_child_processes": 0
+    },
+    "processes_started_by_this_investigation": [
+      "python child pid 15444 (short-lived -c 'pass' subprocess, waited to completion)",
+      "python launcher/child pids 17052/16600 (first GC probe; hung, terminated by this investigation)",
+      "python launcher/child pids 7644/10984 (final minimal reproduction; terminated by this investigation)"
+    ],
+    "processes_killed": [
+      17052,
+      16600,
+      7644,
+      10984
+    ],
+    "conclusion": "No orphaned chrome/chromium, Playwright driver node.exe, or pytest child process was observed before or after the offline pytest run and the minimal reproduction. My own hung probe processes were terminated; I did not kill any process I did not start. Note: the baseline was captured after the DIE-14B run had already completed, so this check cannot retroactively prove the Mode B run left zero transient processes, but it shows no surviving orphans."
+  }
+}

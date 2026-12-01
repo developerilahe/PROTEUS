@@ -1,0 +1,25 @@
+# PEEP Progress Register
+
+## Checkpoint status
+
+| Checkpoint | Status | Evidence |
+|---|---|---|
+| PEEP-01 | In progress | 1 dataset acquired (PhreshPhish, 1,000 rows). Evaluation infrastructure: existing evaluation/ components. Detection evaluation: DIE-16C1 (empirical on 1,000 samples). Discovery evaluation: DIE-16B1-FINAL (descriptive, 0 independent labels). |
+| PEEP-02 | Not started | Blocked on PEEP-01 benchmark |
+| PEEP-03 | Not started | Blocked on PEEP-01 benchmark |
+| PEEP-04 | Not started | Blocked on PEEP-03 |
+| PEEP-05 | Not started | Blocked on PEEP-03 + separate AI budget |
+| PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
+
+## Outstanding work
+
+- Acquire 3 qualifying datasets (budget: 100,000 records, 3 datasets).
+- Construct 20-30 brand profiles, 300 positives, 300 hard negatives.
+- Build development/validation/test partitions.
+- Implement reusable evaluation CLI extensions.
+- Dataset integrity tests and leakage tests.
+- Frozen partition manifests.
+
+## DIE-16A engineering baseline
+
+Preserved. 16 capabilities classified. Engineering acceptance: PASS. G3-B/C/G4 NOT PASSED.

@@ -178,6 +178,8 @@ test('DIE-13 cards use distinct classes; the baseline card semantics remain', ()
 
 test('relationship explanations render from operations readback or stay unavailable', () => {
   const d = dossier();
+  assert.match(d, /if \(requestedFor !== requestKey \|\| !entity \|\| !organizationId\) return/);
+  assert.match(d, /onClick=\{\(\) => setRequestedFor\(requestKey\)\}/);
   assert.match(d, /CASE_ENDPOINTS\.operations/);
   assert.match(d, /operation: 'relationship_explanation'/);
   assert.match(d, /data\?\.summary \|\| data\?\.explanation/);
@@ -188,6 +190,12 @@ test('relationship explanations render from operations readback or stay unavaila
   assert.match(d, /claims\.length \? presentRelationshipValue\(claims\)/);
   assert.match(d, /response\.claims \?\? \[\]/);
   assert.match(d, /advisory only/);
+});
+
+test('organization AI mutations carry optimistic configuration version', () => {
+  const settings = readFileSync(new URL('../src/app/pages/OrganizationSettingsPage.tsx', import.meta.url), 'utf8');
+  assert.match(settings, /version: settings\.version/);
+  assert.match(settings, /credential\(organizationId\)\}\?version=\$\{settings\.version\}/);
 });
 
 test('DIE-13 states and no-probability wording remain intact', () => {

@@ -1,0 +1,73 @@
+{
+  "artifact": "die16b1_acquisition_manifest",
+  "baseline_sha": "0141cd27c1117ce427b9fb3a0bb71eb81df3b7a8",
+  "budget": {"dollars": 0, "max_transferred_mb": 250, "max_extracted_gb": 1, "live_ai_requests": 0},
+  "sources": [
+    {
+      "id": "CT",
+      "source": "direct public Certificate Transparency log",
+      "endpoint": "https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-entries",
+      "log": "google_argon2026h2",
+      "log_state": "readonly",
+      "terms": "RFC 6962 section 3: logs MUST NOT impose conditions on retrieving or sharing data",
+      "permitted_activities": ["internal research", "aggregate statistics"],
+      "requests": 200,
+      "entries_fetched": 5400,
+      "hostnames_extracted": 10542,
+      "transferred_bytes": 35458394,
+      "retention_deadline": "30 days from acquisition (2026-12-31)",
+      "raw_storage": "C:/Users/hm/AppData/Local/Temp/opencode/die16b2-acq (outside Git)",
+      "committed_to_git": false,
+      "sha256_raw": "42c05c7e6f907679f6a9f8e8ca1078bc843501fe1bb1f6461f5cd61535f3dbba",
+      "result": "PASS (bounded acquisition within limits; 200 of 200 authorized requests used)"
+    },
+    {
+      "id": "NRD",
+      "source": "WhoisDS free newly registered domains (reused existing local snapshot)",
+      "endpoint": "https://whoisds.com/newly-registered-domains (local snapshot reused, no new request)",
+      "terms": "free domain-only lists may be reused including commercial purposes without license/payment; site-wide NO REDISTRIBUTION; 7-day raw retention",
+      "permitted_activities": ["internal research", "aggregate statistics (commercial reuse clause for domain-only lists)"],
+      "requests": 0,
+      "records": 70000,
+      "unique_records": 70000,
+      "brand_mentions": {"wiki": 229, "openai": 1, "chatgpt": 1, "acme": 2, "cloudflare": 0, "mozilla": 0, "wikipedia": 0},
+      "transferred_bytes": 583291,
+      "sha256_zip": "F81C61C6F000D523858C74C2A736FFA1643D5B340E839389C9F314AA65ADAC14",
+      "retention_deadline": "7 days from source publication (shorter source-required period)",
+      "raw_storage": "C:/Users/hm/AppData/Local/Temp/opencode/die05d/raw/nrd_2026-11-28.zip (outside Git)",
+      "committed_to_git": false,
+      "result": "PASS (reused, no new request)"
+    },
+    {
+      "id": "DNSNIFFER",
+      "source": "Existing DNSniffer responses (reused, no new API calls)",
+      "endpoint": "existing local responses (26 files)",
+      "terms": "DNSniffer terms: security/academic/legitimate business; unfilled placeholders; no scraping",
+      "permitted_activities": ["internal research"],
+      "requests": 0,
+      "responses_reused": 26,
+      "result": "PASS (reused, no new request)"
+    },
+    {
+      "id": "DATASETS",
+      "source": "Independent labelled datasets",
+      "status": "BLOCKED — no verified qualifying dataset with research rights found within budget",
+      "result": "0 acquisitions"
+    },
+    {
+      "id": "BRAND_DOCS",
+      "source": "Public brand documentation",
+      "status": "NOT PERFORMED — no page requests made; brand profiles reused from existing dnsniffer/brands.json (5 brands)",
+      "result": "0 requests"
+    }
+  ],
+  "totals": {
+    "external_requests": 200,
+    "transferred_bytes": 36041685,
+    "extracted_bytes": 1174278,
+    "new_dataset_acquisitions": 0,
+    "live_ai_requests": 0,
+    "independent_labels_completed": 0
+  },
+  "limits_checked": {"requests_2_of_200": true, "transferred_under_250mb": true, "extracted_under_1gb": true}
+}

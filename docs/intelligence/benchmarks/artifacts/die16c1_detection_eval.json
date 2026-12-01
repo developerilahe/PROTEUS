@@ -1,0 +1,247 @@
+{
+  "artifact": "die16c1_detection_eval",
+  "baseline_sha": "fafd0857e09f5e6f309102d0c8f734cd91f26c79",
+  "dataset": {
+    "file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-meta.csv",
+    "rows": 1000,
+    "phish": 453,
+    "benign": 547,
+    "unique_targets": 157,
+    "sha256_csv": "9f39da27054a910c15168032756d5869da1fd36db012e192f5b0a3ae9f842021",
+    "license": "CC BY 4.0 (PhreshPhish), research use",
+    "html_available": 1000,
+    "html_with_password_form": 105,
+    "html_with_external_action": 158
+  },
+  "configurations": {
+    "V0_majority": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 547,
+      "fn": 453,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "balanced_accuracy": 0.5,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    },
+    "V1_url_length": {
+      "tp": 134,
+      "fp": 364,
+      "tn": 183,
+      "fn": 319,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": 0.26907630522088355,
+      "recall": 0.2958057395143488,
+      "f1": 0.28180862250262884,
+      "specificity": 0.33455210237659966,
+      "fpr": 0.6654478976234004,
+      "balanced_accuracy": 0.31517892094547423,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    },
+    "V1_lexical_brand_LEAKAGE": {
+      "tp": 400,
+      "fp": 0,
+      "tn": 547,
+      "fn": 53,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": 1.0,
+      "recall": 0.8830022075055187,
+      "f1": 0.9378663540445487,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "balanced_accuracy": 0.9415011037527594,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    },
+    "V6_legacy_assessment": {
+      "tp": 453,
+      "fp": 540,
+      "tn": 0,
+      "fn": 0,
+      "abstentions": 7,
+      "n": 1000,
+      "precision": 0.4561933534743202,
+      "recall": 1.0,
+      "f1": 0.6265560165975104,
+      "specificity": 0.0,
+      "fpr": 1.0,
+      "balanced_accuracy": 0.5,
+      "coverage": 0.993,
+      "abstention_rate": 0.007
+    },
+    "V7_unified_shadow": {
+      "status": "UNSUPPORTED",
+      "reason": "Unified assessment requires DnsFacts, enrichment, inspection and threat-intel; only URL available. No defensible classification."
+    },
+    "V3_static_html_password_form": {
+      "tp": 40,
+      "fp": 65,
+      "tn": 482,
+      "fn": 413,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": 0.38095238095238093,
+      "recall": 0.08830022075055188,
+      "f1": 0.14336917562724014,
+      "specificity": 0.8811700182815356,
+      "fpr": 0.11882998171846434,
+      "balanced_accuracy": 0.48473511951604376,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    },
+    "V4_static_form_action": {
+      "tp": 45,
+      "fp": 113,
+      "tn": 434,
+      "fn": 408,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": 0.2848101265822785,
+      "recall": 0.09933774834437085,
+      "f1": 0.14729950900163666,
+      "specificity": 0.793418647166362,
+      "fpr": 0.20658135283363802,
+      "balanced_accuracy": 0.4463781977553664,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    }
+  },
+  "leakage_test": {
+    "description": "Changing target field to 'unknown' for all samples does not change E1 predictions (target not used in E1). Verified by construction: E1 uses generic brand 'example', ignores target.",
+    "result": "PASS (target not in prediction path)",
+    "indirect_leakage": "Dataset ordering, file paths and collection metadata were not used as features. No indirect leakage detected."
+  },
+  "known_brand_scenario": {
+    "note": "Known-brand protection requires independently configured brand profiles. Using target field as profile is leakage. Not executed. Covered by DIE-14B controlled evaluation (22/22 cases)."
+  },
+  "performance": {
+    "elapsed_seconds": 0.141,
+    "samples": 1000,
+    "median_latency_ms": 0.1406
+  },
+  "feature_availability": {
+    "available": [
+      "url",
+      "domain",
+      "url_length",
+      "num_dots",
+      "num_subdomains",
+      "has_ip",
+      "has_at",
+      "suspicious_tld",
+      "num_hyphens",
+      "num_digits",
+      "path_len",
+      "target (LEAKAGE)",
+      "date",
+      "lang",
+      "static_html_title",
+      "static_forms",
+      "static_password_inputs",
+      "static_form_actions",
+      "static_meta_refresh"
+    ],
+    "unavailable": [
+      "DNS records",
+      "registration dates",
+      "TLS certificates",
+      "website screenshots",
+      "visual similarity",
+      "redirect chains",
+      "relationship associations",
+      "security-provider verdicts",
+      "historical observations",
+      "rendered appearance",
+      "dynamic behavior"
+    ]
+  },
+  "unsupported_capabilities": [
+    "V7 unified shadow (requires DnsFacts/enrichment/inspection/threat-intel)",
+    "visual/behavioral/infrastructure intelligence (no evidence available)",
+    "known-brand protection (would require leaking target)"
+  ],
+  "failure_analysis": {
+    "V0_majority": "Majority class (benign) predicts all benign: 0 TP, 453 FN. Baseline only.",
+    "V1_url_length": "Poor discrimination (F1 0.282, FPR 0.665). Phishing and benign URLs similar length.",
+    "V1_lexical_brand_LEAKAGE": "Invalid \u2014 uses ground-truth target. F1 0.938 is not an empirical result.",
+    "V6_legacy_assessment": "Degenerates to flag-everything (recall 1.0, specificity 0.0, FPR 1.0). 7 abstentions (domain extraction failed).",
+    "V3_static_html_password_form": "tp/fp/tn/fn from html password forms",
+    "V4_static_form_action": "tp/fp/tn/fn from external form actions"
+  },
+  "effectiveness_matrix": [
+    {
+      "capability": "URL/domain lexical intelligence",
+      "classification": "EMPIRICALLY EVALUATED",
+      "evidence": "V1/V3/V4 metrics on 1000 samples"
+    },
+    {
+      "capability": "Known-brand protection",
+      "classification": "NOT EVALUATED (leakage risk)",
+      "evidence": "target field not used as feature"
+    },
+    {
+      "capability": "DNS/RDAP/TLS intelligence",
+      "classification": "UNSUPPORTED BY AVAILABLE DATA",
+      "evidence": "no historical DNS/TLS/registration data"
+    },
+    {
+      "capability": "Static website structure",
+      "classification": "PARTIALLY EMPIRICALLY EVALUATED",
+      "evidence": "V3/V4 on 1000 HTML samples"
+    },
+    {
+      "capability": "Visual intelligence",
+      "classification": "UNSUPPORTED BY AVAILABLE DATA",
+      "evidence": "no screenshots/rendered appearance"
+    },
+    {
+      "capability": "Behavioral intelligence",
+      "classification": "UNSUPPORTED BY AVAILABLE DATA",
+      "evidence": "no dynamic behavior observed"
+    },
+    {
+      "capability": "Historical intelligence",
+      "classification": "UNSUPPORTED BY AVAILABLE DATA",
+      "evidence": "no temporal DNS/TLS/history"
+    },
+    {
+      "capability": "Relationship intelligence",
+      "classification": "CONTROLLED VALIDATED ONLY",
+      "evidence": "DIE-14B closure harness"
+    },
+    {
+      "capability": "Legacy assessment",
+      "classification": "EMPIRICALLY EVALUATED",
+      "evidence": "V6 on 1000 samples (degenerates without evidence)"
+    },
+    {
+      "capability": "Unified shadow assessment",
+      "classification": "UNSUPPORTED BY AVAILABLE DATA",
+      "evidence": "requires DnsFacts/enrichment/inspection/threat-intel"
+    },
+    {
+      "capability": "Monitoring effectiveness",
+      "classification": "CONTROLLED VALIDATED ONLY",
+      "evidence": "DIE-14B closure track C"
+    },
+    {
+      "capability": "AI grounding quality",
+      "classification": "CONTROLLED VALIDATED ONLY",
+      "evidence": "die14b_controlled_evaluation.json 22/22"
+    },
+    {
+      "capability": "Independent discovery",
+      "classification": "BLOCKED",
+      "evidence": "G3-C NOT PASSED"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { Check, Copy, FileText, FileWarning, Share2, Sparkles } from 'lucide-rea
 import { readCsrfToken } from '../../api/auth.ts';
 import { apiFetch } from '../../api/client.ts';
 import { useOrganizations } from '../../app/organizations/OrganizationProvider.tsx';
+import { ReportDownloads } from '../../app/pages/IntegrationSettings.tsx';
 import type {
   AiContextSource,
   AiOperationResponseDto,
@@ -93,6 +94,8 @@ function AiEntryButton({
 function RelationshipOperationsExplanation({ entity }: { entity: string }) {
   const { activeOrganization } = useOrganizations();
   const organizationId = activeOrganization?.id ?? null;
+  const requestKey = `${organizationId}:${entity}`;
+  const [requestedFor, setRequestedFor] = useState<string | null>(null);
   const [response, setResponse] = useState<AiOperationResponseDto | null>(null);
   const [unavailable, setUnavailable] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -100,7 +103,7 @@ function RelationshipOperationsExplanation({ entity }: { entity: string }) {
   useEffect(() => {
     setResponse(null);
     setUnavailable(true);
-    if (!entity || !organizationId) return;
+    if (requestedFor !== requestKey || !entity || !organizationId) return;
     const controller = new AbortController();
     setLoading(true);
     const headers: Record<string, string> = {
@@ -136,7 +139,7 @@ function RelationshipOperationsExplanation({ entity }: { entity: string }) {
       }
     })();
     return () => controller.abort();
-  }, [entity, organizationId]);
+  }, [entity, organizationId, requestKey, requestedFor]);
 
   const rows: Array<[string, string]> = [];
   if (response) {
@@ -163,11 +166,17 @@ function RelationshipOperationsExplanation({ entity }: { entity: string }) {
 
   if (unavailable) {
     return (
-      <p className="quiet-note">
-        {loading
-          ? 'Loading operations readback…'
-          : 'UNAVAILABLE — no permitted stored relationship explanation was returned by the operations readback. No explanation is inferred.'}
-      </p>
+      <div>
+        <button type="button" className="btn-inline-action" disabled={loading || !entity || !organizationId}
+          onClick={() => setRequestedFor(requestKey)}>
+          Load AI relationship explanation
+        </button>
+        <p className="quiet-note">
+          {loading
+            ? 'Loading operations readback…'
+            : 'UNAVAILABLE — no permitted stored relationship explanation was returned by the operations readback. No explanation is inferred.'}
+        </p>
+      </div>
     );
   }
   return (
@@ -535,6 +544,7 @@ export function DossierPane({
   onChangeTab,
   onOpenTakedown,
 }: DossierPaneProps) {
+  const { activeOrganization: reportOrganization } = useOrganizations();
   const [copiedDomain, setCopiedDomain] = useState(false);
   const [aiContextSource, setAiContextSource] = useState<AiContextSource>('investigation');
   const [reportDraftRequestNonce, setReportDraftRequestNonce] = useState(0);
@@ -768,6 +778,9 @@ export function DossierPane({
           </div>
         </div>
 
+        {reportOrganization && currentScanId && <ReportDownloads
+          key={`${reportOrganization.id}:${currentScanId}`}
+          organizationId={reportOrganization.id} kind="investigation" sourceId={currentScanId} />}
         {isLiveThreat && currentScanId && (
           <div className="dossier-context-row">
             <div className="dossier-action-group">

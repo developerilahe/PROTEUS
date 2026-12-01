@@ -490,6 +490,7 @@ def test_die13_real_browser_application_e2e() -> None:
             env.pop(key)
     env.update({
         "GEMINI_API_KEY": "die13-local-fixture-key-not-a-real-key",
+        "PROTEUS_ORG_AI_MANAGED_ENABLED": "true",
         "PROTEUS_AI_RATE_LIMIT": "100",
         "PROTEUS_AI_RATE_LIMIT_OPERATIONS": "100",
         "PROTEUS_INSPECTION_FIXTURE": str(inspection_path),
@@ -528,6 +529,12 @@ def test_die13_real_browser_application_e2e() -> None:
 
         owner = wf.client(base)
         owner_org = wf.login(owner, base, owner_email)
+        enabled = owner.patch(base + f"/api/organizations/{owner_org}/ai/settings",
+                              json={"mode": "MANAGED", "provider": "gemini",
+                                    "model": "gemini-4-hydrogen",
+                                    "external_ai_authorized": True, "version": 0},
+                              timeout=30)
+        assert enabled.status_code == 200, enabled.text[:300]
         _check(state, "authenticated_tenant_scoped_api", "PASS",
                f"organization prefix={owner_org[:8]}")
 
@@ -761,7 +768,8 @@ def test_die13_real_browser_application_e2e() -> None:
         explain = owner_page.locator(".ai-analyze-btn")
         explain.wait_for(state="visible", timeout=60000)
         explain.click()
-        owner_page.wait_for_selector(".ai-result-card .ai-block-copy", timeout=60000)
+        owner_page.get_by_role("group", name="Contextual AI answer").wait_for(
+            state="visible", timeout=60000)
         answer = owner_page.locator("body").inner_text()
         has_citation = "Observed address" in answer and "Controlled fixture" in answer
         _check(state, "explanation_displayed_with_valid_citations",

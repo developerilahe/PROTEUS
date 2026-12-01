@@ -292,6 +292,15 @@ def test_authenticated_route_matrix(client, monkeypatch, path, payload):
         "UPDATE organization_memberships SET status='active',role='viewer' WHERE user_id=:id", {"id": user_id})
     assert client.post(path, json=payload, headers=headers).status_code == 403
     monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setenv("PROTEUS_ORG_AI_MANAGED_ENABLED", "true")
+    client.portal.call(
+        foundation._su_execute,
+        "INSERT INTO organization_ai_config "
+        "(organization_id, mode, provider_id, model_id, external_ai_authorized, "
+        "created_by_user_id, updated_by_user_id) "
+        "VALUES (:org, 'MANAGED', 'gemini', 'gemini-4-hydrogen', true, :user, :user)",
+        {"org": org, "user": user_id},
+    )
     monkeypatch.setattr(ai, "_generate_once", lambda *a, **k: ProviderReply(
         '{"in_scope":true,"answer":"grounded"}' if k["json_mode"] else "grounded"
     ))
@@ -304,6 +313,8 @@ def test_authenticated_route_matrix(client, monkeypatch, path, payload):
     events = client.portal.call(rows)
     assert len(events) == 3
     assert all(e["user_id"] == user_id and e["organization_id"] == org for e in events)
+    assert all(e["ai_mode"] == "MANAGED" and e["ai_config_version"] == 1
+               and e["ai_funding"] == "managed" for e in events)
 
 
 def test_finalization_lock_serializes_contenders_and_skips_reconciliation(client, monkeypatch):
