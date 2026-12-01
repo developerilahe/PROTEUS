@@ -6552,17 +6552,26 @@ button.s2-rank-row:hover {
 .wb-analytics-view {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+  max-height: 100vh;
   z-index: 2147483647;
   background: #06090e;
   opacity: 1;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 20px;
+  box-sizing: border-box;
 }
 
-.stage2-workspace {
+.wb-analytics-view .stage2-workspace {
+  position: relative;
+  z-index: 2147483647;
   max-width: 1440px;
+  min-height: 100%;
   margin: 0 auto;
-  min-height: calc(100vh - 40px);
   color: #f1f5f9;
   background: #06090e;
 }
@@ -6670,8 +6679,9 @@ button.s2-rank-row:hover {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-height: 78vh;
+  max-height: calc(100vh - 120px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 4px;
 }
 
@@ -6799,9 +6809,4 @@ button.s2-rank-row:hover {
   .stage2-split-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.wb-analytics-view .stage2-workspace {
-  position: relative;
-  z-index: 99999;
 }
