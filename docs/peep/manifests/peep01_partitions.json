@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "seed": 42,
+  "shards": {
+    "test-000": {
+      "file": "die16b2-phreshphish-test-000.parquet",
+      "role": "diagnostic",
+      "rows": 1000
+    },
+    "train-001": {
+      "file": "die16b2-phreshphish-train-001.parquet",
+      "role": "development",
+      "rows": 5780
+    },
+    "test-001": {
+      "file": "die16b2-phreshphish-test-001.parquet",
+      "role": "untouched_test",
+      "rows": 5236
+    },
+    "test-002": {
+      "file": "die16b2-phreshphish-test-002.parquet",
+      "role": "untouched_test",
+      "rows": 5759
+    }
+  },
+  "partitions": {
+    "development": {
+      "source": "train-001",
+      "rows": 4580,
+      "train": 3891,
+      "val": 688
+    },
+    "diagnostic": {
+      "source": "test-000",
+      "rows": 1000
+    },
+    "untouched_test": {
+      "source": "test-001+test-002",
+      "rows": 10995
+    }
+  },
+  "leakage_audit": {
+    "dev_test_domain_overlap_raw": 364,
+    "dev_test_domain_overlap_after_filter": 0,
+    "dev_samples_excluded_for_leakage": 1200,
+    "dev_test_url_overlap": 0,
+    "diagnostic_test_url_overlap": 0
+  },
+  "label_counts": {
+    "development": {
+      "phish": 2400,
+      "benign": 2180
+    },
+    "diagnostic": {
+      "phish": 453,
+      "benign": 547
+    },
+    "untouched_test": {
+      "phish": 4978,
+      "benign": 6017
+    }
+  }
+}
