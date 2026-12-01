@@ -1,0 +1,44 @@
+{
+  "artifact": "die16b_owner_authorization",
+  "status": "REQUEST_PREPARED — NO ACQUISITION PERFORMED",
+  "consolidated_request": {
+    "purpose": "Determine whether independent observed domains materially improve PROTEUS discovery under equal investigation budgets (G3-C evidence).",
+    "sources": [
+      {
+        "source": "Certificate Transparency logs (direct/bulk or authorized commercial feed)",
+        "endpoint_or_dataset": "To be specified by owner-approved provider; no endpoint contacted",
+        "intended_range": "Bounded date/brand slice, owner to approve",
+        "maximum_requests": 0,
+        "maximum_records": 0,
+        "expenditure": 0
+      },
+      {
+        "source": "WhoisDS newly registered domains daily list",
+        "endpoint_or_dataset": "Owner-approved bulk file and date range",
+        "intended_range": "Bounded snapshot, owner to approve",
+        "maximum_requests": 0,
+        "maximum_records": 0,
+        "expenditure": 0
+      },
+      {
+        "source": "Independently labelled unseen-brand dataset",
+        "endpoint_or_dataset": "Owner to identify; no download performed",
+        "intended_range": "Hundreds of independently documented positives across representative brands",
+        "maximum_requests": 0,
+        "maximum_records": 0,
+        "expenditure": 0
+      }
+    ],
+    "storage": "Existing approved disposable evaluation area only; frozen manifest; raw feed data never committed; retention/deletion policy to be approved",
+    "methodology": "Frozen inputs/selection/rules before measurement; D0/D1/D2 at K=8,25,50,100,250; hard negatives; temporal/brand/group separation; descriptive-only if labels remain incomplete",
+    "expected_contribution": "First defensible measurement of incremental independently labelled relevant and malicious discoveries; currently not measurable"
+  },
+  "unresolved_owner_decisions": [
+    {"id": 1, "decision": "Approve any provider account/trial/purchase", "status": "OPEN"},
+    {"id": 2, "decision": "Verify crt.sh commercial/redistribution rights", "status": "OPEN"},
+    {"id": 3, "decision": "Approve per-TLD CZDS agreements and retention policy", "status": "OPEN"},
+    {"id": 4, "decision": "Supply/approve authoritative owned/authorized inventory (G2 owner-signed safety review)", "status": "OPEN"},
+    {"id": 5, "decision": "Approve an independent unseen-brand labelled dataset", "status": "OPEN"}
+  ],
+  "boundary": "No download, quota consumption, restricted-account access, suspicious-site navigation, purchase or provider request was performed. Missing authorization is not an engineering defect."
+}

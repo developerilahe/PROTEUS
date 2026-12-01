@@ -471,3 +471,15 @@ evidence. No critical or high engineering/security defect remained. G3-B/C/G4
 remain NOT PASSED, DIE-06 promotion DEFERRED, unified assessment
 SHADOW/UNCALIBRATED, and empirical AI quality and product effectiveness NOT
 DEMONSTRATED. DIE-16B research/acquisition requires separate owner authorization.
+
+## DIE-16B annotation (status-only; research at acquisition boundary, no gate pass)
+
+DIE-16B reconciled 13 historical discovery items, qualified six sources against
+current authoritative documentation, and completed offline evaluation using only
+frozen contract fixtures (13 records, 0 independent labels). Generation Recall@250
+1/44 remains regeneration, not independent discovery; D1/D2 are NOT MEASURABLE.
+Direct CT logs, WhoisDS free NRD and Common Crawl are the top three candidate
+sources, but commercial, derived-data, AI-processing and display rights are
+largely UNVERIFIED. G3-B/C/G4 remain NOT PASSED; five owner decisions remain OPEN;
+DIE-16C is not ready. No dataset acquisition, provider account, live request,
+scoring change, unified promotion or production activation was performed.

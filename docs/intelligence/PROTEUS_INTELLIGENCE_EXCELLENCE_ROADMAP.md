@@ -308,8 +308,19 @@ and a controlled TLS receiver. Product capability inventory classified 16
 capabilities (7 controlled-operational, 2 disabled-by-default, 5 partial, 1
 experimental, 1 blocked). No critical or high engineering/security defect found.
 DIE-16A does not pass G3-B/C/G4, does not promote DIE-06, and makes no
-real-world effectiveness claim. Next: DIE-16B research/acquisition only after
-separate owner authorization. See `docs/validation/DIE_16A_ENGINEERING_CLOSURE_REPORT.md`.
+real-world effectiveness claim. See `docs/validation/DIE_16A_ENGINEERING_CLOSURE_REPORT.md`.
+
+## 3s. DIE-16B status (2026-12-01; research at acquisition boundary, no gate pass)
+
+DIE-16B consolidated 13 historical discovery items, qualified six sources
+against current authoritative terms, and ran the maximum defensible offline
+evaluation (13 frozen contract records, 0 independent labels). D0 is descriptive
+only (historical 1/44 Recall@250); D1/D2 are NOT MEASURABLE. Direct CT logs,
+WhoisDS free NRD and Common Crawl are the three priority sources for a future
+experiment. G3-B/C/G4 remain NOT PASSED; five owner decisions remain OPEN and a
+single $0 acquisition request is prepared. DIE-16C is not ready. No new dataset,
+provider account, live request, scoring change or production activation occurred.
+See `docs/validation/DIE_16B_DISCOVERY_VALIDATION_REPORT.md`.
 
 ## 3p. DIE-14B status (2026-11-30; organization AI control, no gate pass)
 

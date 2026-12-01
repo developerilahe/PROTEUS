@@ -1,0 +1,24 @@
+{
+  "artifact": "die16b_gate_decisions",
+  "baseline_sha": "fa139297105970c6a40dfebfc16f8cea2fc12ebf",
+  "gates": [
+    {
+      "id": "G3-B", "name": "Source rights and authorization", "decision": "NOT PASSED",
+      "reason": "No exact intended activity has documented commercial-use permission plus explicit owner authorization. Internal research permission is not commercial redistribution permission. Public accessibility and API-key availability were not treated as permission.",
+      "evidence": ["die16b_source_rights_matrix.json", "DIE_16B_HANDOFF.md section 2", "docs/intelligence/DIE_02_BASELINE_RESULTS.md"]
+    },
+    {
+      "id": "G3-C", "name": "Independent incremental discovery coverage", "decision": "NOT PASSED",
+      "reason": "D1 and D2 not measurable: no licensed independent observation source, 0 completed independent maliciousness labels, no equal-budget replay on independently labelled data. Historical 1/44 Recall@250 is regeneration, not independent discovery.",
+      "evidence": ["die16b_offline_eval.json", "die16b_benchmark_methodology.json", "evaluation/runners/discovery.py"]
+    },
+    {
+      "id": "G4", "name": "Production discovery acceptance", "decision": "NOT PASSED",
+      "reason": "No demonstrated improvement, no authorized integration readiness for an independent source, and production activation remains expressly unauthorized. Historical B8 is production_equivalent=False.",
+      "evidence": ["DIE_05_DISCOVERY_EXPERIMENT_HANDOFF.md", "DIE_02_BASELINE_RESULTS.md"]
+    }
+  ],
+  "production_activation": "NOT AUTHORIZED even if future experimental evidence becomes favorable",
+  "authoritative_scoring": "UNCHANGED — no threshold tuning, no DIE-06 activation, no unified promotion",
+  "preserved": ["G3-B/C/G4 NOT PASSED", "DIE-06 promotion DEFERRED", "unified assessment SHADOW/UNCALIBRATED"]
+}
