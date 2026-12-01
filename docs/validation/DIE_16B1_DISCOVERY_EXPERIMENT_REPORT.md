@@ -7,9 +7,10 @@ account, no live AI, no shared Neon, no deployment.
 
 ## 1. Acquisition results
 
-- Direct CT log (Google Argon2026h2, readonly): 2 requests, 3 entries, 19
-  hostnames extracted (all Amazon infrastructure; no brand relevance), 21,001
-  bytes transferred. Raw stored outside Git; SHA-256 recorded.
+- Direct CT log (Google Argon2026h2, readonly): 200 requests, 5,400 entries,
+  10,542 unique hostnames extracted (infrastructure-dominated; no brand
+  relevance in sampled range), 35,458,394 bytes transferred. Raw stored outside
+  Git; SHA-256 recorded.
 - WhoisDS free NRD: reused existing local snapshot (0 new requests), 70,000
   domains, 70,000 unique, 583,291 bytes, SHA-256 verified. Brand mentions:
   wiki 229, openai 1, chatgpt 1, acme 2, cloudflare/mozilla/wikipedia 0.
@@ -18,8 +19,9 @@ account, no live AI, no shared Neon, no deployment.
   with research rights found within budget).
 - Public brand documentation: 0 page requests; 5 brand profiles reused from
   existing local fixture.
-- Totals: 2 external requests, 604,292 transferred bytes, 1,174,278 extracted
-  bytes, 0 new dataset acquisitions, 0 live AI requests. Within all limits.
+- Totals: 200 external requests (CT), 35,458,394 transferred bytes (CT) + 583,291
+  (WhoisDS reused) = 36,041,685 bytes, 0 new dataset acquisitions, 0 live AI
+  requests. Within all limits (250 MB transferred, 1 GB extracted).
 
 ## 2. Research permissions and retention
 
@@ -86,7 +88,7 @@ request prepared in `die16b_owner_authorization.json`.
 
 **FINANCIAL EXPENDITURE:** $0
 **NEW DATASET ACQUISITIONS:** 0
-**EXTERNAL REQUESTS:** 2 (CT log only)
+**EXTERNAL REQUESTS:** 200 (CT log only)
 **INDEPENDENT LABELS:** 0
 **LIVE AI REQUESTS:** 0
 **SHARED NEON ACCESSED:** NO

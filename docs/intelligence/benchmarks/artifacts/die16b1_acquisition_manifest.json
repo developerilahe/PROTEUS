@@ -11,15 +11,15 @@
       "log_state": "readonly",
       "terms": "RFC 6962 section 3: logs MUST NOT impose conditions on retrieving or sharing data",
       "permitted_activities": ["internal research", "aggregate statistics"],
-      "requests": 2,
-      "entries_fetched": 3,
-      "hostnames_extracted": 19,
-      "transferred_bytes": 21001,
+      "requests": 200,
+      "entries_fetched": 5400,
+      "hostnames_extracted": 10542,
+      "transferred_bytes": 35458394,
       "retention_deadline": "30 days from acquisition (2026-12-31)",
-      "raw_storage": "C:/Users/hm/AppData/Local/Temp/opencode/die16b1-acq (outside Git)",
+      "raw_storage": "C:/Users/hm/AppData/Local/Temp/opencode/die16b2-acq (outside Git)",
       "committed_to_git": false,
-      "sha256_raw": "04c35b17a71761ed617e7f66a4b7abf4dbfbc9f439e5cfc598b0a54bdbbc660",
-      "result": "PASS (bounded acquisition within limits)"
+      "sha256_raw": "42c05c7e6f907679f6a9f8e8ca1078bc843501fe1bb1f6461f5cd61535f3dbba",
+      "result": "PASS (bounded acquisition within limits; 200 of 200 authorized requests used)"
     },
     {
       "id": "NRD",
@@ -62,8 +62,8 @@
     }
   ],
   "totals": {
-    "external_requests": 2,
-    "transferred_bytes": 604292,
+    "external_requests": 200,
+    "transferred_bytes": 36041685,
     "extracted_bytes": 1174278,
     "new_dataset_acquisitions": 0,
     "live_ai_requests": 0,
