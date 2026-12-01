@@ -1,0 +1,452 @@
+{
+  "brands_evaluated": 49,
+  "total_candidates_unique": 12855,
+  "total_known_phishing_domains": 2133,
+  "total_hits": 1,
+  "overall_recall": 0.0005,
+  "total_time_seconds": 0.77,
+  "avg_time_per_brand": 0.016,
+  "per_brand": {
+    "other": {
+      "brand_input": "other",
+      "original_brand": "other",
+      "candidates_generated": 257,
+      "known_phishing_domains": 1366,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.016
+    },
+    "facebook": {
+      "brand_input": "facebook",
+      "original_brand": "facebook",
+      "candidates_generated": 313,
+      "known_phishing_domains": 193,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.019
+    },
+    "meta": {
+      "brand_input": "meta",
+      "original_brand": "meta",
+      "candidates_generated": 242,
+      "known_phishing_domains": 146,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.014
+    },
+    "usps": {
+      "brand_input": "usps",
+      "original_brand": "usps",
+      "candidates_generated": 236,
+      "known_phishing_domains": 50,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.013
+    },
+    "whatsapp": {
+      "brand_input": "whatsapp",
+      "original_brand": "whatsapp",
+      "candidates_generated": 310,
+      "known_phishing_domains": 49,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.02
+    },
+    "naver": {
+      "brand_input": "naver",
+      "original_brand": "naver",
+      "candidates_generated": 252,
+      "known_phishing_domains": 40,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.014
+    },
+    "at&t": {
+      "brand_input": "att",
+      "original_brand": "at&t",
+      "candidates_generated": 218,
+      "known_phishing_domains": 39,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.012
+    },
+    "instagram": {
+      "brand_input": "instagram",
+      "original_brand": "instagram",
+      "candidates_generated": 332,
+      "known_phishing_domains": 31,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.021
+    },
+    "robinhood": {
+      "brand_input": "robinhood",
+      "original_brand": "robinhood",
+      "candidates_generated": 326,
+      "known_phishing_domains": 27,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.021
+    },
+    "booking": {
+      "brand_input": "booking",
+      "original_brand": "booking",
+      "candidates_generated": 296,
+      "known_phishing_domains": 17,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.018
+    },
+    "at&amp;t": {
+      "brand_input": "atampt",
+      "original_brand": "at&amp;t",
+      "candidates_generated": 281,
+      "known_phishing_domains": 14,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.017
+    },
+    "rakuten": {
+      "brand_input": "rakuten",
+      "original_brand": "rakuten",
+      "candidates_generated": 287,
+      "known_phishing_domains": 12,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.017
+    },
+    "microsoft": {
+      "brand_input": "microsoft",
+      "original_brand": "microsoft",
+      "candidates_generated": 329,
+      "known_phishing_domains": 11,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.02
+    },
+    "allegro": {
+      "brand_input": "allegro",
+      "original_brand": "allegro",
+      "candidates_generated": 290,
+      "known_phishing_domains": 10,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.018
+    },
+    "netflix": {
+      "brand_input": "netflix",
+      "original_brand": "netflix",
+      "candidates_generated": 294,
+      "known_phishing_domains": 9,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.018
+    },
+    "qmp": {
+      "brand_input": "qmp",
+      "original_brand": "qmp",
+      "candidates_generated": 214,
+      "known_phishing_domains": 7,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.011
+    },
+    "salesforce": {
+      "brand_input": "salesforce",
+      "original_brand": "salesforce",
+      "candidates_generated": 351,
+      "known_phishing_domains": 7,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.022
+    },
+    "outlook": {
+      "brand_input": "outlook",
+      "original_brand": "outlook",
+      "candidates_generated": 294,
+      "known_phishing_domains": 6,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.017
+    },
+    "sbi securities co.,ltd.": {
+      "brand_input": "sbi",
+      "original_brand": "sbi securities co.,ltd.",
+      "candidates_generated": 222,
+      "known_phishing_domains": 6,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.011
+    },
+    "bhd": {
+      "brand_input": "bhd",
+      "original_brand": "bhd",
+      "candidates_generated": 211,
+      "known_phishing_domains": 6,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.011
+    },
+    "unknown": {
+      "brand_input": "unknown",
+      "original_brand": "unknown",
+      "candidates_generated": 280,
+      "known_phishing_domains": 5,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.017
+    },
+    "lloyds": {
+      "brand_input": "lloyds",
+      "original_brand": "lloyds",
+      "candidates_generated": 262,
+      "known_phishing_domains": 5,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.016
+    },
+    "dhl": {
+      "brand_input": "dhl",
+      "original_brand": "dhl",
+      "candidates_generated": 210,
+      "known_phishing_domains": 4,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.011
+    },
+    "optus": {
+      "brand_input": "optus",
+      "original_brand": "optus",
+      "candidates_generated": 258,
+      "known_phishing_domains": 4,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.015
+    },
+    "swisspass": {
+      "brand_input": "swisspass",
+      "original_brand": "swisspass",
+      "candidates_generated": 328,
+      "known_phishing_domains": 4,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.022
+    },
+    "british telecom": {
+      "brand_input": "british",
+      "original_brand": "british telecom",
+      "candidates_generated": 297,
+      "known_phishing_domains": 4,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.017
+    },
+    "amazon": {
+      "brand_input": "amazon",
+      "original_brand": "amazon",
+      "candidates_generated": 275,
+      "known_phishing_domains": 4,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.015
+    },
+    "postfinance": {
+      "brand_input": "postfinance",
+      "original_brand": "postfinance",
+      "candidates_generated": 366,
+      "known_phishing_domains": 4,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.023
+    },
+    "wepink": {
+      "brand_input": "wepink",
+      "original_brand": "wepink",
+      "candidates_generated": 273,
+      "known_phishing_domains": 4,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.016
+    },
+    "citadel credit union": {
+      "brand_input": "citadel",
+      "original_brand": "citadel credit union",
+      "candidates_generated": 300,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.018
+    },
+    "amazon.com": {
+      "brand_input": "amazon.com",
+      "original_brand": "amazon.com",
+      "candidates_generated": 275,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.016
+    },
+    "stanleypmi": {
+      "brand_input": "stanleypmi",
+      "original_brand": "stanleypmi",
+      "candidates_generated": 352,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.023
+    },
+    "jojobet": {
+      "brand_input": "jojobet",
+      "original_brand": "jojobet",
+      "candidates_generated": 301,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.017
+    },
+    "ebay": {
+      "brand_input": "ebay",
+      "original_brand": "ebay",
+      "candidates_generated": 243,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.013
+    },
+    "swiss post": {
+      "brand_input": "swiss",
+      "original_brand": "swiss post",
+      "candidates_generated": 256,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.014
+    },
+    "brooks running": {
+      "brand_input": "brooks",
+      "original_brand": "brooks running",
+      "candidates_generated": 273,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.016
+    },
+    "twint": {
+      "brand_input": "twint",
+      "original_brand": "twint",
+      "candidates_generated": 258,
+      "known_phishing_domains": 3,
+      "hits": 1,
+      "recall": 0.3333,
+      "time_seconds": 0.015
+    },
+    "jr east net station": {
+      "brand_input": "jr",
+      "original_brand": "jr east net station",
+      "candidates_generated": 171,
+      "known_phishing_domains": 3,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.008
+    },
+    "intuit": {
+      "brand_input": "intuit",
+      "original_brand": "intuit",
+      "candidates_generated": 276,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.017
+    },
+    "dpd": {
+      "brand_input": "dpd",
+      "original_brand": "dpd",
+      "candidates_generated": 214,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.01
+    },
+    "yahoo, inc.": {
+      "brand_input": "yahoo",
+      "original_brand": "yahoo, inc.",
+      "candidates_generated": 256,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.015
+    },
+    "navy federal credit union": {
+      "brand_input": "navy",
+      "original_brand": "navy federal credit union",
+      "candidates_generated": 234,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.013
+    },
+    "ing direct": {
+      "brand_input": "ing",
+      "original_brand": "ing direct",
+      "candidates_generated": 218,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.012
+    },
+    "hsbc group": {
+      "brand_input": "hsbc",
+      "original_brand": "hsbc group",
+      "candidates_generated": 239,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.013
+    },
+    "juno": {
+      "brand_input": "juno",
+      "original_brand": "juno",
+      "candidates_generated": 232,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.013
+    },
+    "adobe": {
+      "brand_input": "adobe",
+      "original_brand": "adobe",
+      "candidates_generated": 264,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.015
+    },
+    "sicoob": {
+      "brand_input": "sicoob",
+      "original_brand": "sicoob",
+      "candidates_generated": 279,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.016
+    },
+    "riot games": {
+      "brand_input": "riot",
+      "original_brand": "riot games",
+      "candidates_generated": 239,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.013
+    },
+    "css versicherung": {
+      "brand_input": "css",
+      "original_brand": "css versicherung",
+      "candidates_generated": 207,
+      "known_phishing_domains": 2,
+      "hits": 0,
+      "recall": 0.0,
+      "time_seconds": 0.011
+    }
+  }
+}
