@@ -1,0 +1,976 @@
+{
+  "artifact": "die16b1_reopened_eval",
+  "baseline_sha": "f2042bce489ebde015a19a6db39a4ac1c7c0429a",
+  "audit_inputs": {
+    "ct_hostnames": 10542,
+    "ct_unique": 10542,
+    "dnsniffer_domains": 1725,
+    "whoisds_domains": 70000,
+    "whoisds_unique": 70000,
+    "brands": 24,
+    "brand_tokens": {
+      "openai": [
+        "openai",
+        "chatgpt"
+      ],
+      "cloudflare": [
+        "cloudflare"
+      ],
+      "wikipedia": [
+        "wikipedia",
+        "wiki"
+      ],
+      "mozilla": [
+        "mozilla"
+      ],
+      "signal": [
+        "signal",
+        "signal messenger"
+      ],
+      "wordpress": [
+        "wordpress"
+      ],
+      "python": [
+        "python",
+        "python software foundation"
+      ],
+      "nodejs": [
+        "nodejs",
+        "node js"
+      ],
+      "nginx": [
+        "nginx"
+      ],
+      "postgresql": [
+        "postgresql",
+        "postgres"
+      ],
+      "docker": [
+        "docker"
+      ],
+      "kubernetes": [
+        "kubernetes",
+        "k8s"
+      ],
+      "golang": [
+        "golang",
+        "golang org"
+      ],
+      "apache": [
+        "apache",
+        "apache software foundation"
+      ],
+      "firefox": [
+        "firefox"
+      ],
+      "telegram": [
+        "telegram"
+      ],
+      "whatsapp": [
+        "whatsapp"
+      ],
+      "spotify": [
+        "spotify"
+      ],
+      "netflix": [
+        "netflix"
+      ],
+      "adobe": [
+        "adobe"
+      ],
+      "oracle": [
+        "oracle"
+      ],
+      "ibm": [
+        "ibm",
+        "international business machines"
+      ],
+      "nvidia": [
+        "nvidia"
+      ],
+      "github": [
+        "github"
+      ]
+    }
+  },
+  "d0_d1_d2": {
+    "per_brand": {
+      "openai": {
+        "d0_generated": 250,
+        "d1_observed": 2,
+        "d2_combined": 252,
+        "overlap": 0,
+        "d1_only": 2,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 2,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 2,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 2,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 2,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 2,
+            "d2": 250
+          }
+        }
+      },
+      "cloudflare": {
+        "d0_generated": 250,
+        "d1_observed": 95,
+        "d2_combined": 345,
+        "overlap": 0,
+        "d1_only": 95,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 95,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 95,
+            "d2": 250
+          }
+        }
+      },
+      "wikipedia": {
+        "d0_generated": 250,
+        "d1_observed": 286,
+        "d2_combined": 536,
+        "overlap": 0,
+        "d1_only": 286,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 100,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 250,
+            "d2": 250
+          }
+        }
+      },
+      "mozilla": {
+        "d0_generated": 250,
+        "d1_observed": 53,
+        "d2_combined": 303,
+        "overlap": 0,
+        "d1_only": 53,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 53,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 53,
+            "d2": 250
+          }
+        }
+      },
+      "signal": {
+        "d0_generated": 250,
+        "d1_observed": 82,
+        "d2_combined": 332,
+        "overlap": 0,
+        "d1_only": 82,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 82,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 82,
+            "d2": 250
+          }
+        }
+      },
+      "wordpress": {
+        "d0_generated": 250,
+        "d1_observed": 52,
+        "d2_combined": 302,
+        "overlap": 0,
+        "d1_only": 52,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 52,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 52,
+            "d2": 250
+          }
+        }
+      },
+      "python": {
+        "d0_generated": 250,
+        "d1_observed": 59,
+        "d2_combined": 309,
+        "overlap": 0,
+        "d1_only": 59,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 59,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 59,
+            "d2": 250
+          }
+        }
+      },
+      "nodejs": {
+        "d0_generated": 250,
+        "d1_observed": 45,
+        "d2_combined": 295,
+        "overlap": 0,
+        "d1_only": 45,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 45,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 45,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 45,
+            "d2": 250
+          }
+        }
+      },
+      "nginx": {
+        "d0_generated": 250,
+        "d1_observed": 50,
+        "d2_combined": 300,
+        "overlap": 0,
+        "d1_only": 50,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 50,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 50,
+            "d2": 250
+          }
+        }
+      },
+      "postgresql": {
+        "d0_generated": 250,
+        "d1_observed": 52,
+        "d2_combined": 302,
+        "overlap": 0,
+        "d1_only": 52,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 52,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 52,
+            "d2": 250
+          }
+        }
+      },
+      "docker": {
+        "d0_generated": 250,
+        "d1_observed": 48,
+        "d2_combined": 298,
+        "overlap": 0,
+        "d1_only": 48,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 48,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 48,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 48,
+            "d2": 250
+          }
+        }
+      },
+      "kubernetes": {
+        "d0_generated": 250,
+        "d1_observed": 54,
+        "d2_combined": 304,
+        "overlap": 0,
+        "d1_only": 54,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 54,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 54,
+            "d2": 250
+          }
+        }
+      },
+      "golang": {
+        "d0_generated": 250,
+        "d1_observed": 53,
+        "d2_combined": 303,
+        "overlap": 0,
+        "d1_only": 53,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 53,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 53,
+            "d2": 250
+          }
+        }
+      },
+      "apache": {
+        "d0_generated": 250,
+        "d1_observed": 59,
+        "d2_combined": 309,
+        "overlap": 0,
+        "d1_only": 59,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 59,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 59,
+            "d2": 250
+          }
+        }
+      },
+      "firefox": {
+        "d0_generated": 250,
+        "d1_observed": 52,
+        "d2_combined": 302,
+        "overlap": 0,
+        "d1_only": 52,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 52,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 52,
+            "d2": 250
+          }
+        }
+      },
+      "telegram": {
+        "d0_generated": 250,
+        "d1_observed": 54,
+        "d2_combined": 304,
+        "overlap": 0,
+        "d1_only": 54,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 54,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 54,
+            "d2": 250
+          }
+        }
+      },
+      "whatsapp": {
+        "d0_generated": 250,
+        "d1_observed": 57,
+        "d2_combined": 307,
+        "overlap": 0,
+        "d1_only": 57,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 57,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 57,
+            "d2": 250
+          }
+        }
+      },
+      "spotify": {
+        "d0_generated": 250,
+        "d1_observed": 41,
+        "d2_combined": 291,
+        "overlap": 0,
+        "d1_only": 41,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 41,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 41,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 41,
+            "d2": 250
+          }
+        }
+      },
+      "netflix": {
+        "d0_generated": 250,
+        "d1_observed": 62,
+        "d2_combined": 312,
+        "overlap": 0,
+        "d1_only": 62,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 62,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 62,
+            "d2": 250
+          }
+        }
+      },
+      "adobe": {
+        "d0_generated": 250,
+        "d1_observed": 63,
+        "d2_combined": 313,
+        "overlap": 0,
+        "d1_only": 63,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 63,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 63,
+            "d2": 250
+          }
+        }
+      },
+      "oracle": {
+        "d0_generated": 250,
+        "d1_observed": 59,
+        "d2_combined": 309,
+        "overlap": 0,
+        "d1_only": 59,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 59,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 59,
+            "d2": 250
+          }
+        }
+      },
+      "ibm": {
+        "d0_generated": 220,
+        "d1_observed": 64,
+        "d2_combined": 284,
+        "overlap": 0,
+        "d1_only": 64,
+        "d0_only": 220,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 64,
+            "d2": 100
+          },
+          "250": {
+            "d0": 220,
+            "d1": 64,
+            "d2": 250
+          }
+        }
+      },
+      "nvidia": {
+        "d0_generated": 250,
+        "d1_observed": 52,
+        "d2_combined": 302,
+        "overlap": 0,
+        "d1_only": 52,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 52,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 52,
+            "d2": 250
+          }
+        }
+      },
+      "github": {
+        "d0_generated": 250,
+        "d1_observed": 51,
+        "d2_combined": 301,
+        "overlap": 0,
+        "d1_only": 51,
+        "d0_only": 250,
+        "displaced_from_d0": 0,
+        "at_k": {
+          "8": {
+            "d0": 8,
+            "d1": 8,
+            "d2": 8
+          },
+          "25": {
+            "d0": 25,
+            "d1": 25,
+            "d2": 25
+          },
+          "50": {
+            "d0": 50,
+            "d1": 50,
+            "d2": 50
+          },
+          "100": {
+            "d0": 100,
+            "d1": 51,
+            "d2": 100
+          },
+          "250": {
+            "d0": 250,
+            "d1": 51,
+            "d2": 250
+          }
+        }
+      }
+    },
+    "aggregate": {
+      "brands": 24,
+      "d0_total_candidates": 5970,
+      "d1_total_observed": 1545,
+      "d2_total_combined": 7515,
+      "d1_only_total": 1545,
+      "overlap_total": 0,
+      "d0_time_seconds": 0.9844,
+      "unknown_label_rate": 1.0,
+      "independent_labels_available": 0
+    }
+  },
+  "note": "Descriptive retrieval only. No independent maliciousness labels. D1/D2 are candidate-set comparisons, not recall/precision. No production code changed."
+}
