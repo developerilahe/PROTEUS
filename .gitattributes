@@ -1,0 +1,9 @@
+# These source and fixture bytes are pinned in committed evaluation artifacts.
+experiments/discovery/whoisds.py text eol=lf
+scripts/eval/die05d_experiment.py text eol=lf
+scripts/eval/die10_benchmark.py text eol=lf
+scripts/eval/die11_benchmark.py text eol=lf
+tests/visual/fixtures/**/*.html text eol=lf
+data/identity/public_suffix_list.dat text eol=lf
+data/identity/confusables.txt text eol=lf
+core/assessment/__init__.py text eol=lf

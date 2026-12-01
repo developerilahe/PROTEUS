@@ -39,5 +39,5 @@ jobs:
       - name: Run DIE-02 evaluation tests
         run: python -m pytest -p no:cacheprovider -q tests/evaluation
 
-      - name: Run CGO2 offline redesign tests
-        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_cgo2_allocation.py tests/test_cgo2_partitions.py tests/test_cgo2_patterns.py
+      - name: Run CGO2 and CGO3 offline research tests
+        run: python -m pytest --noconftest -p no:cacheprovider -q tests/test_cgo2_*.py tests/test_cgo3_*.py

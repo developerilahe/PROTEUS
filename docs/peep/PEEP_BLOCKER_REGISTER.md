@@ -1,5 +1,23 @@
 # PEEP Blocker Register
 
+## CGO3 current interpretation
+
+The historical table below is retained. Source acquisition is no longer absent:
+two CC-BY sources and 30 official-source profiles are available. However:
+
+- Representative independently adjudicated domain-name-abuse coverage is still
+  insufficient; website phishing labels are not malicious-registration proof.
+- Only 39 profiled development pairs are in frozen naming scope; validation has
+  15 profiled pairs from one brand and connected-component uncertainty is weak.
+- No generalizable naming pattern meets the three-brand support threshold.
+- Final-test overlap is not independently reverified; campaign provenance is unknown.
+- G3-B owner/source authorization, G3-C independent incremental equal-budget
+  effectiveness and G4 safeguarded authorized integration remain unpassed.
+- Four local artifact-integrity failures were line-ending drift, corrected without
+  changing expected hashes; Backend test-package collection was corrected separately.
+
+See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md) and acquisition ledger.
+
 ## Unresolved blockers
 
 | ID | Severity | Capability | Evidence | Prevents | Required | Checkpoint |

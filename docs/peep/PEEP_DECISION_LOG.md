@@ -1,5 +1,21 @@
 # PEEP Decision Log
 
+## CGO3 checkpoint decisions
+
+- Owner authorized incremental passive research: $0, 50 brands, five datasets,
+  100,000 metadata records, 750 MB transfers, 2 GB storage and 400 requests.
+  The cumulative CGO3 ledger preserves previous over-acquisition disclosures.
+- Freeze 30 minimal official-source profiles; never infer legitimate aliases
+  from phishing identities. Preserve missing/ambiguous profile evidence.
+- Use CC-BY static CSV/range data, publisher-label caveats, full vendored PSL and
+  brand/domain connected-component partitions. Seal new acceptance before experiments.
+- Keep broad phishing, publisher-labelled impersonation, synthetic correctness
+  and legitimate-domain safeguards separate.
+- Preserve pre-guard results. Correct official-domain eligibility using only
+  independent profiles, freeze B8=B7, and disclose the repeated validation run.
+- No naming-support threshold relaxation. No effectiveness or promotion claim
+  from the singleton hit. Stop after CGO3; original G3-B/C/G4 requirements remain.
+
 ## CGO2 controlled reconstruction
 
 Owner approved reconstructing only evidence-backed training membership and,

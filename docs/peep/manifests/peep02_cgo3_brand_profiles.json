@@ -1,0 +1,944 @@
+{
+  "schema": "cgo3-brand-registry-v1",
+  "frozen_at": "2026-12-01T16:19:35.174272+00:00",
+  "source_policy": "Official source brand/domain facts only; not an ownership or deployment authorization.",
+  "retention": "Raw source responses external, 30-day research retention; attributed factual definitions in Git.",
+  "profiles": [
+    {
+      "id": "meta",
+      "official_name": "Meta",
+      "official_primary_domain": "meta.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Meta"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "meta"
+      ],
+      "language_region": {
+        "html_language": null,
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "short_or_generic_review_required",
+      "verified_at": "2026-12-01T16:14:00.514004+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.meta.com/about/?utm_source=about.meta.com&utm_medium=redirect",
+          "sha256": "504e43b7b24538f64819ec306166a3b0e559443b1211fbd5d86bf8ea0b97900c",
+          "title": "About Meta | Our Company, Mission, Apps & Products | Meta",
+          "quote": "About Meta | Our Company, Mission, Apps & Products | Meta Skip to content We're building the future of human c"
+        }
+      ]
+    },
+    {
+      "id": "robinhood",
+      "official_name": "Robinhood",
+      "official_primary_domain": "robinhood.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Robinhood"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "robinhood"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:01.671107+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://robinhood.com/us/en/",
+          "sha256": "1905572fca7ef58aad1a980d71b1b7a500ffa05febe88cf73b5845201e37cb7a",
+          "title": "Robinhood: 24/5 Commission-Free Stock Trading & Investing",
+          "quote": "Robinhood: 24/5 Commission-Free Stock Trading & Investing Invite friends, get up to $15K of stock: Bring your"
+        }
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "official_name": "WhatsApp",
+      "official_primary_domain": "whatsapp.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "WhatsApp"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "whatsapp"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:03.085988+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.whatsapp.com/",
+          "sha256": "4e0b3597934bbade4afc045eb037e6eb4663786b59a0268053a56b4131daadde",
+          "title": "WhatsApp | Secure and Reliable Free Private Messaging and Calling",
+          "quote": "WhatsApp | Secure and Reliable Free Private Messaging and Calling Features Calling Messaging Groups Channels"
+        }
+      ]
+    },
+    {
+      "id": "usps",
+      "official_name": "USPS",
+      "official_primary_domain": "usps.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "USPS"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "usps"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:04.344861+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.usps.com/",
+          "sha256": "07419609ab256bb75d7b42a536b356aea3410ec4280be4d0fb153723cf173617",
+          "title": "Welcome | USPS",
+          "quote": "Welcome | USPS Skip to Main Content Skip All Utility Navigation Current language: English English Espa\u00f1ol Chinese "
+        }
+      ]
+    },
+    {
+      "id": "naver",
+      "official_name": "NAVER",
+      "official_primary_domain": "naver.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "NAVER"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "naver"
+      ],
+      "language_region": {
+        "html_language": "ko",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:07.437545+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.navercorp.com/main",
+          "sha256": "cc21baa985c899022edbb2d0482459f9bc9fdbde0ec98faf5bb1cce57ad20b18",
+          "title": "NAVER Corp.",
+          "quote": "NAVER Corp. Skip to navigation Skip to content logo \ud68c\uc0ac\uc18c\uac1c \uae30\uc220\uacfc \uc11c\ube44\uc2a4\ub85c \uc138\uc0c1\uc758 \ubaa8\ub4e0 \uac00\ub2a5\uc131\uc744 \uc5f0\uacb0\ud569\ub2c8\ub2e4 \uc18c\uac1c \uc8fc\uc694 \uacc4\uc5f4\uc0ac \uc8fc\uc694 \uc5f0\ud601 \ube0c\ub79c\ub4dc \ub9ac"
+        }
+      ]
+    },
+    {
+      "id": "instagram",
+      "official_name": "Instagram",
+      "official_primary_domain": "instagram.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Instagram"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "instagram"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:10.111604+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://about.instagram.com/",
+          "sha256": "bc1db59fa2304671ebe85a4e299834f7bdb8638d0de16699dc40188e241459b3",
+          "title": "About Instagram: Features, Safety, Community & More",
+          "quote": "About Instagram: Features, Safety, Community & More"
+        }
+      ]
+    },
+    {
+      "id": "netflix",
+      "official_name": "Netflix",
+      "official_primary_domain": "netflix.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Netflix"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "netflix"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:12.659722+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://about.netflix.com/en",
+          "sha256": "16e29d7efdfe69b4e4b929951546acd4b8e83b921eab76fb9d21035d798cf78f",
+          "title": "About Netflix - Homepage",
+          "quote": "About Netflix - Homepage Skip to content We are here to entertain the world, one fan at a time. Thrilling everyon"
+        }
+      ]
+    },
+    {
+      "id": "allegro",
+      "official_name": "Allegro",
+      "official_primary_domain": "allegro.pl",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Allegro"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "allegro"
+      ],
+      "language_region": {
+        "html_language": "en-US",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:14.049440+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://about.allegro.eu/",
+          "sha256": "26d03b4d919ce5fa955d030e23011522e7742cde81b8ef2cfa377af21d709589",
+          "title": "About - Allegro",
+          "quote": "About - Allegro About us Meet us Who we are What we do Our impact Investors Allegro investment story Shares and bon"
+        }
+      ]
+    },
+    {
+      "id": "rakuten",
+      "official_name": "Rakuten",
+      "official_primary_domain": "rakuten.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Rakuten"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "rakuten"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:16.292398+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://global.rakuten.com/corp/",
+          "sha256": "05c16bd4218f2a732082b83e3a6dbd4fa8fb03aa6e9dab2557052338ec11f7f7",
+          "title": "Rakuten Group, Inc.",
+          "quote": "Rakuten Group, Inc. Language English \u65e5\u672c\u8a9e \u7b80\u4f53\u4e2d\u6587 \u7e41\u9ad4\u4e2d\u6587 \ud55c\uad6d\uc5b4 Espa\u00f1ol Fran\u00e7ais Italiano Portugu\u00eas Nederlands Deuts"
+        }
+      ]
+    },
+    {
+      "id": "salesforce",
+      "official_name": "Salesforce",
+      "official_primary_domain": "salesforce.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Salesforce"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "salesforce"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:17.607699+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.salesforce.com/?bc=OTH",
+          "sha256": "660f64605bc1bdae27209aa116015559ad509ee819f96ec2fa334f5e3891717c",
+          "title": "Salesforce: The #1 AI CRM",
+          "quote": "Salesforce: The #1 AI CRM Skip to content Products Back Products All Products Agentforce Back Agentforce Human"
+        }
+      ]
+    },
+    {
+      "id": "amazon",
+      "official_name": "Amazon",
+      "official_primary_domain": "amazon.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Amazon"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "amazon"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:19.186737+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.aboutamazon.com/",
+          "sha256": "a957987f296d25190c37ec72c50a181e19184436c0b51441dbc010c4e8598ad8",
+          "title": "Amazon News: Breaking news about Amazon and latest company updates",
+          "quote": "Amazon News: Breaking news about Amazon and latest company updates News Stores and Shopping AWS Devices En"
+        }
+      ]
+    },
+    {
+      "id": "postfinance",
+      "official_name": "PostFinance",
+      "official_primary_domain": "postfinance.ch",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "PostFinance"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "postfinance"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:21.516037+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.postfinance.ch/en/private.html",
+          "sha256": "694e3bb6dec1b8d4b43d94a18f46c4e144c552fa659be221ea91dca0f2490932",
+          "title": "PostFinance for private customersLogo PostFinance",
+          "quote": "PostFinance for private customers Close Fast navigation Home Navigation Content E-Finance Sitemap Our different"
+        }
+      ]
+    },
+    {
+      "id": "wepink",
+      "official_name": "WePink",
+      "official_primary_domain": "wepink.com.br",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "WePink"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "wepink"
+      ],
+      "language_region": {
+        "html_language": "pt-BR",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:22.823975+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.wepink.com.br/",
+          "sha256": "378b06f12d06108a402d0097e8dc48f3c726249fa8dae67436d48127bbbe0639",
+          "title": "wepink :: Bem-vindos ao seu \u00fanico e essencial mundo rosa",
+          "quote": "wepink :: Bem-vindos ao seu \u00fanico e essencial mundo rosa Fique ligado! A inclus\u00e3o do produto na cesta n\u00e3o "
+        }
+      ]
+    },
+    {
+      "id": "british telecom",
+      "official_name": "BT",
+      "official_primary_domain": "bt.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "BT"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "bt"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "short_or_generic_review_required",
+      "verified_at": "2026-12-01T16:14:24.667819+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.bt.com/",
+          "sha256": "203c4fbad6196bb2d2341609f1961947af7883e7c5653e124a1f15413ea4103b",
+          "title": "Broadband, TV Packages, TNT Sports & Mobile Deals | BT",
+          "quote": ", TNT Sports & Mobile Deals | BT Already a BT customer? Login to view your personalised deals Log in to My BT BT and TalkTalk \u2014 FAQs"
+        }
+      ]
+    },
+    {
+      "id": "citadel credit union",
+      "official_name": "Citadel Credit Union",
+      "official_primary_domain": "citadelbanking.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Citadel Credit Union"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "citadelbanking"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:25.695887+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.citadelbanking.com/",
+          "sha256": "2af0ddeb178777c23a6f347642f9814319d3756f9ff285eb5eec21d2b9074a01",
+          "title": "Citadel Credit Union | Mobile Banking, Credit Cards, Mortgages, Auto Loan",
+          "quote": "Citadel Credit Union | Mobile Banking, Credit Cards, Mortgages, Auto Loan Help us celebrate outstanding teachers! Learn "
+        }
+      ]
+    },
+    {
+      "id": "stanleypmi",
+      "official_name": "Stanley",
+      "official_primary_domain": "stanley1913.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Stanley"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "stanley1913"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:27.368265+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.stanley1913.com/",
+          "sha256": "1777dbc482424b68b07de094ce3bc1326b3f9fd3dd23b9c0b619bedcbdaf6469",
+          "title": "Stanley 1913 Drinkware & Gear | Bottles, Tumblers, Growlers & More Stanley Club Logo",
+          "quote": "Stanley 1913 Drinkware & Gear | Bottles, Tumblers, Growlers & More Skip to content Enter \u21b5 This is a carous"
+        }
+      ]
+    },
+    {
+      "id": "apple",
+      "official_name": "Apple",
+      "official_primary_domain": "apple.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Apple"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "apple"
+      ],
+      "language_region": {
+        "html_language": "en-US",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "short_or_generic_review_required",
+      "verified_at": "2026-12-01T16:14:29.180445+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.apple.com/",
+          "sha256": "c0f160c1b224bc97252d60cc9e978885364aee23a58771dd7f6c61a63792b439",
+          "title": "Apple",
+          "quote": "Apple Apple Apple Store Mac iPad iPhone Watch Vision AirPods Home Entertainment Accessories Support 0 + F"
+        }
+      ]
+    },
+    {
+      "id": "bancaribe",
+      "official_name": "Bancaribe",
+      "official_primary_domain": "bancaribe.com.ve",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Bancaribe"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "bancaribe"
+      ],
+      "language_region": {
+        "html_language": "es",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:29.932805+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.bancaribe.com.ve/",
+          "sha256": "aa39e78d1b3139a6649e107227af64716003adae7f1193c8b30b513ba9de2925",
+          "title": "Banca privada Venezuela - Bancaribe",
+          "quote": "Banca privada Venezuela - Bancaribe Hola soy Aria, tu Asistente Virtual X Estimado Cliente: El navegador que est\u00e1s utilizando no es com"
+        }
+      ]
+    },
+    {
+      "id": "css versicherung",
+      "official_name": "CSS",
+      "official_primary_domain": "css.ch",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "CSS"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "css"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "short_or_generic_review_required",
+      "verified_at": "2026-12-01T16:14:32.576352+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.css.ch/en/private-customers.html",
+          "sha256": "e0324d0463b259bf7a8f62cd102d2ad28ed97e0fa5d203cf96a3d34d407b2e0c",
+          "title": "CSS. Your health insurance. Your health partner.",
+          "quote": "CSS. Your health insurance. Your health partner. Select business area Active business area: Private Cus"
+        }
+      ]
+    },
+    {
+      "id": "paypal",
+      "official_name": "PayPal",
+      "official_primary_domain": "paypal.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "PayPal"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "paypal"
+      ],
+      "language_region": {
+        "html_language": "en-AZ",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:34.059423+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.paypal.com/az/home",
+          "sha256": "a15f220dd4907515e837e233d807dca74aff04bbd22d79bf620b7e176c19276f",
+          "title": "Send Money, Shop, Manage Payments & More | PayPal AZ",
+          "quote": "hop, Manage Payments & More | PayPal AZ Explore what PayPal offers in your location. Switch to the Netherlands site. PayPal logo Persona"
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "official_name": "Google",
+      "official_primary_domain": "google.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Google"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "google"
+      ],
+      "language_region": {
+        "html_language": "en-US",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:35.985736+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://about.google/",
+          "sha256": "c375ee8e03bc3a082ffa1139c503441f817ed39baa42b643b0cee8e96d075aab",
+          "title": "About Google: Our products, technology and company information - About Google",
+          "quote": "About Google: Our products, technology and company information - About Google Jump to Content About Products Com"
+        }
+      ]
+    },
+    {
+      "id": "dropbox",
+      "official_name": "Dropbox",
+      "official_primary_domain": "dropbox.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Dropbox"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "dropbox"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:14:36.930748+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.dropbox.com/",
+          "sha256": "0ecdfc8bcd426f64ce4fc1027e249d9fb0190f686333baffd292fa9b84adc162",
+          "title": "Dropbox: Secure cloud storage, file sharing, and more",
+          "quote": "Dropbox: Secure cloud storage, file sharing, and more Skip to main content Tigris joins Dropbox: fast stora"
+        }
+      ]
+    },
+    {
+      "id": "chase",
+      "official_name": "Chase",
+      "official_primary_domain": "chase.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Chase"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "chase"
+      ],
+      "language_region": {
+        "html_language": "en-US",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "short_or_generic_review_required",
+      "verified_at": "2026-12-01T16:15:03.825551+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.chase.com/",
+          "sha256": "358c7a60614af4a5e6ec2bb095de866e341a80398892a497daac4e7672356c3c",
+          "title": "Credit Card, Mortgage, Banking, Auto | Chase Online | Chase.com",
+          "quote": "rd, Mortgage, Banking, Auto | Chase Online | Chase.com FDIC-Insured \u2014 Backed by the full faith and credit of the U.S. Government Please"
+        }
+      ]
+    },
+    {
+      "id": "wells fargo",
+      "official_name": "Wells Fargo",
+      "official_primary_domain": "wellsfargo.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Wells Fargo"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "wellsfargo"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:15:04.729098+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.wellsfargo.com/",
+          "sha256": "9869bfb9d00d4ffc64316183d7ef4a2ce6df840d57fc7a69492ba1df909eb8f8",
+          "title": "Wells Fargo Bank | Financial Services & Online Banking",
+          "quote": "Wells Fargo Bank | Financial Services & Online Banking Skip to main content ATMs/Locations Help Espa\u00f1ol Sign On"
+        }
+      ]
+    },
+    {
+      "id": "american express",
+      "official_name": "American Express",
+      "official_primary_domain": "americanexpress.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "American Express"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "americanexpress"
+      ],
+      "language_region": {
+        "html_language": "en-US",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:15:05.826858+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.americanexpress.com/",
+          "sha256": "41bce02c156e2443cdb925a0200dc51e02ceda6577e87d1b173f20c6c402b6aa",
+          "title": "American Express Credit Cards, Rewards & Banking",
+          "quote": "American Express Credit Cards, Rewards & Banking Skip to main Menu Menu My Account Cards Banking Travel Rewards & Be"
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "official_name": "GitHub",
+      "official_primary_domain": "github.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "GitHub"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "github"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:15:06.808423+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://github.com/",
+          "sha256": "ab55d0eb16b15a2725b13cacd6d0c8fa27bc32cddac77cb3f49258cf067e40f2",
+          "title": "GitHub \u00b7 Change is constant. GitHub keeps you ahead. \u00b7 GitHub \u00b7 GitHubDuolingoFedExAmerican AirlinesPostmatesMercado LibreDuolingoFedExAmerican AirlinesPostmatesMercado Libre",
+          "quote": "GitHub \u00b7 Change is constant. GitHub keeps you ahead. \u00b7 GitHub \u00b7 GitHub Skip to content Navigation Menu Sig"
+        }
+      ]
+    },
+    {
+      "id": "ibm",
+      "official_name": "IBM",
+      "official_primary_domain": "ibm.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "IBM"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "ibm"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "short_or_generic_review_required",
+      "verified_at": "2026-12-01T16:16:40.678996+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.ibm.com/us-en",
+          "sha256": "d10c11fbe609b28e65fbc7cb81627ee7a70122f8a60a1ca0af4c42822f562543",
+          "title": "IBM",
+          "quote": "IBM Big savings. Bigger possibilities. Make your year-end investment go further with savings up to 60%!"
+        }
+      ]
+    },
+    {
+      "id": "samsung",
+      "official_name": "Samsung",
+      "official_primary_domain": "samsung.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Samsung"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "samsung"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:16:41.340148+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.samsung.com/us/",
+          "sha256": "1bbce66be920096e79af0c789900760b6fab9c5ba5d937d3602c38ead8a35cdb",
+          "title": "Samsung US | Mobile | TV | Home Electronics | Home Appliances | Samsung US",
+          "quote": "Samsung US | Mobile | TV | Home Electronics | Home Appliances | Samsung US Skip to content close Choose you"
+        }
+      ]
+    },
+    {
+      "id": "zoom",
+      "official_name": "Zoom",
+      "official_primary_domain": "zoom.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Zoom"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "zoom"
+      ],
+      "language_region": {
+        "html_language": "en",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "short_or_generic_review_required",
+      "verified_at": "2026-12-01T16:16:42.753069+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://www.zoom.com/",
+          "sha256": "64e17862a7df0749e902d25ddbcf9d644e83a7e0b6d768f272154ef77c9194ae",
+          "title": "One platform to connect | Zoom",
+          "quote": "One platform to connect | Zoom Skip to main content Skip to help chat Products AI Solutions Pricing Support English Sign In Contac"
+        }
+      ]
+    },
+    {
+      "id": "microsoft",
+      "official_name": "Microsoft",
+      "official_primary_domain": "microsoft.com",
+      "official_regional_domains": [],
+      "alternate_representations": [
+        "Microsoft"
+      ],
+      "verified_products_services": [],
+      "dns_representations": [
+        "microsoft"
+      ],
+      "language_region": {
+        "html_language": "en-us",
+        "region": "not established"
+      },
+      "punctuation_normalization": "use evidenced official domain label; no target-derived aliases",
+      "alias_ambiguity": "not_independently_disambiguated",
+      "verified_at": "2026-12-01T16:16:42.994450+00:00",
+      "association": "official source self-identification and same-domain or linked primary domain",
+      "provenance": [
+        {
+          "url": "https://learn.microsoft.com/en-us/",
+          "sha256": "4ab4876e45141f1e29abc72f9ae838c593e1050647098178e01790ac8c69d603",
+          "title": "Microsoft Learn: Build with answers in reach",
+          "quote": "Microsoft Learn: Build with answers in reach Skip to main content This browser is no longer supported. Upgrad"
+        }
+      ]
+    }
+  ],
+  "unverified_sources": [
+    {
+      "id": "facebook",
+      "reason": "official name not evidenced"
+    },
+    {
+      "id": "booking",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "microsoft",
+      "reason": "error/challenge page"
+    },
+    {
+      "id": "lloyds",
+      "reason": "error/challenge page"
+    },
+    {
+      "id": "outlook",
+      "reason": "error/challenge page"
+    },
+    {
+      "id": "swisspass",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "twint",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "adobe",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "brooks running",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "canva",
+      "reason": "error/challenge page"
+    },
+    {
+      "id": "coinbase",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "dhl",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "oracle",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "sap",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "spotify",
+      "reason": "no successful official response"
+    },
+    {
+      "id": "outlook",
+      "reason": "primary domain not evidenced by source links"
+    }
+  ]
+}

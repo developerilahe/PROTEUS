@@ -65,10 +65,24 @@ def fit(rows, minimum_brands=3):
             "tlds": {k: len(v) for k, v in tlds.items() if len(v) >= minimum_brands}}
 
 
-def expand(alias, budget, model=None, *, adaptive=False, uniform=False, rerank=True):
-    alias = normalize_alias(alias)
+def expand(alias, budget, model=None, *, adaptive=False, uniform=False, rerank=True,
+           verified_alias=False, base_domain=None, allocator=None):
+    if verified_alias:
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", alias):
+            raise ValueError("invalid independently verified DNS alias")
+    else:
+        alias = normalize_alias(alias)
     model = model or {"support": {}, "tlds": {}}
-    baseline = generate(alias)
+    baseline = generate(base_domain or alias)
+    if verified_alias:
+        from core.identity import parse_domain_identity
+        stems = [(identity.canonical_hostname.split(".")[0], c.family)
+                 for c in baseline
+                 if (identity := parse_domain_identity(c.ascii_form)).registrable_domain
+                 == identity.canonical_hostname]
+    else:
+        stems = [(c.domain.rsplit(".", 1)[0], c.family)
+                 for c in baseline if c.domain.count(".") == 1]
     suffixes = sorted(TLDS, key=lambda t: (-model["tlds"].get(t, 0), TLDS.index(t)))
     streams = {
         "baseline": (c.domain for c in baseline),
@@ -78,11 +92,10 @@ def expand(alias, budget, model=None, *, adaptive=False, uniform=False, rerank=T
                     (f"{left}{sep}{right}.{tld}" for tld in suffixes
                     for token in CONTEXT for left, right in ((alias, token), (token, alias))
                     for sep in ("-", ""))),
-        "tld": (f"{c.domain.rsplit('.', 1)[0]}.{tld}" for tld in suffixes
-                for c in baseline if c.domain.count(".") == 1),
-        "mutation_context": (f"{c.domain.rsplit('.', 1)[0]}-{token}.{tld}"
+        "tld": (f"{stem}.{tld}" for tld in suffixes for stem, family in stems),
+        "mutation_context": (f"{stem}-{token}.{tld}"
                              for tld in suffixes for token in CONTEXT
-                             for c in baseline if c.family == "typo" and c.domain.count(".") == 1),
+                             for stem, family in stems if family == "typo"),
     }
     provenance = {}
     invalid = 0
@@ -96,8 +109,11 @@ def expand(alias, budget, model=None, *, adaptive=False, uniform=False, rerank=T
             provenance.setdefault(identity, set()).add(family)
             yield identity
     weights = {f: 1 if uniform else 1 + model["support"].get(f, 0) for f in FAMILIES}
-    identities, trace = allocate({k: canonical(v, k) for k, v in streams.items()},
-                                budget, weights=weights, adaptive=adaptive)
+    streams = {k: canonical(v, k) for k, v in streams.items()}
+    if allocator is None:
+        identities, trace = allocate(streams, budget, weights=weights, adaptive=adaptive)
+    else:
+        identities, trace = allocator(streams, budget, weights=weights)
     candidates = []
     for identity in identities:
         score, explanations = rank_features(identity, alias, model)

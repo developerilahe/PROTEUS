@@ -1,5 +1,14 @@
 # PEEP Progress Register
 
+## CGO3 research delivery
+
+Thirty minimal independent profiles, two licensed static source acquisitions,
+full-PSL grouped partitions, guarded allocation, structural learning and measured
+B0–B8 experiments are implemented. Dedicated naming Recall@250 is 1/39 (2.56%);
+validation is 0/15. No learned structure reaches three-brand support.
+**Research objectives unmet; no promotion. G3-B/C/G4 remain unpassed.**
+See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md).
+
 ## CGO2 internal research update
 
 The historical table below is preserved. Actual CGO2 implementation and the

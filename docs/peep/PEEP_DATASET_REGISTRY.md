@@ -1,5 +1,23 @@
 # PEEP Dataset Registry
 
+## CGO3 incremental acquisition (2026-12-01)
+
+The historical entries below are preserved. CGO3 adds:
+
+| Source | Version/permission | Actual acquisition | Evidence |
+|---|---|---|---|
+| Zenodo 8041387, Putra, Phishing Website Dataset | v1, CC BY 4.0 | 10,395 URL records and 86 brand definitions; 168,974,548 bytes | `manifests/peep02_cgo3_acquisition.json` |
+| Zenodo 13330074, Hranicky et al. | CC BY 4.0 | Fixed 16 MB benign-data prefix; 958 complete records; partial trailing record unused | Same ledger |
+
+Research storage/analysis/attributed derivatives are permitted by CC BY 4.0.
+Raw data remains external under the 30-day local retention policy. Source 1 has
+publisher website/brand labels, not independently verified malicious-registration
+ownership; detailed annotation methodology is unspecified. Source 2 has
+publisher VT-filtered benign labels, and range-only integrity verification.
+No new production-source rights or brand-owner authorization is inferred.
+Thirty minimal official-source profiles are separately frozen. Full receipts,
+non-acquired-source blockers and previous acquisition deviations are retained.
+
 ## Acquired datasets
 
 | ID | Name | Version | Rows | License | SHA-256 | Retention | Storage | Committed to Git |

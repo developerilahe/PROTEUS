@@ -1,0 +1,805 @@
+{
+  "schema": "cgo3-acquisition-v1",
+  "limits": {
+    "brands": 50,
+    "qualifying_datasets": 5,
+    "metadata_records": 100000,
+    "network_bytes": 750000000,
+    "extracted_bytes": 2000000000,
+    "requests": 400,
+    "financial_usd": 0
+  },
+  "reserved_tool_bytes": 125000000,
+  "accounting_note": "Four search-provider calls preceded metered downloads. Provider transport bytes are unavailable; 100 MB is conservatively reserved, not claimed as measured usage. Download bytes count response bodies; protocol overhead is covered by this reserve. No recursive crawling or dataset-identity URL requests.",
+  "prior_acquisition_deviation": "Historical 280000 WhoisDS records exceeded the earlier 100000-record allowance; this new authorization does not retroactively cure that deviation.",
+  "requests": [
+    {
+      "purpose": "search",
+      "query": "brand impersonation typosquatting combosquatting dataset download license labelled domains research",
+      "bytes": 0
+    },
+    {
+      "purpose": "search",
+      "query": "Zenodo typosquatting dataset malicious domains brands dataset",
+      "bytes": 0
+    },
+    {
+      "purpose": "search",
+      "query": "brand impersonation dataset github",
+      "bytes": 0
+    },
+    {
+      "purpose": "search",
+      "query": "Phishpedia dataset download phishing brand labels license github PhishIntention dataset license",
+      "bytes": 0
+    },
+    {
+      "url": "https://api.github.com/repos/lindsey98/Phishpedia/git/trees/main?recursive=1",
+      "date": "2026-12-01T16:12:18.024817+00:00",
+      "bytes": 13839,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "4fd390e33a9115da6c1d00d8bf0464b246201a14ff2d6bdb46d29d230e52cc82",
+      "content_type": "application/json; charset=utf-8",
+      "local_file": "phishpedia-tree.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lindsey98/Phishpedia/d030779aad0aebd224f2cb60ed1c1603a8efcb1f/README.md",
+      "date": "2026-12-01T16:12:45.538335+00:00",
+      "bytes": 5699,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "4d9eb7850bfdca6d635541199dda4096c1375e0887441be14c900bd584c4c345",
+      "content_type": "text/plain; charset=utf-8",
+      "local_file": "phishpedia-readme.md"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lindsey98/Phishpedia/d030779aad0aebd224f2cb60ed1c1603a8efcb1f/LICENSE",
+      "date": "2026-12-01T16:12:46.132245+00:00",
+      "bytes": 7048,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "content_type": "text/plain; charset=utf-8",
+      "local_file": "phishpedia-license.txt"
+    },
+    {
+      "url": "https://api.github.com/repos/lindsey98/PhishIntention/git/trees/main?recursive=1",
+      "date": "2026-12-01T16:12:46.596616+00:00",
+      "bytes": 23095,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "1cde4bec57a5b98d8ea9ef955ea92dd10e184b2f37101c82fe5bf4a4a8cd503e",
+      "content_type": "application/json; charset=utf-8",
+      "local_file": "phishintention-tree.json"
+    },
+    {
+      "url": "https://huggingface.co/api/datasets?search=phishpedia",
+      "date": "2026-12-01T16:13:21.822802+00:00",
+      "bytes": 343,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "2cd271fe8cba26605555023c75cf2069f86e596165e22fdd5f3955e577be887c",
+      "content_type": "application/json; charset=utf-8",
+      "local_file": "hf-phishpedia.json"
+    },
+    {
+      "url": "https://huggingface.co/api/datasets?search=Phish360",
+      "date": "2026-12-01T16:13:22.328647+00:00",
+      "bytes": 2,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "content_type": "application/json; charset=utf-8",
+      "local_file": "hf-phish360.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lindsey98/PhishIntention/69613c26677526a7b5f0dceeb81a07fa4cf41b9f/README.md",
+      "date": "2026-12-01T16:13:22.652982+00:00",
+      "bytes": 8102,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "106883cf1ee081cefab50241ab3c2106c84e28500381e06244ab956ce5ad7629",
+      "content_type": "text/plain; charset=utf-8",
+      "local_file": "phishintention-readme.md"
+    },
+    {
+      "url": "https://api.github.com/repos/Percival33/phish-target-recognition/git/trees/main?recursive=1",
+      "date": "2026-12-01T16:13:23.122639+00:00",
+      "bytes": 66338,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "d9fe87adf83890687a8366bb9372eca48b8c24116c914b26913cf4426afdb914",
+      "content_type": "application/json; charset=utf-8",
+      "local_file": "target-recognition-tree.json"
+    },
+    {
+      "url": "https://about.fb.com/",
+      "date": "2026-12-01T16:13:55.772368+00:00",
+      "bytes": 0,
+      "status": 301,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://about.facebook.com/",
+      "date": "2026-12-01T16:13:56.543612+00:00",
+      "bytes": 0,
+      "status": 301,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://about.meta.com/?utm_source=about.facebook.com&utm_medium=redirect",
+      "date": "2026-12-01T16:13:57.243730+00:00",
+      "bytes": 0,
+      "status": 301,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.meta.com/about/?utm_source=about.facebook.com&utm_medium=redirect",
+      "date": "2026-12-01T16:13:57.924305+00:00",
+      "bytes": 274825,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "e5da7723d24a1e3be80a71c499d9c592384c64c8f7978b15d5468c3287107993",
+      "content_type": "text/html; charset=\"utf-8\"",
+      "local_file": "official-facebook.html"
+    },
+    {
+      "url": "https://about.meta.com/",
+      "date": "2026-12-01T16:14:00.166833+00:00",
+      "bytes": 0,
+      "status": 301,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.meta.com/about/?utm_source=about.meta.com&utm_medium=redirect",
+      "date": "2026-12-01T16:14:00.514004+00:00",
+      "bytes": 284085,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "504e43b7b24538f64819ec306166a3b0e559443b1211fbd5d86bf8ea0b97900c",
+      "content_type": "text/html; charset=\"utf-8\"",
+      "local_file": "official-meta.html"
+    },
+    {
+      "url": "https://robinhood.com/us/en/",
+      "date": "2026-12-01T16:14:01.671107+00:00",
+      "bytes": 269443,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "1905572fca7ef58aad1a980d71b1b7a500ffa05febe88cf73b5845201e37cb7a",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-robinhood.html"
+    },
+    {
+      "url": "https://www.whatsapp.com/",
+      "date": "2026-12-01T16:14:03.085988+00:00",
+      "bytes": 272640,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "4e0b3597934bbade4afc045eb037e6eb4663786b59a0268053a56b4131daadde",
+      "content_type": "text/html; charset=\"utf-8\"",
+      "local_file": "official-whatsapp.html"
+    },
+    {
+      "url": "https://www.usps.com/",
+      "date": "2026-12-01T16:14:04.344861+00:00",
+      "bytes": 96522,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "07419609ab256bb75d7b42a536b356aea3410ec4280be4d0fb153723cf173617",
+      "content_type": "text/html",
+      "local_file": "official-usps.html"
+    },
+    {
+      "url": "https://www.navercorp.com/",
+      "date": "2026-12-01T16:14:04.988681+00:00",
+      "bytes": 0,
+      "status": 302,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.navercorp.com/main",
+      "date": "2026-12-01T16:14:07.437545+00:00",
+      "bytes": 128920,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "cc21baa985c899022edbb2d0482459f9bc9fdbde0ec98faf5bb1cce57ad20b18",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-naver.html"
+    },
+    {
+      "url": "https://www.booking.com/",
+      "date": "2026-12-01T16:14:09.498288+00:00",
+      "bytes": 8859,
+      "status": 202,
+      "purpose": "static_research",
+      "sha256": "6a2e15340dc10480740626af1cf03c66c70526aa7d29a932c29bc94247fa9d46",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-booking.html"
+    },
+    {
+      "url": "https://about.instagram.com/",
+      "date": "2026-12-01T16:14:10.111604+00:00",
+      "bytes": 305435,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "bc1db59fa2304671ebe85a4e299834f7bdb8638d0de16699dc40188e241459b3",
+      "content_type": "text/html; charset=\"utf-8\"",
+      "local_file": "official-instagram.html"
+    },
+    {
+      "url": "https://about.netflix.com/en",
+      "date": "2026-12-01T16:14:12.659722+00:00",
+      "bytes": 73356,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "16e29d7efdfe69b4e4b929951546acd4b8e83b921eab76fb9d21035d798cf78f",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-netflix.html"
+    },
+    {
+      "url": "https://about.allegro.eu/",
+      "date": "2026-12-01T16:14:14.049440+00:00",
+      "bytes": 83750,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "26d03b4d919ce5fa955d030e23011522e7742cde81b8ef2cfa377af21d709589",
+      "content_type": "text/html; charset=UTF-8",
+      "local_file": "official-allegro.html"
+    },
+    {
+      "url": "https://global.rakuten.com/corp/",
+      "date": "2026-12-01T16:14:16.292398+00:00",
+      "bytes": 75264,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "05c16bd4218f2a732082b83e3a6dbd4fa8fb03aa6e9dab2557052338ec11f7f7",
+      "content_type": "text/html",
+      "local_file": "official-rakuten.html"
+    },
+    {
+      "url": "https://www.salesforce.com/",
+      "date": "2026-12-01T16:14:17.002167+00:00",
+      "bytes": 0,
+      "status": 302,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.salesforce.com/?bc=OTH",
+      "date": "2026-12-01T16:14:17.607699+00:00",
+      "bytes": 1229847,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "660f64605bc1bdae27209aa116015559ad509ee819f96ec2fa334f5e3891717c",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-salesforce.html"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/",
+      "date": "2026-12-01T16:14:18.465245+00:00",
+      "bytes": 201253,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "5965b2c5472aaca1cd66ea5b0d07a971b961fee72fc27eb1f6c760042084b21b",
+      "content_type": "text/html",
+      "local_file": "official-microsoft.html"
+    },
+    {
+      "url": "https://www.aboutamazon.com/",
+      "date": "2026-12-01T16:14:19.186737+00:00",
+      "bytes": 392556,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "a957987f296d25190c37ec72c50a181e19184436c0b51441dbc010c4e8598ad8",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-amazon.html"
+    },
+    {
+      "url": "https://www.lloydsbank.com/",
+      "date": "2026-12-01T16:14:20.153894+00:00",
+      "bytes": 92621,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "fd3fa2d1ba375bf2850e4b8be616534745ff60d4e324a6c2d5f84f3eeeb06637",
+      "content_type": "text/html",
+      "local_file": "official-lloyds.html"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook",
+      "date": "2026-12-01T16:14:21.031240+00:00",
+      "bytes": 201253,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "5965b2c5472aaca1cd66ea5b0d07a971b961fee72fc27eb1f6c760042084b21b",
+      "content_type": "text/html",
+      "local_file": "official-outlook.html"
+    },
+    {
+      "url": "https://www.postfinance.ch/en/private.html",
+      "date": "2026-12-01T16:14:21.516037+00:00",
+      "bytes": 321803,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "694e3bb6dec1b8d4b43d94a18f46c4e144c552fa659be221ea91dca0f2490932",
+      "content_type": "text/html;charset=utf-8",
+      "local_file": "official-postfinance.html"
+    },
+    {
+      "url": "https://www.wepink.com.br/",
+      "date": "2026-12-01T16:14:22.823975+00:00",
+      "bytes": 933615,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "378b06f12d06108a402d0097e8dc48f3c726249fa8dae67436d48127bbbe0639",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-wepink.html"
+    },
+    {
+      "url": "https://www.bt.com/",
+      "date": "2026-12-01T16:14:24.667819+00:00",
+      "bytes": 225755,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "203c4fbad6196bb2d2341609f1961947af7883e7c5653e124a1f15413ea4103b",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-british-telecom.html"
+    },
+    {
+      "url": "https://www.citadelbanking.com/",
+      "date": "2026-12-01T16:14:25.695887+00:00",
+      "bytes": 170661,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "2af0ddeb178777c23a6f347642f9814319d3756f9ff285eb5eec21d2b9074a01",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-citadel-credit-union.html"
+    },
+    {
+      "url": "https://www.stanley1913.com/",
+      "date": "2026-12-01T16:14:27.368265+00:00",
+      "bytes": 532912,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "1777dbc482424b68b07de094ce3bc1326b3f9fd3dd23b9c0b619bedcbdaf6469",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-stanleypmi.html"
+    },
+    {
+      "url": "https://www.swisspass.ch/",
+      "date": "2026-12-01T16:14:28.019827+00:00",
+      "bytes": 5395,
+      "status": 403,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.twint.ch/en/",
+      "date": "2026-12-01T16:14:28.639193+00:00",
+      "bytes": 5379,
+      "status": 403,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.adobe.com/",
+      "date": "2026-12-01T16:14:28.877173+00:00",
+      "bytes": 367,
+      "status": 403,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.apple.com/",
+      "date": "2026-12-01T16:14:29.180445+00:00",
+      "bytes": 254167,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "c0f160c1b224bc97252d60cc9e978885364aee23a58771dd7f6c61a63792b439",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-apple.html"
+    },
+    {
+      "url": "https://www.bancaribe.com.ve/",
+      "date": "2026-12-01T16:14:29.932805+00:00",
+      "bytes": 107933,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "aa39e78d1b3139a6649e107227af64716003adae7f1193c8b30b513ba9de2925",
+      "content_type": "text/html; charset=UTF-8",
+      "local_file": "official-bancaribe.html"
+    },
+    {
+      "url": "https://www.brooksrunning.com/",
+      "date": "2026-12-01T16:14:31.428765+00:00",
+      "bytes": 375,
+      "status": 403,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.canva.com/",
+      "date": "2026-12-01T16:14:31.937987+00:00",
+      "bytes": 10560,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "0662cfd2ae392d4a45cdedbfe30a8b2bee46a5d4f45f0458953b2cc4ec7b8051",
+      "content_type": "text/html;charset=utf-8",
+      "local_file": "official-canva.html"
+    },
+    {
+      "url": "https://www.coinbase.com/",
+      "date": "2026-12-01T16:14:32.354698+00:00",
+      "bytes": 0,
+      "status": "URLError",
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.css.ch/en/private-customers.html",
+      "date": "2026-12-01T16:14:32.576352+00:00",
+      "bytes": 155144,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "e0324d0463b259bf7a8f62cd102d2ad28ed97e0fa5d203cf96a3d34d407b2e0c",
+      "content_type": "text/html;charset=utf-8",
+      "local_file": "official-css-versicherung.html"
+    },
+    {
+      "url": "https://www.paypal.com/",
+      "date": "2026-12-01T16:14:33.645754+00:00",
+      "bytes": 0,
+      "status": 302,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.paypal.com/az/home",
+      "date": "2026-12-01T16:14:34.059423+00:00",
+      "bytes": 176908,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "a15f220dd4907515e837e233d807dca74aff04bbd22d79bf620b7e176c19276f",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-paypal.html"
+    },
+    {
+      "url": "https://about.google/",
+      "date": "2026-12-01T16:14:35.985736+00:00",
+      "bytes": 133480,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "c375ee8e03bc3a082ffa1139c503441f817ed39baa42b643b0cee8e96d075aab",
+      "content_type": "text/html",
+      "local_file": "official-google.html"
+    },
+    {
+      "url": "https://www.dropbox.com/",
+      "date": "2026-12-01T16:14:36.930748+00:00",
+      "bytes": 640273,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "0ecdfc8bcd426f64ce4fc1027e249d9fb0190f686333baffd292fa9b84adc162",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-dropbox.html"
+    },
+    {
+      "url": "https://www.dhl.com/global-en/home.html",
+      "date": "2026-12-01T16:14:38.389361+00:00",
+      "bytes": 0,
+      "status": "TimeoutError",
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.chase.com/",
+      "date": "2026-12-01T16:15:03.825551+00:00",
+      "bytes": 388998,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "358c7a60614af4a5e6ec2bb095de866e341a80398892a497daac4e7672356c3c",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-chase.html"
+    },
+    {
+      "url": "https://www.wellsfargo.com/",
+      "date": "2026-12-01T16:15:04.729098+00:00",
+      "bytes": 127526,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "9869bfb9d00d4ffc64316183d7ef4a2ce6df840d57fc7a69492ba1df909eb8f8",
+      "content_type": "text/html;charset=UTF-8",
+      "local_file": "official-wells-fargo.html"
+    },
+    {
+      "url": "https://www.americanexpress.com/",
+      "date": "2026-12-01T16:15:05.826858+00:00",
+      "bytes": 914542,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "41bce02c156e2443cdb925a0200dc51e02ceda6577e87d1b173f20c6c402b6aa",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-american-express.html"
+    },
+    {
+      "url": "https://github.com/",
+      "date": "2026-12-01T16:15:06.808423+00:00",
+      "bytes": 537759,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "ab55d0eb16b15a2725b13cacd6d0c8fa27bc32cddac77cb3f49258cf067e40f2",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "official-github.html"
+    },
+    {
+      "url": "https://huggingface.co/api/datasets/Kelsey98/Phishpedia_benchmark",
+      "date": "2026-12-01T16:16:04.020292+00:00",
+      "bytes": 374,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "d12d36356a1e22918d05ec748447b306adb63c980adeaea6c12b6a13b9b3d364",
+      "content_type": "application/json; charset=utf-8",
+      "local_file": "phishpedia-hf-metadata.json"
+    },
+    {
+      "url": "https://sites.google.com/view/phishpedia-site/home",
+      "date": "2026-12-01T16:16:04.451668+00:00",
+      "bytes": 165726,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "1adaf6aa247c08589f6cebf8edb547760df85edd8dbf3363ba211b1c06146035",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "phishpedia-site.html"
+    },
+    {
+      "url": "https://drive.google.com/file/d/12ypEMPRQ43zGRqHGut0Esq2z5en0DH4g/view",
+      "date": "2026-12-01T16:16:05.758414+00:00",
+      "bytes": 86280,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "a675a91b35ffea82035d3561bb3d45d884a783d90081cf8e5b7cf9b8f38c6a87",
+      "content_type": "text/html; charset=utf-8",
+      "local_file": "phishpedia-download-metadata.html"
+    },
+    {
+      "url": "https://api.github.com/repos/almakhamreh/Multimodal-Phishing-Benchmarks/contents/README.md",
+      "date": "2026-12-01T16:16:06.658812+00:00",
+      "bytes": 9840,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "5bd9916ebe70e18bf2d4d9f99ccb4f683067ff8d321d23bd11020d76b5d33921",
+      "content_type": "application/json; charset=utf-8",
+      "local_file": "multimodal-readme.json"
+    },
+    {
+      "url": "https://zenodo.org/api/records/13330074",
+      "date": "2026-12-01T16:16:07.205825+00:00",
+      "bytes": 21528,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "9f078b68ca23266891e959f0c1aee8e3144fcbf08960ed5ef51d20377e915386",
+      "content_type": "application/json",
+      "local_file": "zenodo-domain-dataset.json"
+    },
+    {
+      "url": "https://www.oracle.com/",
+      "date": "2026-12-01T16:16:38.778169+00:00",
+      "bytes": 3987,
+      "status": 403,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.sap.com/",
+      "date": "2026-12-01T16:16:39.281403+00:00",
+      "bytes": 365,
+      "status": 403,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.ibm.com/",
+      "date": "2026-12-01T16:16:39.771256+00:00",
+      "bytes": 0,
+      "status": 303,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.ibm.com/az-en",
+      "date": "2026-12-01T16:16:40.383535+00:00",
+      "bytes": 189,
+      "status": 301,
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.ibm.com/us-en",
+      "date": "2026-12-01T16:16:40.678996+00:00",
+      "bytes": 215472,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "d10c11fbe609b28e65fbc7cb81627ee7a70122f8a60a1ca0af4c42822f562543",
+      "content_type": "text/html;charset=utf-8",
+      "local_file": "official-ibm-additional.html"
+    },
+    {
+      "url": "https://www.samsung.com/us/",
+      "date": "2026-12-01T16:16:41.340148+00:00",
+      "bytes": 411260,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "1bbce66be920096e79af0c789900760b6fab9c5ba5d937d3602c38ead8a35cdb",
+      "content_type": "text/html; charset=UTF-8",
+      "local_file": "official-samsung-additional.html"
+    },
+    {
+      "url": "https://newsroom.spotify.com/",
+      "date": "2026-12-01T16:16:42.260619+00:00",
+      "bytes": 0,
+      "status": "URLError",
+      "purpose": "static_research"
+    },
+    {
+      "url": "https://www.zoom.com/",
+      "date": "2026-12-01T16:16:42.753069+00:00",
+      "bytes": 319695,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "64e17862a7df0749e902d25ddbcf9d644e83a7e0b6d768f272154ef77c9194ae",
+      "content_type": "text/html",
+      "local_file": "official-zoom-additional.html"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/",
+      "date": "2026-12-01T16:16:42.994450+00:00",
+      "bytes": 27168,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "4ab4876e45141f1e29abc72f9ae838c593e1050647098178e01790ac8c69d603",
+      "content_type": "text/html",
+      "local_file": "official-microsoft-additional.html"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/outlook/",
+      "date": "2026-12-01T16:16:43.439087+00:00",
+      "bytes": 49237,
+      "status": 200,
+      "purpose": "static_research",
+      "sha256": "66c485d2d8f9fcef4a31477409ded12075b5f043253759a765fcd7c942fbd068",
+      "content_type": "text/html",
+      "local_file": "official-outlook-additional.html"
+    },
+    {
+      "url": "https://zenodo.org/api/records/13330074/files/benign_umbrella.json/content",
+      "date": "2026-12-01T16:18:16.340400+00:00",
+      "bytes": 16000000,
+      "status": 206,
+      "purpose": "static_research",
+      "range": "bytes=0-15999999",
+      "content_range": "bytes 0-15999999/6075400719",
+      "sha256": "79224f17663c2d71ed09ab766f61c2dcdd1c675210c14076402d046d9b2b90c9",
+      "content_type": "text/plain; charset=utf-8",
+      "local_file": "cesnet-benign-prefix.jsonpart"
+    },
+    {
+      "purpose": "search",
+      "query": "dataset phishing brand CC BY csv",
+      "bytes": 0
+    },
+    {
+      "url": "https://zenodo.org/api/records/8041387",
+      "date": "2026-12-01T16:22:55.313876+00:00",
+      "bytes": 10883,
+      "status": 200,
+      "purpose": "static_research",
+      "content_range": null,
+      "sha256": "5b09e2fe8741d669bf6ab32603761f32d3efc3812e6da3586c7abb8abb618076",
+      "content_type": "application/json",
+      "local_file": "zenodo-impersonation-metadata.json"
+    },
+    {
+      "url": "https://zenodo.org/api/records/8041387/files/brands.csv/content",
+      "date": "2026-12-01T16:23:31.609671+00:00",
+      "bytes": 16951,
+      "status": 200,
+      "purpose": "static_research",
+      "content_range": null,
+      "sha256": "038b324c03aff3c0003c44f88a8f41e16b549dd05bc31f79604b0266afffac61",
+      "content_type": "text/plain; charset=utf-8",
+      "local_file": "brands.csv",
+      "publisher_md5_verified": true
+    },
+    {
+      "url": "https://zenodo.org/api/records/8041387/files/not-phishing.csv/content",
+      "date": "2026-12-01T16:23:32.116749+00:00",
+      "bytes": 107438400,
+      "status": 200,
+      "purpose": "static_research",
+      "content_range": null,
+      "sha256": "af07ef049a1dfcce7e76dfb891ece2a166366c4c3fd1a92ac3ab86a4100e195b",
+      "content_type": "text/plain; charset=utf-8",
+      "local_file": "not-phishing.csv",
+      "publisher_md5_verified": true
+    },
+    {
+      "url": "https://zenodo.org/api/records/8041387/files/phishing.csv/content",
+      "date": "2026-12-01T16:25:43.255087+00:00",
+      "bytes": 61519197,
+      "status": 200,
+      "purpose": "static_research",
+      "content_range": null,
+      "sha256": "3869a4e0ad391a27e6489285becafca0310ef68d207469ef8b1e4ed462cd23dc",
+      "content_type": "text/plain; charset=utf-8",
+      "local_file": "phishing.csv",
+      "publisher_md5_verified": true
+    }
+  ],
+  "datasets": [
+    {
+      "doi": "10.5281/zenodo.8041387",
+      "version": "1",
+      "license": "CC-BY-4.0",
+      "attribution": "I Kadek Agus Ariesta Putra, Phishing Website Dataset, 2023",
+      "files": [
+        "brands.csv",
+        "phishing.csv",
+        "not-phishing.csv"
+      ],
+      "url_records": 10395,
+      "phishing_url_rows": 5151,
+      "benign_url_rows": 5244,
+      "source_brand_count": 86,
+      "bytes": 168974548,
+      "integrity": "all three publisher MD5 checks passed; local SHA-256 receipts retained",
+      "rights": "research acquisition, storage, analysis and derivatives with attribution/change disclosure",
+      "retention": "source has no stated shorter period; local raw research policy 30 days",
+      "limitations": "URL labels, unknown inter-annotator agreement and upstream feed/campaign provenance; no assertion all positives are independently attacker-registered domains"
+    },
+    {
+      "doi": "10.5281/zenodo.13330074",
+      "license": "CC-BY-4.0",
+      "attribution": "Radek Hranicky, Adam Horak and Ondrej Ondryas, domain information dataset, 2024",
+      "file": "benign_umbrella.json",
+      "acquired_range": "bytes 0-15999999/6075400719",
+      "bytes": 16000000,
+      "complete_records": 958,
+      "incomplete_trailing_record": true,
+      "method": "Cisco Umbrella benign candidates, publisher VirusTotal risk filtering; March 2023-July 2024, assessed August 2024",
+      "rights": "CC-BY research use; raw third-party RDAP/GeoIP content not republished or used",
+      "retention": "30-day local raw research policy",
+      "integrity": "downloaded range SHA-256 only; full 6 GB source checksum not independently verified",
+      "selection": "first fixed byte range, convenience sample, not representative random negatives"
+    }
+  ],
+  "qualifying_datasets_acquired": 2,
+  "empirical_records_acquired": 11353,
+  "independent_impersonation_positives": {
+    "publisher_labelled_phishing_url_rows_with_targets": 5151,
+    "independently_re_adjudicated_rows": 0,
+    "malicious_registration_ownership_verified": 0
+  },
+  "brand_metadata_records_acquired": 86,
+  "independent_impersonation_positive_url_rows": 5151,
+  "positive_label_qualification": "independent publisher-curated target labels, not independently adjudicated; detailed annotation protocol unspecified",
+  "independently_verified_profiles": 30,
+  "brands_researched": 44,
+  "measured_response_body_bytes": 196055199,
+  "request_count": 78,
+  "stored_external_bytes": 292059050,
+  "financial_usd": 0,
+  "live_intelligence_requests": 0,
+  "active_website_inspections": 0,
+  "non_acquired_sources": [
+    {
+      "source": "Phishpedia",
+      "url": "https://drive.google.com/file/d/12ypEMPRQ43zGRqHGut0Esq2z5en0DH4g/view",
+      "blocker": "repository CC0 does not establish separately hosted archive-specific rights; inspected author page supplies no explicit dataset license"
+    },
+    {
+      "source": "Phishpedia HF mirror",
+      "url": "https://huggingface.co/datasets/Kelsey98/Phishpedia_benchmark",
+      "blocker": "API reports only .gitattributes, zero stored dataset bytes"
+    },
+    {
+      "source": "Multimodal-Phishing-Benchmarks",
+      "url": "https://github.com/almakhamreh/Multimodal-Phishing-Benchmarks",
+      "blocker": "external Drive downloads lack dataset-specific license in inspected README; most complete archives exceed transfer ceiling"
+    },
+    {
+      "source": "CISPA brand_impersonation",
+      "url": "https://github.com/CISPA-SysSec/brand_impersonation",
+      "blocker": "social-profile impersonation, not a domain-name benchmark"
+    }
+  ],
+  "budget_charged_bytes": 321055199
+}
