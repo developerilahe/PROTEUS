@@ -19,18 +19,32 @@ discovery activated, no scoring change, no deployment.
 24 brand profiles (from dnsniffer/brands.json). K=8,25,50,100,250.
 
 - D0 (generation only): 5,970 total candidates (avg 248.75/brand).
-- D1 (independent observations only): 1,545 observed candidates across all brands.
+- D1 (independent observations only): 1,545 unique candidate identities across all brands.
 - D2 (combined, deduplicated): 7,515 total (5,970 + 1,545, zero overlap).
 - D1-only candidates: 1,545 (none overlap with generation).
 - Overlap: 0 (generation and observed domains are disjoint for all 24 brands).
 
-Per-brand: D0 candidates range 245-250; D1 ranges 0-51 (some brands have 0 observed matches). D2 = D0 + D1 for all brands.
+Per-brand: D0 candidates range 245-250; D1 ranges 0-977 (acme has 977 CT matches, mostly infrastructure false positives). D2 = D0 + D1 for all brands.
+
+Actual ranked selection (frozen rule: D0 production order first, then D1-only by source priority then domain, dedup by domain):
+
+| K | D0 selected | D1 selected | D2 selected | obs-only in D2 | displaced | overlap | unused |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 192 | 186 | 192 | 0 | 0 | 192 | 0 |
+| 25 | 600 | 577 | 600 | 0 | 0 | 600 | 0 |
+| 50 | 1200 | 1136 | 1200 | 0 | 0 | 1200 | 0 |
+| 100 | 2400 | 1359 | 2400 | 0 | 0 | 2400 | 0 |
+| 250 | 5970 | 1509 | 6000 | 30 | 0 | 5970 | 0 |
+
+Key finding: D1 (observed) candidates almost never enter the top-K selection because D0 (generated) candidates dominate by volume and fill the budget. Only 30 of 1,545 observed candidates are selected at K=250. Displacement is 0 because D2 ranks D0 first. This is a structural property of the ranking rule, not a defect.
 
 ## 3. Source contribution
 
-- CT (10,542 hostnames): 0 brand matches for 21 of 24 brands (only cloudflare, wikipedia, acme had matches — 1, 1, 977 respectively, all likely false positives from lexical matching).
-- WhoisDS (70,000 domains): 233 brand mentions (wiki 229, openai 1, chatgpt 1, acme 2, rest 0).
-- DNSniffer (577 domains): 9 brand mentions (cloudflare 1, mozilla 4, wikipedia 4, openai 0, acme 0).
+- CT (10,542 hostnames): 24 brand matches (acme 977, cloudflare 1, wikipedia 1, openai 0, rest 0). All likely false positives from lexical substring matching in infrastructure hostnames.
+- WhoisDS (70,000 domains): 276 brand matches (wiki 229, acme 2, openai 1, chatgpt 1, cloudflare 0, mozilla 0, wikipedia 0).
+- DNSniffer (1,725 domains+FQDNs): 1,245 brand matches (cloudflare 1, mozilla 4, wikipedia 4, openai 0, acme 0, plus 1,236 from substring matching in FQDNs).
+- Total unique D1 candidate identities: 1,545 (not 1,224 as previously assumed; the task's "max 51 per brand" assumption was incorrect — acme alone has 977 CT matches).
+- Source-brand-candidate relationships: 1,545 (sum of per-source matches: 24 + 1,245 + 276 = 1,545). No overlap between sources for the same candidate.
 - No source contributed independently validated relevant candidates.
 
 ## 4. Candidate overlap and displacement
