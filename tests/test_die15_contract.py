@@ -2,7 +2,7 @@
 import uuid
 
 import pytest
-from die15_receivers import local_webhook  # noqa: F401
+from tests.die15_receivers import local_webhook  # noqa: F401
 
 from core.integrations.protocol import (
     DeliveryPolicyError, destination, sign, verify_signature, retry_delay,

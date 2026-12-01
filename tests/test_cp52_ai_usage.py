@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import app as app_module
 import core.ai_analyst as ai
-import test_cp51_database_foundation as foundation
-from test_cp51_database_foundation import migrated, client, clean_db  # noqa: F401
+from tests import test_cp51_database_foundation as foundation
+from tests.test_cp51_database_foundation import migrated, client, clean_db  # noqa: F401
 from core.ai_config import AiSettings
 from core.ai_provider import ProviderReply, ProviderUsage
 from persistence.ai_usage import UsageLedger, AccountingError
@@ -270,7 +270,7 @@ def test_reconcile_grace_crash_and_late_finalization(client):
     ("/api/ai/explain-domain", {"domain": "example.com", "finding": {}}),
 ])
 def test_authenticated_route_matrix(client, monkeypatch, path, payload):
-    from test_persistence import _login, _headers
+    from tests.test_persistence import _login, _headers
     client.cookies.clear()
     assert client.post(path, json=payload).status_code == 401
     user_id = client.portal.call(foundation._create_user, "ai-owner@example.com")

@@ -21,11 +21,11 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
 import core.ai_analyst as ai
-import test_cp51_database_foundation as foundation
+from tests import test_cp51_database_foundation as foundation
 from core.ai_provider import ProviderReply, ProviderUsage
 from persistence.ai_usage import AccountingError, UsageLedger
-from test_cp51_database_foundation import client, clean_db, migrated  # noqa: F401
-from test_cp52_ai_usage import ledger, rows
+from tests.test_cp51_database_foundation import client, clean_db, migrated  # noqa: F401
+from tests.test_cp52_ai_usage import ledger, rows
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = foundation.pytestmark

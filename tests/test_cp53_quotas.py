@@ -16,8 +16,8 @@ from core.ai_provider import ProviderReply
 from persistence.ai_usage import UsageLedger, AccountingError, QuotaExceeded
 from persistence.ai_maintenance import reconcile
 from core.ai_config import AiSettings
-import test_cp51_database_foundation as f
-from test_cp51_database_foundation import migrated, client, clean_db
+from tests import test_cp51_database_foundation as f
+from tests.test_cp51_database_foundation import migrated, client, clean_db
 
 pytestmark = f.pytestmark
 
@@ -129,7 +129,7 @@ def test_invalid_caps_reject_startup(monkeypatch, suffix, value):
     ("/api/ai/explain-domain", {"domain": "example.com", "finding": {}}),
 ])
 def test_api_quota_denial_contract(client, monkeypatch, path, payload):
-    from test_persistence import _login, _headers
+    from tests.test_persistence import _login, _headers
     usage = client.portal.call(ledger)
     email = client.portal.call(f._su_scalar, "SELECT email FROM users WHERE id=:u", {"u": usage.user_id})
     csrf, _ = _login(client, email)

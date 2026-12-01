@@ -7,7 +7,7 @@ import ssl
 import uuid
 
 import pytest
-from die16a_smtp_receiver import SMTPReceiver
+from tests.die16a_smtp_receiver import SMTPReceiver
 
 
 @pytest.fixture

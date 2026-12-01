@@ -133,6 +133,12 @@ expected hashes. PSL/confusables had the same issue. Scoped `.gitattributes`
 prevents recurrence. `tests/__init__.py` fixes the Backend collection namespace
 collision.
 
+Delivery CI at `e46bbf65`: Frontend and Evaluation passed; Backend exposed nine
+tests with unqualified sibling-helper imports after packaging `tests`. Those
+imports are now package-qualified; combined affected/evaluation collection passes.
+Database/browser execution is verified by the subsequent exact-SHA CI, not inferred
+from local collection.
+
 Implementation: `evaluation/generation_{allocation_guarded,benchmark,learning}.py`,
 experimental `generation_patterns.py`, `scripts/eval/peep02_cgo3_*.py`,
 `tests/test_cgo3_*.py`. Acquisition, benchmark, profiles, results and audit manifests

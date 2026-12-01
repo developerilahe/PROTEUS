@@ -16,8 +16,8 @@ from core.ai_provider import ProviderReply
 from persistence.ai_usage import (
     AccountingError, IdempotencyConflict, UsageLedger, validate_idempotency_key,
 )
-import test_cp51_database_foundation as f
-from test_cp51_database_foundation import migrated, client, clean_db  # noqa: F401
+from tests import test_cp51_database_foundation as f
+from tests.test_cp51_database_foundation import migrated, client, clean_db  # noqa: F401
 
 pytestmark = f.pytestmark
 

@@ -1,6 +1,6 @@
-import test_cp51_database_foundation as foundation
-from test_cp51_database_foundation import migrated, client, clean_db  # noqa: F401
-from test_persistence import _headers, _login
+from tests import test_cp51_database_foundation as foundation
+from tests.test_cp51_database_foundation import migrated, client, clean_db  # noqa: F401
+from tests.test_persistence import _headers, _login
 
 pytestmark = foundation.pytestmark
 

@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.pool import NullPool
 
 from db_safety import verify_test_database
-from die15_receivers import local_webhook  # noqa: F401
+from tests.die15_receivers import local_webhook  # noqa: F401
 
 MODE = verify_test_database()
 pytestmark = pytest.mark.skipif(MODE != "B", reason="Mode B disposable database required")
