@@ -14,6 +14,7 @@ import { DashboardRedirect } from './app/pages/DashboardRedirect.tsx';
 import { HistoryPage } from './app/pages/HistoryPage.tsx';
 import { MonitoringPage } from './app/pages/MonitoringPage.tsx';
 import { HomePage } from './app/pages/HomePage.tsx';
+import { MailShieldPage } from './app/pages/MailShieldPage.tsx';
 import { LoginPage } from './app/pages/LoginPage.tsx';
 import { NotFoundPage } from './app/pages/NotFoundPage.tsx';
 import { OrganizationsPage } from './app/pages/OrganizationsPage.tsx';
@@ -90,6 +91,12 @@ function renderRoute(match: RouteMatch): React.ReactNode {
           <PublicLayout variant="other" showFooter={false}>
             <OrganizationsPage />
           </PublicLayout>
+        </ProtectedRoute>
+      );
+    case 'mail-shield':
+      return (
+        <ProtectedRoute>
+          <MailShieldPage />
         </ProtectedRoute>
       );
     case 'history':
