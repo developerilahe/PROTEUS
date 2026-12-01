@@ -189,6 +189,7 @@ from persistence.deps import (
 from persistence.routes import router as persistence_router
 from persistence.preferences_routes import router as preferences_router
 from domain_ownership.routes import router as domain_ownership_router
+from core.mail_security.routes import MAIL_AUDIT_PATH, router as mail_shield_router
 from tenancy.db_context import set_organization_context
 
 logger = logging.getLogger(__name__)
@@ -216,7 +217,7 @@ def _independent_compromise(assessment: dict[str, Any]) -> bool:
 
 
 app = FastAPI(title="PROTEUS - Threat Intel")
-app.add_middleware(BodySizeLimitMiddleware, limits=AI_BODY_LIMITS)
+app.add_middleware(BodySizeLimitMiddleware, limits={**AI_BODY_LIMITS, MAIL_AUDIT_PATH: 16384})
 app.include_router(auth_router)
 app.include_router(organization_ai_router)
 app.include_router(integration_router)
@@ -224,6 +225,7 @@ app.include_router(tenancy_router)
 app.include_router(persistence_router)
 app.include_router(preferences_router)
 app.include_router(domain_ownership_router)
+app.include_router(mail_shield_router)
 
 
 @app.exception_handler(RequestValidationError)

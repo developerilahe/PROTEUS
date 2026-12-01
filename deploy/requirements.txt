@@ -21,6 +21,7 @@ requests>=2.31
 psycopg[binary]>=3.1
 # DIE-08 local visual engine: Pillow-only image hashing/validation (no native OCR).
 Pillow>=10
+h11>=0.16
 # Bounded offline report generation and parser validation (no optional extras).
 reportlab==5.1.2
 stix2==3.0.2

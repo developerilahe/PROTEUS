@@ -1,0 +1,67 @@
+.mail-shield {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+  padding-block: 2rem;
+}
+
+.mail-shield h1 {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  margin-block: 0 1.25rem;
+}
+
+.mail-shield h2 {
+  font-size: 1.5rem;
+}
+
+.mail-shield__form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 34rem;
+  margin-block-end: 1.5rem;
+}
+
+.mail-shield__form input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+}
+
+.mail-shield__form button {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+
+.mail-shield__results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+
+.mail-shield__finding {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.mail-shield__finding h3 {
+  font-weight: 700;
+}
+
+.mail-shield__finding p,
+.mail-shield__finding details {
+  margin-top: 0.5rem;
+}
+
+.mail-shield__finding pre {
+  white-space: pre-wrap;
+}
+
+.mail-shield__finding summary {
+  cursor: pointer;
+}
