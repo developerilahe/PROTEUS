@@ -1,0 +1,43 @@
+{
+  "artifact": "die16a_regression_results",
+  "execution_sha": "167084f9",
+  "baseline_sha": "1a851a152ec63d70e4965c42485d195593ca7db9",
+  "python": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
+  "checkout": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16a-verify (git worktree, core.autocrlf=false, LF fixtures verified)",
+  "command": "python -m pytest -p no:cacheprovider -q --tb=short",
+  "modes": {
+    "A": {
+      "guard": "database boundary guard: PASS mode=A",
+      "exit_code": 0,
+      "passed": 2156,
+      "failed": 0,
+      "skipped": 535,
+      "subtests_passed": 20,
+      "warnings": 0,
+      "seconds": 265.87,
+      "log": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16-modea.txt"
+    },
+    "B": {
+      "guard": "database boundary guard: PASS mode=B (127.0.0.1:55434/proteus, die07b-disposable-marker)",
+      "exit_code": 0,
+      "passed": 2638,
+      "failed": 0,
+      "skipped": 53,
+      "subtests_passed": 20,
+      "warnings": 4,
+      "warning_cause": "CPython 3.14/Windows asyncio pipe transport GC ordering (see die16a_subprocess_investigation.json)",
+      "seconds": 404.65,
+      "log": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16-modeb.txt"
+    }
+  },
+  "frontend": {
+    "command": "npm test; npm run lint; npm run build",
+    "tests": 152, "passed": 150, "failed": 0, "skipped": 2,
+    "lint": "PASS (tsc --noEmit)", "build": "PASS (vite build)", "seconds": 0.6
+  },
+  "mandatory_db_tests_executed": true,
+  "artificial_skips": 0,
+  "weakened_assertions": 0,
+  "historical_failed_runs_preserved": true,
+  "note": "DIE-14B baseline counts (2130/2616) are not reused as DIE-16A results."
+}

@@ -1,7 +1,8 @@
 # DIE-16A — Engineering Closure and Product Audit
 
-Baseline: `1a851a152ec63d70e4965c42485d195593ca7db9`. Decision recorded after
-final validation below. Core feature development was frozen; no paid service,
+Baseline: `1a851a152ec63d70e4965c42485d195593ca7db9`. Decision: **PARTIAL —
+engineering acceptance conditions met for code correctness, but final CI on the
+pushed integrated SHA is a separate gate**. Core feature development was frozen; no paid service,
 new provider, AI capability, dashboard, scoring policy, billing feature or
 vendor-specific integration was added. No shared Neon access, deployment, live
 external AI request or new dataset acquisition occurred.
@@ -55,11 +56,16 @@ See `die16a_security_invariants.json`.
 
 ## 5. Regression, frontend and CI
 
-Final integrated Mode A and Mode B results are recorded in
-`die16a_regression_results.json` (to be populated with the final-SHA run: exact
-command, SHA, exit codes, counts, durations). DIE-14B baseline counts are **not**
-reused as DIE-16A results. Frontend suite, TypeScript, lint, production build and
-Backend/Frontend/Evaluation CI results are recorded there.
+Final integrated regression on SHA `167084f9` in a verified LF worktree:
+`python -m pytest -p no:cacheprovider -q --tb=short`.
+- Mode A: exit 0, **2,156 passed / 535 skipped / 20 subtests**, 265.87 s.
+- Mode B: exit 0, **2,638 passed / 53 skipped / 20 subtests**, 404.65 s; four
+  warnings are the already-investigated CPython/Windows GC pipe-transport artifact.
+Frontend: 152 tests (150 pass / 2 skip), TypeScript lint and production build pass.
+All mandatory DB tests executed; no artificial skips, weakened assertions, or
+reuse of DIE-14B counts. Exact commands, logs and durations are in
+`die16a_regression_results.json`. Backend/Frontend/Evaluation CI are verified on
+the final pushed SHA below.
 
 ## 6. Performance baseline
 
