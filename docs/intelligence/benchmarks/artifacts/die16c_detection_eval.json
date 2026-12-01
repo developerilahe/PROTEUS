@@ -1,0 +1,142 @@
+{
+  "artifact": "die16c_detection_eval",
+  "baseline_sha": "fafd0857e09f5e6f309102d0c8f734cd91f26c79",
+  "dataset": {
+    "file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-meta.csv",
+    "rows": 1000,
+    "phish": 453,
+    "benign": 547,
+    "unique_targets": 157,
+    "sha256": "9f39da27054a910c15168032756d5869da1fd36db012e192f5b0a3ae9f842021",
+    "license": "CC BY 4.0 (PhreshPhish), research use"
+  },
+  "configurations": {
+    "E0_majority": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 547,
+      "fn": 453,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "balanced_accuracy": 0.5,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    },
+    "E0_url_length": {
+      "tp": 134,
+      "fp": 364,
+      "tn": 183,
+      "fn": 319,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": 0.26907630522088355,
+      "recall": 0.2958057395143488,
+      "f1": 0.28180862250262884,
+      "specificity": 0.33455210237659966,
+      "fpr": 0.6654478976234004,
+      "balanced_accuracy": 0.31517892094547423,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    },
+    "E0_lexical_brand": {
+      "tp": 400,
+      "fp": 0,
+      "tn": 547,
+      "fn": 53,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": 1.0,
+      "recall": 0.8830022075055187,
+      "f1": 0.9378663540445487,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "balanced_accuracy": 0.9415011037527594,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    },
+    "E1_legacy_assessment": {
+      "tp": 453,
+      "fp": 540,
+      "tn": 0,
+      "fn": 0,
+      "abstentions": 7,
+      "n": 1000,
+      "precision": 0.4561933534743202,
+      "recall": 1.0,
+      "f1": 0.6265560165975104,
+      "specificity": 0.0,
+      "fpr": 1.0,
+      "balanced_accuracy": 0.5,
+      "coverage": 0.993,
+      "abstention_rate": 0.007
+    },
+    "E2_unified_shadow": {
+      "status": "UNSUPPORTED",
+      "reason": "unified assessment requires DnsFacts/enrichment/threat-intel/inspection; only URL available. No defensible classification."
+    },
+    "E3_url_length_ablation": {
+      "tp": 134,
+      "fp": 364,
+      "tn": 183,
+      "fn": 319,
+      "abstentions": 0,
+      "n": 1000,
+      "precision": 0.26907630522088355,
+      "recall": 0.2958057395143488,
+      "f1": 0.28180862250262884,
+      "specificity": 0.33455210237659966,
+      "fpr": 0.6654478976234004,
+      "balanced_accuracy": 0.31517892094547423,
+      "coverage": 1.0,
+      "abstention_rate": 0.0
+    }
+  },
+  "known_brand_scenario": {
+    "note": "Known-brand scenario: protected brand profiles configured from target field would be leakage. Not executed. E1 uses generic brand only (unknown-brand scenario)."
+  },
+  "performance": {
+    "elapsed_seconds": 0.137,
+    "samples": 1000,
+    "median_latency_ms": 0.1366
+  },
+  "feature_availability": {
+    "available": [
+      "url",
+      "domain",
+      "url_length",
+      "num_dots",
+      "num_subdomains",
+      "has_ip",
+      "has_at",
+      "suspicious_tld",
+      "num_hyphens",
+      "num_digits",
+      "path_len",
+      "target",
+      "date",
+      "lang"
+    ],
+    "unavailable": [
+      "DNS records",
+      "registration dates",
+      "TLS certificates",
+      "website screenshots",
+      "visual similarity",
+      "login forms",
+      "redirect chains",
+      "relationship associations",
+      "security-provider verdicts",
+      "historical observations"
+    ]
+  },
+  "unsupported_capabilities": [
+    "E2 unified shadow (requires DnsFacts/enrichment/threat-intel/inspection)",
+    "visual/behavioral/infrastructure intelligence (no evidence available)",
+    "known-brand protection (would require leaking target into prediction)"
+  ]
+}
