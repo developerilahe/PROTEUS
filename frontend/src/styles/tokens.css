@@ -1,0 +1,90 @@
+/*
+ * PROTEUS design tokens — the single source of truth for colour, type,
+ * spacing and shell metrics.
+ *
+ * Stage 1 (D5): this file is the root of the styling system. The workbench
+ * and briefing stylesheets no longer re-declare the shared palette; they
+ * inherit from `:root` and only add their component-specific extras. That is
+ * what removes the previous mismatch where the page painted `#0d0d0d` while
+ * the workbench painted `#07080A`.
+ */
+
+:root {
+  /* ---- Colour palette ------------------------------------------------ */
+  --bg: #07080a;
+  --bg-elevated: #0b0e14;
+  --surface: #101318;
+  --surface-2: #151a23;
+  --border: #1e2533;
+  --border-2: #2b3547;
+
+  --text: #f1f5f9;
+  --text-dim: #a9b5c7;
+  /* #7e8b9f clears WCAG AA (>= 5.1:1) on --surface and --bg. */
+  --text-mute: #7e8b9f;
+
+  --accent: #0ea5e9;
+  --accent-hover: #38bdf8;
+  --accent-border: rgba(186, 230, 253, 0.78);
+  --accent-halo: rgba(56, 189, 248, 0.45);
+  --accent-text: #7dd3fc;
+  --cyan: #38bdf8;
+  --studio-ink: #f1f5f9;
+  --studio-stone: #e2e8f0;
+  --studio-stone-2: #cbd5e1;
+  --studio-obsidian: #07080a;
+  --studio-hairline: rgba(148, 163, 184, 0.14);
+
+  /* Severity ramp. Always pair with a text label — colour alone is not a
+     sufficient signal for tier or risk. */
+  --crit: #f87171;
+  --high: #f59e0b;
+  --watch: #818cf8;
+  --low: #34d399;
+
+  --danger: #f87171;
+  --focus: #38bdf8;
+
+  /* ---- Typography ---------------------------------------------------- */
+  --font-display:
+    'Syne', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body:
+    'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-data:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 26px;
+  --fs-2xl: 34px;
+  --fs-3xl: 48px;
+
+  --lh-tight: 1.15;
+  --lh-base: 1.5;
+  --lh-relaxed: 1.7;
+
+  /* ---- Spacing scale ------------------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* ---- Shell metrics ------------------------------------------------- */
+  /* Height of the persistent site/app bar. Full-bleed sections subtract this
+     so a route never produces stray vertical scrolling. */
+  --shell-bar-h: 52px;
+  --shell-max-w: 1440px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  color-scheme: dark;
+}

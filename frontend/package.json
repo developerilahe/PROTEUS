@@ -1,0 +1,46 @@
+{
+  "name": "proteus-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "node serve.mjs",
+    "start": "node serve.mjs",
+    "lint": "tsc --noEmit",
+    "test": "node --test tests/contract.test.mjs tests/vite-config.test.mjs tests/proxy-live.test.mjs tests/organizations.test.mjs tests/persistence.test.mjs tests/api-reliability.test.mjs tests/briefing-3d.test.mjs tests/ai-analyst-contract.test.mjs tests/ai-cache-isolation.test.mjs tests/cp61-frontend-integration.test.mjs tests/cp62-history-settings.test.mjs tests/cp63-e2e-fixes.test.mjs tests/cp91a-presentation-baseline.test.mjs tests/die10-assessment.test.mjs tests/die11-relationships.test.mjs tests/die12-monitoring.test.mjs tests/die13-ai.test.mjs tests/die14-cases.test.mjs",
+    "test:integration": "node tests/dev-integration.mjs"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/d3-geo": "^3.1.1",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "@vitejs/plugin-react": "^6.1.1",
+    "d3-geo": "^3.1.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "recharts": "^3.11.1",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "vite": "^8.3.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-specification": "^1.0.5",
+    "autoprefixer": "^10.4.21",
+    "sharp": "^0.34.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2"
+  }
+}

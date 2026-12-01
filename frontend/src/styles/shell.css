@@ -1,0 +1,628 @@
+/*
+ * PROTEUS application shell.
+ *
+ * Public layout (site header + footer), application layout (app bar),
+ * routing-level states (404, error boundary) and the shared loading /
+ * empty / error primitives. Everything here is layout chrome only — domain
+ * intelligence rendering stays in `proteus/workbench.css`.
+ */
+
+/* ============================================================
+   Skip link
+   ============================================================ */
+/* Visually hidden but reachable by assistive technology. Tailwind used to
+   supply this utility; it is defined here so the shell does not depend on a
+   framework that is no longer imported. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--sp-2);
+  top: -100px;
+  z-index: 200;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: var(--sp-2);
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.85);
+}
+
+/* ============================================================
+   Shared focus ring for shell chrome
+   ============================================================ */
+.site-header a:focus-visible,
+.site-header button:focus-visible,
+.site-header select:focus-visible,
+.app-bar a:focus-visible,
+.app-bar button:focus-visible,
+.app-bar select:focus-visible,
+.site-footer a:focus-visible,
+.error-boundary a:focus-visible,
+.error-boundary button:focus-visible,
+.state-block a:focus-visible,
+.state-block button:focus-visible,
+.page-404 a:focus-visible,
+.page-404 button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.78);
+  border-radius: 6px;
+}
+
+/* ============================================================
+   Public site header
+   ============================================================ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--shell-bar-h);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header-inner {
+  max-width: var(--shell-max-w);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--sp-6);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--cyan);
+  border-radius: 1px;
+  box-shadow: 0 0 12px var(--accent-halo);
+}
+
+.brand-sub {
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-mute);
+  text-transform: uppercase;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.site-nav-link {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-dim);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.site-nav-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.site-nav-link[aria-current='page'] {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.site-nav-cta {
+  margin-left: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: #f8fafc;
+  background: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 18px var(--accent-halo);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.site-nav-cta:hover {
+  background: var(--accent-hover);
+  border-color: var(--cyan);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.3);
+}
+
+/* Compact navigation: wraps to a second row instead of overflowing. */
+@media (max-width: 720px) {
+  .site-header {
+    height: auto;
+  }
+  .site-header-inner {
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-4);
+  }
+  .site-nav {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .site-nav-cta {
+    margin-left: auto;
+  }
+}
+
+/* ============================================================
+   Application bar (workspace routes)
+   ============================================================ */
+.app-bar {
+  height: var(--shell-bar-h);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-bar-inner {
+  max-width: var(--shell-max-w);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.app-bar-context {
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  padding-left: var(--sp-3);
+  border-left: 1px solid var(--border);
+}
+
+.app-bar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.app-bar-btn {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-bar-btn:hover {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border-2);
+}
+
+@media (max-width: 720px) {
+  .app-bar-context {
+    display: none;
+  }
+  .app-bar-inner {
+    padding: 0 var(--sp-3);
+    gap: var(--sp-2);
+  }
+}
+
+/* ============================================================
+   Footer (public routes only)
+   ============================================================ */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: var(--sp-8) var(--sp-6);
+}
+
+.site-footer-inner {
+  max-width: var(--shell-max-w);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-8);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.site-footer-note {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--text-mute);
+  max-width: 62ch;
+  margin: 0;
+}
+
+.site-footer-links {
+  display: flex;
+  gap: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.site-footer-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.site-footer-links a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* ============================================================
+   Routing-level state: 404
+   ============================================================ */
+.page-404 {
+  min-height: calc(100vh - var(--shell-bar-h));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-10) var(--sp-6);
+  background: var(--bg);
+}
+
+.page-404-inner {
+  max-width: 560px;
+  width: 100%;
+}
+
+.page-404-code {
+  font-family: var(--font-data);
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  color: var(--accent-text);
+  margin: 0 0 var(--sp-3);
+  letter-spacing: -0.02em;
+}
+
+.page-404-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  margin: 0 0 var(--sp-3);
+  line-height: var(--lh-tight);
+}
+
+.page-404-body {
+  font-size: var(--fs-base);
+  line-height: var(--lh-relaxed);
+  color: var(--text-dim);
+  margin: 0 0 var(--sp-5);
+}
+
+.page-404-path {
+  display: block;
+  font-family: var(--font-data);
+  font-size: var(--fs-sm);
+  color: var(--text-mute);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-6);
+  overflow-wrap: anywhere;
+}
+
+.page-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.page-404-links {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.page-404-links a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.page-404-links a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   Routing-level state: error boundary
+   ============================================================ */
+.error-boundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-10) var(--sp-6);
+  background: var(--bg);
+}
+
+.error-panel {
+  max-width: 620px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-8);
+}
+
+.error-eyebrow {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--crit);
+  margin: 0 0 var(--sp-3);
+}
+
+.error-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  margin: 0 0 var(--sp-3);
+  line-height: var(--lh-tight);
+}
+
+.error-body {
+  font-size: var(--fs-base);
+  line-height: var(--lh-relaxed);
+  color: var(--text-dim);
+  margin: 0 0 var(--sp-5);
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.error-details {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.error-details > summary {
+  cursor: pointer;
+  color: var(--text-mute);
+  padding: var(--sp-1) 0;
+}
+
+.error-details > summary:hover {
+  color: var(--text-dim);
+}
+
+.error-stack {
+  display: block;
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  max-height: 240px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   Shared loading / empty / error blocks
+   ============================================================ */
+.state-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-10) var(--sp-6);
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.state-block.is-compact {
+  padding: var(--sp-8) var(--sp-4);
+}
+
+.state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-mute);
+}
+
+.state-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.state-body {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--text-dim);
+  margin: 0;
+  max-width: 56ch;
+}
+
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  justify-content: center;
+  margin-top: var(--sp-2);
+}
+
+.state-error .state-title {
+  color: var(--crit);
+}
+
+/* Buttons used by shell-level states. Kept separate from the workbench
+   button set so the two systems can diverge safely. */
+.shell-btn {
+  padding: var(--sp-2) var(--sp-5);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.shell-btn:hover {
+  background: var(--border-2);
+}
+
+.shell-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent-border);
+  color: #f8fafc;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 18px var(--accent-halo);
+}
+
+.shell-btn.is-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--cyan);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.3);
+}
+
+/* ============================================================
+   Skeleton loading
+   ============================================================ */
+.skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--surface-2) 50%,
+    var(--surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-line {
+  height: 12px;
+  margin-bottom: var(--sp-3);
+}
+
+.skeleton-line.is-lg {
+  height: 20px;
+}
+
+.skeleton-line.is-sm {
+  height: 10px;
+  width: 60%;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Layout helpers
+   ============================================================ */
+.layout-main {
+  display: block;
+  min-height: 0;
+}
+
+/* Full-bleed sections sit under the shell bar; without this subtraction a
+   100vh section plus the bar produces stray vertical scrolling. */
+.full-bleed {
+  min-height: calc(100vh - var(--shell-bar-h));
+}
