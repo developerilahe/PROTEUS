@@ -155,6 +155,14 @@
     "authorized brand domains",
     "benign newly registered domains"
   ],
+  "acquired_data": {
+    "ct_entries": 3,
+    "ct_hostnames": 19,
+    "whoisds_domains": 70000,
+    "whoisds_brand_mentions": {"wiki": 229, "openai": 1, "chatgpt": 1, "acme": 2, "cloudflare": 0, "mozilla": 0, "wikipedia": 0},
+    "dnsniffer_responses_reused": 26,
+    "independent_labels_completed": 0
+  },
   "completed_independent_labels": 0,
   "performance": {
     "elapsed_seconds": 0.000104,
