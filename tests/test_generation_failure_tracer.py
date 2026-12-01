@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from evaluation.generation_failure_tracer import (
     FailureReason, normalize_brand, canonicalize_hostname, extract_tld,
     extract_registrable_domain, classify_identity_scope, trace_positive,
