@@ -310,6 +310,16 @@ experimental, 1 blocked). No critical or high engineering/security defect found.
 DIE-16A does not pass G3-B/C/G4, does not promote DIE-06, and makes no
 real-world effectiveness claim. See `docs/validation/DIE_16A_ENGINEERING_CLOSURE_REPORT.md`.
 
+## PEEP — Empirical Effectiveness Program (permanent)
+
+PEEP is a permanent, GitHub-versioned empirical evaluation program separate from
+the DIE checkpoints. It provides reusable, independently labelled benchmarks
+for discovery and detection effectiveness. Program documents live under
+`docs/peep/`. Current status: PEEP-01 in progress (1 dataset acquired, 0
+qualifying independent datasets, 0 human-reviewed annotations). Engineering
+baseline preserved: DIE-16A PASS. G3-B/C/G4 remain NOT PASSED. No production
+scoring, discovery or deployment changes during PEEP.
+
 ## 3s. DIE-16B status (2026-12-01; research at acquisition boundary, no gate pass)
 
 DIE-16B consolidated 13 historical discovery items, qualified six sources
