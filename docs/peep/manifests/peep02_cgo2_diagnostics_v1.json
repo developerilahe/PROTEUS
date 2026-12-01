@@ -1,0 +1,1212 @@
+{
+  "population": {
+    "development": {
+      "included_rows": 1934,
+      "evaluated_rows": 658,
+      "excluded_profile_rows": 1276,
+      "unique_urls": 658,
+      "unique_hosts": 572,
+      "unique_domains": 343,
+      "brand_host_pairs": 575,
+      "brand_domain_pairs": 367,
+      "scope_rows": {
+        "unknown": 570,
+        "subdomain": 49,
+        "lexical": 39
+      }
+    },
+    "validation": {
+      "included_rows": 447,
+      "evaluated_rows": 95,
+      "excluded_profile_rows": 352,
+      "unique_urls": 95,
+      "unique_hosts": 77,
+      "unique_domains": 76,
+      "brand_host_pairs": 77,
+      "brand_domain_pairs": 76,
+      "scope_rows": {
+        "unknown": 72,
+        "lexical": 10,
+        "subdomain": 13
+      }
+    }
+  },
+  "allocation_differences": [
+    {
+      "budget": 500,
+      "uniform_vs_fixed_changed_pools": 0,
+      "fixed_vs_adaptive_changed_pools": 30,
+      "uniform_accepted": {
+        "baseline": 4546,
+        "context": 4800,
+        "tld": 432,
+        "mutation_context": 5222
+      },
+      "fixed_accepted": {
+        "baseline": 4546,
+        "context": 4800,
+        "tld": 432,
+        "mutation_context": 5222
+      },
+      "adaptive_accepted": {
+        "baseline": 4769,
+        "context": 4800,
+        "mutation_context": 5431
+      }
+    },
+    {
+      "budget": 1000,
+      "uniform_vs_fixed_changed_pools": 0,
+      "fixed_vs_adaptive_changed_pools": 30,
+      "uniform_accepted": {
+        "baseline": 4675,
+        "context": 4800,
+        "tld": 7492,
+        "mutation_context": 13033
+      },
+      "fixed_accepted": {
+        "baseline": 4675,
+        "context": 4800,
+        "tld": 7492,
+        "mutation_context": 13033
+      },
+      "adaptive_accepted": {
+        "baseline": 8816,
+        "context": 4800,
+        "mutation_context": 16384
+      }
+    },
+    {
+      "budget": 2000,
+      "uniform_vs_fixed_changed_pools": 0,
+      "fixed_vs_adaptive_changed_pools": 30,
+      "uniform_accepted": {
+        "baseline": 4675,
+        "context": 4800,
+        "tld": 21411,
+        "mutation_context": 29114
+      },
+      "fixed_accepted": {
+        "baseline": 4675,
+        "context": 4800,
+        "tld": 21411,
+        "mutation_context": 29114
+      },
+      "adaptive_accepted": {
+        "baseline": 8898,
+        "context": 4800,
+        "mutation_context": 46302
+      }
+    },
+    {
+      "budget": 5000,
+      "uniform_vs_fixed_changed_pools": 0,
+      "fixed_vs_adaptive_changed_pools": 22,
+      "uniform_accepted": {
+        "baseline": 4675,
+        "context": 4800,
+        "tld": 55682,
+        "mutation_context": 79595
+      },
+      "fixed_accepted": {
+        "baseline": 4675,
+        "context": 4800,
+        "tld": 55682,
+        "mutation_context": 79595
+      },
+      "adaptive_accepted": {
+        "baseline": 8898,
+        "context": 4800,
+        "tld": 20742,
+        "mutation_context": 110312
+      }
+    }
+  ],
+  "development_brand_held_out_folds": [
+    {
+      "fold": 0,
+      "held_out_brands": 12,
+      "positive_pairs": 408,
+      "hits_at_250": 1
+    },
+    {
+      "fold": 1,
+      "held_out_brands": 9,
+      "positive_pairs": 37,
+      "hits_at_250": 0
+    },
+    {
+      "fold": 2,
+      "held_out_brands": 9,
+      "positive_pairs": 130,
+      "hits_at_250": 0
+    }
+  ],
+  "rare_hit_intervals": [
+    {
+      "configuration": "R0",
+      "partition": "development",
+      "hits": 1,
+      "total": 575,
+      "wilson95_descriptive_only": [
+        0.00030705732185193693,
+        0.009784822736526727
+      ]
+    },
+    {
+      "configuration": "R0",
+      "partition": "validation",
+      "hits": 0,
+      "total": 77,
+      "wilson95_descriptive_only": [
+        3.469446951953614e-18,
+        0.047520088667220836
+      ]
+    },
+    {
+      "configuration": "R9",
+      "partition": "development",
+      "hits": 1,
+      "total": 575,
+      "wilson95_descriptive_only": [
+        0.00030705732185193693,
+        0.009784822736526727
+      ]
+    },
+    {
+      "configuration": "R9",
+      "partition": "validation",
+      "hits": 0,
+      "total": 77,
+      "wilson95_descriptive_only": [
+        3.469446951953614e-18,
+        0.047520088667220836
+      ]
+    }
+  ],
+  "interval_limit": "Binomial descriptive intervals ignore domain/brand dependence; not an acceptance or superiority test.",
+  "trial_ledger": [
+    {
+      "trial": 1,
+      "configuration": "R0",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 2,
+      "configuration": "R1",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 3,
+      "configuration": "R3",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 4,
+      "configuration": "R4",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 5,
+      "configuration": "R5",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 6,
+      "configuration": "R6",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 7,
+      "configuration": "R7",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 8,
+      "configuration": "R8",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 9,
+      "configuration": "R9",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 10,
+      "configuration": "CG0",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 11,
+      "configuration": "CG1",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 12,
+      "configuration": "CG2",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 13,
+      "configuration": "CG3",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 14,
+      "configuration": "CG4",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 15,
+      "configuration": "CG5",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 16,
+      "configuration": "CG6",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 17,
+      "configuration": "CG7",
+      "capacity": 500,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 18,
+      "configuration": "R0",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 19,
+      "configuration": "R1",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 20,
+      "configuration": "R3",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 21,
+      "configuration": "R4",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 22,
+      "configuration": "R5",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 23,
+      "configuration": "R6",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 24,
+      "configuration": "R7",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 25,
+      "configuration": "R8",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 26,
+      "configuration": "R9",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 27,
+      "configuration": "CG0",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 28,
+      "configuration": "CG1",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 29,
+      "configuration": "CG2",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 30,
+      "configuration": "CG3",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 31,
+      "configuration": "CG4",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 32,
+      "configuration": "CG5",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 33,
+      "configuration": "CG6",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 34,
+      "configuration": "CG7",
+      "capacity": 1000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 35,
+      "configuration": "R0",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 36,
+      "configuration": "R0",
+      "capacity": 2000,
+      "partition": "validation",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 37,
+      "configuration": "R1",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 38,
+      "configuration": "R3",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 39,
+      "configuration": "R4",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 40,
+      "configuration": "R5",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 41,
+      "configuration": "R6",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 42,
+      "configuration": "R7",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 43,
+      "configuration": "R8",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 44,
+      "configuration": "R9",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 45,
+      "configuration": "R9",
+      "capacity": 2000,
+      "partition": "validation",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 46,
+      "configuration": "CG0",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 47,
+      "configuration": "CG1",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 48,
+      "configuration": "CG2",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 49,
+      "configuration": "CG3",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 50,
+      "configuration": "CG4",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 51,
+      "configuration": "CG5",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 52,
+      "configuration": "CG6",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 53,
+      "configuration": "CG7",
+      "capacity": 2000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "bounded_research"
+    },
+    {
+      "trial": 54,
+      "configuration": "R0",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 55,
+      "configuration": "R1",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 56,
+      "configuration": "R3",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 57,
+      "configuration": "R4",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 58,
+      "configuration": "R5",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 59,
+      "configuration": "R6",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 60,
+      "configuration": "R7",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 61,
+      "configuration": "R8",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 62,
+      "configuration": "R9",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 63,
+      "configuration": "CG0",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 64,
+      "configuration": "CG1",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 65,
+      "configuration": "CG2",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 66,
+      "configuration": "CG3",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 67,
+      "configuration": "CG4",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 68,
+      "configuration": "CG5",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 69,
+      "configuration": "CG6",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    },
+    {
+      "trial": 70,
+      "configuration": "CG7",
+      "capacity": 5000,
+      "partition": "development",
+      "k": [
+        8,
+        25,
+        50,
+        100,
+        250
+      ],
+      "purpose": "diagnostic_only"
+    }
+  ],
+  "historical_hits": {
+    "twint": {
+      "evaluated": true,
+      "by_partition": {
+        "development": {
+          "positive_pairs": 3,
+          "R0_pool_hits": 1,
+          "R9_pool_hits": 1
+        },
+        "validation": {
+          "positive_pairs": 0,
+          "R0_pool_hits": 0,
+          "R9_pool_hits": 0
+        }
+      }
+    },
+    "rakuten": {
+      "evaluated": true,
+      "by_partition": {
+        "development": {
+          "positive_pairs": 8,
+          "R0_pool_hits": 0,
+          "R9_pool_hits": 0
+        },
+        "validation": {
+          "positive_pairs": 4,
+          "R0_pool_hits": 0,
+          "R9_pool_hits": 0
+        }
+      }
+    }
+  },
+  "ranking_only_performance": {
+    "warmups": 1,
+    "repetitions": 5,
+    "median_seconds": 0.059644199995091185,
+    "range_seconds": [
+      0.05636669999512378,
+      0.09094289998756722
+    ]
+  },
+  "validation_reuse": "New internal split from historically inspected development; not an untouched benchmark."
+}

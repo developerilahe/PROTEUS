@@ -1,5 +1,13 @@
 # PEEP Decision Log
 
+## CGO2 controlled reconstruction
+
+Owner approved reconstructing only evidence-backed training membership and,
+when historical validation cannot be recovered, a new group-aware research
+split. See [the protocol and corrections](PEEP_CGO2_CORRECTIONS.md).
+Reserved final-test files remain closed for this work. The reconstructed split
+inherits trace exclusions without independently rechecking final identities.
+
 ## Owner decisions (from DIE-16B HANDOFF, binding)
 
 1. Provider purchases: rejected. Free research sources only.

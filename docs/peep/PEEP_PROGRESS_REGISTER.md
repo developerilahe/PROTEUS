@@ -1,5 +1,12 @@
 # PEEP Progress Register
 
+## CGO2 internal research update
+
+The historical table below is preserved. Actual CGO2 implementation and the
+replacement partition are documented in [the correction/protocol addendum](PEEP_CGO2_CORRECTIONS.md).
+Historical validation is non-reproducible; CG6/CG7 were the same implementation.
+CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
+
 ## Checkpoint status
 
 | Checkpoint | Status | Evidence |
