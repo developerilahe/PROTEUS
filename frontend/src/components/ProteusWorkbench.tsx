@@ -45,6 +45,8 @@ import {
 import { TakedownModal } from './workbench/TakedownModal.tsx';
 import { WorldThreatMap } from './workbench/WorldThreatMap.tsx';
 import { UrlRiskEvaluator } from './UrlRiskEvaluator.tsx';
+import { AnalyticsLauncher } from './AnalyticsLauncher';
+
 
 export type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history' | 'view-url-risk';
 type MapTab = 'geo' | 'clusters' | 'matrix';
@@ -715,6 +717,12 @@ export function ProteusWorkbench({
             </button>
           </form>
 
+          {/* Analytics preview — opens Stage2AnalyticsView immediately with a
+              structurally valid empty ScanResultsDto, no DB-backed scan needed. */}
+          <div className="wb-launch-analytics">
+            <AnalyticsLauncher brand={brandInput} results={null} />
+          </div>
+
           {(!user || !organizationId) && (
             <p className="wb-launch-note">
               Sign in and select an organization to run persistent scans.{' '}
@@ -894,6 +902,14 @@ export function ProteusWorkbench({
                 JSON
               </button>
 
+              {/* Analytics workspace — opens Stage2AnalyticsView as a full-screen
+                  overlay. Uses the real ScanResultsDto when loaded; falls back to
+                  a structurally valid empty DTO when no scan data exists yet. */}
+              <AnalyticsLauncher
+                brand={currentData?.brand || brandInput}
+                results={currentData}
+              />
+
               {onBackTo3D && (
                 <button type="button" className="btn-back-3d" onClick={onBackTo3D}>
                   <ArrowUp size={12} aria-hidden="true" />
@@ -916,7 +932,8 @@ export function ProteusWorkbench({
                 <div
                   id="progress-bar"
                   className="scan-progress-fill width-100"
-                  style={{ width: `${Math.min(100, progress.progress_pct)}%` }}aria-live="polite"
+                  style={{ width: `${Math.min(100, progress.progress_pct)}%` }}
+                  aria-live="polite"
                 />
               </div>
             </div>
