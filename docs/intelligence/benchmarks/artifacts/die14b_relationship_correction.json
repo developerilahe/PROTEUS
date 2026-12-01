@@ -5,10 +5,10 @@
   "checks": {
     "A_core_regression": {
       "blockers": [],
-      "junit_file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14-core-e7e8b61cbb41.xml",
+      "junit_file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die14-core-38234a86a618.xml",
       "returncode": 0,
       "status": "PASS",
-      "summary_line": "6 passed in 0.06s",
+      "summary_line": "6 passed in 0.04s",
       "tests_discovered": 6,
       "tests_passed": 6
     },
@@ -25,7 +25,7 @@
         "--junitxml=<tmp>",
         "tests/test_die13_closure.py"
       ],
-      "junit_file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die13-provenance-e7e8b61cbb41.xml",
+      "junit_file": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die13-provenance-38234a86a618.xml",
       "provenance_matrix": {
         "CT:controlled": "DIRECT_OBSERVATION",
         "PTR": "DIRECT_OBSERVATION",
@@ -38,7 +38,7 @@
       },
       "returncode": 0,
       "status": "PASS",
-      "summary_line": "12 passed in 0.07s",
+      "summary_line": "12 passed in 0.06s",
       "test_sha256": "39ae155838eed66fa7ec343e204a9872061beaa3e5a2b95b6663c4e12b1dc9f8",
       "tests_discovered": 12,
       "tests_passed": 12
@@ -47,12 +47,12 @@
       "blockers": [],
       "checks": [
         {
-          "evidence": "{\"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"8f00c57a-de01-5ff2-8591-141a4f448171\", \"count\": 2, \"versions\": [2, 1]}], \"clu",
+          "evidence": "{\"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"count\": 2, \"versions\": [2, 1]}], \"clu",
           "name": "distinct_shared_relationship_investigation",
           "result": "PASS"
         },
         {
-          "evidence": "{\"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"8f00c57a-de01-5ff2-8591-141a4f448171\", \"count\": 2, \"versions\": [2, 1]}], \"clu",
+          "evidence": "{\"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"count\": 2, \"versions\": [2, 1]}], \"clu",
           "name": "related_entity_display",
           "result": "PASS"
         },
@@ -62,17 +62,17 @@
           "result": "PASS"
         },
         {
-          "evidence": "[{\"relationship_id\": null, \"edge_id\": \"e89a10bb-b047-5f9b-b556-9de156818232\", \"source_entity\": \"unrelated-cdn-tenant.com\", \"target_entity\": \"https://cdn-tenant.example/inert\", \"relationship_type\": \"FORM_REFERENCES_DESTINATION\", \"strength\": \"contextual_association\", \"relationship_level\": null, \"status\": null, \"direction\": \"DIRECTED\", \"provenance\": null, \"first_observed_at\": null, \"last_observed_at\": \"2026-11-30T15:55:52.443941+00:00\", \"valid_from\": null, \"valid_to\": null, \"supporting_observation_ids\": [], \"correlation_group\": [], \"contradictions\": [], \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMO",
+          "evidence": "[{\"relationship_id\": null, \"edge_id\": \"decbf80b-6f66-5bfa-b6e5-8250725f9db4\", \"source_entity\": \"cobalt-login.com\", \"target_entity\": \"as64500\", \"relationship_type\": \"ROUTED_VIA_ASN\", \"strength\": \"contextual_association\", \"relationship_level\": null, \"status\": null, \"direction\": \"DIRECTED\", \"provenance\": null, \"first_observed_at\": null, \"last_observed_at\": \"2026-12-01T03:39:21.145230+00:00\", \"valid_from\": null, \"valid_to\": null, \"supporting_observation_ids\": [], \"correlation_group\": [], \"contradictions\": [], \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"",
           "name": "shared_infrastructure_safeguards",
           "result": "PASS"
         },
         {
-          "evidence": "[{\"source_entity\": \"cobalt-support.com\", \"target_entity\": \"javascript:void(0)\", \"relationship_type\": \"FORM_REFERENCES_DESTINATION\", \"strength\": \"CONTEXTUAL_ASSOCIATION\", \"explanation\": \"FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.\", \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"NO_THREAT_VERDICT_INHERITANCE\", \"SHADOW_EXPERIMENTAL\"]}, {\"source_entity\": \"unrelated-c",
+          "evidence": "[{\"source_entity\": \"acmecorp-login.com\", \"target_entity\": \"as64500\", \"relationship_type\": \"ROUTED_VIA_ASN\", \"strength\": \"CONTEXTUAL_ASSOCIATION\", \"explanation\": \"ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.\", \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"NO_THREAT_VERDICT_INHERITANCE\", \"SHADOW_EXPERIMENTAL\", \"SHARED_RESOURCE_NO_COMMON_CONTROL\", \"TENANT_LOCAL_FREQUENCY_ONLY\"]},",
           "name": "cdn_hard_negative",
           "result": "PASS"
         },
         {
-          "evidence": "{\"persisted\": {\"relationship_edges\": 11, \"relationship_evidence\": 20, \"relationship_clusters\": 1, \"cluster_versions\": 2}, \"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"8f00c57a-de01-5ff2-8591-141a4f448171\", \"count\": 2, \"versions\": [2, 1]}], \"cluster_detail_id\": \"8f00c57a-de01-5ff2-8591-141a4f448171\", \"stable_cluster_ids\": ",
+          "evidence": "{\"persisted\": {\"relationship_edges\": 11, \"relationship_evidence\": 20, \"relationship_clusters\": 1, \"cluster_versions\": 2}, \"api\": {\"envelope_count\": 11, \"scan_associations\": {\"algorithm_version\": \"die11-relationships-v1\", \"enforcement\": \"SHADOW_EXPERIMENTAL\", \"edges_observed\": 0, \"associations\": [], \"excluded_evidence\": [], \"persistence\": \"stored\"}, \"graph_items\": 11, \"graph_nodes\": 9, \"graph_node_sample\": [\"acmecorp-login.com\", \"acmecorp-support.com\", \"as64500\", \"cobalt-login.com\", \"cobalt-support.com\", \"https://cdn-tenant.example/inert\", \"https://controlled.example/v2-login\", \"javascript:void(0)\", \"unrelated-cdn-tenant.com\"], \"entity_items\": 3, \"cluster_items\": 0, \"cluster_version_items\": 2, \"cluster_version_pages\": [{\"cluster_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"count\": 2, \"versions\": [2, 1]}], \"cluster_detail_id\": \"9640f673-8d13-511a-9840-373bf54baa0c\", \"stable_cluster_ids\": ",
           "name": "historical_cluster_update",
           "result": "PASS"
         },
@@ -82,7 +82,7 @@
           "result": "PASS"
         },
         {
-          "evidence": "{\"edge\": [{\"relationship_id\": null, \"edge_id\": \"e89a10bb-b047-5f9b-b556-9de156818232\", \"source_entity\": \"unrelated-cdn-tenant.com\", \"target_entity\": \"https://cdn-tenant.example/inert\", \"relationship_type\": \"FORM_REFERENCES_DESTINATION\", \"strength\": \"contextual_association\", \"relationship_level\": null, \"status\": null, \"direction\": \"DIRECTED\", \"provenance\": null, \"first_observed_at\": null, \"last_observed_at\": \"2026-11-30T15:55:52.443941+00:00\", \"valid_from\": null, \"valid_to\": null, \"supporting_observation_ids\": [], \"correlation_group\": [], \"contradictions\": [], \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"NO_THREAT_VERDICT_INHERITANCE\", \"SHADOW_EXPERIMENTAL\"], \"explanation\": \"FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no",
+          "evidence": "{\"edge\": [{\"relationship_id\": null, \"edge_id\": \"decbf80b-6f66-5bfa-b6e5-8250725f9db4\", \"source_entity\": \"cobalt-login.com\", \"target_entity\": \"as64500\", \"relationship_type\": \"ROUTED_VIA_ASN\", \"strength\": \"contextual_association\", \"relationship_level\": null, \"status\": null, \"direction\": \"DIRECTED\", \"provenance\": null, \"first_observed_at\": null, \"last_observed_at\": \"2026-12-01T03:39:21.145230+00:00\", \"valid_from\": null, \"valid_to\": null, \"supporting_observation_ids\": [], \"correlation_group\": [], \"contradictions\": [], \"restrictions\": [\"ASSOCIATION_ONLY_NO_COMMON_CONTROL\", \"CONTEXT_ONLY_NO_MALICIOUSNESS\", \"NO_THREAT_VERDICT_INHERITANCE\", \"SHADOW_EXPERIMENTAL\", \"SHARED_RESOURCE_NO_COMMON_CONTROL\", \"TENANT_LOCAL_FREQUENCY_ONLY\"], \"explanation\": \"ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association",
           "name": "relationship_explanation",
           "result": "PASS"
         }
@@ -107,6 +107,13 @@
         "unavailable": 0
       },
       "evidence": {
+        "ai_configuration": {
+          "credential_status": 200,
+          "live_provider_requests": 0,
+          "mode": "BYOK",
+          "provider": "gemini",
+          "settings_status": 200
+        },
         "ai_operations": {
           "blocked_external_urls": 0,
           "claims": 1,
@@ -133,105 +140,6 @@
         },
         "in_process_relationship": {
           "associations": [
-            {
-              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
-              "relationship_type": "FORM_REFERENCES_DESTINATION",
-              "restrictions": [
-                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
-                "CONTEXT_ONLY_NO_MALICIOUSNESS",
-                "NO_THREAT_VERDICT_INHERITANCE",
-                "SHADOW_EXPERIMENTAL"
-              ],
-              "source_entity": "cobalt-support.com",
-              "strength": "CONTEXTUAL_ASSOCIATION",
-              "target_entity": "javascript:void(0)"
-            },
-            {
-              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
-              "relationship_type": "ROUTED_VIA_ASN",
-              "restrictions": [
-                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
-                "CONTEXT_ONLY_NO_MALICIOUSNESS",
-                "NO_THREAT_VERDICT_INHERITANCE",
-                "SHADOW_EXPERIMENTAL",
-                "SHARED_RESOURCE_NO_COMMON_CONTROL",
-                "TENANT_LOCAL_FREQUENCY_ONLY"
-              ],
-              "source_entity": "unrelated-cdn-tenant.com",
-              "strength": "CONTEXTUAL_ASSOCIATION",
-              "target_entity": "as64500"
-            },
-            {
-              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
-              "relationship_type": "ROUTED_VIA_ASN",
-              "restrictions": [
-                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
-                "CONTEXT_ONLY_NO_MALICIOUSNESS",
-                "NO_THREAT_VERDICT_INHERITANCE",
-                "SHADOW_EXPERIMENTAL",
-                "SHARED_RESOURCE_NO_COMMON_CONTROL",
-                "TENANT_LOCAL_FREQUENCY_ONLY"
-              ],
-              "source_entity": "cobalt-support.com",
-              "strength": "CONTEXTUAL_ASSOCIATION",
-              "target_entity": "as64500"
-            },
-            {
-              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
-              "relationship_type": "FORM_REFERENCES_DESTINATION",
-              "restrictions": [
-                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
-                "CONTEXT_ONLY_NO_MALICIOUSNESS",
-                "NO_THREAT_VERDICT_INHERITANCE",
-                "SHADOW_EXPERIMENTAL"
-              ],
-              "source_entity": "acmecorp-support.com",
-              "strength": "CONTEXTUAL_ASSOCIATION",
-              "target_entity": "javascript:void(0)"
-            },
-            {
-              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
-              "relationship_type": "ROUTED_VIA_ASN",
-              "restrictions": [
-                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
-                "CONTEXT_ONLY_NO_MALICIOUSNESS",
-                "NO_THREAT_VERDICT_INHERITANCE",
-                "SHADOW_EXPERIMENTAL",
-                "SHARED_RESOURCE_NO_COMMON_CONTROL",
-                "TENANT_LOCAL_FREQUENCY_ONLY"
-              ],
-              "source_entity": "cobalt-login.com",
-              "strength": "CONTEXTUAL_ASSOCIATION",
-              "target_entity": "as64500"
-            },
-            {
-              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
-              "relationship_type": "ROUTED_VIA_ASN",
-              "restrictions": [
-                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
-                "CONTEXT_ONLY_NO_MALICIOUSNESS",
-                "NO_THREAT_VERDICT_INHERITANCE",
-                "SHADOW_EXPERIMENTAL",
-                "SHARED_RESOURCE_NO_COMMON_CONTROL",
-                "TENANT_LOCAL_FREQUENCY_ONLY"
-              ],
-              "source_entity": "acmecorp-support.com",
-              "strength": "CONTEXTUAL_ASSOCIATION",
-              "target_entity": "as64500"
-            },
-            {
-              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
-              "relationship_type": "FORM_REFERENCES_DESTINATION",
-              "restrictions": [
-                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
-                "CONTEXT_ONLY_NO_MALICIOUSNESS",
-                "NO_THREAT_VERDICT_INHERITANCE",
-                "SHADOW_EXPERIMENTAL"
-              ],
-              "source_entity": "cobalt-login.com",
-              "strength": "CONTEXTUAL_ASSOCIATION",
-              "target_entity": "javascript:void(0)"
-            },
             {
               "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
               "relationship_type": "ROUTED_VIA_ASN",
@@ -269,9 +177,108 @@
                 "NO_THREAT_VERDICT_INHERITANCE",
                 "SHADOW_EXPERIMENTAL"
               ],
+              "source_entity": "cobalt-login.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "javascript:void(0)"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "acmecorp-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
+              "source_entity": "acmecorp-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "javascript:void(0)"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "cobalt-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
+              "source_entity": "cobalt-support.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "javascript:void(0)"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "unrelated-cdn-tenant.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
+            },
+            {
+              "explanation": "FORM_REFERENCES_DESTINATION: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "FORM_REFERENCES_DESTINATION",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL"
+              ],
               "source_entity": "acmecorp-login.com",
               "strength": "CONTEXTUAL_ASSOCIATION",
               "target_entity": "https://controlled.example/v2-login"
+            },
+            {
+              "explanation": "ROUTED_VIA_ASN: CONTEXTUAL_ASSOCIATION. Association only; no common control, ownership, maliciousness or takedown conclusion. 1 correlation group(s); tenant-local frequency is not global rarity; cluster size is not impact.",
+              "relationship_type": "ROUTED_VIA_ASN",
+              "restrictions": [
+                "ASSOCIATION_ONLY_NO_COMMON_CONTROL",
+                "CONTEXT_ONLY_NO_MALICIOUSNESS",
+                "NO_THREAT_VERDICT_INHERITANCE",
+                "SHADOW_EXPERIMENTAL",
+                "SHARED_RESOURCE_NO_COMMON_CONTROL",
+                "TENANT_LOCAL_FREQUENCY_ONLY"
+              ],
+              "source_entity": "cobalt-login.com",
+              "strength": "CONTEXTUAL_ASSOCIATION",
+              "target_entity": "as64500"
             }
           ],
           "available": true,
@@ -295,8 +302,8 @@
             "DIRECT_OBSERVATION"
           ],
           "scan_ids": [
-            "0529d4db-06ed-486a-8130-29f87c90b3c1",
-            "3ed22aa3-7b8b-4457-894f-bd00f5cd2487"
+            "c708d0a8-1a01-42a3-98b5-e3e382adbb1b",
+            "272c03a9-99b0-4fc8-b77e-305bb147204f"
           ],
           "shared_favicon_sha256": "e151444a9d4068b416ebe813007fe64bc9dbca97f0a0323e720a02d1fc80e2c1",
           "timestamped_collections": 4
@@ -309,12 +316,12 @@
         },
         "relationship_intelligence": {
           "ai_operations": {},
-          "cluster_detail_id": "8f00c57a-de01-5ff2-8591-141a4f448171",
+          "cluster_detail_id": "9640f673-8d13-511a-9840-373bf54baa0c",
           "cluster_items": 0,
           "cluster_version_items": 2,
           "cluster_version_pages": [
             {
-              "cluster_id": "8f00c57a-de01-5ff2-8591-141a4f448171",
+              "cluster_id": "9640f673-8d13-511a-9840-373bf54baa0c",
               "count": 2,
               "versions": [
                 2,
@@ -324,8 +331,8 @@
           ],
           "edge_count": 0,
           "engine_stable_cluster_ids": [
-            "clu-984e8b8ac1217775a3562ec7",
-            "clu-aa3a721b96881fe3afeedeae"
+            "clu-3bc5326e94cfd5d59ec47c23",
+            "clu-9555571f0cb512aef7fb2ea9"
           ],
           "entity_items": 3,
           "envelope_count": 11,
@@ -361,7 +368,7 @@
           },
           "schema_widened_in_production": true,
           "stable_cluster_ids": [
-            "8f00c57a-de01-5ff2-8591-141a4f448171"
+            "9640f673-8d13-511a-9840-373bf54baa0c"
           ]
         },
         "relationship_waves": {
@@ -369,45 +376,45 @@
             {
               "algorithm_version": "die11-relationships-v1",
               "category": "behavioral",
-              "cluster_id": "clu-984e8b8ac1217775a3562ec7",
-              "created_at": "2026-11-29T15:55:52.443932+00:00",
+              "cluster_id": "clu-3bc5326e94cfd5d59ec47c23",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
               "edges": [
-                "rel-1fdb1061a9fabc6d6b51921f",
-                "rel-574fc237c846f91dca14381e",
-                "rel-a3ab7045d872792c08c7d8fd",
-                "rel-d53a126d43611c46b7f5ef33"
+                "rel-1b94081bcdc37e1883ae0340"
               ],
               "lineage": [],
               "members": [
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|acmecorp-login.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|acmecorp-support.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|cobalt-login.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|cobalt-support.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|javascript:void(0)|"
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|https://cdn-tenant.example/inert|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|unrelated-cdn-tenant.com|"
               ],
               "previous_version": null,
               "status": "PROVISIONAL",
-              "tenant_id": "5f05183f-940f-4969-b2e5-ec753c968209",
-              "updated_at": "2026-11-29T15:55:52.443932+00:00",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-11-30T03:39:21.145209+00:00",
               "version": 1
             },
             {
               "algorithm_version": "die11-relationships-v1",
               "category": "behavioral",
-              "cluster_id": "clu-aa3a721b96881fe3afeedeae",
-              "created_at": "2026-11-29T15:55:52.443932+00:00",
+              "cluster_id": "clu-9555571f0cb512aef7fb2ea9",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
               "edges": [
-                "rel-efffe2eee3358bd3f5e70f11"
+                "rel-386bd4d00e9c7a7d72bd4a12",
+                "rel-8a84a4c13a9097999b8ab666",
+                "rel-918b6ec872fb7c16dd2d63e2",
+                "rel-a39fb86c1050562aa992a8cf"
               ],
               "lineage": [],
               "members": [
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|https://cdn-tenant.example/inert|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|unrelated-cdn-tenant.com|"
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|javascript:void(0)|"
               ],
               "previous_version": null,
               "status": "PROVISIONAL",
-              "tenant_id": "5f05183f-940f-4969-b2e5-ec753c968209",
-              "updated_at": "2026-11-29T15:55:52.443932+00:00",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-11-30T03:39:21.145209+00:00",
               "version": 1
             }
           ],
@@ -415,64 +422,64 @@
             {
               "algorithm_version": "die11-relationships-v1",
               "category": "behavioral",
-              "cluster_id": "clu-23804b644fcce50dd90f2206",
-              "created_at": "2026-11-30T15:55:52.443941+00:00",
+              "cluster_id": "clu-3bc5326e94cfd5d59ec47c23",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
               "edges": [
-                "rel-fe907a696856103290654035"
+                "rel-1b94081bcdc37e1883ae0340"
               ],
               "lineage": [],
               "members": [
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|acmecorp-login.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|https://controlled.example/v2-login|"
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|https://cdn-tenant.example/inert|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|unrelated-cdn-tenant.com|"
               ],
               "previous_version": null,
               "status": "PROVISIONAL",
-              "tenant_id": "5f05183f-940f-4969-b2e5-ec753c968209",
-              "updated_at": "2026-11-30T15:55:52.443941+00:00",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-12-01T03:39:21.145230+00:00",
               "version": 1
             },
             {
               "algorithm_version": "die11-relationships-v1",
               "category": "behavioral",
-              "cluster_id": "clu-984e8b8ac1217775a3562ec7",
-              "created_at": "2026-11-29T15:55:52.443932+00:00",
+              "cluster_id": "clu-9555571f0cb512aef7fb2ea9",
+              "created_at": "2026-11-30T03:39:21.145209+00:00",
               "edges": [
-                "rel-1fdb1061a9fabc6d6b51921f",
-                "rel-574fc237c846f91dca14381e",
-                "rel-d53a126d43611c46b7f5ef33"
+                "rel-386bd4d00e9c7a7d72bd4a12",
+                "rel-8a84a4c13a9097999b8ab666",
+                "rel-918b6ec872fb7c16dd2d63e2"
               ],
               "lineage": [
-                "clu-984e8b8ac1217775a3562ec7@1:MEMBERSHIP_CHANGED"
+                "clu-9555571f0cb512aef7fb2ea9@1:MEMBERSHIP_CHANGED"
               ],
               "members": [
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|acmecorp-support.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|cobalt-login.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|cobalt-support.com|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|javascript:void(0)|"
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|cobalt-support.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|javascript:void(0)|"
               ],
               "previous_version": 1,
               "status": "PROVISIONAL",
-              "tenant_id": "5f05183f-940f-4969-b2e5-ec753c968209",
-              "updated_at": "2026-11-30T15:55:52.443941+00:00",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-12-01T03:39:21.145230+00:00",
               "version": 2
             },
             {
               "algorithm_version": "die11-relationships-v1",
               "category": "behavioral",
-              "cluster_id": "clu-aa3a721b96881fe3afeedeae",
-              "created_at": "2026-11-29T15:55:52.443932+00:00",
+              "cluster_id": "clu-c9d36376092b17cf363d5156",
+              "created_at": "2026-12-01T03:39:21.145230+00:00",
               "edges": [
-                "rel-efffe2eee3358bd3f5e70f11"
+                "rel-c83c8a2142bc9e6d5c2b620f"
               ],
               "lineage": [],
               "members": [
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|https://cdn-tenant.example/inert|",
-                "5f05183f-940f-4969-b2e5-ec753c968209|RESOURCE|unrelated-cdn-tenant.com|"
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|acmecorp-login.com|",
+                "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c|RESOURCE|https://controlled.example/v2-login|"
               ],
               "previous_version": null,
               "status": "PROVISIONAL",
-              "tenant_id": "5f05183f-940f-4969-b2e5-ec753c968209",
-              "updated_at": "2026-11-30T15:55:52.443941+00:00",
+              "tenant_id": "ca475f0b-dc9a-4d56-b2d3-e1ff20ec472c",
+              "updated_at": "2026-12-01T03:39:21.145230+00:00",
               "version": 1
             }
           ],
@@ -489,16 +496,16 @@
                 "versions": 1
               },
               "edge_digests": [
-                "15877c20627915b8de4b23a9e9bf5c890975a6f8bc91fefa0d2fa7245f2b5b93",
-                "741c733c7304e95e75744a4dfa9c63d0c4910c5d764e984be593cc24825a97f3",
-                "d083097de47fa6a4907ae55d4ca6237bb3b4934842f2e445c51860aec7e154d6",
-                "bfdeaa3f3568c58411ae193ad16b691f189b309841467e73b557469d51067ba6",
-                "5fdc077beb1341137462e7154a1fa2b9f20b91b35321026688d36ec9a4524ba4",
-                "8a9545d2dc0ee1552c6e5dafa13c4a8b8f2f9e0db32d7e97390c93f68bfdc5ef",
-                "17179e44f0054399c868aad37ea9a863f4bf31f2a4a3a15d51531a42f53240bc",
-                "7201249b013d4a255101058055d51984eba8eb9de6e1ebe09b79dfd3828f6e1e",
-                "6415766d12512fd8b3e3259b69099012888482dfa292801665a964401718440d",
-                "e89a10bbb0470f9b35569de156818232c5eb622515ee446e51b918a305d58d5f"
+                "8728d0ab2ac4f9e03ca305441febbc2404c34cbefdeb31390572644bb269626f",
+                "b94f98cbccad26cec777aaf986a01ced911c16229ee49897c60acc585bbe9407",
+                "0b0eb97a65e7f1a978189546463f1b6c17861bb2de0d4daa0380e51e40064ae9",
+                "2c9da9eb2b25a3d799d4a863d96c30d089705299b254ae7ea9b06a20dfcbc5e0",
+                "20830b956ac50f378b43e18605ebca7766ece87547666e205d284eb70fc125f9",
+                "a5fdf89c87a1c7c1c4a76f02e9a5cf284394f4598771519d16efbc3ee03761a0",
+                "14fc02ee72e3554967b74ed0071dac2c099be892b139907e0f8a5df7e3694c8c",
+                "c69bec03a85e83375212236874fcc8204a4a922dca2918cbd40b74db0aff7bba",
+                "a70eb8e959d3c70aff311074eb53e4ae68dc34013fdf67276807e0c7b69e9f3e",
+                "decbf80b6f665bfaf6e58250725f9db4d0f8308e05193a52e9b02ea9b944304d"
               ],
               "edges_observed": 10
             },
@@ -510,31 +517,31 @@
                 "versions": 1
               },
               "edge_digests": [
-                "15877c20627915b8de4b23a9e9bf5c890975a6f8bc91fefa0d2fa7245f2b5b93",
-                "741c733c7304e95e75744a4dfa9c63d0c4910c5d764e984be593cc24825a97f3",
-                "d083097de47fa6a4907ae55d4ca6237bb3b4934842f2e445c51860aec7e154d6",
-                "bfdeaa3f3568c58411ae193ad16b691f189b309841467e73b557469d51067ba6",
-                "5fdc077beb1341137462e7154a1fa2b9f20b91b35321026688d36ec9a4524ba4",
-                "8a9545d2dc0ee1552c6e5dafa13c4a8b8f2f9e0db32d7e97390c93f68bfdc5ef",
-                "7201249b013d4a255101058055d51984eba8eb9de6e1ebe09b79dfd3828f6e1e",
-                "6415766d12512fd8b3e3259b69099012888482dfa292801665a964401718440d",
-                "e89a10bbb0470f9b35569de156818232c5eb622515ee446e51b918a305d58d5f",
-                "549ed0e19b96c1c6ca8f00969be97d84a5bdd11af0fee39971e751b3b3d80d71"
+                "8728d0ab2ac4f9e03ca305441febbc2404c34cbefdeb31390572644bb269626f",
+                "b94f98cbccad26cec777aaf986a01ced911c16229ee49897c60acc585bbe9407",
+                "0b0eb97a65e7f1a978189546463f1b6c17861bb2de0d4daa0380e51e40064ae9",
+                "2c9da9eb2b25a3d799d4a863d96c30d089705299b254ae7ea9b06a20dfcbc5e0",
+                "20830b956ac50f378b43e18605ebca7766ece87547666e205d284eb70fc125f9",
+                "a5fdf89c87a1c7c1c4a76f02e9a5cf284394f4598771519d16efbc3ee03761a0",
+                "14fc02ee72e3554967b74ed0071dac2c099be892b139907e0f8a5df7e3694c8c",
+                "a70eb8e959d3c70aff311074eb53e4ae68dc34013fdf67276807e0c7b69e9f3e",
+                "0d8e9b89269838044b4126be0a73c6892191c4cd75a8b04da726acdbb8cf9306",
+                "decbf80b6f665bfaf6e58250725f9db4d0f8308e05193a52e9b02ea9b944304d"
               ],
               "edges_observed": 10
             }
           ],
           "scan_ids": [
-            "0529d4db-06ed-486a-8130-29f87c90b3c1",
-            "3ed22aa3-7b8b-4457-894f-bd00f5cd2487"
+            "c708d0a8-1a01-42a3-98b5-e3e382adbb1b",
+            "272c03a9-99b0-4fc8-b77e-305bb147204f"
           ],
           "stable_cluster_ids": [
-            "clu-984e8b8ac1217775a3562ec7",
-            "clu-aa3a721b96881fe3afeedeae"
+            "clu-3bc5326e94cfd5d59ec47c23",
+            "clu-9555571f0cb512aef7fb2ea9"
           ],
           "timestamps": [
-            "2026-11-29T15:55:52.443932+00:00",
-            "2026-11-30T15:55:52.443941+00:00"
+            "2026-11-30T03:39:21.145209+00:00",
+            "2026-12-01T03:39:21.145230+00:00"
           ]
         },
         "restart": {
@@ -568,32 +575,32 @@
       "blockers": [],
       "checks": [
         {
-          "evidence": "{\"created\": true, \"job_ids\": [\"mj-be37ff2bead2fceb21a5\"], \"durable_rows\": [[\"COMPLETED\", 1, \"monitoring-worker\"], [\"SCHEDULED\", 0, null]], \"statuses\": [\"COMPLETED\"]}",
+          "evidence": "{\"created\": true, \"job_ids\": [\"mj-19a92d9dd04239b2462b\"], \"durable_rows\": [[\"COMPLETED\", 1, \"monitoring-worker\"], [\"SCHEDULED\", 0, null]], \"statuses\": [\"COMPLETED\"]}",
           "name": "real_job_claiming",
           "result": "PASS"
         },
         {
-          "evidence": "{\"first\": {\"tenant_id\": \"95c5974a-166d-41ad-b485-ff1735648445\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": true, \"reason\": \"RESERVED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"replay\": {\"tenant_id\": \"95c5974a-166d-41ad-b485-ff1735648445\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": true, \"reason\": \"RESERVED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"over_limit\": {\"tenant_id\": \"95c5974a-166d-41ad-b485-ff1735648445\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": false, \"reason\": \"BUDGET_EXHAUSTED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"durable_units\": 1}",
+          "evidence": "{\"first\": {\"tenant_id\": \"b58fd6d4-3652-4080-b426-136da3262256\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": true, \"reason\": \"RESERVED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"replay\": {\"tenant_id\": \"b58fd6d4-3652-4080-b426-136da3262256\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": true, \"reason\": \"RESERVED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"over_limit\": {\"tenant_id\": \"b58fd6d4-3652-4080-b426-136da3262256\", \"kind\": \"SCHEDULED_DAY\", \"allowed\": false, \"reason\": \"BUDGET_EXHAUSTED\", \"limit\": 3, \"used\": 1, \"remaining\": 2, \"category\": \"operational\"}, \"durable_units\": 1}",
           "name": "quota_reservation",
           "result": "PASS"
         },
         {
-          "evidence": "{\"executed\": true, \"reason\": \"monitoring_executed\", \"scan_id\": \"7a5cb4ff-abbd-4f48-9c52-96e76c199d49\", \"job_id\": null, \"alerts\": [], \"worker_alert_occurrences\": 1, \"observed_evidence\": 1, \"dns_fixture_sha256\": \"5dae7f91cf89e0ac178f8bc1d95f0d0868c6610335f8f06f06b5d3841c1372ae\"}",
+          "evidence": "{\"executed\": true, \"reason\": \"monitoring_executed\", \"scan_id\": \"2f663842-1cbf-4984-bd79-4b769b234e83\", \"job_id\": null, \"alerts\": [], \"worker_alert_occurrences\": 1, \"observed_evidence\": 1, \"dns_fixture_sha256\": \"5dae7f91cf89e0ac178f8bc1d95f0d0868c6610335f8f06f06b5d3841c1372ae\"}",
           "name": "investigation_execution",
           "result": "PASS"
         },
         {
-          "evidence": "{\"first_state\": \"NEW\", \"replay_state\": \"UNCHANGED\", \"replay_duplicate\": true, \"condition_rows\": [[\"21e75dfcc77847532f301d2cd9355ff51ff2fb250f231eb31b8a46d45a02be65\", \"ACTIVE\"], [\"6180bd2995826a505396f7d2c9024a99eaf6d060b50d59666bcd47baea14b337\", \"ACTIVE\"]], \"occurrence_rows\": [[\"073a455b19551ba92c6e4b408efb363d3a18a837fae4067e1baed7f0492b76c0\", \"NEW\"], [\"b57734fd83268677a775a4d066ca4ff88fff38e8efed21a5e65b82bbef74c8b4\", \"NEW\"]]}",
+          "evidence": "{\"first_state\": \"NEW\", \"replay_state\": \"UNCHANGED\", \"replay_duplicate\": true, \"condition_rows\": [[\"a164950f3b5c495afba19dc19dcbbe56ad787bdac99a4993b3bd438a7182a87d\", \"ACTIVE\"], [\"aad24df412d466b468bf1c54cd91cb3dae56bff01513c26f5410a17204f8b601\", \"ACTIVE\"]], \"occurrence_rows\": [[\"fb50436638c7ff6236d9e02e93cfa07405f4c7fb933939aeec03a56bc575fc41\", \"NEW\"], [\"83193cabce6c0bb2789c29ec71f230dfe17ef3a2b8e6e8b6bebaac6eaf4eee09\", \"NEW\"]]}",
           "name": "durable_alert_generation",
           "result": "PASS"
         },
         {
-          "evidence": "{\"status\": 200, \"count\": 2, \"sample\": [\"073a455b-1955-5ba9-ac6e-4b408efb363d\", \"b57734fd-8326-5677-a775-a4d066ca4ff8\"]}",
+          "evidence": "{\"status\": 200, \"count\": 2, \"sample\": [\"fb504366-38c7-5f62-b6d9-e02e93cfa074\", \"83193cab-ce6c-5bb2-b89c-29ec71f230df\"]}",
           "name": "authenticated_inbox_retrieval",
           "result": "PASS"
         },
         {
-          "evidence": "{\"alert_id\": \"073a455b-1955-5ba9-ac6e-4b408efb363d\", \"status\": 200, \"body\": \"{\\\"alert_id\\\":\\\"073a455b-1955-5ba9-ac6e-4b408efb363d\\\",\\\"acknowledged\\\":true,\\\"acknowledged_by\\\":\\\"28574121-e59f-4a9b-8012-53a531df7839\\\",\\\"acknowledged_at\\\":\\\"2026-11-30T15:55:55.900533+00:00\\\",\\\"available\\\":true,\\\"reason\\\":\\\"alert_acknowledged\\\"}\", \"durable\": [[\"ACKNOWLEDGED\", \"2026-11-30 15:55:55.893805+00:00\", null], [\"NEW\", null, null]]}",
+          "evidence": "{\"alert_id\": \"fb504366-38c7-5f62-b6d9-e02e93cfa074\", \"status\": 200, \"body\": \"{\\\"alert_id\\\":\\\"fb504366-38c7-5f62-b6d9-e02e93cfa074\\\",\\\"acknowledged\\\":true,\\\"acknowledged_by\\\":\\\"12975c92-629f-48f0-909a-29b515762a87\\\",\\\"acknowledged_at\\\":\\\"2026-12-01T03:39:24.506966+00:00\\\",\\\"available\\\":true,\\\"reason\\\":\\\"alert_acknowledged\\\"}\", \"durable\": [[\"ACKNOWLEDGED\", \"2026-12-01 03:39:24.500043+00:00\", null], [\"NEW\", null, null]]}",
           "name": "acknowledgement_distinct_from_resolution",
           "result": "PASS"
         },
@@ -608,7 +615,7 @@
           "result": "PASS"
         },
         {
-          "evidence": "{\"fence_job_created\": true, \"stale_heartbeat_accepted\": false, \"expired_rows\": 2, \"recovered\": 2, \"reclaim_token\": null, \"stale_complete_accepted\": false}",
+          "evidence": "{\"fence_job_created\": true, \"stale_heartbeat_accepted\": false, \"expired_rows\": 1, \"recovered\": 1, \"reclaim_token\": \"1\", \"stale_complete_accepted\": false}",
           "name": "fencing_across_committed_effects",
           "result": "PASS"
         },
@@ -625,12 +632,12 @@
       },
       "evidence": {
         "ack": {
-          "alert_id": "073a455b-1955-5ba9-ac6e-4b408efb363d",
-          "body": "{\"alert_id\":\"073a455b-1955-5ba9-ac6e-4b408efb363d\",\"acknowledged\":true,\"acknowledged_by\":\"28574121-e59f-4a9b-8012-53a531df7839\",\"acknowledged_at\":\"2026-11-30T15:55:55.900533+00:00\",\"available\":true,\"reason\":\"alert_acknowledged\"}",
+          "alert_id": "fb504366-38c7-5f62-b6d9-e02e93cfa074",
+          "body": "{\"alert_id\":\"fb504366-38c7-5f62-b6d9-e02e93cfa074\",\"acknowledged\":true,\"acknowledged_by\":\"12975c92-629f-48f0-909a-29b515762a87\",\"acknowledged_at\":\"2026-12-01T03:39:24.506966+00:00\",\"available\":true,\"reason\":\"alert_acknowledged\"}",
           "durable": [
             [
               "ACKNOWLEDGED",
-              "2026-11-30 15:55:55.893805+00:00",
+              "2026-12-01 03:39:24.500043+00:00",
               null
             ],
             [
@@ -641,26 +648,26 @@
           ],
           "status": 200
         },
-        "actor_user_id": "28574121",
+        "actor_user_id": "12975c92",
         "alerts": {
           "condition_rows": [
             [
-              "21e75dfcc77847532f301d2cd9355ff51ff2fb250f231eb31b8a46d45a02be65",
+              "a164950f3b5c495afba19dc19dcbbe56ad787bdac99a4993b3bd438a7182a87d",
               "ACTIVE"
             ],
             [
-              "6180bd2995826a505396f7d2c9024a99eaf6d060b50d59666bcd47baea14b337",
+              "aad24df412d466b468bf1c54cd91cb3dae56bff01513c26f5410a17204f8b601",
               "ACTIVE"
             ]
           ],
           "first_state": "NEW",
           "occurrence_rows": [
             [
-              "073a455b19551ba92c6e4b408efb363d3a18a837fae4067e1baed7f0492b76c0",
+              "fb50436638c7ff6236d9e02e93cfa07405f4c7fb933939aeec03a56bc575fc41",
               "NEW"
             ],
             [
-              "b57734fd83268677a775a4d066ca4ff88fff38e8efed21a5e65b82bbef74c8b4",
+              "83193cabce6c0bb2789c29ec71f230dfe17ef3a2b8e6e8b6bebaac6eaf4eee09",
               "NEW"
             ]
           ],
@@ -682,10 +689,10 @@
         "database_mode": "B",
         "dns_fixture_sha256": "5dae7f91cf89e0ac178f8bc1d95f0d0868c6610335f8f06f06b5d3841c1372ae",
         "fencing": {
-          "expired_rows": 2,
+          "expired_rows": 1,
           "fence_job_created": true,
-          "reclaim_token": null,
-          "recovered": 2,
+          "reclaim_token": "1",
+          "recovered": 1,
           "stale_complete_accepted": false,
           "stale_heartbeat_accepted": false
         },
@@ -705,8 +712,8 @@
         "inbox": {
           "count": 2,
           "sample": [
-            "073a455b-1955-5ba9-ac6e-4b408efb363d",
-            "b57734fd-8326-5677-a775-a4d066ca4ff8"
+            "fb504366-38c7-5f62-b6d9-e02e93cfa074",
+            "83193cab-ce6c-5bb2-b89c-29ec71f230df"
           ],
           "status": 200
         },
@@ -717,7 +724,7 @@
           "job_id": null,
           "observed_evidence": 1,
           "reason": "monitoring_executed",
-          "scan_id": "7a5cb4ff-abbd-4f48-9c52-96e76c199d49",
+          "scan_id": "2f663842-1cbf-4984-bd79-4b769b234e83",
           "worker_alert_occurrences": 1
         },
         "job_claim": {
@@ -735,13 +742,13 @@
             ]
           ],
           "job_ids": [
-            "mj-be37ff2bead2fceb21a5"
+            "mj-19a92d9dd04239b2462b"
           ],
           "statuses": [
             "COMPLETED"
           ]
         },
-        "owner_org": "95c5974a-166d-41ad-b485-ff1735648445",
+        "owner_org": "b58fd6d4-3652-4080-b426-136da3262256",
         "quota": {
           "durable_units": 1,
           "first": {
@@ -751,7 +758,7 @@
             "limit": 3,
             "reason": "RESERVED",
             "remaining": 2,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           },
           "over_limit": {
@@ -761,7 +768,7 @@
             "limit": 3,
             "reason": "BUDGET_EXHAUSTED",
             "remaining": 2,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           },
           "replay": {
@@ -771,7 +778,7 @@
             "limit": 3,
             "reason": "RESERVED",
             "remaining": 2,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           }
         },
@@ -784,7 +791,7 @@
           "ids_stable": true,
           "status": 200
         },
-        "schedule_id": "52d1fd10-b67c-514a-8266-af00d210c9f2",
+        "schedule_id": "91569776-6ba0-5893-b163-bf857c88db87",
         "scheduler_quota_decisions": [
           {
             "allowed": true,
@@ -793,7 +800,7 @@
             "limit": 3,
             "reason": "RESERVED",
             "remaining": 2,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           },
           {
@@ -803,7 +810,7 @@
             "limit": 4,
             "reason": "RESERVED",
             "remaining": 3,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           },
           {
@@ -813,7 +820,7 @@
             "limit": 3,
             "reason": "RESERVED",
             "remaining": 2,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           },
           {
@@ -823,7 +830,7 @@
             "limit": 3,
             "reason": "RESERVED",
             "remaining": 2,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           },
           {
@@ -833,7 +840,7 @@
             "limit": 3,
             "reason": "BUDGET_EXHAUSTED",
             "remaining": 2,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           },
           {
@@ -843,7 +850,7 @@
             "limit": 4,
             "reason": "RESERVED",
             "remaining": 3,
-            "tenant_id": "95c5974a-166d-41ad-b485-ff1735648445",
+            "tenant_id": "b58fd6d4-3652-4080-b426-136da3262256",
             "used": 1
           }
         ],
@@ -852,7 +859,7 @@
             "operational"
           ],
           "created_jobs": [
-            "mj-be37ff2bead2fceb21a5"
+            "mj-19a92d9dd04239b2462b"
           ],
           "enabled": true,
           "occurrences": 1,
@@ -860,8 +867,8 @@
             "COMPLETED"
           ]
         },
-        "tenant": "95c5974a-166d-41ad-b485-ff1735648445",
-        "watchlist_id": "46f89347-4258-5e5d-af19-10120077e090"
+        "tenant": "b58fd6d4-3652-4080-b426-136da3262256",
+        "watchlist_id": "36281d3d-0acf-5996-89e6-3c75093fc861"
       },
       "network_policy": {
         "deployment": false,
@@ -903,12 +910,12 @@
     "python_executable": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
     "pythondontwritebytecode": "1"
   },
-  "generated_at": "2026-11-30T15:55:57.697310+00:00",
+  "generated_at": "2026-12-01T03:39:26.301368+00:00",
   "hashes": {
     "baseline_artifact": "58cf976fde138f05c63634949d56d37a76cd96be7497db449a16e070bf056676",
-    "harness": "fe740907b51125d0ffd209e1ff6625e5330a9aa15f01a848b17b1a7b694c9642",
+    "harness": "747131fd2ffc97c0f3e1fdbd9f418efb3bd01810d5f660723d5f28563571f669",
     "owned_files": {
-      "scripts/eval/die14_closure.py": "fe740907b51125d0ffd209e1ff6625e5330a9aa15f01a848b17b1a7b694c9642",
+      "scripts/eval/die14_closure.py": "747131fd2ffc97c0f3e1fdbd9f418efb3bd01810d5f660723d5f28563571f669",
       "tests/test_die14_closure.py": "29bedbc640c679a84cd64bb4159bc1fc32a8081e075a2f009cc0851a44c6e06d"
     },
     "prior_artifacts_read": {
@@ -929,7 +936,7 @@
     ],
     "die14_test_only_shim": "RelationshipEdgeRecord.source_entity/target_entity now accept str | dict | RelationshipEntityRef | None in the shipped schema; the sitecustomize widening shim was removed from this harness."
   },
-  "run_id": "e7e8b61cbb41",
+  "run_id": "38234a86a618",
   "schema_version": "die14b-relationship-correction-v1",
   "scope": {
     "changed_owned_files": [
@@ -954,6 +961,6 @@
     "public_scheduler_execution_endpoint_added": false,
     "purpose": "DIE-14B production schema correction and closure re-run on baseline 60efa37f"
   },
-  "started_at": "2026-11-30T15:55:44.999353+00:00",
+  "started_at": "2026-12-01T03:39:14.376342+00:00",
   "status": "COMPLETE"
 }

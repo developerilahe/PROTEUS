@@ -421,6 +421,13 @@ def run_relationship_track(identity: dict[str, Any] | None) -> dict[str, Any]:
         "DIE09C_DNS_FIXTURE": str(dns_path),
         "PROTEUS_DOMAIN_VERIFICATION_DNS_FIXTURE": str(run_dir / "txt.json"),
         "PROTEUS_DOMAIN_VERIFICATION_KEY": f"die13-{RUN_ID}-not-production",
+        # DIE-14B made AI fail-closed. This harness uses a loopback provider
+        # fixture, so enable BYOK on the real org through the authenticated
+        # routes with a fake, non-provider credential before any AI operation.
+        "PROTEUS_ORG_AI_KEYS": json.dumps({
+            "v1": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=",
+        }),
+        "PROTEUS_ORG_AI_ACTIVE_KEY_ID": "v1",
         "PYTHONPATH": str(sitecustom) + os.pathsep + env.get("PYTHONPATH", ""),
     })
     owner_email = f"die13-owner-{RUN_ID}@example.com"
@@ -437,6 +444,28 @@ def run_relationship_track(identity: dict[str, Any] | None) -> dict[str, Any]:
         process = wf.start_backend(env, backend_port, sys.executable)
         owner = wf.client(base)
         tenant_id = wf.login(owner, base, owner_email)
+        # Configure the real organization AI settings through the shipped API.
+        # The credential is a local fixture value; the transport below is the
+        # only provider and never leaves this process (no live AI request).
+        ai_path = f"{base}/api/organizations/{tenant_id}/ai"
+        settings = owner.patch(ai_path + "/settings", json={
+            "mode": "BYOK", "provider": "gemini",
+            "model": "gemini-4-hydrogen", "external_ai_authorized": True,
+            "version": 0,
+        }, timeout=30)
+        assert settings.status_code == 200, settings.text[:300]
+        credential = owner.post(ai_path + "/credential", json={
+            "provider": "gemini",
+            "api_key": f"die16a-local-fixture-key-{RUN_ID}",
+            "version": 1,
+        }, timeout=30)
+        assert credential.status_code == 200, credential.text[:300]
+        evidence["ai_configuration"] = {
+            "settings_status": settings.status_code,
+            "credential_status": credential.status_code,
+            "mode": "BYOK", "provider": "gemini",
+            "live_provider_requests": 0,
+        }
         scan_ids: list[str] = []
         results: dict[str, Any] = {}
         # Two genuinely dated collections: the second changes one fixture to

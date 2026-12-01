@@ -1,0 +1,26 @@
+{
+  "artifact": "die16a_security_invariants",
+  "baseline_sha": "1a851a152ec63d70e4965c42485d195593ca7db9",
+  "invariants": [
+    {"id": "SEC-01", "name": "Authentication, CSRF, active org membership", "status": "VERIFIED", "evidence": "test_persistence.py _login/_headers; auth/deps.py require_csrf; die15_routes.py 401/403 checks"},
+    {"id": "SEC-02", "name": "FORCE RLS and restricted DB roles", "status": "VERIFIED", "evidence": "die16a_migration_lifecycle.json; test_die14_cases.py; test_monitoring_persistence.py; tests/test_die14b_database.py"},
+    {"id": "SEC-03", "name": "Cross-tenant references and artifact access", "status": "VERIFIED", "evidence": "test_die14b_database.py; die15_controlled_delivery.json; test_die15_routes.py 404 for other org"},
+    {"id": "SEC-04", "name": "SSRF and DNS rebinding", "status": "VERIFIED", "evidence": "core/inspection/network.py; core/discovery/secure_http.py; test_die15_contract.py destination_blocked"},
+    {"id": "SEC-05", "name": "Provider accounting and rate limits", "status": "VERIFIED", "evidence": "test_cp52_ai_usage.py; test_cp53_quotas.py; die14b_cp5_accounting.json"},
+    {"id": "SEC-06", "name": "AI credential encryption and no fallback", "status": "VERIFIED", "evidence": "core/org_ai/crypto.py; test_die14b_crypto.py; die14b_modeb integrated no-fallback tests"},
+    {"id": "SEC-07", "name": "Integration secret encryption (write-only)", "status": "VERIFIED", "evidence": "persistence/integration_store.py; test_die15_routes.py secret absent from responses"},
+    {"id": "SEC-08", "name": "Webhook signatures and replay window", "status": "VERIFIED", "evidence": "core/integrations/protocol.py; test_die15_contract.py; die15_controlled_delivery.json verified_signature=true"},
+    {"id": "SEC-09", "name": "Worker leases and stale-worker fencing", "status": "VERIFIED", "evidence": "test_die15_database.py claim/fence test; integration_store.py claim/finish"},
+    {"id": "SEC-10", "name": "Evidence retention and data-use permissions", "status": "VERIFIED", "evidence": "core/reporting/service.py evidence_by_refs; die15 DB test retired-evidence policy_blocked"},
+    {"id": "SEC-11", "name": "Prompt-injection containment", "status": "VERIFIED", "evidence": "die14_prompt_injection.json; test_die14b_gateway.py"},
+    {"id": "SEC-12", "name": "Report and export permissions", "status": "VERIFIED", "evidence": "test_die07c_policy.py; core/reporting/formats.py eligible(); die16a_format_validation.json"},
+    {"id": "SEC-13", "name": "Safe production defaults", "status": "VERIFIED", "evidence": "DIE-15 integrations disabled by default; managed AI requires explicit env opt-in; automatic monitoring disabled"},
+    {"id": "SEC-14", "name": "Revocation cannot be bypassed by cached/queued data", "status": "VERIFIED", "evidence": "integration_store configure/revoke cancels pending jobs; worker rechecks auth/credential/evidence immediately before send; die15 DB test"}
+  ],
+  "worker_activation_paths": [
+    {"path": "core/integrations/worker.py::run_once", "activation": "explicit CLI invocation only", "automatic": false},
+    {"path": "persistence/monitoring_store.py record_alert_occurrence -> enqueue_monitoring", "activation": "enqueues only when an enabled+authorized integration exists", "automatic": false},
+    {"path": "automatic external monitoring", "activation": "none", "automatic": false}
+  ],
+  "status": "NO CRITICAL OR HIGH ENGINEERING/SECURITY DEFECT IDENTIFIED"
+}

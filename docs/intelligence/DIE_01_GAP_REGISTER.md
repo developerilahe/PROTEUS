@@ -458,3 +458,16 @@ Earlier annotations and gap statuses are preserved: G3-B/C/G4 remain
 real-world analyst outcomes, notification delivery and independent threat
 labels remain **NOT MEASURED / OPEN**. Next work remains DIE-15 → DIE-16;
 no live provider request, shared Neon migration or deployment is authorized.
+
+## DIE-16A annotation (status-only; engineering closure audit, no gate pass)
+
+DIE-16A closed all five carried-forward outstanding issues: eight unshimmed
+relationship assertions PASS, migration `0018` lifecycle verified on disposable
+PostgreSQL, Windows subprocess warnings explained as a CPython/Windows GC
+artifact with no orphan processes, remote Google Fonts removed, and report /
+MISP / STIX / SMTP validated through real parsers and a controlled local TLS
+receiver. A 16-capability inventory was classified from actual code and
+evidence. No critical or high engineering/security defect remained. G3-B/C/G4
+remain NOT PASSED, DIE-06 promotion DEFERRED, unified assessment
+SHADOW/UNCALIBRATED, and empirical AI quality and product effectiveness NOT
+DEMONSTRATED. DIE-16B research/acquisition requires separate owner authorization.

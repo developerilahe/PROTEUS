@@ -285,7 +285,31 @@ Status-only insertion following DIE-14 analyst case lifecycle/case-management wo
 | Real browser E2E | **PASS — 12/12 STEPS, 21 CHECKS PASS / 0 FAIL / 0 UNAVAILABLE** | Real FastAPI + Vite/React + Playwright Chromium + db_safety-verified disposable PostgreSQL: case creation, duplicate rejection, assignment, genuine evidence link plus prohibited-link rejection, comments/tasks, justified disposition, escalate/resolve/close/reopen, activity history, restart recovery, foreign-tenant denial, stale-update rejection, AI summary with citations; 0 JS errors and 0 successful external/live-AI requests. | `die14_browser_e2e.json`, `DIE_14_IMPLEMENTATION_REPORT.md §4` |
 | Bounded DIE-11/12/13 closure | **CLOSED — CONTROLLED / NO GATE PASS** | `die14_closure.json` `COMPLETE`: DIE-11 relationship 8/8 PASS (related-entity display, historical cluster update, stable identity version, 11 graph nodes / 4 entity items); DIE-12 monitoring 10/10 PASS including previously unavailable `investigation_execution` via the real internal scheduler (durable job claim, quota reservation, investigation execution, persisted evidence/alerts, fencing and idempotency); no public scheduler-execution endpoint; provenance 12/12. Two DIE-13 browser gaps (`relationship_explanation`, `report_draft_ui`) closed. | `die14_closure.json`, `DIE_14_IMPLEMENTATION_REPORT.md §1` |
 | Five Mode B failures | **RECONCILED — NO TEST DELETED/SKIPPED, NO HISTORY REWRITTEN** | `die07c`, `die08`, orphan-browser-process check and two order-dependent `visual_presentation` cases fixed at root cause (feature-flag state isolation, distinct card classes, collected-intelligence readback, harness cleanup). CI Mode A passed because browser/DB paths are skipped there. | `die14_modeb_reconciliation.json`, `DIE_14_IMPLEMENTATION_REPORT.md §1` |
-| Boundaries / DIE-15 handoff | **UNCHANGED — NO PROMOTION** | No live AI/provider, new provider, Neon, external response action, unified promotion, new scoring weight or deployment; no real-world analyst productivity claim. DIE-15 handoff: case reports, alert notifications, delivery accounting, SOC integrations and evidence restrictions. | `DIE_14_IMPLEMENTATION_REPORT.md §5` |\n\n## 3q. DIE-15 status (2026-11-30; reporting/SOC delivery, controlled, no gate pass)\n\nDIE-15 adds evidence-backed reports, versioned security events, tenant-scoped integrations, signed HTTPS delivery through a durable PostgreSQL outbox, bounded retry/dedup/fencing, locally validated formats and frontend delivery controls. Focused controlled checks passed (contract 25, reporting 9, disposable outbox/report/worker 3, local TLS delivery PASS). Full final Mode A/B reruns and migration `0018` downgrade/re-upgrade on the final integrated SHA remain outstanding. G3-B/C/G4 remain NOT PASSED; DIE-06 promotion remains DEFERRED; no live provider, deployment, external delivery, unified promotion or human real-world outcome is claimed.
+| Boundaries / DIE-15 handoff | **UNCHANGED — NO PROMOTION** | No live AI/provider, new provider, Neon, external response action, unified promotion, new scoring weight or deployment; no real-world analyst productivity claim. DIE-15 handoff: case reports, alert notifications, delivery accounting, SOC integrations and evidence restrictions. | `DIE_14_IMPLEMENTATION_REPORT.md §5` |\n\n## 3q. DIE-15 status (2026-11-30; reporting/SOC delivery, controlled, no gate pass)
+
+DIE-15 adds evidence-backed reports, versioned security events, tenant-scoped
+integrations, signed HTTPS delivery through a durable PostgreSQL outbox, bounded
+retry/dedup/fencing, locally validated formats and frontend delivery controls.
+Focused controlled checks passed (contract 25, reporting 9, disposable
+outbox/report/worker 3, local TLS delivery PASS). Full final Mode A/B reruns and
+migration `0018` downgrade/re-upgrade on the final integrated SHA remain
+outstanding. G3-B/C/G4 remain NOT PASSED; DIE-06 promotion remains DEFERRED.
+
+## 3r. DIE-16A status (2026-12-01; engineering closure audit, no gate pass)
+
+DIE-16A is an audit and targeted-correction checkpoint. All five outstanding
+issues were closed: eight unshimmed relationship assertions PASS (the single
+failure was a harness defect from DIE-14B fail-closed AI, corrected by
+configuring BYOK through the real API); migration `0018` lifecycle verified
+(0018 -> 0017 -> 0018) with RLS/grants/FKs/indexes and worker behavior;
+Windows pipe warnings explained as CPython GC artifact with no orphan processes;
+remote Google Fonts removed; report/MISP/STIX/SMTP validated through real parsers
+and a controlled TLS receiver. Product capability inventory classified 16
+capabilities (7 controlled-operational, 2 disabled-by-default, 5 partial, 1
+experimental, 1 blocked). No critical or high engineering/security defect found.
+DIE-16A does not pass G3-B/C/G4, does not promote DIE-06, and makes no
+real-world effectiveness claim. Next: DIE-16B research/acquisition only after
+separate owner authorization. See `docs/validation/DIE_16A_ENGINEERING_CLOSURE_REPORT.md`.
 
 ## 3p. DIE-14B status (2026-11-30; organization AI control, no gate pass)
 
