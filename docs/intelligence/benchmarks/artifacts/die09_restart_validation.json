@@ -1,0 +1,41 @@
+{
+  "artifact": "die09_restart_validation",
+  "blockers": [
+    "no db_safety-verified disposable PostgreSQL"
+  ],
+  "database_identity": null,
+  "generated_at": "2026-11-30T08:32:13.329782+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "restart_method": "terminate real uvicorn process; start a NEW uvicorn process; new authenticated HTTP session; no in-memory service reuse",
+  "run_id": "27a790d3e958",
+  "schema_version": "die09-controlled-storage-v1",
+  "seams": {
+    "app_history_api": {
+      "available": true,
+      "reason": ""
+    },
+    "core.artifacts.storage": {
+      "available": true,
+      "reason": ""
+    },
+    "core.temporal.engine": {
+      "available": true,
+      "reason": ""
+    },
+    "frontend_history_views": {
+      "available": false,
+      "reason": "scan history exists; DIE-09 timeline/comparison view not authored"
+    },
+    "migration_0013": {
+      "available": true,
+      "reason": ""
+    },
+    "persistent.durable_store": {
+      "available": true,
+      "reason": ""
+    }
+  },
+  "status": "SKIPPED",
+  "steps": [],
+  "timings_ms": {}
+}

@@ -1,0 +1,2987 @@
+{
+  "baseline_scope": {
+    "benign": 4483,
+    "lookalike_eligible": 44,
+    "phishing": 2806,
+    "phishing_non_lookalike": 1497,
+    "phishing_official_domain": 0,
+    "phishing_subdomain_shared_hosting": 1185,
+    "phishing_without_official_domain": 80,
+    "total": 7289
+  },
+  "benchmark_wall_ms": 113427.484,
+  "by_partition": {
+    "development": {
+      "A_production": {
+        "benign_overlap": 1,
+        "benign_overlap_best_rank": 153,
+        "brands": 10,
+        "candidate_count": 3001,
+        "duplicate_candidates": 0,
+        "generated_positives": 1,
+        "hit_techniques": {
+          "tld_substitution": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.02040816326530612,
+        "positive_samples": 30,
+        "recall_at_100": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "technique_counts": {
+          "brand_abbreviation": 34,
+          "brand_geography": 220,
+          "brand_service": 80,
+          "brand_typo_keyword": 251,
+          "character_insertion": 788,
+          "character_omission": 73,
+          "character_repetition": 22,
+          "character_substitution": 41,
+          "character_transposition": 63,
+          "combosquatting": 500,
+          "homoglyph": 105,
+          "homoglyph_context": 240,
+          "hyphenation": 64,
+          "idn_punycode": 20,
+          "prefix_addition": 100,
+          "subdomain_impersonation": 40,
+          "suffix_addition": 78,
+          "tld_substitution": 282
+        }
+      },
+      "B_experimental_generation": {
+        "benign_overlap": 5,
+        "benign_overlap_best_rank": 7,
+        "brands": 10,
+        "candidate_count": 4627,
+        "duplicate_candidates": 0,
+        "generated_positives": 12,
+        "hit_techniques": {
+          "exp_composed_tld": 8,
+          "exp_tld_swap": 3,
+          "exp_token_composition": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.010552158443112252,
+        "positive_samples": 30,
+        "recall_at_100": {
+          "ci95": [
+            0.03459925995971615,
+            0.25621441315266624
+          ],
+          "eligible": 30,
+          "hits": 3,
+          "recall": 0.1
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.24590394326083403,
+            0.5767994750172616
+          ],
+          "eligible": 30,
+          "hits": 12,
+          "recall": 0.4
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.24590394326083403,
+            0.5767994750172616
+          ],
+          "eligible": 30,
+          "hits": 12,
+          "recall": 0.4
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.16664562643958933,
+            0.4787612101166018
+          ],
+          "eligible": 30,
+          "hits": 9,
+          "recall": 0.3
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.01847663532769335,
+            0.21323817721072091
+          ],
+          "eligible": 30,
+          "hits": 2,
+          "recall": 0.06666666666666667
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.24590394326083403,
+            0.5767994750172616
+          ],
+          "eligible": 30,
+          "hits": 12,
+          "recall": 0.4
+        },
+        "technique_counts": {
+          "exp_adjacent_affix": 720,
+          "exp_composed_tld": 2500,
+          "exp_letter_substitution": 357,
+          "exp_tld_swap": 600,
+          "exp_token_composition": 450
+        }
+      },
+      "C_experimental_ranking": {
+        "benign_overlap": 1,
+        "benign_overlap_best_rank": 155,
+        "brands": 10,
+        "candidate_count": 3001,
+        "duplicate_candidates": 0,
+        "generated_positives": 1,
+        "hit_techniques": {
+          "tld_substitution": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.038461538461538464,
+        "positive_samples": 30,
+        "recall_at_100": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.0059084379948573795,
+            0.16670751396958874
+          ],
+          "eligible": 30,
+          "hits": 1,
+          "recall": 0.03333333333333333
+        },
+        "technique_counts": {
+          "brand_abbreviation": 34,
+          "brand_geography": 220,
+          "brand_service": 80,
+          "brand_typo_keyword": 251,
+          "character_insertion": 788,
+          "character_omission": 73,
+          "character_repetition": 22,
+          "character_substitution": 41,
+          "character_transposition": 63,
+          "combosquatting": 500,
+          "homoglyph": 105,
+          "homoglyph_context": 240,
+          "hyphenation": 64,
+          "idn_punycode": 20,
+          "prefix_addition": 100,
+          "subdomain_impersonation": 40,
+          "suffix_addition": 78,
+          "tld_substitution": 282
+        }
+      },
+      "D_combined": {
+        "benign_overlap": 5,
+        "benign_overlap_best_rank": 7,
+        "brands": 10,
+        "candidate_count": 4627,
+        "duplicate_candidates": 0,
+        "generated_positives": 12,
+        "hit_techniques": {
+          "exp_composed_tld": 8,
+          "exp_tld_swap": 3,
+          "exp_token_composition": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.010552158443112252,
+        "positive_samples": 30,
+        "recall_at_100": {
+          "ci95": [
+            0.03459925995971615,
+            0.25621441315266624
+          ],
+          "eligible": 30,
+          "hits": 3,
+          "recall": 0.1
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.24590394326083403,
+            0.5767994750172616
+          ],
+          "eligible": 30,
+          "hits": 12,
+          "recall": 0.4
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.24590394326083403,
+            0.5767994750172616
+          ],
+          "eligible": 30,
+          "hits": 12,
+          "recall": 0.4
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.16664562643958933,
+            0.4787612101166018
+          ],
+          "eligible": 30,
+          "hits": 9,
+          "recall": 0.3
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.01847663532769335,
+            0.21323817721072091
+          ],
+          "eligible": 30,
+          "hits": 2,
+          "recall": 0.06666666666666667
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.24590394326083403,
+            0.5767994750172616
+          ],
+          "eligible": 30,
+          "hits": 12,
+          "recall": 0.4
+        },
+        "technique_counts": {
+          "exp_adjacent_affix": 720,
+          "exp_composed_tld": 2500,
+          "exp_letter_substitution": 357,
+          "exp_tld_swap": 600,
+          "exp_token_composition": 450
+        }
+      }
+    },
+    "evaluation": {
+      "A_production": {
+        "benign_overlap": 0,
+        "benign_overlap_best_rank": null,
+        "brands": 2,
+        "candidate_count": 628,
+        "duplicate_candidates": 0,
+        "generated_positives": 0,
+        "hit_techniques": {},
+        "invalid_candidates": 0,
+        "mrr": null,
+        "positive_samples": 14,
+        "recall_at_100": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "technique_counts": {
+          "brand_abbreviation": 8,
+          "brand_geography": 44,
+          "brand_service": 16,
+          "brand_typo_keyword": 58,
+          "character_insertion": 170,
+          "character_omission": 15,
+          "character_repetition": 5,
+          "character_substitution": 10,
+          "character_transposition": 13,
+          "combosquatting": 100,
+          "homoglyph": 25,
+          "homoglyph_context": 48,
+          "hyphenation": 14,
+          "idn_punycode": 4,
+          "prefix_addition": 20,
+          "subdomain_impersonation": 8,
+          "suffix_addition": 14,
+          "tld_substitution": 56
+        }
+      },
+      "B_experimental_generation": {
+        "benign_overlap": 0,
+        "benign_overlap_best_rank": null,
+        "brands": 2,
+        "candidate_count": 928,
+        "duplicate_candidates": 0,
+        "generated_positives": 2,
+        "hit_techniques": {
+          "exp_adjacent_affix": 1,
+          "exp_composed_tld": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.0044224982127121885,
+        "positive_samples": 14,
+        "recall_at_100": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.040093073737921175,
+            0.39941907763863693
+          ],
+          "eligible": 14,
+          "hits": 2,
+          "recall": 0.14285714285714285
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.040093073737921175,
+            0.39941907763863693
+          ],
+          "eligible": 14,
+          "hits": 2,
+          "recall": 0.14285714285714285
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.012721886112291636,
+            0.3146926955395781
+          ],
+          "eligible": 14,
+          "hits": 1,
+          "recall": 0.07142857142857142
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.040093073737921175,
+            0.39941907763863693
+          ],
+          "eligible": 14,
+          "hits": 2,
+          "recall": 0.14285714285714285
+        },
+        "technique_counts": {
+          "exp_adjacent_affix": 144,
+          "exp_composed_tld": 500,
+          "exp_letter_substitution": 74,
+          "exp_tld_swap": 120,
+          "exp_token_composition": 90
+        }
+      },
+      "C_experimental_ranking": {
+        "benign_overlap": 0,
+        "benign_overlap_best_rank": null,
+        "brands": 2,
+        "candidate_count": 628,
+        "duplicate_candidates": 0,
+        "generated_positives": 0,
+        "hit_techniques": {},
+        "invalid_candidates": 0,
+        "mrr": null,
+        "positive_samples": 14,
+        "recall_at_100": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "technique_counts": {
+          "brand_abbreviation": 8,
+          "brand_geography": 44,
+          "brand_service": 16,
+          "brand_typo_keyword": 58,
+          "character_insertion": 170,
+          "character_omission": 15,
+          "character_repetition": 5,
+          "character_substitution": 10,
+          "character_transposition": 13,
+          "combosquatting": 100,
+          "homoglyph": 25,
+          "homoglyph_context": 48,
+          "hyphenation": 14,
+          "idn_punycode": 4,
+          "prefix_addition": 20,
+          "subdomain_impersonation": 8,
+          "suffix_addition": 14,
+          "tld_substitution": 56
+        }
+      },
+      "D_combined": {
+        "benign_overlap": 0,
+        "benign_overlap_best_rank": null,
+        "brands": 2,
+        "candidate_count": 928,
+        "duplicate_candidates": 0,
+        "generated_positives": 2,
+        "hit_techniques": {
+          "exp_adjacent_affix": 1,
+          "exp_composed_tld": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.0044224982127121885,
+        "positive_samples": 14,
+        "recall_at_100": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.040093073737921175,
+            0.39941907763863693
+          ],
+          "eligible": 14,
+          "hits": 2,
+          "recall": 0.14285714285714285
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.040093073737921175,
+            0.39941907763863693
+          ],
+          "eligible": 14,
+          "hits": 2,
+          "recall": 0.14285714285714285
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.012721886112291636,
+            0.3146926955395781
+          ],
+          "eligible": 14,
+          "hits": 1,
+          "recall": 0.07142857142857142
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.0,
+            0.21531701192718142
+          ],
+          "eligible": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.040093073737921175,
+            0.39941907763863693
+          ],
+          "eligible": 14,
+          "hits": 2,
+          "recall": 0.14285714285714285
+        },
+        "technique_counts": {
+          "exp_adjacent_affix": 144,
+          "exp_composed_tld": 500,
+          "exp_letter_substitution": 74,
+          "exp_tld_swap": 120,
+          "exp_token_composition": 90
+        }
+      }
+    }
+  },
+  "checkpoint": "CP9.2B",
+  "claims": {
+    "generalization": "not established; 44 positives were inspected in CP9.2A",
+    "label_used_in_ranking": false,
+    "production_generator_changed": false,
+    "production_scoring_changed": false
+  },
+  "cutoff": "2023-07-02T00:00:00+00:00",
+  "failure_analysis": {
+    "miss_count": 43,
+    "root_cause_counts": {
+      "1_existing_technique_defect": 0,
+      "2_existing_cap_or_ranking_limit": 0,
+      "3_missing_bounded_lexical_transformation": 20,
+      "4_missing_bounded_affix_or_combosquat_transformation": 13,
+      "5_missing_bounded_tld_substitution": 9,
+      "6_brand_reference_or_dataset_mapping_issue": 1,
+      "7_outside_generation_scope": 0,
+      "8_ambiguous_or_unsupported": 0
+    }
+  },
+  "mode": "offline-experimental",
+  "performance": {
+    "experimental_generation": {
+      "max_ms": 204.88,
+      "median_ms": 129.6,
+      "p95_ms": 201.023,
+      "runs": 120
+    },
+    "note": "local offline measurement; not production latency",
+    "peak_memory_kib": 1793.7,
+    "production_generation": {
+      "max_ms": 363.221,
+      "median_ms": 181.63,
+      "p95_ms": 352.725,
+      "runs": 120
+    },
+    "ranking_overhead": {
+      "max_ms": 354.066,
+      "median_ms": 211.249,
+      "p95_ms": 349.288,
+      "runs": 120
+    },
+    "repeats_per_brand": 10
+  },
+  "ranking_selection": {
+    "development_scores": {
+      "balanced": {
+        "candidate_count": 3001,
+        "mrr": 0.003968253968253968,
+        "recall_at_250": 0.0
+      },
+      "diversity": {
+        "candidate_count": 3001,
+        "mrr": 0.0038910505836575876,
+        "recall_at_250": 0.0
+      },
+      "production": {
+        "candidate_count": 3001,
+        "mrr": 0.02040816326530612,
+        "recall_at_250": 0.03333333333333333
+      },
+      "token_aware": {
+        "candidate_count": 3001,
+        "mrr": 0.038461538461538464,
+        "recall_at_250": 0.03333333333333333
+      },
+      "weight_first": {
+        "candidate_count": 3001,
+        "mrr": 0.005780346820809248,
+        "recall_at_250": 0.03333333333333333
+      }
+    },
+    "selected": "token_aware",
+    "selection_rule": "max development recall@250, tie-break MRR then name"
+  },
+  "schema_version": "cp92b-benchmark-1",
+  "snapshot_sha256": "255b3fbb4d57b183a7cc9ff4c164eb6d7dd4abd6ef6188fb01fadf789a0112bb",
+  "source_id": "zenodo-8041387",
+  "split": {
+    "brand_level": true,
+    "development_brands": [
+      "anz.com.au",
+      "ebay.com",
+      "kuronekoyamato.co.jp",
+      "metamask.io",
+      "microsoft.com",
+      "netflix.com",
+      "paypal.com",
+      "squareup.com",
+      "trustwallet.com",
+      "usps.com"
+    ],
+    "evaluation_brands": [
+      "coinbase.com",
+      "whatsapp.com"
+    ],
+    "same_registrable_domain_across_partitions": false,
+    "seed_rule": "sha256(official_domain)[:8] mod 4 == 0 -> evaluation"
+  },
+  "variants": {
+    "A_production": {
+      "per_brand": [
+        {
+          "benign_overlap": [],
+          "candidate_count": 215,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "anz.com.au",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 7,
+            "character_insertion": 38,
+            "character_omission": 3,
+            "character_repetition": 1,
+            "character_substitution": 1,
+            "character_transposition": 2,
+            "combosquatting": 50,
+            "homoglyph": 4,
+            "homoglyph_context": 24,
+            "hyphenation": 2,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 29
+          },
+          "technique_diversity": 17
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 318,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "coinbase.com",
+          "positives": 3,
+          "ranks": [
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 32,
+            "character_insertion": 84,
+            "character_omission": 8,
+            "character_repetition": 2,
+            "character_substitution": 6,
+            "character_transposition": 7,
+            "combosquatting": 50,
+            "homoglyph": 12,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 243,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "ebay.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 3,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 15,
+            "character_insertion": 48,
+            "character_omission": 4,
+            "character_repetition": 2,
+            "character_substitution": 3,
+            "character_transposition": 3,
+            "combosquatting": 50,
+            "homoglyph": 6,
+            "homoglyph_context": 24,
+            "hyphenation": 3,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 419,
+          "duplicate_candidates": 0,
+          "generated_positives": 1,
+          "hit_techniques": {
+            "tld_substitution": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.02040816326530612,
+          "official_domain": "kuronekoyamato.co.jp",
+          "positives": 1,
+          "ranks": [
+            48
+          ],
+          "recall_at_100": 1.0,
+          "recall_at_1000": 1.0,
+          "recall_at_2000": 1.0,
+          "recall_at_250": 1.0,
+          "recall_at_50": 1.0,
+          "recall_at_500": 1.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 47,
+            "character_insertion": 140,
+            "character_omission": 14,
+            "character_repetition": 4,
+            "character_substitution": 7,
+            "character_transposition": 13,
+            "combosquatting": 50,
+            "homoglyph": 20,
+            "homoglyph_context": 24,
+            "hyphenation": 13,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 29
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 316,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "metamask.io",
+          "positives": 14,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 29,
+            "character_insertion": 85,
+            "character_omission": 8,
+            "character_repetition": 3,
+            "character_substitution": 5,
+            "character_transposition": 7,
+            "combosquatting": 50,
+            "homoglyph": 12,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [
+            {
+              "domain": "micorsoft.com",
+              "rank": 153
+            }
+          ],
+          "candidate_count": 329,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "microsoft.com",
+          "positives": 5,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 31,
+            "character_insertion": 94,
+            "character_omission": 9,
+            "character_repetition": 3,
+            "character_substitution": 5,
+            "character_transposition": 8,
+            "combosquatting": 50,
+            "homoglyph": 11,
+            "homoglyph_context": 24,
+            "hyphenation": 8,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 294,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "netflix.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 24,
+            "character_insertion": 75,
+            "character_omission": 7,
+            "character_repetition": 2,
+            "character_substitution": 4,
+            "character_transposition": 6,
+            "combosquatting": 50,
+            "homoglyph": 10,
+            "homoglyph_context": 24,
+            "hyphenation": 6,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 279,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "paypal.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 19,
+            "character_insertion": 67,
+            "character_omission": 6,
+            "character_repetition": 3,
+            "character_substitution": 3,
+            "character_transposition": 5,
+            "combosquatting": 50,
+            "homoglyph": 11,
+            "homoglyph_context": 24,
+            "hyphenation": 5,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 304,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "squareup.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 23,
+            "character_insertion": 84,
+            "character_omission": 8,
+            "character_repetition": 2,
+            "character_substitution": 3,
+            "character_transposition": 7,
+            "combosquatting": 50,
+            "homoglyph": 10,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 366,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "trustwallet.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 44,
+            "character_insertion": 110,
+            "character_omission": 10,
+            "character_repetition": 1,
+            "character_substitution": 8,
+            "character_transposition": 9,
+            "combosquatting": 50,
+            "homoglyph": 16,
+            "homoglyph_context": 24,
+            "hyphenation": 10,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 6,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 236,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "usps.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 3,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 12,
+            "character_insertion": 47,
+            "character_omission": 4,
+            "character_repetition": 1,
+            "character_substitution": 2,
+            "character_transposition": 3,
+            "combosquatting": 50,
+            "homoglyph": 5,
+            "homoglyph_context": 24,
+            "hyphenation": 3,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 310,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "whatsapp.com",
+          "positives": 11,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 26,
+            "character_insertion": 86,
+            "character_omission": 7,
+            "character_repetition": 3,
+            "character_substitution": 4,
+            "character_transposition": 6,
+            "combosquatting": 50,
+            "homoglyph": 13,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 6,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        }
+      ],
+      "summary": {
+        "benign_overlap": 1,
+        "benign_overlap_best_rank": 153,
+        "brands": 12,
+        "candidate_count": 3629,
+        "duplicate_candidates": 0,
+        "generated_positives": 1,
+        "hit_techniques": {
+          "tld_substitution": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.02040816326530612,
+        "positive_samples": 44,
+        "recall_at_100": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "technique_counts": {
+          "brand_abbreviation": 42,
+          "brand_geography": 264,
+          "brand_service": 96,
+          "brand_typo_keyword": 309,
+          "character_insertion": 958,
+          "character_omission": 88,
+          "character_repetition": 27,
+          "character_substitution": 51,
+          "character_transposition": 76,
+          "combosquatting": 600,
+          "homoglyph": 130,
+          "homoglyph_context": 288,
+          "hyphenation": 78,
+          "idn_punycode": 24,
+          "prefix_addition": 120,
+          "subdomain_impersonation": 48,
+          "suffix_addition": 92,
+          "tld_substitution": 338
+        }
+      }
+    },
+    "B_experimental_generation": {
+      "per_brand": [
+        {
+          "benign_overlap": [],
+          "candidate_count": 437,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "anz.com.au",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 10,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 465,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "coinbase.com",
+          "positives": 3,
+          "ranks": [
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 38,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [
+            {
+              "domain": "ebay.ca",
+              "rank": 7
+            },
+            {
+              "domain": "ebay.de",
+              "rank": 19
+            },
+            {
+              "domain": "ebay.es",
+              "rank": 21
+            },
+            {
+              "domain": "ebay.fr",
+              "rank": 23
+            },
+            {
+              "domain": "ebay.it",
+              "rank": 28
+            }
+          ],
+          "candidate_count": 442,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "ebay.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 15,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 498,
+          "duplicate_candidates": 0,
+          "generated_positives": 1,
+          "hit_techniques": {
+            "exp_tld_swap": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.019230769230769232,
+          "official_domain": "kuronekoyamato.co.jp",
+          "positives": 1,
+          "ranks": [
+            51
+          ],
+          "recall_at_100": 1.0,
+          "recall_at_1000": 1.0,
+          "recall_at_2000": 1.0,
+          "recall_at_250": 1.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 1.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 71,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 463,
+          "duplicate_candidates": 0,
+          "generated_positives": 7,
+          "hit_techniques": {
+            "exp_composed_tld": 5,
+            "exp_tld_swap": 2
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.013088237968870197,
+          "official_domain": "metamask.io",
+          "positives": 14,
+          "ranks": [
+            null,
+            null,
+            23,
+            40,
+            151,
+            181,
+            187,
+            190,
+            null,
+            340,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.14285714285714285,
+          "recall_at_1000": 0.5,
+          "recall_at_2000": 0.5,
+          "recall_at_250": 0.42857142857142855,
+          "recall_at_50": 0.14285714285714285,
+          "recall_at_500": 0.5,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 36,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 476,
+          "duplicate_candidates": 0,
+          "generated_positives": 2,
+          "hit_techniques": {
+            "exp_composed_tld": 1,
+            "exp_token_composition": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.0027850165348450905,
+          "official_domain": "microsoft.com",
+          "positives": 5,
+          "ranks": [
+            316,
+            413,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.4,
+          "recall_at_2000": 0.4,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.4,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 49,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 459,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "netflix.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 32,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 453,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "paypal.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 26,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 464,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "squareup.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 37,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 487,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "trustwallet.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 60,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 448,
+          "duplicate_candidates": 0,
+          "generated_positives": 2,
+          "hit_techniques": {
+            "exp_composed_tld": 2
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.005103716617398115,
+          "official_domain": "usps.com",
+          "positives": 2,
+          "ranks": [
+            166,
+            236
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 1.0,
+          "recall_at_2000": 1.0,
+          "recall_at_250": 1.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 1.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 21,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 463,
+          "duplicate_candidates": 0,
+          "generated_positives": 2,
+          "hit_techniques": {
+            "exp_adjacent_affix": 1,
+            "exp_composed_tld": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.0044224982127121885,
+          "official_domain": "whatsapp.com",
+          "positives": 11,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            162,
+            null,
+            null,
+            null,
+            368,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.18181818181818182,
+          "recall_at_2000": 0.18181818181818182,
+          "recall_at_250": 0.09090909090909091,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.18181818181818182,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 36,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        }
+      ],
+      "summary": {
+        "benign_overlap": 5,
+        "benign_overlap_best_rank": 7,
+        "brands": 12,
+        "candidate_count": 5555,
+        "duplicate_candidates": 0,
+        "generated_positives": 14,
+        "hit_techniques": {
+          "exp_adjacent_affix": 1,
+          "exp_composed_tld": 9,
+          "exp_tld_swap": 3,
+          "exp_token_composition": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.009676492695912243,
+        "positive_samples": 44,
+        "recall_at_100": {
+          "ci95": [
+            0.023458970172840127,
+            0.1822532133661719
+          ],
+          "eligible": 44,
+          "hits": 3,
+          "recall": 0.06818181818181818
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.19999129931673562,
+            0.46557172533126934
+          ],
+          "eligible": 44,
+          "hits": 14,
+          "recall": 0.3181818181818182
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.19999129931673562,
+            0.46557172533126934
+          ],
+          "eligible": 44,
+          "hits": 14,
+          "recall": 0.3181818181818182
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.12841810830185085,
+            0.36992642867015674
+          ],
+          "eligible": 44,
+          "hits": 10,
+          "recall": 0.22727272727272727
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.012554846366981079,
+            0.15135271525303162
+          ],
+          "eligible": 44,
+          "hits": 2,
+          "recall": 0.045454545454545456
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.19999129931673562,
+            0.46557172533126934
+          ],
+          "eligible": 44,
+          "hits": 14,
+          "recall": 0.3181818181818182
+        },
+        "technique_counts": {
+          "exp_adjacent_affix": 864,
+          "exp_composed_tld": 3000,
+          "exp_letter_substitution": 431,
+          "exp_tld_swap": 720,
+          "exp_token_composition": 540
+        }
+      }
+    },
+    "C_experimental_ranking": {
+      "per_brand": [
+        {
+          "benign_overlap": [],
+          "candidate_count": 215,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "anz.com.au",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 7,
+            "character_insertion": 38,
+            "character_omission": 3,
+            "character_repetition": 1,
+            "character_substitution": 1,
+            "character_transposition": 2,
+            "combosquatting": 50,
+            "homoglyph": 4,
+            "homoglyph_context": 24,
+            "hyphenation": 2,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 29
+          },
+          "technique_diversity": 17
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 318,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "coinbase.com",
+          "positives": 3,
+          "ranks": [
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 32,
+            "character_insertion": 84,
+            "character_omission": 8,
+            "character_repetition": 2,
+            "character_substitution": 6,
+            "character_transposition": 7,
+            "combosquatting": 50,
+            "homoglyph": 12,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 243,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "ebay.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 3,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 15,
+            "character_insertion": 48,
+            "character_omission": 4,
+            "character_repetition": 2,
+            "character_substitution": 3,
+            "character_transposition": 3,
+            "combosquatting": 50,
+            "homoglyph": 6,
+            "homoglyph_context": 24,
+            "hyphenation": 3,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 419,
+          "duplicate_candidates": 0,
+          "generated_positives": 1,
+          "hit_techniques": {
+            "tld_substitution": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.038461538461538464,
+          "official_domain": "kuronekoyamato.co.jp",
+          "positives": 1,
+          "ranks": [
+            25
+          ],
+          "recall_at_100": 1.0,
+          "recall_at_1000": 1.0,
+          "recall_at_2000": 1.0,
+          "recall_at_250": 1.0,
+          "recall_at_50": 1.0,
+          "recall_at_500": 1.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 47,
+            "character_insertion": 140,
+            "character_omission": 14,
+            "character_repetition": 4,
+            "character_substitution": 7,
+            "character_transposition": 13,
+            "combosquatting": 50,
+            "homoglyph": 20,
+            "homoglyph_context": 24,
+            "hyphenation": 13,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 29
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 316,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "metamask.io",
+          "positives": 14,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 29,
+            "character_insertion": 85,
+            "character_omission": 8,
+            "character_repetition": 3,
+            "character_substitution": 5,
+            "character_transposition": 7,
+            "combosquatting": 50,
+            "homoglyph": 12,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [
+            {
+              "domain": "micorsoft.com",
+              "rank": 155
+            }
+          ],
+          "candidate_count": 329,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "microsoft.com",
+          "positives": 5,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 31,
+            "character_insertion": 94,
+            "character_omission": 9,
+            "character_repetition": 3,
+            "character_substitution": 5,
+            "character_transposition": 8,
+            "combosquatting": 50,
+            "homoglyph": 11,
+            "homoglyph_context": 24,
+            "hyphenation": 8,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 294,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "netflix.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 24,
+            "character_insertion": 75,
+            "character_omission": 7,
+            "character_repetition": 2,
+            "character_substitution": 4,
+            "character_transposition": 6,
+            "combosquatting": 50,
+            "homoglyph": 10,
+            "homoglyph_context": 24,
+            "hyphenation": 6,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 279,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "paypal.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 19,
+            "character_insertion": 67,
+            "character_omission": 6,
+            "character_repetition": 3,
+            "character_substitution": 3,
+            "character_transposition": 5,
+            "combosquatting": 50,
+            "homoglyph": 11,
+            "homoglyph_context": 24,
+            "hyphenation": 5,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 304,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "squareup.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 23,
+            "character_insertion": 84,
+            "character_omission": 8,
+            "character_repetition": 2,
+            "character_substitution": 3,
+            "character_transposition": 7,
+            "combosquatting": 50,
+            "homoglyph": 10,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 366,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "trustwallet.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 44,
+            "character_insertion": 110,
+            "character_omission": 10,
+            "character_repetition": 1,
+            "character_substitution": 8,
+            "character_transposition": 9,
+            "combosquatting": 50,
+            "homoglyph": 16,
+            "homoglyph_context": 24,
+            "hyphenation": 10,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 6,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 236,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "usps.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 3,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 12,
+            "character_insertion": 47,
+            "character_omission": 4,
+            "character_repetition": 1,
+            "character_substitution": 2,
+            "character_transposition": 3,
+            "combosquatting": 50,
+            "homoglyph": 5,
+            "homoglyph_context": 24,
+            "hyphenation": 3,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 8,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 310,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "whatsapp.com",
+          "positives": 11,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "brand_abbreviation": 4,
+            "brand_geography": 22,
+            "brand_service": 8,
+            "brand_typo_keyword": 26,
+            "character_insertion": 86,
+            "character_omission": 7,
+            "character_repetition": 3,
+            "character_substitution": 4,
+            "character_transposition": 6,
+            "combosquatting": 50,
+            "homoglyph": 13,
+            "homoglyph_context": 24,
+            "hyphenation": 7,
+            "idn_punycode": 2,
+            "prefix_addition": 10,
+            "subdomain_impersonation": 4,
+            "suffix_addition": 6,
+            "tld_substitution": 28
+          },
+          "technique_diversity": 18
+        }
+      ],
+      "summary": {
+        "benign_overlap": 1,
+        "benign_overlap_best_rank": 155,
+        "brands": 12,
+        "candidate_count": 3629,
+        "duplicate_candidates": 0,
+        "generated_positives": 1,
+        "hit_techniques": {
+          "tld_substitution": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.038461538461538464,
+        "positive_samples": 44,
+        "recall_at_100": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.004023148385637013,
+            0.11807979131537633
+          ],
+          "eligible": 44,
+          "hits": 1,
+          "recall": 0.022727272727272728
+        },
+        "technique_counts": {
+          "brand_abbreviation": 42,
+          "brand_geography": 264,
+          "brand_service": 96,
+          "brand_typo_keyword": 309,
+          "character_insertion": 958,
+          "character_omission": 88,
+          "character_repetition": 27,
+          "character_substitution": 51,
+          "character_transposition": 76,
+          "combosquatting": 600,
+          "homoglyph": 130,
+          "homoglyph_context": 288,
+          "hyphenation": 78,
+          "idn_punycode": 24,
+          "prefix_addition": 120,
+          "subdomain_impersonation": 48,
+          "suffix_addition": 92,
+          "tld_substitution": 338
+        }
+      }
+    },
+    "D_combined": {
+      "per_brand": [
+        {
+          "benign_overlap": [],
+          "candidate_count": 437,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "anz.com.au",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 10,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 465,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "coinbase.com",
+          "positives": 3,
+          "ranks": [
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 38,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [
+            {
+              "domain": "ebay.ca",
+              "rank": 7
+            },
+            {
+              "domain": "ebay.de",
+              "rank": 19
+            },
+            {
+              "domain": "ebay.es",
+              "rank": 21
+            },
+            {
+              "domain": "ebay.fr",
+              "rank": 23
+            },
+            {
+              "domain": "ebay.it",
+              "rank": 28
+            }
+          ],
+          "candidate_count": 442,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "ebay.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 15,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 498,
+          "duplicate_candidates": 0,
+          "generated_positives": 1,
+          "hit_techniques": {
+            "exp_tld_swap": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.019230769230769232,
+          "official_domain": "kuronekoyamato.co.jp",
+          "positives": 1,
+          "ranks": [
+            51
+          ],
+          "recall_at_100": 1.0,
+          "recall_at_1000": 1.0,
+          "recall_at_2000": 1.0,
+          "recall_at_250": 1.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 1.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 71,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 463,
+          "duplicate_candidates": 0,
+          "generated_positives": 7,
+          "hit_techniques": {
+            "exp_composed_tld": 5,
+            "exp_tld_swap": 2
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.013088237968870197,
+          "official_domain": "metamask.io",
+          "positives": 14,
+          "ranks": [
+            null,
+            null,
+            23,
+            40,
+            151,
+            181,
+            187,
+            190,
+            null,
+            340,
+            null,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.14285714285714285,
+          "recall_at_1000": 0.5,
+          "recall_at_2000": 0.5,
+          "recall_at_250": 0.42857142857142855,
+          "recall_at_50": 0.14285714285714285,
+          "recall_at_500": 0.5,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 36,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 476,
+          "duplicate_candidates": 0,
+          "generated_positives": 2,
+          "hit_techniques": {
+            "exp_composed_tld": 1,
+            "exp_token_composition": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.0027850165348450905,
+          "official_domain": "microsoft.com",
+          "positives": 5,
+          "ranks": [
+            316,
+            413,
+            null,
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.4,
+          "recall_at_2000": 0.4,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.4,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 49,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 459,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "netflix.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 32,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 453,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "paypal.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 26,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 464,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "squareup.com",
+          "positives": 1,
+          "ranks": [
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 37,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 487,
+          "duplicate_candidates": 0,
+          "generated_positives": 0,
+          "hit_techniques": {},
+          "invalid_candidates": 0,
+          "mrr": null,
+          "official_domain": "trustwallet.com",
+          "positives": 2,
+          "ranks": [
+            null,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.0,
+          "recall_at_2000": 0.0,
+          "recall_at_250": 0.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 60,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 448,
+          "duplicate_candidates": 0,
+          "generated_positives": 2,
+          "hit_techniques": {
+            "exp_composed_tld": 2
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.005103716617398115,
+          "official_domain": "usps.com",
+          "positives": 2,
+          "ranks": [
+            166,
+            236
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 1.0,
+          "recall_at_2000": 1.0,
+          "recall_at_250": 1.0,
+          "recall_at_50": 0.0,
+          "recall_at_500": 1.0,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 21,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        },
+        {
+          "benign_overlap": [],
+          "candidate_count": 463,
+          "duplicate_candidates": 0,
+          "generated_positives": 2,
+          "hit_techniques": {
+            "exp_adjacent_affix": 1,
+            "exp_composed_tld": 1
+          },
+          "invalid_candidates": 0,
+          "mrr": 0.0044224982127121885,
+          "official_domain": "whatsapp.com",
+          "positives": 11,
+          "ranks": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            162,
+            null,
+            null,
+            null,
+            368,
+            null
+          ],
+          "recall_at_100": 0.0,
+          "recall_at_1000": 0.18181818181818182,
+          "recall_at_2000": 0.18181818181818182,
+          "recall_at_250": 0.09090909090909091,
+          "recall_at_50": 0.0,
+          "recall_at_500": 0.18181818181818182,
+          "technique_counts": {
+            "exp_adjacent_affix": 72,
+            "exp_composed_tld": 250,
+            "exp_letter_substitution": 36,
+            "exp_tld_swap": 60,
+            "exp_token_composition": 45
+          },
+          "technique_diversity": 5
+        }
+      ],
+      "summary": {
+        "benign_overlap": 5,
+        "benign_overlap_best_rank": 7,
+        "brands": 12,
+        "candidate_count": 5555,
+        "duplicate_candidates": 0,
+        "generated_positives": 14,
+        "hit_techniques": {
+          "exp_adjacent_affix": 1,
+          "exp_composed_tld": 9,
+          "exp_tld_swap": 3,
+          "exp_token_composition": 1
+        },
+        "invalid_candidates": 0,
+        "mrr": 0.009676492695912243,
+        "positive_samples": 44,
+        "recall_at_100": {
+          "ci95": [
+            0.023458970172840127,
+            0.1822532133661719
+          ],
+          "eligible": 44,
+          "hits": 3,
+          "recall": 0.06818181818181818
+        },
+        "recall_at_1000": {
+          "ci95": [
+            0.19999129931673562,
+            0.46557172533126934
+          ],
+          "eligible": 44,
+          "hits": 14,
+          "recall": 0.3181818181818182
+        },
+        "recall_at_2000": {
+          "ci95": [
+            0.19999129931673562,
+            0.46557172533126934
+          ],
+          "eligible": 44,
+          "hits": 14,
+          "recall": 0.3181818181818182
+        },
+        "recall_at_250": {
+          "ci95": [
+            0.12841810830185085,
+            0.36992642867015674
+          ],
+          "eligible": 44,
+          "hits": 10,
+          "recall": 0.22727272727272727
+        },
+        "recall_at_50": {
+          "ci95": [
+            0.012554846366981079,
+            0.15135271525303162
+          ],
+          "eligible": 44,
+          "hits": 2,
+          "recall": 0.045454545454545456
+        },
+        "recall_at_500": {
+          "ci95": [
+            0.19999129931673562,
+            0.46557172533126934
+          ],
+          "eligible": 44,
+          "hits": 14,
+          "recall": 0.3181818181818182
+        },
+        "technique_counts": {
+          "exp_adjacent_affix": 864,
+          "exp_composed_tld": 3000,
+          "exp_letter_substitution": 431,
+          "exp_tld_swap": 720,
+          "exp_token_composition": 540
+        }
+      }
+    }
+  }
+}

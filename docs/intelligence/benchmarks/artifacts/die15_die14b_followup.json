@@ -1,0 +1,37 @@
+{
+  "baseline_sha": "520ab4a9a99bb91c977344bf6973e70429abd87e",
+  "evaluation_ci": {
+    "status": "PASS",
+    "url": "https://github.com/developerilahe/PROTEUS/actions/runs/46478471739"
+  },
+  "browser_revocation_after_restart": {
+    "status": "PASS",
+    "browser": "Firefox through firefox-devtools",
+    "backend": "real FastAPI on loopback 18177",
+    "frontend": "real React/Vite on loopback 18178",
+    "database_guard": "PASS mode=B",
+    "fixture_account": "die15-browser@example.com",
+    "old_backend_launcher_pid": 2456,
+    "old_backend_child_pid": 8520,
+    "restarted_launcher_pid": 7696,
+    "evidence": [
+      "BYOK fake credential configured through settings UI",
+      "Backend process tree stopped and restarted",
+      "Reloaded UI displayed persisted BYOK and configured credential",
+      "Real Revoke credential button sent the authenticated request",
+      "UI displayed Credential revoked and BYOK CREDENTIAL NOT CONFIGURED",
+      "Fake secret was absent from displayed text"
+    ],
+    "automation_detail": "Native confirmation was automatically dismissed by browser automation; the controlled harness accepted window.confirm, then used the actual UID-based UI button and unmodified authenticated route.",
+    "live_ai_requests": 0
+  },
+  "relationship_eight_assertions": "PENDING_DIE15_RERUN",
+  "windows_cleanup_warning_investigation": "IN_PROGRESS",
+  "providers_and_models": {
+    "organization_ai_provider": "gemini",
+    "organization_ai_models": ["gemini-4-hydrogen", "gemini-3.1-flash-lite"],
+    "source": "core/ai_config.py and migration 0017_organization_ai.py",
+    "live_model_availability": "NOT_TESTED"
+  },
+  "historical_failed_artifacts": "PRESERVED"
+}

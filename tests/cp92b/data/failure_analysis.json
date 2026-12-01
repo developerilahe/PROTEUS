@@ -1,0 +1,1081 @@
+{
+  "baseline_cohort": {
+    "benign": 4483,
+    "lookalike_eligible": 44,
+    "phishing": 2806,
+    "phishing_non_lookalike": 1497,
+    "phishing_official_domain": 0,
+    "phishing_subdomain_shared_hosting": 1185,
+    "phishing_without_official_domain": 80,
+    "total": 7289
+  },
+  "cutoff": "2023-07-02T00:00:00+00:00",
+  "eligibility_review": {
+    "baseline_cohort_preserved": true,
+    "baseline_eligible": 44,
+    "brand_alias_mappings": [
+      "1and1ionos->ionos.com",
+      "anzbank->anz.com.au",
+      "aruba->arubacloud.com",
+      "auid->auone.jp",
+      "bancaintesasanpaolo->intesasanpaolo.com",
+      "bancoindustrial->corporacionbi.com",
+      "bancoitau->itau.com.br",
+      "banquepostale->labanquepostale.fr",
+      "bantrab->com.gt",
+      "bdobank->com.ph",
+      "bperbanca->bper.it",
+      "citibank->citi.com",
+      "commonwealthbank->commbank.com.au",
+      "creditagricole->credit-agricole.fr",
+      "dbsbank->dbs.com",
+      "garanti->garantibbva.com.tr",
+      "govau->my.gov.au",
+      "impotsgouv->gouv.fr",
+      "madeinchina->made-in-china.com",
+      "mtbank->mtb.com",
+      "nfcu->navyfederal.org",
+      "office365->office.com",
+      "onedrive->live.com",
+      "posteitaliane->poste.it",
+      "sbbch->sbb.ch",
+      "sfrfr->sfr.fr",
+      "square->squareup.com",
+      "steam->steampowered.com",
+      "swisspost->post.ch",
+      "yamatotransport->kuronekoyamato.co.jp"
+    ],
+    "conflicting_domains": 45,
+    "duplicates_removed": 2007,
+    "idn_normalized_samples": 0,
+    "multi_label_public_suffix_official_domains": 12,
+    "observation_window": [
+      "2018-12-08T00:22:51.482000+00:00",
+      "2023-05-08T08:06:20.214000+00:00"
+    ],
+    "shared_hosting_excluded": 1185,
+    "threshold_note": "sensitivity only; the frozen 0.70 cohort and its metrics are preserved unchanged",
+    "threshold_sensitivity": [
+      {
+        "eligible": 65,
+        "generated": 1,
+        "recall": 0.015384615384615385,
+        "threshold": 0.6
+      },
+      {
+        "eligible": 50,
+        "generated": 1,
+        "recall": 0.02,
+        "threshold": 0.65
+      },
+      {
+        "eligible": 44,
+        "generated": 1,
+        "recall": 0.022727272727272728,
+        "threshold": 0.7
+      },
+      {
+        "eligible": 41,
+        "generated": 1,
+        "recall": 0.024390243902439025,
+        "threshold": 0.75
+      },
+      {
+        "eligible": 29,
+        "generated": 1,
+        "recall": 0.034482758620689655,
+        "threshold": 0.8
+      }
+    ],
+    "without_official_domain": 80
+  },
+  "miss_count": 43,
+  "misses": [
+    {
+      "brand_id": "anzbank",
+      "domain": "anzz.org",
+      "label": "PHISHING",
+      "observed_at": "2023-03-12T05:05:35.580000+00:00",
+      "observed_tld": "org",
+      "official_domain": "anz.com.au",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "523e668db5f24784ee6533f8",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 215,
+        "candidate_count_before_global_cap": 215,
+        "composed_at_observed_tld": [
+          "_gen_repetition"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "coinbase",
+      "domain": "coinbasenc.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-19T20:07:43.998000+00:00",
+      "observed_tld": "com",
+      "official_domain": "coinbase.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "c5636313cd6f479b429540a6",
+      "similarity": 0.8,
+      "trace": {
+        "candidate_count_after_global_cap": 318,
+        "candidate_count_before_global_cap": 318,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "coinbase",
+      "domain": "coinobase.cn",
+      "label": "PHISHING",
+      "observed_at": "2023-03-11T23:30:33.821000+00:00",
+      "observed_tld": "cn",
+      "official_domain": "coinbase.com",
+      "reason": "observed TLD '.cn' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "c63e82e724b9ee40b4ce7603",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 318,
+        "candidate_count_before_global_cap": 318,
+        "composed_at_observed_tld": [
+          "_gen_insertion"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "ebay",
+      "domain": "ebaya.shop",
+      "label": "PHISHING",
+      "observed_at": "2023-04-16T01:11:09.405000+00:00",
+      "observed_tld": "shop",
+      "official_domain": "ebay.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "b905f0c84d407b9b75a2507d",
+      "similarity": 0.8,
+      "trace": {
+        "candidate_count_after_global_cap": 243,
+        "candidate_count_before_global_cap": 243,
+        "composed_at_observed_tld": [
+          "_gen_insertion"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "ebay",
+      "domain": "ebaye.cc",
+      "label": "PHISHING",
+      "observed_at": "2023-04-08T03:38:38.223000+00:00",
+      "observed_tld": "cc",
+      "official_domain": "ebay.com",
+      "reason": "observed TLD '.cc' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "470098bba89b2b829d524877",
+      "similarity": 0.8,
+      "trace": {
+        "candidate_count_after_global_cap": 243,
+        "candidate_count_before_global_cap": 243,
+        "composed_at_observed_tld": [
+          "_gen_insertion"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "coinbase",
+      "domain": "en-coinbase.cc",
+      "label": "PHISHING",
+      "observed_at": "2023-03-16T18:40:45.652000+00:00",
+      "observed_tld": "cc",
+      "official_domain": "coinbase.com",
+      "reason": "observed TLD '.cc' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "6d4aea494534b5d3646a5b4d",
+      "similarity": 0.7273,
+      "trace": {
+        "candidate_count_after_global_cap": 318,
+        "candidate_count_before_global_cap": 318,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "mateamask.com",
+      "label": "PHISHING",
+      "observed_at": "2023-02-26T06:36:02.623000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "7f98e86b876d8f0576aa67d8",
+      "similarity": 0.7778,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamaesk.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-06T14:14:43.170000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "278568a45a590789e81f59fc",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [
+          "_gen_insertion"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamask.fit",
+      "label": "PHISHING",
+      "observed_at": "2023-03-22T07:21:42.987000+00:00",
+      "observed_tld": "fit",
+      "official_domain": "metamask.io",
+      "reason": "observed TLD '.fit' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "0be9b3a116cfc0a3849fb9a1",
+      "similarity": 1.0,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamask.plus",
+      "label": "PHISHING",
+      "observed_at": "2023-02-18T14:55:00.583000+00:00",
+      "observed_tld": "plus",
+      "official_domain": "metamask.io",
+      "reason": "observed TLD '.plus' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "0d884560edd0be481c9ebb7e",
+      "similarity": 1.0,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamaskc.com",
+      "label": "PHISHING",
+      "observed_at": "2023-04-06T16:01:08.381000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "f05df42916619a37f098b7be",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamaskm.com",
+      "label": "PHISHING",
+      "observed_at": "2023-04-07T11:37:59.664000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "93b127e43ad1e33145053df3",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamasko.com",
+      "label": "PHISHING",
+      "observed_at": "2023-04-14T04:31:54.039000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "2658c3faf73a2e470d3c84c7",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [
+          "_gen_insertion"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamaskp.com",
+      "label": "PHISHING",
+      "observed_at": "2023-04-13T15:41:27.559000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "31c35a03e8e0ae8298dd7162",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamasks.vip",
+      "label": "PHISHING",
+      "observed_at": "2023-03-19T01:53:28.283000+00:00",
+      "observed_tld": "vip",
+      "official_domain": "metamask.io",
+      "reason": "observed TLD '.vip' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "9db5198ff3285be16d54f594",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [
+          "_gen_insertion"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamasl.net",
+      "label": "PHISHING",
+      "observed_at": "2023-02-11T16:31:43.559000+00:00",
+      "observed_tld": "net",
+      "official_domain": "metamask.io",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "9a8b45a5041f2540dbaf0f8c",
+      "similarity": 0.875,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamcsk.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-27T02:05:53.479000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "4d9bb809af7886c9cdf88018",
+      "similarity": 0.875,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metamdsk.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-14T16:08:35.832000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "c08baf34fb98457aaec330c9",
+      "similarity": 0.875,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metameask.com",
+      "label": "PHISHING",
+      "observed_at": "2023-02-19T19:09:36.047000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "8bd7de23ba7561822447bda1",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [
+          "_gen_insertion"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "metamask",
+      "domain": "metgadmesk.com",
+      "label": "PHISHING",
+      "observed_at": "2023-04-10T03:25:00.951000+00:00",
+      "observed_tld": "com",
+      "official_domain": "metamask.io",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "fadf47ece1625792b882fe5e",
+      "similarity": 0.7,
+      "trace": {
+        "candidate_count_after_global_cap": 316,
+        "candidate_count_before_global_cap": 316,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "microsoft",
+      "domain": "microloft.net",
+      "label": "PHISHING",
+      "observed_at": "2023-03-08T01:08:47.555000+00:00",
+      "observed_tld": "net",
+      "official_domain": "microsoft.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "da4470f1759692ab2382f6d5",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 329,
+        "candidate_count_before_global_cap": 329,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "microsoft",
+      "domain": "microsoft-se.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-30T03:28:53.115000+00:00",
+      "observed_tld": "com",
+      "official_domain": "microsoft.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "3d66d8363b7906b76cf8ff5b",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 329,
+        "candidate_count_before_global_cap": 329,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "microsoft",
+      "domain": "microsoftuk.co",
+      "label": "PHISHING",
+      "observed_at": "2023-03-14T14:04:06.541000+00:00",
+      "observed_tld": "co",
+      "official_domain": "microsoft.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "c74c467854acba2532b900ef",
+      "similarity": 0.8182,
+      "trace": {
+        "candidate_count_after_global_cap": 329,
+        "candidate_count_before_global_cap": 329,
+        "composed_at_observed_tld": [
+          "_gen_geography"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "microsoft",
+      "domain": "microsrcft.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-13T22:00:59.903000+00:00",
+      "observed_tld": "com",
+      "official_domain": "microsoft.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "7cad17c63da9db735b29faf6",
+      "similarity": 0.8,
+      "trace": {
+        "candidate_count_after_global_cap": 329,
+        "candidate_count_before_global_cap": 329,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "microsoft",
+      "domain": "mlcrosoft.live",
+      "label": "PHISHING",
+      "observed_at": "2023-01-21T20:07:42.929000+00:00",
+      "observed_tld": "live",
+      "official_domain": "microsoft.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "41db6e633dbc3bf054dfb57a",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 329,
+        "candidate_count_before_global_cap": 329,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "netflix",
+      "domain": "netflix-ca.buzz",
+      "label": "PHISHING",
+      "observed_at": "2023-03-24T00:42:54.114000+00:00",
+      "observed_tld": "buzz",
+      "official_domain": "netflix.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "33903f61589d7947f4de0bb9",
+      "similarity": 0.7,
+      "trace": {
+        "candidate_count_after_global_cap": 294,
+        "candidate_count_before_global_cap": 294,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "paypal",
+      "domain": "paaypal.fr",
+      "label": "PHISHING",
+      "observed_at": "2023-02-08T01:58:08.334000+00:00",
+      "observed_tld": "fr",
+      "official_domain": "paypal.com",
+      "reason": "observed TLD '.fr' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "fc8d84af1488aab37b393e25",
+      "similarity": 0.8571,
+      "trace": {
+        "candidate_count_after_global_cap": 279,
+        "candidate_count_before_global_cap": 279,
+        "composed_at_observed_tld": [
+          "_gen_insertion",
+          "_gen_repetition"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "square",
+      "domain": "squarea.services",
+      "label": "PHISHING",
+      "observed_at": "2023-03-24T03:42:39.458000+00:00",
+      "observed_tld": "services",
+      "official_domain": "squareup.com",
+      "reason": "dataset brand identifier 'square' diverges from official label 'squareup'; sample resembles the identifier, not the official domain",
+      "root_cause": "6_brand_reference_or_dataset_mapping_issue",
+      "sample_id": "cb63a134834f551be8497f16",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 304,
+        "candidate_count_before_global_cap": 304,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "trustwallet",
+      "domain": "trustnftwallet.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-24T14:26:40.758000+00:00",
+      "observed_tld": "com",
+      "official_domain": "trustwallet.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "dd0acc2dc65692b765647f37",
+      "similarity": 0.7857,
+      "trace": {
+        "candidate_count_after_global_cap": 366,
+        "candidate_count_before_global_cap": 366,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "trustwallet",
+      "domain": "trusts-wallet.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-10T20:51:56.219000+00:00",
+      "observed_tld": "com",
+      "official_domain": "trustwallet.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "deb731e298767542cafec57e",
+      "similarity": 0.8462,
+      "trace": {
+        "candidate_count_after_global_cap": 366,
+        "candidate_count_before_global_cap": 366,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "usps",
+      "domain": "usps5.net",
+      "label": "PHISHING",
+      "observed_at": "2023-01-23T00:16:58.304000+00:00",
+      "observed_tld": "net",
+      "official_domain": "usps.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "2235b6d911afcc4b1a815e7e",
+      "similarity": 0.8,
+      "trace": {
+        "candidate_count_after_global_cap": 236,
+        "candidate_count_before_global_cap": 236,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "usps",
+      "domain": "uspss.org",
+      "label": "PHISHING",
+      "observed_at": "2023-02-28T13:13:31.465000+00:00",
+      "observed_tld": "org",
+      "official_domain": "usps.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "7be3c47fb148f9530e1de682",
+      "similarity": 0.8,
+      "trace": {
+        "candidate_count_after_global_cap": 236,
+        "candidate_count_before_global_cap": 236,
+        "composed_at_observed_tld": [
+          "_gen_insertion",
+          "_gen_repetition"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whaacapp.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-22T03:16:48.720000+00:00",
+      "observed_tld": "com",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "04a0ce23e6333243a30e4ebd",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whaapp.cc",
+      "label": "PHISHING",
+      "observed_at": "2023-03-30T15:13:17.676000+00:00",
+      "observed_tld": "cc",
+      "official_domain": "whatsapp.com",
+      "reason": "observed TLD '.cc' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "25e169427b0fcdaf2baed534",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whaisopp.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-11T14:06:02.922000+00:00",
+      "observed_tld": "com",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "711a7a13782956f55774a759",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whanlapp.top",
+      "label": "PHISHING",
+      "observed_at": "2023-03-11T20:34:19.890000+00:00",
+      "observed_tld": "top",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "cadba14c5c31927981ab2a2e",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whatsaapp.bond",
+      "label": "PHISHING",
+      "observed_at": "2023-04-16T15:14:05.888000+00:00",
+      "observed_tld": "bond",
+      "official_domain": "whatsapp.com",
+      "reason": "observed TLD '.bond' is outside the fixed curated TLD set",
+      "root_cause": "5_missing_bounded_tld_substitution",
+      "sample_id": "db6a5fe997e187f338723414",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [
+          "_gen_insertion",
+          "_gen_repetition"
+        ],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whatsapp4.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-24T14:42:24.802000+00:00",
+      "observed_tld": "com",
+      "official_domain": "whatsapp.com",
+      "reason": "required affix/combosquat token is absent from the bounded lexicon",
+      "root_cause": "4_missing_bounded_affix_or_combosquat_transformation",
+      "sample_id": "6afa6689418e255dd2fdcb5e",
+      "similarity": 0.8889,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whatsaqq.xyz",
+      "label": "PHISHING",
+      "observed_at": "2023-04-05T20:42:20.757000+00:00",
+      "observed_tld": "xyz",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "183869239fbcbf7e7f2ed10d",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whatuapp.icu",
+      "label": "PHISHING",
+      "observed_at": "2023-04-16T02:08:38.816000+00:00",
+      "observed_tld": "icu",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "653754df98126e7685f259ef",
+      "similarity": 0.875,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whatuiapp.top",
+      "label": "PHISHING",
+      "observed_at": "2023-03-04T12:48:07.332000+00:00",
+      "observed_tld": "top",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "c1b18d5f04cf508ba9e1ed84",
+      "similarity": 0.7778,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "whstsapp.org",
+      "label": "PHISHING",
+      "observed_at": "2023-03-23T20:35:37.590000+00:00",
+      "observed_tld": "org",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "327399f41e57cea020b0e1b3",
+      "similarity": 0.875,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    },
+    {
+      "brand_id": "whatsapp",
+      "domain": "wshatspp.com",
+      "label": "PHISHING",
+      "observed_at": "2023-03-30T03:21:08.489000+00:00",
+      "observed_tld": "com",
+      "official_domain": "whatsapp.com",
+      "reason": "required letter substitution/repetition/transposition is not in the bounded ASCII transformation set",
+      "root_cause": "3_missing_bounded_lexical_transformation",
+      "sample_id": "0fa99d959982cc22e15a68e5",
+      "similarity": 0.75,
+      "trace": {
+        "candidate_count_after_global_cap": 310,
+        "candidate_count_before_global_cap": 310,
+        "composed_at_observed_tld": [],
+        "present_after_deduplication": false,
+        "present_after_technique_cap": false,
+        "present_after_validity": false,
+        "present_in_top_2000": false,
+        "raw_technique_hits": []
+      }
+    }
+  ],
+  "root_cause_counts": {
+    "1_existing_technique_defect": 0,
+    "2_existing_cap_or_ranking_limit": 0,
+    "3_missing_bounded_lexical_transformation": 20,
+    "4_missing_bounded_affix_or_combosquat_transformation": 13,
+    "5_missing_bounded_tld_substitution": 9,
+    "6_brand_reference_or_dataset_mapping_issue": 1,
+    "7_outside_generation_scope": 0,
+    "8_ambiguous_or_unsupported": 0
+  },
+  "schema_version": "cp92b-failure-analysis-1",
+  "snapshot_sha256": "255b3fbb4d57b183a7cc9ff4c164eb6d7dd4abd6ef6188fb01fadf789a0112bb",
+  "source_id": "zenodo-8041387"
+}

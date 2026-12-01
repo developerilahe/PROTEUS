@@ -1,0 +1,119 @@
+{
+  "artifact": "die14_performance",
+  "concurrency": {
+    "committed": 4,
+    "concurrency_invariant_pass": true,
+    "denied": 4,
+    "max_in_flight": 4,
+    "provider_calls": 4,
+    "quota_consumed": 4,
+    "quota_in_flight_after": 0,
+    "receipts": [
+      {
+        "index": 0,
+        "outcome": "committed",
+        "provider_calls": 1
+      },
+      {
+        "index": 1,
+        "outcome": "committed",
+        "provider_calls": 1
+      },
+      {
+        "index": 2,
+        "outcome": "committed",
+        "provider_calls": 1
+      },
+      {
+        "index": 3,
+        "outcome": "committed",
+        "provider_calls": 1
+      },
+      {
+        "index": 4,
+        "outcome": "denied",
+        "provider_calls": 0
+      },
+      {
+        "index": 5,
+        "outcome": "denied",
+        "provider_calls": 0
+      },
+      {
+        "index": 6,
+        "outcome": "denied",
+        "provider_calls": 0
+      },
+      {
+        "index": 7,
+        "outcome": "denied",
+        "provider_calls": 0
+      }
+    ],
+    "requested": 8
+  },
+  "frozen": {
+    "bootstrap_seed": 20261130,
+    "calibration": "BLOCKED_NO_INDEPENDENT_LABELS",
+    "case_management_implemented": true,
+    "chars_per_token_estimate": 4,
+    "contract_version": "die03-contract-v2",
+    "deployment": false,
+    "evaluation_version": "die14-eval-v1",
+    "independent_threat_labels": 0,
+    "live_ai_requests": 0,
+    "max_context_tokens": 8192,
+    "metric_version": "die03-metrics-v2",
+    "neon": false,
+    "normalizer_version": "die02-normalizer-v1",
+    "partition": "synthetic-controlled-lifecycle",
+    "partition_salt": "die14-controlled-v1",
+    "provider_calls_allowed": 0,
+    "real_model_accuracy_claim": false
+  },
+  "gateways": {
+    "context_chars": {
+      "count": 16,
+      "max": 1901.0,
+      "mean": 1282.312,
+      "median": 1375.0,
+      "min": 800.0,
+      "p95": 1901.0
+    },
+    "context_estimated_tokens": {
+      "count": 16,
+      "max": 476.0,
+      "mean": 320.875,
+      "median": 344.0,
+      "min": 200.0,
+      "p95": 476.0
+    },
+    "processing_ms": {
+      "count": 16,
+      "max": 1.349,
+      "mean": 0.618,
+      "median": 0.556,
+      "min": 0.418,
+      "p95": 1.349
+    }
+  },
+  "generated_at": "2026-11-30T14:43:11.153446+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "legacy": {
+    "concurrent": {
+      "provider_calls": 6,
+      "requested": 6,
+      "succeeded": 6
+    },
+    "quota": {
+      "allowed": 6,
+      "denied": 0,
+      "invariant_pass": false,
+      "provider_calls": 6
+    }
+  },
+  "method": "deterministic in-process fixtures; no network latency is included",
+  "provider_measured_tokens": "fixture-reported only; not a real provider measurement",
+  "schema": "die14-controlled-evaluation-v1",
+  "total_wall_ms": 366.464
+}

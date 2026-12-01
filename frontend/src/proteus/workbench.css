@@ -6508,7 +6508,7 @@ button.s2-rank-row:hover {
 .wb-analytics-view {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 2147483647;
   background: #090b0e;
   overflow: hidden;
   animation: wbAnalyticsEnter 0.3s ease-out both;
@@ -6545,4 +6545,263 @@ button.s2-rank-row:hover {
   display: flex;
   justify-content: center;
   width: 100%;
+}
+
+/* Stage 2 Analytics Full-Featured Layout */
+#proteus-workbench .wb-analytics-view,
+.wb-analytics-view {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #06090e;
+  opacity: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.stage2-workspace {
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: calc(100vh - 40px);
+  color: #f1f5f9;
+  background: #06090e;
+}
+
+.stage2-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+  gap: 16px;
+  min-height: 540px;
+}
+
+.stage2-graph-zone,
+.stage2-list-zone {
+  background: #0b1019;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage2-graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #162032;
+}
+
+.stage2-graph-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.stage2-zone-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.stage2-graph-selected {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: #38bdf8;
+}
+
+.stage2-graph-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage2-mode-btn {
+  background: #111827;
+  color: #cbd5e1;
+  border: 1px solid #263244;
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.stage2-mode-btn.is-active,
+.stage2-mode-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+  background: #132338;
+}
+
+.stage2-map-return-btn {
+  border-color: #0284c7;
+  color: #7dd3fc;
+}
+
+.stage2-close-btn {
+  border-color: #334155;
+  color: #f8fafc;
+  background: #18202c;
+}
+
+.stage2-close-btn:hover {
+  border-color: #f87171;
+  color: #fecaca;
+  background: #281418;
+}
+
+.stage2-chart-canvas {
+  flex: 1;
+  min-height: 440px;
+  width: 100%;
+  background: #080c14;
+  border: 1px solid #151e2e;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.stage2-list-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 78vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.stage2-section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.stage2-section-title {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.stage2-items-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage2-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #101724;
+  border: 1px solid #1e293b;
+  font-size: 0.8rem;
+}
+
+.stage2-list-item.is-selected {
+  border-color: #38bdf8;
+  background: #132236;
+}
+
+.stage2-item-select {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+
+.stage2-item-metric {
+  font-family: 'JetBrains Mono', monospace;
+  color: #38bdf8;
+  font-size: 0.76rem;
+}
+
+.stage2-info-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.stage2-info-btn {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.stage2-info-tooltip {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 125%;
+  width: 240px;
+  z-index: 40;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  box-shadow: 0 10px 25px #000000;
+}
+
+.stage2-info-wrap:hover .stage2-info-tooltip,
+.stage2-info-btn:focus + .stage2-info-tooltip {
+  display: block;
+}
+
+.stage2-chart-tooltip {
+  background: #0b1019;
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #f8fafc;
+  font-size: 0.78rem;
+  box-shadow: 0 8px 24px #000000;
+}
+
+.stage2-tooltip-title {
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 6px;
+}
+
+.stage2-tooltip-grid {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 12px;
+}
+
+@media (max-width: 980px) {
+  .stage2-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wb-analytics-view .stage2-workspace {
+  position: relative;
+  z-index: 99999;
 }

@@ -1,0 +1,213 @@
+{
+  "artifact_id": "die13_ai_architecture_inventory",
+  "title": "DIE-13 AI architecture inventory and evidence audit",
+  "generated_on": "2026-11-30",
+  "scope": {
+    "in_scope": [
+      "AI HTTP endpoints and routing",
+      "Provider adapters and provider configuration",
+      "System prompts and operation guidance",
+      "Context builders and evidence selectors",
+      "Report and export egress surfaces",
+      "Frontend assistant and AI panel paths",
+      "CP5 request accounting, rate limits, quotas and idempotency"
+    ],
+    "out_of_scope": [
+      "Live external AI calls (none performed)",
+      "New provider activation or provider credential changes",
+      "Scoring, tier, ownership, alert-resolution, relationship or verdict mutation",
+      "Frontend, CI and other agents' implementation files"
+    ],
+    "method": "Static trace of the checked-in source plus offline controlled-fixture tests; no provider key was used and no score or persisted state was changed."
+  },
+  "active_ai_endpoints": [
+    {
+      "path": "/api/ai/explain-domain",
+      "method": "POST",
+      "source": "app.py:2485",
+      "handler": "app.ai_explain_domain",
+      "auth": "get_ai_ledger -> get_header_tenant_context (X-Organization-Id + active membership), CSRF and trusted-origin checks, role in owner/admin/member (persistence/ai_deps.py:10)",
+      "rate_limit": "AI_EXPLAIN_LIMITER (operation-scoped SharedRateLimiter, app.py:557)",
+      "accounting": "UsageLedger admit/pre_provider/finalize; operation label 'explain_domain'",
+      "evidence_input": "Caller supplies a finding blob and a scan_id lookup selector. When scan_id is present the finding is replaced from an authorized persisted scan (app.py:2507-2515); without scan_id the caller-supplied finding is used with unverified provenance.",
+      "provider_call": "core.ai_analyst.explain_domain -> _generate -> _generate_once",
+      "response": "DomainAiExplanation (answer, executive_summary, risk drivers, infrastructure notes, next steps, evidence_context)"
+    },
+    {
+      "path": "/api/ai/assistant",
+      "method": "POST",
+      "source": "app.py:2615",
+      "handler": "app.ai_assistant",
+      "auth": "Same get_ai_ledger dependency; operation label 'assistant'",
+      "rate_limit": "AI_ASSISTANT_LIMITER (app.py:562)",
+      "accounting": "UsageLedger admit/finalize",
+      "evidence_input": "Message, bounded history and route hint only; no stored evidence is attached, so the reply is general product assistance, not case-grounded intelligence.",
+      "provider_call": "core.ai_analyst.ask_assistant (json_mode=False)",
+      "response": "ProteusAssistantResponse (reply, in_scope)"
+    },
+    {
+      "path": "/api/ai/operations",
+      "method": "POST",
+      "source": "app.py:2860",
+      "handler": "app.ai_operation (DIE-13, additive)",
+      "auth": "get_ai_ledger plus explicit get_header_tenant_context dependency; ledger.operation relabelled operations:<operation> for accurate CP5 accounting",
+      "rate_limit": "AI_OPERATIONS_LIMITER (app.py:569)",
+      "accounting": "UsageLedger admit/finalize under operations:<operation>",
+      "evidence_input": "Opaque investigation_id / investigation_b_id / entity / cluster_id / alert_id selectors only (AiOperationRequest forbids extra fields). Evidence is rebuilt from tenant-scoped persistence by _die13_load_evidence (app.py:2673); no caller-supplied evidence, verdict or assessment is accepted.",
+      "provider_call": "core.ai_analyst.run_operation -> _generate -> _generate_once",
+      "response": "AiOperationResponse: advisory-only structured contract with evidence-backed claims and support ids, inferences, contradictions, missing information, limitations, next steps and server-derived assessment-policy context"
+    }
+  ],
+  "provider_adapters": [
+    {
+      "component": "core/ai_provider.py",
+      "role": "Content-free accounting metadata only: ProviderUsage.from_gemini and frozen ProviderReply dataclasses.",
+      "note": "Provider configuration and credential handling were left untouched (ai_config.py, ai_quota_config.py and provider policy files were not modified by this work)."
+    },
+    {
+      "component": "core/ai_analyst.py:640-783",
+      "role": "The sole live adapter: Gemini generateContent over stdlib urllib in a worker thread, with primary/fallback model selection, timeout budget, malformed-response detection and usage capture.",
+      "models": "PROTEUS_AI_MODEL / PROTEUS_AI_FALLBACK_MODEL (defaults gemini-4-hydrogen / gemini-3.1-flash-lite)"
+    }
+  ],
+  "prompts": [
+    {"name": "_EXPLAIN_SYSTEM", "source": "core/ai_analyst.py:540", "purpose": "Grounded single-finding explanation; data tags, refusal, evidence categories and assessment-policy rules."},
+    {"name": "_ASSISTANT_SYSTEM", "source": "core/ai_analyst.py:599", "purpose": "General product assistant; no case evidence attached."},
+    {"name": "_OPERATION_SYSTEM + _OPERATION_GUIDANCE", "source": "core/ai_analyst.py:1046", "purpose": "DIE-13 structured contract; keeps observed facts, derived associations and shadow verdicts distinct and requires support ids on claims."}
+  ],
+  "context_builders": [
+    {
+      "name": "_safe_finding_snapshot / _evidence_context",
+      "source": "core/ai_analyst.py:234-536",
+      "behaviour": "Bounded snapshot of one finding; strips caller-supplied unified_assessment (only a server-generated envelope is forwarded), derives provenance from trusted persisted scan state, labels fixtures/synthetic data, and bounds strings and arrays."
+    },
+    {
+      "name": "_safe_relationship_explanations / _external_ai_safe_finding",
+      "source": "core/ai_analyst.py:794; persistence/service.py:2142",
+      "behaviour": "Only SERVER_GENERATED relationship text and provider-permitted nodes survive the egress gate."
+    },
+    {
+      "name": "EvidenceContextBuilder",
+      "source": "core/ai_context.py",
+      "behaviour": "DIE-13 server-side builder. Accepts only opaque selectors; retrieves tenant-scoped stored evidence through an injected trusted loader; applies require_sink(EXTERNAL_AI) at construction and again in for_transmission; fails closed on unknown role/mode/section/tenant; emits distinct observed_facts / derived_associations / verdicts / unavailable sections; deterministic priority ordering, per-section and total caps, character budget and truncation disclosure; redacts screenshots, HTML, secrets and credential values; preserves evidence id, source, observed/collected timestamps, scope, outcome, provenance, uncertainty and restrictions."
+    }
+  ],
+  "reports_and_egress": [
+    {"surface": "CSV/JSON/MISP exports and takedown draft", "source": "app.py:2074-2156, core/exporters.py", "control": "DownstreamOperation.EXPORT / REPORT_GENERATION map to the export policy cell (core/providers/enforcement.py:108-123)."},
+    {"surface": "DIE-13 technical/executive report drafts", "source": "AiOperation.REPORT_DRAFT via /api/ai/operations", "control": "Advisory prose only; report_format steers audience. No state is written and no score, tier or verdict is emitted."}
+  ],
+  "frontend_assistant_paths": [
+    {"file": "frontend/src/components/DomainAiPanel.tsx", "path": "/api/ai/explain-domain", "behaviour": "Per-domain chat with in-memory answer cache; renders provider label and marks output AI-generated."},
+    {"file": "frontend/src/components/FloatingAiAssistant.tsx", "path": "/api/ai/assistant", "behaviour": "Global assistant with route hint, history and in_scope refusal rendering."},
+    {"file": "frontend/src/components/workbench/DossierPane.tsx", "behaviour": "Exposes the AI Analyst tab and 'Ask Gemini AI' entry point."},
+    {"file": "frontend/src/types/proteus-api.ts", "behaviour": "Defines the AI request/response client contract. DIE-13 endpoint types were not changed (frontend owned by another workstream)."}
+  ],
+  "cp5_accounting": {
+    "sources": [
+      "persistence/ai_deps.py:10 (authenticated ledger creation, closed auth transaction before provider I/O)",
+      "persistence/ai_usage.py (UsageLedger admit, start_attempt, finalize, idempotency and quota denial persistence)",
+      "core/ai_quota_config.py (owner-approved hard maxima; effective quotas database-owned)",
+      "core/ai_config.py (timing budget)",
+      "app.py:557-572 (independent shared rate limiters and X-RateLimit headers)"
+    ],
+    "controls": "Every AI endpoint admits through the same ledger and rate limiter; refusal paths record pre_provider(refused_input) / not_configured without a provider call; unknown provider outcome stays uncertain until maintenance reconciliation. DIE-13 adds its own operation-scoped counter and explicit operation label without altering quota rules."
+  },
+  "audit_findings": [
+    {
+      "id": "DIE13-A01",
+      "category": "caller-controlled evidence/assessment",
+      "severity": "high",
+      "evidence": "app.py:2487-2491 (explain-domain accepts a caller finding; scan_id path replaces it)",
+      "status": "mitigated_in_scope",
+      "mitigation": "DIE-13 operations accept no evidence fields; AiOperationRequest forbids extras and _die13_load_evidence is the only retrieval seam. explain-domain behaviour preserved for compatibility."
+    },
+    {
+      "id": "DIE13-A02",
+      "category": "generic prompt / no case grounding",
+      "severity": "medium",
+      "evidence": "core/ai_analyst.py:599 (_ASSISTANT_SYSTEM) and app.py:2615",
+      "status": "documented",
+      "mitigation": "The assistant remains general-purpose by design; grounded explanations and DIE-13 operations use evidence-bound prompts instead."
+    },
+    {
+      "id": "DIE13-A03",
+      "category": "duplicate provider surface",
+      "severity": "low",
+      "evidence": "core/ai_provider.py metadata dataclasses vs core/ai_analyst.py:640 transport adapter; two model constants in one module",
+      "status": "documented",
+      "mitigation": "No second provider was activated and no provider config was changed; all DIE-13 operations reuse the single existing _generate path."
+    },
+    {
+      "id": "DIE13-A04",
+      "category": "missing auth",
+      "severity": "informational",
+      "evidence": "persistence/ai_deps.py:10-17",
+      "status": "not_observed",
+      "mitigation": "Existing AI endpoints are already authenticated and role-gated through get_ai_ledger; DIE-13 adds a second explicit tenant dependency for identifier authorization."
+    },
+    {
+      "id": "DIE13-A05",
+      "category": "unsupported conclusions",
+      "severity": "high",
+      "evidence": "core/ai_analyst.py:540-595 (_EXPLAIN_SYSTEM rules 4-7)",
+      "status": "mitigated_in_scope",
+      "mitigation": "DIE-13 prompt forbids confirmed phishing/intent without direct evidence, requires support ids, quarantines unbacked claims into unsupported_claims/inferences, and forces advisory-only provenance markers server-side."
+    },
+    {
+      "id": "DIE13-A06",
+      "category": "restricted-data exposure",
+      "severity": "high",
+      "evidence": "core/providers/enforcement.py:739-823; persistence/service.py:2142-2179",
+      "status": "mitigated_in_scope",
+      "mitigation": "require_sink(EXTERNAL_AI) is applied at builder construction and again before transmission, with tenant matching, fail-closed unknown modes and license-lineage checks; screenshots, HTML, secrets and credential keys are redacted."
+    },
+    {
+      "id": "DIE13-A07",
+      "category": "unbounded context",
+      "severity": "medium",
+      "evidence": "core/ai_limits.py finding/history limits; core/ai_context.py caps",
+      "status": "mitigated_in_scope",
+      "mitigation": "Per-section item cap, total item cap and character budget with explicit truncation disclosure; historical explain-domain limits retained."
+    },
+    {
+      "id": "DIE13-A08",
+      "category": "missing response validation",
+      "severity": "high",
+      "evidence": "core/ai_analyst.py:932-965 (existing explanation only truncates parsed fields)",
+      "status": "mitigated_in_scope",
+      "mitigation": "run_operation validates the structured contract: support ids must exist in the transmitted context, unknown ids and unbacked claims are disclosed, string arrays are bounded, basis is constrained, and provenance booleans are forced server-side."
+    },
+    {
+      "id": "DIE13-A09",
+      "category": "verdict authority ambiguity",
+      "severity": "medium",
+      "evidence": "core/schemas.py:323-355 (UnifiedAssessmentEnvelope, SHADOW_EXPERIMENTAL)",
+      "status": "mitigated_in_scope",
+      "mitigation": "Verdicts are a distinct section; unified assessment is labelled shadow/uncalibrated by server-derived assessment_policy_context and never overrides the legacy authoritative tier."
+    }
+  ],
+  "die13_control_mapping": {
+    "authorized_identifiers_only": "EvidenceIdentifiers + AiOperationRequest (core/ai_context.py, core/schemas.py)",
+    "stored_evidence_sections": "_die13_load_evidence (app.py:2673) -> EvidenceContextBuilder.build (core/ai_context.py)",
+    "permission_at_construction_and_transmission": "EvidenceContextBuilder._permitted and .for_transmission",
+    "fail_closed_unknown_permissions": "ContextPermissions.valid and EvidenceContextBuilder._deny_all",
+    "deterministic_bounded_disclosed_context": "_ordered, max_items_per_section, max_total_items, max_context_chars, truncation",
+    "no_raw_or_secret_content": "_SENSITIVE_KEY_RE, _SENSITIVE_VALUE_RE, _redact and _normalize",
+    "distinct_sections": "observed_facts / derived_associations / verdicts / unavailable",
+    "seven_operations": "AiOperation enum and _OPERATION_GUIDANCE; single POST /api/ai/operations dispatcher",
+    "structured_contract": "AiOperationResponse and _validate_operation_response",
+    "advisory_only": "ai_generated=True, authoritative=False, advisory_only=True literals; no persistence writes in any operation",
+    "no_scoring_changes": "No call to scoring, assessment, ownership, monitoring or relationship mutation surfaces from the DIE-13 path"
+  },
+  "preserved_provider_configuration": [
+    "GEMINI_API_KEY requirement and configuration error behaviour unchanged",
+    "PROTEUS_AI_MODEL / PROTEUS_AI_FALLBACK_MODEL and timing env contract unchanged",
+    "core/providers policy registry, RuntimeMode and DownstreamOperation unchanged",
+    "Quota hard maxima and database-owned effective quotas unchanged"
+  ],
+  "verification": {
+    "offline_test_file": "tests/test_ai_context.py",
+    "tests": "24 passed in tests/test_ai_context.py; covers authorization, tenant isolation, permission denial, fail-closed unknowns, truncation/determinism, redaction, transmission re-check, all seven operations, unsupported-reference quarantine, injection refusal, loader wiring and endpoint conventions",
+    "regression": "AI/API unit suites passed (28 passed, 27 DB-dependent skipped); no live provider call and no state mutation"
+  }
+}

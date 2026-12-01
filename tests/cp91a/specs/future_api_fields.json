@@ -1,0 +1,20 @@
+{
+  "checkpoint": "CP9.1B",
+  "status": "proposal-only-not-in-production-contract",
+  "proposed_finding_fields": [
+    "verification_state",
+    "evidence_quality",
+    "confidence",
+    "confirmed_abuse"
+  ],
+  "implemented_by": {
+    "evidence_observations": "CP9.1C-2"
+  },
+  "proposed_scan_fields": [
+    "verification_coverage",
+    "provider_failures",
+    "unverified_candidate_count"
+  ],
+  "backward_compatibility": "Add fields only; keep every current FindingSchema and ScanResults field unchanged.",
+  "activation": "CP9.1B"
+}

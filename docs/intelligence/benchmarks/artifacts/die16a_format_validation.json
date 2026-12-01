@@ -1,0 +1,60 @@
+{
+  "artifact": "die16a_format_validation",
+  "label": "SYNTHETIC_CONTROLLED",
+  "live_ai_requests": 0,
+  "external_requests": 0,
+  "formats": {
+    "json": {
+      "bytes": 1102,
+      "media_type": "application/json",
+      "parse": "json.loads",
+      "keys_valid": true
+    },
+    "csv": {
+      "bytes": 1212,
+      "media_type": "text/csv",
+      "parse": "csv.reader",
+      "rows": 12
+    },
+    "pdf": {
+      "bytes": 2517,
+      "media_type": "application/pdf",
+      "parse": "pypdf.PdfReader",
+      "pages": 1,
+      "contains_entity": true,
+      "no_open_action": true
+    },
+    "stix": {
+      "bytes": 1172,
+      "media_type": "application/stix+json",
+      "parse": "stix2.parse",
+      "type": "bundle",
+      "object_types": [
+        "domain-name",
+        "note",
+        "observed-data"
+      ],
+      "no_indicators": true
+    }
+  },
+  "misp": {
+    "parser": "local structural schema (no MISP instance)",
+    "event_keys": [
+      "Attribute",
+      "Tag",
+      "analysis",
+      "date",
+      "distribution",
+      "info",
+      "published",
+      "threat_level_id"
+    ],
+    "attribute_types": [
+      "domain",
+      "ip-dst"
+    ],
+    "tag_count": 12,
+    "schema_valid": true,
+    "limitation": "Structure validated locally only; no MISP instance or full MISP object schema used."
+  }
+}

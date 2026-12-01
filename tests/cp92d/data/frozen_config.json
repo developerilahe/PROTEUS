@@ -1,0 +1,42 @@
+{
+  "baseline_sha": "888008b6eb70610f2a00ae5040dac5c0a8bf4158",
+  "claims": {
+    "frozen_before_comparison": true,
+    "tuned_on_cp92a_to_cp92c_cohorts_only": true
+  },
+  "family_allocation": {
+    "exp_adjacent_affix": 0.2,
+    "exp_composed_tld": 0.32,
+    "exp_letter_substitution": 0.2,
+    "exp_tld_swap": 0.12,
+    "exp_token_composition": 0.16
+  },
+  "file_hashes": {
+    "tests/cp92d/config.py": "5d358a5094e5d658e1ae5614e4ad8190399f34bd042e9ed9ad5a594db260d34d",
+    "tests/cp92d/optimization.py": "7481670f89908dfdcfe94b74b9b8da8ef21a55b750a977a4807f90fcc80b808e",
+    "tests/cp92d/taxonomy.py": "3913218d0cf570715c5ed73a7b5cf38b132bda90fcb539d0ca3c2673e3be858a"
+  },
+  "max_optimized_pool": 900,
+  "max_tld_variants_per_label": 6,
+  "ranking_strategy": "family_balanced",
+  "schema_version": "cp92d-freeze-1",
+  "tld_priority": [
+    "com",
+    "net",
+    "org",
+    "io",
+    "co",
+    "info",
+    "biz",
+    "cc",
+    "cn",
+    "fr",
+    "top",
+    "xyz",
+    "shop",
+    "live",
+    "icu",
+    "buzz"
+  ],
+  "verification_request_cap": 8
+}

@@ -1,0 +1,134 @@
+{
+  "checkpoint": "DIE-05C",
+  "artifact": "die05c_leakage_checks",
+  "created": "2026-11-29",
+  "status": "NOT_RUN — NO ELIGIBLE POPULATION",
+  "pass_asserted": false,
+  "reason": "No brand-held-out, independently labelled, lawfully usable population exists; there are no records or partitions to evaluate. No pass/fail is claimed.",
+  "scope": {
+    "records_evaluated": 0,
+    "partitions_evaluated": [],
+    "datasets_evaluated": [],
+    "evaluation_mode": "none",
+    "offline_boundary_required_when_run": true
+  },
+  "checks": [
+    {
+      "check_id": "canonical_duplicate_entities",
+      "definition": "Exact canonical_entity equality across partitions after NFC + lowercase + single trailing-dot strip + UTS#46 A-label; URL and hostname compared separately.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "evaluation/splits.py::leakage_report_v2 -> duplicate_entities_across_partitions",
+      "historical_evidence": "CP9.2A removed 2007 duplicates; CP9.2C removed 132; not a DIE-05C result."
+    },
+    {
+      "check_id": "brand_overlap",
+      "definition": "No brand_id may appear in more than one partition.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "evaluation/splits.py::leakage_report_v2 -> brands_across_partitions",
+      "historical_evidence": "30 CP9.2A brand identifiers differ from their official registrable label (square -> squareup.com); identifiers must be reconciled before grouping."
+    },
+    {
+      "check_id": "campaign_overlap",
+      "definition": "No campaign_id may span partitions; overlap is disqualifying, not merely reported.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "evaluation/splits.py::leakage_report_v2 -> campaigns_across_partitions",
+      "historical_evidence": "CP9.2B brand split (10 development / 2 evaluation brands) still had recurring templates."
+    },
+    {
+      "check_id": "connected_components",
+      "definition": "Union-find over canonical_entity, brand_id and campaign_id; any connected component spanning partitions fails even when each axis alone passes.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "evaluation/splits.py::leakage_report_v2 -> connected_groups_across_partitions",
+      "historical_evidence": "DIE-03 additive policy; exact exceptions require explicit, narrow approval."
+    },
+    {
+      "check_id": "unknown_grouping",
+      "definition": "Records lacking both brand_id and campaign_id are reported with record IDs and count; never treated as clean.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "evaluation/splits.py::leakage_report_v2 -> unknown_grouping",
+      "historical_evidence": "Reported by unit test tests/evaluation/test_splits.py:157-166."
+    },
+    {
+      "check_id": "cross_dataset_overlap",
+      "definition": "Enumerate shared canonical entities, brands and campaigns against Zenodo 8041387 and PhreshPhish v1.0.1 cohorts before any final read.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "manifest comparison against die02_frozen_manifests.json hashes",
+      "historical_evidence": "PhreshPhish broad cohort: 411 accepted -> 410 after one benign github.com overlap with CP9.2A; no positive domain overlapped CP9.2A."
+    },
+    {
+      "check_id": "observation_availability_cutoff",
+      "definition": "Every retained observation must satisfy observation_available_ts <= frozen T; cache hits retain original time; missing timestamps reject the row.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "DIE_02_EVALUATION_INTEGRITY_POLICY.md:30-48",
+      "historical_evidence": "CP9.2A cutoff 2023-07-02; PhishVN 2026 observations rejected as post-cutoff."
+    },
+    {
+      "check_id": "ground_truth_publication_timestamp",
+      "definition": "label_available_ts <= frozen T; dataset publication timestamp bounds the maximum defensible cutoff; registration and CT issuance are not abuse evidence.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "DIE_02_EVALUATION_INTEGRITY_POLICY.md:39,42-45",
+      "historical_evidence": "Zenodo 8041387 published 2023-07-02; PhreshPhish v1.0.1 published 2026-02-07; mixing a 2023 cutoff with 2024-2025 samples is prohibited."
+    },
+    {
+      "check_id": "label_source_independence",
+      "definition": "Labels must be authored before or independently of the source pull, with label_source, label_confidence, label_scope, annotator identity and adjudication rule; never derived from the acquired source, brand-string similarity or generation output.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "DIE_05C_RESUMPTION_HANDOFF.md:54; DIE_02_EVALUATION_INTEGRITY_POLICY.md:25",
+      "historical_evidence": "Same-source WHOIS/IP/TLS replay is disclosed as residual shared-source leakage; publisher target is not an ownership claim."
+    },
+    {
+      "check_id": "synthetic_separation",
+      "definition": "Synthetic fixtures, hash-derived brand DNA and demo exports are scored only as control cases and never counted as empirical observations or ground truth.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "DIE_02_EVALUATION_INTEGRITY_POLICY.md:97-106",
+      "historical_evidence": "DIE-02 ten-suite run used synthetic_records.jsonl with separate synthetic flags."
+    },
+    {
+      "check_id": "freeze_order",
+      "definition": "Protocol, eligibility rule, brand map, generator hash, TLD/token lists, partition salt and cutoff are hashed before any held-out read; post-hoc re-bucketing requires a new benchmark version.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "DIE_02_EVALUATION_INTEGRITY_POLICY.md:10-11",
+      "historical_evidence": "CP9.2C authored eligibility and brand map after dataset discovery."
+    },
+    {
+      "check_id": "heldout_access_log",
+      "definition": "Append-only log with named requester, hypothesis, approval, read-only window and record hash prefixes; out-of-hypothesis inspection quarantines the cohort.",
+      "status": "PENDING_NO_DATA",
+      "implementation": "DIE_02_EVALUATION_INTEGRITY_POLICY.md:4",
+      "historical_evidence": "Process control, not cryptographically verifiable — known limitation."
+    }
+  ],
+  "historical_provenance_not_results": {
+    "zenodo_8041387": {
+      "brands_csv_sha256": "038b324c03aff3c0003c44f88a8f41e16b549dd05bc31f79604b0266afffac61",
+      "phishing_csv_sha256": "3869a4e0ad391a27e6489285becafca0310ef68d207469ef8b1e4ed462cd23dc",
+      "not_phishing_csv_sha256": "af07ef049a1dfcce7e76dfb891ece2a166366c4c3fd1a92ac3ab86a4100e195b"
+    },
+    "phreshphish_snapshot_sha256": "54ab4d4b8e958fdb7b1e6de4af669677a3c50a59cff776cf60048d387a929d50",
+    "cp92a_historical": {
+      "eligible_positives": 44,
+      "generation_recall_at_250": 0.022727272727272728,
+      "hits_at_250": 1,
+      "classification": {"tp": 0, "fp": 0, "tn": 108, "fn": 44, "abstentions": 49},
+      "maliciousness_precision": "undefined (zero escalations)",
+      "status": "development/historical cohort, not heldout"
+    },
+    "cp92c_historical": {
+      "strict_eligible": 22,
+      "strict_brands": 1,
+      "production_strict_hits": 0,
+      "accepted_before_exclusion": 411,
+      "excluded_overlap_count": 1,
+      "evaluation_records": 410,
+      "status": "independent historical regression, not promotion heldout"
+    },
+    "artifact_inconsistency": {
+      "field": "cp92a.accepted_count",
+      "baseline_historical_reproduction_json": 7289,
+      "die03_historical_reproduction_json": 7412,
+      "status": "UNRESOLVED — must be adjudicated by owner before regression reuse",
+      "not_silently_reconciled": true
+    }
+  },
+  "unblock_condition": "Instantiate checks only after owner decisions B-01/B-06/B-07/B-08/B-09/B-10/B-13/B-14/B-15 are written, one licensed source with verified exact-use rights is available, the freeze artifact is hashed, and a brand-held-out/campaign-grouped/temporal population exists. Until then every check remains PENDING_NO_DATA."
+}

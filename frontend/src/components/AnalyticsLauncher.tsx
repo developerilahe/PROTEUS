@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BarChart3 } from 'lucide-react';
 import { Stage2AnalyticsView } from './Stage2AnalyticsView';
 import type { ScanResultsDto } from '../types/proteus-api.ts';
 
-/**
- * Builds a structurally valid empty ScanResultsDto for the current brand.
- * Contains zero fabricated IPs, ASNs, scores, clusters or geo points — only
- * empty collections and explicit "UNASSESSED" placeholders so
- * Stage2AnalyticsView renders clean empty states on every tab.
- */
 export function createEmptyScanResults(brand: string): ScanResultsDto {
   return {
     scan_id: 'empty-preview',
@@ -43,12 +38,6 @@ interface AnalyticsLauncherProps {
   className?: string;
 }
 
-/**
- * Self-contained Analytics trigger + Stage2 overlay.
- * Drop <AnalyticsLauncher brand={brandInput} results={scanResults} /> into
- * any top-bar / workbench control area. Clicking opens Stage2AnalyticsView
- * immediately — real scan data if available, clean empty DTO otherwise.
- */
 export function AnalyticsLauncher({ brand, results, className }: AnalyticsLauncherProps) {
   const [open, setOpen] = useState(false);
   const [activeResults, setActiveResults] = useState<ScanResultsDto | null>(null);
@@ -73,7 +62,6 @@ export function AnalyticsLauncher({ brand, results, className }: AnalyticsLaunch
 
   const closeAnalytics = () => setOpen(false);
 
-  // Escape closes the overlay
   useEffect(() => {
     if (!open || typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
@@ -83,7 +71,6 @@ export function AnalyticsLauncher({ brand, results, className }: AnalyticsLaunch
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // Lock body scroll while the overlay is mounted
   useEffect(() => {
     if (!open || typeof document === 'undefined') return;
     const prev = document.body.style.overflow;
@@ -92,6 +79,24 @@ export function AnalyticsLauncher({ brand, results, className }: AnalyticsLaunch
       document.body.style.overflow = prev;
     };
   }, [open]);
+
+  const overlay =
+    open && activeResults ? (
+      <div
+        className="wb-analytics-view"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Scan analytics"
+      >
+        <Stage2AnalyticsView
+          brand={activeResults.brand}
+          results={activeResults}
+          selectedDomain={selectedDomain}
+          onSelectDomain={setSelectedDomain}
+          onReturnToMap={closeAnalytics}
+        />
+      </div>
+    ) : null;
 
   return (
     <>
@@ -107,23 +112,7 @@ export function AnalyticsLauncher({ brand, results, className }: AnalyticsLaunch
         <span>Analytics</span>
       </button>
 
-      {open && activeResults && (
-        <div
-          className="wb-analytics-view"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Scan analytics"
-        >
-          <Stage2AnalyticsView
-            brand={activeResults.brand}
-            results={activeResults}
-            selectedDomain={selectedDomain}
-            onSelectDomain={setSelectedDomain}
-            onReturnToMap={closeAnalytics}
-            onExitScan={closeAnalytics}
-          />
-        </div>
-      )}
+      {overlay && (typeof document !== 'undefined' ? createPortal(overlay, document.body) : overlay)}
     </>
   );
 }

@@ -1,0 +1,52 @@
+{
+  "artifact": "die16a_connected_workflows",
+  "baseline_sha": "1a851a152ec63d70e4965c42485d195593ca7db9",
+  "note": "Core feature development frozen. Workflow validation reuses prior real-application runs whose product scope is unchanged by DIE-16A (only harness setup and tests changed). No manually assembled frontend payloads substituted for backend integration.",
+  "workflows": [
+    {
+      "id": "WF-INVESTIGATION",
+      "steps": "authenticate -> select organization -> create investigation -> collect permitted evidence -> persist -> retrieve investigation and artifacts -> inspect assessment -> download reports",
+      "status": "PASS (CONTROLLED)",
+      "evidence": [
+        "die14b_relationship_correction.json: two real controlled scans, durable observations, graph/cluster read-back, relationship explanation",
+        "die16a_format_validation.json: report formats rendered and parsed from frozen permitted evidence"
+      ],
+      "gaps": ["No live discovery; deterministic local fixtures only"]
+    },
+    {
+      "id": "WF-MONITORING",
+      "steps": "create watchlist -> configure schedule -> internal scheduler -> collect observations -> alert -> repeat unchanged -> dedup -> acknowledge -> restart and recover",
+      "status": "PASS (CONTROLLED)",
+      "evidence": ["die14b_relationship_correction.json track C: 10/10 monitoring assertions including materialize_due, job claim/fencing, quota, alert, auth inbox, ack distinct from resolve, restart recovery"],
+      "gaps": ["Automatic external monitoring remains disabled"]
+    },
+    {
+      "id": "WF-ANALYST",
+      "steps": "create case from alert -> assign -> link evidence -> comments/tasks -> advisory AI -> justified disposition -> resolve/reopen -> activity history",
+      "status": "PASS (CONTROLLED)",
+      "evidence": ["die14_browser_e2e.json; die14_closure.json; test_die14_cases.py"],
+      "gaps": ["AI advisory fixture only; no real-model quality claim"]
+    },
+    {
+      "id": "WF-AI-CONFIG",
+      "steps": "default disabled -> configure fake BYOK -> controlled AI request -> citations/accounting -> restart -> revoke -> reject execution",
+      "status": "PASS (CONTROLLED)",
+      "evidence": ["die14b_browser_e2e.json (revocation after restart)", "die14b_controlled_evaluation.json (22/22 cases)", "die16a outstanding OI-A (fail-closed denial then authorized fixture)"],
+      "gaps": ["No live provider request; managed mode not enabled"]
+    },
+    {
+      "id": "WF-SOC",
+      "steps": "configure integration -> authorize controlled delivery -> eligible event -> outbox job -> real worker -> signature/receipt -> retry -> restart -> revoke and block",
+      "status": "PASS (CONTROLLED)",
+      "evidence": ["die15_controlled_delivery.json; die15 browser E2E; tests/test_die15_database.py (worker, fencing, revocation)", "tests/test_die16a_smtp.py (constrained SMTP local receiver)"],
+      "gaps": ["No external SOC vendor ingestion verified"]
+    }
+  ],
+  "cross_cutting": {
+    "foreign_tenant_denial": "PASS (die14b_database, test_die15_routes)",
+    "permission_revocation_enforcement": "PASS (die14b_browser revocation, die15 DB revocation)",
+    "quota_behavior": "PASS (die14b_modeb, cp52/cp53)",
+    "unexpected_js_errors": "0 in controlled Firefox runs (DIE-15)",
+    "evidence_semantics_preserved": "PASS (source/verification/tier tags retained in reports and events)"
+  }
+}

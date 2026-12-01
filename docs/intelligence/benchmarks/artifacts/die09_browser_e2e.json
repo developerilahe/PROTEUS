@@ -1,0 +1,57 @@
+{
+  "api_events": [],
+  "api_summaries": {},
+  "artifact": "die09_browser_e2e",
+  "blockers": [
+    "no db_safety-verified disposable PostgreSQL"
+  ],
+  "browser": "Playwright Chromium; real FastAPI subprocess; real Vite React frontend",
+  "browser_events": [],
+  "checks": [],
+  "database_identity": null,
+  "generated_at": "2026-11-30T08:32:13.643876+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "not_run": [
+    "initial investigation",
+    "second investigation with changes",
+    "timeline",
+    "screenshot comparison",
+    "reference version",
+    "unavailable states",
+    "refresh",
+    "process-restart preservation",
+    "foreign-tenant denial",
+    "zero unexpected JS errors"
+  ],
+  "run_id": "27a790d3e958",
+  "schema_version": "die09-controlled-storage-v1",
+  "seams": {
+    "app_history_api": {
+      "available": true,
+      "reason": ""
+    },
+    "core.artifacts.storage": {
+      "available": true,
+      "reason": ""
+    },
+    "core.temporal.engine": {
+      "available": true,
+      "reason": ""
+    },
+    "frontend_history_views": {
+      "available": false,
+      "reason": "scan history exists; DIE-09 timeline/comparison view not authored"
+    },
+    "migration_0013": {
+      "available": true,
+      "reason": ""
+    },
+    "persistent.durable_store": {
+      "available": true,
+      "reason": ""
+    }
+  },
+  "status": "SKIPPED",
+  "steps": [],
+  "timings_ms": {}
+}

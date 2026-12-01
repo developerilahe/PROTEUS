@@ -1,0 +1,692 @@
+{
+  "after": {
+    "cases": [
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "UNCHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "dns_order_change",
+        "classification": "supported/comparable",
+        "comparator_kind": "dns",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "dns",
+        "evidence_fields": [
+          "A"
+        ],
+        "evidence_reasons": [
+          "dns: set comparison; order-insensitive; IP canonicalized; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "UNCHANGED"
+        ],
+        "expected_outcome": "UNCHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "dns_a"
+        ],
+        "observed_outcomes": [
+          "UNCHANGED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "ip_added",
+        "classification": "supported/comparable",
+        "comparator_kind": "dns",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "dns",
+        "evidence_fields": [
+          "A"
+        ],
+        "evidence_reasons": [
+          "dns: order-insensitive set comparison; set comparison; order-insensitive; IP canonicalized added=198.51.100.12; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "ADDED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "dns_a"
+        ],
+        "observed_outcomes": [
+          "ADDED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "UNAVAILABLE",
+        "baseline_outcome": "DISAGREE",
+        "case_id": "ip_removed",
+        "classification": "implementation defect (corrected)",
+        "comparator_kind": "dns",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "dns",
+        "evidence_fields": [
+          "A"
+        ],
+        "evidence_reasons": [
+          "dns: order-insensitive set comparison; set comparison; order-insensitive; IP canonicalized removed=198.51.100.12; plain absence is not removal evidence; authoritative negative required; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "UNAVAILABLE"
+        ],
+        "expected_outcome": "UNAVAILABLE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "baseline CHANGED implied a removal verdict from plain set absence; set-like pure removal now requires authoritative negative and yields UNAVAILABLE",
+        "observation_types": [
+          "dns_a"
+        ],
+        "observed_outcomes": [
+          "UNAVAILABLE"
+        ],
+        "required_correction": "core/temporal/change.py set-like branch; absence is not removal evidence",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "UNAVAILABLE",
+        "baseline_outcome": "AGREE",
+        "case_id": "timeout_after_success",
+        "classification": "supported/comparable",
+        "comparator_kind": "dns",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "dns",
+        "evidence_fields": [
+          "A"
+        ],
+        "evidence_reasons": [
+          "dns: observation unavailable: TIMEOUT no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "UNAVAILABLE"
+        ],
+        "expected_outcome": "UNAVAILABLE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "dns_a",
+          "dns_status"
+        ],
+        "observed_outcomes": [
+          "UNAVAILABLE",
+          "UNAVAILABLE",
+          "UNAVAILABLE",
+          "UNAVAILABLE",
+          "UNAVAILABLE",
+          "UNAVAILABLE",
+          "UNAVAILABLE",
+          "UNAVAILABLE"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": true,
+        "actual_state": "REMOVED",
+        "baseline_outcome": "AGREE",
+        "case_id": "authoritative_nxdomain",
+        "classification": "supported/comparable",
+        "comparator_kind": "dns",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "dns",
+        "evidence_fields": [
+          "A"
+        ],
+        "evidence_reasons": [
+          "dns: authoritative NXDOMAIN (NXDOMAIN); removal evidence only; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "REMOVED_AUTHORITATIVE"
+        ],
+        "expected_outcome": "REMOVED",
+        "expected_removal": true,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "dns_a",
+          "dns_status"
+        ],
+        "observed_outcomes": [
+          "REMOVED_AUTHORITATIVE",
+          "REMOVED_AUTHORITATIVE",
+          "REMOVED_AUTHORITATIVE",
+          "REMOVED_AUTHORITATIVE",
+          "REMOVED_AUTHORITATIVE",
+          "REMOVED_AUTHORITATIVE",
+          "REMOVED_AUTHORITATIVE",
+          "REMOVED_AUTHORITATIVE"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "UNAVAILABLE",
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "rdap_redaction",
+        "classification": "implementation defect (corrected)",
+        "comparator_kind": "rdap",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "rdap",
+        "evidence_fields": [
+          "registrant"
+        ],
+        "evidence_reasons": [
+          "rdap: one observation is redacted; not evidence of a registrant change; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "UNAVAILABLE"
+        ],
+        "expected_outcome": "UNAVAILABLE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "baseline MIXED because observation-level status='OBSERVED' was also parsed as the set-like RDAP status field, manufacturing INCOMPARABLE",
+        "observation_types": [
+          "registrant",
+          "registrar"
+        ],
+        "observed_outcomes": [
+          "UNCHANGED",
+          "UNAVAILABLE"
+        ],
+        "required_correction": "core/temporal/change.py _field_value ignores context-only status/permission; focus on the registrant field named by the declared expectation",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "registrar_change",
+        "classification": "implementation defect (corrected)",
+        "comparator_kind": "rdap",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "rdap",
+        "evidence_fields": [
+          "registrar"
+        ],
+        "evidence_reasons": [
+          "rdap: case-insensitive registrar name normalization; values differ; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "CHANGED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "baseline MIXED from the same spurious status-field INCOMPARABLE",
+        "observation_types": [
+          "registrar"
+        ],
+        "observed_outcomes": [
+          "CHANGED"
+        ],
+        "required_correction": "core/temporal/change.py _field_value context guard; focus on registrar",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "cert_renewal",
+        "classification": "implementation defect (corrected)",
+        "comparator_kind": "tls",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "cert",
+        "evidence_fields": [
+          "fingerprint",
+          "validity"
+        ],
+        "evidence_reasons": [
+          "tls: normalized certificate fingerprint; exact hash equality; values differ; no threat verdict; no verdict inference; no scoring inference.",
+          "tls: normalized validity window; renewal is not a verdict; values differ; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "CHANGED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "baseline MIXED because scalar not_after date was rejected by the validity normalizer",
+        "observation_types": [
+          "not_after",
+          "serial"
+        ],
+        "observed_outcomes": [
+          "CHANGED",
+          "CHANGED"
+        ],
+        "required_correction": "core/temporal/tls.py _validity accepts a scalar not_after; renewal stays CHANGED with a non-suspicious, verdict-free reason",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "cert_san_change",
+        "classification": "supported/comparable",
+        "comparator_kind": "tls",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "cert",
+        "evidence_fields": [
+          "san"
+        ],
+        "evidence_reasons": [
+          "tls: order-insensitive set comparison; order-insensitive, case-insensitive SAN set added=login.northwind-trust.example; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "CHANGED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "san"
+        ],
+        "observed_outcomes": [
+          "ADDED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "UNCHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "screenshot_identical",
+        "classification": "supported/comparable",
+        "comparator_kind": "visual",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "visual",
+        "evidence_fields": [
+          "screenshot"
+        ],
+        "evidence_reasons": [
+          "visual: exact screenshot hash equality; caller-supplied bytes only; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "UNCHANGED"
+        ],
+        "expected_outcome": "UNCHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "screenshot_sha256"
+        ],
+        "observed_outcomes": [
+          "UNCHANGED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "screenshot_modified",
+        "classification": "supported/comparable",
+        "comparator_kind": "visual",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "visual",
+        "evidence_fields": [
+          "screenshot"
+        ],
+        "evidence_reasons": [
+          "visual: exact screenshot hash equality; caller-supplied bytes only; values differ; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "CHANGED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "screenshot_sha256"
+        ],
+        "observed_outcomes": [
+          "CHANGED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "favicon_change",
+        "classification": "supported/comparable",
+        "comparator_kind": "visual",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "visual",
+        "evidence_fields": [
+          "favicon"
+        ],
+        "evidence_reasons": [
+          "visual: exact favicon hash equality; caller-supplied bytes only; values differ; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "CHANGED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "favicon_sha256"
+        ],
+        "observed_outcomes": [
+          "CHANGED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "dom_change",
+        "classification": "supported/comparable",
+        "comparator_kind": "visual",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "visual",
+        "evidence_fields": [
+          "dom_signature"
+        ],
+        "evidence_reasons": [
+          "visual: exact normalized DOM signature equality; not a graded distance; values differ; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "CHANGED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "dom_signature"
+        ],
+        "observed_outcomes": [
+          "CHANGED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "AGREE",
+        "actual_removal": false,
+        "actual_state": "CHANGED",
+        "baseline_outcome": "AGREE",
+        "case_id": "form_destination_change",
+        "classification": "supported/comparable",
+        "comparator_kind": "behavioral",
+        "compatibility_decision": "COMPATIBLE",
+        "declared_kind": "behavioral",
+        "evidence_fields": [
+          "external_destinations"
+        ],
+        "evidence_reasons": [
+          "behavioral: order-insensitive set comparison; static signals only; order-insensitive host set added=odd-northwind.example; removed=northwind-trust.example; no threat verdict; no verdict inference; no scoring inference."
+        ],
+        "expected_engine_outcomes": [
+          "CHANGED"
+        ],
+        "expected_outcome": "CHANGED",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "",
+        "observation_types": [
+          "form_destination"
+        ],
+        "observed_outcomes": [
+          "CHANGED"
+        ],
+        "required_correction": "none",
+        "scope": "IN_SCOPE"
+      },
+      {
+        "actual_outcome": "UNSUPPORTED",
+        "actual_removal": null,
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "reference_version_change",
+        "classification": "unsupported comparator",
+        "comparator_kind": null,
+        "compatibility_decision": "UNSUPPORTED",
+        "declared_kind": "reference",
+        "expected_engine_outcomes": [
+          "INCOMPARABLE"
+        ],
+        "expected_outcome": "INCOMPARABLE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "differing reference versions are INCOMPARABLE under the visual comparator (regression test in tests/test_die09c_temporal.py); kind 'reference' is outside the approved comparator set, so no change result is fabricated here",
+        "observation_types": [
+          "reference_version"
+        ],
+        "observed_outcomes": [],
+        "required_correction": "record as unsupported; do not fabricate a change result",
+        "scope": "OUT_OF_SCOPE"
+      },
+      {
+        "actual_outcome": "UNSUPPORTED",
+        "actual_removal": null,
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "provider_outage",
+        "classification": "unsupported comparator",
+        "comparator_kind": null,
+        "compatibility_decision": "UNSUPPORTED",
+        "declared_kind": "provider",
+        "expected_engine_outcomes": [
+          "UNAVAILABLE"
+        ],
+        "expected_outcome": "UNAVAILABLE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "outage is unavailable, not removal; kind 'provider' is outside the approved comparator set, so no change result is fabricated here",
+        "observation_types": [
+          "provider_status"
+        ],
+        "observed_outcomes": [],
+        "required_correction": "record as unsupported; do not fabricate a change result",
+        "scope": "OUT_OF_SCOPE"
+      },
+      {
+        "actual_outcome": "UNSUPPORTED",
+        "actual_removal": null,
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "permission_change",
+        "classification": "unsupported comparator",
+        "comparator_kind": null,
+        "compatibility_decision": "UNSUPPORTED",
+        "declared_kind": "access",
+        "expected_engine_outcomes": [
+          "UNAVAILABLE"
+        ],
+        "expected_outcome": "UNAVAILABLE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "revoked permission is unavailable, not removal; kind 'access' is outside the approved comparator set, so no change result is fabricated here",
+        "observation_types": [
+          "permission"
+        ],
+        "observed_outcomes": [],
+        "required_correction": "record as unsupported; do not fabricate a change result",
+        "scope": "OUT_OF_SCOPE"
+      },
+      {
+        "actual_outcome": "UNSUPPORTED",
+        "actual_removal": null,
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "missing_artifact",
+        "classification": "unsupported comparator",
+        "comparator_kind": null,
+        "compatibility_decision": "UNSUPPORTED",
+        "declared_kind": "artifact",
+        "expected_engine_outcomes": [
+          "UNAVAILABLE"
+        ],
+        "expected_outcome": "UNAVAILABLE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "missing evidence is unavailable, not removal; kind 'artifact' is outside the approved comparator set, so no change result is fabricated here",
+        "observation_types": [
+          "artifact_state"
+        ],
+        "observed_outcomes": [],
+        "required_correction": "record as unsupported; do not fabricate a change result",
+        "scope": "OUT_OF_SCOPE"
+      },
+      {
+        "actual_outcome": "UNSUPPORTED",
+        "actual_removal": null,
+        "baseline_outcome": "NOT_COMPARABLE",
+        "case_id": "expired_artifact",
+        "classification": "unsupported comparator",
+        "comparator_kind": null,
+        "compatibility_decision": "UNSUPPORTED",
+        "declared_kind": "artifact",
+        "expected_engine_outcomes": [
+          "STALE"
+        ],
+        "expected_outcome": "STALE",
+        "expected_removal": false,
+        "failure_or_disagreement_reason": "expired evidence is stale, not removal; kind 'artifact' is outside the approved comparator set, so no change result is fabricated here",
+        "observation_types": [
+          "artifact_state"
+        ],
+        "observed_outcomes": [],
+        "required_correction": "record as unsupported; do not fabricate a change result",
+        "scope": "OUT_OF_SCOPE"
+      }
+    ],
+    "counts": {
+      "agree": 14,
+      "disagree": 0,
+      "not_comparable": 0,
+      "total": 19,
+      "unsupported": 5
+    },
+    "denominators": {
+      "comparison_denominator": 14,
+      "declared_cases": 19,
+      "executed_in_scope_cases": 14,
+      "outcome_denominator": 19,
+      "unsupported_out_of_scope_cases": 5
+    },
+    "unexplained_disagreements": []
+  },
+  "artifact": "die09c_temporal_benchmark",
+  "before": {
+    "artifact": "docs/intelligence/benchmarks/artifacts/die09_temporal_comparison.json",
+    "case_count": 19,
+    "comparable_case_count": 14,
+    "counts": {
+      "agree": 10,
+      "comparison_denominator": 11,
+      "disagree": 1,
+      "not_comparable": 8
+    },
+    "per_case": {
+      "authoritative_nxdomain": "AGREE",
+      "cert_renewal": "NOT_COMPARABLE",
+      "cert_san_change": "AGREE",
+      "dns_order_change": "AGREE",
+      "dom_change": "AGREE",
+      "expired_artifact": "NOT_COMPARABLE",
+      "favicon_change": "AGREE",
+      "form_destination_change": "AGREE",
+      "ip_added": "AGREE",
+      "ip_removed": "DISAGREE",
+      "missing_artifact": "NOT_COMPARABLE",
+      "permission_change": "NOT_COMPARABLE",
+      "provider_outage": "NOT_COMPARABLE",
+      "rdap_redaction": "NOT_COMPARABLE",
+      "reference_version_change": "NOT_COMPARABLE",
+      "registrar_change": "NOT_COMPARABLE",
+      "screenshot_identical": "AGREE",
+      "screenshot_modified": "AGREE",
+      "timeout_after_success": "AGREE"
+    },
+    "preserved": true
+  },
+  "config_hash": "3651f3f34e4d52847186883f39dfe14963b649fb66ef53c10818ce60f1790772",
+  "execution_sha256": "ca151f99a4546adeef7c07b43bfb4d31c2c8443cf6e203d2f0ff9207023f3355",
+  "frozen_artifact_sha256": "7e67a84514f8d3b44d04c04e7d5ebe05b8fcf8eb629c4e147bc34992252e9803",
+  "harness_sha256": "2cc057d320a2153bcf33b9753d02b2994cf0cac08dcd75564803dde91c8960ce",
+  "implementation_sha256": "317f8f83a254803b4f526ee8a593c73235863ad776280e92f7d05fe3e02d4c4e",
+  "label": "SYNTHETIC_CONTROLLED",
+  "reported_claims_reconciled": [
+    {
+      "claim": "19 declared cases / 10 AGREE + 3 DISAGREE + 6 NOT_COMPARABLE",
+      "finding": "19 declared is correct; the frozen artifact records 10 AGREE + 1 DISAGREE + 8 NOT_COMPARABLE. The three extra 'DISAGREE' entries are the MIXED field-level cases rdap_redaction, registrar_change and cert_renewal, which are NOT_COMPARABLE in the frozen artifact; no verdict was invented.",
+      "resolution": "reconciled to 14 AGREE / 0 DISAGREE / 0 NOT_COMPARABLE / 5 UNSUPPORTED",
+      "source": "DIE-09 task discrepancy summary"
+    },
+    {
+      "claim": "12 comparable cases executed",
+      "finding": "the frozen artifact records comparable_case_count=14 (engine invoked and status OK); 12 is 19 minus the incorrectly claimed 7 unavailable cases.",
+      "resolution": "14 in-scope cases executed; 5 out-of-scope cases unsupported",
+      "source": "docs/validation/DIE_09_IMPLEMENTATION_REPORT.md \u00a74"
+    },
+    {
+      "claim": "7 cases lack comparator kind (cert, reference, provider, access, artifact)",
+      "finding": "only 5 kinds are undeclared (reference, provider, access, artifact x2). The frozen harness already translates cert to the approved tls comparator; both cert cases were executed and returned MIXED outcomes.",
+      "resolution": "cert cases corrected under tls semantics; 5 genuinely unsupported cases recorded as UNSUPPORTED",
+      "source": "docs/validation/DIE_09_IMPLEMENTATION_REPORT.md \u00a74 and \u00a75.1"
+    },
+    {
+      "claim": "3 disagreements unexplained",
+      "finding": "ip_removed is a declared DISAGREE with an explicit cause (plain absence is not removal evidence). The three MIXED cases are NOT_COMPARABLE, not DISAGREE; each has an identified root cause.",
+      "resolution": "all three implementation defects corrected with regression tests; zero unexplained disagreements remain",
+      "source": "DIE-09 task discrepancy summary"
+    },
+    {
+      "claim": "reference-version comparable cases 3/5",
+      "finding": "this denominator belongs to the separate reference-version artifact, not to the 19-case temporal comparison; it is reported, not merged into the temporal denominator.",
+      "resolution": "out-of-scope denominator; unchanged, not reconciled in this artifact",
+      "source": "docs/validation/DIE_09_IMPLEMENTATION_REPORT.md \u00a74 (die09_reference_versions.json)"
+    }
+  ],
+  "schema_version": "die09c-temporal-reconciliation-v1",
+  "scope_note": "No network, provider call, scoring change or artifact rewrite. Unsupported observation kinds are recorded, never scored.",
+  "semantic_invariants": [
+    {
+      "evidence": "dns_order_change AGREE/UNCHANGED",
+      "invariant": "DNS order-insensitive"
+    },
+    {
+      "evidence": "timeout_after_success AGREE/UNAVAILABLE; provider_outage UNSUPPORTED with note",
+      "invariant": "timeout/outage/policy denial not REMOVED"
+    },
+    {
+      "evidence": "rdap_redaction AGREE/UNAVAILABLE on registrant",
+      "invariant": "RDAP redaction not registrant change"
+    },
+    {
+      "evidence": "cert_renewal AGREE/CHANGED with verdict-free reason; regression test asserts no maliciousness/score wording",
+      "invariant": "certificate renewal not suspicious"
+    },
+    {
+      "evidence": "regression test test_tls_ct_and_live_are_incomparable in tests/test_die09c_temporal.py",
+      "invariant": "CT vs live TLS incomparable"
+    },
+    {
+      "evidence": "regression test test_reference_version_mismatch_is_incomparable; reference_version_change case is UNSUPPORTED, not scored",
+      "invariant": "different reference versions incomparable"
+    },
+    {
+      "evidence": "missing_artifact and expired_artifact UNSUPPORTED with explicit notes; no UNAVAILABLE/STALE case is counted as a clean pass",
+      "invariant": "missing evidence not safety"
+    }
+  ],
+  "status": "RECONCILED"
+}

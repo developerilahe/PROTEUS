@@ -1,0 +1,176 @@
+{
+  "checkpoint": "DIE-05C",
+  "artifact": "die05c_label_partitions",
+  "created": "2026-11-29",
+  "status": "BLOCKED / NOT ESTABLISHED — no eligible population",
+  "principles": [
+    "Brand relationship, authorization and security verdict are independent dimensions; none is derived from another.",
+    "No brand counts or label totals are asserted; null means unmeasured, not zero.",
+    "Historical cohorts are regression provenance, never final held-out evidence.",
+    "Synthetic fixtures and hash-derived values are control-flow tests only, never empirical ground truth."
+  ],
+  "label_dimensions": {
+    "brand_relationship": {
+      "field": "brand_association",
+      "vocabulary": ["ASSOCIATED", "NOT_ASSOCIATED", "AMBIGUOUS", "UNKNOWN"],
+      "scope_field": "label_scope",
+      "allowed_scopes": ["url", "hostname", "registrable_domain", "brand", "unknown"],
+      "authority": "frozen brand-reference map only (primary domain, aliases, scripts, known exclusions)",
+      "rules": [
+        "Never treat ASSOCIATED as maliciousness, ownership or investigation authorization.",
+        "Never promote a URL-level label to registrable-domain scope.",
+        "Reserved sibling TLDs and private-PSL hosted tenants are AMBIGUOUS, not ownership evidence.",
+        "UTS#46 A-label + NFC + lowercase + single trailing-dot canonicalisation required."
+      ],
+      "contract_reference": "evaluation/contracts.py:29-31,45",
+      "freeze_state": "NOT_FROZEN_PENDING_OWNER_B06_B10"
+    },
+    "authorization": {
+      "field": "ownership_state",
+      "vocabulary": ["VERIFIED_OWNED", "VERIFIED_AUTHORIZED", "VERIFIED_NOT_OWNED", "UNKNOWN", "CONFLICTED"],
+      "authority": "owner-signed authoritative inventory or HMAC-TXT verification only",
+      "rules": [
+        "Absence from inventory is not VERIFIED_NOT_OWNED.",
+        "DNS control, CT issuance and publisher target tokens are not ownership.",
+        "Conflicting claims are CONFLICTED; expired/revoked/unknown are ABSTAIN.",
+        "Safety mapping: VERIFIED_OWNED/AUTHORIZED -> PROTECTED; UNKNOWN/CONFLICTED/expired/revoked -> ABSTAIN; independently evidenced compromise -> ESCALATE, never suppressed."
+      ],
+      "contract_reference": "evaluation/contracts.py:36-39; DIE_05C_RESUMPTION_HANDOFF.md:57",
+      "freeze_state": "NOT_FROZEN_PENDING_OWNER_B08"
+    },
+    "security_verdict": {
+      "fields": ["threat_labels", "observation_status", "label_source", "label_confidence", "label_available_ts"],
+      "vocabulary": {
+        "confirmed_malicious": ["PHISHING", "BRAND_IMPERSONATION", "MALWARE", "OTHER_ABUSE"],
+        "benign": ["BENIGN"],
+        "suspicious": ["SUSPICIOUS_UNCONFIRMED"],
+        "unknown": ["UNKNOWN"]
+      },
+      "rules": [
+        "Confirmed malicious requires an independent publisher/analyst source with label_source, label_confidence, label_scope and label_available_ts.",
+        "Benign requires affirmative negative evidence; no-match, absence from a feed, NOT_ATTEMPTED, UNAVAILABLE, FAILED, cache hit and staleness are never benign.",
+        "SUSPICIOUS_UNCONFIRMED is excluded from all positive denominators.",
+        "Precision is undefined at zero escalations (value=None, undefined_reason=zero_denominator), never 0%.",
+        "Observation status is provenance, not a verdict; GENERATED_ONLY never satisfies the evidence gate."
+      ],
+      "contract_reference": "evaluation/contracts.py:32-35,40-43,103-112; DIE_02_BENCHMARK_SPECIFICATION.md:73-89",
+      "freeze_state": "NOT_FROZEN_PENDING_OWNER_B07"
+    }
+  },
+  "annotation_protocol": {
+    "frozen": false,
+    "freeze_order": [
+      "protocol",
+      "eligibility threshold and similarity rule",
+      "brand-reference map",
+      "generator hash",
+      "TLD/token dictionaries",
+      "partition salt",
+      "observation cutoff",
+      "hash of freeze artifact"
+    ],
+    "freeze_order_rule": "No held-out record may be read until the freeze artifact is hashed. CP9.2C is the violation precedent.",
+    "reviewers": {
+      "count_per_entity": 2,
+      "blinding": [
+        "canonical entity plus frozen evidence bundle only",
+        "withhold dataset verdict",
+        "withhold publisher target",
+        "withhold generator output",
+        "withhold brand-map decision",
+        "withhold source identity",
+        "withhold campaign id",
+        "withhold partition"
+      ],
+      "identity": "named individuals, individual accounts, signed per-batch annotation sheets"
+    },
+    "adjudication": {
+      "third_reviewer": true,
+      "unresolved_default": "UNKNOWN / ABSTAIN",
+      "forbidden_defaults": ["forced positive", "forced negative"],
+      "record": ["rule_id", "reason_code", "timestamp"]
+    },
+    "ambiguity_handling": {
+      "classes": [
+        "shared_hosting_subdomain",
+        "parked_domain",
+        "private_psl_hosted_tenant",
+        "reserved_sibling_tld",
+        "homoglyph_idn_confusable"
+      ],
+      "treatment": "AMBIGUOUS or UNKNOWN, or a named control class; excluded from positive denominators but reported in counts",
+      "confidence_tiers": "must be published with independently measured noise estimate; PhishVN 12.1% positive noise is a cautionary precedent",
+      "synthetic_exclusion": "synthetic fixtures, hash-derived brand DNA and demo exports never enter empirical label totals"
+    },
+    "heldout_access_log": {
+      "required": true,
+      "fields": ["request_id", "date", "named_requester", "hypothesis", "suite_id", "dataset_id", "partition", "cutoff", "approval", "read_only_window", "record_hash_prefixes", "result", "contamination_decision"],
+      "rule": "one access per stated hypothesis; out-of-hypothesis inspection quarantines the cohort"
+    },
+    "reference": "DIE_02_EVALUATION_INTEGRITY_POLICY.md:10,52-65,97-106"
+  },
+  "splits": {
+    "status": "NOT_INSTANTIATED_NO_POPULATION",
+    "planned_definitions": {
+      "group_level_assignment": {
+        "method": "SHA256(salt|group_id) first 8 bytes big-endian mod 100; buckets development <60, validation <80, else heldout",
+        "planned_salt": "die05c-v1",
+        "salt_state": "UNFROZEN — must be hashed into freeze artifact before first pull",
+        "shares": [60, 20, 20],
+        "default_group_field": "brand_id",
+        "campaign_mode_group_field": "campaign_id",
+        "missing_group_fallback": "unknown-brand (reported, never silently accepted)",
+        "reference": "evaluation/splits.py:11-43"
+      },
+      "brand_heldout": {
+        "minimum_independent_brands": 30,
+        "brand_source": "owner-supplied, absent from CP9.2A/B/C brand lists",
+        "reporting": "macro and micro averages both reported for unequal groups",
+        "rationale": "one-brand and 12-brand cohorts yield degenerate brand-clustered intervals"
+      },
+      "temporal": {
+        "minimum_windows": 2,
+        "minimum_separation_months": 6,
+        "cutoff_rule": "observation_available_ts <= T and label_available_ts <= T",
+        "cache_rule": "cache hits retain original observation time",
+        "missing_timestamp_rule": "reject row, never default to before cutoff",
+        "non_evidence": ["registration time", "CT logged_at", "CT not_before", "checked_at", "collected_at"],
+        "publication_bound": "dataset publication timestamp bounds the maximum defensible cutoff",
+        "reference": "DIE_02_EVALUATION_INTEGRITY_POLICY.md:30-48"
+      },
+      "campaign_grouped": {
+        "mode": "campaign",
+        "rule": "no campaign_id spans partitions",
+        "connected_component_enforcement": true,
+        "unknown_grouping": "reported, never treated as clean",
+        "reference": "evaluation/splits.py:84-185"
+      },
+      "canonical_dedup": {
+        "steps": ["NFC", "lowercase", "strip one trailing root dot", "UTS#46 A-label", "registrable domain (eTLD+1) where registrant-level"],
+        "private_suffix_rule": "private suffixes such as github.io are not registrant identity without an explicit rule",
+        "url_hostname_scope": "compare raw URL and hostname separately; no scope promotion"
+      },
+      "cross_dataset_overlap": {
+        "compare_against": ["zenodo-8041387", "phreshphish-v1.0.1"],
+        "axes": ["canonical_entity", "brand_id", "campaign_id", "label_source"],
+        "precedent": "one benign github.com overlap excluded: 411 accepted -> 410 evaluation records",
+        "post_result_exclusion": "requires new manifest version and documented reason code"
+      },
+      "development_final_separation": {
+        "development_cohorts": ["CP9.2A", "CP9.2B", "CP9.2C"],
+        "rule": "development/historical cohorts are never final held-out evidence; final heldout read once per logged hypothesis; no tuning after that read"
+      }
+    },
+    "assignments": {},
+    "brand_counts": null,
+    "label_totals": null,
+    "note": "planned_definitions are a specification only; assignments and totals are empty/null because no eligible population exists."
+  },
+  "blocking_requirements": [
+    "Owner-signed brand population and authoritative authorization inventory (B-06, B-08).",
+    "Independent labelling party with frozen confidence tiers and adjudication rules (B-07).",
+    "Written exact-use, derived-data, redistribution and AI/ML rights for one licensed source (B-01/B-14).",
+    "Frozen artifacts hashed before first pull (B-10).",
+    "Approved negative sampling, retention, security boundary and two-stage Go/No-Go (B-09, B-11, B-12, B-13, B-15)."
+  ]
+}

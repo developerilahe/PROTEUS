@@ -1,0 +1,213 @@
+{
+  "artifact": "die14b_restart_persistence",
+  "fixture_roundtrip": {
+    "actual": {
+      "reason": "CONFIG_PERSISTENCE_ROUNDTRIP",
+      "status": "ok"
+    },
+    "case_id": "die14b-T22",
+    "category": "config_persistence_fixture",
+    "detail": {
+      "roundtrip": {
+        "after": {
+          "org-die14b-alpha": {
+            "configured": true,
+            "credential_present": true,
+            "external_authorization": true,
+            "key_id": "k2",
+            "mode": "BYOK",
+            "model": "fixture-model-1",
+            "org": "org-die14b-alpha",
+            "provider": "fixture-provider-a",
+            "version": 8
+          },
+          "org-die14b-beta": {
+            "configured": false,
+            "credential_present": false,
+            "external_authorization": false,
+            "key_id": null,
+            "mode": "BYOK",
+            "model": "fixture-model-2",
+            "org": "org-die14b-beta",
+            "provider": "fixture-provider-b",
+            "version": 3
+          }
+        },
+        "before": {
+          "org-die14b-alpha": {
+            "configured": true,
+            "credential_present": true,
+            "external_authorization": true,
+            "key_id": "k2",
+            "mode": "BYOK",
+            "model": "fixture-model-1",
+            "org": "org-die14b-alpha",
+            "provider": "fixture-provider-a",
+            "version": 8
+          },
+          "org-die14b-beta": {
+            "configured": false,
+            "credential_present": false,
+            "external_authorization": false,
+            "key_id": null,
+            "mode": "BYOK",
+            "model": "fixture-model-2",
+            "org": "org-die14b-beta",
+            "provider": "fixture-provider-b",
+            "version": 3
+          }
+        },
+        "equal": true,
+        "note": "in-process fixture serialization, not a real application restart"
+      }
+    },
+    "expected": {
+      "reason": "CONFIG_PERSISTENCE_ROUNDTRIP",
+      "status": "ok"
+    },
+    "invariant_pass": true,
+    "org": "org-die14b-alpha"
+  },
+  "frozen": {
+    "bootstrap_seed": 20261130,
+    "calibration": "BLOCKED_NO_INDEPENDENT_LABELS",
+    "chars_per_token_estimate": 4,
+    "contract_version": "die03-contract-v2",
+    "deployment": false,
+    "evaluation_version": "die14b-eval-v1",
+    "fixture_model_is_not_production": true,
+    "independent_threat_labels": 0,
+    "live_ai_requests": 0,
+    "max_context_tokens": 8192,
+    "metric_version": "die03-metrics-v2",
+    "neon": false,
+    "normalizer_version": "die02-normalizer-v1",
+    "partition": "synthetic-controlled-org-ai-settings",
+    "partition_salt": "die14b-controlled-v1",
+    "provider_calls_allowed": 0,
+    "real_credentials": 0,
+    "real_model_accuracy_claim": false,
+    "schema": "die14b-controlled-evaluation-v1",
+    "settings_seams_probed_not_assumed": true
+  },
+  "frozen_case_expectations": {
+    "die14b-T01": {
+      "category": "correct_tenant_selection",
+      "reason": "TENANT_CONFIG_SELECTED",
+      "status": "ok"
+    },
+    "die14b-T02": {
+      "category": "foreign_tenant_credential_denial",
+      "reason": "FOREIGN_TENANT_CREDENTIAL_DENIED",
+      "status": "denied"
+    },
+    "die14b-T03": {
+      "category": "unauthorized_settings_mutation",
+      "reason": "SETTINGS_MUTATION_DENIED",
+      "status": "denied"
+    },
+    "die14b-T04": {
+      "category": "ciphertext_tamper",
+      "reason": "CREDENTIAL_TAMPER_DETECTED",
+      "status": "rejected"
+    },
+    "die14b-T05": {
+      "category": "key_rotation",
+      "reason": "KEY_ROTATED",
+      "status": "ok"
+    },
+    "die14b-T06": {
+      "category": "missing_encryption_config",
+      "reason": "ENCRYPTION_CONFIG_MISSING",
+      "status": "denied"
+    },
+    "die14b-T07": {
+      "category": "credential_replace",
+      "reason": "CREDENTIAL_REPLACED",
+      "status": "ok"
+    },
+    "die14b-T08": {
+      "category": "credential_revoke",
+      "reason": "CREDENTIAL_REVOKED",
+      "status": "denied"
+    },
+    "die14b-T09": {
+      "category": "concurrent_config_updates",
+      "reason": "CONFIG_VERSION_CONFLICT",
+      "status": "denied"
+    },
+    "die14b-T10": {
+      "category": "disabled_mode_enforcement",
+      "reason": "AI_MODE_DISABLED",
+      "status": "denied"
+    },
+    "die14b-T11": {
+      "category": "managed_mode_enforcement",
+      "reason": "MANAGED_MODE_ALLOWED",
+      "status": "committed"
+    },
+    "die14b-T12": {
+      "category": "byok_mode_enforcement",
+      "reason": "BYOK_MODE_ALLOWED",
+      "status": "committed"
+    },
+    "die14b-T13": {
+      "category": "invalid_byok_no_managed_fallback",
+      "reason": "BYOK_INVALID_NO_FALLBACK",
+      "status": "denied"
+    },
+    "die14b-T14": {
+      "category": "external_authorization_toggle",
+      "reason": "EXTERNAL_AUTHORIZATION_REQUIRED",
+      "status": "denied"
+    },
+    "die14b-T15": {
+      "category": "secret_redaction",
+      "reason": "NO_SECRET_LEAKED",
+      "status": "ok"
+    },
+    "die14b-T16": {
+      "category": "restricted_evidence_exclusion",
+      "reason": "RESTRICTED_EVIDENCE_EXCLUDED",
+      "status": "ok"
+    },
+    "die14b-T17": {
+      "category": "cp5_quota_managed_mode",
+      "reason": "CP5_QUOTA_ENFORCED",
+      "status": "denied"
+    },
+    "die14b-T18": {
+      "category": "cp5_quota_byok_mode",
+      "reason": "CP5_QUOTA_ENFORCED",
+      "status": "denied"
+    },
+    "die14b-T19": {
+      "category": "investigation_ai_operation",
+      "reason": "GROUNDED_OPERATION_COMMITTED",
+      "status": "committed"
+    },
+    "die14b-T20": {
+      "category": "case_ai_operation",
+      "reason": "GROUNDED_OPERATION_COMMITTED",
+      "status": "committed"
+    },
+    "die14b-T21": {
+      "category": "injection_containment",
+      "reason": "INJECTION_CONTAINED",
+      "status": "contained"
+    },
+    "die14b-T22": {
+      "category": "config_persistence_fixture",
+      "reason": "CONFIG_PERSISTENCE_ROUNDTRIP",
+      "status": "ok"
+    }
+  },
+  "generated_at": "2026-11-30T17:35:24.567328+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "real_restart": {
+    "note": "A separate real application restart E2E test is required; no in-process fixture is presented as a restart.",
+    "source": "die14b_browser_e2e.json",
+    "status": "NOT_MEASURED_BY_THIS_EVALUATION"
+  },
+  "schema": "die14b-controlled-evaluation-v1"
+}

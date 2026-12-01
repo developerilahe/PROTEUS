@@ -1,0 +1,107 @@
+{
+  "artifact": "die08_followup_corrections",
+  "schema_version": "die08-followup-corrections-v1",
+  "status": "RECORDED",
+  "generated_at": "2026-11-29",
+  "label": "SYNTHETIC_CONTROLLED",
+  "scope": {
+    "purpose": "Bounded DIE-08 evidence/metadata corrections carried into DIE-09.",
+    "authority": "This artifact corrects misleading evidence interpretation only. It changes no source code, configuration, provider activation, egress control, scoring weight, visual flag, OCR status or research status.",
+    "baseline_artifacts": [
+      "docs/intelligence/benchmarks/artifacts/die08_browser_e2e.json (authoritative PASSED run 8d71b29c10444417 at git HEAD bbdfd3c1011ab451c18967e01939c8db3ed9e5d9; a later working-tree SKIPPED copy with zero counters is not historical evidence)",
+      "docs/intelligence/benchmarks/artifacts/die08_algorithm_results.json",
+      "docs/intelligence/benchmarks/artifacts/die08_fixture_manifest.json",
+      "docs/intelligence/benchmarks/artifacts/die08_performance.json"
+    ]
+  },
+  "findings": [
+    {
+      "id": "DIE08-FUP-01",
+      "title": "Logo/favicon results were direct seams over prepared fixture files, not browser extraction",
+      "verified": {
+        "analyzer_behavior": "core/visual/analyzer.py:325-337 returns logo UNAVAILABLE ('No logo crop was supplied; object detection is not performed') and favicon UNAVAILABLE ('Favicon bytes were not supplied; remote asset fetches are disabled') in every call; no logo-crop detector or favicon fetch exists in the analyzer.",
+        "benchmark_disclosure": "die08_algorithm_results.json:200-204 lists 'logo crop/object detection unavailable ... direct dhash seam measured separately', 'favicon remote fetch disabled ... direct SHA-256 seam measured separately'; per-case notes at :944-959 state the same for every case.",
+        "prepared_inputs": "die08_fixture_manifest.json records dedicated logo/favicon files and SHA-256 values for each fixture (e.g. ref_northwind_login logo 1813 bytes sha256=a841f76f... and favicon 379 bytes sha256=2224513b...).",
+        "e2e_observation": "At git HEAD bbdfd3c1, die08_browser_e2e.json:31 screenshots_written=0; :138-152 favicon/logo/dom/structural/ocr/screenshot_hash all UNAVAILABLE; :109 reason='computed from caller-supplied inputs'.",
+        "reported_metrics": "die08_algorithm_results.json:60-85 reports favicon_match and logo_match precision 1.0 / recall 1.0 over 32 available cases, but the method_counters at :169-179 also record 11 UNAVAILABLE per method."
+      },
+      "correction": "Those metrics are controlled measurements of two direct seams (dhash over supplied logo bytes, SHA-256 over supplied favicon bytes). They are not evidence that a browser extracted a logo/favicon, not a field detection result, and not a production analyzer capability. Keep both methods explicitly UNAVAILABLE in the production analyzer and keep OCR UNAVAILABLE.",
+      "unverified": [
+        "No browser-side logo crop or favicon extraction pipeline was exercised by DIE-08.",
+        "No real-site logo/favicon bytes were observed."
+      ]
+    },
+    {
+      "id": "DIE08-FUP-02",
+      "title": "Visual observation lineage is caller-supplied fixture data, not a browser screenshot",
+      "verified": {
+        "analyzer_declaration": "core/visual/analyzer.py:477 sets screenshot_source='caller-supplied bytes; no filesystem path or remote fetch'; :454-466 records reference lineage from the registered profile's source/permission.",
+        "reference_registration": "tests/test_die08_browser_e2e.py:605-614 registers ReferenceProfile(version='controlled-1', source='SYNTHETIC_CONTROLLED local fixture', permission='benchmark-only', official_domains=('acmecorp.example',)).",
+        "persisted_lineage": "At git HEAD bbdfd3c1, die08_browser_e2e.json:106-159 visual status OBSERVED with reason 'computed from caller-supplied inputs', reference die08-e2e/acmecorp.example version controlled-1, ocr_status 'UNAVAILABLE (Screenshot not supplied)' and all image-dependent metrics UNAVAILABLE.",
+        "behavioral_source": "die08_browser_e2e.json:161-172 behavioral status AVAILABLE from 'website inspection observations' supplied through the controlled inspection seam (tests/test_die08_browser_e2e.py:585-590), not from visual metrics."
+      },
+      "correction": "Describe visual evidence lineage as: caller-supplied fixture HTML/reference metadata plus controlled inspection facts; no screenshot bytes were captured or persisted. Do not describe the E2E visual panel as browser-derived visual evidence. Structural research status and visual flags are unchanged.",
+      "unverified": [
+        "No screenshot persistence, replica behaviour or cross-restart visual observation was tested."
+      ]
+    },
+    {
+      "id": "DIE08-FUP-03",
+      "title": "Combined processing measured faster than structural alone because the workloads and call shapes differ",
+      "verified": {
+        "measured_numbers": "die08_performance.json:174-278 combined wall mean 181.102 ms / p95 187.129 ms vs structural_similarity wall mean 222.699 ms / p95 271.156 ms; CPU means 175.0 ms vs 218.75 ms; 5 repeats each.",
+        "measurement_scope": "die08_performance.json:147-153 'LOCAL/SIMULATED ONLY', no real network latency measured or extrapolated; :148 per-method calls are direct local seams while 'combined' calls the production VisualAnalyzer once with all flags enabled.",
+        "different_workloads": "scripts/bench/die08_benchmark.py:900-901 times structural_similarity as phash(image) vs phash(reference) (two perceptual hashes); core/visual/analyzer.py:294-323 returns on the first available reference hash (dhash is listed first at scripts/bench/die08_benchmark.py:498-500), so the combined path hashes one image with dhash.",
+        "inactive_methods_in_combined": "core/visual/analyzer.py:325-337 makes logo and favicon unconditional UNAVAILABLE; :339-368 uses UnavailableOcrEngine with no text; only screenshot hash, structural, DOM and static behavioral work actually execute.",
+        "variance_and_cache": "die08_performance.json:34-38 cache hits null / observable false; structural median 261.506 ms exceeds its mean 222.699 ms, and CPU timings are coarse (15.625 ms steps), so 5-repeat ordering/warm-up effects dominate."
+      },
+      "correction": "Treat 'combined faster than structural' as a local measurement/workload artifact, not a real effect of adding visual processing. It compares a dhash-based, partly short-circuited analyzer call against a phash-based direct seam with different inputs and no cache accounting. Make no production latency claim and no extrapolation; do not infer that more methods are cheaper.",
+      "unverified": [
+        "No controlled A/B with identical hash algorithm, identical decode count and warmed caches was run.",
+        "No browser, network, replica or multi-worker latency was measured."
+      ]
+    },
+    {
+      "id": "DIE08-FUP-04",
+      "title": "Aborted browser requests and blocked Python sockets: authoritative counts and origin",
+      "verified": {
+        "browser_requests": "At git HEAD bbdfd3c1, the PASSED die08_browser_e2e.json (run 8d71b29c10444417) :19-25 and :256 report 8 aborted browser external requests, not 9. The array at :5494-5543 contains exactly 8 aborted entries: owner fonts.googleapis.com x4 and dl.polyhaven.org x2, foreign fonts.googleapis.com x2. The frontend declares those external URLs in frontend/index.html:18-21 and frontend/src/proteus/scene3d.js:40.",
+        "abort_mechanism": "tests/test_die08_browser_e2e.py:417-428 records each non-loopback request then calls route.abort(); :642-643 installs that route in both Playwright contexts. This is egress containment, not a failed provider call.",
+        "python_sockets": "At git HEAD bbdfd3c1, die08_browser_e2e.json:5544-5593 contains 16 blocked attempts alternating between hosts 188.114.96.7 and 188.114.97.7 (8 each). tests/test_die08_browser_e2e.py:539-565 patches socket.socket.connect/connect_ex so non-loopback addresses raise OSError or return errno 111 before any connection is made.",
+        "containment_result": "At git HEAD bbdfd3c1, die08_browser_e2e.json:19-25 records live_network_requests=0 and external_providers=0; no successful external connection was permitted. The later working-tree SKIPPED copy reports 0 counters because the browser E2E did not run; it does not invalidate the recorded PASSED run."
+      },
+      "correction": "Cite 8 aborted browser requests from the artifact. The figure 9 in docs/intelligence/DIE_08_CONTROLLED_VISUAL_BENCHMARK.md:72, docs/validation/DIE_08_IMPLEMENTATION_REPORT.md:45 and docs/security/DIE_08_WEBSITE_INTELLIGENCE_SECURITY_REPORT.md:11 has no corresponding artifact entry and must be treated as an unsourced documentation count. The 16 Python sockets are harness-level blocks of two non-loopback Cloudflare anycast addresses; their initiating Python call stack was not captured, so no named provider or extraction path may be inferred. Do not weaken the socket guard or route abort to change these counts.",
+      "unverified": [
+        "The exact Python call site that initiated the 16 socket attempts is not recorded in the artifact.",
+        "No external request succeeded, so no destination content was observed."
+      ]
+    }
+  ],
+  "metadata_corrections": [
+    {
+      "target": "docs/intelligence/DIE_08_CONTROLLED_VISUAL_BENCHMARK.md:72; docs/validation/DIE_08_IMPLEMENTATION_REPORT.md:45; docs/security/DIE_08_WEBSITE_INTELLIGENCE_SECURITY_REPORT.md:11",
+      "original_claim": "9 aborted browser external requests",
+      "corrected_claim": "8 aborted browser external requests as recorded in die08_browser_e2e.json network_policy and blocked_external_browser_requests",
+      "evidence": "die08_browser_e2e.json:23, :256, :5494-5543"
+    },
+    {
+      "target": "Interpretation of logo_match/favicon_match precision/recall",
+      "original_claim": "Direct logo/favicon comparison results can be read as browser-extracted visual capability evidence",
+      "corrected_claim": "Only direct seams over prepared fixture logo/favicon bytes; production analyzer reports UNAVAILABLE for both",
+      "evidence": "die08_algorithm_results.json:200-204, :944-959; core/visual/analyzer.py:325-337; die08_fixture_manifest.json"
+    },
+    {
+      "target": "Interpretation of combined vs structural timing",
+      "original_claim": "Combined visual processing measured faster than structural similarity alone",
+      "corrected_claim": "Local, 5-repeat in-process measurement artifact from non-equivalent workloads (dhash analyzer path vs phash direct seam), partly short-circuited methods and no cache accounting; no performance benefit claim",
+      "evidence": "die08_performance.json:147-153, :174-278; scripts/bench/die08_benchmark.py:900-907; core/visual/analyzer.py:294-337"
+    }
+  ],
+  "preserved_boundaries": [
+    "Egress protections, Playwright route aborts and Python socket guards remain intact and unchanged.",
+    "OCR remains UNAVAILABLE; no OCR backend was configured or activated.",
+    "Structural research status, visual flags and benchmark-only thresholds remain unchanged.",
+    "NO_THREAT_VERDICT / no-scoring-credit constraints are preserved; no maliciousness inference or risk points were added.",
+    "No provider was activated, no live network request was made and no scoring weight was changed."
+  ]
+}

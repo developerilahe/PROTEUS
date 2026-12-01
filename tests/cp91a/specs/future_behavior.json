@@ -1,0 +1,66 @@
+{
+  "checkpoint": "CP9.1B",
+  "status": "nonblocking-specification",
+  "activation": "explicit-cp91b-owner-approval",
+  "activated_by": "CP9.1B",
+  "activated_tests": "tests/cp91a/test_cp91b_activation.py",
+  "note": "These expectations are deliberately NOT asserted against current production code. CP9.1A records current behavior with passing characterization tests; CP9.1B must activate these cases after implementation.",
+  "expectations": [
+    {
+      "id": "generated_only_not_verified_finding",
+      "fixture": "generated_only",
+      "requirement": "A candidate with no registration, DNS, CT, HTTP or threat evidence must not appear in the main findings list as a verified or risk-tiered finding.",
+      "current_observed": "Emits a WATCH finding with score greater than zero from heuristic and lexical signals only.",
+      "activation": "CP9.1B"
+    },
+    {
+      "id": "registration_dns_states_distinct",
+      "fixtures": ["rdap_registered", "dns_resolves", "registered_no_dns"],
+      "requirement": "Registration state and DNS state are independent fields; one must never be inferred from the other.",
+      "current_observed": "Only DNS facts influence risk signals; RDAP state is carried in enrichment but not represented in the finding.",
+      "activation": "CP9.1B"
+    },
+    {
+      "id": "unknown_is_not_unregistered",
+      "fixtures": ["rdap_unavailable", "dns_timeout", "provider_rate_limit"],
+      "requirement": "Missing, timed-out or rate-limited observations are represented as unknown, never as negative results.",
+      "current_observed": "Unknown states are indistinguishable from no-evidence candidates in the finding view.",
+      "activation": "CP9.1B"
+    },
+    {
+      "id": "provider_failure_is_not_safety",
+      "fixtures": ["provider_outage", "dns_timeout", "provider_rate_limit"],
+      "requirement": "Provider failure must reduce evidence completeness, not imply that a domain is safe.",
+      "current_observed": "Findings are still emitted from lexical signals; no explicit completeness signal is shown.",
+      "activation": "CP9.1B"
+    },
+    {
+      "id": "historical_is_not_current",
+      "fixtures": ["ct_historical_only", "stale_evidence"],
+      "requirement": "Historical certificate observations and stale evidence must not be presented as current activity.",
+      "current_observed": "CT evidence has no effect on scoring or presentation; stale threat intel is suppressed entirely.",
+      "activation": "CP9.1B"
+    },
+    {
+      "id": "provenance_preserved",
+      "fixtures": ["threat_match", "duplicate_upstream_report", "conflicting_sources"],
+      "requirement": "Evidence-backed findings preserve source, observation time and freshness; duplicate upstream reports are not independent corroboration; contradictions are retained.",
+      "current_observed": "Provenance survives on signals and enrichment but is not exposed as a structured verification view.",
+      "activation": "CP9.1B-C"
+    },
+    {
+      "id": "fixture_live_distinction_preserved",
+      "fixtures": ["generated_only", "dns_resolves"],
+      "requirement": "Fixture, live and unknown distinctions must remain explicit after verification-first changes.",
+      "current_observed": "Fixture/live distinction is derived from DnsFacts.source in the frontend; UNRESOLVED is used for non-live facts.",
+      "activation": "CP9.1B"
+    },
+    {
+      "id": "allowlist_still_excluded",
+      "fixtures": ["legitimate_brand"],
+      "requirement": "Owned and allowlisted domains must never be reported as impersonation findings.",
+      "current_observed": "analyze_candidate returns None for exact brand match and allowlisted registrable domains.",
+      "activation": "CP9.1B"
+    }
+  ]
+}

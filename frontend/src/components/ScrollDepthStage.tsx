@@ -89,7 +89,6 @@ export function ScrollDepthStage() {
       ro.observe(document.documentElement);
     }
 
-    // Track visible foreground WebGL canvases so multiple WebGL loops never run concurrently
     const activeForeground = new Set<Element>();
     const syncSuppression = () => {
       sceneRef.current?.setSuppressed(activeForeground.size > 0);

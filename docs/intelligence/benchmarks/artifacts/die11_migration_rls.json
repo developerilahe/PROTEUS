@@ -1,0 +1,369 @@
+{
+  "boundary": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "marker": "die07b-disposable-marker",
+    "neon": false,
+    "port": 55434,
+    "purpose": "migration upgrade/downgrade and RLS evidence only",
+    "roles_verified": {
+      "app": {
+        "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+        "database": "proteus",
+        "marker": "die07b-disposable-marker",
+        "neon": false,
+        "server_address": "172.17.0.3/32",
+        "verified_role": "proteus_app"
+      },
+      "owner": {
+        "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+        "database": "proteus",
+        "host": "127.0.0.1",
+        "marker": "die07b-disposable-marker",
+        "marker_environment": "disposable-test",
+        "neon": false,
+        "port": 55434,
+        "server_address": "172.17.0.3/32",
+        "verified_role": "proteus_owner"
+      },
+      "superuser": {
+        "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+        "database": "proteus",
+        "host": "127.0.0.1",
+        "marker": "die07b-disposable-marker",
+        "marker_environment": "disposable-test",
+        "neon": false,
+        "port": 55434,
+        "server_address": "172.17.0.3/32",
+        "verified_role": "postgres"
+      }
+    }
+  },
+  "checks": {
+    "foreign_keys": [
+      {
+        "columns": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_cluster_members_organization_id_organizations",
+        "referenced_table": "organizations",
+        "table": "cluster_members"
+      },
+      {
+        "columns": "FOREIGN KEY (edge_id, organization_id) REFERENCES relationship_edges(edge_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die11_members_edge_org",
+        "referenced_table": "relationship_edges",
+        "table": "cluster_members"
+      },
+      {
+        "columns": "FOREIGN KEY (version_id, organization_id) REFERENCES cluster_versions(version_id, organization_id) ON DELETE CASCADE",
+        "name": "fk_die11_members_version_org",
+        "referenced_table": "cluster_versions",
+        "table": "cluster_members"
+      },
+      {
+        "columns": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_cluster_versions_organization_id_organizations",
+        "referenced_table": "organizations",
+        "table": "cluster_versions"
+      },
+      {
+        "columns": "FOREIGN KEY (cluster_id, organization_id) REFERENCES relationship_clusters(cluster_id, organization_id) ON DELETE CASCADE",
+        "name": "fk_die11_versions_cluster_org",
+        "referenced_table": "relationship_clusters",
+        "table": "cluster_versions"
+      },
+      {
+        "columns": "FOREIGN KEY (previous_version_id, organization_id) REFERENCES cluster_versions(version_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die11_versions_previous_org",
+        "referenced_table": "cluster_versions",
+        "table": "cluster_versions"
+      },
+      {
+        "columns": "FOREIGN KEY (current_version_id, organization_id) REFERENCES cluster_versions(version_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die11_clusters_current_version_org",
+        "referenced_table": "cluster_versions",
+        "table": "relationship_clusters"
+      },
+      {
+        "columns": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_relationship_clusters_organization_id_organizations",
+        "referenced_table": "organizations",
+        "table": "relationship_clusters"
+      },
+      {
+        "columns": "FOREIGN KEY (investigation_id, organization_id) REFERENCES scans(id, organization_id) ON DELETE CASCADE",
+        "name": "fk_die11_edges_scan_org",
+        "referenced_table": "scans",
+        "table": "relationship_edges"
+      },
+      {
+        "columns": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_relationship_edges_organization_id_organizations",
+        "referenced_table": "organizations",
+        "table": "relationship_edges"
+      },
+      {
+        "columns": "FOREIGN KEY (artifact_id, organization_id) REFERENCES intel_artifacts(artifact_id, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die11_evidence_artifact_org",
+        "referenced_table": "intel_artifacts",
+        "table": "relationship_evidence"
+      },
+      {
+        "columns": "FOREIGN KEY (edge_id, organization_id) REFERENCES relationship_edges(edge_id, organization_id) ON DELETE CASCADE",
+        "name": "fk_die11_evidence_edge_org",
+        "referenced_table": "relationship_edges",
+        "table": "relationship_evidence"
+      },
+      {
+        "columns": "FOREIGN KEY (observation_digest, organization_id) REFERENCES evidence_observations(identity_digest, organization_id) ON DELETE RESTRICT",
+        "name": "fk_die11_evidence_observation_org",
+        "referenced_table": "evidence_observations",
+        "table": "relationship_evidence"
+      },
+      {
+        "columns": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+        "name": "fk_relationship_evidence_organization_id_organizations",
+        "referenced_table": "organizations",
+        "table": "relationship_evidence"
+      }
+    ],
+    "grants": {
+      "cluster_members": {
+        "table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "update_columns": [
+          "membership_status",
+          "removed_at",
+          "updated_at"
+        ]
+      },
+      "cluster_versions": {
+        "table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "update_columns": [
+          "status",
+          "superseded_at"
+        ]
+      },
+      "relationship_clusters": {
+        "table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "update_columns": [
+          "current_version",
+          "current_version_id",
+          "status",
+          "updated_at"
+        ]
+      },
+      "relationship_edges": {
+        "table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "update_columns": [
+          "deleted_at",
+          "evidence_count",
+          "last_observed_at",
+          "lifecycle_status",
+          "retention_until",
+          "updated_at"
+        ]
+      },
+      "relationship_evidence": {
+        "table_privileges": [
+          "INSERT",
+          "SELECT"
+        ],
+        "update_columns": [
+          "lifecycle_status",
+          "observed_at",
+          "restrictions",
+          "retention_until",
+          "updated_at"
+        ]
+      }
+    },
+    "indexes": [
+      "ix_die11_clusters_status",
+      "ix_die11_edges_entity",
+      "ix_die11_edges_entity_reverse",
+      "ix_die11_edges_retention",
+      "ix_die11_edges_time",
+      "ix_die11_evidence_edge",
+      "ix_die11_evidence_observation",
+      "ix_die11_evidence_retention",
+      "ix_die11_members_cluster",
+      "ix_die11_members_retention",
+      "ix_die11_members_version",
+      "ix_die11_versions_cluster",
+      "ix_die11_versions_fingerprint",
+      "pk_cluster_members",
+      "pk_cluster_versions",
+      "pk_relationship_clusters",
+      "pk_relationship_edges",
+      "pk_relationship_evidence",
+      "uq_die11_clusters_id_org",
+      "uq_die11_clusters_org_cluster",
+      "uq_die11_clusters_org_key",
+      "uq_die11_edges_id_org",
+      "uq_die11_edges_identity",
+      "uq_die11_edges_org_edge",
+      "uq_die11_evidence_id_org",
+      "uq_die11_evidence_identity",
+      "uq_die11_members_id_org",
+      "uq_die11_members_version_edge",
+      "uq_die11_versions_id_org",
+      "uq_die11_versions_org_cluster_version",
+      "uq_die11_versions_org_version_id"
+    ],
+    "restrictions": {
+      "app_can_update_digest": false,
+      "app_can_update_payload": false,
+      "app_has_delete": false,
+      "infrastructure_control_check": true,
+      "secret_or_body_columns_present": []
+    },
+    "rls": {
+      "cluster_members": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die11_app_insert",
+          "die11_app_select",
+          "die11_app_update",
+          "die11_owner_all"
+        ]
+      },
+      "cluster_versions": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die11_app_insert",
+          "die11_app_select",
+          "die11_app_update",
+          "die11_owner_all"
+        ]
+      },
+      "relationship_clusters": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die11_app_insert",
+          "die11_app_select",
+          "die11_app_update",
+          "die11_owner_all"
+        ]
+      },
+      "relationship_edges": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die11_app_insert",
+          "die11_app_select",
+          "die11_app_update",
+          "die11_owner_all"
+        ]
+      },
+      "relationship_evidence": {
+        "enabled": true,
+        "forced": true,
+        "policies": [
+          "die11_app_insert",
+          "die11_app_select",
+          "die11_app_update",
+          "die11_owner_all"
+        ]
+      }
+    }
+  },
+  "classification": "SYNTHETIC_CONTROLLED / DISPOSABLE_LOOPBACK_POSTGRESQL",
+  "downgrade": {
+    "after": "0013_durable_evidence",
+    "before": "0014_relationship_intelligence",
+    "command": "downgrade",
+    "status": "PASS",
+    "target": "0013_durable_evidence"
+  },
+  "execution_sha256": "f68106790881fa84addd97f919b43cf9cd6058870203f939515bc0a57e424646",
+  "files": {
+    "migrations/versions/0014_relationship_intelligence.py": "6ef70cb2dfcf15f023e3703a7769179ffdad5344a5b8418edbe51da56e65f1b7",
+    "persistence/relationship_models.py": "a306d8dbd9785f43d37b878336116803b24a45dbcc99387227d2a65bdc5de5e1",
+    "persistence/relationship_store.py": "dc35a74c4f54d8243722948bbf4ecdf536b2efc02f12ebdd864bd6aaf871091b",
+    "tests/test_relationship_persistence.py": "728d1237a52829c3dc10093eee9f0a849b38693fedfa0fd5cd608230ced5d70a"
+  },
+  "generated_at": "2026-11-30T07:42:53.074624+00:00",
+  "implementation_sha256": "6011d8a44393200de40b59035e0cf3470af1bac62769e699644a924fd085a65c",
+  "overall": "PASS",
+  "pre_validation_downgrade": {
+    "after": "0013_durable_evidence",
+    "before": "0014_relationship_intelligence",
+    "command": "downgrade",
+    "status": "PASS",
+    "target": "0013_durable_evidence"
+  },
+  "reupgrade": {
+    "after": "0014_relationship_intelligence",
+    "before": "0013_durable_evidence",
+    "command": "upgrade",
+    "status": "PASS",
+    "target": "head"
+  },
+  "revision": {
+    "down_revision": "0013_durable_evidence",
+    "head_after": "0014_relationship_intelligence",
+    "head_before": "0013_durable_evidence",
+    "revision": "0014_relationship_intelligence"
+  },
+  "schema": "die11-migration-rls-v1",
+  "tables_after_downgrade": {
+    "expected": false,
+    "status": "PASS",
+    "tables": {
+      "cluster_members": false,
+      "cluster_versions": false,
+      "relationship_clusters": false,
+      "relationship_edges": false,
+      "relationship_evidence": false
+    }
+  },
+  "tables_after_reupgrade": {
+    "expected": true,
+    "status": "PASS",
+    "tables": {
+      "cluster_members": true,
+      "cluster_versions": true,
+      "relationship_clusters": true,
+      "relationship_edges": true,
+      "relationship_evidence": true
+    }
+  },
+  "tables_after_upgrade": {
+    "expected": true,
+    "status": "PASS",
+    "tables": {
+      "cluster_members": true,
+      "cluster_versions": true,
+      "relationship_clusters": true,
+      "relationship_edges": true,
+      "relationship_evidence": true
+    }
+  },
+  "tests": {
+    "command": "python -m pytest -q tests/test_relationship_persistence.py",
+    "exit_code": 0,
+    "output_tail": "........                                                                 [100%]\n8 passed in 0.92s\n",
+    "status": "PASS"
+  },
+  "upgrade": {
+    "after": "0014_relationship_intelligence",
+    "before": "0013_durable_evidence",
+    "command": "upgrade",
+    "status": "PASS",
+    "target": "head"
+  }
+}

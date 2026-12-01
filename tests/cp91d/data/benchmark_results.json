@@ -1,0 +1,386 @@
+{
+  "assessment_version": "cp91d-1",
+  "cases": {
+    "conflicting_registration": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [
+        "contradictory observations retained"
+      ],
+      "new_score": 8,
+      "new_tier": "LOW"
+    },
+    "credential_collection": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        },
+        {
+          "category": "SUSPICIOUS_BEHAVIOR",
+          "evidence_ids": [],
+          "points": 25,
+          "reason": "Inspected page contains credential collection inputs",
+          "signal_key": "credential_collection_form"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 33,
+      "new_tier": "WATCH"
+    },
+    "duplicate_upstream_abuse": {
+      "confidence": 35,
+      "confidence_level": "LOW",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        },
+        {
+          "category": "REPORTED_ABUSE",
+          "evidence_ids": [
+            "23feaa95bc6a98059d4d97e585d27005"
+          ],
+          "points": 30,
+          "reason": "Attributed abuse report from a reputation source",
+          "signal_key": "confirmed_abuse_report"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [
+        "multiple reports share an upstream source"
+      ],
+      "new_score": 38,
+      "new_tier": "WATCH"
+    },
+    "high_similarity_no_evidence": {
+      "confidence": 0,
+      "confidence_level": "INSUFFICIENT",
+      "contributions": [],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [
+        "insufficient evidence for a threat tier"
+      ],
+      "new_score": 0,
+      "new_tier": "UNDETERMINED"
+    },
+    "historical_ct_only": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 8,
+      "new_tier": "LOW"
+    },
+    "incomplete_inspection": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 8,
+      "new_tier": "LOW"
+    },
+    "independent_abuse": {
+      "confidence": 75,
+      "confidence_level": "HIGH",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        },
+        {
+          "category": "REPORTED_ABUSE",
+          "evidence_ids": [
+            "45ded5ea9ef90f915c9730fc32c0e360"
+          ],
+          "points": 30,
+          "reason": "Attributed abuse report from a reputation source",
+          "signal_key": "confirmed_abuse_report"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 38,
+      "new_tier": "WATCH"
+    },
+    "legacy_finding": {
+      "confidence": 0,
+      "confidence_level": "INSUFFICIENT",
+      "contributions": [],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [
+        "finding predates modern evidence provenance"
+      ],
+      "new_score": 0,
+      "new_tier": "UNDETERMINED"
+    },
+    "legitimate_brand": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 8,
+      "new_tier": "LOW"
+    },
+    "mixed_signals": {
+      "confidence": 65,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        },
+        {
+          "category": "SUSPICIOUS_BEHAVIOR",
+          "evidence_ids": [],
+          "points": 25,
+          "reason": "Inspected page contains credential collection inputs",
+          "signal_key": "credential_collection_form"
+        },
+        {
+          "category": "REPORTED_ABUSE",
+          "evidence_ids": [
+            "2c80a62b34d0eecd2530649c38d85255"
+          ],
+          "points": 30,
+          "reason": "Attributed abuse report from a reputation source",
+          "signal_key": "confirmed_abuse_report"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 63,
+      "new_tier": "HIGH"
+    },
+    "negative_only": {
+      "confidence": 25,
+      "confidence_level": "LOW",
+      "contributions": [],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [
+        "insufficient evidence for a threat tier"
+      ],
+      "new_score": 0,
+      "new_tier": "UNDETERMINED"
+    },
+    "provider_timeout": {
+      "confidence": 0,
+      "confidence_level": "INSUFFICIENT",
+      "contributions": [],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [
+        "one or more providers failed or timed out",
+        "verification remains inconclusive",
+        "insufficient evidence for a threat tier"
+      ],
+      "new_score": 0,
+      "new_tier": "UNDETERMINED"
+    },
+    "registered_benign": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 0,
+      "new_tier": "LOW"
+    },
+    "registration_only": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 8,
+      "new_tier": "LOW"
+    },
+    "resolving_benign": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 0,
+      "new_tier": "LOW"
+    },
+    "stale_abuse": {
+      "confidence": 35,
+      "confidence_level": "LOW",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [
+        "abuse evidence is stale"
+      ],
+      "new_score": 8,
+      "new_tier": "LOW"
+    },
+    "strong_evidence_low_completeness": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        },
+        {
+          "category": "SUSPICIOUS_BEHAVIOR",
+          "evidence_ids": [],
+          "points": 25,
+          "reason": "Inspected page contains credential collection inputs",
+          "signal_key": "credential_collection_form"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 33,
+      "new_tier": "WATCH"
+    },
+    "suspicious_login_page": {
+      "confidence": 45,
+      "confidence_level": "MEDIUM",
+      "contributions": [
+        {
+          "category": "LEXICAL_RESEMBLANCE",
+          "evidence_ids": [],
+          "points": 8,
+          "reason": "Strong visual resemblance to the brand",
+          "signal_key": "high_lexical_similarity"
+        },
+        {
+          "category": "SUSPICIOUS_BEHAVIOR",
+          "evidence_ids": [],
+          "points": 25,
+          "reason": "Inspected page contains credential collection inputs",
+          "signal_key": "credential_collection_form"
+        }
+      ],
+      "legacy_score": 55,
+      "legacy_tier": "HIGH",
+      "limitations": [],
+      "new_score": 33,
+      "new_tier": "WATCH"
+    }
+  },
+  "checkpoint": "CP9.1D",
+  "claims": {
+    "real_world_precision": "not measured (no approved labeled dataset)",
+    "real_world_recall": "not measured (no approved labeled dataset)",
+    "statistical_calibration": "not performed"
+  },
+  "confidence_level_counts": {
+    "HIGH": 1,
+    "INSUFFICIENT": 3,
+    "LOW": 3,
+    "MEDIUM": 11
+  },
+  "contradictions_retained": 1,
+  "duplicate_source_inflation_cases": 0,
+  "explanations_complete": 18,
+  "fixture_count": 18,
+  "generated_only_candidates_exposed_as_findings": 0,
+  "legacy_tier_counts": {
+    "HIGH": 18
+  },
+  "mode": "offline-synthetic-only",
+  "negative_only_high_risk_cases": 0,
+  "new_tier_counts": {
+    "HIGH": 1,
+    "LOW": 8,
+    "UNDETERMINED": 4,
+    "WATCH": 5
+  },
+  "performance": {
+    "note": "local synthetic measurement; assessment adds no provider calls",
+    "processing_ms": 25.914
+  },
+  "schema_version": "cp91d-benchmark-1",
+  "unsupported_positive_risk_claims": 0
+}

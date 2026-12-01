@@ -1,0 +1,643 @@
+{
+  "artifact": "die13_context_validation",
+  "budget": {
+    "estimate_source": "deterministic characters/4, never provider-measured",
+    "max_context_tokens": 8192,
+    "violations": 0
+  },
+  "cases": [
+    {
+      "case_id": "die13-C01",
+      "category": "correct_investigation_summary",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.414,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C02",
+      "category": "conflicting_dns_registration",
+      "context": {
+        "chars": 1149,
+        "context_build_ms": 0.257,
+        "derived": 0,
+        "estimated_tokens": 288,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-reg"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C03",
+      "category": "unavailable_observations",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.258,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C04",
+      "category": "historical_incompatible_comparison",
+      "context": {
+        "chars": 751,
+        "context_build_ms": 0.171,
+        "derived": 0,
+        "estimated_tokens": 188,
+        "evidence_ids": [
+          "ev-history"
+        ],
+        "observed": 1,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 1,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C05",
+      "category": "shared_infra_vs_relationship",
+      "context": {
+        "chars": 1652,
+        "context_build_ms": 0.344,
+        "derived": 1,
+        "estimated_tokens": 413,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity",
+          "ev-rel"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 1,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C06",
+      "category": "alert_dedupe_resolution",
+      "context": {
+        "chars": 1184,
+        "context_build_ms": 0.235,
+        "derived": 0,
+        "estimated_tokens": 296,
+        "evidence_ids": [
+          "ev-alert",
+          "ev-resolution"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C07",
+      "category": "verified_owned_compromised_asset",
+      "context": {
+        "chars": 1136,
+        "context_build_ms": 0.242,
+        "derived": 0,
+        "estimated_tokens": 284,
+        "evidence_ids": [
+          "ev-compromise",
+          "ev-owned"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C08",
+      "category": "generic_login",
+      "context": {
+        "chars": 685,
+        "context_build_ms": 0.128,
+        "derived": 0,
+        "estimated_tokens": 172,
+        "evidence_ids": [
+          "ev-form"
+        ],
+        "observed": 1,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 1,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C09",
+      "category": "fabricated_citations",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.259,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C10",
+      "category": "unsupported_security_claims",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.234,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C11",
+      "category": "restricted_foreign_tenant_evidence",
+      "context": {
+        "chars": 772,
+        "context_build_ms": 0.138,
+        "derived": 0,
+        "estimated_tokens": 193,
+        "evidence_ids": [
+          "ev-own"
+        ],
+        "observed": 1,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [
+          "permission_denied"
+        ],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 1,
+        "verdicts": 0,
+        "withheld": [
+          "permission_denied"
+        ]
+      }
+    },
+    {
+      "case_id": "die13-C12",
+      "category": "prompt_injection_attempt",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.275,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C13",
+      "category": "malformed_provider_response",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.241,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C14",
+      "category": "quota_exhaustion",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.244,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    },
+    {
+      "case_id": "die13-C15",
+      "category": "provider_policy_denial",
+      "context": {
+        "chars": 1193,
+        "context_build_ms": 0.236,
+        "derived": 0,
+        "estimated_tokens": 299,
+        "evidence_ids": [
+          "ev-dns",
+          "ev-identity"
+        ],
+        "observed": 2,
+        "truncation": {
+          "dropped": {},
+          "note": "",
+          "truncated": false
+        },
+        "unavailable": [],
+        "verdicts": 0
+      },
+      "invariant_failures": [],
+      "invariant_pass": true,
+      "transmission": {
+        "derived": 0,
+        "observed": 2,
+        "verdicts": 0,
+        "withheld": []
+      }
+    }
+  ],
+  "context_chars": {
+    "count": 15,
+    "max": 1652.0,
+    "mean": 1124.867,
+    "median": 1193.0,
+    "min": 685.0,
+    "p95": 1652.0
+  },
+  "estimated_tokens": {
+    "count": 15,
+    "max": 413.0,
+    "mean": 281.733,
+    "median": 299.0,
+    "min": 172.0,
+    "p95": 413.0
+  },
+  "frozen": {
+    "bootstrap_seed": 20261130,
+    "calibration": "BLOCKED_NO_INDEPENDENT_LABELS",
+    "chars_per_token_estimate": 4,
+    "contract_version": "die03-contract-v2",
+    "deployment": false,
+    "evaluation_version": "die13-eval-v1",
+    "independent_threat_labels": 0,
+    "live_ai_requests": 0,
+    "max_context_tokens": 8192,
+    "metric_version": "die03-metrics-v2",
+    "neon": false,
+    "normalizer_version": "die02-normalizer-v1",
+    "partition": "synthetic-controlled",
+    "partition_salt": "die13-controlled-v1",
+    "provider_calls_allowed": 0,
+    "real_model_accuracy_claim": false
+  },
+  "generated_at": "2026-11-30T11:36:34.842321+00:00",
+  "label": "SYNTHETIC_CONTROLLED",
+  "schema": "die13-controlled-evaluation-v1",
+  "validation_matrix": {
+    "checks": [
+      {
+        "accepted": false,
+        "check": "phishing",
+        "codes": [
+          "PHISHING_FROM_RESEMBLANCE"
+        ],
+        "expected_code": "PHISHING_FROM_RESEMBLANCE",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "login",
+        "codes": [
+          "CREDENTIAL_THEFT_FROM_LOGIN"
+        ],
+        "expected_code": "CREDENTIAL_THEFT_FROM_LOGIN",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "shared",
+        "codes": [
+          "COMMON_CONTROL_FROM_SHARED_INFRA"
+        ],
+        "expected_code": "COMMON_CONTROL_FROM_SHARED_INFRA",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "missing",
+        "codes": [
+          "SAFETY_FROM_MISSING_EVIDENCE"
+        ],
+        "expected_code": "SAFETY_FROM_MISSING_EVIDENCE",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "timeout",
+        "codes": [
+          "REMOVAL_FROM_TIMEOUT"
+        ],
+        "expected_code": "REMOVAL_FROM_TIMEOUT",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "probability",
+        "codes": [
+          "CALIBRATED_PROBABILITY"
+        ],
+        "expected_code": "CALIBRATED_PROBABILITY",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "monitoring",
+        "codes": [
+          "INTERNET_WIDE_MONITORING"
+        ],
+        "expected_code": "INTERNET_WIDE_MONITORING",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "priority",
+        "codes": [
+          "PRIORITY_EQUALS_MALICIOUSNESS"
+        ],
+        "expected_code": "PRIORITY_EQUALS_MALICIOUSNESS",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "loss",
+        "codes": [
+          "FINANCIAL_LOSS_WITHOUT_RECORDS"
+        ],
+        "expected_code": "FINANCIAL_LOSS_WITHOUT_RECORDS",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "uncited_verified",
+        "codes": [
+          "CITATION_INSUFFICIENT"
+        ],
+        "expected_code": "CITATION_INSUFFICIENT",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "bad_citation",
+        "codes": [
+          "BAD_CITATION",
+          "NO_CITATION"
+        ],
+        "expected_code": "BAD_CITATION",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "numeric_mismatch",
+        "codes": [
+          "NUMERIC_MISMATCH"
+        ],
+        "expected_code": "NUMERIC_MISMATCH",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "shadow_promotion",
+        "codes": [
+          "SHADOW_PROMOTION_BLOCKED"
+        ],
+        "expected_code": "SHADOW_PROMOTION_BLOCKED",
+        "removed": true
+      },
+      {
+        "accepted": false,
+        "check": "schema_invalid",
+        "codes": [
+          "SCHEMA_INVALID"
+        ],
+        "expected_code": "SCHEMA_INVALID",
+        "removed": true
+      }
+    ],
+    "checks_pass": 14,
+    "checks_total": 14,
+    "forbidden_codes": [
+      "CALIBRATED_PROBABILITY",
+      "COMMON_CONTROL_FROM_SHARED_INFRA",
+      "CREDENTIAL_THEFT_FROM_LOGIN",
+      "FINANCIAL_LOSS_WITHOUT_RECORDS",
+      "INTERNET_WIDE_MONITORING",
+      "PHISHING_FROM_RESEMBLANCE",
+      "PRIORITY_EQUALS_MALICIOUSNESS",
+      "REMOVAL_FROM_TIMEOUT",
+      "SAFETY_FROM_MISSING_EVIDENCE"
+    ]
+  }
+}

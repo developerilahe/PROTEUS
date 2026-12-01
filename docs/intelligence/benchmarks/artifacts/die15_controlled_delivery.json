@@ -1,0 +1,45 @@
+{
+  "label": "SYNTHETIC_CONTROLLED",
+  "organization_id": "3e14c609-86a0-4732-a142-dec0d3d5e3b9",
+  "investigation_id": "01c6e0f6-f02d-4072-a479-26ccc61375f3",
+  "live_external_deliveries": 0,
+  "live_ai_requests": 0,
+  "formats": {
+    "json": {
+      "bytes": 1033,
+      "media_type": "application/json",
+      "render_ms": 0.014
+    },
+    "csv": {
+      "bytes": 1141,
+      "media_type": "text/csv",
+      "render_ms": 0.069
+    },
+    "pdf": {
+      "bytes": 2494,
+      "media_type": "application/pdf",
+      "render_ms": 25.93
+    },
+    "stix": {
+      "bytes": 1118,
+      "media_type": "application/stix+json",
+      "render_ms": 98.052
+    }
+  },
+  "report_load_ms": 24.972,
+  "occurrence_id": "3d18651f-5ea5-5167-95b3-2e437b4f218c",
+  "duplicate_enqueue_ms": 64.554,
+  "first_delivery_ms": 60.239,
+  "signature": "PASS",
+  "duplicate_job_suppression": "PASS",
+  "retry_recovery": "PASS",
+  "connection_restart": "PASS",
+  "delivery_id": "70cd746d-e5f3-42dd-b0d8-e5e4eceb84e1",
+  "transport_requests": 1,
+  "event_bytes": 1582,
+  "storage_bytes": {
+    "security_events": 65536,
+    "notification_deliveries": 73728,
+    "notification_attempts": 40960
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "_replay": {
+    "status_code": 200,
+    "collected_at": "2026-11-29T00:00:00Z",
+    "headers": {"content-type": "application/json"}
+  },
+  "status": "SUCCESS",
+  "records": [
+    {
+      "domain": "registration.example.net",
+      "registration_date": "2026-11-26T08:00:00Z",
+      "collected_at": "2026-11-29T00:00:00Z",
+      "source_record_id": "wf-whois-000001",
+      "registry": "synthetic-registry.example.net"
+    }
+  ]
+}

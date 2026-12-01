@@ -1,3 +1,4 @@
+import { AnalyticsLauncher } from './AnalyticsLauncher';
 import {
   useCallback,
   useEffect,
@@ -2629,7 +2630,7 @@ export function ProteusLandingSections({
                     <div className="scanner-outer-header">
                       <div className="scanner-outer-popup-top">
                         <h3 className="scanner-outer-title">{outerPopupTelemetry.title}</h3>
-                        <button
+<button
                           type="button"
                           className="scanner-outer-close"
                           aria-label="Close telemetry popup"
@@ -2716,7 +2717,7 @@ export function ProteusLandingSections({
                       </button>
                     )}
                     {scanState.phase === 'results' && (
-                      <button
+<button
                         type="button"
                         className="scanner-stage-ctrl-btn"
                         onClick={() => constellationRef.current?.resetLayout()}
@@ -2725,6 +2726,7 @@ export function ProteusLandingSections({
                         <span>Reset Layout</span>
                       </button>
                     )}
+<AnalyticsLauncher brand={scanState.brand || selectedDomain || 'example.com'} results={scanState.phase === 'results' ? scanState.results : generatePreviewScanResults(scanState.brand || selectedDomain || 'example.com')} className="scanner-stage-ctrl-btn" />
                     <button
                       type="button"
                       className="scanner-stage-ctrl-btn"

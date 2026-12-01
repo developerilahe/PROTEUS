@@ -1,0 +1,9 @@
+{
+  "_replay": {
+    "status_code": 200,
+    "collected_at": "2026-11-29T00:00:00Z",
+    "headers": {"content-type": "application/json"}
+  },
+  "status": "SUCCESS",
+  "domains": "this is not a list"
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+data/screenshots/
+!data/screenshots/.gitkeep
+.env
+data/dev-mail/
+discovery_history.json

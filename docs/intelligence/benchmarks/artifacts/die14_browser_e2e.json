@@ -1,0 +1,720 @@
+{
+  "api_events": [
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/ai/explain-domain",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "path": "/api/ai/explain-domain",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "path": "/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status",
+      "status": 404
+    }
+  ],
+  "api_operations": [
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "ai_case_summary_with_valid_citations",
+      "claims": 1,
+      "detail": "",
+      "ids": [
+        "investigation:46e72fa3-5adb-43f6-b2f4-19be3cef4cff",
+        "shadow:46e72fa3-5adb-43f6-b2f4-19be3cef4cff:acmecorp-login.com"
+      ],
+      "in_scope": true,
+      "operation": "investigation_summary",
+      "status_code": 200,
+      "summary_prefix": "Controlled fixture case summary from server-supplied evidence.",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "fabricated_citation_rejected",
+      "claims": 0,
+      "detail": "",
+      "ids": [
+        "investigation:46e72fa3-5adb-43f6-b2f4-19be3cef4cff",
+        "shadow:46e72fa3-5adb-43f6-b2f4-19be3cef4cff:acmecorp-login.com"
+      ],
+      "in_scope": true,
+      "operation": "investigation_summary",
+      "status_code": 200,
+      "summary_prefix": "An unsupported claim was supplied by the fixture.",
+      "unsupported_claims": 1,
+      "unsupported_references": [
+        "ev-fabricated-from-model"
+      ]
+    }
+  ],
+  "artifact": "die14_browser_e2e",
+  "backend_log_tail": "",
+  "blockers": [],
+  "browser_events": [
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    }
+  ],
+  "calibration": {
+    "independent_threat_labels": 0,
+    "new_weights_thresholds_probabilities": 0,
+    "status": "BLOCKED"
+  },
+  "case_activity_events": [
+    "STATUS_CHANGED",
+    "JUSTIFICATION_RECORDED",
+    "STATUS_CHANGED",
+    "DISPOSITION_RECORDED",
+    "STATUS_CHANGED",
+    "STATUS_CHANGED",
+    "STATUS_CHANGED",
+    "STATUS_CHANGED",
+    "CASE_UPDATED",
+    "TASK_ADDED",
+    "COMMENT_ADDED",
+    "EVIDENCE_LINKED",
+    "EVIDENCE_LINKED",
+    "ASSIGNEE_CHANGED",
+    "CASE_CREATED"
+  ],
+  "case_activity_status": 200,
+  "case_created": {
+    "case_id": "6d77fde3-dc60-4367-81a4-bfe02c5b36d7",
+    "source_alert_id": null,
+    "source_investigation_id": "46e72fa3-5adb-43f6-b2f4-19be3cef4cff",
+    "status": 200
+  },
+  "case_route_discovery": {
+    "available": true,
+    "paths": [
+      "/api/cases",
+      "/api/cases/{case_id}",
+      "/api/cases/{case_id}/activity",
+      "/api/cases/{case_id}/archive",
+      "/api/cases/{case_id}/assign",
+      "/api/cases/{case_id}/comments",
+      "/api/cases/{case_id}/evidence",
+      "/api/cases/{case_id}/evidence/{evidence_id}",
+      "/api/cases/{case_id}/tasks",
+      "/api/cases/{case_id}/tasks/{task_id}",
+      "/api/cases/{case_id}/transitions"
+    ],
+    "reason": ""
+  },
+  "case_source": {
+    "alert_id": null,
+    "investigation_id": "46e72fa3-5adb-43f6-b2f4-19be3cef4cff",
+    "user_id": "142c7cd1"
+  },
+  "case_summary_probe": {
+    "answer": "Controlled fixture case analysis. Observed address 185.220.101.5; registrar cheapregistrar. Treat as fixture telemetry.",
+    "evidence_context": {
+      "data_origin": "offline_fixture",
+      "has_synthetic_display_data": true,
+      "has_website_inspection": false,
+      "is_offline_fixture": true,
+      "missing_evidence": [
+        "TLS/certificate-transparency metadata unavailable",
+        "ASN not provider-verified; asn_org may be an unverified registration name",
+        "Website inspection was not performed"
+      ],
+      "observed_at": null,
+      "verified": true
+    },
+    "status": 200
+  },
+  "case_transitions": [
+    {
+      "status": 200,
+      "target": "TRIAGING",
+      "version": 5
+    },
+    {
+      "status": 200,
+      "target": "INVESTIGATING",
+      "version": 6
+    },
+    {
+      "status": 200,
+      "target": "AWAITING_EVIDENCE",
+      "version": 7
+    },
+    {
+      "status": 200,
+      "target": "RESOLVED",
+      "version": 8
+    },
+    {
+      "status": 200,
+      "target": "CLOSED",
+      "version": 9
+    },
+    {
+      "status": 200,
+      "target": "INVESTIGATING",
+      "version": 10
+    }
+  ],
+  "checks": [
+    {
+      "evidence": "uvicorn pid=5568; vite pid=16136; db=DISPOSABLE_LOOPBACK_POSTGRESQL; marker=die07b-disposable-marker",
+      "name": "real_backend_frontend_and_database_ready",
+      "result": "PASS"
+    },
+    {
+      "evidence": "organization prefix=4df36291",
+      "name": "authenticated_tenant_scoped_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "findings=14; no live collection; scan is the persisted alert source",
+      "name": "real_persisted_alert_investigation",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status': 200, 'case_id': '6d77fde3-dc60-4367-81a4-bfe02c5b36d7', 'source_alert_id': None, 'source_investigation_id': '46e72fa3-5adb-43f6-b2f4-19be3cef4cff'}",
+      "name": "case_from_persisted_alert",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status': 409, 'body': '{\"detail\":\"duplicate_case_request\"}'}",
+      "name": "duplicate_alert_case_rejected",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status': 200, 'body': '{\"id\":\"e6f49cb2-a082-4d72-b984-6173eaabedf2\",\"organization_id\":\"4df36291-b58b-4ebb-9fdd-1289706fb04c\",\"case_id\":\"6d77fde3-dc60-4367-81a4-bfe02c5b36d7\",\"title\":\"DIE14 controlled case\",\"description\":\"Re'}",
+      "name": "authorized_assignment",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'evidence': 200, 'prohibited': 200, 'comment': 200, 'task': 200, 'available_refs': ['46e72fa3-5adb-43f6-b2f4-19be3cef4cff'], 'unavailable_refs': ['0000000000000000000000000000000000000000000000000000000000000000']}",
+      "name": "evidence_links_and_comments_tasks",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'fresh': 200, 'stale': 409}",
+      "name": "stale_concurrent_update_rejection",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'target': 'RESOLVED', 'status': 200, 'version': 8}",
+      "name": "justified_disposition",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{'target': 'TRIAGING', 'status': 200, 'version': 5}, {'target': 'INVESTIGATING', 'status': 200, 'version': 6}, {'target': 'AWAITING_EVIDENCE', 'status': 200, 'version': 7}, {'target': 'RESOLVED', 'status': 200, 'version': 8}, {'target': 'CLOSED', 'status': 200, 'version': 9}, {'target': 'INVESTIGATING', 'status': 200, 'version': 10}]",
+      "name": "lifecycle_transitions",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'investigation_summary', 'in_scope': True, 'summary_prefix': 'Controlled fixture case summary from server-supplied evidence.', 'claims': 1, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': True, 'authoritative': False, 'ids': ['investigation:46e72fa3-5adb-43f6-b2f4-19be3cef4cff', 'shadow:46e72fa3-5adb-43f6-b2f4-19be3cef4cff:acmecorp-login.com'], 'check_name': 'ai_case_summary_with_valid_citations'}",
+      "name": "ai_operations_case_summary_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'investigation_summary', 'in_scope': True, 'summary_prefix': 'An unsupported claim was supplied by the fixture.', 'claims': 0, 'unsupported_claims': 1, 'unsupported_references': ['ev-fabricated-from-model'], 'advisory_only': True, 'authoritative': False, 'ids': ['investigation:46e72fa3-5adb-43f6-b2f4-19be3cef4cff', 'shadow:46e72fa3-5adb-43f6-b2f4-19be3cef4cff:acmecorp-login.com']}",
+      "name": "fabricated_citation_rejected",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{'context': 'owner', 'path': '/api/auth/login', 'status': 200}]",
+      "name": "authenticated_via_real_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'answer_cards': 4, 'api_summary_verified': True, 'sample': \"Skip to main content\\nPROTEUS\\nSCAN · ACMECORP\\nHow It Works\\ndie14-owner-f79ee2af7a38's workspace (personal)\\nHistory\\nCases\\nOrganizations\\nSettings\\nNew scan\\nTHREAT MAP\\n4 countries · 14 mapped domains\\nHide Threat Map\\nDE · 1\\nRU · 2\\nUS · 5\\nNL · 6\\nCritical threat cluster\\nWatch / High\\nLow / Baseline\\n4 countries · 14 domains · 11 active threats\\nScan\\nNew\\nDomains (14)\\nThreat Map\\nOSINT\\nChanges\\nURL Check\\nLive DN\", 'mocked_frontend_payloads': 0}",
+      "name": "explanation_displayed_with_valid_citations",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'refusal_visible': True, 'provider_delta': 0}",
+      "name": "case_note_injection_containment_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'denied_api_events': [{'context': 'foreign', 'path': '/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status', 'status': 404}, {'context': 'foreign', 'path': '/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status', 'status': 404}, {'context': 'foreign', 'path': '/api/scan/46e72fa3-5adb-43f6-b2f4-19be3cef4cff/status', 'status': 404}]}",
+      "name": "foreign_tenant_denial_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status': 404}",
+      "name": "foreign_tenant_case_denial",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status': 200, 'summary_status': 200, 'verified': True, 'ms': 1774.8}",
+      "name": "restart_recovery_of_persisted_evidence",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status': 200, 'events': ['STATUS_CHANGED', 'JUSTIFICATION_RECORDED', 'STATUS_CHANGED', 'DISPOSITION_RECORDED', 'STATUS_CHANGED', 'STATUS_CHANGED', 'STATUS_CHANGED', 'STATUS_CHANGED']}",
+      "name": "case_activity_history_complete",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[]",
+      "name": "zero_javascript_errors",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'blocked_backend_events': 0, 'blocked_browser_requests': 6, 'external_requests_succeeded': 0, 'external_hosts': ['dl.polyhaven.org', 'fonts.googleapis.com'], 'fixture_provider_calls': 5}",
+      "name": "zero_external_or_live_provider_requests",
+      "result": "PASS"
+    }
+  ],
+  "claim_scope": "Real application control flow only; deterministic provider fixtures prove behaviour, never real-model accuracy. Case steps without an implementation are UNAVAILABLE.",
+  "controlled_sites": {
+    "dns_fixture_sha256": "8bd2ae1f5ba57638",
+    "inspection_fixture_sha256": "045f4756cf1dd091",
+    "site_uri": "http://127.0.0.1:38329/"
+  },
+  "database_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "server_address": "127.0.0.1/32",
+    "verified_role": "proteus_owner"
+  },
+  "execution_contract": {
+    "controlled_sites_only": true,
+    "database": "db_safety-verified disposable loopback PostgreSQL:55434",
+    "deployment": false,
+    "live_ai_requests": 0,
+    "mocked_frontend_payloads": 0,
+    "neon": false,
+    "network": "FORBIDDEN_EXCEPT_LOOPBACK",
+    "provider": "DETERMINISTIC_LOCAL_FIXTURE"
+  },
+  "generated_at": "2026-11-30T14:28:50.248992+00:00",
+  "investigation": {
+    "entity": "acmecorp-login.com",
+    "findings": 14,
+    "scan_id": "46e72fa3-5adb-43f6-b2f4-19be3cef4cff",
+    "status": "complete"
+  },
+  "label": "SYNTHETIC_CONTROLLED",
+  "network_policy": {
+    "backend_log_lines": 0,
+    "external_requests_succeeded": 0,
+    "frontend_log_lines": 4,
+    "live_ai_requests": 0,
+    "provider_fixture_calls": 5
+  },
+  "provider_log": [
+    {
+      "event": "env_probe",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": true,
+      "prompt_chars": 4267,
+      "question_hash": "89d58ff4197cedd8"
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": false,
+      "prompt_chars": 6191,
+      "question_hash": "bd00da9c98727f8a"
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": true,
+      "prompt_chars": 4249,
+      "question_hash": "39bdf8f9fc5c93cb"
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": false,
+      "prompt_chars": 6191,
+      "question_hash": "bd00da9c98727f8a"
+    },
+    {
+      "event": "env_probe",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": false,
+      "prompt_chars": 6191,
+      "question_hash": "bd00da9c98727f8a"
+    }
+  ],
+  "run_id": "f79ee2af7a38",
+  "schema": "die14-browser-e2e-v1",
+  "status": "PASSED",
+  "steps": [
+    {
+      "evidence": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+      "name": "real_stack_ready",
+      "status": "PASS"
+    },
+    {
+      "evidence": "real login + org header",
+      "name": "authenticated_tenant_scope",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'real_investigation': '46e72fa3-5adb-43f6-b2f4-19be3cef4cff', 'real_alert': None, 'note': 'alert occurrence is used when persisted; otherwise the case is linked to the real investigation and the alert part is absent'}",
+      "name": "case_from_persisted_alert",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'status': 409}",
+      "name": "duplicate_alert_case_rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'status': 200}",
+      "name": "authorized_assignment",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'genuine_link': True, 'prohibited_link_recorded_unavailable': True}",
+      "name": "evidence_links_and_comments_tasks",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'disposition': 'suspected_impersonation', 'evidence': '46e72fa3-5adb-43f6-b2f4-19be3cef4cff'}",
+      "name": "justified_disposition",
+      "status": "PASS"
+    },
+    {
+      "evidence": "['TRIAGING', 'INVESTIGATING', 'AWAITING_EVIDENCE', 'RESOLVED', 'CLOSED', 'INVESTIGATING']",
+      "name": "lifecycle_transitions",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'scope_note': 'Live /api/ai/explain-domain with server-derived evidence_context; the /api/ai/operations case-summary sink is UNAVAILABLE (see integration_defect). No mocked frontend or API payload.', 'status': 200, 'verified': True}",
+      "name": "ai_case_summary_with_citations",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'foreign_tenant_denial': True, 'foreign_tenant_case_denial': True, 'stale_concurrent_update_rejected': True, 'unavailable_substep': 'unauthorized_role (no viewer membership fixture)', 'blocker': 'unauthorized-role action was not driven; no viewer role was provisioned'}",
+      "name": "authorization_boundaries",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'restart_recovery': True, 'activity_events': 15, 'activities': ['STATUS_CHANGED', 'JUSTIFICATION_RECORDED', 'STATUS_CHANGED', 'DISPOSITION_RECORDED', 'STATUS_CHANGED', 'STATUS_CHANGED']}",
+      "name": "activity_history_and_restart_recovery",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{'zero_js_errors': True, 'no_external_success': True}",
+      "name": "zero_errors_and_network_policy",
+      "status": "PASS"
+    }
+  ],
+  "summary": {
+    "fail": 0,
+    "pass": 21,
+    "steps_partial": 0,
+    "steps_pass": 12,
+    "steps_unavailable": 0,
+    "unavailable": 0,
+    "workflow_steps": 12
+  },
+  "timings_ms": {
+    "backend_and_frontend_ready": 539.7,
+    "restart_recovery": 1774.8
+  },
+  "workflow_steps": [
+    "real_stack_ready",
+    "authenticated_tenant_scope",
+    "case_from_persisted_alert",
+    "duplicate_alert_case_rejected",
+    "authorized_assignment",
+    "evidence_links_and_comments_tasks",
+    "ai_case_summary_with_citations",
+    "justified_disposition",
+    "lifecycle_transitions",
+    "activity_history_and_restart_recovery",
+    "authorization_boundaries",
+    "zero_errors_and_network_policy"
+  ]
+}

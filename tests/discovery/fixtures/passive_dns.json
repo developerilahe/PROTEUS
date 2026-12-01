@@ -1,0 +1,43 @@
+[
+  {
+    "hostname": "relay.example.net",
+    "rrtype": "A",
+    "value": "192.0.2.20",
+    "first_seen": "2024-03-01T00:00:00Z",
+    "last_seen": "2025-03-01T00:00:00Z",
+    "source": "sensor-alpha",
+    "count": 3
+  },
+  {
+    "hostname": "relay.example.net",
+    "rrtype": "A",
+    "value": "192.0.2.20",
+    "first_seen": "2024-03-01T00:00:00Z",
+    "last_seen": "2025-03-01T00:00:00Z",
+    "source": "sensor-alpha",
+    "count": 7
+  },
+  {
+    "hostname": "shared.example.org",
+    "rrtype": "A",
+    "value": "192.0.2.20",
+    "first_seen": "2023-01-01T00:00:00Z",
+    "last_seen": "2025-01-01T00:00:00Z",
+    "source": "sensor-beta",
+    "count": 10
+  },
+  {
+    "hostname": "not a host.example.com",
+    "rrtype": "A",
+    "value": "192.0.2.99",
+    "source": "sensor-alpha",
+    "count": 1
+  },
+  {
+    "hostname": "bad.example.com",
+    "rrtype": "A",
+    "value": "192.0.2.99",
+    "source": "sensor-alpha",
+    "count": -1
+  }
+]

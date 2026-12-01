@@ -1,0 +1,15 @@
+case,from_ascii_label,input,is_valid_domain,normalize,registrable_domain,to_ascii
+uppercase,,EXAMPLE.COM,True,example.com,example.com,example.com
+trailing_dot,,example.com.,True,example.com,example.com,example.com
+unicode_nfc,,exämple.com,True,exämple.com,xn--exmple-cua.com,xn--exmple-cua.com
+unicode_nfd,,éxample.com,True,éxample.com,xn--xample-9ua.com,xn--xample-9ua.com
+punycode_input,,xn--exmple-cua.com,True,xn--exmple-cua.com,xn--exmple-cua.com,xn--exmple-cua.com
+mixed_script,,exampлe.com,True,exampлe.com,xn--exampe-fqf.com,xn--exampe-fqf.com
+multi_label_suffix,,shop.example.co.uk,True,shop.example.co.uk,example.co.uk,shop.example.co.uk
+private_suffix,,app.example.github.io,True,app.example.github.io,github.io,app.example.github.io
+fqdn_host,,login.example.com,True,login.example.com,example.com,login.example.com
+wildcard,,*.example.com,False,*.example.com,example.com,*.example.com
+url_with_path,,https://example.com/login?next=/admin,False,https://example.com/login?next=/admin,https://example.com/login?next=/admin,https://example.com/login?next=/admin
+invalid_hyphen,,-bad.example.com,False,-bad.example.com,example.com,-bad.example.com
+empty,,,False,,,
+ascii_label_roundtrip,bücher,bücher,True,bücher,,xn--bcher-kva

@@ -1,0 +1,384 @@
+{
+  "artifact": "die07c_clean_validation",
+  "before_after_comparison": {
+    "available": true,
+    "baseline_artifact_sha256": "c45e1ed0e0eade1ce3443812347ced902bd7e048716dfc3cf0dc65285d9f2c2a",
+    "baseline_execution_sha256": "a274e337f0184fe5e22e107e1f2f6665a04bc2ac5539b1c23f5505b53e044bcd",
+    "baseline_shims_declared": true,
+    "clean_shims_declared": true,
+    "integrity_errors_after": 0,
+    "integrity_errors_before": 25,
+    "scenarios": {
+      "cancellation_restart": {
+        "die07b": {
+          "charged_minute_delta": 1,
+          "partial_failures": [
+            "CANCELLED_BEFORE_CANDIDATE_2"
+          ],
+          "provider_calls": 1,
+          "reservations": 1,
+          "wall_seconds": 0.06358
+        },
+        "die07c": {
+          "charged_minute_delta": 1,
+          "evidence_payload_bytes": 10452,
+          "partial_failures": [
+            "PROVIDER_Cancelled",
+            "PROVIDER_Cancelled"
+          ],
+          "peak_memory_bytes": 8230439,
+          "provider_calls": 1,
+          "reservations": 0,
+          "wall_seconds": 0.839375
+        }
+      },
+      "concurrent_scans": {
+        "die07b": {
+          "charged_minute_delta": null,
+          "partial_failures": [],
+          "provider_calls": null,
+          "reservations": null,
+          "wall_seconds": 0.372674
+        },
+        "die07c": {
+          "charged_minute_delta": 128,
+          "evidence_payload_bytes": 100508,
+          "partial_failures": [],
+          "peak_memory_bytes": 8236470,
+          "provider_calls": 32,
+          "reservations": 0,
+          "wall_seconds": 1.977863
+        }
+      },
+      "eight_candidates": {
+        "die07b": {
+          "charged_minute_delta": 8,
+          "partial_failures": [
+            "TLS_CONNECTION_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "TLS_CONNECTION_BUDGET"
+          ],
+          "provider_calls": 8,
+          "reservations": 8,
+          "wall_seconds": 0.322665
+        },
+        "die07c": {
+          "charged_minute_delta": 8,
+          "evidence_payload_bytes": 41913,
+          "partial_failures": [
+            "TLS_CONNECTION_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "TLS_CONNECTION_BUDGET"
+          ],
+          "peak_memory_bytes": 8231901,
+          "provider_calls": 8,
+          "reservations": 0,
+          "wall_seconds": 0.962566
+        }
+      },
+      "multiple_ips_per_candidate": {
+        "die07b": {
+          "charged_minute_delta": 8,
+          "partial_failures": [
+            "PTR_LOOKUP_BUDGET"
+          ],
+          "provider_calls": 8,
+          "reservations": 12,
+          "wall_seconds": 0.244151
+        },
+        "die07c": {
+          "charged_minute_delta": 8,
+          "evidence_payload_bytes": 29298,
+          "partial_failures": [
+            "PTR_LOOKUP_BUDGET"
+          ],
+          "peak_memory_bytes": 8240252,
+          "provider_calls": 8,
+          "reservations": 0,
+          "wall_seconds": 0.928576
+        }
+      },
+      "provider_timeout": {
+        "die07b": {
+          "charged_minute_delta": 4,
+          "partial_failures": [
+            "PROVIDER_TIMEOUT",
+            "PROVIDER_TIMEOUT",
+            "PROVIDER_TIMEOUT",
+            "PROVIDER_TIMEOUT"
+          ],
+          "provider_calls": 4,
+          "reservations": 0,
+          "wall_seconds": 0.177543
+        },
+        "die07c": {
+          "charged_minute_delta": 4,
+          "evidence_payload_bytes": 20939,
+          "partial_failures": [
+            "PROVIDER_TIMEOUT",
+            "PROVIDER_TIMEOUT",
+            "PROVIDER_TIMEOUT",
+            "PROVIDER_TIMEOUT"
+          ],
+          "peak_memory_bytes": 8231096,
+          "provider_calls": 4,
+          "reservations": 0,
+          "wall_seconds": 0.898343
+        }
+      },
+      "quota_exhaustion": {
+        "die07b": {
+          "charged_minute_delta": 0,
+          "partial_failures": [
+            "PROVIDER_QuotaDenied",
+            "PROVIDER_QuotaDenied",
+            "PROVIDER_QuotaDenied",
+            "PROVIDER_QuotaDenied",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET"
+          ],
+          "provider_calls": 0,
+          "reservations": 0,
+          "wall_seconds": 0.253096
+        },
+        "die07c": {
+          "charged_minute_delta": 1,
+          "evidence_payload_bytes": 41913,
+          "partial_failures": [
+            "PROVIDER_QuotaDenied",
+            "PROVIDER_QuotaDenied",
+            "PROVIDER_QuotaDenied",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET",
+            "PROVIDER_QuotaDenied",
+            "TLS_CONNECTION_BUDGET"
+          ],
+          "peak_memory_bytes": 8232018,
+          "provider_calls": 1,
+          "reservations": 0,
+          "wall_seconds": 0.955357
+        }
+      },
+      "shared_ips_across_candidates": {
+        "die07b": {
+          "charged_minute_delta": 2,
+          "partial_failures": [
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET"
+          ],
+          "provider_calls": 2,
+          "reservations": 16,
+          "wall_seconds": 0.245572
+        },
+        "die07c": {
+          "charged_minute_delta": 2,
+          "evidence_payload_bytes": 50096,
+          "partial_failures": [
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET",
+            "TLS_CONNECTION_BUDGET",
+            "PTR_LOOKUP_BUDGET"
+          ],
+          "peak_memory_bytes": 8236185,
+          "provider_calls": 2,
+          "reservations": 0,
+          "wall_seconds": 0.962324
+        }
+      },
+      "single_candidate": {
+        "die07b": {
+          "charged_minute_delta": 1,
+          "partial_failures": [],
+          "provider_calls": 1,
+          "reservations": 1,
+          "wall_seconds": 0.045909
+        },
+        "die07c": {
+          "charged_minute_delta": 1,
+          "evidence_payload_bytes": 5226,
+          "partial_failures": [],
+          "peak_memory_bytes": 8231799,
+          "provider_calls": 1,
+          "reservations": 0,
+          "wall_seconds": 0.683626
+        }
+      }
+    }
+  },
+  "checkpoint": "DIE-07C",
+  "config_hash": "f86607596af3fd5d5730c1bfe0d8ca2f5de30f0e1a2f2a0e5930d4f2ff03cdea",
+  "database_identity": {
+    "alembic_revision": "0012_provider_accounting",
+    "application_url": "postgresql+psycopg://proteus_app:***@127.0.0.1:55434/proteus",
+    "data_directory": "/tmp/opencode-die07b-pgdata",
+    "database": "proteus",
+    "in_recovery": false,
+    "marker_environment": "disposable-test",
+    "marker_value": "die07b-disposable-marker",
+    "reserve_function_owner": "proteus_die07b_fn_owner",
+    "role": "proteus_app",
+    "server_address": "127.0.0.1",
+    "server_port": 55434,
+    "server_version": "PostgreSQL 18.6 (Debian 18.6-3) on x86_64-pc-linux-gnu, compiled by x86_64-linux-gnu-gcc (Debian 16.2.0-1) 16.2.0, 64-bit",
+    "superuser_url": "postgresql+psycopg://postgres:***@127.0.0.1:55434/proteus"
+  },
+  "database_identity_classification": "DISPOSABLE_POSTGRESQL_VERIFIED_MODE_B",
+  "execution_sha256": "0015d04fcda4243863c4b38cc111636264c6831607fcd9d4f587562f0ce6a88e",
+  "fixture_classification": "SYNTHETIC_CONTROLLED_FIXTURES",
+  "frozen_input_sha256": "f86607596af3fd5d5730c1bfe0d8ca2f5de30f0e1a2f2a0e5930d4f2ff03cdea",
+  "generated_at": "2026-11-29T12:27:45.946357+00:00",
+  "implementation_sha": "452529e557a3ee9b9881e88e2fec135aacbd1483",
+  "measured_summary": {
+    "attempted_minute_delta": 74,
+    "charged_minute_delta": 63,
+    "peak_memory_bytes_scenarios": {
+      "cancellation_restart": 8231592,
+      "concurrent_scans": 8236470,
+      "cross_process_global_quota": 8231792,
+      "eight_candidates": 8231901,
+      "multiple_ips_per_candidate": 8240252,
+      "provider_timeout": 8231096,
+      "quota_exhaustion": 8232018,
+      "shared_ips_across_candidates": 8236185,
+      "single_candidate": 8231799
+    },
+    "provider_calls_all_runs": 63,
+    "wall_seconds": 27.398814
+  },
+  "network_policy": "no_live_provider_or_dns_requests; synthetic transports only",
+  "production_source_sha256": {
+    "core/progressive.py": "d7bbd0477a7ff31853916fce8280fd4cee5e9dd4b0669d799f98b95f96d97146",
+    "core/provider_accounting.py": "a4a2042c8e4bf2cf6586d0bbafd4dca54ee420b9bbcbc6eb54010beb272f5d0d",
+    "core/providers/ipinfo.py": "ec44419ffa75edfd99053bf53def71b74235967f3f1a2328fee84fb931815714",
+    "core/providers/whoisjson.py": "4dd62b999239b062fe404674b6444ff3de54513d48744563560881b6c7af8776",
+    "db/config.py": "79c51633cc58dbcc22a789d599eccb6a914a601911cf290b9cf5649b853cb6eb",
+    "migrations/env.py": "6ee7ab3d9d2531bfd495c6783d10d109923d425df32f7a3fd3ed5f2cc166ccb1",
+    "migrations/versions/0012_provider_accounting.py": "0c0e8a528704ae479456f96d035aedde70a0bf475eeb1f46b83a2a786a01cc88"
+  },
+  "request_accounting": {
+    "ai_quota_requests": 0,
+    "credentials_read": 0,
+    "database_target": "verified disposable loopback PostgreSQL only",
+    "live_dns_queries": 0,
+    "live_provider_http_requests": 0,
+    "live_rdap_requests": 0,
+    "live_tls_handshakes": 0,
+    "raw_provider_bodies_persisted": 0
+  },
+  "shim_scan": {
+    "keys_namespaced_in_harness": false,
+    "provider_accounting_text_monkeypatched": false,
+    "shims_required": [],
+    "sql_rewritten": false,
+    "timestamps_wrapped_in_harness": false
+  },
+  "verification": {
+    "all_requests_reconciled": true,
+    "database_failure_blocks_external_transport": {
+      "error": "OperationalError",
+      "outcome": "blocked",
+      "passed": true,
+      "transport_calls": 0
+    },
+    "duplicate_request_hash_cleared": true,
+    "duplicate_request_points_to_first": true,
+    "duplicate_request_zero_debit": true,
+    "float_timestamp_reaches_accounting_as_datetime": true,
+    "independent_os_processes": 32,
+    "integrity_error_evidence": [],
+    "integrity_errors": 0,
+    "ledger_minute_delta": {
+      "attempted": 74,
+      "cancelled": 1,
+      "charged": 63,
+      "confirmed_uncharged": 0,
+      "failed": 0,
+      "succeeded": 58,
+      "transport_started": 0,
+      "uncertain": 4
+    },
+    "migration_0012_applied_unmodified": true,
+    "reconciled_requests": 80,
+    "replica_readiness_claimed": false,
+    "request_keys_namespaced": true,
+    "reserve_function_owner": "proteus_die07b_fn_owner",
+    "timestamp_detail": {
+      "different_investigation_allowed": true,
+      "duplicate_allowed": true,
+      "duplicate_hash_cleared": true,
+      "duplicate_of_first": true,
+      "duplicate_zero_debit": true,
+      "expected_hashes": {
+        "first": "07ef3c9aac318655b3a1c13bdac8ac4508fa0f8c4626592f75113979a2326947",
+        "second": "011f44a0dc6269e3527f06006c8a44a1c851e41c6dbe8e29d267ca64a6da5240"
+      },
+      "first_allowed": true,
+      "float_now_converted_to_datetime": true,
+      "namespaced_keys_distinct": true,
+      "reserved_at_iso": "2026-11-29T16:27:45.911030+04:00",
+      "reserved_at_type": "datetime",
+      "stored_key_hashes": {
+        "duplicate": null,
+        "first": "07ef3c9aac318655b3a1c13bdac8ac4508fa0f8c4626592f75113979a2326947",
+        "second_investigation": "011f44a0dc6269e3527f06006c8a44a1c851e41c6dbe8e29d267ca64a6da5240"
+      }
+    },
+    "worker_process_ids": [
+      2280,
+      2388,
+      3124,
+      3528,
+      5684,
+      6360,
+      7500,
+      8120,
+      8168,
+      11664,
+      11704,
+      12612,
+      12644,
+      13476,
+      13544,
+      16728,
+      17172,
+      17312,
+      17528,
+      18008,
+      18084,
+      18196,
+      18328,
+      18576,
+      18804,
+      18904,
+      20036,
+      20084,
+      20336,
+      20852,
+      21156,
+      21328
+    ],
+    "zero_integrity_error_assertion": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "proteus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "node frontend/serve.mjs",
+    "start": "node frontend/serve.mjs",
+    "lint": "npm --prefix frontend run lint",
+    "test": "npm --prefix frontend run test",
+    "setup:backend": "sh -c 'if command -v pip3 >/dev/null 2>&1; then pip3 install -r deploy/requirements.txt; elif command -v pip >/dev/null 2>&1; then pip install -r deploy/requirements.txt; else echo \"Python/pip3 not installed in this container; frontend Vite runtime does not require it.\"; fi'"
+  }
+}

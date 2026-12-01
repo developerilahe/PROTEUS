@@ -1,0 +1,22 @@
+[
+  {
+    "snapshot_id": "zone-2026-02-partial",
+    "registry": "synthetic-registry.example.net",
+    "tld": "com",
+    "captured_at": "2026-02-01T00:00:00Z",
+    "coverage": "PARTIAL",
+    "name": "brand.example.com",
+    "owner": "Example Brands",
+    "records": [{"type": "A", "value": "192.0.2.10"}]
+  },
+  {
+    "snapshot_id": "zone-2026-02-partial",
+    "registry": "synthetic-registry.example.net",
+    "tld": "com",
+    "captured_at": "2026-02-01T00:00:00Z",
+    "coverage": "PARTIAL",
+    "name": "new.brand.example.com",
+    "owner": "Example Brands",
+    "records": [{"type": "A", "value": "192.0.2.11"}]
+  }
+]

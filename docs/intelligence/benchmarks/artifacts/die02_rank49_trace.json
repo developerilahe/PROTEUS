@@ -1,0 +1,181 @@
+{
+  "classification": {
+    "finding_emitted": false,
+    "heuristic_finding_emitted": false
+  },
+  "dataset_brand_id": "yamatotransport",
+  "dedup_and_allowlist": {
+    "allowlist": [
+      "kuronekoyamato.co.jp"
+    ],
+    "canonical_technique": "tld_substitution",
+    "duplicate_key": "kuronekoyamato.top",
+    "registrable": "kuronekoyamato.top",
+    "suppressed": false
+  },
+  "evidence": {
+    "eligible": false,
+    "observation": "INCONCLUSIVE",
+    "polarity": "INCONCLUSIVE",
+    "reason": "Verification request budget exhausted before this candidate was checked"
+  },
+  "funnel_attribution": {
+    "entity_id": "kuronekoyamato.top",
+    "primary_reason": "BUDGET_EXHAUSTED",
+    "primary_stage": "budget_selection",
+    "secondary_reasons": [],
+    "terminal": "lost"
+  },
+  "generation": {
+    "contributing_techniques": [
+      "tld_substitution"
+    ],
+    "one_based_rank": 49,
+    "rule": "swap_tld",
+    "technique": "tld_substitution",
+    "total_candidates": 419,
+    "valid_domain": true,
+    "weight": 70,
+    "zero_based_rank": 48
+  },
+  "method_note": "Generation Recall@K here is regeneration of a known label, not independent discovery or maliciousness detection. No live collection or database access was performed.",
+  "official_brand": "kuronekoyamato.co.jp",
+  "scheduler": {
+    "budget_exhausted": 411,
+    "implementation": "core.intelligence.orchestrator.VerificationScheduler",
+    "max_requests": 8,
+    "requests_used": 8,
+    "selected_count": 8,
+    "selected_domains_ascii": [
+      "xn--kronekoyamato-3tj.co.jp",
+      "xn--kurnekoyamato-k7k.co.jp",
+      "xn--kurnekoyamato-rrj.co.jp",
+      "xn--kuronekoamato-p9k.co.jp",
+      "xn--kuronekoyaato-y6k.co.jp",
+      "xn--kuronekoyamao-0tj.co.jp",
+      "xn--kuronekoyamao-f9k.co.jp",
+      "xn--kuronekoyamat-1rj.co.jp"
+    ],
+    "target_action": "unverified_budget",
+    "target_reason": "verification request budget exhausted",
+    "target_selected": false,
+    "target_stage": 4
+  },
+  "target": "kuronekoyamato.top",
+  "trace_events": [
+    {
+      "detail": "kuronekoyamato.top",
+      "reason_code": "INPUT_ACCEPTED",
+      "stage": "input",
+      "status": "passed"
+    },
+    {
+      "detail": "kuronekoyamato.top",
+      "reason_code": "NORMALIZED",
+      "stage": "normalize",
+      "status": "passed"
+    },
+    {
+      "detail": "kuronekoyamato.co.jp",
+      "reason_code": "BRAND_ASSOCIATED",
+      "stage": "brand_association",
+      "status": "passed"
+    },
+    {
+      "detail": "tld_substitution",
+      "reason_code": "GENERATED",
+      "stage": "generation",
+      "status": "passed"
+    },
+    {
+      "detail": "",
+      "reason_code": "DOMAIN_VALID",
+      "stage": "validation",
+      "status": "passed"
+    },
+    {
+      "detail": "",
+      "reason_code": "TECHNIQUE_CAP_NOT_REACHED",
+      "stage": "technique_cap",
+      "status": "passed"
+    },
+    {
+      "detail": "",
+      "reason_code": "DEDUP_UNIQUE",
+      "stage": "dedup",
+      "status": "passed"
+    },
+    {
+      "detail": "kuronekoyamato.top",
+      "reason_code": "ALLOWLIST_CLEAR",
+      "stage": "allowlist_gate",
+      "status": "passed"
+    },
+    {
+      "detail": "49/419",
+      "reason_code": "RANKED",
+      "stage": "ranking",
+      "status": "passed"
+    },
+    {
+      "detail": "",
+      "reason_code": "WITHIN_GLOBAL_CAP",
+      "stage": "global_cap",
+      "status": "passed"
+    },
+    {
+      "detail": "unverified_budget",
+      "reason_code": "SCHEDULE_PLANNED",
+      "stage": "scheduler_plan",
+      "status": "passed"
+    },
+    {
+      "detail": "verification request budget exhausted",
+      "reason_code": "BUDGET_EXHAUSTED",
+      "stage": "budget_selection",
+      "status": "skipped"
+    },
+    {
+      "detail": "after BUDGET_EXHAUSTED",
+      "reason_code": "UPSTREAM_LOSS",
+      "stage": "verification_attempt",
+      "status": "not_applicable"
+    },
+    {
+      "detail": "after BUDGET_EXHAUSTED",
+      "reason_code": "UPSTREAM_LOSS",
+      "stage": "evidence_collection",
+      "status": "not_applicable"
+    },
+    {
+      "detail": "after BUDGET_EXHAUSTED",
+      "reason_code": "UPSTREAM_LOSS",
+      "stage": "evidence_eligibility",
+      "status": "not_applicable"
+    },
+    {
+      "detail": "after BUDGET_EXHAUSTED",
+      "reason_code": "UPSTREAM_LOSS",
+      "stage": "heuristic_finding",
+      "status": "not_applicable"
+    },
+    {
+      "detail": "after BUDGET_EXHAUSTED",
+      "reason_code": "UPSTREAM_LOSS",
+      "stage": "classification",
+      "status": "not_applicable"
+    },
+    {
+      "detail": "after BUDGET_EXHAUSTED",
+      "reason_code": "UPSTREAM_LOSS",
+      "stage": "persistence",
+      "status": "not_applicable"
+    },
+    {
+      "detail": "after BUDGET_EXHAUSTED",
+      "reason_code": "UPSTREAM_LOSS",
+      "stage": "output",
+      "status": "not_applicable"
+    }
+  ]
+}

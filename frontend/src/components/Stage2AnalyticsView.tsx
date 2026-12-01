@@ -414,6 +414,7 @@ export function Stage2AnalyticsView({
               >
                 ← Map
               </button>
+            <button type="button" className="stage2-mode-btn stage2-close-btn" onClick={onReturnToMap} aria-label="Close analytics">× Close</button>
             </div>
           </div>
 

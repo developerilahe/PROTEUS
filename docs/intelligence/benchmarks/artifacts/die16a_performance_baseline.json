@@ -1,0 +1,21 @@
+{
+  "artifact": "die16a_performance_baseline",
+  "label": "SYNTHETIC_CONTROLLED",
+  "baseline_sha": "1a851a152ec63d70e4965c42485d195593ca7db9",
+  "scope": "Local loopback, disposable PostgreSQL, deterministic fixtures. Not a production capacity or cost guarantee.",
+  "measurements": [
+    {"workload": "report generation (JSON/CSV/PDF/STIX)", "source": "die15_controlled_delivery.json", "values": {"json_bytes": 1033, "csv_bytes": 1141, "pdf_bytes": 2494, "stix_bytes": 1118, "pdf_render_ms": 25.93, "stix_render_ms": 98.05}},
+    {"workload": "report load from persisted evidence", "source": "die15_controlled_delivery.json", "values": {"report_load_ms": 24.97}},
+    {"workload": "duplicate enqueue suppression", "source": "die15_controlled_delivery.json", "values": {"ms": 64.55}},
+    {"workload": "delivery processing", "source": "die15_controlled_delivery.json", "values": {"first_delivery_ms": 60.24, "event_bytes": 1582, "transport_requests": 1}},
+    {"workload": "artifact storage growth", "source": "die15_controlled_delivery.json", "values": {"security_events_bytes": 65536, "notification_deliveries_bytes": 73728, "notification_attempts_bytes": 40960}},
+    {"workload": "relationship read-back (two real scans, persisted edges/clusters)", "source": "die14b_relationship_correction.json", "values": {"scans": 2, "controlled_local_websites": 5, "relationship_assertions": 8, "status": "PASS"}},
+    {"workload": "durable DIE-14B performance suite", "source": "die14_performance.json", "values": {"scope": "controlled"}},
+    {"workload": "peak memory / background cleanup", "values": {"note": "No unexplained orphaned processes observed (die16a_subprocess_investigation.json); peak RSS not separately captured in this checkpoint"}}
+  ],
+  "bottlenecks_for_die16d": [
+    "STIX serialization (~98 ms) is slower than JSON/CSV/PDF in the controlled workload",
+    "Windows asyncio pipe-transport GC warnings add CI noise without indicating leaked processes",
+    "Per-check report/delivery timings are local and single-tenant; no multi-tenant load model exists"
+  ]
+}

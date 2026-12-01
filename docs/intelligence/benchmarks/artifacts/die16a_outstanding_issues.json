@@ -1,0 +1,53 @@
+{
+  "artifact": "die16a_outstanding_issues",
+  "baseline_sha": "1a851a152ec63d70e4965c42485d195593ca7db9",
+  "issues": [
+    {
+      "id": "OI-A",
+      "name": "Eight unshimmed relationship assertions",
+      "before": "7 PASS / 1 UNAVAILABLE (relationship_explanation) on DIE-16A baseline; historical DIE-14B artifact recorded 8/8 before fail-closed AI admission was wired into the live route",
+      "root_cause": "Test-harness defect: scripts/eval/die14_closure.py called /api/ai/operations without configuring organization AI; DIE-14B added fail-closed admission (403 organization_ai_disabled). Production correctly denied an unauthorized AI request.",
+      "correction": "Narrow harness setup: enable BYOK on the real org through authenticated /api/organizations/{id}/ai/settings and /credential using a fake local key, with the existing loopback provider fixture. No assertion, eligibility rule, or shim changed.",
+      "after": "8 PASS / 0 UNAVAILABLE / 0 shims",
+      "evidence": "docs/intelligence/benchmarks/artifacts/die14b_relationship_correction.json (regenerated); eight exact assertion names preserved from scripts/eval/die14_closure.py::RELATIONSHIP_ASSERTIONS",
+      "status": "CLOSED"
+    },
+    {
+      "id": "OI-B",
+      "name": "Migration 0018 lifecycle",
+      "before": "Upgrade verified in CI; downgrade and re-upgrade not locally verified on DIE-15",
+      "correction": "None to migration; verification added via scripts/eval/die16a_migration_lifecycle.py",
+      "after": "0018 -> 0017 -> 0018 verified on independently verified disposable PostgreSQL; tables removed on downgrade; RLS/FORCE RLS, grants, policies, tenant FKs, unique/check constraints and ix_notification_schedule verified after re-upgrade; 3 DIE-15 DB tests (including worker) passed after re-upgrade",
+      "evidence": "docs/intelligence/benchmarks/artifacts/die16a_migration_lifecycle.json",
+      "status": "CLOSED"
+    },
+    {
+      "id": "OI-C",
+      "name": "Windows subprocess-cleanup warnings",
+      "before": "4 PytestUnraisableExceptionWarning entries in DIE-14B Mode B (asyncio pipe transport __del__)",
+      "root_cause": "CPython 3.14/Windows GC ordering when Playwright Node driver pipe transports are finalized after per-test loop teardown; reproduced with pure stdlib and no PROTEUS imports. Attribution to tests is unreliable. No orphan processes observed.",
+      "correction": "No code change or warning suppression warranted; product teardown correctly closes browser/playwright and Windows process reaping is a deliberate no-op.",
+      "after": "Cause established; classified as test-harness artifact, not a product defect",
+      "evidence": "docs/intelligence/benchmarks/artifacts/die16a_subprocess_investigation.json",
+      "status": "CLOSED (explained; warnings may recur in Windows CI)"
+    },
+    {
+      "id": "OI-D",
+      "name": "External Google Fonts requests",
+      "before": "index.html loaded fonts.googleapis.com and preconnected fonts.gstatic.com",
+      "correction": "Removed remote font links in DIE-15; system font fallbacks retained, no visual redesign",
+      "after": "No fonts.googleapis.com/fonts.gstatic.com references in frontend/index.html or frontend/src",
+      "evidence": "frontend/index.html; source scan performed 2026-12-01",
+      "status": "CLOSED"
+    },
+    {
+      "id": "OI-E",
+      "name": "Report, MISP/STIX and SMTP validation",
+      "before": "DIE-15 validated download buttons and unit-level renderers; no actual SMTP receiver run and no MISP structural validation",
+      "correction": "Added offline artifact parsers and a controlled loopback TLS SMTP receiver; no source changes to production code",
+      "after": "JSON/CSV/PDF/STIX bytes rendered and parsed back (pypdf, stix2, json, csv); MISP event structure validated locally with explicit no-MISP-instance limitation; SMTP delivery, auth, recipient restriction and rejection handling passed through a controlled TLS receiver",
+      "evidence": "docs/intelligence/benchmarks/artifacts/die16a_format_validation.json; tests/test_die16a_smtp.py",
+      "status": "CLOSED WITH EXPLICIT LIMITATION (MISP full compatibility not established)"
+    }
+  ]
+}

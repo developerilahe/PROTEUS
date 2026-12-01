@@ -1,0 +1,2412 @@
+{
+  "all_mutations_rejected": true,
+  "benchmark_pass": true,
+  "brand_relevance": {
+    "brands": {
+      "acme_bank": {
+        "abstention": {
+          "denominator": 3,
+          "denominator_policy": "all entities considered for this brand",
+          "extra": {},
+          "metric_version": "die05a-metrics-v1",
+          "name": "abstention",
+          "numerator": 0,
+          "undefined_reason": "",
+          "unit": "considered-entity",
+          "value": 0.0
+        },
+        "at_k": {
+          "precision@100": {
+            "denominator": 100,
+            "denominator_policy": "requested K; unreturned slots are non-relevant",
+            "extra": {
+              "k": 100,
+              "returned": 2
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "precision@100",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "retrieved-entity",
+            "value": 0.01
+          },
+          "precision@20": {
+            "denominator": 20,
+            "denominator_policy": "requested K; unreturned slots are non-relevant",
+            "extra": {
+              "k": 20,
+              "returned": 2
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "precision@20",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "retrieved-entity",
+            "value": 0.05
+          },
+          "precision@250": {
+            "denominator": 250,
+            "denominator_policy": "requested K; unreturned slots are non-relevant",
+            "extra": {
+              "k": 250,
+              "returned": 2
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "precision@250",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "retrieved-entity",
+            "value": 0.004
+          },
+          "precision@50": {
+            "denominator": 50,
+            "denominator_policy": "requested K; unreturned slots are non-relevant",
+            "extra": {
+              "k": 50,
+              "returned": 2
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "precision@50",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "retrieved-entity",
+            "value": 0.02
+          },
+          "precision@8": {
+            "denominator": 8,
+            "denominator_policy": "requested K; unreturned slots are non-relevant",
+            "extra": {
+              "k": 8,
+              "returned": 2
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "precision@8",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "retrieved-entity",
+            "value": 0.125
+          },
+          "recall@100": {
+            "denominator": 1,
+            "denominator_policy": "all labelled relevant entities for this brand",
+            "extra": {
+              "k": 100
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "recall@100",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "labelled-relevant-entity",
+            "value": 1.0
+          },
+          "recall@20": {
+            "denominator": 1,
+            "denominator_policy": "all labelled relevant entities for this brand",
+            "extra": {
+              "k": 20
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "recall@20",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "labelled-relevant-entity",
+            "value": 1.0
+          },
+          "recall@250": {
+            "denominator": 1,
+            "denominator_policy": "all labelled relevant entities for this brand",
+            "extra": {
+              "k": 250
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "recall@250",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "labelled-relevant-entity",
+            "value": 1.0
+          },
+          "recall@50": {
+            "denominator": 1,
+            "denominator_policy": "all labelled relevant entities for this brand",
+            "extra": {
+              "k": 50
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "recall@50",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "labelled-relevant-entity",
+            "value": 1.0
+          },
+          "recall@8": {
+            "denominator": 1,
+            "denominator_policy": "all labelled relevant entities for this brand",
+            "extra": {
+              "k": 8
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "recall@8",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "labelled-relevant-entity",
+            "value": 1.0
+          }
+        },
+        "confusion": {
+          "abstained": 0,
+          "brand_id": "acme_bank",
+          "fn": 0,
+          "fp": 0,
+          "labelled_without_decision_excluded": 0,
+          "tn": 1,
+          "tp": 1,
+          "unlabelled_excluded": 1
+        },
+        "precision": {
+          "denominator": 1,
+          "denominator_policy": "labelled associated decisions only (tp + fp)",
+          "extra": {
+            "unlabelled_never_fp_or_tn": true
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "precision",
+          "numerator": 1,
+          "undefined_reason": "",
+          "unit": "labelled-decision",
+          "value": 1.0
+        },
+        "recall": {
+          "denominator": 1,
+          "denominator_policy": "labelled relevant decisions (tp + fn)",
+          "extra": {
+            "unlabelled_never_fp_or_tn": true
+          },
+          "metric_version": "die05a-metrics-v1",
+          "name": "recall",
+          "numerator": 1,
+          "undefined_reason": "",
+          "unit": "labelled-relevant-entity",
+          "value": 1.0
+        }
+      }
+    },
+    "metric_version": "die05a-metrics-v1"
+  },
+  "budgets": {
+    "experimental": {
+      "max_brands": 64,
+      "max_candidates": 250,
+      "max_input_bytes": 1000000,
+      "max_output_bytes": 2000000,
+      "max_records": 20000,
+      "max_runtime_seconds": 30.0,
+      "max_verification_selections": 8
+    },
+    "production_candidate_retention_cap": 250,
+    "production_generation_cap": 2000,
+    "production_verification_cap": 8,
+    "sensitivity_ranking_depths": [
+      20,
+      50,
+      100,
+      250
+    ]
+  },
+  "coverage": {
+    "case": "die05a-controlled",
+    "combined_coverage": {
+      "denominator": 2,
+      "denominator_policy": "all labelled reference entities",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "combined_coverage",
+      "numerator": 2,
+      "undefined_reason": "",
+      "unit": "labelled-reference-entity",
+      "value": 1.0
+    },
+    "counts": {
+      "combined": 5,
+      "generated": 4,
+      "observed": 1,
+      "reference": 2
+    },
+    "generated_coverage": {
+      "denominator": 2,
+      "denominator_policy": "all labelled reference entities",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "generated_coverage",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "labelled-reference-entity",
+      "value": 0.5
+    },
+    "incremental_observation": {
+      "incremental_entity_names": [
+        "acmebank-status.example.com"
+      ],
+      "incremental_reference_coverage": {
+        "denominator": 2,
+        "denominator_policy": "all labelled reference entities; numerator is observed-and-not-generated",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "incremental_reference_coverage",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "labelled-reference-entity",
+        "value": 0.5
+      },
+      "incremental_unique_entities": {
+        "denominator": 1,
+        "denominator_policy": "all distinct observation entities",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "incremental_unique_entities",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "observed-entity",
+        "value": 1.0
+      },
+      "overlap_entity_names": []
+    },
+    "observation_coverage": {
+      "denominator": 2,
+      "denominator_policy": "all labelled reference entities",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "observation_coverage",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "labelled-reference-entity",
+      "value": 0.5
+    },
+    "source_overlap": {
+      "denominator": 5,
+      "denominator_policy": "union of distinct generated and observed entities (Jaccard)",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "source_overlap",
+      "numerator": 0,
+      "undefined_reason": "",
+      "unit": "entity",
+      "value": 0.0
+    }
+  },
+  "demonstration": {
+    "all_pass": true,
+    "brand_relevance": {
+      "brands": {
+        "acme_bank": {
+          "abstention": {
+            "denominator": 3,
+            "denominator_policy": "all entities considered for this brand",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "abstention",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "considered-entity",
+            "value": 0.0
+          },
+          "at_k": {
+            "precision@100": {
+              "denominator": 100,
+              "denominator_policy": "requested K; unreturned slots are non-relevant",
+              "extra": {
+                "k": 100,
+                "returned": 2
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "precision@100",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "retrieved-entity",
+              "value": 0.01
+            },
+            "precision@20": {
+              "denominator": 20,
+              "denominator_policy": "requested K; unreturned slots are non-relevant",
+              "extra": {
+                "k": 20,
+                "returned": 2
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "precision@20",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "retrieved-entity",
+              "value": 0.05
+            },
+            "precision@250": {
+              "denominator": 250,
+              "denominator_policy": "requested K; unreturned slots are non-relevant",
+              "extra": {
+                "k": 250,
+                "returned": 2
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "precision@250",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "retrieved-entity",
+              "value": 0.004
+            },
+            "precision@50": {
+              "denominator": 50,
+              "denominator_policy": "requested K; unreturned slots are non-relevant",
+              "extra": {
+                "k": 50,
+                "returned": 2
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "precision@50",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "retrieved-entity",
+              "value": 0.02
+            },
+            "precision@8": {
+              "denominator": 8,
+              "denominator_policy": "requested K; unreturned slots are non-relevant",
+              "extra": {
+                "k": 8,
+                "returned": 2
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "precision@8",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "retrieved-entity",
+              "value": 0.125
+            },
+            "recall@100": {
+              "denominator": 1,
+              "denominator_policy": "all labelled relevant entities for this brand",
+              "extra": {
+                "k": 100
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "recall@100",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "labelled-relevant-entity",
+              "value": 1.0
+            },
+            "recall@20": {
+              "denominator": 1,
+              "denominator_policy": "all labelled relevant entities for this brand",
+              "extra": {
+                "k": 20
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "recall@20",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "labelled-relevant-entity",
+              "value": 1.0
+            },
+            "recall@250": {
+              "denominator": 1,
+              "denominator_policy": "all labelled relevant entities for this brand",
+              "extra": {
+                "k": 250
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "recall@250",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "labelled-relevant-entity",
+              "value": 1.0
+            },
+            "recall@50": {
+              "denominator": 1,
+              "denominator_policy": "all labelled relevant entities for this brand",
+              "extra": {
+                "k": 50
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "recall@50",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "labelled-relevant-entity",
+              "value": 1.0
+            },
+            "recall@8": {
+              "denominator": 1,
+              "denominator_policy": "all labelled relevant entities for this brand",
+              "extra": {
+                "k": 8
+              },
+              "metric_version": "die05a-metrics-v1",
+              "name": "recall@8",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "labelled-relevant-entity",
+              "value": 1.0
+            }
+          },
+          "confusion": {
+            "abstained": 0,
+            "brand_id": "acme_bank",
+            "fn": 0,
+            "fp": 0,
+            "labelled_without_decision_excluded": 0,
+            "tn": 1,
+            "tp": 1,
+            "unlabelled_excluded": 1
+          },
+          "precision": {
+            "denominator": 1,
+            "denominator_policy": "labelled associated decisions only (tp + fp)",
+            "extra": {
+              "unlabelled_never_fp_or_tn": true
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "precision",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "labelled-decision",
+            "value": 1.0
+          },
+          "recall": {
+            "denominator": 1,
+            "denominator_policy": "labelled relevant decisions (tp + fn)",
+            "extra": {
+              "unlabelled_never_fp_or_tn": true
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "recall",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "labelled-relevant-entity",
+            "value": 1.0
+          }
+        }
+      },
+      "metric_version": "die05a-metrics-v1"
+    },
+    "coverage": {
+      "case": "die05a-controlled",
+      "combined_coverage": {
+        "denominator": 2,
+        "denominator_policy": "all labelled reference entities",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "combined_coverage",
+        "numerator": 2,
+        "undefined_reason": "",
+        "unit": "labelled-reference-entity",
+        "value": 1.0
+      },
+      "counts": {
+        "combined": 5,
+        "generated": 4,
+        "observed": 1,
+        "reference": 2
+      },
+      "generated_coverage": {
+        "denominator": 2,
+        "denominator_policy": "all labelled reference entities",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "generated_coverage",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "labelled-reference-entity",
+        "value": 0.5
+      },
+      "incremental_observation": {
+        "incremental_entity_names": [
+          "acmebank-status.example.com"
+        ],
+        "incremental_reference_coverage": {
+          "denominator": 2,
+          "denominator_policy": "all labelled reference entities; numerator is observed-and-not-generated",
+          "extra": {},
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_reference_coverage",
+          "numerator": 1,
+          "undefined_reason": "",
+          "unit": "labelled-reference-entity",
+          "value": 0.5
+        },
+        "incremental_unique_entities": {
+          "denominator": 1,
+          "denominator_policy": "all distinct observation entities",
+          "extra": {},
+          "metric_version": "die05a-metrics-v1",
+          "name": "incremental_unique_entities",
+          "numerator": 1,
+          "undefined_reason": "",
+          "unit": "observed-entity",
+          "value": 1.0
+        },
+        "overlap_entity_names": []
+      },
+      "observation_coverage": {
+        "denominator": 2,
+        "denominator_policy": "all labelled reference entities",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "observation_coverage",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "labelled-reference-entity",
+        "value": 0.5
+      },
+      "source_overlap": {
+        "denominator": 5,
+        "denominator_policy": "union of distinct generated and observed entities (Jaccard)",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "source_overlap",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "entity",
+        "value": 0.0
+      }
+    },
+    "empirical_status": "NOT_CLAIMED",
+    "frozen_generated_sha256": "6d9ac8ff9cc9b88fa8388dfc343e5d8bab78838f21fd53b62c896e7cd05300bc",
+    "implementation_sha": "e32f720c019bdd5eac931f70b4b96ea9b166913d",
+    "policy_version": "die05a-experiments-v1",
+    "replay": {
+      "attributions": [
+        {
+          "attribution_source": "experimental_reference",
+          "classification": "NO_THREAT_VERDICT",
+          "entity_id": "acmebank-status.example.com",
+          "primary_reason": "NO_EXPERIMENTAL_LOSS",
+          "production_equivalent": false,
+          "secondary_reasons": []
+        }
+      ],
+      "candidates": [
+        {
+          "brand_ids": [
+            "acme_bank"
+          ],
+          "canonical_entity": "acmebank-status.example.com",
+          "independently_observed": true,
+          "is_malicious": false,
+          "observations": [
+            {
+              "availability_at": null,
+              "canonical_entity": "acmebank-status.example.com",
+              "canonical_hostname": "acmebank-status.example.com",
+              "collected_at": "2026-11-02T10:00:00Z",
+              "content_fingerprint": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "entity_type": "domain",
+              "freshness": "HISTORICAL",
+              "license_ref": null,
+              "observation_type": "CERTIFICATE",
+              "observed_at": "2026-11-01T10:00:00Z",
+              "origin": "INDEPENDENT_OBSERVATION",
+              "original_entity": "acmebank-status.example.com",
+              "outcome": "SUCCESS_WITH_VALUE",
+              "provenance": "DIRECT_OBSERVATION",
+              "registrable_domain": "example.test",
+              "snapshot_id": "ct-record-0001",
+              "source_id": "ct_observation",
+              "source_metadata": {
+                "entity_scope": "DOMAIN",
+                "independent_compromise": false,
+                "snapshot_cutoff": "2026-11-03T00:00:00Z",
+                "wildcard_expanded": false
+              },
+              "source_record_id": "ct-record-0001",
+              "transformation_version": "die05a-replay-v1",
+              "upstream_source_id": "ct-snapshot-2026-11-01"
+            }
+          ],
+          "origins": [
+            "INDEPENDENT_OBSERVATION"
+          ],
+          "ownership_state": "UNKNOWN",
+          "registrable_domain": "example.test",
+          "relevance_scores": {
+            "acme_bank": 0.8
+          },
+          "source_ids": [
+            "ct_observation"
+          ],
+          "source_record_ids": [
+            "ct-record-0001"
+          ],
+          "status": "OBSERVED_CANDIDATE"
+        }
+      ],
+      "classification": "NO_THREAT_VERDICT",
+      "counts": {
+        "bounded_selection": 1,
+        "canonicalize": 1,
+        "classification": 0,
+        "combined_population": 1,
+        "deduplicate": 1,
+        "observation_eligibility": 1,
+        "parse": 1,
+        "provenance_check": 1,
+        "snapshot_input": 1
+      },
+      "evidence_version": "die03-evidence-contract-v1",
+      "identity_version": "die03-identity-v1",
+      "policy_version": "die05a-replay-v1",
+      "production_equivalent": false,
+      "stage_names_are_experimental": true,
+      "stages": [
+        "snapshot_input",
+        "parse",
+        "canonicalize",
+        "provenance_check",
+        "observation_eligibility",
+        "deduplicate",
+        "combined_population",
+        "bounded_selection",
+        "classification"
+      ]
+    },
+    "result_kind": "synthetic",
+    "runs": {
+      "D0": {
+        "budget": {
+          "complete": true,
+          "counts": {
+            "brands": 1,
+            "candidates": 4,
+            "input_bytes": 2846,
+            "output_bytes": 509,
+            "records": 5,
+            "runtime_seconds": 0.00018669999917619862,
+            "verification_selections": 4
+          },
+          "limits": {
+            "max_brands": 64,
+            "max_candidates": 250,
+            "max_input_bytes": 1000000,
+            "max_output_bytes": 2000000,
+            "max_records": 20000,
+            "max_runtime_seconds": 30.0,
+            "max_verification_selections": 8
+          },
+          "policy_version": "die05a-budgets-v1",
+          "silently_truncated": false,
+          "truncations": []
+        },
+        "classification": "NO_THREAT_VERDICT",
+        "config": {
+          "equal_budget_production_8": true,
+          "mode": "D0_GENERATION_ONLY",
+          "rank_49_tuning": false,
+          "ranking_depth": 8,
+          "reserve_observed_slots": 4,
+          "strategy": "existing_lexical",
+          "verification_budget": 8
+        },
+        "coverage": {
+          "case": "D0_GENERATION_ONLY",
+          "combined_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "combined_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "counts": {
+            "combined": 4,
+            "generated": 4,
+            "observed": 0,
+            "reference": 0
+          },
+          "generated_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "generated_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "incremental_observation": {
+            "incremental_entity_names": [],
+            "incremental_reference_coverage": {
+              "denominator": 0,
+              "denominator_policy": "all labelled reference entities; numerator is observed-and-not-generated",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_reference_coverage",
+              "numerator": 0,
+              "undefined_reason": "zero_denominator",
+              "unit": "labelled-reference-entity",
+              "value": null
+            },
+            "incremental_unique_entities": {
+              "denominator": 0,
+              "denominator_policy": "all distinct observation entities",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_unique_entities",
+              "numerator": 0,
+              "undefined_reason": "zero_denominator",
+              "unit": "observed-entity",
+              "value": null
+            },
+            "overlap_entity_names": []
+          },
+          "observation_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "observation_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "source_overlap": {
+            "denominator": 4,
+            "denominator_policy": "union of distinct generated and observed entities (Jaccard)",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "source_overlap",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "entity",
+            "value": 0.0
+          }
+        },
+        "eligibility_reasons": {},
+        "generated_entities": [
+          "acmebank-login.example.com",
+          "acmebank-online.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com"
+        ],
+        "incremental_entities": [],
+        "live_collection": false,
+        "maliciousness_claim": false,
+        "observed_entities": [],
+        "policy_version": "die05a-runner-v1",
+        "production_change": false,
+        "production_equivalent": false,
+        "provider_activation": false,
+        "rank_49_tuning": false,
+        "ranked_entities": [
+          "acmebank-login.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com",
+          "acmebank-online.example.com"
+        ],
+        "selected_for_verification": [
+          "acmebank-login.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com",
+          "acmebank-online.example.com"
+        ],
+        "temporal": {
+          "current_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "current_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "future_dated": {
+            "denominator": 0,
+            "denominator_policy": "all observations; future means observed_at > snapshot cutoff",
+            "extra": {
+              "rejection_required": true
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "future_dated_observations",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "observation",
+            "value": null
+          },
+          "historical_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "historical_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "metric_version": "die05a-metrics-v1",
+          "observations_total": 0,
+          "paired_timestamps": 0,
+          "reported_only_when_timestamps_exist": false,
+          "timestamped": {
+            "denominator": 0,
+            "denominator_policy": "all observations in workload",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "timestamped_observations",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "observation",
+            "value": null
+          },
+          "unparseable_timestamps": 0
+        },
+        "workload": {
+          "candidate_increase_over_d0": {
+            "denominator": 4,
+            "denominator_policy": "distinct D0 (generation-only) entities",
+            "extra": {
+              "d0": 4,
+              "d2": 4
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_over_d0",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.0
+          },
+          "candidate_increase_per_brand": {
+            "denominator": 4,
+            "denominator_policy": "sum of per-brand D0 candidates",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_per_brand",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.0
+          },
+          "candidates_per_brand": {
+            "acme_bank": 4
+          },
+          "counts": {
+            "input_bytes": 2846,
+            "output_bytes": 509,
+            "peak_memory_bytes": 848,
+            "records": 5,
+            "runtime_seconds": 0.00018669999917619862,
+            "unique_entities": 4,
+            "verification_cap": 8,
+            "verification_selections": 4
+          },
+          "duplicate_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "duplicate_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "metric_version": "die05a-metrics-v1",
+          "parse_failure_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "parse_failure_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "verification_selection_rate": {
+            "denominator": 8,
+            "denominator_policy": "production request cap 8; never increased",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "verification_selection_rate",
+            "numerator": 4,
+            "undefined_reason": "",
+            "unit": "verification-request",
+            "value": 0.5
+          }
+        }
+      },
+      "D1": {
+        "budget": {
+          "complete": true,
+          "counts": {
+            "brands": 1,
+            "candidates": 1,
+            "input_bytes": 2846,
+            "output_bytes": 324,
+            "records": 5,
+            "runtime_seconds": 0.00011420000009820797,
+            "verification_selections": 1
+          },
+          "limits": {
+            "max_brands": 64,
+            "max_candidates": 250,
+            "max_input_bytes": 1000000,
+            "max_output_bytes": 2000000,
+            "max_records": 20000,
+            "max_runtime_seconds": 30.0,
+            "max_verification_selections": 8
+          },
+          "policy_version": "die05a-budgets-v1",
+          "silently_truncated": false,
+          "truncations": []
+        },
+        "classification": "NO_THREAT_VERDICT",
+        "config": {
+          "equal_budget_production_8": true,
+          "mode": "D1_OBSERVATION_ONLY",
+          "rank_49_tuning": false,
+          "ranking_depth": 8,
+          "reserve_observed_slots": 4,
+          "strategy": "existing_lexical",
+          "verification_budget": 8
+        },
+        "coverage": {
+          "case": "D1_OBSERVATION_ONLY",
+          "combined_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "combined_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "counts": {
+            "combined": 1,
+            "generated": 0,
+            "observed": 1,
+            "reference": 0
+          },
+          "generated_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "generated_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "incremental_observation": {
+            "incremental_entity_names": [
+              "acmebank-status.example.com"
+            ],
+            "incremental_reference_coverage": {
+              "denominator": 0,
+              "denominator_policy": "all labelled reference entities; numerator is observed-and-not-generated",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_reference_coverage",
+              "numerator": 0,
+              "undefined_reason": "zero_denominator",
+              "unit": "labelled-reference-entity",
+              "value": null
+            },
+            "incremental_unique_entities": {
+              "denominator": 1,
+              "denominator_policy": "all distinct observation entities",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_unique_entities",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "observed-entity",
+              "value": 1.0
+            },
+            "overlap_entity_names": []
+          },
+          "observation_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "observation_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "source_overlap": {
+            "denominator": 1,
+            "denominator_policy": "union of distinct generated and observed entities (Jaccard)",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "source_overlap",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "entity",
+            "value": 0.0
+          }
+        },
+        "eligibility_reasons": {
+          "acmebank-login.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-online.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-secure.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-status.example.com": "OBSERVATION_INTRODUCED",
+          "acmebank-support.example.com": "NON_INDEPENDENT_ORIGIN"
+        },
+        "generated_entities": [],
+        "incremental_entities": [
+          "acmebank-status.example.com"
+        ],
+        "live_collection": false,
+        "maliciousness_claim": false,
+        "observed_entities": [
+          "acmebank-status.example.com"
+        ],
+        "policy_version": "die05a-runner-v1",
+        "production_change": false,
+        "production_equivalent": false,
+        "provider_activation": false,
+        "rank_49_tuning": false,
+        "ranked_entities": [
+          "acmebank-status.example.com"
+        ],
+        "selected_for_verification": [
+          "acmebank-status.example.com"
+        ],
+        "temporal": {
+          "current_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "current_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "future_dated": {
+            "denominator": 1,
+            "denominator_policy": "all observations; future means observed_at > snapshot cutoff",
+            "extra": {
+              "rejection_required": true
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "future_dated_observations",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "observation",
+            "value": 0.0
+          },
+          "historical_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "historical_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "metric_version": "die05a-metrics-v1",
+          "observations_total": 1,
+          "paired_timestamps": 0,
+          "reported_only_when_timestamps_exist": true,
+          "timestamped": {
+            "denominator": 1,
+            "denominator_policy": "all observations in workload",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "timestamped_observations",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "observation",
+            "value": 1.0
+          },
+          "unparseable_timestamps": 0
+        },
+        "workload": {
+          "candidate_increase_over_d0": {
+            "denominator": 0,
+            "denominator_policy": "distinct D0 (generation-only) entities",
+            "extra": {
+              "d0": 0,
+              "d2": 1
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_over_d0",
+            "numerator": 1,
+            "undefined_reason": "zero_denominator",
+            "unit": "candidate-entity",
+            "value": null
+          },
+          "candidate_increase_per_brand": {
+            "denominator": 0,
+            "denominator_policy": "sum of per-brand D0 candidates",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_per_brand",
+            "numerator": 1,
+            "undefined_reason": "zero_denominator",
+            "unit": "candidate-entity",
+            "value": null
+          },
+          "candidates_per_brand": {
+            "acme_bank": 1
+          },
+          "counts": {
+            "input_bytes": 2846,
+            "output_bytes": 324,
+            "peak_memory_bytes": 1010,
+            "records": 5,
+            "runtime_seconds": 0.00011420000009820797,
+            "unique_entities": 1,
+            "verification_cap": 8,
+            "verification_selections": 1
+          },
+          "duplicate_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "duplicate_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "metric_version": "die05a-metrics-v1",
+          "parse_failure_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "parse_failure_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "verification_selection_rate": {
+            "denominator": 8,
+            "denominator_policy": "production request cap 8; never increased",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "verification_selection_rate",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "verification-request",
+            "value": 0.125
+          }
+        }
+      },
+      "D2": {
+        "budget": {
+          "complete": true,
+          "counts": {
+            "brands": 1,
+            "candidates": 5,
+            "input_bytes": 2846,
+            "output_bytes": 562,
+            "records": 5,
+            "runtime_seconds": 9.160000263364054e-05,
+            "verification_selections": 5
+          },
+          "limits": {
+            "max_brands": 64,
+            "max_candidates": 250,
+            "max_input_bytes": 1000000,
+            "max_output_bytes": 2000000,
+            "max_records": 20000,
+            "max_runtime_seconds": 30.0,
+            "max_verification_selections": 8
+          },
+          "policy_version": "die05a-budgets-v1",
+          "silently_truncated": false,
+          "truncations": []
+        },
+        "classification": "NO_THREAT_VERDICT",
+        "config": {
+          "equal_budget_production_8": true,
+          "mode": "D2_COMBINED",
+          "rank_49_tuning": false,
+          "ranking_depth": 8,
+          "reserve_observed_slots": 4,
+          "strategy": "existing_lexical",
+          "verification_budget": 8
+        },
+        "coverage": {
+          "case": "D2_COMBINED",
+          "combined_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "combined_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "counts": {
+            "combined": 5,
+            "generated": 4,
+            "observed": 1,
+            "reference": 0
+          },
+          "generated_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "generated_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "incremental_observation": {
+            "incremental_entity_names": [
+              "acmebank-status.example.com"
+            ],
+            "incremental_reference_coverage": {
+              "denominator": 0,
+              "denominator_policy": "all labelled reference entities; numerator is observed-and-not-generated",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_reference_coverage",
+              "numerator": 0,
+              "undefined_reason": "zero_denominator",
+              "unit": "labelled-reference-entity",
+              "value": null
+            },
+            "incremental_unique_entities": {
+              "denominator": 1,
+              "denominator_policy": "all distinct observation entities",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_unique_entities",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "observed-entity",
+              "value": 1.0
+            },
+            "overlap_entity_names": []
+          },
+          "observation_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "observation_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "source_overlap": {
+            "denominator": 5,
+            "denominator_policy": "union of distinct generated and observed entities (Jaccard)",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "source_overlap",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "entity",
+            "value": 0.0
+          }
+        },
+        "eligibility_reasons": {
+          "acmebank-login.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-online.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-secure.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-status.example.com": "OBSERVATION_INTRODUCED",
+          "acmebank-support.example.com": "NON_INDEPENDENT_ORIGIN"
+        },
+        "generated_entities": [
+          "acmebank-login.example.com",
+          "acmebank-online.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com"
+        ],
+        "incremental_entities": [
+          "acmebank-status.example.com"
+        ],
+        "live_collection": false,
+        "maliciousness_claim": false,
+        "observed_entities": [
+          "acmebank-status.example.com"
+        ],
+        "policy_version": "die05a-runner-v1",
+        "production_change": false,
+        "production_equivalent": false,
+        "provider_activation": false,
+        "rank_49_tuning": false,
+        "ranked_entities": [
+          "acmebank-login.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com",
+          "acmebank-online.example.com",
+          "acmebank-status.example.com"
+        ],
+        "selected_for_verification": [
+          "acmebank-login.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com",
+          "acmebank-online.example.com",
+          "acmebank-status.example.com"
+        ],
+        "temporal": {
+          "current_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "current_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "future_dated": {
+            "denominator": 1,
+            "denominator_policy": "all observations; future means observed_at > snapshot cutoff",
+            "extra": {
+              "rejection_required": true
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "future_dated_observations",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "observation",
+            "value": 0.0
+          },
+          "historical_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "historical_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "metric_version": "die05a-metrics-v1",
+          "observations_total": 1,
+          "paired_timestamps": 0,
+          "reported_only_when_timestamps_exist": true,
+          "timestamped": {
+            "denominator": 1,
+            "denominator_policy": "all observations in workload",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "timestamped_observations",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "observation",
+            "value": 1.0
+          },
+          "unparseable_timestamps": 0
+        },
+        "workload": {
+          "candidate_increase_over_d0": {
+            "denominator": 4,
+            "denominator_policy": "distinct D0 (generation-only) entities",
+            "extra": {
+              "d0": 4,
+              "d2": 5
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_over_d0",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.25
+          },
+          "candidate_increase_per_brand": {
+            "denominator": 4,
+            "denominator_policy": "sum of per-brand D0 candidates",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_per_brand",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.25
+          },
+          "candidates_per_brand": {
+            "acme_bank": 5
+          },
+          "counts": {
+            "input_bytes": 2846,
+            "output_bytes": 562,
+            "peak_memory_bytes": 1042,
+            "records": 5,
+            "runtime_seconds": 9.160000263364054e-05,
+            "unique_entities": 5,
+            "verification_cap": 8,
+            "verification_selections": 5
+          },
+          "duplicate_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "duplicate_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "metric_version": "die05a-metrics-v1",
+          "parse_failure_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "parse_failure_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "verification_selection_rate": {
+            "denominator": 8,
+            "denominator_policy": "production request cap 8; never increased",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "verification_selection_rate",
+            "numerator": 5,
+            "undefined_reason": "",
+            "unit": "verification-request",
+            "value": 0.625
+          }
+        }
+      },
+      "D2_observation_first": {
+        "budget": {
+          "complete": true,
+          "counts": {
+            "brands": 1,
+            "candidates": 5,
+            "input_bytes": 2846,
+            "output_bytes": 563,
+            "records": 5,
+            "runtime_seconds": 8.560000060242601e-05,
+            "verification_selections": 5
+          },
+          "limits": {
+            "max_brands": 64,
+            "max_candidates": 250,
+            "max_input_bytes": 1000000,
+            "max_output_bytes": 2000000,
+            "max_records": 20000,
+            "max_runtime_seconds": 30.0,
+            "max_verification_selections": 8
+          },
+          "policy_version": "die05a-budgets-v1",
+          "silently_truncated": false,
+          "truncations": []
+        },
+        "classification": "NO_THREAT_VERDICT",
+        "config": {
+          "equal_budget_production_8": true,
+          "mode": "D2_COMBINED",
+          "rank_49_tuning": false,
+          "ranking_depth": 8,
+          "reserve_observed_slots": 4,
+          "strategy": "observation_first",
+          "verification_budget": 8
+        },
+        "coverage": {
+          "case": "D2_COMBINED",
+          "combined_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "combined_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "counts": {
+            "combined": 5,
+            "generated": 4,
+            "observed": 1,
+            "reference": 0
+          },
+          "generated_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "generated_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "incremental_observation": {
+            "incremental_entity_names": [
+              "acmebank-status.example.com"
+            ],
+            "incremental_reference_coverage": {
+              "denominator": 0,
+              "denominator_policy": "all labelled reference entities; numerator is observed-and-not-generated",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_reference_coverage",
+              "numerator": 0,
+              "undefined_reason": "zero_denominator",
+              "unit": "labelled-reference-entity",
+              "value": null
+            },
+            "incremental_unique_entities": {
+              "denominator": 1,
+              "denominator_policy": "all distinct observation entities",
+              "extra": {},
+              "metric_version": "die05a-metrics-v1",
+              "name": "incremental_unique_entities",
+              "numerator": 1,
+              "undefined_reason": "",
+              "unit": "observed-entity",
+              "value": 1.0
+            },
+            "overlap_entity_names": []
+          },
+          "observation_coverage": {
+            "denominator": 0,
+            "denominator_policy": "all labelled reference entities",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "observation_coverage",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "labelled-reference-entity",
+            "value": null
+          },
+          "source_overlap": {
+            "denominator": 5,
+            "denominator_policy": "union of distinct generated and observed entities (Jaccard)",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "source_overlap",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "entity",
+            "value": 0.0
+          }
+        },
+        "eligibility_reasons": {
+          "acmebank-login.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-online.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-secure.example.com": "NON_INDEPENDENT_ORIGIN",
+          "acmebank-status.example.com": "OBSERVATION_INTRODUCED",
+          "acmebank-support.example.com": "NON_INDEPENDENT_ORIGIN"
+        },
+        "generated_entities": [
+          "acmebank-login.example.com",
+          "acmebank-online.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com"
+        ],
+        "incremental_entities": [
+          "acmebank-status.example.com"
+        ],
+        "live_collection": false,
+        "maliciousness_claim": false,
+        "observed_entities": [
+          "acmebank-status.example.com"
+        ],
+        "policy_version": "die05a-runner-v1",
+        "production_change": false,
+        "production_equivalent": false,
+        "provider_activation": false,
+        "rank_49_tuning": false,
+        "ranked_entities": [
+          "acmebank-status.example.com",
+          "acmebank-login.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com",
+          "acmebank-online.example.com"
+        ],
+        "selected_for_verification": [
+          "acmebank-status.example.com",
+          "acmebank-login.example.com",
+          "acmebank-secure.example.com",
+          "acmebank-support.example.com",
+          "acmebank-online.example.com"
+        ],
+        "temporal": {
+          "current_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "current_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "future_dated": {
+            "denominator": 1,
+            "denominator_policy": "all observations; future means observed_at > snapshot cutoff",
+            "extra": {
+              "rejection_required": true
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "future_dated_observations",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "observation",
+            "value": 0.0
+          },
+          "historical_share": {
+            "denominator": 0,
+            "denominator_policy": "observations with both observed_at and collected_at",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "historical_share",
+            "numerator": 0,
+            "undefined_reason": "zero_denominator",
+            "unit": "timestamped-observation",
+            "value": null
+          },
+          "metric_version": "die05a-metrics-v1",
+          "observations_total": 1,
+          "paired_timestamps": 0,
+          "reported_only_when_timestamps_exist": true,
+          "timestamped": {
+            "denominator": 1,
+            "denominator_policy": "all observations in workload",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "timestamped_observations",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "observation",
+            "value": 1.0
+          },
+          "unparseable_timestamps": 0
+        },
+        "workload": {
+          "candidate_increase_over_d0": {
+            "denominator": 4,
+            "denominator_policy": "distinct D0 (generation-only) entities",
+            "extra": {
+              "d0": 4,
+              "d2": 5
+            },
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_over_d0",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.25
+          },
+          "candidate_increase_per_brand": {
+            "denominator": 4,
+            "denominator_policy": "sum of per-brand D0 candidates",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "candidate_increase_per_brand",
+            "numerator": 1,
+            "undefined_reason": "",
+            "unit": "candidate-entity",
+            "value": 0.25
+          },
+          "candidates_per_brand": {
+            "acme_bank": 5
+          },
+          "counts": {
+            "input_bytes": 2846,
+            "output_bytes": 563,
+            "peak_memory_bytes": 1042,
+            "records": 5,
+            "runtime_seconds": 8.560000060242601e-05,
+            "unique_entities": 5,
+            "verification_cap": 8,
+            "verification_selections": 5
+          },
+          "duplicate_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "duplicate_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "metric_version": "die05a-metrics-v1",
+          "parse_failure_pct": {
+            "denominator": 5,
+            "denominator_policy": "all input records",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "parse_failure_pct",
+            "numerator": 0,
+            "undefined_reason": "",
+            "unit": "percent",
+            "value": 0.0
+          },
+          "verification_selection_rate": {
+            "denominator": 8,
+            "denominator_policy": "production request cap 8; never increased",
+            "extra": {},
+            "metric_version": "die05a-metrics-v1",
+            "name": "verification_selection_rate",
+            "numerator": 5,
+            "undefined_reason": "",
+            "unit": "verification-request",
+            "value": 0.625
+          }
+        }
+      }
+    },
+    "steps": [
+      {
+        "actual": false,
+        "description": "incremental domain is not in the frozen generated population",
+        "expected": false,
+        "pass": true,
+        "step_id": "absent_from_frozen_generation"
+      },
+      {
+        "actual": [
+          "ct_observation",
+          "ct-record-0001"
+        ],
+        "description": "offline CT-shaped snapshot parses with a traceable source record",
+        "expected": [
+          "ct_observation",
+          "ct-record-0001"
+        ],
+        "pass": true,
+        "step_id": "source_shaped_snapshot"
+      },
+      {
+        "actual": [
+          "INDEPENDENT_OBSERVATION",
+          "acmebank-status.example.com"
+        ],
+        "description": "adapter parsed the raw record alone; no ground-truth seed was passed",
+        "expected": [
+          "INDEPENDENT_OBSERVATION",
+          "acmebank-status.example.com"
+        ],
+        "pass": true,
+        "step_id": "adapter_without_seed"
+      },
+      {
+        "actual": [
+          "acmebank-status.example.com",
+          true
+        ],
+        "description": "canonical identity resolution succeeds without repair",
+        "expected": [
+          "acmebank-status.example.com",
+          true
+        ],
+        "pass": true,
+        "step_id": "canonicalization_succeeds"
+      },
+      {
+        "actual": [
+          "ct_observation",
+          "ct-snapshot-2026-11-01",
+          "ct-record-0001",
+          "DIRECT_OBSERVATION"
+        ],
+        "description": "source, upstream, record id, timestamps and provenance survive projection",
+        "expected": [
+          "ct_observation",
+          "ct-snapshot-2026-11-01",
+          "ct-record-0001",
+          "DIRECT_OBSERVATION"
+        ],
+        "pass": true,
+        "step_id": "provenance_intact"
+      },
+      {
+        "actual": "acme_bank",
+        "description": "alias-token brand match resolves the acme_bank profile",
+        "expected": "acme_bank",
+        "pass": true,
+        "step_id": "brand_matched"
+      },
+      {
+        "actual": [
+          true,
+          false
+        ],
+        "description": "domain is retained in D2 combined pool but absent from D0",
+        "expected": [
+          true,
+          false
+        ],
+        "pass": true,
+        "step_id": "retained_in_combined"
+      },
+      {
+        "actual": [
+          1,
+          [
+            "acmebank-status.example.com"
+          ]
+        ],
+        "description": "domain is counted exactly once as an incremental observation candidate",
+        "expected": [
+          1,
+          [
+            "acmebank-status.example.com"
+          ]
+        ],
+        "pass": true,
+        "step_id": "unique_incremental_candidate"
+      },
+      {
+        "actual": [
+          true,
+          true
+        ],
+        "description": "observation-first strategy admits it within the 8-request experimental budget",
+        "expected": [
+          true,
+          true
+        ],
+        "pass": true,
+        "step_id": "bounded_experimental_selection"
+      },
+      {
+        "actual": [
+          false,
+          false,
+          "NO_THREAT_VERDICT"
+        ],
+        "description": "discovery never produces a maliciousness verdict",
+        "expected": [
+          false,
+          false,
+          "NO_THREAT_VERDICT"
+        ],
+        "pass": true,
+        "step_id": "not_classified_malicious"
+      },
+      {
+        "actual": [
+          8,
+          8,
+          8,
+          true,
+          true,
+          true
+        ],
+        "description": "all modes use production budget 8 with no truncation",
+        "expected": [
+          8,
+          8,
+          8,
+          true,
+          true,
+          true
+        ],
+        "pass": true,
+        "step_id": "equal_budget_and_complete"
+      }
+    ],
+    "temporal": {
+      "current_share": {
+        "denominator": 0,
+        "denominator_policy": "observations with both observed_at and collected_at",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "current_share",
+        "numerator": 0,
+        "undefined_reason": "zero_denominator",
+        "unit": "timestamped-observation",
+        "value": null
+      },
+      "future_dated": {
+        "denominator": 1,
+        "denominator_policy": "all observations; future means observed_at > snapshot cutoff",
+        "extra": {
+          "rejection_required": true
+        },
+        "metric_version": "die05a-metrics-v1",
+        "name": "future_dated_observations",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "observation",
+        "value": 0.0
+      },
+      "historical_share": {
+        "denominator": 0,
+        "denominator_policy": "observations with both observed_at and collected_at",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "historical_share",
+        "numerator": 0,
+        "undefined_reason": "zero_denominator",
+        "unit": "timestamped-observation",
+        "value": null
+      },
+      "metric_version": "die05a-metrics-v1",
+      "observations_total": 1,
+      "paired_timestamps": 0,
+      "reported_only_when_timestamps_exist": true,
+      "timestamped": {
+        "denominator": 1,
+        "denominator_policy": "all observations in workload",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "timestamped_observations",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "observation",
+        "value": 1.0
+      },
+      "unparseable_timestamps": 0
+    },
+    "workload": {
+      "candidate_increase_over_d0": {
+        "denominator": 4,
+        "denominator_policy": "distinct D0 (generation-only) entities",
+        "extra": {
+          "d0": 4,
+          "d2": 5
+        },
+        "metric_version": "die05a-metrics-v1",
+        "name": "candidate_increase_over_d0",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.25
+      },
+      "candidate_increase_per_brand": {
+        "denominator": 4,
+        "denominator_policy": "sum of per-brand D0 candidates",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "candidate_increase_per_brand",
+        "numerator": 1,
+        "undefined_reason": "",
+        "unit": "candidate-entity",
+        "value": 0.25
+      },
+      "candidates_per_brand": {
+        "acme_bank": 5
+      },
+      "counts": {
+        "input_bytes": 2846,
+        "output_bytes": 562,
+        "peak_memory_bytes": 1042,
+        "records": 5,
+        "runtime_seconds": 9.160000263364054e-05,
+        "unique_entities": 5,
+        "verification_cap": 8,
+        "verification_selections": 5
+      },
+      "duplicate_pct": {
+        "denominator": 5,
+        "denominator_policy": "all input records",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "duplicate_pct",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "percent",
+        "value": 0.0
+      },
+      "metric_version": "die05a-metrics-v1",
+      "parse_failure_pct": {
+        "denominator": 5,
+        "denominator_policy": "all input records",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "parse_failure_pct",
+        "numerator": 0,
+        "undefined_reason": "",
+        "unit": "percent",
+        "value": 0.0
+      },
+      "verification_selection_rate": {
+        "denominator": 8,
+        "denominator_policy": "production request cap 8; never increased",
+        "extra": {},
+        "metric_version": "die05a-metrics-v1",
+        "name": "verification_selection_rate",
+        "numerator": 5,
+        "undefined_reason": "",
+        "unit": "verification-request",
+        "value": 0.625
+      }
+    }
+  },
+  "demonstration_pass": true,
+  "deterministic_except_timing": true,
+  "empirical_status": "NOT_CLAIMED",
+  "implementation_sha": "e32f720c019bdd5eac931f70b4b96ea9b166913d",
+  "limitations": [
+    "Synthetic, controlled fixtures only: no licensed observation feed, provider account, live network, database or Neon connection was used.",
+    "No empirical incremental-coverage claim is made; all numbers are demonstration counters with explicit denominators.",
+    "Production-equivalence is false: experimental strategies reuse identity/evidence concepts without changing the production scheduler or detection path.",
+    "Observation sources remain unlicensed/unactivated; source-shaped records are hand-built and no raw feed data is committed.",
+    "No strategy is tuned against the historical rank-49 result; sensitivity K values are 20/50/100/250 offline ranking depths at a fixed 8-request budget.",
+    "Brand relevance uses controlled alias labels; unlabelled entities are excluded from FP/TN and are not evidence of brand association.",
+    "Ownership is treated as a safety gate only; independent compromise is never suppressed and discovery never assigns maliciousness."
+  ],
+  "live_network": false,
+  "mutation_tests": {
+    "all_rejected": true,
+    "baseline_rejection": null,
+    "cases": [
+      {
+        "actual_reason": "GENERATED_FIRST",
+        "case_id": "generated_relabelled_as_observed",
+        "expected_reason": "GENERATED_FIRST",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "GROUND_TRUTH_SEED_COUNTED",
+        "case_id": "ground_truth_seed_counted",
+        "expected_reason": "GROUND_TRUTH_SEED_COUNTED",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "EXPLICIT_NEGATIVE_COUNTED",
+        "case_id": "explicit_negative_counted",
+        "expected_reason": "EXPLICIT_NEGATIVE_COUNTED",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "DUPLICATE_COUNTED_UNIQUE",
+        "case_id": "duplicate_records_counted_unique",
+        "expected_reason": "DUPLICATE_COUNTED_UNIQUE",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "SHARED_UPSTREAM_NOT_INDEPENDENT",
+        "case_id": "shared_upstream_counted_independent",
+        "expected_reason": "SHARED_UPSTREAM_NOT_INDEPENDENT",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "FUTURE_OBSERVATION",
+        "case_id": "future_observation_used_early",
+        "expected_reason": "FUTURE_OBSERVATION",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "WILDCARD_EXPANSION",
+        "case_id": "wildcard_expanded",
+        "expected_reason": "WILDCARD_EXPANSION",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "SCOPE_PROMOTION",
+        "case_id": "url_report_promoted_to_domain_verdict",
+        "expected_reason": "SCOPE_PROMOTION",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "OWNERSHIP_SUPPRESSION_OF_COMPROMISE",
+        "case_id": "ownership_suppress_compromise",
+        "expected_reason": "OWNERSHIP_SUPPRESSION_OF_COMPROMISE",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "SYNTHETIC_LABELLED_EMPIRICAL",
+        "case_id": "synthetic_labelled_empirical",
+        "expected_reason": "SYNTHETIC_LABELLED_EMPIRICAL",
+        "pass": true,
+        "rejected": true
+      },
+      {
+        "actual_reason": "RESOURCE_CAPS_BYPASS",
+        "case_id": "resource_caps_bypassed",
+        "expected_reason": "RESOURCE_CAPS_BYPASS",
+        "pass": true,
+        "rejected": true
+      }
+    ],
+    "policy_version": "die05a-experiments-v1"
+  },
+  "neon": false,
+  "policy_version": "die05a-experiments-v1",
+  "production_change": false,
+  "provider_activation": false,
+  "rank_49_tuning": false,
+  "repo_sha": "e32f720c019bdd5eac931f70b4b96ea9b166913d",
+  "result_kind": "synthetic",
+  "schema": "die05a-discovery-metrics-v1",
+  "strategy_configs": [
+    {
+      "equal_budget_production_8": true,
+      "mode": "D0_GENERATION_ONLY",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "existing_lexical",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D1_OBSERVATION_ONLY",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "existing_lexical",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "existing_lexical",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "existing_lexical",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "observation_first",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "source_diverse",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "evidence_aware_relevance",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 8,
+      "reserve_observed_slots": 4,
+      "strategy": "combined_allocation",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 20,
+      "reserve_observed_slots": 4,
+      "strategy": "observation_first",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 50,
+      "reserve_observed_slots": 4,
+      "strategy": "observation_first",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 100,
+      "reserve_observed_slots": 4,
+      "strategy": "observation_first",
+      "verification_budget": 8
+    },
+    {
+      "equal_budget_production_8": true,
+      "mode": "D2_COMBINED",
+      "rank_49_tuning": false,
+      "ranking_depth": 250,
+      "reserve_observed_slots": 4,
+      "strategy": "observation_first",
+      "verification_budget": 8
+    }
+  ],
+  "temporal": {
+    "current_share": {
+      "denominator": 0,
+      "denominator_policy": "observations with both observed_at and collected_at",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "current_share",
+      "numerator": 0,
+      "undefined_reason": "zero_denominator",
+      "unit": "timestamped-observation",
+      "value": null
+    },
+    "future_dated": {
+      "denominator": 1,
+      "denominator_policy": "all observations; future means observed_at > snapshot cutoff",
+      "extra": {
+        "rejection_required": true
+      },
+      "metric_version": "die05a-metrics-v1",
+      "name": "future_dated_observations",
+      "numerator": 0,
+      "undefined_reason": "",
+      "unit": "observation",
+      "value": 0.0
+    },
+    "historical_share": {
+      "denominator": 0,
+      "denominator_policy": "observations with both observed_at and collected_at",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "historical_share",
+      "numerator": 0,
+      "undefined_reason": "zero_denominator",
+      "unit": "timestamped-observation",
+      "value": null
+    },
+    "metric_version": "die05a-metrics-v1",
+    "observations_total": 1,
+    "paired_timestamps": 0,
+    "reported_only_when_timestamps_exist": true,
+    "timestamped": {
+      "denominator": 1,
+      "denominator_policy": "all observations in workload",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "timestamped_observations",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "observation",
+      "value": 1.0
+    },
+    "unparseable_timestamps": 0
+  },
+  "versions": {
+    "budget_policy_version": "die05a-budgets-v1",
+    "contract_policy_version": "die05a-discovery-v1",
+    "evidence_schema_version": "die03-evidence-contract-v1",
+    "identity_version": "die03-identity-v1",
+    "metric_version": "die05a-metrics-v1",
+    "replay_policy_version": "die05a-replay-v1",
+    "runner_policy_version": "die05a-runner-v1"
+  },
+  "workload": {
+    "candidate_increase_over_d0": {
+      "denominator": 4,
+      "denominator_policy": "distinct D0 (generation-only) entities",
+      "extra": {
+        "d0": 4,
+        "d2": 5
+      },
+      "metric_version": "die05a-metrics-v1",
+      "name": "candidate_increase_over_d0",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "candidate-entity",
+      "value": 0.25
+    },
+    "candidate_increase_per_brand": {
+      "denominator": 4,
+      "denominator_policy": "sum of per-brand D0 candidates",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "candidate_increase_per_brand",
+      "numerator": 1,
+      "undefined_reason": "",
+      "unit": "candidate-entity",
+      "value": 0.25
+    },
+    "candidates_per_brand": {
+      "acme_bank": 5
+    },
+    "counts": {
+      "input_bytes": 2846,
+      "output_bytes": 562,
+      "peak_memory_bytes": 1042,
+      "records": 5,
+      "runtime_seconds": 9.160000263364054e-05,
+      "unique_entities": 5,
+      "verification_cap": 8,
+      "verification_selections": 5
+    },
+    "duplicate_pct": {
+      "denominator": 5,
+      "denominator_policy": "all input records",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "duplicate_pct",
+      "numerator": 0,
+      "undefined_reason": "",
+      "unit": "percent",
+      "value": 0.0
+    },
+    "metric_version": "die05a-metrics-v1",
+    "parse_failure_pct": {
+      "denominator": 5,
+      "denominator_policy": "all input records",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "parse_failure_pct",
+      "numerator": 0,
+      "undefined_reason": "",
+      "unit": "percent",
+      "value": 0.0
+    },
+    "verification_selection_rate": {
+      "denominator": 8,
+      "denominator_policy": "production request cap 8; never increased",
+      "extra": {},
+      "metric_version": "die05a-metrics-v1",
+      "name": "verification_selection_rate",
+      "numerator": 5,
+      "undefined_reason": "",
+      "unit": "verification-request",
+      "value": 0.625
+    }
+  }
+}

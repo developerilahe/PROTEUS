@@ -1,0 +1,39 @@
+{
+  "after": {
+    "api_export_parity": true,
+    "candidate_total_after_reload": "preserved with exactness flag; old scans bounded",
+    "cluster_basis_mismatches": 0,
+    "freshness_source": "timestamps + source TTL + explicit expiry",
+    "frontend_classification": "primary helpers across React and static surfaces",
+    "generated_only_findings_exposed": 0,
+    "incorrect_stale_current_classifications": 0,
+    "map_threat_tier_mismatches": 0,
+    "unsupported_positive_claims": 0
+  },
+  "before": {
+    "candidate_total_after_reload": "lost: capped sample length",
+    "cluster_basis_mismatches": 0,
+    "freshness_source": "adapter flags",
+    "frontend_classification": "partially modern (React), legacy elsewhere",
+    "map_threat_tier_mismatches": "not represented (legacy geo.threats only)"
+  },
+  "checkpoint": "CP9.1F",
+  "claims": {
+    "real_world_precision": "not measured (no approved labeled dataset)",
+    "real_world_recall": "not measured (no approved labeled dataset)",
+    "statistical_calibration": "not performed"
+  },
+  "freshness_states": {
+    "current": "CURRENT",
+    "expired": "EXPIRED",
+    "future": "FUTURE",
+    "stale": "STALE",
+    "unknown": "UNKNOWN"
+  },
+  "mode": "offline-synthetic-only",
+  "performance": {
+    "consolidated_processing_ms": 4352.052,
+    "note": "local synthetic measurement; not production latency"
+  },
+  "schema_version": "cp91f-benchmark-1"
+}
