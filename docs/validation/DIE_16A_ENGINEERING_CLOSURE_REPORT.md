@@ -1,8 +1,9 @@
 # DIE-16A — Engineering Closure and Product Audit
 
-Baseline: `1a851a152ec63d70e4965c42485d195593ca7db9`. Decision: **PARTIAL —
-engineering acceptance conditions met for code correctness, but final CI on the
-pushed integrated SHA is a separate gate**. Core feature development was frozen; no paid service,
+Baseline: `1a851a152ec63d70e4965c42485d195593ca7db9`. Decision: **ENGINEERING
+ACCEPTANCE — PASS**. All mandatory acceptance conditions were met; commercial
+readiness remains separately blocked by G3-B/C/G4 and unresolved effectiveness
+gates. Core feature development was frozen; no paid service,
 new provider, AI capability, dashboard, scoring policy, billing feature or
 vendor-specific integration was added. No shared Neon access, deployment, live
 external AI request or new dataset acquisition occurred.
@@ -64,8 +65,9 @@ Final integrated regression on SHA `167084f9` in a verified LF worktree:
 Frontend: 152 tests (150 pass / 2 skip), TypeScript lint and production build pass.
 All mandatory DB tests executed; no artificial skips, weakened assertions, or
 reuse of DIE-14B counts. Exact commands, logs and durations are in
-`die16a_regression_results.json`. Backend/Frontend/Evaluation CI are verified on
-the final pushed SHA below.
+`die16a_regression_results.json`. Backend/Frontend/Evaluation CI passed on the integrated SHA `5ac2128b`:
+Backend `46572789262`, Frontend `46572789451`, Evaluation `46572789295`
+(all success). These are recorded in `die16a_regression_results.json`.
 
 ## 6. Performance baseline
 

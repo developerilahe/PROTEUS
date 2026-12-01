@@ -35,6 +35,12 @@
     "tests": 152, "passed": 150, "failed": 0, "skipped": 2,
     "lint": "PASS (tsc --noEmit)", "build": "PASS (vite build)", "seconds": 0.6
   },
+  "ci": {
+    "sha": "5ac2128bddbd2fcf62214d031b1ec016ed54afe6",
+    "backend": {"status": "success", "url": "https://github.com/developerilahe/PROTEUS/actions/runs/46572789262"},
+    "frontend": {"status": "success", "url": "https://github.com/developerilahe/PROTEUS/actions/runs/46572789451"},
+    "evaluation": {"status": "success", "url": "https://github.com/developerilahe/PROTEUS/actions/runs/46572789295"}
+  },
   "mandatory_db_tests_executed": true,
   "artificial_skips": 0,
   "weakened_assertions": 0,
