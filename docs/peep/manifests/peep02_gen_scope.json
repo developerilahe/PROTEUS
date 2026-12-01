@@ -1,0 +1,170 @@
+{
+  "total_phishing_domains": 2400,
+  "distinct_brands": 151,
+  "scope_distribution": {
+    "unknown_compromised": 2121,
+    "shared_hosting": 81,
+    "lexical_typo": 166,
+    "unicode_homograph": 1,
+    "tld_substitution": 18,
+    "brand_plus_context": 13
+  },
+  "in_generator_scope": 198,
+  "out_of_generator_scope": 2202,
+  "generator_scope_pct": 8.25,
+  "top_brands": {
+    "other": {
+      "domains": 1403,
+      "scopes": {
+        "unknown_compromised": 1359,
+        "shared_hosting": 42,
+        "lexical_typo": 1,
+        "unicode_homograph": 1
+      }
+    },
+    "facebook": {
+      "domains": 204,
+      "scopes": {
+        "unknown_compromised": 189,
+        "lexical_typo": 7,
+        "shared_hosting": 6,
+        "tld_substitution": 1,
+        "brand_plus_context": 1
+      }
+    },
+    "meta": {
+      "domains": 163,
+      "scopes": {
+        "unknown_compromised": 146,
+        "lexical_typo": 13,
+        "brand_plus_context": 3,
+        "shared_hosting": 1
+      }
+    },
+    "robinhood": {
+      "domains": 59,
+      "scopes": {
+        "unknown_compromised": 54,
+        "lexical_typo": 2,
+        "brand_plus_context": 2,
+        "tld_substitution": 1
+      }
+    },
+    "usps": {
+      "domains": 56,
+      "scopes": {
+        "lexical_typo": 26,
+        "unknown_compromised": 12,
+        "shared_hosting": 13,
+        "tld_substitution": 5
+      }
+    },
+    "whatsapp": {
+      "domains": 52,
+      "scopes": {
+        "unknown_compromised": 35,
+        "lexical_typo": 16,
+        "tld_substitution": 1
+      }
+    },
+    "booking": {
+      "domains": 43,
+      "scopes": {
+        "lexical_typo": 35,
+        "unknown_compromised": 5,
+        "tld_substitution": 3
+      }
+    },
+    "naver": {
+      "domains": 41,
+      "scopes": {
+        "unknown_compromised": 38,
+        "lexical_typo": 1,
+        "shared_hosting": 2
+      }
+    },
+    "at&t": {
+      "domains": 39,
+      "scopes": {
+        "unknown_compromised": 38,
+        "shared_hosting": 1
+      }
+    },
+    "instagram": {
+      "domains": 31,
+      "scopes": {
+        "unknown_compromised": 26,
+        "lexical_typo": 4,
+        "brand_plus_context": 1
+      }
+    },
+    "at&amp;t": {
+      "domains": 14,
+      "scopes": {
+        "unknown_compromised": 14
+      }
+    },
+    "qmp": {
+      "domains": 13,
+      "scopes": {
+        "unknown_compromised": 13
+      }
+    },
+    "rakuten": {
+      "domains": 12,
+      "scopes": {
+        "shared_hosting": 4,
+        "unknown_compromised": 7,
+        "tld_substitution": 1
+      }
+    },
+    "netflix": {
+      "domains": 12,
+      "scopes": {
+        "unknown_compromised": 9,
+        "lexical_typo": 3
+      }
+    },
+    "microsoft": {
+      "domains": 11,
+      "scopes": {
+        "unknown_compromised": 10,
+        "tld_substitution": 1
+      }
+    },
+    "allegro": {
+      "domains": 10,
+      "scopes": {
+        "lexical_typo": 10
+      }
+    },
+    "salesforce": {
+      "domains": 7,
+      "scopes": {
+        "unknown_compromised": 5,
+        "shared_hosting": 2
+      }
+    },
+    "outlook": {
+      "domains": 6,
+      "scopes": {
+        "unknown_compromised": 6
+      }
+    },
+    "sbi securities co.,ltd.": {
+      "domains": 6,
+      "scopes": {
+        "shared_hosting": 2,
+        "lexical_typo": 2,
+        "unknown_compromised": 2
+      }
+    },
+    "amazon": {
+      "domains": 6,
+      "scopes": {
+        "unknown_compromised": 5,
+        "tld_substitution": 1
+      }
+    }
+  }
+}
