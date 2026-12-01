@@ -1,0 +1,1477 @@
+{
+  "brands": 30,
+  "configs": {
+    "CG0": {
+      "total_candidates": 8104,
+      "total_known": 2084,
+      "total_hits": 0,
+      "overall_recall": 0.0,
+      "avg_candidates_per_brand": 279.4,
+      "elapsed_seconds": 0.45,
+      "per_brand": {
+        "other": {
+          "candidates": 257,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 313,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 242,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 236,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 310,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 252,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 218,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 332,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 326,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 296,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 281,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 287,
+          "known": 12,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "microsoft": {
+          "candidates": 329,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 290,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 294,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 214,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 351,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 294,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 222,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 211,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 280,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 262,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 210,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 258,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 328,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 297,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 275,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 366,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 273,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "CG1": {
+      "total_candidates": 8104,
+      "total_known": 2084,
+      "total_hits": 0,
+      "overall_recall": 0.0,
+      "avg_candidates_per_brand": 279.4,
+      "elapsed_seconds": 1.1,
+      "per_brand": {
+        "other": {
+          "candidates": 257,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 313,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 242,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 236,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 310,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 252,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 218,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 332,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 326,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 296,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 281,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 287,
+          "known": 12,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "microsoft": {
+          "candidates": 329,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 290,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 294,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 214,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 351,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 294,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 222,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 211,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 280,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 262,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 210,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 258,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 328,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 297,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 275,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 366,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 273,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "CG2": {
+      "total_candidates": 12099,
+      "total_known": 2084,
+      "total_hits": 1,
+      "overall_recall": 0.0005,
+      "avg_candidates_per_brand": 417.2,
+      "elapsed_seconds": 0.0,
+      "per_brand": {
+        "other": {
+          "candidates": 335,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 519,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 273,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 273,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 519,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 335,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 207,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 583,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 581,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 457,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 397,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 459,
+          "known": 12,
+          "hits": 1,
+          "recall": 0.0833
+        },
+        "microsoft": {
+          "candidates": 583,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 457,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 459,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 208,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 645,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 457,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 208,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 208,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 459,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 395,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 208,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 335,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 579,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 459,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 397,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 707,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 397,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "CG3": {
+      "total_candidates": 1392,
+      "total_known": 2084,
+      "total_hits": 0,
+      "overall_recall": 0.0,
+      "avg_candidates_per_brand": 48.0,
+      "elapsed_seconds": 0.0,
+      "per_brand": {
+        "other": {
+          "candidates": 48,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 48,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 48,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 48,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 48,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 48,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 48,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 48,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 48,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 48,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 48,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 48,
+          "known": 12,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "microsoft": {
+          "candidates": 48,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 48,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 48,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 48,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 48,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 48,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 48,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 48,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 48,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 48,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 48,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 48,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 48,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 48,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 48,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 48,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 48,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "CG4": {
+      "total_candidates": 123,
+      "total_known": 2084,
+      "total_hits": 0,
+      "overall_recall": 0.0,
+      "avg_candidates_per_brand": 4.2,
+      "elapsed_seconds": 0.0,
+      "per_brand": {
+        "other": {
+          "candidates": 3,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 6,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 3,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 4,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 6,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 3,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 1,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 5,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 5,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 4,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 4,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 3,
+          "known": 12,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "microsoft": {
+          "candidates": 6,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 6,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 5,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 1,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 9,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 5,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 3,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 0,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 1,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 6,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 1,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 4,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 9,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 4,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 4,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 8,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 4,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "CG5": {
+      "total_candidates": 1073,
+      "total_known": 2084,
+      "total_hits": 0,
+      "overall_recall": 0.0,
+      "avg_candidates_per_brand": 37.0,
+      "elapsed_seconds": 0.0,
+      "per_brand": {
+        "other": {
+          "candidates": 37,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 37,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 37,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 37,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 37,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 37,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 37,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 37,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 37,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 37,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 37,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 37,
+          "known": 12,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "microsoft": {
+          "candidates": 37,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 37,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 37,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 37,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 37,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 37,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 37,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 37,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 37,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 37,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 37,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 37,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 37,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 37,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 37,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 37,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 37,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "CG6": {
+      "total_candidates": 18875,
+      "total_known": 2084,
+      "total_hits": 1,
+      "overall_recall": 0.0005,
+      "avg_candidates_per_brand": 650.9,
+      "elapsed_seconds": 0.46,
+      "per_brand": {
+        "other": {
+          "candidates": 562,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 763,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 496,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 491,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 762,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 558,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 422,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 836,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 829,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 697,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 634,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 694,
+          "known": 12,
+          "hits": 1,
+          "recall": 0.0833
+        },
+        "microsoft": {
+          "candidates": 832,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 701,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 698,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 415,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 905,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 699,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 425,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 411,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 686,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 622,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 418,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 563,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 831,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 700,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 629,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 970,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 626,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "CG7": {
+      "total_candidates": 18875,
+      "total_known": 2084,
+      "total_hits": 1,
+      "overall_recall": 0.0005,
+      "avg_candidates_per_brand": 650.9,
+      "elapsed_seconds": 0.46,
+      "per_brand": {
+        "other": {
+          "candidates": 562,
+          "known": 1366,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "facebook": {
+          "candidates": 763,
+          "known": 193,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "meta": {
+          "candidates": 496,
+          "known": 146,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "usps": {
+          "candidates": 491,
+          "known": 50,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "whatsapp": {
+          "candidates": 762,
+          "known": 49,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "naver": {
+          "candidates": 558,
+          "known": 40,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&t": {
+          "candidates": 422,
+          "known": 39,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "instagram": {
+          "candidates": 836,
+          "known": 31,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "robinhood": {
+          "candidates": 829,
+          "known": 27,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "booking": {
+          "candidates": 697,
+          "known": 17,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "at&amp;t": {
+          "candidates": 634,
+          "known": 14,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "rakuten": {
+          "candidates": 694,
+          "known": 12,
+          "hits": 1,
+          "recall": 0.0833
+        },
+        "microsoft": {
+          "candidates": 832,
+          "known": 11,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "allegro": {
+          "candidates": 701,
+          "known": 10,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "netflix": {
+          "candidates": 698,
+          "known": 9,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "qmp": {
+          "candidates": 415,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "salesforce": {
+          "candidates": 905,
+          "known": 7,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "outlook": {
+          "candidates": 699,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "sbi securities co.,ltd.": {
+          "candidates": 425,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "bhd": {
+          "candidates": 411,
+          "known": 6,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "unknown": {
+          "candidates": 686,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "lloyds": {
+          "candidates": 622,
+          "known": 5,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "dhl": {
+          "candidates": 418,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "optus": {
+          "candidates": 563,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "swisspass": {
+          "candidates": 831,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "british telecom": {
+          "candidates": 700,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "amazon": {
+          "candidates": 629,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "postfinance": {
+          "candidates": 970,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        },
+        "wepink": {
+          "candidates": 626,
+          "known": 4,
+          "hits": 0,
+          "recall": 0.0
+        }
+      }
+    }
+  }
+}
