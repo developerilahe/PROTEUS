@@ -1,0 +1,59 @@
+{
+  "artifact": "die16b2_ingestion_benchmark",
+  "baseline_sha": "f2042bce489ebde015a19a6db39a4ac1c7c0429a",
+  "inputs": {
+    "ct_hostnames": 10542,
+    "nrd_subset": 10000,
+    "total": 20542
+  },
+  "results": {
+    "reference_linear": {
+      "input_records": 20542,
+      "brands": [
+        "openai",
+        "cloudflare",
+        "mozilla",
+        "wikipedia",
+        "acme"
+      ],
+      "matches_per_brand": {
+        "openai": 1,
+        "cloudflare": 16,
+        "mozilla": 0,
+        "wikipedia": 1,
+        "acme": 977
+      },
+      "total_matches": 995,
+      "elapsed_seconds": 0.009812,
+      "throughput_records_per_sec": 2093622.92,
+      "peak_memory_bytes": 9734,
+      "output_size_bytes": 29850
+    },
+    "optimized_indexed": {
+      "input_records": 20542,
+      "brands": [
+        "openai",
+        "cloudflare",
+        "mozilla",
+        "wikipedia",
+        "acme"
+      ],
+      "matches_per_brand": {
+        "openai": 1,
+        "cloudflare": 16,
+        "mozilla": 0,
+        "wikipedia": 1,
+        "acme": 977
+      },
+      "total_matches": 995,
+      "elapsed_seconds": 0.01535,
+      "throughput_records_per_sec": 1338232.32,
+      "peak_memory_bytes": 10630,
+      "output_size_bytes": 29850
+    }
+  },
+  "equivalence": {
+    "matching_semantics_equal": true
+  },
+  "note": "Experimental only; no production generation/scoring/discovery changed. Synthetic scale workloads not used (real permitted inputs available)."
+}

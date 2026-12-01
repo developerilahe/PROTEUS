@@ -1,0 +1,114 @@
+{
+  "artifact": "die16b2_ct_sampling",
+  "entries_analyzed": 5400,
+  "unique_hostnames": 10542,
+  "range": "3501944357..3501950756 (tail of readonly log)",
+  "top_registrable_domains": [
+    [
+      "aws.dev",
+      4326
+    ],
+    [
+      "sfdc.net",
+      1772
+    ],
+    [
+      "a2z.eu",
+      538
+    ],
+    [
+      "crm.dev",
+      280
+    ],
+    [
+      "certsbridge.com",
+      217
+    ],
+    [
+      "amazontrust.com",
+      132
+    ],
+    [
+      "org.cn",
+      130
+    ],
+    [
+      "microsoft-int.com",
+      104
+    ],
+    [
+      "azure-int.net",
+      96
+    ],
+    [
+      "dyingbirds.com",
+      96
+    ],
+    [
+      "haplorrhini.com",
+      21
+    ],
+    [
+      "salesforce-ccaas.com",
+      20
+    ],
+    [
+      "azure.us",
+      19
+    ],
+    [
+      "windows-int.net",
+      14
+    ],
+    [
+      "cloudflarestorage.com",
+      13
+    ]
+  ],
+  "concentration_top5_share": 0.6766,
+  "issuer_sample": [
+    [
+      "DigiCert Inc",
+      9794
+    ],
+    [
+      "Amazon Root CA",
+      6168
+    ],
+    [
+      "DigiCertGlobalG2TLSRSASHA2562020CA",
+      5550
+    ],
+    [
+      "DigiCert Global G2 TLS RSA SHA256 2020 CA",
+      3703
+    ],
+    [
+      "GlobalSign Root CA",
+      1059
+    ],
+    [
+      "Google Trust Services LLC",
+      1009
+    ],
+    [
+      "Microsoft Corp",
+      508
+    ],
+    [
+      "Microsoft TLS G2 RSA CA",
+      174
+    ],
+    [
+      "DigiCert Global Root CA",
+      90
+    ],
+    [
+      "DigiCertGlobalRootCA",
+      90
+    ]
+  ],
+  "duplicate_hostname_rate": 0.939,
+  "explanation": "The sampled tail range contains certificate transparency entries dominated by large infrastructure providers (Amazon ACM, Azure, Google) whose SANs are machine-generated hostnames. This reflects the selected range and the nature of recent CT submissions (automated certificate issuance for cloud infrastructure), not a parser defect or deduplication artifact. The range is a contiguous recent tail, not a brand-targeted sample. CT logs contain all certificate types including infrastructure certs; brand-relevant domains are a tiny fraction of total volume.",
+  "conclusion": "The Amazon/infrastructure concentration is explained by range selection and CT log composition, not by a parser bug. A brand-targeted CT experiment would require filtering by SAN keyword or using a monitoring API, which is not authorized for production. Research collection remains feasible but requires keyword filtering and temporal alignment."
+}
