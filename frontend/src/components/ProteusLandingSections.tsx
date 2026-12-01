@@ -1,4 +1,3 @@
-import { AnalyticsLauncher } from './AnalyticsLauncher';
 import {
   useCallback,
   useEffect,
@@ -12,7 +11,12 @@ import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Compass,
+  FileJson,
+  FileSpreadsheet,
+  FileText,
+  Network,
   RotateCcw,
   X,
 } from 'lucide-react';
@@ -20,6 +24,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { apiFetch } from '../api/client.ts';
+import type { MailAudit } from '../api/mailShield.ts';
 import { buildScanRequest } from '../api/normalize.ts';
 import { navigate } from '../app/router.tsx';
 import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
@@ -30,8 +35,37 @@ import {
   type DomainConstellationHandle,
   type DomainInspectSelectionInfo,
 } from '../proteus/domainConstellationScene.ts';
-import type { FindingDto, GeoPointDto, ScanResultsDto, Tier } from '../types/proteus-api.ts';
+import type {
+  FindingDto,
+  GeoPointDto,
+  ScanResultsDto,
+  Tier,
+} from '../types/proteus-api.ts';
 import { Reveal } from './Reveal.tsx';
+import { Stage2AnalyticsView } from './Stage2AnalyticsView.tsx';
+import {
+  formatPrimaryTier,
+  formatStatusLabel,
+  getPrimaryIp,
+  primaryTier,
+  triggerUrlDownload,
+} from './workbench/shared.tsx';
+
+type PrimaryThreatTier = 'CRITICAL' | 'HIGH' | 'WATCH' | 'LOW' | 'UNDETERMINED';
+
+function toPrimaryThreatTier(finding: FindingDto): PrimaryThreatTier {
+  const tier = primaryTier(finding).toUpperCase();
+  if (
+    tier === 'CRITICAL' ||
+    tier === 'HIGH' ||
+    tier === 'WATCH' ||
+    tier === 'LOW' ||
+    tier === 'UNDETERMINED'
+  ) {
+    return tier;
+  }
+  return 'LOW';
+}
 
 interface ProteusLandingSectionsProps {
   onSelectScanner: () => void;
@@ -340,7 +374,9 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
     },
   ];
 
-  const nowIso = new Date().toISOString();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const certNotAfterIso = new Date(nowMs + 60 * 24 * 60 * 60 * 1000).toISOString();
   return specs.map((s) => ({
     brand,
     domain: s.domain,
@@ -377,8 +413,10 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
           tls_issuer: s.tlsIssuer,
           tls_subject: `CN=${s.domain}`,
           tls_sans: [s.domain],
-          tls_not_before: nowIso,
-          tls_not_after: nowIso,
+          tls_not_before: new Date(
+            nowMs - Math.max(1, s.ageDays ?? 30) * 24 * 60 * 60 * 1000
+          ).toISOString(),
+          tls_not_after: certNotAfterIso,
           tls_fingerprint: '4E:9A:12:08:7C:B1:33:F0',
           tls_observed_at: nowIso,
           source: 'OFFLINE FIXTURE',
@@ -420,18 +458,44 @@ function buildSimulatedFindings(brand: string): FindingDto[] {
   }));
 }
 
+function lonLatToNormalized(lon: number, lat: number): [number, number] {
+  return [
+    Number(((lon + 180) / 360).toFixed(4)),
+    Number(((90 - lat) / 180).toFixed(4)),
+  ];
+}
+
 const COUNTRY_GEO_COORDS: Record<string, { name: string; coords: [number, number] }> = {
-  US: { name: 'United States', coords: [0.228, 0.289] },
-  CA: { name: 'Canada', coords: [0.215, 0.205] },
-  BR: { name: 'Brazil', coords: [0.345, 0.565] },
-  GB: { name: 'United Kingdom', coords: [0.495, 0.200] },
-  NL: { name: 'Netherlands', coords: [0.514, 0.210] },
-  FR: { name: 'France', coords: [0.506, 0.242] },
-  DE: { name: 'Germany', coords: [0.529, 0.216] },
-  RU: { name: 'Russia', coords: [0.655, 0.165] },
-  SG: { name: 'Singapore', coords: [0.788, 0.493] },
-  JP: { name: 'Japan', coords: [0.885, 0.305] },
-  AU: { name: 'Australia', coords: [0.875, 0.695] },
+  US: { name: 'United States', coords: lonLatToNormalized(-98.58, 39.83) },
+  CA: { name: 'Canada', coords: lonLatToNormalized(-106.35, 56.13) },
+  BR: { name: 'Brazil', coords: lonLatToNormalized(-51.93, -14.24) },
+  GB: { name: 'United Kingdom', coords: lonLatToNormalized(-3.44, 55.38) },
+  NL: { name: 'Netherlands', coords: lonLatToNormalized(5.29, 52.13) },
+  FR: { name: 'France', coords: lonLatToNormalized(2.21, 46.23) },
+  DE: { name: 'Germany', coords: lonLatToNormalized(10.45, 51.17) },
+  RO: { name: 'Romania', coords: lonLatToNormalized(24.97, 45.94) },
+  RU: { name: 'Russia', coords: lonLatToNormalized(105.32, 61.52) },
+  CN: { name: 'China', coords: lonLatToNormalized(104.2, 35.86) },
+  SG: { name: 'Singapore', coords: lonLatToNormalized(103.82, 1.35) },
+  JP: { name: 'Japan', coords: lonLatToNormalized(138.25, 36.2) },
+  AU: { name: 'Australia', coords: lonLatToNormalized(133.77, -25.27) },
+  IN: { name: 'India', coords: lonLatToNormalized(78.96, 20.59) },
+  TR: { name: 'Turkey', coords: lonLatToNormalized(35.24, 38.96) },
+  UA: { name: 'Ukraine', coords: lonLatToNormalized(31.17, 48.38) },
+  PA: { name: 'Panama', coords: lonLatToNormalized(-80.78, 8.54) },
+  SC: { name: 'Seychelles', coords: lonLatToNormalized(55.49, -4.68) },
+  HK: { name: 'Hong Kong', coords: lonLatToNormalized(114.17, 22.32) },
+  BG: { name: 'Bulgaria', coords: lonLatToNormalized(25.49, 42.73) },
+  LT: { name: 'Lithuania', coords: lonLatToNormalized(23.88, 55.17) },
+  SE: { name: 'Sweden', coords: lonLatToNormalized(18.64, 60.13) },
+};
+
+const TIER_SEVERITY_RANK: Record<PrimaryThreatTier, number> = {
+  CRITICAL: 4,
+  HIGH: 3,
+  WATCH: 2,
+  LOW: 1,
+  UNDETERMINED: 0,
 };
 
 function deriveGeoFromFindings(findings: FindingDto[]): GeoPointDto[] {
@@ -450,12 +514,28 @@ function deriveGeoFromFindings(findings: FindingDto[]): GeoPointDto[] {
         threats: 0,
         asns: [],
         domains: [],
+        evidence_tier_counts: {},
+        evidence_aware_highest_severity: null,
+        threat_tier_basis: 'evidence_aware',
       };
       buckets.set(code, entry);
     }
     entry.count += 1;
-    if (f.tier === 'CRITICAL' || f.tier === 'HIGH') {
+    const pTier = toPrimaryThreatTier(f);
+    if (pTier === 'CRITICAL' || pTier === 'HIGH') {
       entry.threats += 1;
+    }
+    if (entry.evidence_tier_counts) {
+      entry.evidence_tier_counts[pTier] = (entry.evidence_tier_counts[pTier] ?? 0) + 1;
+    }
+    const prevHighest = entry.evidence_aware_highest_severity;
+    const prevRank =
+      prevHighest && prevHighest in TIER_SEVERITY_RANK
+        ? TIER_SEVERITY_RANK[prevHighest as PrimaryThreatTier]
+        : 0;
+    if (pTier !== 'UNDETERMINED' && TIER_SEVERITY_RANK[pTier] > prevRank) {
+      entry.evidence_aware_highest_severity =
+        pTier as GeoPointDto['evidence_aware_highest_severity'];
     }
     const asnLabel = f.facts?.asn
       ? `${f.facts.asn}${f.facts.asn_org ? ` ${f.facts.asn_org}` : ''}`
@@ -464,6 +544,296 @@ function deriveGeoFromFindings(findings: FindingDto[]): GeoPointDto[] {
     if (!entry.domains.includes(f.domain)) entry.domains.push(f.domain);
   }
   return Array.from(buckets.values());
+}
+
+function csvCell(value: unknown): string {
+  const raw = value == null ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function buildScanCsv(
+  results: ScanResultsDto,
+  mailAudits: Record<string, MailAudit> = {}
+): string {
+  const headers = [
+    'record_type',
+    'domain',
+    'brand',
+    'primary_tier',
+    'tier',
+    'score',
+    'similarity_pct',
+    'mutation_type',
+    'status',
+    'primary_ip',
+    'asn',
+    'asn_org',
+    'country',
+    'registrar',
+    'created_days_ago',
+    'tls_issuer',
+    'tls_not_after',
+    'mx_records',
+    'ns_records',
+    'spf',
+    'dmarc',
+    'confidence_score',
+    'confidence_level',
+    'signals',
+    'assessment_summary',
+  ];
+
+  const rows = results.findings.map((f) => {
+    const facts = f.facts;
+    const ip = getPrimaryIp(f);
+    const sigSummary = f.signals
+      .map((s) => `${s.label || s.key} (+${s.points}, ${s.provenance}${s.evidence ? `: ${s.evidence}` : ''})`)
+      .join('; ');
+    const summary =
+      f.threat_assessment?.explanation?.summary ||
+      f.business_impact?.summary ||
+      '';
+    return [
+      'lookalike_finding',
+      f.domain,
+      f.brand,
+      formatPrimaryTier(f),
+      f.tier,
+      f.score,
+      f.similarity_pct,
+      f.mutation_type,
+      f.status,
+      ip === '—' ? '' : ip,
+      facts?.asn ?? '',
+      facts?.asn_org ?? '',
+      facts?.country ?? '',
+      facts?.registrar ?? '',
+      facts?.created_days_ago ?? '',
+      facts?.tls_issuer ?? '',
+      facts?.tls_not_after ?? '',
+      facts?.mx_records?.join('; ') ?? '',
+      facts?.ns_records?.join('; ') ?? '',
+      facts?.spf ?? '',
+      facts?.dmarc ?? '',
+      f.confidence_score ?? '',
+      f.confidence_level ?? '',
+      sigSummary,
+      summary,
+    ]
+      .map(csvCell)
+      .join(',');
+  });
+
+  const mailRows: string[] = [];
+  for (const audit of Object.values(mailAudits)) {
+    for (const mf of audit.findings) {
+      mailRows.push(
+        [
+          'mail_shield_check',
+          audit.domain,
+          results.brand,
+          mf.severity.toUpperCase(),
+          mf.status.toUpperCase(),
+          '',
+          '',
+          `mail_shield:${mf.check_type}${mf.selector ? `:${mf.selector}` : ''}`,
+          mf.configuration_status,
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          mf.check_type === 'spf' ? mf.explanation : '',
+          mf.check_type === 'dmarc' ? mf.explanation : '',
+          '',
+          mf.confidence.toUpperCase(),
+          mf.evidence.map((ev) => ev.records.join(' | ')).filter(Boolean).join('; '),
+          `${mf.explanation} Recommendation: ${mf.recommendation}`,
+        ]
+          .map(csvCell)
+          .join(',')
+      );
+    }
+  }
+
+  return [headers.join(','), ...rows, ...mailRows].join('\r\n');
+}
+
+function buildScanJson(
+  results: ScanResultsDto,
+  mailAudits: Record<string, MailAudit> = {}
+): string {
+  return JSON.stringify(
+    {
+      exported_at: new Date().toISOString(),
+      scan_id: results.scan_id,
+      brand: results.brand,
+      completed_at: results.completed_at,
+      generated: results.generated,
+      evaluated_findings: results.findings.length,
+      tiers: results.tiers,
+      evidence_tier_counts: results.evidence_tier_counts ?? null,
+      impact: results.impact,
+      geo: results.geo,
+      clusters: results.clusters,
+      mail_shield_audits: mailAudits,
+      findings: results.findings,
+    },
+    null,
+    2
+  );
+}
+
+function buildScanTxt(
+  results: ScanResultsDto,
+  mailAudits: Record<string, MailAudit> = {}
+): string {
+  const lines: string[] = [];
+  const div = '='.repeat(72);
+  const subDiv = '-'.repeat(72);
+
+  lines.push(div);
+  lines.push('PROTEUS DOMAIN INTELLIGENCE & EVIDENCE REPORT');
+  lines.push(div);
+  lines.push(`Target Brand:       ${results.brand}`);
+  lines.push(`Scan ID:            ${results.scan_id}`);
+  lines.push(`Completed At:       ${results.completed_at || 'N/A'}`);
+  lines.push(`Permutations Total: ${results.generated}`);
+  lines.push(`Evaluated Findings: ${results.findings.length}`);
+  lines.push(
+    `Tier Distribution:  CRITICAL=${results.tiers.CRITICAL ?? 0} | HIGH=${results.tiers.HIGH ?? 0} | WATCH=${results.tiers.WATCH ?? 0} | LOW=${results.tiers.LOW ?? 0}`
+  );
+  if (results.impact?.note) {
+    lines.push(`Context Note:       ${results.impact.note}`);
+  }
+  lines.push('');
+
+  lines.push(subDiv);
+  lines.push(`GEOGRAPHIC INFRASTRUCTURE (${results.geo.length} REGIONS)`);
+  lines.push(subDiv);
+  if (results.geo.length === 0) {
+    lines.push('No mapped geographic regions recorded.');
+  } else {
+    for (const g of results.geo) {
+      lines.push(
+        `- ${g.code} (${g.name}): ${g.count} domain(s), ${g.threats} elevated | ASNs: ${
+          g.asns.length > 0 ? g.asns.join(', ') : 'None'
+        } | Targets: ${g.domains.join(', ')}`
+      );
+    }
+  }
+  lines.push('');
+
+  lines.push(subDiv);
+  lines.push(`FINDINGS & EVIDENCE LEDGER (${results.findings.length})`);
+  lines.push(subDiv);
+  for (const [idx, f] of results.findings.entries()) {
+    const facts = f.facts;
+    const ip = getPrimaryIp(f);
+    lines.push('');
+    lines.push(
+      `[${String(idx + 1).padStart(2, '0')}] ${f.domain} — Score ${f.score}/100 (${formatPrimaryTier(f)})`
+    );
+    lines.push(
+      `     Vector: ${f.mutation_type} | Lexical Similarity: ${f.similarity_pct}% | Status: ${formatStatusLabel(f.status)}`
+    );
+    if (facts) {
+      lines.push(
+        `     Network: IP=${ip} | ASN=${facts.asn || 'None'} ${facts.asn_org || ''} | Region=${facts.country || 'N/A'}`
+      );
+      lines.push(
+        `     RDAP: Registrar=${facts.registrar || 'N/A'} | Age=${
+          facts.created_days_ago != null ? `${facts.created_days_ago}d` : 'Unverified'
+        } | Abuse=${facts.abuse_contact || 'N/A'}`
+      );
+      lines.push(
+        `     TLS/DNS: TLS=${facts.tls_issuer || 'None'}${
+          facts.tls_not_after ? ` (Expires ${facts.tls_not_after.slice(0, 10)})` : ''
+        } | MX=${facts.mx_records.length > 0 ? facts.mx_records.join(', ') : 'None'} | Source=${facts.source}`
+      );
+    } else {
+      lines.push('     Infrastructure: Unresolved / NXDOMAIN — no active DNS or RDAP records.');
+    }
+    if (f.confidence_score != null || f.confidence_level) {
+      lines.push(
+        `     Confidence: ${f.confidence_score ?? 'N/A'} (${f.confidence_level || 'UNKNOWN'})`
+      );
+    }
+    if (f.signals.length > 0) {
+      lines.push('     Signals & Proof:');
+      for (const sig of f.signals) {
+        lines.push(
+          `       * +${sig.points} [${sig.provenance}] ${sig.label || sig.key}${
+            sig.evidence ? ` -> ${sig.evidence}` : ''
+          }`
+        );
+      }
+    }
+    const summary = f.threat_assessment?.explanation?.summary || f.business_impact?.summary;
+    if (summary) {
+      lines.push(`     Summary: ${summary}`);
+    }
+  }
+
+  const auditEntries = Object.values(mailAudits);
+  if (auditEntries.length > 0) {
+    lines.push('');
+    lines.push(subDiv);
+    lines.push(`MAIL SHIELD LIVE AUDITS (${auditEntries.length})`);
+    lines.push(subDiv);
+    for (const audit of auditEntries) {
+      lines.push('');
+      lines.push(
+        `Domain: ${audit.domain} (${audit.dns_queries_used} DNS queries, ${audit.runtime_seconds}s)`
+      );
+      for (const mf of audit.findings) {
+        const selectorTag = mf.selector ? ` [${mf.selector}]` : '';
+        lines.push(
+          `  - ${mf.check_type.toUpperCase()}${selectorTag}: ${mf.status.toUpperCase()} (${mf.configuration_status}, severity=${mf.severity}, confidence=${mf.confidence})`
+        );
+        lines.push(`    Explanation: ${mf.explanation}`);
+        lines.push(`    Action:      ${mf.recommendation}`);
+      }
+      if (audit.limitations.length > 0) {
+        lines.push(`    Limitations: ${audit.limitations.join('; ')}`);
+      }
+    }
+  }
+
+  lines.push('');
+  lines.push(div);
+  return lines.join('\n');
+}
+
+function downloadScanArtifact(
+  results: ScanResultsDto,
+  format: 'csv' | 'json' | 'txt',
+  mailAudits: Record<string, MailAudit> = {}
+): void {
+  const brandSlug =
+    results.brand.replace(/[^a-z0-9.-]/gi, '_').replace(/^_+|_+$/g, '') || 'scan';
+  const payload =
+    format === 'csv'
+      ? buildScanCsv(results, mailAudits)
+      : format === 'json'
+        ? buildScanJson(results, mailAudits)
+        : buildScanTxt(results, mailAudits);
+  const mime =
+    format === 'csv'
+      ? 'text/csv;charset=utf-8'
+      : format === 'json'
+        ? 'application/json;charset=utf-8'
+        : 'text/plain;charset=utf-8';
+  const blob = new Blob([payload], { type: mime });
+  const url = URL.createObjectURL(blob);
+  triggerUrlDownload(url, `proteus_${brandSlug}_report.${format}`);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
 
 function generatePreviewScanResults(
@@ -566,42 +936,80 @@ interface EditionTier {
   id: string;
   index: string;
   name: string;
+  cadence: string;
   scopeTag: string;
+  summary: string;
+  deliverables: readonly string[];
   ctaLabel: string;
+  ctaAction: 'scanner' | 'walkthrough';
   featured?: boolean;
 }
 
 interface CapabilityItem {
   num: string;
+  stageCode: string;
   title: string;
   summary: string;
   scope: string;
+  detail: string;
+  inputVectors: string;
+  liveChecks: string;
+  guarantee: string;
+  outputArtifact: string;
 }
 
 const CAPABILITIES: CapabilityItem[] = [
   {
     num: '01',
+    stageCode: '01 · PERMUTATION SYNTHESIS',
     title: 'Lookalike Discovery',
     summary: 'Homoglyphs · Typosquats · Bit-flips · TLD swaps',
     scope: '17 vectors',
+    detail:
+      'Enumerates deterministic Unicode confusables, keyboard adjacency typos, vowel swaps, bit-flip mutations, and impersonation prefixes across global TLD namespaces.',
+    inputVectors: 'Root domain + IDNA punycode + 17 lexical rules',
+    liveChecks: 'Deduplicated registrable candidate ranking',
+    guarantee: 'Reproducible candidate provenance per rule ID',
+    outputArtifact: 'Ranked candidate matrix with character-diff telemetry',
   },
   {
     num: '02',
+    stageCode: '02 · MULTI-PROTOCOL PROBING',
     title: 'Evidence-Weighted Scoring',
     summary: 'DNS A/AAAA · RDAP age · MX · TLS leaf',
     scope: 'Signal weights',
+    detail:
+      'Probes live DNS resolution, BGP ASN ownership, RDAP domain age, mail exchange posture, and TLS leaf certificates before assigning risk tier weights.',
+    inputVectors: 'DNS A/AAAA/MX/NS · RDAP · X.509 handshake',
+    liveChecks: 'Fresh registration <=30d & missing DMARC correlation',
+    guarantee: 'Every score decomposes into auditable point signals',
+    outputArtifact: 'Itemized signal ledger & confidence completeness',
   },
   {
     num: '03',
+    stageCode: '03 · INFRASTRUCTURE DRIFT',
     title: 'State & Drift Diffing',
     summary: 'IP pivots · NS shifts · Cert renewals',
     scope: 'State delta',
+    detail:
+      'Detects staging migrations when dormant lookalikes resolve new edge IPs, rotate nameservers, or provision fresh Let’s Encrypt certificates on shared ASNs.',
+    inputVectors: 'Historical DNS snapshots · shared IP & ASN pivots',
+    liveChecks: 'Cross-candidate infrastructure cluster cohesion',
+    guarantee: 'Explicit distinction between observed and cached state',
+    outputArtifact: 'Topology cluster graph & drift transition deltas',
   },
   {
     num: '04',
+    stageCode: '04 · PORTABLE EVIDENCE PACKAGE',
     title: 'Takedown Dossier',
     summary: 'Registrar contacts · ASN clusters · STIX 2.1',
-    scope: 'JSON / STIX',
+    scope: 'CSV / JSON / TXT',
+    detail:
+      'Compiles verified DNS records, certificate fingerprints, registrar abuse contacts, and signal provenance into portable analyst reports and SIEM payloads.',
+    inputVectors: 'Weighted findings · RDAP abuse handles · TLS SHA-256',
+    liveChecks: 'Formula-safe CSV serialization & structured JSON schema',
+    guarantee: 'Self-contained timestamped records ready for escalation',
+    outputArtifact: 'Exportable CSV, JSON, and plain-text TXT dossiers',
   },
 ];
 
@@ -610,23 +1018,50 @@ const EDITION_TIERS: EditionTier[] = [
     id: 'growth',
     index: '01',
     name: 'Brand Watch',
-    scopeTag: '1 domain · Daily pulse',
-    ctaLabel: 'Run Scan',
+    cadence: 'Single-Domain Triage',
+    scopeTag: '1 root domain · Pass 1 & 2',
+    summary:
+      'Immediate external exposure snapshot for security analysts verifying active impersonation domains and fresh registrations.',
+    deliverables: [
+      '17-vector homoglyph & combosquat synthesis',
+      'Live DNS A/AAAA, MX, RDAP age & TLS leaf checks',
+      'Instant CSV, JSON & TXT dossier downloads',
+    ],
+    ctaLabel: 'Test Domain in Scanner',
+    ctaAction: 'scanner',
   },
   {
     id: 'enterprise',
     index: '02',
     name: 'Security Team',
-    scopeTag: '10 domains · Live DNS & dossier',
-    ctaLabel: 'Run Scan',
+    cadence: 'Continuous Investigation',
+    scopeTag: '10 domains · Live DNS & drift',
+    summary:
+      'Multi-domain infrastructure correlation, historical drift tracking, and shared-ASN cluster attribution for SOC and SecOps teams.',
+    deliverables: [
+      'Multi-pass ASN cluster & shared IP edge mapping',
+      'Drift detection on NS rotations & new TLS certs',
+      'Case tracking, proof comparison & bulk exports',
+    ],
+    ctaLabel: 'Launch Multi-Pass Scan',
+    ctaAction: 'scanner',
     featured: true,
   },
   {
     id: 'consortium',
     index: '03',
     name: 'Organization Workspace',
-    scopeTag: 'Unlimited · SSO, API & SIEM',
-    ctaLabel: 'Request Access',
+    cadence: 'Portfolio & SIEM Pipeline',
+    scopeTag: 'Unlimited · SSO, API & STIX',
+    summary:
+      'Dedicated multi-brand monitoring workspace with organization RBAC, automated watchlists, and programmatic threat-intel feeds.',
+    deliverables: [
+      'Unlimited brand portfolios & scheduled watchlists',
+      'REST API, webhook alerts & STIX 2.1 evidence bundles',
+      'Organization workspace permissions & audit history',
+    ],
+    ctaLabel: 'Inspect Pipeline Architecture',
+    ctaAction: 'walkthrough',
   },
 ];
 
@@ -636,6 +1071,7 @@ interface EvidenceStageDescriptor {
   navLabel: string;
   title: string;
   tokens: readonly [string, string, string];
+  description: string;
   accentHex: string;
 }
 
@@ -646,6 +1082,8 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
     navLabel: 'Permutations',
     title: 'PERMUTATION ENGINE',
     tokens: ['17 VECTORS', 'HOMOGLYPHS', 'TLD SWAPS'],
+    description:
+      'Synthesizes lookalike domains across homoglyphs, keyboard typos, bit-flips, and alternate TLDs to map brand impersonation vectors.',
     accentHex: '#38bdf8',
   },
   {
@@ -654,6 +1092,8 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
     navLabel: 'Resolution',
     title: 'LIVE RESOLUTION',
     tokens: ['DNS A/AAAA', 'RDAP AGE', 'TLS CERT'],
+    description:
+      'Resolves live DNS records, RDAP registration age, and active TLS leaf certificates to distinguish deployed hosts from dormant domains.',
     accentHex: '#38bdf8',
   },
   {
@@ -662,7 +1102,9 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
     navLabel: 'Scoring',
     title: 'SIGNAL WEIGHTING',
     tokens: ['ASN GRAPH', 'MX / SPF', 'RISK SCORE'],
-    accentHex: '#f59e0b',
+    description:
+      'Correlates shared ASNs, mail routing posture, and credential lure heuristics into deterministic, evidence-backed risk scores.',
+    accentHex: '#7dd3fc',
   },
   {
     index: '04',
@@ -670,6 +1112,8 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
     navLabel: 'Dossier',
     title: 'EVIDENCE LOCK',
     tokens: ['REGISTRAR', 'CSV / STIX', 'ABUSE PKG'],
+    description:
+      'Locks timestamped DNS, TLS, and registrar abuse contacts into portable CSV, JSON, TXT, and STIX dossiers ready for takedown action.',
     accentHex: '#38bdf8',
   },
 ];
@@ -1952,7 +2396,7 @@ function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureSt
       <div className="ea-sticky-viewport">
         <div className="proteus-section-head">
           <div className="proteus-head-direct">
-            <h2 className="proteus-section-title">Evidence Architecture</h2>
+            <h2 className="proteus-section-title proteus-inset-title">Evidence Architecture</h2>
             <p className="proteus-section-sub">
               Permutation synthesis to registrar takedown.
             </p>
@@ -2046,6 +2490,7 @@ function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureSt
                   <span className="ea-spec-sep" aria-hidden="true"> · </span>
                   <span>{stage.tokens[2]}</span>
                 </div>
+                <p className="ea-spec-desc">{stage.description}</p>
               </aside>
             ) : (
               <div className="ea-hud-overlay">
@@ -2066,6 +2511,7 @@ function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureSt
                     <span className="ea-spec-sep" aria-hidden="true"> · </span>
                     <span>{stage.tokens[2]}</span>
                   </div>
+                  <p className="ea-spec-desc">{stage.description}</p>
                 </div>
               </div>
             )}
@@ -2086,11 +2532,15 @@ export function ProteusLandingSections({
   const [selectedDomain, setSelectedDomain] = useState<string>('');
   const [inspectedNode, setInspectedNode] = useState<DomainInspectSelectionInfo | null>(null);
   const [graphUnavailable, setGraphUnavailable] = useState<boolean>(false);
+  const [resultView, setResultView] = useState<'constellation' | 'analytics'>('constellation');
+  const [mailAudits, setMailAudits] = useState<Record<string, MailAudit>>({});
+  const [exportFeedback, setExportFeedback] = useState<string | null>(null);
 
   const scanRunIdRef = useRef<number>(0);
   const phaseRef = useRef<PreviewScanState['phase']>('idle');
   phaseRef.current = scanState.phase;
   const timersRef = useRef<number[]>([]);
+  const exportToastTimerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const pendingLaunchRef = useRef<{
     runId: number;
@@ -2116,6 +2566,14 @@ export function ProteusLandingSections({
     timersRef.current = [];
     abortRef.current?.abort();
     abortRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (exportToastTimerRef.current !== null) {
+        window.clearTimeout(exportToastTimerRef.current);
+      }
+    };
   }, []);
 
   const syncHostClasses = useCallback((active: boolean) => {
@@ -2148,6 +2606,8 @@ export function ProteusLandingSections({
       );
       const primaryDomain = results.findings[0]?.domain ?? '';
       setSelectedDomain(primaryDomain);
+      setResultView('constellation');
+      setExportFeedback(null);
       setScanState({
         phase: 'results',
         brand: pending.targetDomain,
@@ -2185,6 +2645,9 @@ export function ProteusLandingSections({
     setSelectedDomain('');
     setInspectedNode(null);
     setGraphUnavailable(false);
+    setResultView('constellation');
+    setMailAudits({});
+    setExportFeedback(null);
     window.requestAnimationFrame(() => {
       const btn = document.querySelector<HTMLButtonElement>('#proteus-workbench #scan-btn');
       if (btn) {
@@ -2234,6 +2697,9 @@ export function ProteusLandingSections({
     syncHostClasses(true);
     setInspectedNode(null);
     setGraphUnavailable(false);
+    setResultView('constellation');
+    setMailAudits({});
+    setExportFeedback(null);
     setScanState({
       phase: 'scanning',
       brand: targetDomain,
@@ -2382,7 +2848,9 @@ export function ProteusLandingSections({
   }, [clearScanTimers, startScannerLaunch, syncHostClasses]);
 
   const activeFinding = useMemo(() => {
-    if (scanState.phase !== 'results' || !selectedDomain) return null;
+    if (scanState.phase !== 'results' || !selectedDomain) {
+      return scanState.phase === 'results' ? scanState.results.findings[0] ?? null : null;
+    }
     return (
       scanState.results.findings.find((f) => f.domain === selectedDomain) ??
       scanState.results.findings[0] ??
@@ -2496,6 +2964,38 @@ export function ProteusLandingSections({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [inspectedNode, clearInspectedNode]);
 
+  const showExportToast = useCallback((msg: string) => {
+    if (exportToastTimerRef.current !== null) {
+      window.clearTimeout(exportToastTimerRef.current);
+    }
+    setExportFeedback(msg);
+    exportToastTimerRef.current = window.setTimeout(() => {
+      setExportFeedback(null);
+      exportToastTimerRef.current = null;
+    }, 2400);
+  }, []);
+
+  const handleExport = useCallback(
+    (format: 'csv' | 'json' | 'txt') => {
+      if (scanState.phase !== 'results') return;
+      downloadScanArtifact(scanState.results, format, mailAudits);
+      showExportToast(`Exported ${format.toUpperCase()}`);
+    },
+    [mailAudits, scanState, showExportToast]
+  );
+
+  const handleExportAll = useCallback(() => {
+    if (scanState.phase !== 'results') return;
+    const snapshot = scanState.results;
+    const auditsSnapshot = mailAudits;
+    (['csv', 'json', 'txt'] as const).forEach((fmt, idx) => {
+      window.setTimeout(() => {
+        downloadScanArtifact(snapshot, fmt, auditsSnapshot);
+      }, idx * 180);
+    });
+    showExportToast('Exported CSV, JSON & TXT');
+  }, [mailAudits, scanState, showExportToast]);
+
   const outerPopupTelemetry = useMemo(() => {
     if (scanState.phase !== 'results' || !inspectedNode) return null;
     const findings = scanState.results.findings;
@@ -2530,10 +3030,21 @@ export function ProteusLandingSections({
       }));
     };
 
+    const formatTlsMxFact = (facts: FindingDto['facts']) => {
+      const mxCount = facts?.mx_records?.length ?? 0;
+      let tlsText = 'No TLS';
+      if (facts?.tls_issuer) {
+        const expMs = facts.tls_not_after ? Date.parse(facts.tls_not_after) : NaN;
+        const refMs = facts.observed_at ? Date.parse(facts.observed_at) : Date.now();
+        const expired = Number.isFinite(expMs) && Number.isFinite(refMs) && expMs < refMs;
+        tlsText = expired ? `${facts.tls_issuer} (Expired)` : facts.tls_issuer;
+      }
+      return `${tlsText} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`;
+    };
+
     if (inspectedNode.kind === 'root') {
       const top = findings[0];
       const facts = top.facts;
-      const mxCount = facts?.mx_records?.length ?? 0;
       const pivotLinks = inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
         id: p.id,
         label: p.label,
@@ -2543,15 +3054,17 @@ export function ProteusLandingSections({
         title: scanState.brand,
         score: top.score,
         tier: top.tier,
-        metaLine: '',
+        metaLine: `${findings.length} evaluated lookalikes`,
         signals: formatTerseSignals(top.signals, facts?.created_days_ago),
         ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
         region: facts?.country ?? 'Unassigned',
         asn: facts?.asn
           ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
-          : 'Unregistered',
-        tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-        registrar: facts?.registrar ?? 'Pending RDAP',
+          : facts
+            ? 'No ASN'
+            : 'NXDOMAIN',
+        tlsMx: formatTlsMxFact(facts),
+        registrar: facts?.registrar ?? (facts ? 'No RDAP registrar' : 'Unregistered'),
         related: pivotLinks,
       };
     }
@@ -2561,15 +3074,14 @@ export function ProteusLandingSections({
       const linkedFindings = findings
         .filter((f) => pivot.connectedDomains.includes(f.domain))
         .sort((a, b) => b.score - a.score);
-      const primary = linkedFindings[0] ?? findings[0];
-      const facts = primary?.facts;
-      const mxCount = facts?.mx_records?.length ?? 0;
+      const primary = linkedFindings[0] ?? null;
+      const facts = primary?.facts ?? null;
 
       return {
         key: inspectedNode.id,
         title: pivot.label,
-        score: primary?.score ?? 50,
-        tier: primary?.tier ?? ('WATCH' as Tier),
+        score: primary?.score ?? 0,
+        tier: primary?.tier ?? ('LOW' as Tier),
         metaLine: pivot.sublabel,
         signals: primary ? formatTerseSignals(primary.signals, facts?.created_days_ago) : [],
         ip: pivot.kind === 'ip' ? pivot.label : facts?.a_records?.[0] ?? 'NXDOMAIN',
@@ -2579,9 +3091,9 @@ export function ProteusLandingSections({
             ? `${pivot.label} · ${pivot.sublabel}`
             : facts?.asn
               ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
-              : 'Unregistered',
-        tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-        registrar: facts?.registrar ?? 'Pending RDAP',
+              : 'No ASN attributed',
+        tlsMx: formatTlsMxFact(facts),
+        registrar: facts?.registrar ?? (facts ? 'No RDAP registrar' : 'Unregistered'),
         related: pivot.connectedDomains.slice(0, 4).map((d) => ({ id: d, label: d })),
       };
     }
@@ -2589,9 +3101,12 @@ export function ProteusLandingSections({
     const finding =
       findings.find((f) => f.domain === inspectedNode.domain) ?? activeFinding ?? findings[0];
     const facts = finding.facts;
-    const mxCount = facts?.mx_records?.length ?? 0;
     const ageText =
-      typeof facts?.created_days_ago === 'number' ? `${facts.created_days_ago}D` : 'NXDOMAIN';
+      typeof facts?.created_days_ago === 'number'
+        ? `${facts.created_days_ago}D`
+        : facts
+          ? 'AGE N/A'
+          : 'NXDOMAIN';
 
     return {
       key: finding.domain,
@@ -2601,12 +3116,14 @@ export function ProteusLandingSections({
       metaLine: `${finding.mutation_type.toUpperCase()} · ${finding.similarity_pct}% · ${ageText}`,
       signals: formatTerseSignals(finding.signals, facts?.created_days_ago),
       ip: facts?.a_records?.[0] ?? 'NXDOMAIN',
-      region: facts?.country ?? 'Unknown',
+      region: facts?.country ?? 'Unresolved',
       asn: facts?.asn
         ? `${facts.asn}${facts.asn_org ? ` · ${facts.asn_org}` : ''}`
-        : 'Unregistered',
-      tlsMx: `${facts?.tls_issuer ?? 'None'} · ${mxCount > 0 ? `MX (${mxCount})` : 'No MX'}`,
-      registrar: facts?.registrar ?? 'Pending RDAP',
+        : facts
+          ? 'No ASN'
+          : 'NXDOMAIN',
+      tlsMx: formatTlsMxFact(facts),
+      registrar: facts?.registrar ?? (facts ? 'No RDAP registrar' : 'Unregistered'),
       related: inspectedNode.connectedPivots.slice(0, 4).map((p) => ({
         id: p.id,
         label: p.label,
@@ -2617,9 +3134,15 @@ export function ProteusLandingSections({
   const previewNode =
     isPortalActive && portalEl
       ? createPortal(
-          <div className={`scanner-spider-shell${outerPopupTelemetry ? ' has-outer-popups' : ''}`}>
+          <div
+            className={`scanner-spider-shell${outerPopupTelemetry && resultView === 'constellation' ? ' has-outer-popups' : ''}${
+              scanState.phase === 'results' && resultView !== 'constellation'
+                ? ' is-panel-view'
+                : ''
+            }`}
+          >
             {/* Outer Left Flank Borderless Editorial Telemetry: Domain, Risk & Signals */}
-            {outerPopupTelemetry && (
+            {outerPopupTelemetry && resultView === 'constellation' && (
               <aside
                 className="scanner-outer-popup scanner-outer-popup-left"
                 data-tier={outerPopupTelemetry.tier}
@@ -2630,7 +3153,7 @@ export function ProteusLandingSections({
                     <div className="scanner-outer-header">
                       <div className="scanner-outer-popup-top">
                         <h3 className="scanner-outer-title">{outerPopupTelemetry.title}</h3>
-<button
+                        <button
                           type="button"
                           className="scanner-outer-close"
                           aria-label="Close telemetry popup"
@@ -2641,7 +3164,7 @@ export function ProteusLandingSections({
                       </div>
                       <div className="scanner-outer-risk-line" data-tier={outerPopupTelemetry.tier}>
                         <span className="scanner-outer-score">{outerPopupTelemetry.score}</span>
-                        <span aria-hidden="true">·</span>
+                        <span aria-hidden="true"> · </span>
                         <span className="scanner-outer-tier">{outerPopupTelemetry.tier}</span>
                       </div>
                       {outerPopupTelemetry.metaLine && (
@@ -2654,7 +3177,7 @@ export function ProteusLandingSections({
                         <ul className="scanner-outer-signals">
                           {outerPopupTelemetry.signals.map((sig) => (
                             <li key={sig.key} className="scanner-outer-signal-row">
-                              <span className="scanner-outer-signal-label">{sig.label}</span>
+                              <span className="scanner-outer-signal-label">{sig.label}</span>{' '}
                               <strong
                                 className="scanner-outer-signal-pts"
                                 data-tier={outerPopupTelemetry.tier}
@@ -2671,39 +3194,56 @@ export function ProteusLandingSections({
               </aside>
             )}
 
-            {/* Central OSINT Spider Map Stage */}
+            {/* Central OSINT Spider Map Stage + Fact-Based Map / Analytics / Proof */}
             <div
               className={`scanner-constellation-stage${
                 scanState.phase === 'scanning' ? ' is-scanning' : ' is-results'
-              }`}
+              }${resultView !== 'constellation' && scanState.phase === 'results' ? ' is-panel-mode' : ''}`}
               role="region"
               aria-label="Interactive OSINT spider map and domain telemetry"
             >
               {/* Full-Stage Clean Obsidian OSINT Spider Map Canvas */}
               <div
                 ref={graphMountRef}
-                className={`scanner-constellation-canvas${graphUnavailable ? ' is-hidden' : ''}`}
-                aria-hidden={graphUnavailable}
+                className={`scanner-constellation-canvas${
+                  graphUnavailable || (scanState.phase === 'results' && resultView !== 'constellation')
+                    ? ' is-hidden'
+                    : ''
+                }`}
+                aria-hidden={
+                  graphUnavailable || (scanState.phase === 'results' && resultView !== 'constellation')
+                }
               />
 
-              {graphUnavailable && (
+              {graphUnavailable && resultView === 'constellation' && (
                 <div className="scanner-stage-fallback" aria-hidden="true">
                   <span className="hiw-fallback-index">{scanState.brand}</span>
                   <span className="hiw-fallback-label">Select a node to inspect</span>
                 </div>
               )}
 
-              {/* Minimal Borderless Corner HUD Overlays */}
-              <div className="scanner-hud-overlay">
+              {/* Header HUD Bar */}
+              <div
+                className={`scanner-hud-overlay${
+                  scanState.phase === 'results' && resultView !== 'constellation'
+                    ? ' is-docked-bar'
+                    : ''
+                }`}
+              >
                 {/* Top-Left: Clean Target Brand Anchor */}
                 <div className="scanner-hud-tl">
-                  {scanState.phase === 'scanning' && (
+                  {scanState.phase === 'scanning' ? (
                     <div className="scanner-hud-kicker">SCANNING TARGET</div>
+                  ) : (
+                    <div className="scanner-hud-kicker">
+                      {scanState.results.findings.length} EVALUATED ·{' '}
+                      {scanState.results.geo.length} REGIONS
+                    </div>
                   )}
                   <h2 className="scanner-hud-target">{scanState.brand}</h2>
                 </div>
 
-                {/* Top-Right: Unobtrusive Skip / Reset Layout / New Scan Controls */}
+                {/* Top-Right: View Switcher, Exports (CSV/JSON/TXT), Layout Reset & New Scan */}
                 <div className="scanner-hud-tr">
                   <div className="scanner-hud-tr-actions">
                     {scanState.phase === 'scanning' && (
@@ -2716,17 +3256,86 @@ export function ProteusLandingSections({
                         <ArrowRight size={13} aria-hidden="true" />
                       </button>
                     )}
+
                     {scanState.phase === 'results' && (
-<button
-                        type="button"
-                        className="scanner-stage-ctrl-btn"
-                        onClick={() => constellationRef.current?.resetLayout()}
-                      >
-                        <Compass size={13} aria-hidden="true" />
-                        <span>Reset Layout</span>
-                      </button>
+                      <>
+                        <div
+                          className="scanner-view-tabs"
+                          role="tablist"
+                          aria-label="Scan result views"
+                        >
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={resultView === 'constellation'}
+                            className={`scanner-view-tab${
+                              resultView === 'constellation' ? ' is-active' : ''
+                            }`}
+                            onClick={() => setResultView('constellation')}
+                          >
+                            <Network size={13} aria-hidden="true" />
+                            <span>Topology</span>
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={resultView === 'analytics'}
+                            className={`scanner-view-tab${
+                              resultView === 'analytics' ? ' is-active' : ''
+                            }`}
+                            onClick={() => setResultView('analytics')}
+                          >
+                            <BarChart3 size={13} aria-hidden="true" />
+                            <span>Proof &amp; Analytics</span>
+                          </button>
+                        </div>
+
+                        {resultView === 'constellation' && (
+                          <button
+                            type="button"
+                            className="scanner-stage-ctrl-btn"
+                            onClick={() => constellationRef.current?.resetLayout()}
+                          >
+                            <Compass size={13} aria-hidden="true" />
+                            <span>Reset Layout</span>
+                          </button>
+                        )}
+
+                        <div className="scanner-export-group" role="group" aria-label="Export scan report">
+                          <button
+                            type="button"
+                            className="scanner-stage-ctrl-btn"
+                            onClick={() => handleExport('csv')}
+                            aria-label="Export scan results as CSV"
+                            title="Export CSV"
+                          >
+                            <FileSpreadsheet size={13} aria-hidden="true" />
+                            <span>CSV</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="scanner-stage-ctrl-btn"
+                            onClick={() => handleExport('json')}
+                            aria-label="Export scan results as JSON"
+                            title="Export JSON"
+                          >
+                            <FileJson size={13} aria-hidden="true" />
+                            <span>JSON</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="scanner-stage-ctrl-btn"
+                            onClick={() => handleExport('txt')}
+                            aria-label="Export scan results as TXT"
+                            title="Export TXT"
+                          >
+                            <FileText size={13} aria-hidden="true" />
+                            <span>TXT</span>
+                          </button>
+                        </div>
+                      </>
                     )}
-<AnalyticsLauncher brand={scanState.brand || selectedDomain || 'example.com'} results={scanState.phase === 'results' ? scanState.results : generatePreviewScanResults(scanState.brand || selectedDomain || 'example.com')} className="scanner-stage-ctrl-btn" />
+
                     <button
                       type="button"
                       className="scanner-stage-ctrl-btn"
@@ -2736,6 +3345,11 @@ export function ProteusLandingSections({
                       <span>New Scan</span>
                     </button>
                   </div>
+                  {exportFeedback && (
+                    <div className="scanner-export-toast" role="status" aria-live="polite">
+                      {exportFeedback}
+                    </div>
+                  )}
                 </div>
 
                 {/* Bottom-Left: Borderless staged scan telemetry progression ONLY during active scan */}
@@ -2775,10 +3389,30 @@ export function ProteusLandingSections({
                   </div>
                 )}
               </div>
+
+              {/* Rebuilt Obsidian Proof & Analytics Workspace */}
+              {scanState.phase === 'results' && resultView === 'analytics' && (
+                <div className="scanner-analytics-stage">
+                  <Stage2AnalyticsView
+                    brand={scanState.brand}
+                    results={scanState.results}
+                    selectedDomain={selectedDomain}
+                    onSelectDomain={(dom) => {
+                      setSelectedDomain(dom);
+                      constellationRef.current?.selectNodeById(dom);
+                    }}
+                    onReturnToTopology={() => setResultView('constellation')}
+                    onExport={handleExport}
+                    onExportAll={handleExportAll}
+                    onMailAuditsChange={setMailAudits}
+                    fallbackNote={scanState.fallbackNote}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Outer Right Flank Borderless Editorial Telemetry: IP, ASN, TLS/MX & Pivots */}
-            {outerPopupTelemetry && (
+            {outerPopupTelemetry && resultView === 'constellation' && (
               <aside
                 className="scanner-outer-popup scanner-outer-popup-right"
                 data-tier={outerPopupTelemetry.tier}
@@ -2849,7 +3483,7 @@ export function ProteusLandingSections({
         </div>
       </section>
 
-      {/* Chapter 05 — Platform Capabilities: Minimal Editorial Index */}
+      {/* Chapter 05 — Platform Capabilities: Interactive Two-Column Specification Architecture */}
       <section
         id="capabilities"
         className="proteus-band proteus-band-obsidian"
@@ -2859,31 +3493,31 @@ export function ProteusLandingSections({
           <Reveal>
             <div className="proteus-section-head">
               <div className="proteus-head-direct">
-                <h2 className="proteus-section-title">Platform Capabilities</h2>
+                <h2 className="proteus-section-title proteus-inset-title">Platform Capabilities</h2>
                 <p className="proteus-section-sub">
-                  Lookalike generation, live protocol verification, and cluster attribution.
+                  Four deterministic stages from permutation generation to exportable registrar dossiers.
                 </p>
               </div>
-              <button
-                type="button"
-                className="studio-btn-primary"
-                onClick={onSelectScanner}
-              >
-                <span>Run Scan</span>
-                <ArrowRight size={15} className="studio-btn-icon" aria-hidden="true" />
-              </button>
+              <a href="#demo-dashboard" className="studio-btn-ghost">
+                <span>Inspect Live Specimen</span>
+                <ArrowUpRight size={14} className="studio-btn-icon" aria-hidden="true" />
+              </a>
             </div>
           </Reveal>
 
-          <div className="proteus-cap-list" role="list">
-            {CAPABILITIES.map((cap, idx) => {
-              const isActive = idx === activeCapIdx;
-              return (
-                <Reveal key={cap.num} delayMs={idx * 45} direction="up">
+          <div className="proteus-cap-grid">
+            <div className="proteus-cap-list" role="tablist" aria-label="Platform capability stages">
+              {CAPABILITIES.map((cap, idx) => {
+                const isActive = idx === activeCapIdx;
+                return (
                   <button
+                    key={cap.num}
                     type="button"
+                    role="tab"
+                    id={`cap-tab-${cap.num}`}
+                    aria-selected={isActive}
+                    aria-controls={`cap-panel-${cap.num}`}
                     className={`proteus-cap-row ${isActive ? 'is-active' : ''}`}
-                    aria-pressed={isActive}
                     onMouseEnter={() => setActiveCapIdx(idx)}
                     onFocus={() => setActiveCapIdx(idx)}
                     onClick={() => setActiveCapIdx(idx)}
@@ -2898,14 +3532,66 @@ export function ProteusLandingSections({
                       <ArrowUpRight size={15} className="proteus-cap-arrow" aria-hidden="true" />
                     </div>
                   </button>
-                </Reveal>
+                );
+              })}
+            </div>
+
+            {(() => {
+              const activeCap = CAPABILITIES[activeCapIdx] ?? CAPABILITIES[0];
+              return (
+                <article
+                  key={activeCap.num}
+                  id={`cap-panel-${activeCap.num}`}
+                  role="tabpanel"
+                  aria-labelledby={`cap-tab-${activeCap.num}`}
+                  className="proteus-cap-spec"
+                >
+                  <div className="proteus-cap-spec-top">
+                    <span className="proteus-cap-kicker">{activeCap.stageCode}</span>
+                    <span className="proteus-cap-spec-num">{activeCap.num}</span>
+                  </div>
+                  <h3 className="proteus-cap-spec-title proteus-inset-title">
+                    {activeCap.title}
+                  </h3>
+                  <p className="proteus-cap-spec-desc">{activeCap.detail}</p>
+
+                  <dl className="proteus-cap-spec-matrix">
+                    <div className="proteus-cap-spec-row">
+                      <dt>Input Vectors</dt>
+                      <dd>{activeCap.inputVectors}</dd>
+                    </div>
+                    <div className="proteus-cap-spec-row">
+                      <dt>Live Verification</dt>
+                      <dd>{activeCap.liveChecks}</dd>
+                    </div>
+                    <div className="proteus-cap-spec-row">
+                      <dt>Evidence Guarantee</dt>
+                      <dd>{activeCap.guarantee}</dd>
+                    </div>
+                    <div className="proteus-cap-spec-row">
+                      <dt>Output Artifact</dt>
+                      <dd>{activeCap.outputArtifact}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="proteus-cap-spec-foot">
+                    <button
+                      type="button"
+                      className="studio-btn-obsidian"
+                      onClick={onOpenHowItWorks}
+                    >
+                      <span>Open 3D Pipeline Walkthrough</span>
+                      <ArrowUpRight size={14} className="studio-btn-icon" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
               );
-            })}
+            })()}
           </div>
         </div>
       </section>
 
-      {/* Chapter 06 — Editions & Access: Clean Minimalist Index */}
+      {/* Chapter 06 — Editions & Access: Structured 3-Tier Architectural Grid */}
       <section
         id="pricing"
         className="proteus-band proteus-band-charcoal"
@@ -2915,31 +3601,44 @@ export function ProteusLandingSections({
           <Reveal>
             <div className="proteus-section-head">
               <div className="proteus-head-direct">
-                <h2 className="proteus-section-title">Editions &amp; Access</h2>
+                <h2 className="proteus-section-title proteus-inset-title">Editions &amp; Access</h2>
                 <p className="proteus-section-sub">
-                  Workspace tiers scaled from single-brand monitoring to SIEM pipelines.
+                  Operational tiers structured by domain scope, protocol probe depth, and dossier integrations.
                 </p>
               </div>
             </div>
           </Reveal>
 
-          <div className="proteus-license-list">
+          <div className="proteus-editions-grid">
             {EDITION_TIERS.map((tier, idx) => (
               <Reveal key={tier.id} delayMs={idx * 60}>
                 <article
-                  className={`proteus-license-row ${tier.featured ? 'is-featured' : ''}`}
+                  className={`proteus-edition-card ${tier.featured ? 'is-featured' : ''}`}
                 >
-                  <span className="proteus-license-index">{tier.index}</span>
-                  <div className="proteus-license-identity">
-                    <h3 className="proteus-license-name">{tier.name}</h3>
+                  <div className="proteus-edition-head">
+                    <span className="proteus-license-index">{tier.index}</span>
+                    <span className="proteus-edition-cadence">{tier.cadence}</span>
+                  </div>
+
+                  <div className="proteus-edition-identity">
+                    <h3 className="proteus-edition-name">{tier.name}</h3>
                     <span className="proteus-license-scope">{tier.scopeTag}</span>
                   </div>
-                  <div className="proteus-license-action">
+
+                  <p className="proteus-edition-summary">{tier.summary}</p>
+
+                  <ul className="proteus-edition-deliverables">
+                    {tier.deliverables.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <div className="proteus-edition-action">
                     <button
                       type="button"
                       className={tier.featured ? 'studio-btn-primary' : 'studio-btn-obsidian'}
                       onClick={
-                        tier.id === 'consortium' ? onOpenHowItWorks : onSelectScanner
+                        tier.ctaAction === 'walkthrough' ? onOpenHowItWorks : onSelectScanner
                       }
                     >
                       <span>{tier.ctaLabel}</span>
@@ -2958,7 +3657,7 @@ export function ProteusLandingSections({
         <div className="proteus-band-inner">
           <Reveal direction="scale">
             <div className="proteus-closing-grid">
-              <h2 className="proteus-closing-title">
+              <h2 className="proteus-closing-title proteus-inset-title">
                 Trace every lookalike domain to its evidence.
               </h2>
               <div className="proteus-closing-actions">

@@ -38,6 +38,7 @@ export type RouteMatch =
   | { name: 'register' }
   | { name: 'reset-password' }
   | { name: 'organizations' }
+  | { name: 'mail-shield' }
   | { name: 'history' }
   | { name: 'monitoring' }
   | { name: 'cases' }
@@ -54,6 +55,7 @@ export const ROUTE_TITLES: Record<RouteMatch['name'], string> = {
   register: 'Create account - PROTEUS',
   'reset-password': 'Reset password - PROTEUS',
   organizations: 'Organizations - PROTEUS',
+  'mail-shield': 'Mail Shield - PROTEUS',
   history: 'Scan history - PROTEUS',
   monitoring: 'Monitoring - PROTEUS',
   cases: 'Case workspace - PROTEUS',
@@ -99,6 +101,7 @@ export function matchRoute(pathname: string): RouteMatch {
   if (path === '/register') return { name: 'register' };
   if (path === '/reset-password') return { name: 'reset-password' };
   if (path === '/organizations') return { name: 'organizations' };
+  if (path === '/mail-shield') return { name: 'mail-shield' };
   if (path === '/history') return { name: 'history' };
   if (path === '/monitoring') return { name: 'monitoring' };
   if (path === '/cases') return { name: 'cases' };

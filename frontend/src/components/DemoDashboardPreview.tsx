@@ -124,7 +124,9 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
   const hasMail = Boolean(facts?.mx_records && facts.mx_records.length > 0);
   const networkSub =
     facts && primaryIp !== '—'
-      ? `${facts.asn ? `${facts.asn} ` : ''}${facts.asn_org ? conciseOrg(facts.asn_org) : ''}`.trim()
+      ? [facts.asn, facts.asn_org ? conciseOrg(facts.asn_org) : null]
+          .filter(Boolean)
+          .join(' · ') || 'ASN Unattributed'
       : 'NXDOMAIN';
 
   const syncDomainSelection = (domainName: string) => {
@@ -178,7 +180,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
         <Reveal>
           <div className="demo-preview-intro">
             <div className="demo-preview-head-copy">
-              <h2 className="demo-preview-heading">
+              <h2 className="demo-preview-heading proteus-inset-title">
                 Inspect <span className="demo-preview-mono">example.com</span> lookalikes
               </h2>
             </div>
@@ -275,6 +277,9 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                         <span className="specimen-domain-vector">
                           {conciseVectorTag(f.mutation_type)}
                         </span>
+                        <span className="specimen-domain-score" data-tier={f.tier}>
+                          {f.score}
+                        </span>
                       </button>
                     );
                   })}
@@ -287,11 +292,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                   <div className="specimen-stage-identity">
                     <span
                       className="specimen-stage-eyebrow"
-                      data-emphasis={
-                        activeFinding.tier === 'CRITICAL' || activeFinding.tier === 'HIGH'
-                          ? 'amber'
-                          : 'cyan'
-                      }
+                      data-tier={activeFinding.tier}
                     >
                       {formatExposureHeading(activeFinding.tier)}
                     </span>
@@ -317,11 +318,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                     <div className="specimen-stage-score-line">
                       <span
                         className="specimen-stage-score"
-                        data-emphasis={
-                          activeFinding.tier === 'CRITICAL' || activeFinding.tier === 'HIGH'
-                            ? 'amber'
-                            : 'cyan'
-                        }
+                        data-tier={activeFinding.tier}
                       >
                         {activeFinding.score}
                       </span>
