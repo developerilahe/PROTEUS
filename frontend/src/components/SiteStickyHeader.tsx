@@ -103,6 +103,7 @@ export function SiteStickyHeader({
       const specimenEl = document.getElementById('demo-dashboard');
       if (specimenEl) {
         const rect = specimenEl.getBoundingClientRect();
+        // Settle cleanly as the second section rises into the upper half of the viewport
         setSettled(rect.top <= window.innerHeight * 0.58);
       } else {
         setSettled(window.scrollY > window.innerHeight * 0.42);

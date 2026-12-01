@@ -264,7 +264,7 @@ export function createThreatGlobe(
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.16;
   renderer.setPixelRatio(
     isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
   );
@@ -292,22 +292,22 @@ export function createThreatGlobe(
   controls.minPolarAngle = 0.25;
   controls.maxPolarAngle = Math.PI - 0.25;
 
-  // Calm, balanced obsidian studio lighting (zero concentrated blue spotlight or specular hotspot)
-  const ambientLight = new THREE.AmbientLight(0xe2e8f0, 0.64);
+  // High-clarity obsidian cartography studio lighting (clear landmasses & cyan rim horizon)
+  const ambientLight = new THREE.AmbientLight(0xe2e8f0, 0.96);
   scene.add(ambientLight);
 
-  const hemiLight = new THREE.HemisphereLight(0xd1d5db, 0x05070b, 0.36);
+  const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x0b1220, 0.56);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xf8fafc, 0.78);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.18);
   keyLight.position.set(5.2, 4.0, 4.6);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.46);
+  const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.56);
   fillLight.position.set(-4.8, 1.4, 3.2);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0x64748b, 0.28);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.68);
   rimLight.position.set(-3.6, -1.8, -4.8);
   scene.add(rimLight);
 
@@ -320,7 +320,7 @@ export function createThreatGlobe(
     (f) => String(f.id ?? '') !== '010'
   );
 
-  // 1) Cohesive dark-obsidian Earth albedo map (zero colored country fills, zero spotlight tints)
+  // 1) High-contrast dark-obsidian Earth albedo map (legible landmasses, coastlines & lat/lon grid)
   const texCanvas = document.createElement('canvas');
   texCanvas.width = TEX_WIDTH;
   texCanvas.height = TEX_HEIGHT;
@@ -328,9 +328,9 @@ export function createThreatGlobe(
 
   if (texCtx) {
     const oceanGrad = texCtx.createLinearGradient(0, 0, 0, TEX_HEIGHT);
-    oceanGrad.addColorStop(0, '#07090e');
-    oceanGrad.addColorStop(0.5, '#0a0e16');
-    oceanGrad.addColorStop(1, '#07090e');
+    oceanGrad.addColorStop(0, '#0b1322');
+    oceanGrad.addColorStop(0.5, '#111d33');
+    oceanGrad.addColorStop(1, '#0b1322');
     texCtx.fillStyle = oceanGrad;
     texCtx.fillRect(0, 0, TEX_WIDTH, TEX_HEIGHT);
 
@@ -341,17 +341,17 @@ export function createThreatGlobe(
 
     texCtx.beginPath();
     albedoPath(geoGraticule10());
-    texCtx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
-    texCtx.lineWidth = 0.7;
+    texCtx.strokeStyle = 'rgba(125, 211, 252, 0.14)';
+    texCtx.lineWidth = 0.85;
     texCtx.stroke();
 
     for (const feat of countryFeatures) {
       texCtx.beginPath();
       albedoPath(feat as GeoJSON.Feature<Geometry, CountryFeatureProps>);
-      texCtx.fillStyle = '#151c28';
+      texCtx.fillStyle = '#22334d';
       texCtx.fill();
-      texCtx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
-      texCtx.lineWidth = 0.7;
+      texCtx.strokeStyle = 'rgba(125, 211, 252, 0.46)';
+      texCtx.lineWidth = 1.05;
       texCtx.stroke();
     }
     albedoPath.context(null);
@@ -443,16 +443,16 @@ export function createThreatGlobe(
   const sphereMat = new THREE.MeshStandardMaterial({
     map: globeTexture,
     bumpMap: bumpTexture,
-    bumpScale: 0.014,
+    bumpScale: 0.02,
     roughnessMap: roughTexture,
-    roughness: 0.99,
-    metalness: 0.0,
+    roughness: 0.86,
+    metalness: 0.08,
   });
   const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
   globeRoot.add(sphereMesh);
 
-  // Subtle horizon edge rim only (zero interior halo)
-  const atmoGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.036, 48, 36);
+  // Atmospheric cyan horizon limb halo for clean silhouette separation against #07080a
+  const atmoGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.062, 48, 36);
   const atmoMat = new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 vNormal;
@@ -469,9 +469,9 @@ export function createThreatGlobe(
       varying vec3 vViewPos;
       void main() {
         vec3 viewDir = normalize(vViewPos);
-        float rim = clamp(0.62 - dot(vNormal, -viewDir), 0.0, 1.0);
-        float glow = pow(rim, 4.6) * 0.14;
-        gl_FragColor = vec4(0.32, 0.72, 0.94, glow);
+        float rim = clamp(0.76 - dot(vNormal, -viewDir), 0.0, 1.0);
+        float glow = pow(rim, 3.0) * 0.58;
+        gl_FragColor = vec4(0.22, 0.74, 0.97, glow);
       }
     `,
     side: THREE.BackSide,
@@ -482,12 +482,12 @@ export function createThreatGlobe(
   const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
   globeRoot.add(atmoMesh);
 
-  // Single delicate orbital hairline ring
-  const ring1Geo = new THREE.RingGeometry(GLOBE_RADIUS * 1.28, GLOBE_RADIUS * 1.282, 128);
+  // Delicate orbital hairline ring framing the sphere
+  const ring1Geo = new THREE.RingGeometry(GLOBE_RADIUS * 1.26, GLOBE_RADIUS * 1.265, 128);
   const ring1Mat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8,
     transparent: true,
-    opacity: 0.075,
+    opacity: 0.18,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -535,16 +535,16 @@ export function createThreatGlobe(
   let markerRecords: MarkerRecord[] = [];
   let hitMeshes: THREE.Object3D[] = [];
 
-  // Minimal razor-thin micro-beacon shared geometries (zero yellow diamonds/rings)
-  const hitSphereGeo = new THREE.SphereGeometry(0.034, 12, 10);
+  // Razor-crisp micro-beacon shared geometries
+  const hitSphereGeo = new THREE.SphereGeometry(0.036, 12, 10);
   const hitSphereMat = new THREE.MeshBasicMaterial({ visible: false });
-  const reticleGeo = new THREE.RingGeometry(0.0085, 0.0102, 32);
-  const pulseGeo = new THREE.RingGeometry(0.0095, 0.0112, 32);
-  const needleGeo = new THREE.CylinderGeometry(0.00075, 0.00095, 1, 8);
-  const coreGeo = new THREE.SphereGeometry(0.0046, 14, 10);
+  const reticleGeo = new THREE.RingGeometry(0.01, 0.0124, 32);
+  const pulseGeo = new THREE.RingGeometry(0.0115, 0.0138, 32);
+  const needleGeo = new THREE.CylinderGeometry(0.00095, 0.0012, 1, 8);
+  const coreGeo = new THREE.SphereGeometry(0.0066, 14, 10);
   const pulsePointTexture = createPulsePointTexture();
   const pulsePointMat = new THREE.PointsMaterial({
-    size: 0.044,
+    size: 0.048,
     map: pulsePointTexture ?? undefined,
     vertexColors: true,
     transparent: true,
@@ -788,7 +788,7 @@ export function createThreatGlobe(
         const lineMat = new THREE.LineBasicMaterial({
           color: isEscalated ? 0x60a5fa : 0x38bdf8,
           transparent: true,
-          opacity: 0.34,
+          opacity: 0.46,
           depthWrite: false,
         });
         const arcLine = new THREE.Line(lineGeo, lineMat);
@@ -965,7 +965,7 @@ export function createThreatGlobe(
       arc.mat.color.setHex(
         focused ? (arc.isEscalated ? 0xfbbf24 : 0x7dd3fc) : arc.isEscalated ? 0x60a5fa : 0x38bdf8
       );
-      arc.mat.opacity = focused ? 0.68 : hasFilter ? 0.14 : 0.32;
+      arc.mat.opacity = focused ? 0.85 : hasFilter ? 0.2 : 0.46;
     }
 
     updateArcPulses(pulseElapsed);

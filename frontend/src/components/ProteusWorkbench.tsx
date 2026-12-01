@@ -916,7 +916,7 @@ export function ProteusWorkbench({
                 <div
                   id="progress-bar"
                   className="scan-progress-fill width-100"
-                  style={{ width: `${Math.min(100, progress.progress_pct)}%` }} aria-live="polite"
+                  style={{ width: `${Math.min(100, progress.progress_pct)}%` }}aria-live="polite"
                 />
               </div>
             </div>
@@ -1005,8 +1005,9 @@ export function ProteusWorkbench({
                               <button
                                 key={flt.id}
                                 type="button"
-                                className={`filter-pop-opt ${activeFilter === flt.id ? 'active' : ''
-                                  }`}
+                                className={`filter-pop-opt ${
+                                  activeFilter === flt.id ? 'active' : ''
+                                }`}
                                 onClick={() => {
                                   setActiveFilter(flt.id);
                                   setFilterOpen(false);
@@ -1064,8 +1065,7 @@ export function ProteusWorkbench({
                               role="option"
                               aria-selected={isActive}
                               className={`finding-row ${scoreToneClass} ${isActive ? 'active' : ''}`}
-                              onClick={() =>
-                                selectFindingFromAnywhere(f)}
+                              onClick={() => selectFindingFromAnywhere(f)}
                             >
                               <div className="f-row-left">
                                 <span className="f-domain">
@@ -1272,10 +1272,11 @@ export function ProteusWorkbench({
                                 {(c.evidence ?? [])
                                   .map(
                                     (e) =>
-                                      `${e.indicator}=${(e.values && e.values.length > 1
-                                        ? e.values
-                                        : [e.value]
-                                      ).join('|')
+                                      `${e.indicator}=${
+                                        (e.values && e.values.length > 1
+                                          ? e.values
+                                          : [e.value]
+                                        ).join('|')
                                       }`
                                   )
                                   .join(' · ') || 'not recorded'}
