@@ -1,3 +1,4 @@
+﻿import { ProteusBottomRightChat } from "./ProteusBottomRightChat";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -33,7 +34,7 @@ import {
 import { FloatingAiAssistant } from './components/FloatingAiAssistant.tsx';
 
 /**
- * Route table. Unknown paths render the 404 page — they never fall back to
+ * Route table. Unknown paths render the 404 page â€” they never fall back to
  * the homepage, which is what previously hid every broken link.
  *
  * `/demo` and `/dashboard` are legacy addresses kept alive as redirects:
@@ -145,8 +146,12 @@ export default function App() {
         <OrganizationProvider>
           {renderRoute(match)}
           <FloatingAiAssistant route={pathname} />
+          <ProteusBottomRightChat />
         </OrganizationProvider>
       </AuthProvider>
     </ErrorBoundary>
   );
 }
+
+
+
