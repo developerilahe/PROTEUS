@@ -1,0 +1,189 @@
+{
+  "schema": "proteus-commercial-intel-eval-v1",
+  "evaluated_at": "2026-12-02T07:23:10Z",
+  "mode": "live",
+  "benchmark_brand": "usps",
+  "official_domain": "usps.com",
+  "proteus_predictive_baseline_count": 236,
+  "total_requests_consumed": 7,
+  "total_financial_cost_usd": 0.0,
+  "combined_commercial_candidates": 87,
+  "overlap_with_proteus_generator_count": 0,
+  "net_new_unique_candidates_count": 87,
+  "overlap_domains": [],
+  "net_new_sample_domains": [
+    "613501.cc",
+    "akastage-cat-registration.shippingapis.com",
+    "akastage-cat-services.informedcoupons.usps.com",
+    "akastage-cat-services.informedgreetings.usps.com",
+    "akastage-cat-services.informedimages.usps.com",
+    "akastage-ivs-sign.cat.usps.com",
+    "akastage-production.shippingapis.com",
+    "akastage-qlik.uspsmailanalytics.com",
+    "akastage-registration.shippingapis.com",
+    "akastage-secure.shippingapis.com",
+    "akastage-services.informedcoupons.usps.com",
+    "akastage-services.informedgreetings.usps.com",
+    "akastage-services.informedimages.usps.com",
+    "akastage-stg-production.shippingapis.com",
+    "akastage-stg-secure.shippingapis.com",
+    "akastage-trkcnfrm1.smi.usps.com",
+    "akastage-www.blueearth.usps.gov",
+    "akastage-www.informedcoupons.usps.com",
+    "akastage-www.informedgreetings.usps.com",
+    "akastage-www.informedimages.usps.com",
+    "akastage-www.liteblue.usps.gov",
+    "akastage-www.m.usps.com",
+    "akastage-www.moversguide.com",
+    "akastage-www.uspsmailanalytics-cat.usps.com",
+    "blueearth.usps.gov"
+  ],
+  "by_capability": {
+    "urlscan_keyword_discovery": {
+      "discovered_count": 3,
+      "overlap_with_proteus_generator": 0,
+      "unique_new_to_proteus": 3,
+      "sample_domains": [
+        "quiz.uspso.fr",
+        "uspship.com",
+        "www.uspspackage.changeip.co"
+      ],
+      "total_index_matches": 2117,
+      "elapsed_ms": 391.09,
+      "rate_limit": {
+        "limit": 30,
+        "remaining": 29,
+        "reset": "2026-12-02T07:24:00.000Z",
+        "retry_after_seconds": 52,
+        "window": "minute",
+        "scope": "ip-address"
+      }
+    },
+    "urlscan_nrd_30d_discovery": {
+      "discovered_count": 9,
+      "overlap_with_proteus_generator": 0,
+      "unique_new_to_proteus": 9,
+      "sample_domains": [
+        "imap.usps-sa.co.za",
+        "mail.usps-sa.co.za",
+        "smtp.usps-sa.co.za",
+        "track.uspsssyg.com",
+        "usps-sa.co.za",
+        "usps-verify-address-update.146-190-36-149.cpanel.site",
+        "uspsglobal.delivery",
+        "uspssecure-alibaba.com.ph",
+        "uspstrackingnumbers.com"
+      ],
+      "total_index_matches": 101,
+      "elapsed_ms": 688.62,
+      "rate_limit": {
+        "limit": 30,
+        "remaining": 28,
+        "reset": "2026-12-02T07:24:00.000Z",
+        "retry_after_seconds": 52,
+        "window": "minute",
+        "scope": "ip-address"
+      }
+    },
+    "urlscan_related_redirect_discovery": {
+      "discovered_count": 8,
+      "overlap_with_proteus_generator": 0,
+      "unique_new_to_proteus": 8,
+      "sample_domains": [
+        "blueearth.usps.gov",
+        "discoverusps.com",
+        "informed.uspsinnovation.tech",
+        "smartparcellocker.tech",
+        "usps.my.site.com",
+        "usps.us.org",
+        "uspscolocator.com",
+        "uspsconnect.com"
+      ],
+      "total_index_matches": 35,
+      "elapsed_ms": 494.75,
+      "rate_limit": {
+        "limit": 30,
+        "remaining": 27,
+        "reset": "2026-12-02T07:24:00.000Z",
+        "retry_after_seconds": 51,
+        "window": "minute",
+        "scope": "ip-address"
+      }
+    },
+    "mnemonic_historical_dns": {
+      "target": "usps.com",
+      "total_historical_records": 3,
+      "returned_records": 3,
+      "unique_historical_ips": [
+        "56.0.134.100",
+        "56.0.66.100"
+      ],
+      "elapsed_ms": 517.86
+    },
+    "mnemonic_reverse_ip_pdns": {
+      "pivot_ip": "56.0.134.100",
+      "total_cohosted_records": 9,
+      "discovered_count": 8,
+      "overlap_with_proteus_generator": 0,
+      "unique_new_to_proteus": 8,
+      "sample_domains": [
+        "613501.cc",
+        "emergingtech.usps.com",
+        "gs3656.buzz",
+        "redirect-to-com.beta.usps.com",
+        "regardsitem.com",
+        "usps.delivery",
+        "usps.exchange",
+        "usps.tax"
+      ],
+      "elapsed_ms": 472.78
+    },
+    "certspotter_ct_san_discovery": {
+      "issuance_count": 10,
+      "unique_pubkey_hashes": 9,
+      "discovered_count": 59,
+      "overlap_with_proteus_generator": 0,
+      "unique_new_to_proteus": 59,
+      "sample_domains": [
+        "akastage-cat-registration.shippingapis.com",
+        "akastage-cat-services.informedcoupons.usps.com",
+        "akastage-cat-services.informedgreetings.usps.com",
+        "akastage-cat-services.informedimages.usps.com",
+        "akastage-ivs-sign.cat.usps.com",
+        "akastage-production.shippingapis.com",
+        "akastage-qlik.uspsmailanalytics.com",
+        "akastage-registration.shippingapis.com",
+        "akastage-secure.shippingapis.com",
+        "akastage-services.informedcoupons.usps.com"
+      ],
+      "elapsed_ms": 743.03,
+      "rate_limit": {
+        "limit": 100,
+        "remaining": 99,
+        "reset": null,
+        "retry_after_seconds": null,
+        "window": null,
+        "scope": null
+      }
+    },
+    "shodan_internetdb_ip_intel": {
+      "pivot_ip": "56.0.134.100",
+      "found": true,
+      "open_ports": [
+        80,
+        443
+      ],
+      "cpes": [],
+      "tags": [],
+      "vulns": [],
+      "discovered_count": 1,
+      "overlap_with_proteus_generator": 0,
+      "unique_new_to_proteus": 1,
+      "sample_domains": [
+        "emergingtech.usps.com"
+      ],
+      "elapsed_ms": 362.49,
+      "licensing_scope": "NON_COMMERCIAL_RESEARCH_ONLY"
+    }
+  }
+}
