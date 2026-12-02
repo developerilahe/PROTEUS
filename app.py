@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import base64
 import hashlib
 import inspect
@@ -196,7 +196,7 @@ WORKER_ID = uuid4().hex
 PERSISTENCE_SETTINGS = PersistenceSettings.from_env()
 _background_tasks: set[asyncio.Task] = set()
 
-# Independent compromise is an external, corroborated abuse signal — not page
+# Independent compromise is an external, corroborated abuse signal â€” not page
 # content. A login/payment form, a brand mention/logo, an external form action
 # or a common third-party auth destination are inspection context only. Reading
 # any of those as compromise would let a generic form override verified
@@ -616,6 +616,8 @@ def _apply_rate_headers(response: Response | None, decision, limiter: SharedRate
 async def _enforce_ai_rate_limit(
     *, limiter: SharedRateLimiter, ledger: UsageLedger, key: str, response: Response
 ) -> None:
+    if getattr(ledger, "local_no_db", False):
+        return None
     tenant = getattr(ledger, "tenant", None)
     if tenant is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
@@ -3349,3 +3351,4 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 def read_index():
     return FileResponse(STATIC_DIR / "index.html")
+
