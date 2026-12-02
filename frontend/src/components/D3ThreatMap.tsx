@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+﻿import { useMemo, useRef, useState } from 'react';
 import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
@@ -117,20 +117,6 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
       .sort((a, b) => a.geo.count - b.geo.count);
   }, [geo, projection]);
 
-  const relayArcs = useMemo(() => {
-    if (projectedPins.length < 2) return [];
-    const primary = projectedPins[projectedPins.length - 1];
-    const arcs: string[] = [];
-    for (let i = 0; i < projectedPins.length - 1; i++) {
-      const target = projectedPins[i];
-      const mx = (primary.x + target.x) * 0.5;
-      const dist = Math.hypot(target.x - primary.x, target.y - primary.y);
-      const my = (primary.y + target.y) * 0.5 - Math.min(84, dist * 0.22);
-      arcs.push(`M ${primary.x.toFixed(1)} ${primary.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${target.x.toFixed(1)} ${target.y.toFixed(1)}`);
-    }
-    return arcs;
-  }, [projectedPins]);
-
   const findingByDomain = useMemo(() => {
     const map = new Map<string, FindingDto>();
     for (const f of findings) {
@@ -215,7 +201,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
           className="d3-world-svg"
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
           preserveAspectRatio="xMidYMid meet"
-          role="img"
+          role="group"
           aria-label="D3 geographic distribution of detected lookalike domains"
           onMouseLeave={hideTooltip}
         >
@@ -229,12 +215,6 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
                 d={c.d}
                 className={`d3-map-country${activeNumericIds.has(c.id) ? ' is-active' : ''}`}
               />
-            ))}
-          </g>
-
-          <g>
-            {relayArcs.map((d, idx) => (
-              <path key={idx} d={d} className="d3-map-arc" />
             ))}
           </g>
 
@@ -281,7 +261,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
                     opacity={0.88}
                   />
                   <text x={x} y={y - r - 6} textAnchor="middle" className="d3-pin-label">
-                    {g.code} · {g.count}
+                    {g.code} Â· {g.count}
                   </text>
                 </g>
               );
@@ -355,7 +335,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
           <span>Low / Baseline</span>
         </div>
         <div className="d3-legend-summary">
-          {geo.length} {geo.length === 1 ? 'country' : 'countries'} · {totalDomains} domains ·{' '}
+          {geo.length} {geo.length === 1 ? 'country' : 'countries'} Â· {totalDomains} domains Â·{' '}
           {totalThreats} active threats
         </div>
       </div>
@@ -368,7 +348,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
             </strong>
             <div className="d3-geo-inspector-meta">
               <span className="d3-geo-inspector-badge">
-                {inspectedCountry.count} domains · {inspectedCountry.threats} threats
+                {inspectedCountry.count} domains Â· {inspectedCountry.threats} threats
               </span>
               <button
                 type="button"
@@ -404,3 +384,4 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
     </div>
   );
 }
+

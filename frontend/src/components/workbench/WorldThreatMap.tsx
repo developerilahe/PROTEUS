@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import type { FindingDto, GeoPointDto, SignalDto } from '../../types/proteus-api.ts';
 import {
@@ -113,7 +113,7 @@ function lonLatToNormalized(lon: number, lat: number): [number, number] {
   ];
 }
 
-function normalizeGeoCoords(
+function resolveGeoCoords(
   code: string,
   rawCoords: [number, number] | undefined | null
 ): [number, number] {
@@ -159,7 +159,10 @@ function normalizeGeoCoords(
   if (centroid) {
     return lonLatToNormalized(centroid[0], centroid[1]);
   }
-  return [0.5, 0.5];
+  return {
+    coords: null,
+    precision: 'unresolved',
+  };
 }
 
 const SIGNAL_TAG_MAP: Record<string, { label: string; priority: number }> = {
@@ -270,14 +273,26 @@ export function WorldThreatMap({
   const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
   const [isFlownAway, setIsFlownAway] = useState<boolean>(false);
 
-  const normalizedGeo = useMemo<GeoPointDto[]>(
-    () =>
-      geo.map((region) => ({
+  const geoAttributionByCode = useMemo<Record<string, GeoAttributionPrecision>>(() => {
+    const map: Record<string, GeoAttributionPrecision> = {};
+    for (const region of geo) {
+      map[region.code.toUpperCase()] = resolveGeoCoords(region.code, region.coords).precision;
+    }
+    return map;
+  }, [geo]);
+
+  const normalizedGeo = useMemo<GeoPointDto[]>(() => {
+    const plotted: GeoPointDto[] = [];
+    for (const region of geo) {
+      const resolved = resolveGeoCoords(region.code, region.coords);
+      if (!resolved.coords) continue;
+      plotted.push({
         ...region,
-        coords: normalizeGeoCoords(region.code, region.coords),
-      })),
-    [geo]
-  );
+        coords: resolved.coords,
+      });
+    }
+    return plotted;
+  }, [geo]);
 
   const normalizedInspectedCountry = useMemo<GeoPointDto | null>(() => {
     if (!inspectedCountry) return null;
@@ -287,7 +302,7 @@ export function WorldThreatMap({
     return (
       match ?? {
         ...inspectedCountry,
-        coords: normalizeGeoCoords(inspectedCountry.code, inspectedCountry.coords),
+        coords: resolveGeoCoords(inspectedCountry.code, inspectedCountry.coords).coords ?? inspectedCountry.coords,
       }
     );
   }, [inspectedCountry, normalizedGeo]);
@@ -326,7 +341,7 @@ export function WorldThreatMap({
   const selectCountryAndSync = (country: GeoPointDto) => {
     const normalized: GeoPointDto = {
       ...country,
-      coords: normalizeGeoCoords(country.code, country.coords),
+      coords: resolveGeoCoords(country.code, country.coords).coords ?? country.coords,
     };
     callbacksRef.current.onSelectCountry(normalized);
     if (normalized.domains.length > 0 && callbacksRef.current.hasFindings) {
@@ -444,9 +459,9 @@ export function WorldThreatMap({
   };
 
   const facts = activeFinding?.facts ?? null;
-  const primaryIp = activeFinding ? getPrimaryIp(activeFinding) : '—';
+  const primaryIp = activeFinding ? getPrimaryIp(activeFinding) : 'â€”';
   const ipDisplay =
-    primaryIp !== '—'
+    primaryIp !== 'â€”'
       ? primaryIp
       : facts?.dns_status
         ? `Unresolved (${facts.dns_status})`
@@ -460,7 +475,7 @@ export function WorldThreatMap({
   const asnLine = facts
     ? [facts.asn, facts.asn_org ? conciseOrg(facts.asn_org) : null]
         .filter(Boolean)
-        .join(' · ') || 'No ASN attributed'
+        .join(' Â· ') || 'No ASN attributed'
     : normalizedInspectedCountry?.asns[0] || 'No ASN attributed';
 
   const tlsStateLine = useMemo(() => {
@@ -484,7 +499,7 @@ export function WorldThreatMap({
     }
     const ageLabel =
       facts.created_days_ago != null ? `${facts.created_days_ago}d age` : 'Age unverified';
-    return facts.registrar ? `${ageLabel} · ${facts.registrar}` : ageLabel;
+    return facts.registrar ? `${ageLabel} Â· ${facts.registrar}` : ageLabel;
   }, [facts, normalizedInspectedCountry]);
 
   const getRegionTier = (region: GeoPointDto): 'Critical' | 'Watch' | 'Low' => {
@@ -616,14 +631,14 @@ export function WorldThreatMap({
                   <div className="hud-meta-line">
                     {activeReadout.count}{' '}
                     {activeReadout.count === 1 ? 'domain' : 'domains'}
-                    {activeReadout.threats > 0 ? ` · ${activeReadout.threats} active` : ''}
+                    {activeReadout.threats > 0 ? ` Â· ${activeReadout.threats} active` : ''}
                   </div>
                 </>
               ) : (
                 <>
                   <div className="hud-display-title">GLOBAL INFRASTRUCTURE</div>
                   <div className="hud-meta-line">
-                    {normalizedGeo.length} regions · {totalMapped} domains · {totalThreats} active
+                    {normalizedGeo.length} regions Â· {totalMapped} domains Â· {totalThreats} active
                   </div>
                 </>
               )}
@@ -741,7 +756,7 @@ export function WorldThreatMap({
                   <div className="hud-callout-head">
                     <div className="hud-callout-identity">
                       <span className="hud-callout-kicker">
-                        {normalizedInspectedCountry.code} · TARGET TELEMETRY
+                        {normalizedInspectedCountry.code} Â· TARGET TELEMETRY
                       </span>
                       <div className="hud-domain-display">
                         <DomainWithConfusables domain={activeFinding.domain} />
@@ -817,7 +832,7 @@ export function WorldThreatMap({
                   <div className="hud-callout-head">
                     <div className="hud-callout-identity">
                       <span className="hud-callout-kicker">
-                        {normalizedInspectedCountry.code} · REGION
+                        {normalizedInspectedCountry.code} Â· REGION
                       </span>
                       <div className="hud-domain-display">
                         {normalizedInspectedCountry.name}
@@ -874,3 +889,4 @@ export function WorldThreatMap({
     </div>
   );
 }
+

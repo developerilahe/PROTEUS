@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
   RotateCcw,
@@ -1422,11 +1422,15 @@ export function ProteusWorkbench({
                         ).map(([k, v]) => (
                           <div key={k} className="conclusion-item">
                             <span className="conclusion-key">{formatTechnique(k)}</span>
+
                             <span className="conclusion-val">{v}</span>
                           </div>
                         ))}
                       </div>
 
+                                                                    <p className="quiet-note" data-provenance-standard="explicit">
+                          Provenance &amp; Attribution Standard: Separate observed DNS/TLS/RDAP facts from lexical similarity; treat unverified geo or shared-host links as non-conclusive until corroborated.
+                        </p>
                       {(osintTarget.osint_matrix.sections ?? []).map((sec) => (
                         <div key={sec.category} className="osint-section">
                           <div className="osint-section-head">
@@ -1572,3 +1576,9 @@ export function ProteusWorkbench({
     </section>
   );
 }
+
+
+
+
+
+

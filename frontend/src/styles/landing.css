@@ -4967,3 +4967,205 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   PROTEUS Intelligence Workbench — Batch 2 Design System & Structural Pass
+   ========================================================================== */
+
+:root {
+  --pt-canvas: #090b0e;
+  --pt-surface: #101419;
+  --pt-elevated: #171d24;
+  --pt-divider: #29313a;
+  --pt-text: #e8edf2;
+  --pt-muted: #a2adb9;
+  --pt-interaction: #7da7c9;
+  --pt-critical: #d36a63;
+  --pt-review: #d5a65b;
+  --pt-verified: #70a88b;
+  --pt-radius: 4px;
+  --pt-radius-large: 7px;
+  --pt-space-1: 4px;
+  --pt-space-2: 8px;
+  --pt-space-3: 12px;
+  --pt-space-4: 16px;
+  --pt-space-5: 24px;
+  --pt-space-6: 32px;
+}
+
+/* Remove stacked radial overlay behind 3D globe so scene depth stays clean */
+#demo-workbench-shell .geo-globe-canvas-wrap::before,
+#proteus-workbench .geo-globe-canvas-wrap::before {
+  display: none;
+  background: none;
+}
+
+#demo-workbench-shell .geo-globe-shell {
+  background: var(--pt-canvas);
+  border-color: var(--pt-divider);
+}
+
+#demo-workbench-shell .hud-tl,
+#proteus-workbench .hud-tl,
+#demo-workbench-shell .hud-tr,
+#proteus-workbench .hud-tr,
+#demo-workbench-shell .hud-bl,
+#proteus-workbench .hud-bl {
+  background: rgba(16, 20, 25, 0.9);
+  border-color: var(--pt-divider);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* Structural primitives: avoid treating every analytical section as a card */
+#demo-workbench-shell .workspace-section,
+#proteus-workbench .workspace-section,
+#demo-workbench-shell .stage2-panel,
+#proteus-workbench .stage2-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pt-space-4);
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#demo-workbench-shell .stage2-panel-head,
+#proteus-workbench .stage2-panel-head {
+  padding: 0 0 var(--pt-space-3);
+  border-bottom: 1px solid var(--pt-divider);
+}
+
+#demo-workbench-shell .stage2-panel-title,
+#proteus-workbench .stage2-panel-title {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 650;
+  color: var(--pt-text);
+}
+
+#demo-workbench-shell .stage2-panel-sub,
+#proteus-workbench .stage2-panel-sub {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pt-muted);
+}
+
+#demo-workbench-shell .evidence-surface,
+#proteus-workbench .evidence-surface {
+  background: var(--pt-surface);
+  border: 1px solid var(--pt-divider);
+  border-radius: var(--pt-radius);
+  padding: var(--pt-space-4);
+}
+
+#demo-workbench-shell .utility-panel,
+#proteus-workbench .utility-panel {
+  background: var(--pt-elevated);
+  border: 1px solid var(--pt-divider);
+  border-radius: var(--pt-radius);
+  padding: var(--pt-space-4);
+}
+
+/* Prioritized investigation summary strip instead of uniform 4-card grid */
+#demo-workbench-shell .stage2-kpi-grid,
+#proteus-workbench .stage2-kpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--pt-divider);
+  border-bottom: 1px solid var(--pt-divider);
+  background: transparent;
+}
+
+#demo-workbench-shell .stage2-kpi-card,
+#proteus-workbench .stage2-kpi-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--pt-divider);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#demo-workbench-shell .stage2-kpi-card:first-child,
+#proteus-workbench .stage2-kpi-card:first-child {
+  padding-left: 0;
+}
+
+#demo-workbench-shell .stage2-kpi-card:last-child,
+#proteus-workbench .stage2-kpi-card:last-child {
+  border-right: 0;
+}
+
+#demo-workbench-shell .stage2-kpi-label,
+#proteus-workbench .stage2-kpi-label {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  color: var(--pt-muted);
+}
+
+#demo-workbench-shell .stage2-kpi-value,
+#proteus-workbench .stage2-kpi-value {
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--pt-text);
+}
+
+#demo-workbench-shell .stage2-kpi-sub,
+#proteus-workbench .stage2-kpi-sub {
+  font-size: 12px;
+  color: var(--pt-muted);
+}
+
+/* Semantic tier & status recalibration */
+#demo-workbench-shell [data-tone='CRITICAL'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='CRITICAL'] {
+  color: var(--pt-critical);
+}
+
+#demo-workbench-shell [data-tone='HIGH'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='HIGH'] {
+  color: var(--pt-review);
+}
+
+#demo-workbench-shell [data-tone='WATCH'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='WATCH'] {
+  color: var(--pt-interaction);
+}
+
+#demo-workbench-shell [data-tone='LOW'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='LOW'],
+#demo-workbench-shell .finding-row.tier-LOW .f-score {
+  color: var(--pt-muted);
+}
+
+#demo-workbench-shell .finding-row.tier-WATCH .f-score,
+#demo-workbench-shell .finding-row.tier-HIGH .f-score {
+  color: var(--pt-review);
+}
+
+#demo-workbench-shell .finding-row.tier-CRITICAL .f-score {
+  color: var(--pt-critical);
+}
+
+@media (max-width: 760px) {
+  #demo-workbench-shell .stage2-kpi-grid,
+  #proteus-workbench .stage2-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #demo-workbench-shell .stage2-kpi-card,
+  #proteus-workbench .stage2-kpi-card {
+    border-bottom: 1px solid var(--pt-divider);
+  }
+}

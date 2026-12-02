@@ -1,4 +1,4 @@
-import {
+﻿import {
   useCallback,
   useEffect,
   useMemo,
@@ -1776,10 +1776,10 @@ export function Stage2AnalyticsView({
                   </div>
 
                   <div className="stage2-charts-two">
-                    <section className="stage2-panel" aria-label="Candidate Risk Score Curve">
+                    <section className="stage2-panel" aria-label="Candidate Risk Ranking">
                       <div className="stage2-panel-head">
                         <div>
-                          <h4 className="stage2-panel-title">Candidate Risk Trajectory</h4>
+                          <h4 className="stage2-panel-title">Candidate Risk Ranking</h4>
                           <p className="stage2-panel-sub">
                             Evaluated domains sorted by score. Select any node to inspect evidence.
                           </p>
@@ -2485,7 +2485,7 @@ export function Stage2AnalyticsView({
                       </span>
                     </div>
                     <div className="stage2-kpi-card">
-                      <span className="stage2-kpi-label">Live Audit Telemetry</span>
+                      <span className="stage2-kpi-label">Mail Shield Audit Status</span>
                       <div className="stage2-kpi-value">
                         {activeMailAudit
                           ? activeMailAudit.findings.length
@@ -2506,7 +2506,7 @@ export function Stage2AnalyticsView({
                   {/* Live Backend Mail Shield Audit Workspace */}
                   <section
                     className="stage2-panel"
-                    aria-label="Live Mail Shield domain audit"
+                    aria-label="Mail Shield domain audit"
                   >
                     <div className="stage2-panel-head">
                       <div>
@@ -2592,7 +2592,7 @@ export function Stage2AnalyticsView({
                           aria-hidden="true"
                         />
                         <span>
-                          {auditStatus === 'loading' ? 'Auditing DNS…' : 'Run Live Audit'}
+                          {auditStatus === 'loading' ? 'Auditing DNS…' : 'Run Mail Shield Audit'}
                         </span>
                       </button>
                     </form>
@@ -2620,7 +2620,7 @@ export function Stage2AnalyticsView({
                     {auditStatus === 'error' && auditError && (
                       <div className="stage2-mail-alert" role="alert">
                         <div className="stage2-mail-alert-copy">
-                          <strong>Live Mail Shield audit unavailable:</strong> {auditError}
+                          <strong>Mail Shield audit unavailable:</strong> {auditError}
                           <span className="stage2-mail-alert-sub">
                             Scan-level MX, SPF, DMARC, and mail-risk observations extracted from
                             domain findings remain displayed below without synthetic data.
@@ -2642,7 +2642,7 @@ export function Stage2AnalyticsView({
                       <div className="stage2-mail-empty" role="status">
                         <span>
                           Select the root brand or any lookalike candidate and click{' '}
-                          <strong>Run Live Audit</strong> to retrieve real-time SPF, DKIM, DMARC,
+                          <strong>Run Mail Shield Audit</strong> to retrieve real-time SPF, DKIM, DMARC,
                           MTA-STS, TLS-RPT, and MX verification records.
                         </span>
                       </div>
@@ -3534,3 +3534,4 @@ export function Stage2AnalyticsView({
     </section>
   );
 }
+
