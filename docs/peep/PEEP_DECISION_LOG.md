@@ -1,5 +1,22 @@
 # PEEP Decision Log
 
+## PEEP-02-HCD decisions
+
+- Qualified operations from official documentation; refused all operations with
+  UNAVAILABLE, PERMISSION_UNRESOLVED or unknown billing exposure.
+- Verified credential *presence only*; no value was read into code, logs or Git.
+  All eight keys are absent, so only DNSniffer's keyless public endpoint and
+  retained data were exercised.
+- Kept the experimental runner outside production import paths; no scoring,
+  `/api/scan`, deployment flag or shared Neon was changed.
+- Enforced one-attempt transport, host/path allowlist, no redirects, request and
+  byte ceilings, redaction and explicit failure accounting.
+- Separated live from replay evidence, registration date from certificate/zone
+  sightings, and brand relevance from threat or ownership conclusions.
+- Did not lower ambiguity thresholds, copy observed identities into generated
+  dictionaries, or claim recall against incompatible historical labels.
+- Stopped after PEEP-02-HCD; G3-B/C/G4 definitions remain unchanged.
+
 ## CGO3 checkpoint decisions
 
 - Owner authorized incremental passive research: $0, 50 brands, five datasets,

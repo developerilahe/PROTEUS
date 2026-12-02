@@ -1,5 +1,18 @@
 # PEEP Dataset Registry
 
+## PEEP-02-HCD incremental observations (2026-12-02)
+
+| Source | Permission | Actual acquisition | Evidence |
+|---|---|---|---|
+| DNSniffer public keyword API | Free public read-only, no key | 27 attempts, 25 successes, 652,068 bytes, 2,422 canonical observations | `manifests/peep02_hcd_acquisition.json` |
+| DNSniffer retained responses | Lawfully retained replay | 1,150 observations, labelled replay | Same ledger |
+| WhoisDS free domain-only NRD | Domain-only reuse, 7-day retention | Retained 2026-11-28 snapshot, 70,000 lines, 0 new downloads | Same ledger |
+
+Raw responses are outside Git under the 30-day research policy. No registrant
+personal data, no live website inspection and no provider credits were consumed.
+Provider qualifications and restrictions are in
+`manifests/peep02_hcd_provider_qualification.json`.
+
 ## CGO3 incremental acquisition (2026-12-01)
 
 The historical entries below are preserved. CGO3 adds:

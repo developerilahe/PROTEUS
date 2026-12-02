@@ -1,5 +1,21 @@
 # PEEP Blocker Register
 
+## PEEP-02-HCD current interpretation
+
+The historical table below is retained. DNSniffer public retrieval and retained
+WhoisDS NRD are now qualified and exercised. Remaining blockers:
+
+- All eight provider API keys are absent from every inspected scope; WhoisFreaks,
+  WhoisJSON, OTX, Pulsedive, abuse.ch, IPinfo and AbuseIPDB live operations are
+  UNAVAILABLE. Injection with verified entitlement is required.
+- WhoisFreaks reverse-WHOIS credit cost and remaining balance are not verifiable
+  without a key; half-balance reservation remains unexercised.
+- Threat-indicator strategies H2/H4 are unavailable; no recall/precision is
+  claimable against temporally incompatible historical labels.
+- Demo readiness does not satisfy G3-B, G3-C or G4.
+
+See [implementation report](reports/PEEP_02_HCD_IMPLEMENTATION_REPORT.md).
+
 ## CGO3 current interpretation
 
 The historical table below is retained. Source acquisition is no longer absent:

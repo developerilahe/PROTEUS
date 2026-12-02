@@ -7,3 +7,4 @@ tests/visual/fixtures/**/*.html text eol=lf
 data/identity/public_suffix_list.dat text eol=lf
 data/identity/confusables.txt text eol=lf
 core/assessment/__init__.py text eol=lf
+tests/discovery/fixtures/**/*.json text eol=lf

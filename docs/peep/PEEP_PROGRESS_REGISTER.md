@@ -1,5 +1,15 @@
 # PEEP Progress Register
 
+## PEEP-02-HCD delivery
+
+Real keyless DNSniffer keyword retrieval executed (27 attempts / 25 successes /
+2,422 observations), retained WhoisDS NRD replay (70,000 lines), unified candidate
+registry, observation-assisted generation, source-neutral ranking and an executed
+single-brand demo. H1 added 278 brand-relevant candidates absent from H0; H7 added
+2,304 naming hypotheses. Eight provider keys were absent, so credentialed sources
+remain UNAVAILABLE. **No promotion; G3-B/C/G4 unchanged.** See
+[implementation report](reports/PEEP_02_HCD_IMPLEMENTATION_REPORT.md).
+
 ## CGO3 research delivery
 
 Thirty minimal independent profiles, two licensed static source acquisitions,
