@@ -2511,7 +2511,7 @@ export function Stage2AnalyticsView({
                     <div className="stage2-panel-head">
                       <div>
                         <h4 className="stage2-panel-title">
-                          Live Mail Shield Domain Audit
+                          Mail Shield Domain Audit
                         </h4>
                         <p className="stage2-panel-sub">
                           Queries SPF, DKIM, DMARC, MTA-STS, TLS-RPT, and MX records via{' '}
@@ -3534,5 +3534,6 @@ export function Stage2AnalyticsView({
     </section>
   );
 }
+
 
 
