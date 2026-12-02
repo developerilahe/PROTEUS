@@ -25,3 +25,7 @@ Pillow>=10
 reportlab==5.1.2
 stix2==3.0.2
 pypdf==7.2.0
+rapidfuzz>=3.9
+tldextract>=5.1
+beautifulsoup4>=4.12
+lxml>=5.2
