@@ -5169,3 +5169,45 @@
     border-bottom: 1px solid var(--pt-divider);
   }
 }
+
+/* Batch 4 semantic alignment: keep cyan out of severity tiers and use restrained tokens */
+#demo-workbench-shell [data-tone='CRITICAL'],
+#demo-workbench-shell .specimen-domain-score[data-tier='CRITICAL'],
+#demo-workbench-shell .specimen-stage-eyebrow[data-tier='CRITICAL'],
+#demo-workbench-shell .specimen-stage-score[data-tier='CRITICAL'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='CRITICAL'] {
+  color: var(--pt-critical);
+}
+
+#demo-workbench-shell [data-tone='HIGH'],
+#demo-workbench-shell .specimen-domain-score[data-tier='HIGH'],
+#demo-workbench-shell .specimen-stage-eyebrow[data-tier='HIGH'],
+#demo-workbench-shell .specimen-stage-score[data-tier='HIGH'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='HIGH'] {
+  color: var(--pt-review);
+}
+
+#demo-workbench-shell [data-tone='WATCH'],
+#demo-workbench-shell .specimen-domain-score[data-tier='WATCH'],
+#demo-workbench-shell .specimen-stage-eyebrow[data-tier='WATCH'],
+#demo-workbench-shell .specimen-stage-score[data-tier='WATCH'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='WATCH'] {
+  color: var(--pt-interaction);
+}
+
+#demo-workbench-shell [data-tone='LOW'],
+#demo-workbench-shell .specimen-domain-score[data-tier='LOW'],
+#demo-workbench-shell .specimen-stage-eyebrow[data-tier='LOW'],
+#demo-workbench-shell .specimen-stage-score[data-tier='LOW'],
+#demo-workbench-shell .stage2-kpi-value[data-tier='LOW'] {
+  color: var(--pt-muted);
+}
+
+#demo-workbench-shell .specimen-view-btn.is-active,
+#demo-workbench-shell .specimen-domain-item.is-active .specimen-domain-index-num {
+  color: var(--pt-interaction);
+}
+
+#demo-workbench-shell .specimen-view-btn::after {
+  background: var(--pt-interaction);
+}
