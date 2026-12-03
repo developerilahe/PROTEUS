@@ -1,26 +1,44 @@
 {
-  "checkpoint": "PEEP-04R",
-  "baseline_sha": "ca14b94c34f25ce743dacebab47774a3b65476d7",
+  "checkpoint": "PEEP-04R-A",
+  "baseline_sha": "76c244d2e059a16cb688b3916e8ab4f1324e2ad9",
   "blockers": [
     {"id": "FPR", "status": "FAIL", "value": 0.0570, "target": 0.05, "root_cause": "Development FPR exceeds gate by 0.70 percentage points"},
     {"id": "VISUAL", "status": "FAIL", "value": 0.75, "target": 0.80, "root_cause": "Only 4 known-brand images evaluated, insufficient population"},
     {"id": "JOINED_MULTIMODAL", "status": "NOT_COMPUTABLE", "root_cause": "No independently labelled URL+HTML+image joined population"},
-    {"id": "SCHEDULED_MONITORING", "status": "NOT_EXECUTED", "root_cause": "Automatic monitoring integration not completed"},
+    {"id": "SCHEDULED_MONITORING", "status": "CORRECTED", "value": "6 cycles / 3 notifications / 4 observations", "root_cause": "Prior SQLite shortcut violated the PostgreSQL-reuse requirement; corrected with PostgreSQL-backed scheduler, BrowserService capture, OCR/CLIP and outbox idempotency", "evidence": "tests/test_peep04_monitoring_postgres.py"},
     {"id": "HCD5_CAPTURE", "status": "PARTIAL", "value": "3/32", "root_cause": "DNS staleness, target unavailability, TLS failures"},
     {"id": "EMPIRICAL_ACCEPTANCE", "status": "FAIL", "root_cause": "FPR gate unmet, visual eligibility unresolved"}
   ],
   "corrections_attempted": [
-    "Transport timeout fix (bound_socket OSError)",
-    "Public reference acquisition (4/5 success)",
-    "HCD5 batch acquisition (3/32 success)",
-    "False positive categorization (33 FPs analyzed)",
-    "Visual diagnostic expansion",
-    "Verified 3 HCD5 captured HTML files with detector inference"
+    "Removed SQLite monitoring store and SQLite acceptance test",
+    "Added async PostgresMonitoringStore over persistence.monitoring_store.MonitoringStore",
+    "Added candidate discovery, deduplication, infrastructure verification and inspection eligibility",
+    "Wired real BrowserService screenshot + HTML capture",
+    "Wired frozen URL/HTML detector, Windows OCR and pinned ONNX CLIP",
+    "Added durable investigation/evidence writes under stable investigation ids",
+    "Added content-derived escalation keys and outbox idempotency checks",
+    "Verified quota, recovery, retention, tenant isolation and schedule stop on disposable PostgreSQL"
   ],
+  "correction": {
+    "sqlite_monitoring_store": "removed",
+    "postgres_persistence": "persistence.monitoring_store.MonitoringStore",
+    "screenshot_capture": "core.inspection.BrowserService",
+    "url_html_inference": "fusion_with_url_fallback:0.575",
+    "ocr": "Windows.Media.Ocr supplied by the local research/acceptance harness; explicit UNAVAILABLE otherwise",
+    "clip": "pinned ONNX 512-d supplied by the local research/acceptance harness; explicit UNAVAILABLE otherwise",
+    "production_import_boundary": "core does not import the experiments package",
+    "scheduler_target_overlap": "restored target-only dedup contract",
+    "notification_outbox": "core.integrations.service.enqueue_monitoring",
+    "occurrence_idempotency": "tenant/entity/policy/escalation/severity/content-derived key",
+    "acceptance_environment": "proteus-peep04-test, 127.0.0.1:55440, marker peep04-local-20261203, db_safety mode B"
+  },
   "tests": {
     "frontend": "156 passed",
-    "backend_final": "30 passed",
+    "frontend_lint": "passed",
+    "frontend_build": "passed",
+    "backend_final": "2824 passed, 50 skipped",
     "evaluation": "219 passed",
-    "transport": "12 passed"
+    "persistence_outbox": "11 passed",
+    "monitoring_acceptance": "1 passed"
   }
 }

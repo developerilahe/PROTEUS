@@ -536,7 +536,96 @@ class MonitoringStore:
                 await self._rollback(session)
                 raise
 
+    async def list_watchlist_items(
+        self, tenant_id: Any = None, *, watchlist_id: Any = None,
+        status: Any = models.ITEM_ACTIVE, limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """List active items for one tenant (optionally one watchlist).
+
+        Schedule materialization produces jobs keyed by watchlist, not by item.
+        A monitoring driver therefore resolves the target item(s) through this
+        tenant-scoped read before claiming work.
+        """
+        tenant = _as_uuid(tenant_id, "tenant_id")
+        maximum = _as_int(limit, "limit", 1)
+        table = models.watchlist_items
+        stmt = select(table).where(table.c.organization_id == tenant)
+        if watchlist_id is not None:
+            stmt = stmt.where(table.c.watchlist_id == _as_uuid(watchlist_id, "watchlist_id"))
+        if status is not None:
+            stmt = stmt.where(table.c.status == _as_text(status, "status", 16).upper())
+        stmt = stmt.order_by(table.c.created_at, table.c.item_id).limit(maximum)
+        async with self._session() as session:
+            try:
+                await self._set_tenant(session, tenant)
+                rows = (await session.execute(stmt)).all()
+                await session.commit()
+                return [_row(row, _ITEM_FIELDS) for row in rows]
+            except Exception:
+                await self._rollback(session)
+                raise
+
+    async def update_watchlist_item_evidence(
+        self, tenant_id: Any, item_id: Any, *, evidence_ref: Any = None,
+        now: Any = None,
+    ) -> dict[str, Any] | None:
+        """Point an item at its latest durable evidence/investigation record.
+
+        Only ``evidence_ref`` and ``updated_at`` are mutable for the application
+        role; observation history lives in ``evidence_observations``.
+        """
+        tenant = _as_uuid(tenant_id, "tenant_id")
+        iid = _as_uuid(item_id, "item_id")
+        moment = self._as_dt(now)
+        values: dict[str, Any] = {"updated_at": moment}
+        if evidence_ref is not None:
+            values["evidence_ref"] = _opaque_ref(evidence_ref, "evidence_ref")
+        table = models.watchlist_items
+        stmt = (
+            update(table)
+            .where(table.c.organization_id == tenant, table.c.item_id == iid)
+            .values(**values)
+            .returning(*[table.c[field] for field in _ITEM_FIELDS])
+        )
+        async with self._session() as session:
+            try:
+                await self._set_tenant(session, tenant)
+                row = (await session.execute(stmt)).first()
+                await session.commit()
+                return None if row is None else _row(row, _ITEM_FIELDS)
+            except Exception:
+                await self._rollback(session)
+                raise
+
     # -- schedules ------------------------------------------------------------
+
+    async def list_due_schedules(
+        self, tenant_id: Any = None, *, now: Any = None, limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """Return active schedules whose next run is due for one tenant."""
+        tenant = _as_uuid(tenant_id, "tenant_id")
+        moment = self._as_dt(now)
+        maximum = _as_int(limit, "limit", 1)
+        table = models.monitoring_schedules
+        stmt = (
+            select(table)
+            .where(
+                table.c.organization_id == tenant,
+                table.c.status == models.SCHEDULE_ACTIVE,
+                table.c.next_run_at <= moment,
+            )
+            .order_by(table.c.next_run_at, table.c.schedule_id)
+            .limit(maximum)
+        )
+        async with self._session() as session:
+            try:
+                await self._set_tenant(session, tenant)
+                rows = (await session.execute(stmt)).all()
+                await session.commit()
+                return [_row(row, _SCHEDULE_FIELDS) for row in rows]
+            except Exception:
+                await self._rollback(session)
+                raise
 
     async def create_schedule(self, tenant_id: Any = None, payload: Any = None,
                               *, watchlist_id: Any = None, cadence_seconds: Any = None,

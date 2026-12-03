@@ -7,7 +7,7 @@
 | FPR 5.70% > 5% | Development FPR exceeds gate by 0.70pp | No targeted correction reduced FPR; classifier frozen | peep04r_detector_results.json | FAIL |
 | Visual 75% < 80% | Only 4 known-brand images | No additional qualified images acquired | peep04r_inspection_results.json | FAIL |
 | Joined multimodal | No labelled population | Not available within ceilings | N/A | NOT_COMPUTABLE |
-| Scheduled monitoring | Not implemented | Controller exists but no live cycles | peep04r_blocker_resolution.json | NOT_EXECUTED |
+| Scheduled monitoring | SQLite shortcut duplicated persistence | Removed SQLite; PostgreSQL-backed scheduler, real browser capture, OCR/CLIP, durable investigation, outbox | PEEP_04R_A_CORRECTION_REPORT.md | CORRECTED (controlled acceptance) |
 | HCD5 capture 3/32 | DNS staleness, target unavailability | 32 candidates attempted, 3 succeeded | peep04r_inspection_results.json | PARTIAL |
 | Empirical acceptance | FPR + visual unresolved | Not executed | N/A | FAIL |
 
@@ -44,7 +44,21 @@ HCD5 failures: 18 DNS, 6 timeout, 3 redirect blocked, 2 SSL, 2 SSLEOF, 1 cert ve
 
 ## E. Scheduled monitoring
 
-Not executed. Controller implemented but no genuine scheduler cycles.
+Corrected and executed against disposable local PostgreSQL. Six
+scheduler-triggered cycles (initial, unchanged, insignificant change, material
+WARNING, material CRITICAL, retry) produced:
+
+- 1 investigation created and updated under a stable investigation id
+- 4 durable `evidence_observations`
+- 3 alert occurrences / `security_events` / `notification_deliveries`
+- 0 duplicate notifications on the unchanged, insignificant, or retry cycles
+- screenshot + HTML evidence for every captured cycle
+- OCR `AVAILABLE` and CLIP `AVAILABLE` (512-d) on the local Windows runtime
+- quota denial, lease recovery, retention purge, tenant isolation and schedule
+  stop all verified
+
+The capture used a controlled loopback fixture through the real BrowserService;
+no live HCD5 website was inspected for this correction.
 
 ## F. Final acceptance and delivery
 
@@ -55,7 +69,12 @@ Not executed. Controller implemented but no genuine scheduler cycles.
 - VISUAL TOP-1 ACCURACY: 75% (FAIL, target ≥80%)
 - QUALIFIED VISUAL EVALUATION POPULATION: 0
 - JOINED MULTIMODAL EVALUATION: NOT_COMPUTABLE
-- SCHEDULED MONITORING CYCLES: 0
+- SCHEDULED MONITORING CYCLES: 6 (controlled acceptance)
+- POSTGRESQL MONITORING PERSISTENCE: YES
+- SQLITE MONITORING STORE: REMOVED
+- SCREENSHOT EVIDENCE: VERIFIED
+- OCR/CLIP INFERENCE: VERIFIED WHEN LOCAL RUNTIME PRESENT
+- NOTIFICATION OUTBOX IDEMPOTENCY: VERIFIED
 - FINAL TEST ACCESS: NO
 - FINAL TEST PREDICTIONS: 0
 - POST-ACCEPTANCE RETUNING: NO
