@@ -213,13 +213,14 @@ class JobClaimer:
         now = _aware(now) if now is not None else self.clock.now()
         cap = min(self.config.max_claims_per_call, limit or self.config.max_claims_per_call)
         active_targets = set(self.store.active_targets() or ())
-        local_targets: set[str] = set()
+        local_targets: set[tuple[str, str]] = set()
         claims: list[JobClaim] = []
         for job in self._ready(now, strategy):
             if len(claims) >= cap:
                 break
-            if job.target in active_targets or job.target in local_targets:
-                continue  # no overlapping jobs for the same target
+            job_key = (job.tenant_id, job.target)
+            if job_key in active_targets or job_key in local_targets:
+                continue  # no overlapping jobs for the same tenant+target
             lease_until = now + timedelta(seconds=self.config.lease_seconds)
             token = self.store.claim_job(
                 job.job_id,
@@ -229,7 +230,7 @@ class JobClaimer:
             )
             if not token:
                 continue  # another worker won the race
-            local_targets.add(job.target)
+            local_targets.add(job_key)
             claims.append(JobClaim(
                 job_id=job.job_id,
                 tenant_id=job.tenant_id,

@@ -1,21 +1,21 @@
 {
   "alert_dedup": [
     {
-      "dedup_ms": 0.646,
+      "dedup_ms": 0.716,
       "duplicate_suppressed": 9,
       "new_alerts": 1,
       "status": "MEASURED",
       "targets": 10
     },
     {
-      "dedup_ms": 6.72,
+      "dedup_ms": 6.705,
       "duplicate_suppressed": 99,
       "new_alerts": 1,
       "status": "MEASURED",
       "targets": 100
     },
     {
-      "dedup_ms": 65.258,
+      "dedup_ms": 69.538,
       "duplicate_suppressed": 999,
       "new_alerts": 1,
       "status": "MEASURED",
@@ -25,19 +25,19 @@
   "alert_processing": [
     {
       "notifications": 10,
-      "process_ms": 0.749,
+      "process_ms": 0.734,
       "status": "MEASURED",
       "targets": 10
     },
     {
       "notifications": 100,
-      "process_ms": 6.854,
+      "process_ms": 7.424,
       "status": "MEASURED",
       "targets": 100
     },
     {
       "notifications": 1000,
-      "process_ms": 68.438,
+      "process_ms": 73.023,
       "status": "MEASURED",
       "targets": 1000
     }
@@ -45,9 +45,9 @@
   "artifact_growth": {
     "append_only": true,
     "history_replay_ms": {
-      "dedup_10": 0.646,
-      "dedup_100": 6.72,
-      "dedup_1000": 65.258
+      "dedup_10": 0.716,
+      "dedup_100": 6.705,
+      "dedup_1000": 69.538
     },
     "measurement": "history latency is measured by replaying 10/100/1000 frozen occurrences through the alert lifecycle; no unbounded growth is claimed"
   },
@@ -58,19 +58,19 @@
   },
   "claim_latency": [
     {
-      "claim_ms": 0.241,
+      "claim_ms": 0.258,
       "claims": 8,
       "status": "MEASURED",
       "targets": 10
     },
     {
-      "claim_ms": 0.432,
+      "claim_ms": 0.411,
       "claims": 8,
       "status": "MEASURED",
       "targets": 100
     },
     {
-      "claim_ms": 2.41,
+      "claim_ms": 2.454,
       "claims": 8,
       "status": "MEASURED",
       "targets": 1000
@@ -90,7 +90,7 @@
     "network": "FORBIDDEN",
     "provider_calls": 0
   },
-  "generated_at": "2026-12-03T16:54:58.572400+00:00",
+  "generated_at": "2026-12-03T17:43:17.334397+00:00",
   "hashes": {
     "config_sha256": "952617bd28e7bf43f6387291c0abff601c532504d83682589122a765a6b3c88a",
     "expectations_sha256": "63186747aa92da966c6d12bde2a2081d6540724bdcab96dc853aaf0cb255afbf",
@@ -101,7 +101,7 @@
     "derivation": "len(utf-8 json of one frozen controlled observation + alert candidate)",
     "single_observation_and_alert_bytes": 466
   },
-  "peak_memory_bytes": 1520926,
+  "peak_memory_bytes": 1520976,
   "policy_version": "die12-monitoring-alert-policy-v1",
   "projected_workloads": {
     "assumptions": {
@@ -153,19 +153,19 @@
   },
   "schedule_materialization": [
     {
-      "materialize_ms": 0.196,
+      "materialize_ms": 0.268,
       "occurrences": 30,
       "status": "MEASURED",
       "targets": 10
     },
     {
-      "materialize_ms": 2.301,
+      "materialize_ms": 2.318,
       "occurrences": 300,
       "status": "MEASURED",
       "targets": 100
     },
     {
-      "materialize_ms": 22.477,
+      "materialize_ms": 23.66,
       "occurrences": 3000,
       "status": "MEASURED",
       "targets": 1000
