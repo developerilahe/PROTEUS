@@ -3575,8 +3575,6 @@
   body[data-floating-ai-open='true'] .analytics-tab-font .stage2-main,
   body[data-bottom-ai-open='true'] .analytics-tab-font .stage2-main,
   .analytics-tab-font .stage2-console.has-ai-drawer .stage2-main {
-    padding-right: 428px;
-  }
 }
 
 @media (max-width: 1440px) {
