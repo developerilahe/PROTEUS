@@ -133,9 +133,32 @@ export function CountryFlagBadge({
       </span>
     );
   }
+  const lower = clean.toLowerCase();
   return (
     <span className="proteus-flag-chip" title={clean}>
-      <span aria-hidden="true">{flag}</span>
+      <img
+        src={`https://flagcdn.com/w20/${lower}.png`}
+        srcSet={`https://flagcdn.com/w40/${lower}.png 2x`}
+        alt={clean}
+        width={18}
+        height={12}
+        loading="lazy"
+        style={{
+          display: 'inline-block',
+          verticalAlign: 'middle',
+          borderRadius: '2px',
+          objectFit: 'cover',
+        }}
+        onError={(e) => {
+          const img = e.currentTarget;
+          img.style.display = 'none';
+          const fallback = img.nextElementSibling as HTMLElement | null;
+          if (fallback) fallback.style.display = 'inline';
+        }}
+      />
+      <span aria-hidden="true" style={{ display: 'none' }}>
+        {flag}
+      </span>
       {showCode ? <span className="proteus-flag-code">{clean}</span> : null}
     </span>
   );
