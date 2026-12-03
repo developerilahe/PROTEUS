@@ -233,7 +233,7 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                 className="studio-btn-ghost"
                 onClick={onJumpToScanner}
               >
-                <span>Scan Your Domain</span>
+                <span>Scan a Domain</span>
                 <ArrowDown size={14} className="studio-btn-icon" aria-hidden="true" />
               </button>
             </div>

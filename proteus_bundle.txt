@@ -1,0 +1,1233 @@
+﻿============================================================
+=== PROJECT & TOOL VERSIONS
+============================================================
+
+Path                                                
+----                                                
+C:\Users\Student\Downloads\PROTEUS-main\PROTEUS-main
+Python 3.14.10
+python.exe
+C:\Users\Student\AppData\Local\Programs\Python\Python314\Scripts\alembic
+1.20.1
+v24.22.0
+11.19.1
+9.12.0
+railway 5.77.1
+
+============================================================
+=== ENVIRONMENT VARIABLES (REDACTED)
+============================================================
+ALLUSERSPROFILE=C:\ProgramData
+APPDATA=C:\Users\Student\AppData\Roaming
+BUNDLED_DEBUGPY_PATH=c:\Users\Student\.vscode\extensions\ms-python.debugpy-2026.6.0-win32-x64\bundled\libs\debugpy
+CHROME_CRASHPAD_PIPE_NAME=\\.\pipe\crashpad_15132_UODXOFYUZGRBLAXU
+CLAUDE_CODE_SSE_PORT=17055
+COLORTERM=truecolor
+CommonProgramFiles=C:\Program Files\Common Files
+CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files
+CommonProgramW6432=C:\Program Files\Common Files
+COMPUTERNAME=DESKTOP-NHRQIU0
+ComSpec=C:\WINDOWS\system32\cmd.exe
+DATABASE_URL=postgresql+asyncpg://neondb_owner:<REDACTED>@ep-orange-poetry-bdlov10v.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require
+DriverData=C:\Windows\System32\Drivers\DriverData
+EFC_12728_1262719628=1
+EFC_12728_1592913036=1
+EFC_12728_2283032206=1
+EFC_12728_2946480783=1
+EFC_12728_3789132940=1
+EFC_12728_4126798990=1
+FPS_BROWSER_APP_PROFILE_STRING=Internet Explorer
+FPS_BROWSER_USER_PROFILE_STRING=Default
+GIT_ASKPASS=<REDACTED_SECRET>
+HOMEDRIVE=C:
+HOMEPATH=\Users\Student
+LANG=en_US.UTF-8
+LOCALAPPDATA=C:\Users\Student\AppData\Local
+LOGONSERVER=\\DESKTOP-NHRQIU0
+NUMBER_OF_PROCESSORS=20
+OneDrive=C:\Users\Student\OneDrive
+OS=Windows_NT
+Path=C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Users\Student\AppData\Roaming\npm;C:\Ruby32-x64\bin;C:\Program Files\Eclipse Adoptium\jre-17.0.8.101-hotspot\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Cloudflare\Cloudflare WARP\;C:\Program Files\nodejs\;C:\Users\Student\AppData\Local\Programs\Python\Python314;C:\Users\Student\AppData\Local\Programs\Python\Python314\Scripts;C:\Program Files\Git\cmd;C:\Program Files\WSL\;C:\Users\Student\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\Student\AppData\Local\Programs\Python\Python312\;C:\Users\Student\AppData\Local\Programs\Python\Launcher\;C:\Users\Student\AppData\Local\Microsoft\WindowsApps;;C:\Users\Student\AppData\Local\Programs\DockerDesktop\resources\bin;C:\Users\Student\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\Users\Student\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\Student\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;C:\Users\Student\AppData\Local\Programs\cursor\resources\app\bin;c:\Users\Student\.vscode\extensions\ms-python.debugpy-2026.6.0-win32-x64\bundled\scripts\noConfigScripts
+PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.RB;.RBW;.CPL
+PROCESSOR_ARCHITECTURE=AMD64
+PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 151 Stepping 2, GenuineIntel
+PROCESSOR_LEVEL=6
+PROCESSOR_REVISION=9702
+ProgramData=C:\ProgramData
+ProgramFiles=C:\Program Files
+ProgramFiles(x86)=C:\Program Files (x86)
+ProgramW6432=C:\Program Files
+PROTEUS_MIGRATION_DATABASE_URL=postgresql+asyncpg://neondb_owner:<REDACTED>@ep-orange-poetry-bdlov10v.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require
+PSModulePath=C:\Users\Student\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules
+PT8HOME=C:\Program Files\Cisco Packet Tracer 9.0.1
+PUBLIC=C:\Users\Public
+PYDEVD_DISABLE_FILE_VALIDATION=1
+PYTHONSTARTUP=c:\Users\Student\AppData\Roaming\Code\User\workspaceStorage\3d926dcf69ded304d776d6a1617672ed\ms-python.python\pythonrc.py
+SESSIONNAME=Console
+SystemDrive=C:
+SystemRoot=C:\WINDOWS
+TEMP=C:\Users\Student\AppData\Local\Temp
+TERM_PROGRAM=vscode
+TERM_PROGRAM_VERSION=1.148.0
+TMP=C:\Users\Student\AppData\Local\Temp
+USERDOMAIN=DESKTOP-NHRQIU0
+USERDOMAIN_ROAMINGPROFILE=DESKTOP-NHRQIU0
+USERNAME=Student
+USERPROFILE=C:\Users\Student
+VBOX_MSI_INSTALL_PATH=C:\Program Files\Oracle\VirtualBox\
+VSCODE_DEBUGPY_ADAPTER_ENDPOINTS=c:\Users\Student\.vscode\extensions\ms-python.debugpy-2026.6.0-win32-x64\.noConfigDebugAdapterEndpoints\endpoint-815f5498052e8ef6.txt
+VSCODE_GIT_ASKPASS_EXTRA_ARGS=
+VSCODE_GIT_ASKPASS_MAIN=<REDACTED_SECRET>
+VSCODE_GIT_ASKPASS_NODE=<REDACTED_SECRET>
+VSCODE_GIT_IPC_HANDLE=\\.\pipe\vscode-git-a6bc974006-sock
+VSCODE_INJECTION=1
+VSCODE_PYTHON_AUTOACTIVATE_GUARD=1
+windir=C:\WINDOWS
+
+============================================================
+=== DOCKERFILE & FLY.TOML
+============================================================
+--- Dockerfile ---
+# MVP backend runtime. The frontend is built and served separately.
+# Run migrations explicitly before starting this image; never on app startup.
+FROM python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    PROTEUS_WEB_CONCURRENCY=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
+        libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 \
+        libxrandr2 libgbm1 libasound2 libpango-1.0-0 libcairo2 \
+        libatspi2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY deploy/requirements.txt /app/deploy/requirements.txt
+RUN python -m pip install --no-cache-dir -r /app/deploy/requirements.txt \
+    && python -m playwright install chromium
+
+COPY . /app
+
+RUN useradd --create-home --uid 10001 proteus \
+    && chown -R proteus:proteus /app /ms-playwright
+
+USER proteus
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"
+
+# Single worker is mandatory in the MVP: BackgroundTasks and scan recovery
+# assume one process owns in-flight work. Multiple replicas are not supported.
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+--- fly.toml ---
+# Staging backend manifest. Replace app/region placeholders only after owner approval.
+# Secrets are supplied with `fly secrets set` and never stored in this file.
+app = "proteus-staging-REPLACE"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PROTEUS_WEB_CONCURRENCY = "1"
+
+[vm]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 40
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health/live"
+
+# One machine and one worker only. Do not add processes or scale replicas.
+
+============================================================
+=== APP.PY STARTUP / LIFESPAN (LINES 500-570)
+============================================================
+ 500:         ),
+ 501:     )
+ 502: 
+ 503: 
+ 504: from contextlib import asynccontextmanager
+ 505: 
+ 506: 
+ 507: @asynccontextmanager
+ 508: async def app_lifespan(app: FastAPI):
+ 509:     global browser_service, inspection_orchestrator
+ 510:     validate_production_config()
+ 511:     AiSettings.from_env()
+ 512:     QuotaSettings.from_env()
+ 513:     browser_service = None
+ 514:     inspection_orchestrator = None
+ 515: 
+ 516:     # Database lifecycle: create the engine during startup (never at import).
+ 517:     # Missing configuration is allowed while features remain in-memory; an
+ 518:     # unreachable database is logged and leaves the scanner available. Malformed
+ 519:     # configuration raises and prevents startup.
+ 520:     db_manager = DatabaseManager(DatabaseSettings.from_env())
+ 521:     app.state.db = db_manager
+ 522:     # DIE-07B: one progressive policy/config per process; budgets are per request.
+ 523:     app.state.progressive_config = ProgressiveConfig.from_env()
+ 524:     app.state.progressive_policy = ProgressivePolicy()
+ 525:     app.state.provider_enricher = _build_provider_enricher(app.state.progressive_config)
+ 526:     # DIE-08: inert by default; references are registered explicitly by the
+ 527:     # application, never fetched from a database or external service.
+ 528:     app.state.visual_config, app.state.reference_registry = _visual_settings()
+ 529:     try:
+ 530:         await db_manager.startup()
+ 531:         try:
+ 532:             from core.inspection.browser import BrowserService
+ 533:             from core.inspection.models import InspectionConfig
+ 534: 
+ 535:             browser_service = BrowserService(config=InspectionConfig())
+ 536:             await browser_service.start()
+ 537:             inspection_orchestrator = create_inspection_orchestrator(
+ 538:                 config=InspectionConfig(),
+ 539:                 max_inspections=20,
+ 540:                 browser_service=browser_service,
+ 541:             )
+ 542:             if db_manager.available:
+ 543:                 try:
+ 544:                     # queued = await persistence_service.recover_on_startup(
+ 545:                         db_manager, worker_id=WORKER_ID, limit=100
+ 546:                     )
+ 547:                     for scan_id, organization_id in queued:
+ 548:                         _schedule_scan(scan_id, organization_id)
+ 549:                     await persistence_service.cleanup_url_inspections(
+ 550:                         db_manager, PERSISTENCE_SETTINGS, force=True
+ 551:                     )
+ 552:                 except Exception:  # noqa: BLE001 - recovery must not block startup
+ 553:                     logger.exception("CP4 startup recovery failed")
+ 554:             yield
+ 555:         finally:
+ 556:             await _cancel_background_tasks()
+ 557:             if browser_service is not None:
+ 558:                 try:
+ 559:                     await browser_service.stop()
+ 560:                 except Exception:  # noqa: BLE001
+ 561:                     pass
+ 562:             if inspection_orchestrator is not None:
+ 563:                 try:
+ 564:                     await inspection_orchestrator.stop()
+ 565:                 except Exception:  # noqa: BLE001
+ 566:                     pass
+ 567:             browser_service = None
+ 568:             inspection_orchestrator = None
+ 569:     finally:
+ 570:         await db_manager.shutdown()
+
+============================================================
+=== MIGRATIONS ENV.PY
+============================================================
+"""Alembic environment for PROTEUS.
+
+Uses the migration-owner URL from PROTEUS_MIGRATION_DATABASE_URL. The
+application role must never be used to apply migrations.
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+from logging.config import fileConfig
+
+from alembic import context
+from sqlalchemy import pool
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from db.base import Base
+from db import models  # noqa: F401 - register identity tables with metadata
+from db.config import MIGRATION_DATABASE_URL_ENV, DatabaseSettings
+
+config = context.config
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+target_metadata = Base.metadata
+
+
+def _migration_settings() -> DatabaseSettings:
+    url = os.environ.get(MIGRATION_DATABASE_URL_ENV, "").strip()
+    if not url:
+        raise RuntimeError(
+            f"{MIGRATION_DATABASE_URL_ENV} must be set to the migration-owner URL"
+        )
+    if not url.startswith("postgresql+asyncpg://"):
+        raise RuntimeError(
+            f"{MIGRATION_DATABASE_URL_ENV} must use the postgresql+asyncpg driver"
+        )
+    return DatabaseSettings.from_url(url)
+
+
+def run_migrations_offline() -> None:
+    settings = _migration_settings()
+    context.configure(
+        url=settings.url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+        compare_type=True,
+        compare_server_default=True,
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def _do_run_migrations(connection) -> None:
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        compare_type=True,
+        compare_server_default=True,
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def run_migrations_online() -> None:
+    settings = _migration_settings()
+    engine = create_async_engine(
+        settings.url,
+        poolclass=pool.NullPool,
+        connect_args=settings.sqlalchemy_connect_args(),
+    )
+    try:
+        async with engine.connect() as connection:
+            await connection.run_sync(_do_run_migrations)
+    finally:
+        await engine.dispose()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    asyncio.run(run_migrations_online())
+
+============================================================
+=== ROLES REFERENCED IN MIGRATION 0006
+============================================================
+proteus_owner
+proteus_app
+proteus_operator
+proteus_cp5_recovery_fn_owner
+proteus_cp5_quota_fn_owner
+proteus_cp5_reconcile_fn_owner
+proteus_cp5_idempotency_fn_owner
+proteus_cp5_ratelimit_fn_owner
+proteus_maint
+
+============================================================
+=== NEON PROJECT, BRANCHES & ROLES
+============================================================
+Name            ID                     Current State  Created At
+[default] main  br-long-tree-bdsk7zw5  ready          2026-12-02T11:51:44Z
+Roles on main
+Name                           Created At
+proteus_app                    2026-12-02T11:56:09Z
+neondb_owner                   2026-12-02T11:51:44Z
+proteus_operator               2026-12-02T11:58:03Z
+proteus_cp5_recovery_fn_owner  2026-12-02T12:00:10Z
+
+============================================================
+=== ALEMBIC CURRENT & UPGRADE HEAD
+============================================================
+alembic : INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+At line:2 char:5
++     alembic current
++     ~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO  [alembic....PostgresqlImpl.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+alembic : INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+At line:3 char:5
++     alembic upgrade head
++     ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO  [alembic....PostgresqlImpl.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_baseline, CP1 baseline: no business tables.
+INFO  [alembic.runtime.migration] Running upgrade 0001_baseline -> 0002_rls_foundation, CP1 RLS foundation: tenant-context 
+helper.
+INFO  [alembic.runtime.migration] Running upgrade 0002_rls_foundation -> 0003_identity, CP2 identity schema: users, 
+sessions, invitations, password reset tokens.
+INFO  [alembic.runtime.migration] Running upgrade 0003_identity -> 0004_tenancy, CP3 multi-tenancy: organizations, 
+memberships, invitations, RLS.
+INFO  [alembic.runtime.migration] Running upgrade 0004_tenancy -> 0005_persistent_intelligence, CP4 persistent 
+intelligence: scans, findings, clusters, summaries, URL history.
+INFO  [alembic.runtime.migration] Running upgrade 0005_persistent_intelligence -> 0006_ai_usage_quotas_rate_limits, CP5.1 
+database foundation: AI usage, quotas, idempotency, shared rate limits.
+Traceback (most recent call last):
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 620, in _prepare_and_execute
+    self._rows = deque(await prepared_stmt.fetch(*parameters))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\asyncpg\prepared_stmt.py", line 177, in 
+fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\asyncpg\prepared_stmt.py", line 268, in 
+__bind_execute
+    data, status, _ = await self.__do_execute(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda protocol: protocol.bind_execute(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            self._state, args, '', limit, True, timeout))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\asyncpg\prepared_stmt.py", line 257, in 
+__do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 197, in bind_execute
+asyncpg.exceptions.UndefinedObjectError: role "proteus_cp5_quota_fn_owner" does not exist
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\base.py", line 1977, 
+in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\default.py", line 
+1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 671, in execute
+    await_(self._prepare_and_execute(operation, parameters))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\util\concurrency.py", line 
+171, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\util\concurrency.py", line 
+209, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 633, in _prepare_and_execute
+    self._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 583, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 862, in _handle_exception
+    super()._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 
+412, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 855, in _handle_exception_no_connection
+    raise translated_error from error
+sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.ProgrammingError: role "proteus_cp5_quota_fn_owner" does 
+not exist
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Scripts\alembic.exe\__main__.py", line 5, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\config.py", line 1039, in main
+    CommandLine(prog=prog).main(argv=argv)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\config.py", line 1029, in main
+    self.run_cmd(cfg, options)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\config.py", line 963, in run_cmd
+    fn(
+    ~~^
+        config,
+        ^^^^^^^
+        *[getattr(options, k, None) for k in positional],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        **{k: getattr(options, k, None) for k in kwarg},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\command.py", line 487, in upgrade
+    script.run_env()
+    ~~~~~~~~~~~~~~^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\script\base.py", line 550, in 
+run_env
+    util.load_python_file(self.dir, "env.py")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\util\pyfiles.py", line 114, in 
+load_python_file
+    module = load_module_py(module_id, path)
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\util\pyfiles.py", line 132, in 
+load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "C:\Users\Student\Downloads\PROTEUS-main\PROTEUS-main\migrations\env.py", line 82, in <module>
+    asyncio.run(run_migrations_online())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\Student\Downloads\PROTEUS-main\PROTEUS-main\migrations\env.py", line 74, in run_migrations_online
+    await connection.run_sync(_do_run_migrations)
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py", line 
+907, in run_sync
+    return await greenlet_spawn(
+           ^^^^^^^^^^^^^^^^^^^^^
+        fn, self._proxied, *arg, _require_await=False, **kw
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\util\concurrency.py", line 
+216, in greenlet_spawn
+    result = context.switch(value)
+  File "C:\Users\Student\Downloads\PROTEUS-main\PROTEUS-main\migrations\env.py", line 62, in _do_run_migrations
+    context.run_migrations()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<string>", line 8, in run_migrations
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\runtime\environment.py", line 
+970, in run_migrations
+    self.get_context().run_migrations(**kw)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\runtime\migration.py", line 616, 
+in run_migrations
+    step.migration_fn(**kw)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Student\Downloads\PROTEUS-main\PROTEUS-main\migrations\versions\0006_ai_usage_quotas_rate_limits.py", line 
+682, in upgrade
+    op.execute(
+    ~~~~~~~~~~^
+        """
+        ^^^
+    ...<4 lines>...
+        """
+        ^^^
+    )
+    ^
+  File "<string>", line 8, in execute
+  File "<string>", line 3, in execute
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\operations\ops.py", line 2645, 
+in execute
+    return operations.invoke(op)
+           ~~~~~~~~~~~~~~~~~^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\operations\base.py", line 448, 
+in invoke
+    return fn(self, operation)
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\operations\toimpl.py", line 256, 
+in execute_sql
+    operations.migration_context.impl.execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        operation.sqltext, execution_options=operation.execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\ddl\impl.py", line 259, in 
+execute
+    self._exec(sql, execution_options)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\alembic\ddl\impl.py", line 252, in _exec
+    return conn.execute(construct, params)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\base.py", line 1494, 
+in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\elements.py", line 534, 
+in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\base.py", line 1714, 
+in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<9 lines>...
+        param_dict=param_dict,
+    )
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\base.py", line 1868, 
+in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\base.py", line 1996, 
+in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\base.py", line 2351, 
+in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\base.py", line 1977, 
+in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\engine\default.py", line 
+1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 671, in execute
+    await_(self._prepare_and_execute(operation, parameters))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\util\concurrency.py", line 
+171, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\util\concurrency.py", line 
+209, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 633, in _prepare_and_execute
+    self._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 583, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 862, in _handle_exception
+    super()._handle_exception(error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 
+412, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\Student\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", 
+line 855, in _handle_exception_no_connection
+    raise translated_error from error
+sqlalchemy.exc.ProgrammingError: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) role 
+"proteus_cp5_quota_fn_owner" does not exist
+[SQL: 
+        CREATE POLICY cp5_quota_events_select ON public.ai_usage_events
+        FOR SELECT TO proteus_cp5_quota_fn_owner
+        USING (organization_id = public.current_organization_id()
+               AND user_id = public.current_user_id())
+        ]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+
+============================================================
+=== RAILWAY STATUS, VARIABLES & LOGS
+============================================================
+
+Workspace:       developerilahe's Projects
+
+Project:         Proteus
+Project ID:      8b1de5d1-d4c3-4924-8a60-d758af6aabff
+
+Environment:     production
+Environment ID:  6db894bd-e449-4236-badb-fa9bea89a91b
+
+Linked service
+
+    Service:         None
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+All resources
+
+    Services
+      - Proteus: ΓùÅ Online ┬╖ https://proteus.up.railway.app
+
+ΓòöΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ Variables for Proteus ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòù
+Γòæ DATABASE_URL                   Γöé postgresql+asyncpg://                       Γòæ
+Γòæ                                Γöé neondb_owner:npg_taB1Uqjnz4pm@ep-           Γòæ
+Γòæ                                Γöé orange-poetry-bdlov10v.c-8.us-east-         Γòæ
+Γòæ                                Γöé 2.aws.neon.tech/neondb?sslmode=require      Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ PROTEUS_MIGRATION_DATABASE_URL Γöé postgresql+asyncpg://                       Γòæ
+Γòæ                                Γöé neondb_owner:npg_taB1Uqjnz4pm@ep-           Γòæ
+Γòæ                                Γöé orange-poetry-bdlov10v.c-8.us-east-         Γòæ
+Γòæ                                Γöé 2.aws.neon.tech/neondb?sslmode=require      Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_ENVIRONMENT            Γöé production                                  Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_ENVIRONMENT_ID         Γöé 6db894bd-e449-4236-badb-fa9bea89a91b        Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_ENVIRONMENT_NAME       Γöé production                                  Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_PRIVATE_DOMAIN         Γöé proteus.railway.internal                    Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_PROJECT_ID             Γöé 8b1de5d1-d4c3-4924-8a60-d758af6aabff        Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_PROJECT_NAME           Γöé Proteus                                     Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_PUBLIC_DOMAIN          Γöé proteus-production-8801fdf3.up.railway.app  Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_SERVICE_ID             Γöé fb004d66-25cd-4598-a4c3-94edb8e57501        Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_SERVICE_NAME           Γöé Proteus                                     Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_SERVICE_PROTEUS_URL    Γöé proteus-production-8801fdf3.up.railway.app  Γòæ
+ΓòæΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓòæ
+Γòæ RAILWAY_STATIC_URL             Γöé proteus-production-8801fdf3.up.railway.app  Γòæ
+ΓòÜΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓò¥
+
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+Traceback (most recent call last):
+  File "/usr/local/bin/uvicorn", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 459, in main
+    run(
+    ~~~^
+        app,
+        ^^^^
+    ...<49 lines>...
+        reset_contextvars=reset_contextvars,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/main.py", line 631, in run
+    config.load_app()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/config.py", line 433, in load_app
+    return import_from_string(self.app)
+  File "/usr/local/lib/python3.14/site-packages/uvicorn/importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 897, in get_code
+  File "<frozen importlib._bootstrap_external>", line 827, in source_to_code
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/app/app.py", line 546
+    )
+     ^
+IndentationError: unindent does not match any outer indentation level
+
+

@@ -353,7 +353,7 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
       className="voxel-hero"
       aria-label="PROTEUS Brand Intelligence Hero"
     >
-      <h1 className="sr-only">PROTEUS — Deception has a pattern.</h1>
+      <h1 className="sr-only">PROTEUS — Catch lookalike domains before phishing hits.</h1>
       <div ref={stageRef} className="voxel-stage">
         <div className="voxel-stage-atmosphere" aria-hidden="true" />
         <div

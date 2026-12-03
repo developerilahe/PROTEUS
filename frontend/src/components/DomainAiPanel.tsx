@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { FileText, Lock, Send, ShieldCheck } from 'lucide-react';
 import { readCsrfToken } from '../api/auth.ts';
-import { apiFetch } from '../api/client.ts';
+import { apiFetch, isCrossOriginApi } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { aiCacheKey, isCurrentRequest } from '../lib/ai-cache.ts';
@@ -246,7 +246,7 @@ export function DomainAiPanel({
           'X-Organization-Id': organizationId,
         };
         const csrf = readCsrfToken();
-        if (csrf) headers['X-CSRF-Token'] = csrf;
+        if (csrf && !isCrossOriginApi()) headers['X-CSRF-Token'] = csrf;
         const res = await apiFetch('/api/ai/explain-domain', {
           method: 'POST',
           headers,
@@ -279,7 +279,13 @@ export function DomainAiPanel({
         }
 
         if (!res.ok) {
-          const detail = data.detail || data.error || `HTTP ${res.status} — Unable to reach AI analyst`;
+          const textFallback = rawText.trim() ? rawText.trim().slice(0, 160) : '';
+          const detail =
+            data.detail ||
+            data.error ||
+            (textFallback
+              ? `HTTP ${res.status} — ${textFallback}`
+              : `HTTP ${res.status} — Unable to reach AI analyst`);
           if (isStillCurrent()) {
             setAiStateInput({ httpStatus: res.status, detail, parseFailed });
           }

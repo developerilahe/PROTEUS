@@ -1,5 +1,6 @@
-﻿import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { isCrossOriginUrl, resolveApiUrl } from "./api/client.ts";
 
 type ChatMessage = {
   id: number;
@@ -25,6 +26,13 @@ export function ProteusBottomRightChat() {
     console.log("[PROTEUS] ProteusBottomRightChat mounted");
   }, []);
 
+  useEffect(() => {
+    if (typeof document !== "undefined" && document.body) {
+      document.body.dataset.bottomAiOpen = open ? "true" : "false";
+      window.dispatchEvent(new CustomEvent("proteus:ai-drawer-toggle"));
+    }
+  }, [open]);
+
   async function handleSend(e: FormEvent) {
     e.preventDefault();
     const prompt = input.trim();
@@ -40,9 +48,11 @@ export function ProteusBottomRightChat() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/ai/assistant", {
+      const targetUrl = resolveApiUrl("/api/ai/assistant");
+      const res = await fetch(targetUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: isCrossOriginUrl(targetUrl) ? "omit" : "same-origin",
         body: JSON.stringify({
           message: prompt,
           history: historyPayload,
@@ -58,11 +68,16 @@ export function ProteusBottomRightChat() {
           data?.response ??
           data?.answer ??
           data?.summary ??
+          data?.detail ??
+          data?.error ??
           data?.message ??
           JSON.stringify(data);
+        if (!res.ok) {
+          reply = `HTTP ${res.status}: ${reply}`;
+        }
       } else {
         const txt = await res.text();
-        if (txt) reply = txt;
+        if (txt) reply = res.ok ? txt : `HTTP ${res.status}: ${txt}`;
       }
 
       setMessages((prev) => [

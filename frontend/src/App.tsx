@@ -1,4 +1,4 @@
-﻿import { ProteusBottomRightChat } from "./ProteusBottomRightChat";
+import { ProteusBottomRightChat } from "./ProteusBottomRightChat";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -23,6 +23,7 @@ import { RegisterPage } from './app/pages/RegisterPage.tsx';
 import { ResetPasswordPage } from './app/pages/ResetPasswordPage.tsx';
 import { ScanPage } from './app/pages/ScanPage.tsx';
 import { SettingsPage } from './app/pages/SettingsPage.tsx';
+import { ExperimentalDiscoveryPage } from './app/pages/ExperimentalDiscoveryPage.tsx';
 import {
   Redirect,
   matchRoute,
@@ -124,6 +125,8 @@ function renderRoute(match: RouteMatch): React.ReactNode {
           <SettingsPage />
         </ProtectedRoute>
       );
+    case 'experimental-discovery':
+      return <ProtectedRoute><ExperimentalDiscoveryPage /></ProtectedRoute>;
     case 'not-found':
       return (
         <PublicLayout variant="other">
@@ -152,6 +155,5 @@ export default function App() {
     </ErrorBoundary>
   );
 }
-
 
 

@@ -36,3 +36,21 @@ body,
   font-family: var(--font-body);
   scroll-behavior: smooth;
 }
+
+.analytics-tab-font {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-mono-metric {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.proteus-flag-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.08em;
+  line-height: 1;
+}

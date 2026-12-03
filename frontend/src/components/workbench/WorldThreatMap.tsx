@@ -1,7 +1,8 @@
-﻿import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import type { FindingDto, GeoPointDto, SignalDto } from '../../types/proteus-api.ts';
 import {
+  countryCodeToFlag,
   DomainWithConfusables,
   formatPrimaryTier,
   formatStatusLabel,
@@ -11,6 +12,8 @@ import {
 } from './shared.tsx';
 import { createThreatGlobe, type GlobeSceneHandle } from './globeScene.ts';
 import { useThreeDisposal } from '../../hooks/useThreeDisposal.ts';
+
+type GeoAttributionPrecision = 'normalized' | 'degree' | 'centroid' | 'unresolved';
 
 interface WorldThreatMapProps {
   geo: GeoPointDto[];
@@ -116,7 +119,7 @@ function lonLatToNormalized(lon: number, lat: number): [number, number] {
 function resolveGeoCoords(
   code: string,
   rawCoords: [number, number] | undefined | null
-): [number, number] {
+): { coords: [number, number] | null; precision: GeoAttributionPrecision } {
   const centroid = COUNTRY_CENTROIDS_LON_LAT[code.toUpperCase()];
 
   if (
@@ -131,9 +134,9 @@ function resolveGeoCoords(
     // Normalized equirectangular coordinates [u, v] in [0..1, 0..1]
     if (a >= 0 && a <= 1 && b >= 0 && b <= 1) {
       if (a === 0 && b === 0 && centroid) {
-        return lonLatToNormalized(centroid[0], centroid[1]);
+        return { coords: lonLatToNormalized(centroid[0], centroid[1]), precision: 'normalized' };
       }
-      return [clampNumber(a, 0.001, 0.999), clampNumber(b, 0.001, 0.999)];
+      return { coords: [clampNumber(a, 0.001, 0.999), clampNumber(b, 0.001, 0.999)], precision: 'normalized' };
     }
 
     // Degree coordinates: convert [lon, lat] (or disambiguate [lat, lon] against centroid)
@@ -143,21 +146,19 @@ function resolveGeoCoords(
     if (canBeLonLat && canBeLatLon && centroid) {
       const distLonLat = (a - centroid[0]) ** 2 + (b - centroid[1]) ** 2;
       const distLatLon = (b - centroid[0]) ** 2 + (a - centroid[1]) ** 2;
-      return distLonLat <= distLatLon
-        ? lonLatToNormalized(a, b)
-        : lonLatToNormalized(b, a);
+      return { coords: distLonLat <= distLatLon ? lonLatToNormalized(a, b) : lonLatToNormalized(b, a), precision: 'degree' };
     }
 
     if (canBeLonLat) {
-      return lonLatToNormalized(a, b);
+      return { coords: lonLatToNormalized(a, b), precision: 'degree' };
     }
     if (canBeLatLon) {
-      return lonLatToNormalized(b, a);
+      return { coords: lonLatToNormalized(b, a), precision: 'degree' };
     }
   }
 
   if (centroid) {
-    return lonLatToNormalized(centroid[0], centroid[1]);
+    return { coords: lonLatToNormalized(centroid[0], centroid[1]), precision: 'centroid' };
   }
   return {
     coords: null,
@@ -459,9 +460,9 @@ export function WorldThreatMap({
   };
 
   const facts = activeFinding?.facts ?? null;
-  const primaryIp = activeFinding ? getPrimaryIp(activeFinding) : 'â€”';
+  const primaryIp = activeFinding ? getPrimaryIp(activeFinding) : '—';
   const ipDisplay =
-    primaryIp !== 'â€”'
+    primaryIp !== '—' && primaryIp !== 'No active IP'
       ? primaryIp
       : facts?.dns_status
         ? `Unresolved (${facts.dns_status})`
@@ -475,7 +476,7 @@ export function WorldThreatMap({
   const asnLine = facts
     ? [facts.asn, facts.asn_org ? conciseOrg(facts.asn_org) : null]
         .filter(Boolean)
-        .join(' Â· ') || 'No ASN attributed'
+        .join(' · ') || 'No ASN attributed'
     : normalizedInspectedCountry?.asns[0] || 'No ASN attributed';
 
   const tlsStateLine = useMemo(() => {
@@ -499,7 +500,7 @@ export function WorldThreatMap({
     }
     const ageLabel =
       facts.created_days_ago != null ? `${facts.created_days_ago}d age` : 'Age unverified';
-    return facts.registrar ? `${ageLabel} Â· ${facts.registrar}` : ageLabel;
+    return facts.registrar ? `${ageLabel} · ${facts.registrar}` : ageLabel;
   }, [facts, normalizedInspectedCountry]);
 
   const getRegionTier = (region: GeoPointDto): 'Critical' | 'Watch' | 'Low' => {
@@ -611,7 +612,9 @@ export function WorldThreatMap({
                             className={`hud-tier-pin is-${regionTier.toLowerCase()}`}
                             aria-hidden="true"
                           />
-                          <span className="hud-region-code">{region.code}</span>{' '}
+                          <span className="hud-region-code">
+                            {countryCodeToFlag(region.code)} {region.code}
+                          </span>{' '}
                           <span className="hud-region-name">{region.name}</span>
                         </span>{' '}
                         <span className="hud-region-num">{region.count}</span>
@@ -626,19 +629,19 @@ export function WorldThreatMap({
               {activeReadout ? (
                 <>
                   <div className="hud-display-title">
-                    {activeReadout.code} / {activeReadout.name.toUpperCase()}
+                    {countryCodeToFlag(activeReadout.code)} {activeReadout.code} / {activeReadout.name.toUpperCase()}
                   </div>
                   <div className="hud-meta-line">
                     {activeReadout.count}{' '}
                     {activeReadout.count === 1 ? 'domain' : 'domains'}
-                    {activeReadout.threats > 0 ? ` Â· ${activeReadout.threats} active` : ''}
+                    {activeReadout.threats > 0 ? ` · ${activeReadout.threats} active` : ''}
                   </div>
                 </>
               ) : (
                 <>
                   <div className="hud-display-title">GLOBAL INFRASTRUCTURE</div>
                   <div className="hud-meta-line">
-                    {normalizedGeo.length} regions Â· {totalMapped} domains Â· {totalThreats} active
+                    {normalizedGeo.length} regions · {totalMapped} domains · {totalThreats} active
                   </div>
                 </>
               )}
@@ -671,7 +674,7 @@ export function WorldThreatMap({
             >
               <div className="hud-rule-head">
                 <span className="hud-kicker">
-                  {normalizedInspectedCountry.code} / {normalizedInspectedCountry.name.toUpperCase()}
+                  {countryCodeToFlag(normalizedInspectedCountry.code)} {normalizedInspectedCountry.code} / {normalizedInspectedCountry.name.toUpperCase()}
                 </span>{' '}
                 <button
                   type="button"
@@ -756,7 +759,7 @@ export function WorldThreatMap({
                   <div className="hud-callout-head">
                     <div className="hud-callout-identity">
                       <span className="hud-callout-kicker">
-                        {normalizedInspectedCountry.code} Â· TARGET TELEMETRY
+                        {countryCodeToFlag(normalizedInspectedCountry.code)} {normalizedInspectedCountry.code} · TARGET TELEMETRY
                       </span>
                       <div className="hud-domain-display">
                         <DomainWithConfusables domain={activeFinding.domain} />
@@ -832,7 +835,7 @@ export function WorldThreatMap({
                   <div className="hud-callout-head">
                     <div className="hud-callout-identity">
                       <span className="hud-callout-kicker">
-                        {normalizedInspectedCountry.code} Â· REGION
+                        {countryCodeToFlag(normalizedInspectedCountry.code)} {normalizedInspectedCountry.code} · REGION
                       </span>
                       <div className="hud-domain-display">
                         {normalizedInspectedCountry.name}

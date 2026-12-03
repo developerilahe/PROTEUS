@@ -961,55 +961,55 @@ interface CapabilityItem {
 const CAPABILITIES: CapabilityItem[] = [
   {
     num: '01',
-    stageCode: '01 · PERMUTATION SYNTHESIS',
-    title: 'Lookalike Discovery',
-    summary: 'Homoglyphs · Typosquats · Bit-flips · TLD swaps',
+    stageCode: '01 · LOOKALIKE DISCOVERY',
+    title: 'Early Lookalike Detection',
+    summary: 'Typosquats · Homoglyphs · Subdomains',
     scope: '17 vectors',
     detail:
-      'Enumerates deterministic Unicode confusables, keyboard adjacency typos, vowel swaps, bit-flip mutations, and impersonation prefixes across global TLD namespaces.',
-    inputVectors: 'Root domain + IDNA punycode + 17 lexical rules',
-    liveChecks: 'Deduplicated registrable candidate ranking',
-    guarantee: 'Reproducible candidate provenance per rule ID',
-    outputArtifact: 'Ranked candidate matrix with character-diff telemetry',
+      'Generates typosquat, homoglyph, and subdomain variants around your brand domain. Keeps unverified discovery candidates separate from confirmed live infrastructure.',
+    inputVectors: 'Root domain, IDNA punycode, and 17 lexical rules',
+    liveChecks: 'Offline fixture baseline or live candidate verification',
+    guarantee: 'Discovery hypotheses isolated from evidence-backed findings',
+    outputArtifact: 'Prioritized candidate ledger with character-diff view',
   },
   {
     num: '02',
-    stageCode: '02 · MULTI-PROTOCOL PROBING',
-    title: 'Evidence-Weighted Scoring',
-    summary: 'DNS A/AAAA · RDAP age · MX · TLS leaf',
-    scope: 'Signal weights',
+    stageCode: '02 · PROTOCOL & MAIL SHIELD',
+    title: 'DNS, RDAP & Mail Checks',
+    summary: 'DNS · RDAP age · TLS · Mail Shield',
+    scope: 'Live proof',
     detail:
-      'Probes live DNS resolution, BGP ASN ownership, RDAP domain age, mail exchange posture, and TLS leaf certificates before assigning risk tier weights.',
-    inputVectors: 'DNS A/AAAA/MX/NS · RDAP · X.509 handshake',
-    liveChecks: 'Fresh registration <=30d & missing DMARC correlation',
-    guarantee: 'Every score decomposes into auditable point signals',
-    outputArtifact: 'Itemized signal ledger & confidence completeness',
+      'Queries public DNS, RDAP registration age, TLS certificates, ASN ownership, and optional VirusTotal or URLhaus reputation. Mail Shield audits SPF, DKIM, DMARC, MTA-STS, and TLS-RPT.',
+    inputVectors: 'DNS A/AAAA/MX/NS, RDAP, TLS SANs, Mail Shield records',
+    liveChecks: 'Recent registrations, active MX without DMARC, shared ASNs',
+    guarantee: 'Every risk point traces directly to an observed record',
+    outputArtifact: 'Signal ledger, Mail Shield posture, and confidence score',
   },
   {
     num: '03',
-    stageCode: '03 · INFRASTRUCTURE DRIFT',
-    title: 'State & Drift Diffing',
-    summary: 'IP pivots · NS shifts · Cert renewals',
-    scope: 'State delta',
+    stageCode: '03 · CHROMIUM & CASE TRIAGE',
+    title: 'Live Browser & Case Triage',
+    summary: 'Redirect chains · Login forms · SHA-256',
+    scope: 'Browser proof',
     detail:
-      'Detects staging migrations when dormant lookalikes resolve new edge IPs, rotate nameservers, or provision fresh Let’s Encrypt certificates on shared ASNs.',
-    inputVectors: 'Historical DNS snapshots · shared IP & ASN pivots',
-    liveChecks: 'Cross-candidate infrastructure cluster cohesion',
-    guarantee: 'Explicit distinction between observed and cached state',
-    outputArtifact: 'Topology cluster graph & drift transition deltas',
+      'Dispatches headless Playwright Chromium to capture redirect paths, credential forms, brand mentions, and SHA-256 hashed PNG screenshots. Analysts triage confirmed hits in tracked cases.',
+    inputVectors: 'Headless Chromium DOM capture, HTTP hops, PNG screenshots',
+    liveChecks: 'Credential form hits, brand text matches, hosting drift',
+    guarantee: 'SHA-256 screenshot digests logged with case audit trails',
+    outputArtifact: 'Analyst cases with bounded states, tasks, and comments',
   },
   {
     num: '04',
-    stageCode: '04 · PORTABLE EVIDENCE PACKAGE',
-    title: 'Takedown Dossier',
-    summary: 'Registrar contacts · ASN clusters · STIX 2.1',
-    scope: 'CSV / JSON / TXT',
+    stageCode: '04 · ADVISORY AI & EXPORTS',
+    title: 'Advisory AI & Takedowns',
+    summary: 'CSV · JSON · MISP · STIX · PDF · Abuse',
+    scope: '6 export types',
     detail:
-      'Compiles verified DNS records, certificate fingerprints, registrar abuse contacts, and signal provenance into portable analyst reports and SIEM payloads.',
-    inputVectors: 'Weighted findings · RDAP abuse handles · TLS SHA-256',
-    liveChecks: 'Formula-safe CSV serialization & structured JSON schema',
-    guarantee: 'Self-contained timestamped records ready for escalation',
-    outputArtifact: 'Exportable CSV, JSON, and plain-text TXT dossiers',
+      'Optional AI analyst panels summarize observed facts and missing evidence as advisory context, never deterministic proof. Export confirmed records directly to SOC and registrar formats.',
+    inputVectors: 'Observed records, RDAP abuse handles, TLS SHA-256 hashes',
+    liveChecks: 'Observed protocol proof separated strictly from AI notes',
+    guarantee: 'Deterministic exports never treat advisory AI as evidence',
+    outputArtifact: 'CSV, JSON, MISP, STIX, PDF, TXT, and registrar notices',
   },
 ];
 
@@ -1021,29 +1021,29 @@ const EDITION_TIERS: EditionTier[] = [
     cadence: 'Single-Domain Triage',
     scopeTag: '1 root domain · Pass 1 & 2',
     summary:
-      'Immediate external exposure snapshot for security analysts verifying active impersonation domains and fresh registrations.',
+      'Capture external lookalike exposure for a root domain and flag active infrastructure before phishing begins.',
     deliverables: [
-      '17-vector homoglyph & combosquat synthesis',
-      'Live DNS A/AAAA, MX, RDAP age & TLS leaf checks',
-      'Instant CSV, JSON & TXT dossier downloads',
+      '17-vector typosquat, homoglyph, and subdomain synthesis',
+      'DNS, RDAP age, TLS leaf, and Mail Shield posture checks',
+      'CSV, JSON, and TXT evidence downloads',
     ],
-    ctaLabel: 'Test Domain in Scanner',
+    ctaLabel: 'Scan a Domain',
     ctaAction: 'scanner',
   },
   {
     id: 'enterprise',
     index: '02',
     name: 'Security Team',
-    cadence: 'Continuous Investigation',
-    scopeTag: '10 domains · Live DNS & drift',
+    cadence: 'Active Investigation',
+    scopeTag: 'Multi-domain · Browser & Cases',
     summary:
-      'Multi-domain infrastructure correlation, historical drift tracking, and shared-ASN cluster attribution for SOC and SecOps teams.',
+      'Run headless Playwright Chromium captures, Mail Shield audits, and shared-ASN attribution for SOC triage teams.',
     deliverables: [
-      'Multi-pass ASN cluster & shared IP edge mapping',
-      'Drift detection on NS rotations & new TLS certs',
-      'Case tracking, proof comparison & bulk exports',
+      'Headless Chromium captures with SHA-256 screenshots',
+      'Case tracking with tasks, comments, and bounded audit logs',
+      'Advisory AI triage kept separate from confirmed proof',
     ],
-    ctaLabel: 'Launch Multi-Pass Scan',
+    ctaLabel: 'Open Domain Scanner',
     ctaAction: 'scanner',
     featured: true,
   },
@@ -1051,16 +1051,16 @@ const EDITION_TIERS: EditionTier[] = [
     id: 'consortium',
     index: '03',
     name: 'Organization Workspace',
-    cadence: 'Portfolio & SIEM Pipeline',
-    scopeTag: 'Unlimited · SSO, API & STIX',
+    cadence: 'Portfolio & SOC Exports',
+    scopeTag: 'Multi-brand · RBAC, API & STIX',
     summary:
-      'Dedicated multi-brand monitoring workspace with organization RBAC, automated watchlists, and programmatic threat-intel feeds.',
+      'Coordinate multi-brand monitoring with tenant isolation, continuous schedules, and standardized takedown exports.',
     deliverables: [
-      'Unlimited brand portfolios & scheduled watchlists',
-      'REST API, webhook alerts & STIX 2.1 evidence bundles',
-      'Organization workspace permissions & audit history',
+      'Organization workspaces with role permissions and watchlists',
+      'CSV, JSON, MISP, STIX, PDF, and registrar takedown notices',
+      'Change detection across DNS, NS, and TLS updates',
     ],
-    ctaLabel: 'Inspect Pipeline Architecture',
+    ctaLabel: 'Inspect Pipeline',
     ctaAction: 'walkthrough',
   },
 ];
@@ -1079,41 +1079,41 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
   {
     index: '01',
     stageKey: 'permutations',
-    navLabel: 'Permutations',
-    title: 'PERMUTATION ENGINE',
-    tokens: ['17 VECTORS', 'HOMOGLYPHS', 'TLD SWAPS'],
+    navLabel: 'Discovery',
+    title: 'LOOKALIKE DISCOVERY',
+    tokens: ['TYPOSQUATS', 'HOMOGLYPHS', 'SUBDOMAINS'],
     description:
-      'Synthesizes lookalike domains across homoglyphs, keyboard typos, bit-flips, and alternate TLDs to map brand impersonation vectors.',
+      'Generates typosquat, homoglyph, and subdomain variants around your brand while isolating unverified candidates from live hosts.',
     accentHex: '#38bdf8',
   },
   {
     index: '02',
     stageKey: 'resolution',
-    navLabel: 'Resolution',
-    title: 'LIVE RESOLUTION',
-    tokens: ['DNS A/AAAA', 'RDAP AGE', 'TLS CERT'],
+    navLabel: 'Enrichment',
+    title: 'DNS, RDAP & MAIL SHIELD',
+    tokens: ['DNS / RDAP', 'TLS CERTS', 'SPF / DMARC'],
     description:
-      'Resolves live DNS records, RDAP registration age, and active TLS leaf certificates to distinguish deployed hosts from dormant domains.',
+      'Checks public DNS, RDAP registration age, TLS certificates, ASN routing, and Mail Shield records to confirm active infrastructure.',
     accentHex: '#38bdf8',
   },
   {
     index: '03',
     stageKey: 'scoring',
-    navLabel: 'Scoring',
-    title: 'SIGNAL WEIGHTING',
-    tokens: ['ASN GRAPH', 'MX / SPF', 'RISK SCORE'],
+    navLabel: 'Browser Proof',
+    title: 'CHROMIUM & CASE TRIAGE',
+    tokens: ['PLAYWRIGHT', 'SHA-256 PNG', 'CASE AUDIT'],
     description:
-      'Correlates shared ASNs, mail routing posture, and credential lure heuristics into deterministic, evidence-backed risk scores.',
+      'Inspects live sites in headless Chromium to capture redirect chains, credential forms, and SHA-256 screenshots for analyst cases.',
     accentHex: '#7dd3fc',
   },
   {
     index: '04',
     stageKey: 'dossier',
-    navLabel: 'Dossier',
-    title: 'EVIDENCE LOCK',
-    tokens: ['REGISTRAR', 'CSV / STIX', 'ABUSE PKG'],
+    navLabel: 'Exports',
+    title: 'ADVISORY AI & EXPORTS',
+    tokens: ['MISP / STIX', 'CSV / PDF', 'ABUSE NOTICE'],
     description:
-      'Locks timestamped DNS, TLS, and registrar abuse contacts into portable CSV, JSON, TXT, and STIX dossiers ready for takedown action.',
+      'Keeps advisory AI summaries separate from deterministic evidence and exports CSV, JSON, MISP, STIX, PDF, and registrar notices.',
     accentHex: '#38bdf8',
   },
 ];
@@ -2398,7 +2398,7 @@ function EvidenceArchitectureStage({ onOpenWalkthrough }: EvidenceArchitectureSt
           <div className="proteus-head-direct">
             <h2 className="proteus-section-title proteus-inset-title">Evidence Architecture</h2>
             <p className="proteus-section-sub">
-              Permutation synthesis to registrar takedown.
+              From lookalike discovery and headless Chromium capture to registrar takedown exports.
             </p>
           </div>
           <button
@@ -3495,11 +3495,11 @@ export function ProteusLandingSections({
               <div className="proteus-head-direct">
                 <h2 className="proteus-section-title proteus-inset-title">Platform Capabilities</h2>
                 <p className="proteus-section-sub">
-                  Four deterministic stages from permutation generation to exportable registrar dossiers.
+                  Four stages from lookalike discovery and headless browser capture to takedown exports.
                 </p>
               </div>
               <a href="#demo-dashboard" className="studio-btn-ghost">
-                <span>Inspect Live Specimen</span>
+                <span>Inspect Sample Case</span>
                 <ArrowUpRight size={14} className="studio-btn-icon" aria-hidden="true" />
               </a>
             </div>
@@ -3580,7 +3580,7 @@ export function ProteusLandingSections({
                       className="studio-btn-obsidian"
                       onClick={onOpenHowItWorks}
                     >
-                      <span>Open 3D Pipeline Walkthrough</span>
+                      <span>Walk Pipeline in 3D</span>
                       <ArrowUpRight size={14} className="studio-btn-icon" aria-hidden="true" />
                     </button>
                   </div>
@@ -3603,7 +3603,7 @@ export function ProteusLandingSections({
               <div className="proteus-head-direct">
                 <h2 className="proteus-section-title proteus-inset-title">Editions &amp; Access</h2>
                 <p className="proteus-section-sub">
-                  Operational tiers structured by domain scope, protocol probe depth, and dossier integrations.
+                  Workspace configurations scoped by domain coverage, browser capture, and export formats.
                 </p>
               </div>
             </div>
@@ -3658,7 +3658,7 @@ export function ProteusLandingSections({
           <Reveal direction="scale">
             <div className="proteus-closing-grid">
               <h2 className="proteus-closing-title proteus-inset-title">
-                Trace every lookalike domain to its evidence.
+                Catch lookalike domains before phishing hits.
               </h2>
               <div className="proteus-closing-actions">
                 <button
@@ -3666,7 +3666,7 @@ export function ProteusLandingSections({
                   className="studio-btn-primary"
                   onClick={onSelectScanner}
                 >
-                  <span className="studio-btn-label">Open Domain Scanner</span>
+                  <span className="studio-btn-label">Scan a Domain</span>
                   <ArrowRight size={15} className="studio-btn-icon" aria-hidden="true" />
                 </button>
                 <button
@@ -3674,7 +3674,7 @@ export function ProteusLandingSections({
                   className="studio-btn-obsidian"
                   onClick={onOpenHowItWorks}
                 >
-                  <span>Launch 3D Walkthrough</span>
+                  <span>Inspect Pipeline</span>
                   <ArrowUpRight size={15} className="studio-btn-icon" aria-hidden="true" />
                 </button>
               </div>

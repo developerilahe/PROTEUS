@@ -1,0 +1,13 @@
+﻿checkdmarc
+dkimpy
+pyspf
+authres
+email-validator
+publicsuffix2
+python-whois
+pyOpenSSL
+certifi
+ipwhois
+httpx
+google-genai
+OTXv2

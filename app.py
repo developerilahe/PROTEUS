@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import base64
 import hashlib
 import inspect
@@ -10,7 +10,7 @@ import time
 try:
     from dotenv import load_dotenv
 
-    load_dotenv(override=False)
+    load_dotenv(os.environ.get("PROTEUS_ENV_FILE") or None, override=False)
 except Exception:
     # Optional in some environments; explicit env vars always take precedence.
     pass
@@ -189,6 +189,8 @@ from persistence.deps import (
 from persistence.routes import router as persistence_router
 from persistence.preferences_routes import router as preferences_router
 from domain_ownership.routes import router as domain_ownership_router
+from core.mail_security.routes import MAIL_AUDIT_PATH, router as mail_shield_router
+from core.experimental.discovery import router as experimental_discovery_router
 from tenancy.db_context import set_organization_context
 
 logger = logging.getLogger(__name__)
@@ -196,7 +198,7 @@ WORKER_ID = uuid4().hex
 PERSISTENCE_SETTINGS = PersistenceSettings.from_env()
 _background_tasks: set[asyncio.Task] = set()
 
-# Independent compromise is an external, corroborated abuse signal â€” not page
+# Independent compromise is an external, corroborated abuse signal — not page
 # content. A login/payment form, a brand mention/logo, an external form action
 # or a common third-party auth destination are inspection context only. Reading
 # any of those as compromise would let a generic form override verified
@@ -216,7 +218,7 @@ def _independent_compromise(assessment: dict[str, Any]) -> bool:
 
 
 app = FastAPI(title="PROTEUS - Threat Intel")
-app.add_middleware(BodySizeLimitMiddleware, limits=AI_BODY_LIMITS)
+app.add_middleware(BodySizeLimitMiddleware, limits={**AI_BODY_LIMITS, MAIL_AUDIT_PATH: 16384})
 app.include_router(auth_router)
 app.include_router(organization_ai_router)
 app.include_router(integration_router)
@@ -224,6 +226,8 @@ app.include_router(tenancy_router)
 app.include_router(persistence_router)
 app.include_router(preferences_router)
 app.include_router(domain_ownership_router)
+app.include_router(mail_shield_router)
+app.include_router(experimental_discovery_router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -616,8 +620,6 @@ def _apply_rate_headers(response: Response | None, decision, limiter: SharedRate
 async def _enforce_ai_rate_limit(
     *, limiter: SharedRateLimiter, ledger: UsageLedger, key: str, response: Response
 ) -> None:
-    if getattr(ledger, "local_no_db", False):
-        return None
     tenant = getattr(ledger, "tenant", None)
     if tenant is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
@@ -3351,4 +3353,3 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 def read_index():
     return FileResponse(STATIC_DIR / "index.html")
-

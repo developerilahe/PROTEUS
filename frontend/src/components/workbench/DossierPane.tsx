@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileText, FileWarning, Share2, Sparkles } from 'lucide-react';
 import { readCsrfToken } from '../../api/auth.ts';
-import { apiFetch } from '../../api/client.ts';
+import { apiFetch, resolveApiUrl } from '../../api/client.ts';
 import { useOrganizations } from '../../app/organizations/OrganizationProvider.tsx';
 import { ReportDownloads } from '../../app/pages/IntegrationSettings.tsx';
 import type {
@@ -797,7 +797,9 @@ export function DossierPane({
                 className="btn-inline-action"
                 onClick={() =>
                   triggerUrlDownload(
-                    `/api/export/misp/${encodeURIComponent(activeFinding.domain)}?scan_id=${currentScanId}`
+                    resolveApiUrl(
+                      `/api/export/misp/${encodeURIComponent(activeFinding.domain)}?scan_id=${currentScanId}`
+                    )
                   )
                 }
               >
@@ -1460,7 +1462,9 @@ export function DossierPane({
                             {currentScanId ? (
                               <a
                                 className="intel-link"
-                                href={`/api/screenshot/${currentScanId}/${encodeURIComponent(ref.path)}`}
+                                href={resolveApiUrl(
+                                  `/api/screenshot/${currentScanId}/${encodeURIComponent(ref.path)}`
+                                )}
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >
@@ -1579,9 +1583,11 @@ export function DossierPane({
                 <img
                   className="history-screenshot"
                   alt="Captured investigation screenshot"
-                  src={`/api/screenshot/${encodeURIComponent(currentScanId)}/${encodeURIComponent(
-                    Object.values(activeFinding.inspection.screenshots)[0].path
-                  )}`}
+                  src={resolveApiUrl(
+                    `/api/screenshot/${encodeURIComponent(currentScanId)}/${encodeURIComponent(
+                      Object.values(activeFinding.inspection.screenshots)[0].path
+                    )}`
+                  )}
                 />
               ) : (
                 <p className="quiet-note">Screenshot unavailable; no result collected.</p>
@@ -1630,9 +1636,11 @@ export function DossierPane({
                     style={{ textDecoration: 'none', padding: '9px 14px' }}
                     href={
                       currentScanId
-                        ? `/api/export/misp/${encodeURIComponent(
-                            activeFinding.domain
-                          )}?scan_id=${currentScanId}`
+                        ? resolveApiUrl(
+                            `/api/export/misp/${encodeURIComponent(
+                              activeFinding.domain
+                            )}?scan_id=${currentScanId}`
+                          )
                         : '#'
                     }
                     download

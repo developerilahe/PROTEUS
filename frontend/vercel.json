@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://proteus.up.railway.app/api/:path*"
+    },
+    {
+      "source": "/me",
+      "destination": "https://proteus.up.railway.app/me"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
@@ -6,6 +6,8 @@ import type { GeometryCollection, Topology } from 'topojson-specification';
 import worldAtlas from 'world-atlas/countries-110m.json';
 import type { FindingDto, GeoPointDto } from '../types/proteus-api.ts';
 import {
+  CountryFlagBadge,
+  countryCodeToFlag,
   DomainWithConfusables,
   formatPrimaryTier,
   geoThreatLevel,
@@ -47,13 +49,12 @@ function coordsToLonLat(coords: [number, number]): [number, number] {
 }
 
 function getTierMeta(geo: GeoPointDto): { label: string; pinClass: string; tipClass: string } {
-  // CP9.1F: use the modern evidence-aware severity when present.
   const severity = geoThreatLevel(geo);
-  if (severity === 'CRITICAL') {
-    return { label: 'Critical Cluster', pinClass: 'pin-crit', tipClass: 'is-crit' };
+  if (severity === 'CRITICAL' || severity === 'HIGH') {
+    return { label: 'High / Critical', pinClass: 'pin-crit', tipClass: 'is-crit' };
   }
-  if (severity === 'HIGH' || severity === 'WATCH') {
-    return { label: 'Watch / High', pinClass: 'pin-watch', tipClass: 'is-watch' };
+  if (severity === 'WATCH') {
+    return { label: 'Medium / Watch', pinClass: 'pin-watch', tipClass: 'is-watch' };
   }
   return { label: 'Low / Baseline', pinClass: 'pin-low', tipClass: 'is-low' };
 }
@@ -105,16 +106,37 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
   }, [geo]);
 
   const projectedPins = useMemo(() => {
-    return geo
+    const raw = geo
       .map((g) => {
         const pt = projection(coordsToLonLat(g.coords));
         const x = pt ? pt[0] : g.coords[0] * MAP_WIDTH;
         const y = pt ? pt[1] : g.coords[1] * MAP_HEIGHT;
         const r = Math.max(6, Math.min(28, 6 + g.count * 1.5));
         const tier = getTierMeta(g);
-        return { geo: g, x, y, r, tier };
+        return { geo: g, x, y, r, tier, labelY: y - r - 8 };
       })
       .sort((a, b) => a.geo.count - b.geo.count);
+
+    // Prevent SVG pin labels from overlapping in dense clusters (e.g. EU)
+    const placed: Array<{ x: number; y: number }> = [];
+    for (const pin of raw) {
+      let candidateY = pin.y - pin.r - 8;
+      if (candidateY < 18) candidateY = pin.y + pin.r + 16;
+      const collides = (lx: number, ly: number) =>
+        placed.some((p) => Math.abs(p.x - lx) < 68 && Math.abs(p.y - ly) < 18);
+
+      if (collides(pin.x, candidateY)) {
+        const belowY = pin.y + pin.r + 16;
+        if (!collides(pin.x, belowY)) {
+          candidateY = belowY;
+        } else {
+          candidateY = candidateY - 18;
+        }
+      }
+      pin.labelY = Math.max(16, Math.min(MAP_HEIGHT - 12, candidateY));
+      placed.push({ x: pin.x, y: pin.labelY });
+    }
+    return raw;
   }, [geo, projection]);
 
   const findingByDomain = useMemo(() => {
@@ -219,13 +241,14 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
           </g>
 
           <g id="country-pins">
-            {projectedPins.map(({ geo: g, x, y, r, tier }) => {
+            {projectedPins.map(({ geo: g, x, y, r, tier, labelY }) => {
               const isSelected = inspectedCountry?.code === g.code;
+              const flag = countryCodeToFlag(g.code);
               const threatWord =
                 g.threats > 3
-                  ? 'Critical threat cluster'
+                  ? 'High or critical cluster'
                   : g.threats > 0
-                    ? 'Watch or high threat'
+                    ? 'Medium or watch threat'
                     : 'Low baseline';
               return (
                 <g
@@ -258,10 +281,10 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
                     cy={y}
                     r={r}
                     className={`d3-pin-circle ${tier.pinClass}`}
-                    opacity={0.88}
+                    opacity={0.9}
                   />
-                  <text x={x} y={y - r - 6} textAnchor="middle" className="d3-pin-label">
-                    {g.code} Â· {g.count}
+                  <text x={x} y={labelY} textAnchor="middle" className="d3-pin-label">
+                    {flag !== '--' ? `${flag} ` : ''}{g.code} · {g.count}
                   </text>
                 </g>
               );
@@ -286,7 +309,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
             <>
               <div className="d3-geo-tooltip-head">
                 <span className="d3-geo-tooltip-country">
-                  {tooltip.country.name} ({tooltip.country.code})
+                  <CountryFlagBadge code={tooltip.country.code} /> {tooltip.country.name} ({tooltip.country.code})
                 </span>
                 <span className={`d3-geo-tooltip-tier ${activeTier.tipClass}`}>
                   {activeTier.label}
@@ -324,18 +347,18 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
       <div className="d3-geo-legend">
         <div className="d3-legend-item">
           <div className="d3-legend-dot is-crit" />
-          <span>Critical threat cluster</span>
+          <span>High / Critical</span>
         </div>
         <div className="d3-legend-item">
           <div className="d3-legend-dot is-watch" />
-          <span>Watch / High</span>
+          <span>Medium / Watch</span>
         </div>
         <div className="d3-legend-item">
           <div className="d3-legend-dot is-low" />
-          <span>Low / Baseline</span>
+          <span>Low / Clean</span>
         </div>
         <div className="d3-legend-summary">
-          {geo.length} {geo.length === 1 ? 'country' : 'countries'} Â· {totalDomains} domains Â·{' '}
+          {geo.length} {geo.length === 1 ? 'country' : 'countries'} · {totalDomains} domains ·{' '}
           {totalThreats} active threats
         </div>
       </div>
@@ -344,11 +367,11 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
         <div className="d3-geo-inspector" role="region" aria-label="Selected country threat details">
           <div className="d3-geo-inspector-head">
             <strong className="d3-geo-inspector-title">
-              {inspectedCountry.name} ({inspectedCountry.code})
+              <CountryFlagBadge code={inspectedCountry.code} /> {inspectedCountry.name} ({inspectedCountry.code})
             </strong>
             <div className="d3-geo-inspector-meta">
               <span className="d3-geo-inspector-badge">
-                {inspectedCountry.count} domains Â· {inspectedCountry.threats} threats
+                {inspectedCountry.count} domains · {inspectedCountry.threats} threats
               </span>
               <button
                 type="button"
@@ -365,9 +388,11 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
           <div className="d3-geo-inspector-domains">
             {inspectedCountry.domains.map((domainName) => {
               const finding = findingByDomain.get(domainName);
+              const domainCode = finding?.facts?.country ?? inspectedCountry.code;
               return (
                 <div key={domainName} className="d3-geo-domain-item">
-                  <span>
+                  <span className="d3-geo-domain-host">
+                    <CountryFlagBadge code={domainCode} />
                     <DomainWithConfusables domain={domainName} />
                   </span>
                   {finding && (

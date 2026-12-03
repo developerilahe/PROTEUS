@@ -9,7 +9,7 @@
     "preview": "node serve.mjs",
     "start": "node serve.mjs",
     "lint": "tsc --noEmit",
-    "test": "node --test tests/contract.test.mjs tests/vite-config.test.mjs tests/proxy-live.test.mjs tests/organizations.test.mjs tests/persistence.test.mjs tests/api-reliability.test.mjs tests/briefing-3d.test.mjs tests/ai-analyst-contract.test.mjs tests/ai-cache-isolation.test.mjs tests/cp61-frontend-integration.test.mjs tests/cp62-history-settings.test.mjs tests/cp63-e2e-fixes.test.mjs tests/cp91a-presentation-baseline.test.mjs tests/die10-assessment.test.mjs tests/die11-relationships.test.mjs tests/die12-monitoring.test.mjs tests/die13-ai.test.mjs tests/die14-cases.test.mjs",
+    "test": "node --test tests/contract.test.mjs tests/vite-config.test.mjs tests/proxy-live.test.mjs tests/organizations.test.mjs tests/persistence.test.mjs tests/api-reliability.test.mjs tests/briefing-3d.test.mjs tests/ai-analyst-contract.test.mjs tests/ai-cache-isolation.test.mjs tests/cp61-frontend-integration.test.mjs tests/cp62-history-settings.test.mjs tests/cp63-e2e-fixes.test.mjs tests/cp91a-presentation-baseline.test.mjs tests/die10-assessment.test.mjs tests/die11-relationships.test.mjs tests/die12-monitoring.test.mjs tests/die13-ai.test.mjs tests/die14-cases.test.mjs tests/hcd2-experimental-discovery.test.mjs",
     "test:integration": "node tests/dev-integration.mjs"
   },
   "dependencies": {

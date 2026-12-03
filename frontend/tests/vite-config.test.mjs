@@ -18,8 +18,9 @@ test('Vite proxies the real /api routes to FastAPI without rewriting paths', () 
   assert.deepEqual(Object.keys(proxy), ['/api']);
 
   const apiProxy = proxy['/api'];
-  assert.equal(apiProxy.target, 'http://127.0.0.1:8000');
+  assert.equal(apiProxy.target, 'https://proteus.up.railway.app');
   assert.equal(apiProxy.changeOrigin, true);
+  assert.equal(apiProxy.secure, true);
   assert.equal('rewrite' in apiProxy, false, 'paths must be preserved unchanged');
 });
 

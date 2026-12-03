@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 // Server-side only. Do not rename to VITE_*: VITE_* values are exposed to the
 // browser bundle, and this target should never be shipped to clients.
-const DEFAULT_API_TARGET = 'http://127.0.0.1:8000';
+const DEFAULT_API_TARGET = 'https://proteus.up.railway.app';
 
 export default defineConfig(() => {
   const apiTarget = process.env.PROTEUS_API_TARGET || DEFAULT_API_TARGET;
@@ -50,6 +50,7 @@ export default defineConfig(() => {
         '/api': {
           target: apiTarget,
           changeOrigin: true,
+          secure: true,
         },
       },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

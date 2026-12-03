@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
   RotateCcw,
@@ -13,7 +13,7 @@ import type {
   ScanResultsApiDto,
   ScanResultsDto,
 } from '../types/proteus-api.ts';
-import { apiFetch } from '../api/client.ts';
+import { apiFetch, resolveApiUrl } from '../api/client.ts';
 import { buildScanRequest, normalizeScanResults } from '../api/normalize.ts';
 import { readCsrfToken } from '../api/auth.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
@@ -665,7 +665,7 @@ export function ProteusWorkbench({
            ============================================================ */
         <div className="wb-launch-screen">
           <form className="wb-launch-card" onSubmit={handleLaunchSubmit}>
-            <h2 className="wb-launch-title">Enter Your Domain</h2>
+            <h2 className="wb-launch-title">Inspect a Target Domain</h2>
 
             <div className="wb-launch-input-wrap">
               <Search size={16} className="wb-launch-icon" aria-hidden="true" />
@@ -711,7 +711,7 @@ export function ProteusWorkbench({
               className="wb-launch-submit"
               disabled={!brandInput.trim() || scanning || !user || !organizationId}
             >
-              Start Scan
+              Scan Domain
             </button>
           </form>
 
@@ -872,7 +872,7 @@ export function ProteusWorkbench({
                 onClick={() => {
                   if (!currentScanId) return;
                   triggerUrlDownload(
-                    `/api/export/csv?scan_id=${currentScanId}`,
+                    resolveApiUrl(`/api/export/csv?scan_id=${currentScanId}`),
                     `proteus_scan_${currentScanId}.csv`
                   );
                 }}
@@ -886,7 +886,7 @@ export function ProteusWorkbench({
                 onClick={() => {
                   if (!currentScanId) return;
                   triggerUrlDownload(
-                    `/api/export/json?scan_id=${currentScanId}`,
+                    resolveApiUrl(`/api/export/json?scan_id=${currentScanId}`),
                     `proteus_scan_${currentScanId}.json`
                   );
                 }}

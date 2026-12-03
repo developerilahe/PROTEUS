@@ -1,4 +1,4 @@
-﻿import {
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -31,6 +31,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ReferenceDot,
   ResponsiveContainer,
   Tooltip,
@@ -51,6 +52,8 @@ import type {
   Tier,
 } from '../types/proteus-api.ts';
 import {
+  CountryFlagBadge,
+  countryCodeToFlag,
   formatPrimaryTier,
   formatStatusLabel,
   getPrimaryIp,
@@ -64,6 +67,35 @@ function normalizeTierValue(raw: string): Tier {
     return v;
   }
   return 'LOW';
+}
+
+type SemanticLevel = 'high' | 'medium' | 'low';
+
+function getSemanticLevel(tier: Tier | string): SemanticLevel {
+  const normalized = normalizeTierValue(String(tier));
+  if (normalized === 'CRITICAL' || normalized === 'HIGH') return 'high';
+  if (normalized === 'WATCH') return 'medium';
+  return 'low';
+}
+
+function getSemanticColor(level: SemanticLevel): string {
+  if (level === 'high') return '#ef4444';
+  if (level === 'medium') return '#f59e0b';
+  return '#22c55e';
+}
+
+function getTierColor(tier: Tier | string): string {
+  return getSemanticColor(getSemanticLevel(tier));
+}
+
+function getScoreColor(score: number): string {
+  if (score >= 55) return '#ef4444';
+  if (score >= 35) return '#f59e0b';
+  return '#22c55e';
+}
+
+function hasActiveIp(ip: string): boolean {
+  return Boolean(ip && ip !== '—' && ip !== 'No active IP');
 }
 
 export type AnalyticsTabId =
@@ -97,6 +129,7 @@ interface RiskSeriesPoint {
   mutationType: string;
   ip: string;
   asn: string;
+  country: string | null;
   ageLabel: string;
 }
 
@@ -104,6 +137,7 @@ interface CountMetricPoint {
   label: string;
   count: number;
   detail: string;
+  color: string;
 }
 
 interface MutationMetricPoint {
@@ -124,6 +158,7 @@ interface SignalWeightPoint {
 
 interface GeoMetricPoint {
   code: string;
+  codeLabel: string;
   name: string;
   hosts: number;
   elevated: number;
@@ -132,8 +167,10 @@ interface GeoMetricPoint {
 interface AsnMetricPoint {
   asn: string;
   org: string;
+  country: string;
   shortLabel: string;
   hosts: number;
+  elevated: number;
 }
 
 interface MailPostureRow {
@@ -142,6 +179,7 @@ interface MailPostureRow {
   tierLabel: string;
   score: number;
   hasFacts: boolean;
+  country: string | null;
   mxRecords: string[];
   spf: string | null;
   dmarc: string | null;
@@ -151,6 +189,7 @@ interface MailPostureRow {
   hasActiveMailHost: boolean;
   mxWithoutDmarc: boolean;
   postureLabel: string;
+  postureSemantic: SemanticLevel;
 }
 
 const MAIL_CHECK_NAMES: Record<MailFinding['check_type'], string> = {
@@ -282,10 +321,14 @@ function RiskCurveTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const pt = payload[0]?.payload;
   if (!pt) return null;
+  const flag = countryCodeToFlag(pt.country);
 
   return (
     <div className="stage2-chart-tooltip" role="status">
-      <div className="stage2-tooltip-title">{pt.domain}</div>
+      <div className="stage2-tooltip-title">
+        {flag !== '--' ? `${flag} ` : ''}
+        {pt.domain}
+      </div>
       <div className="stage2-tooltip-grid">
         <span>Risk Score</span>
         <strong>{pt.score} / 100</strong>
@@ -299,6 +342,10 @@ function RiskCurveTooltip({
         <strong>{pt.ip || 'NXDOMAIN'}</strong>
         <span>ASN</span>
         <strong>{pt.asn || 'Unresolved'}</strong>
+        <span>Country</span>
+        <strong>
+          {flag !== '--' ? `${flag} ${pt.country}` : pt.country || '--'}
+        </strong>
         <span>RDAP Age</span>
         <strong>{pt.ageLabel}</strong>
       </div>
@@ -364,10 +411,12 @@ function GeoTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const pt = payload[0]?.payload;
   if (!pt) return null;
+  const flag = countryCodeToFlag(pt.code);
 
   return (
     <div className="stage2-chart-tooltip" role="status">
       <div className="stage2-tooltip-title">
+        {flag !== '--' ? `${flag} ` : ''}
         {pt.code} · {pt.name}
       </div>
       <div className="stage2-tooltip-grid">
@@ -390,15 +439,23 @@ function AsnTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const pt = payload[0]?.payload;
   if (!pt) return null;
+  const flag = countryCodeToFlag(pt.country);
 
   return (
     <div className="stage2-chart-tooltip" role="status">
-      <div className="stage2-tooltip-title">{pt.asn}</div>
+      <div className="stage2-tooltip-title">
+        {flag !== '--' ? `${flag} ` : ''}
+        {pt.asn}
+      </div>
       <div className="stage2-tooltip-grid">
+        <span>Country</span>
+        <strong>{flag !== '--' ? `${flag} ${pt.country}` : '--'}</strong>
         <span>Operator</span>
         <strong>{pt.org}</strong>
         <span>Hosts</span>
         <strong>{pt.hosts}</strong>
+        <span>Elevated</span>
+        <strong>{pt.elevated}</strong>
       </div>
     </div>
   );
@@ -639,10 +696,11 @@ function buildScopedCsv(
       'ns_records',
       'source',
     ];
-    const rows = findings.map((f) =>
-      [
+    const rows = findings.map((f) => {
+      const ip = getPrimaryIp(f);
+      return [
         f.domain,
-        getPrimaryIp(f) === '—' ? '' : getPrimaryIp(f),
+        hasActiveIp(ip) ? ip : '',
         f.facts?.asn ?? '',
         f.facts?.asn_org ?? '',
         f.facts?.country ?? '',
@@ -657,8 +715,8 @@ function buildScopedCsv(
         f.facts?.source ?? '',
       ]
         .map(csvCell)
-        .join(',')
-    );
+        .join(',');
+    });
     const geoSummary = geo.map((g) =>
       [
         `REGION:${g.code}`,
@@ -701,6 +759,8 @@ function buildScopedCsv(
     ];
     const rows: string[] = [];
     for (const f of findings) {
+      const ip = getPrimaryIp(f);
+      const cleanIp = hasActiveIp(ip) ? ip : '';
       if (f.signals.length === 0) {
         rows.push(
           [
@@ -712,7 +772,7 @@ function buildScopedCsv(
             0,
             '',
             '',
-            getPrimaryIp(f) === '—' ? '' : getPrimaryIp(f),
+            cleanIp,
             f.facts?.tls_issuer ?? '',
             f.facts?.registrar ?? '',
             f.facts?.mx_records?.join('; ') ?? '',
@@ -734,7 +794,7 @@ function buildScopedCsv(
               sig.points,
               sig.provenance ?? 'observed',
               sig.evidence ?? '',
-              getPrimaryIp(f) === '—' ? '' : getPrimaryIp(f),
+              cleanIp,
               f.facts?.tls_issuer ?? '',
               f.facts?.registrar ?? '',
               f.facts?.mx_records?.join('; ') ?? '',
@@ -768,15 +828,16 @@ function buildScopedCsv(
     'dmarc',
     'signals',
   ];
-  const rows = findings.map((f) =>
-    [
+  const rows = findings.map((f) => {
+    const ip = getPrimaryIp(f);
+    return [
       f.domain,
       formatPrimaryTier(f),
       f.score,
       f.similarity_pct,
       f.mutation_type,
       f.status,
-      getPrimaryIp(f) === '—' ? '' : getPrimaryIp(f),
+      hasActiveIp(ip) ? ip : '',
       f.facts?.asn ?? '',
       f.facts?.country ?? '',
       f.facts?.registrar ?? '',
@@ -788,8 +849,8 @@ function buildScopedCsv(
       f.signals.map((s) => `${s.label} (+${s.points})`).join('; '),
     ]
       .map(csvCell)
-      .join(',')
-  );
+      .join(',');
+  });
 
   const auditRows: string[] = [];
   for (const audit of auditList) {
@@ -880,6 +941,12 @@ export function Stage2AnalyticsView({
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false
   );
+  const [aiDrawerOpen, setAiDrawerOpen] = useState<boolean>(() =>
+    typeof document !== 'undefined' && document.body
+      ? document.body.dataset.floatingAiOpen === 'true' ||
+        document.body.dataset.bottomAiOpen === 'true'
+      : false
+  );
 
   // Mail Shield live audit state
   const [auditDomainInput, setAuditDomainInput] = useState<string>(() =>
@@ -916,6 +983,21 @@ export function Stage2AnalyticsView({
     const onChange = (ev: MediaQueryListEvent) => setReducedMotion(ev.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const syncDrawerState = () => {
+      const open =
+        document.body?.dataset.floatingAiOpen === 'true' ||
+        document.body?.dataset.bottomAiOpen === 'true';
+      setAiDrawerOpen(open);
+    };
+    syncDrawerState();
+    window.addEventListener('proteus:ai-drawer-toggle', syncDrawerState);
+    return () => {
+      window.removeEventListener('proteus:ai-drawer-toggle', syncDrawerState);
+    };
   }, []);
 
   useEffect(() => {
@@ -1061,7 +1143,10 @@ export function Stage2AnalyticsView({
       string,
       { ip: string; netblock: string; country: string; org: string; asn: string; domains: string[] }
     >();
-    const asnMap = new Map<string, { asn: string; org: string; role: string; domains: string[] }>();
+    const asnMap = new Map<
+      string,
+      { asn: string; org: string; role: string; country: string; elevated: number; domains: string[] }
+    >();
     const tlsMap = new Map<
       string,
       { issuer: string; domains: string[]; fingerprint: string; expires: string | null }
@@ -1076,6 +1161,7 @@ export function Stage2AnalyticsView({
       tiers[f.tier] += 1;
       const facts = f.facts;
       const ip = facts?.a_records?.[0] ?? '';
+      const pTier = normalizeTierValue(String(primaryTier(f)));
 
       if (ip || (facts?.aaaa_records?.length ?? 0) > 0) {
         resolvedCount += 1;
@@ -1098,9 +1184,15 @@ export function Stage2AnalyticsView({
           asn: facts.asn,
           org: facts.asn_org || 'Network operator',
           role: facts.infra_role || 'Edge host',
+          country: facts.country || '',
+          elevated: 0,
           domains: [],
         };
-        if (!curAsn.domains.includes(f.domain)) curAsn.domains.push(f.domain);
+        if (!curAsn.country && facts.country) curAsn.country = facts.country;
+        if (!curAsn.domains.includes(f.domain)) {
+          curAsn.domains.push(f.domain);
+          if (pTier === 'CRITICAL' || pTier === 'HIGH') curAsn.elevated += 1;
+        }
         asnMap.set(facts.asn, curAsn);
       }
 
@@ -1161,12 +1253,19 @@ export function Stage2AnalyticsView({
               ? 'Policy Only'
               : 'No MX';
 
+      const postureSemantic: SemanticLevel = isMxWithoutDmarc
+        ? 'high'
+        : hasMx || spfVal || dmarcVal
+          ? 'medium'
+          : 'low';
+
       mailPostureRows.push({
         domain: f.domain,
-        tier: normalizeTierValue(String(primaryTier(f))),
+        tier: pTier,
         tierLabel: formatPrimaryTier(f),
         score: f.score,
         hasFacts: Boolean(facts),
+        country: facts?.country ?? null,
         mxRecords,
         spf: spfVal,
         dmarc: dmarcVal,
@@ -1176,6 +1275,7 @@ export function Stage2AnalyticsView({
         hasActiveMailHost,
         mxWithoutDmarc: isMxWithoutDmarc,
         postureLabel,
+        postureSemantic,
       });
 
       if (typeof facts?.created_days_ago === 'number' && facts.created_days_ago <= 30) {
@@ -1216,14 +1316,15 @@ export function Stage2AnalyticsView({
 
     const riskSeries: RiskSeriesPoint[] = filteredFindings.map((f) => ({
       domain: f.domain,
-      shortDomain: formatShortHost(f.domain, 20),
+      shortDomain: formatShortHost(f.domain, 16),
       score: f.score,
       similarity: f.similarity_pct,
-      tier: f.tier,
+      tier: normalizeTierValue(String(primaryTier(f))),
       tierLabel: formatPrimaryTier(f),
       mutationType: f.mutation_type,
       ip: f.facts?.a_records?.[0] ?? '',
       asn: f.facts?.asn ?? '',
+      country: f.facts?.country ?? null,
       ageLabel:
         typeof f.facts?.created_days_ago === 'number'
           ? `${f.facts.created_days_ago}d`
@@ -1231,22 +1332,22 @@ export function Stage2AnalyticsView({
     }));
 
     const postureBars: CountMetricPoint[] = [
-      { label: 'Critical', count: tiers.CRITICAL, detail: 'Critical severity tier' },
-      { label: 'High', count: tiers.HIGH, detail: 'High severity tier' },
-      { label: 'Watch', count: tiers.WATCH, detail: 'Watchlist tier' },
-      { label: 'Low', count: tiers.LOW, detail: 'Baseline / unresolved' },
-      { label: 'DNS IP', count: resolvedCount, detail: 'Active A/AAAA records' },
-      { label: 'TLS', count: tlsCount, detail: 'Observed TLS certificates' },
-      { label: 'MX', count: mxCount, detail: 'Mail routing configured' },
-      { label: '<=30d', count: freshRegCount, detail: 'Fresh domain registrations' },
+      { label: 'Critical', count: tiers.CRITICAL, detail: 'Critical severity tier', color: '#ef4444' },
+      { label: 'High', count: tiers.HIGH, detail: 'High severity tier', color: '#ef4444' },
+      { label: 'Watch', count: tiers.WATCH, detail: 'Watchlist tier', color: '#f59e0b' },
+      { label: 'Low', count: tiers.LOW, detail: 'Baseline / unresolved', color: '#22c55e' },
+      { label: 'DNS IP', count: resolvedCount, detail: 'Active A/AAAA records', color: '#22c55e' },
+      { label: 'TLS', count: tlsCount, detail: 'Observed TLS certificates', color: '#22c55e' },
+      { label: 'MX', count: mxCount, detail: 'Mail routing configured', color: '#f59e0b' },
+      { label: '<=30d', count: freshRegCount, detail: 'Fresh domain registrations', color: '#ef4444' },
     ];
 
     const mailExposureBars: CountMetricPoint[] = [
-      { label: 'MX Active', count: mxCount, detail: 'Lookalikes with active MX records' },
-      { label: 'SPF Observed', count: spfObservedCount, detail: 'Observed SPF records or signals' },
-      { label: 'DMARC', count: dmarcObservedCount, detail: 'Observed DMARC policy records' },
-      { label: 'MX No DMARC', count: mxWithoutDmarcCount, detail: 'Active MX lacking DMARC' },
-      { label: 'Mail Signals', count: mailSignalHitCount, detail: 'Weighted mail-risk findings' },
+      { label: 'MX Active', count: mxCount, detail: 'Lookalikes with active MX records', color: '#f59e0b' },
+      { label: 'SPF Observed', count: spfObservedCount, detail: 'Observed SPF records or signals', color: '#22c55e' },
+      { label: 'DMARC', count: dmarcObservedCount, detail: 'Observed DMARC policy records', color: '#22c55e' },
+      { label: 'MX No DMARC', count: mxWithoutDmarcCount, detail: 'Active MX lacking DMARC', color: '#ef4444' },
+      { label: 'Mail Signals', count: mailSignalHitCount, detail: 'Weighted mail-risk findings', color: '#ef4444' },
     ];
 
     const mutationBars: MutationMetricPoint[] = Array.from(mutationMap.values())
@@ -1258,20 +1359,29 @@ export function Stage2AnalyticsView({
       }))
       .sort((a, b) => b.avgScore - a.avgScore);
 
-    const geoBars: GeoMetricPoint[] = filteredGeo.map((g) => ({
-      code: g.code,
-      name: g.name,
-      hosts: g.count,
-      elevated: g.threats,
-    }));
+    const geoBars: GeoMetricPoint[] = filteredGeo.map((g) => {
+      const flag = countryCodeToFlag(g.code);
+      return {
+        code: g.code,
+        codeLabel: flag !== '--' ? `${flag} ${g.code}` : g.code,
+        name: g.name,
+        hosts: g.count,
+        elevated: g.threats,
+      };
+    });
 
     const asnBars: AsnMetricPoint[] = Array.from(asnMap.values())
-      .map((a) => ({
-        asn: a.asn,
-        org: a.org,
-        shortLabel: `${a.asn} · ${truncateLabel(a.org, 18)}`,
-        hosts: a.domains.length,
-      }))
+      .map((a) => {
+        const flag = countryCodeToFlag(a.country);
+        return {
+          asn: a.asn,
+          org: a.org,
+          country: a.country,
+          shortLabel: `${flag !== '--' ? `${flag} ` : ''}${a.asn} · ${truncateLabel(a.org, 16)}`,
+          hosts: a.domains.length,
+          elevated: a.elevated,
+        };
+      })
       .sort((a, b) => b.hosts - a.hosts);
 
     const signalBars: SignalWeightPoint[] = Array.from(signalMap.values())
@@ -1283,24 +1393,33 @@ export function Stage2AnalyticsView({
     );
 
     const completenessBars: CountMetricPoint[] = [
-      { label: 'Findings', count: filteredFindings.length, detail: 'Evaluated lookalikes' },
-      { label: 'Resolved IPs', count: resolvedCount, detail: 'Findings with active DNS IP' },
-      { label: 'TLS Certs', count: tlsCount, detail: 'Findings with observed TLS cert' },
+      { label: 'Findings', count: filteredFindings.length, detail: 'Evaluated lookalikes', color: '#f59e0b' },
+      { label: 'Resolved IPs', count: resolvedCount, detail: 'Findings with active DNS IP', color: '#22c55e' },
+      { label: 'TLS Certs', count: tlsCount, detail: 'Findings with observed TLS cert', color: '#22c55e' },
       {
         label: 'RDAP Records',
         count: Array.from(regMap.values()).reduce((s, r) => s + r.domains.length, 0),
         detail: 'Registrar records retrieved',
+        color: '#f59e0b',
       },
       {
         label: 'Signals',
         count: filteredFindings.reduce((s, f) => s + f.signals.length, 0),
         detail: 'Weighted evidence signals',
+        color: '#ef4444',
       },
-      { label: 'Mail Checks', count: mxCount + spfObservedCount, detail: 'MX & SPF mail observations' },
+      {
+        label: 'Mail Checks',
+        count: mxCount + spfObservedCount,
+        detail: 'MX & SPF mail observations',
+        color: '#22c55e',
+      },
     ];
 
     const peakScore = filteredFindings[0]?.score ?? 0;
-    const peakTier = filteredFindings[0] ? primaryTier(filteredFindings[0]) : 'LOW';
+    const peakTier: Tier = filteredFindings[0]
+      ? normalizeTierValue(String(primaryTier(filteredFindings[0])))
+      : 'LOW';
     const mailRelevantCount = mailPostureRows.filter(
       (r) => r.hasMx || r.spf || r.dmarc || r.mailSignals.length > 0
     ).length;
@@ -1550,10 +1669,11 @@ export function Stage2AnalyticsView({
     : '';
 
   return (
-    <section
-      className="stage2-console"
-      aria-label={`Proof and analytics workspace for ${brand}`}
-    >
+    <div className="analytics-tab-font">
+      <section
+        className={`stage2-console${aiDrawerOpen ? ' has-ai-drawer' : ''}`}
+        aria-label={`Proof and analytics workspace for ${brand}`}
+      >
       {/* Left Navigation Sidebar */}
       <aside className="stage2-sidebar" aria-label="Analytics navigation and search">
         <div className="stage2-sidebar-brand">
@@ -1626,33 +1746,25 @@ export function Stage2AnalyticsView({
                   {renderTabIcon(tab.id)}
                   <span className="stage2-nav-label">{tab.label}</span>
                 </span>
-                <span className="stage2-nav-count">{tabCounts[tab.id]}</span>
+                <span className="stage2-nav-count font-mono-metric">{tabCounts[tab.id]}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Sidebar Footer Quick Actions */}
-        <div className="stage2-sidebar-footer">
-          <button
-            type="button"
-            className="stage2-export-all-btn"
-            onClick={handleExportAllFormats}
-          >
-            <Download size={13} aria-hidden="true" />
-            <span>Export All (CSV + JSON + TXT)</span>
-          </button>
-          {returnHandler && (
+        {/* Sidebar Footer Navigation */}
+        {returnHandler && (
+          <div className="stage2-sidebar-footer">
             <button
               type="button"
               className="stage2-return-btn"
               onClick={returnHandler}
             >
-              <ArrowLeft size={13} aria-hidden="true" />
+              <ArrowLeft size={14} aria-hidden="true" />
               <span>Return to {returnLabel}</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </aside>
 
       {/* Main Content Workspace */}
@@ -1661,7 +1773,6 @@ export function Stage2AnalyticsView({
         <header className="stage2-topbar">
           <div className="stage2-topbar-copy">
             <h3 className="stage2-topbar-title proteus-inset-title">{currentTabMeta.label}</h3>
-            <p className="stage2-topbar-sub">{currentTabMeta.subtitle}</p>
           </div>
 
           <div className="stage2-topbar-actions">
@@ -1743,58 +1854,48 @@ export function Stage2AnalyticsView({
                   <div className="stage2-kpi-grid" aria-label="Scan telemetry summary">
                     <div className="stage2-kpi-card">
                       <span className="stage2-kpi-label">Evaluated Lookalikes</span>
-                      <div className="stage2-kpi-value">{model.filteredFindings.length}</div>
-                      <span className="stage2-kpi-sub">
-                        {results.generated} permutations generated
-                      </span>
+                      <div className="stage2-kpi-value font-mono-metric">
+                        {model.filteredFindings.length}
+                      </div>
                     </div>
                     <div className="stage2-kpi-card">
                       <span className="stage2-kpi-label">Peak Risk Score</span>
-                      <div className="stage2-kpi-value" data-tier={model.peakTier}>
+                      <div
+                        className="stage2-kpi-value font-mono-metric"
+                        data-tier={model.peakTier}
+                        data-semantic={getSemanticLevel(model.peakTier)}
+                      >
                         {model.peakScore}
                         <span className="stage2-kpi-denom"> / 100</span>
                       </div>
-                      <span className="stage2-kpi-sub">
-                        {model.tiers.CRITICAL} critical · {model.tiers.HIGH} high ·{' '}
-                        {model.tiers.WATCH} watch
-                      </span>
                     </div>
                     <div className="stage2-kpi-card">
                       <span className="stage2-kpi-label">Live Protocols</span>
-                      <div className="stage2-kpi-value">{model.resolvedCount}</div>
-                      <span className="stage2-kpi-sub">
-                        {model.tlsCount} TLS certs · {model.mxCount} MX active
-                      </span>
+                      <div className="stage2-kpi-value font-mono-metric">{model.resolvedCount}</div>
                     </div>
                     <div className="stage2-kpi-card">
                       <span className="stage2-kpi-label">Infrastructure Footprint</span>
-                      <div className="stage2-kpi-value">{model.filteredGeo.length}</div>
-                      <span className="stage2-kpi-sub">
-                        {model.uniqueAsns.length} ASNs · {model.uniqueIps.length} unique IPs
-                      </span>
+                      <div className="stage2-kpi-value font-mono-metric">
+                        {model.filteredGeo.length}
+                      </div>
                     </div>
                   </div>
 
                   <div className="stage2-charts-two">
                     <section className="stage2-panel" aria-label="Candidate Risk Ranking">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Candidate Risk Ranking</h4>
-                          <p className="stage2-panel-sub">
-                            Evaluated domains sorted by score. Select any node to inspect evidence.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Candidate Risk Ranking</h4>
                         {activePoint && (
-                          <span className="stage2-panel-meta">
+                          <span className="stage2-panel-meta font-mono-metric">
                             {activePoint.domain} · {activePoint.score}/100
                           </span>
                         )}
                       </div>
                       <div className="stage2-chart-box">
-                        <ResponsiveContainer width="100%" height={284}>
+                        <ResponsiveContainer width="100%" height={320}>
                           <AreaChart
                             data={model.riskSeries}
-                            margin={{ top: 18, right: 24, left: 6, bottom: 52 }}
+                            margin={{ top: 20, right: 24, left: 32, bottom: 20 }}
                             onClick={(state) => {
                               const idx =
                                 typeof state?.activeTooltipIndex === 'number'
@@ -1805,38 +1906,46 @@ export function Stage2AnalyticsView({
                             }}
                           >
                             <defs>
+                              <linearGradient id="stage2RiskStrokeGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#ef4444" />
+                                <stop offset="48%" stopColor="#f59e0b" />
+                                <stop offset="100%" stopColor="#22c55e" />
+                              </linearGradient>
                               <linearGradient id="stage2RiskGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#38BDF8" stopOpacity={0.28} />
-                                <stop offset="85%" stopColor="#38BDF8" stopOpacity={0.04} />
-                                <stop offset="100%" stopColor="#38BDF8" stopOpacity={0} />
+                                <stop offset="0%" stopColor="#ef4444" stopOpacity={0.28} />
+                                <stop offset="48%" stopColor="#f59e0b" stopOpacity={0.14} />
+                                <stop offset="100%" stopColor="#22c55e" stopOpacity={0.02} />
                               </linearGradient>
                             </defs>
                             <CartesianGrid
-                              stroke="rgba(148, 163, 184, 0.1)"
+                              stroke="rgba(156, 163, 175, 0.14)"
                               strokeDasharray="3 3"
                               vertical={false}
                             />
                             <XAxis
                               dataKey="shortDomain"
+                              padding={{ left: 32, right: 20 }}
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 10.5,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
-                              axisLine={{ stroke: '#1e2430' }}
+                              axisLine={{ stroke: '#262e3d' }}
                               tickLine={false}
-                              interval={0}
-                              angle={-24}
+                              interval={model.riskSeries.length > 12 ? 'preserveStartEnd' : 0}
+                              angle={-28}
                               textAnchor="end"
-                              height={68}
+                              dx={-4}
+                              dy={8}
+                              height={90}
                             />
                             <YAxis
                               domain={[0, 100]}
                               ticks={[0, 25, 50, 75, 100]}
-                              width={38}
+                              width={44}
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 11,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
                               axisLine={false}
@@ -1845,7 +1954,7 @@ export function Stage2AnalyticsView({
                             <Tooltip
                               content={<RiskCurveTooltip />}
                               cursor={{
-                                stroke: 'rgba(56, 189, 248, 0.45)',
+                                stroke: 'rgba(245, 158, 11, 0.5)',
                                 strokeWidth: 1,
                                 strokeDasharray: '3 3',
                               }}
@@ -1853,14 +1962,37 @@ export function Stage2AnalyticsView({
                             <Area
                               type="monotone"
                               dataKey="score"
-                              stroke="#38BDF8"
-                              strokeWidth={2}
+                              stroke="url(#stage2RiskStrokeGrad)"
+                              strokeWidth={2.4}
                               fill="url(#stage2RiskGrad)"
-                              dot={{ r: 3.5, fill: '#38BDF8', stroke: '#07080A', strokeWidth: 1.5 }}
+                              dot={(props: {
+                                cx?: number;
+                                cy?: number;
+                                payload?: RiskSeriesPoint;
+                                index?: number;
+                              }) => {
+                                if (typeof props.cx !== 'number' || typeof props.cy !== 'number') {
+                                  return <g key={props.index} />;
+                                }
+                                const color = props.payload
+                                  ? getTierColor(props.payload.tier)
+                                  : '#f59e0b';
+                                return (
+                                  <circle
+                                    key={props.payload?.domain ?? props.index}
+                                    cx={props.cx}
+                                    cy={props.cy}
+                                    r={4.2}
+                                    fill={color}
+                                    stroke="#0b0d10"
+                                    strokeWidth={1.6}
+                                  />
+                                );
+                              }}
                               activeDot={{
-                                r: 5.5,
-                                fill: '#E0F2FE',
-                                stroke: '#38BDF8',
+                                r: 6,
+                                fill: '#f59e0b',
+                                stroke: '#fcd34d',
                                 strokeWidth: 2,
                               }}
                               isAnimationActive={!reducedMotion}
@@ -1870,9 +2002,9 @@ export function Stage2AnalyticsView({
                               <ReferenceDot
                                 x={activePoint.shortDomain}
                                 y={activePoint.score}
-                                r={5.5}
-                                fill="#E0F2FE"
-                                stroke="#38BDF8"
+                                r={6}
+                                fill={getTierColor(activePoint.tier)}
+                                stroke="#f3f4f6"
                                 strokeWidth={2}
                               />
                             )}
@@ -1883,42 +2015,37 @@ export function Stage2AnalyticsView({
 
                     <section className="stage2-panel" aria-label="Severity and Protocol Counts">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Severity &amp; Protocol Counts</h4>
-                          <p className="stage2-panel-sub">
-                            Tier distribution paired with DNS, TLS, MX, and recent RDAP totals.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Severity &amp; Protocol Counts</h4>
                       </div>
                       <div className="stage2-chart-box">
-                        <ResponsiveContainer width="100%" height={284}>
+                        <ResponsiveContainer width="100%" height={320}>
                           <BarChart
                             data={model.postureBars}
-                            margin={{ top: 18, right: 16, left: 6, bottom: 28 }}
+                            margin={{ top: 20, right: 16, left: 8, bottom: 28 }}
                           >
                             <CartesianGrid
-                              stroke="rgba(148, 163, 184, 0.1)"
+                              stroke="rgba(156, 163, 175, 0.14)"
                               strokeDasharray="3 3"
                               vertical={false}
                             />
                             <XAxis
                               dataKey="label"
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 10.5,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
-                              axisLine={{ stroke: '#1e2430' }}
+                              axisLine={{ stroke: '#262e3d' }}
                               tickLine={false}
                               interval={0}
-                              tickMargin={8}
+                              tickMargin={10}
                             />
                             <YAxis
                               allowDecimals={false}
-                              width={38}
+                              width={42}
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 11,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
                               axisLine={false}
@@ -1926,16 +2053,19 @@ export function Stage2AnalyticsView({
                             />
                             <Tooltip
                               content={<CountBarTooltip />}
-                              cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }}
+                              cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                             />
                             <Bar
                               dataKey="count"
-                              fill="#38BDF8"
                               radius={[3, 3, 0, 0]}
                               maxBarSize={32}
                               isAnimationActive={!reducedMotion}
                               animationDuration={300}
-                            />
+                            >
+                              {model.postureBars.map((entry) => (
+                                <Cell key={entry.label} fill={entry.color} />
+                              ))}
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -1945,16 +2075,10 @@ export function Stage2AnalyticsView({
                   {/* Interactive Candidate Overview Ledger */}
                   <section className="stage2-panel" aria-label="Evaluated lookalikes ledger">
                     <div className="stage2-panel-head">
-                      <div>
-                        <h4 className="stage2-panel-title">Evaluated Lookalike Ledger</h4>
-                        <p className="stage2-panel-sub">
-                          Select any candidate domain to inspect itemized risks, Mail Shield exposure,
-                          and protocol proof.
-                        </p>
-                      </div>
+                      <h4 className="stage2-panel-title">Evaluated Lookalike Ledger</h4>
                     </div>
                     <div className="stage2-table-wrap">
-                      <table className="stage2-table">
+                      <table className="stage2-table font-mono-metric">
                         <thead>
                           <tr>
                             <th>Domain</th>
@@ -1971,6 +2095,8 @@ export function Stage2AnalyticsView({
                             const isSelected = model.activeFinding?.domain === f.domain;
                             const ip = getPrimaryIp(f);
                             const pTier = primaryTier(f);
+                            const semantic = getSemanticLevel(pTier);
+                            const flag = countryCodeToFlag(f.facts?.country);
                             return (
                               <tr
                                 key={f.domain}
@@ -1978,21 +2104,41 @@ export function Stage2AnalyticsView({
                                 onClick={() => onSelectDomain(f.domain)}
                               >
                                 <td className="stage2-td-mono">
-                                  <Stage2DiffDomain brand={brand} domain={f.domain} />
+                                  <div className="stage2-domain-cell">
+                                    <CountryFlagBadge code={f.facts?.country} />
+                                    <Stage2DiffDomain brand={brand} domain={f.domain} />
+                                  </div>
                                 </td>
                                 <td>{f.mutation_type}</td>
                                 <td className="stage2-td-mono">
-                                  {ip === '—'
-                                    ? 'NXDOMAIN'
-                                    : `${ip}${f.facts?.asn ? ` · ${f.facts.asn}` : ''}`}
+                                  {!hasActiveIp(ip) ? (
+                                    'NXDOMAIN'
+                                  ) : (
+                                    <span className="stage2-ip-cell">
+                                      <CountryFlagBadge code={f.facts?.country} />
+                                      <span>
+                                        {flag !== '--' ? `${f.facts?.country} · ` : ''}
+                                        {ip}
+                                        {f.facts?.asn ? ` · ${f.facts.asn}` : ''}
+                                      </span>
+                                    </span>
+                                  )}
                                 </td>
                                 <td className="stage2-td-num">{f.similarity_pct}%</td>
                                 <td>
-                                  <span className="stage2-tier-label" data-tier={pTier}>
+                                  <span
+                                    className="stage2-tier-label"
+                                    data-tier={pTier}
+                                    data-semantic={semantic}
+                                  >
                                     {formatPrimaryTier(f)}
                                   </span>
                                 </td>
-                                <td className="stage2-td-num stage2-td-score" data-tier={pTier}>
+                                <td
+                                  className="stage2-td-num stage2-td-score"
+                                  data-tier={pTier}
+                                  data-semantic={semantic}
+                                >
                                   {f.score}
                                 </td>
                                 <td>
@@ -2024,15 +2170,16 @@ export function Stage2AnalyticsView({
                   <div className="stage2-charts-two">
                     <section className="stage2-panel" aria-label="Risk score vs lexical similarity">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Risk Score vs. Lexical Similarity</h4>
-                          <p className="stage2-panel-sub">
-                            Cyan bars reflect live evidence risk; slate bars reflect string similarity.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Risk Score vs. Lexical Similarity</h4>
                         <div className="stage2-chart-legend" aria-hidden="true">
                           <span>
-                            <i className="stage2-dot is-cyan" /> Risk Score
+                            <i className="stage2-dot is-coral" /> High / Crit
+                          </span>
+                          <span>
+                            <i className="stage2-dot is-amber" /> Watch
+                          </span>
+                          <span>
+                            <i className="stage2-dot is-mint" /> Low
                           </span>
                           <span>
                             <i className="stage2-dot is-slate" /> Similarity %
@@ -2042,7 +2189,7 @@ export function Stage2AnalyticsView({
                       <div className="stage2-chart-box">
                         <ResponsiveContainer
                           width="100%"
-                          height={Math.max(256, model.riskSeries.length * 44)}
+                          height={Math.max(268, model.riskSeries.length * 46)}
                         >
                           <BarChart
                             data={model.riskSeries}
@@ -2050,7 +2197,7 @@ export function Stage2AnalyticsView({
                             margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
                           >
                             <CartesianGrid
-                              stroke="rgba(148, 163, 184, 0.1)"
+                              stroke="rgba(156, 163, 175, 0.14)"
                               strokeDasharray="3 3"
                               horizontal={false}
                             />
@@ -2058,20 +2205,20 @@ export function Stage2AnalyticsView({
                               type="number"
                               domain={[0, 100]}
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 11,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
-                              axisLine={{ stroke: '#1e2430' }}
+                              axisLine={{ stroke: '#262e3d' }}
                               tickLine={false}
                             />
                             <YAxis
                               type="category"
                               dataKey="shortDomain"
-                              width={168}
+                              width={176}
                               tick={{
-                                fill: '#CBD5E1',
-                                fontSize: 11,
+                                fill: '#f3f4f6',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
                               axisLine={false}
@@ -2079,20 +2226,23 @@ export function Stage2AnalyticsView({
                             />
                             <Tooltip
                               content={<RiskCurveTooltip />}
-                              cursor={{ fill: 'rgba(56, 189, 248, 0.06)' }}
+                              cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                             />
                             <Bar
                               dataKey="score"
-                              fill="#38BDF8"
                               radius={[0, 3, 3, 0]}
-                              barSize={10}
+                              barSize={11}
                               isAnimationActive={!reducedMotion}
-                            />
+                            >
+                              {model.riskSeries.map((entry) => (
+                                <Cell key={entry.domain} fill={getTierColor(entry.tier)} />
+                              ))}
+                            </Bar>
                             <Bar
                               dataKey="similarity"
-                              fill="#475569"
+                              fill="#64748b"
                               radius={[0, 3, 3, 0]}
-                              barSize={10}
+                              barSize={11}
                               isAnimationActive={!reducedMotion}
                             />
                           </BarChart>
@@ -2102,17 +2252,12 @@ export function Stage2AnalyticsView({
 
                     <section className="stage2-panel" aria-label="Mutation vector average score">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Mutation Vector Risk Profile</h4>
-                          <p className="stage2-panel-sub">
-                            Average risk score grouped by permutation &amp; impersonation vector.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Mutation Vector Risk Profile</h4>
                       </div>
                       <div className="stage2-chart-box">
                         <ResponsiveContainer
                           width="100%"
-                          height={Math.max(256, model.mutationBars.length * 48)}
+                          height={Math.max(268, model.mutationBars.length * 50)}
                         >
                           <BarChart
                             data={model.mutationBars}
@@ -2120,7 +2265,7 @@ export function Stage2AnalyticsView({
                             margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
                           >
                             <CartesianGrid
-                              stroke="rgba(148, 163, 184, 0.1)"
+                              stroke="rgba(156, 163, 175, 0.14)"
                               strokeDasharray="3 3"
                               horizontal={false}
                             />
@@ -2128,36 +2273,39 @@ export function Stage2AnalyticsView({
                               type="number"
                               domain={[0, 100]}
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 11,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
-                              axisLine={{ stroke: '#1e2430' }}
+                              axisLine={{ stroke: '#262e3d' }}
                               tickLine={false}
                             />
                             <YAxis
                               type="category"
                               dataKey="shortVector"
-                              width={168}
+                              width={176}
                               tick={{
-                                fill: '#CBD5E1',
-                                fontSize: 11,
-                                fontFamily: 'Manrope, sans-serif',
+                                fill: '#f3f4f6',
+                                fontSize: 13,
+                                fontFamily: 'Plus Jakarta Sans, sans-serif',
                               }}
                               axisLine={false}
                               tickLine={false}
                             />
                             <Tooltip
                               content={<MutationTooltip />}
-                              cursor={{ fill: 'rgba(56, 189, 248, 0.06)' }}
+                              cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                             />
                             <Bar
                               dataKey="avgScore"
-                              fill="#7DD3FC"
                               radius={[0, 3, 3, 0]}
                               barSize={16}
                               isAnimationActive={!reducedMotion}
-                            />
+                            >
+                              {model.mutationBars.map((entry) => (
+                                <Cell key={entry.vector} fill={getScoreColor(entry.avgScore)} />
+                              ))}
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -2167,16 +2315,12 @@ export function Stage2AnalyticsView({
                   {/* Scoring Breakdown Table */}
                   <section className="stage2-panel" aria-label="Score breakdown matrix">
                     <div className="stage2-panel-head">
-                      <div>
-                        <h4 className="stage2-panel-title">Deterministic Score Decomposition</h4>
-                        <p className="stage2-panel-sub">
-                          Watch (35), High (55), and Critical (75) thresholds applied across findings.
-                        </p>
-                      </div>
+                      <h4 className="stage2-panel-title">Deterministic Score Decomposition</h4>
                     </div>
                     <div className="stage2-score-bars">
                       {model.filteredFindings.map((f) => {
                         const pTier = primaryTier(f);
+                        const semantic = getSemanticLevel(pTier);
                         const isSelected = model.activeFinding?.domain === f.domain;
                         return (
                           <button
@@ -2188,23 +2332,24 @@ export function Stage2AnalyticsView({
                               setActiveTab('proof');
                             }}
                           >
-                            <div className="stage2-score-bar-meta">
-                              <span className="stage2-score-bar-domain">
-                                <Stage2DiffDomain brand={brand} domain={f.domain} />
-                              </span>
-                              <span className="stage2-score-bar-sub">
-                                {f.mutation_type} · {f.signals.length} signals ·{' '}
-                                {formatStatusLabel(f.status)}
-                              </span>
-                            </div>
+                            <span className="stage2-score-bar-domain font-mono-metric">
+                              <CountryFlagBadge code={f.facts?.country} />
+                              <Stage2DiffDomain brand={brand} domain={f.domain} />
+                            </span>
+                            <span className="stage2-score-bar-vector">{f.mutation_type}</span>
                             <span className="stage2-score-bar-track" aria-hidden="true">
                               <span
                                 className="stage2-score-bar-fill"
                                 data-tier={pTier}
+                                data-semantic={semantic}
                                 style={{ width: `${Math.max(2, Math.min(100, f.score))}%` }}
                               />
                             </span>
-                            <span className="stage2-score-bar-val" data-tier={pTier}>
+                            <span
+                              className="stage2-score-bar-val font-mono-metric"
+                              data-tier={pTier}
+                              data-semantic={semantic}
+                            >
                               {f.score}
                             </span>
                           </button>
@@ -2221,18 +2366,13 @@ export function Stage2AnalyticsView({
                   <div className="stage2-charts-two">
                     <section className="stage2-panel" aria-label="Jurisdiction host distribution">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Mapped Jurisdictions</h4>
-                          <p className="stage2-panel-sub">
-                            Total resolved hosts and elevated findings grouped by country code.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Mapped Jurisdictions</h4>
                         <div className="stage2-chart-legend" aria-hidden="true">
                           <span>
-                            <i className="stage2-dot is-cyan" /> Hosts
+                            <i className="stage2-dot is-amber" /> Hosts
                           </span>
                           <span>
-                            <i className="stage2-dot is-ice" /> Elevated
+                            <i className="stage2-dot is-coral" /> Elevated
                           </span>
                         </div>
                       </div>
@@ -2242,32 +2382,32 @@ export function Stage2AnalyticsView({
                         </p>
                       ) : (
                         <div className="stage2-chart-box">
-                          <ResponsiveContainer width="100%" height={256}>
+                          <ResponsiveContainer width="100%" height={272}>
                             <BarChart
                               data={model.geoBars}
-                              margin={{ top: 16, right: 16, left: 6, bottom: 16 }}
+                              margin={{ top: 18, right: 16, left: 8, bottom: 18 }}
                             >
                               <CartesianGrid
-                                stroke="rgba(148, 163, 184, 0.1)"
+                                stroke="rgba(156, 163, 175, 0.14)"
                                 strokeDasharray="3 3"
                                 vertical={false}
                               />
                               <XAxis
-                                dataKey="code"
+                                dataKey="codeLabel"
                                 tick={{
-                                  fill: '#CBD5E1',
-                                  fontSize: 11.5,
+                                  fill: '#f3f4f6',
+                                  fontSize: 13,
                                   fontFamily: 'JetBrains Mono, monospace',
                                 }}
-                                axisLine={{ stroke: '#1e2430' }}
+                                axisLine={{ stroke: '#262e3d' }}
                                 tickLine={false}
                               />
                               <YAxis
                                 allowDecimals={false}
-                                width={36}
+                                width={40}
                                 tick={{
-                                  fill: '#94A3B8',
-                                  fontSize: 11,
+                                  fill: '#d1d5db',
+                                  fontSize: 13,
                                   fontFamily: 'JetBrains Mono, monospace',
                                 }}
                                 axisLine={false}
@@ -2275,18 +2415,18 @@ export function Stage2AnalyticsView({
                               />
                               <Tooltip
                                 content={<GeoTooltip />}
-                                cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }}
+                                cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                               />
                               <Bar
                                 dataKey="hosts"
-                                fill="#38BDF8"
+                                fill="#f59e0b"
                                 radius={[3, 3, 0, 0]}
                                 maxBarSize={30}
                                 isAnimationActive={!reducedMotion}
                               />
                               <Bar
                                 dataKey="elevated"
-                                fill="#BAE6FD"
+                                fill="#ef4444"
                                 radius={[3, 3, 0, 0]}
                                 maxBarSize={30}
                                 isAnimationActive={!reducedMotion}
@@ -2299,12 +2439,7 @@ export function Stage2AnalyticsView({
 
                     <section className="stage2-panel" aria-label="ASN footprint distribution">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">ASN &amp; Hosting Footprint</h4>
-                          <p className="stage2-panel-sub">
-                            Distinct BGP Autonomous Systems hosting evaluated lookalikes.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">ASN &amp; Hosting Footprint</h4>
                       </div>
                       {model.asnBars.length === 0 ? (
                         <p className="stage2-empty-inline">No BGP ASNs resolved in current scope.</p>
@@ -2312,7 +2447,7 @@ export function Stage2AnalyticsView({
                         <div className="stage2-chart-box">
                           <ResponsiveContainer
                             width="100%"
-                            height={Math.max(240, model.asnBars.length * 46)}
+                            height={Math.max(256, model.asnBars.length * 48)}
                           >
                             <BarChart
                               data={model.asnBars}
@@ -2320,7 +2455,7 @@ export function Stage2AnalyticsView({
                               margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
                             >
                               <CartesianGrid
-                                stroke="rgba(148, 163, 184, 0.1)"
+                                stroke="rgba(156, 163, 175, 0.14)"
                                 strokeDasharray="3 3"
                                 horizontal={false}
                               />
@@ -2328,20 +2463,20 @@ export function Stage2AnalyticsView({
                                 type="number"
                                 allowDecimals={false}
                                 tick={{
-                                  fill: '#94A3B8',
-                                  fontSize: 11,
+                                  fill: '#d1d5db',
+                                  fontSize: 13,
                                   fontFamily: 'JetBrains Mono, monospace',
                                 }}
-                                axisLine={{ stroke: '#1e2430' }}
+                                axisLine={{ stroke: '#262e3d' }}
                                 tickLine={false}
                               />
                               <YAxis
                                 type="category"
                                 dataKey="shortLabel"
-                                width={196}
+                                width={216}
                                 tick={{
-                                  fill: '#CBD5E1',
-                                  fontSize: 11,
+                                  fill: '#f3f4f6',
+                                  fontSize: 13,
                                   fontFamily: 'JetBrains Mono, monospace',
                                 }}
                                 axisLine={false}
@@ -2349,15 +2484,21 @@ export function Stage2AnalyticsView({
                               />
                               <Tooltip
                                 content={<AsnTooltip />}
-                                cursor={{ fill: 'rgba(56, 189, 248, 0.06)' }}
+                                cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                               />
                               <Bar
                                 dataKey="hosts"
-                                fill="#0EA5E9"
                                 radius={[0, 3, 3, 0]}
                                 barSize={16}
                                 isAnimationActive={!reducedMotion}
-                              />
+                              >
+                                {model.asnBars.map((entry) => (
+                                  <Cell
+                                    key={entry.asn}
+                                    fill={entry.elevated > 0 ? '#ef4444' : '#f59e0b'}
+                                  />
+                                ))}
+                              </Bar>
                             </BarChart>
                           </ResponsiveContainer>
                         </div>
@@ -2369,20 +2510,15 @@ export function Stage2AnalyticsView({
                   <div className="stage2-charts-two">
                     <section className="stage2-panel" aria-label="Protocol and registration posture">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Protocol &amp; Age Coverage</h4>
-                          <p className="stage2-panel-sub">
-                            Fraction of filtered candidates exhibiting active infrastructure signals.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Protocol &amp; Age Coverage</h4>
                       </div>
                       <div className="stage2-posture-list">
                         {[
-                          { label: 'DNS A / AAAA Resolved', count: model.resolvedCount },
-                          { label: 'Active TLS Leaf Certificate', count: model.tlsCount },
-                          { label: 'MX Mail Routing Active', count: model.mxCount },
-                          { label: 'SPF / DMARC Policy Present', count: model.spfOrDmarcCount },
-                          { label: 'Fresh RDAP Registration (<= 30d)', count: model.freshRegCount },
+                          { label: 'DNS A / AAAA Resolved', count: model.resolvedCount, color: '#22c55e' },
+                          { label: 'Active TLS Leaf Certificate', count: model.tlsCount, color: '#22c55e' },
+                          { label: 'MX Mail Routing Active', count: model.mxCount, color: '#f59e0b' },
+                          { label: 'SPF / DMARC Policy Present', count: model.spfOrDmarcCount, color: '#22c55e' },
+                          { label: 'Fresh RDAP Registration (<= 30d)', count: model.freshRegCount, color: '#ef4444' },
                         ].map((row) => {
                           const total = Math.max(1, model.filteredFindings.length);
                           const pct = Math.round((row.count / total) * 100);
@@ -2390,14 +2526,14 @@ export function Stage2AnalyticsView({
                             <div key={row.label} className="stage2-posture-row">
                               <div className="stage2-posture-head">
                                 <span>{row.label}</span>
-                                <span className="stage2-posture-num">
+                                <span className="stage2-posture-num font-mono-metric">
                                   {row.count}/{model.filteredFindings.length} ({pct}%)
                                 </span>
                               </div>
                               <div className="stage2-posture-track" aria-hidden="true">
                                 <span
                                   className="stage2-posture-fill"
-                                  style={{ width: `${pct}%` }}
+                                  style={{ width: `${pct}%`, background: row.color }}
                                 />
                               </div>
                             </div>
@@ -2406,34 +2542,55 @@ export function Stage2AnalyticsView({
                       </div>
                     </section>
 
-                    <section className="stage2-panel" aria-label="Resolved IPs, TLS issuers and registrars">
+                    <section className="stage2-panel" aria-label="Resolved IPs, ASNs, TLS issuers and registrars">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Resolved Network &amp; CA Inventory</h4>
-                          <p className="stage2-panel-sub">
-                            Distinct IPv4 netblocks, certificate authorities, and RDAP registrars.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Resolved Network &amp; CA Inventory</h4>
                       </div>
                       <div className="stage2-inventory-groups">
                         <div className="stage2-inv-group">
                           <div className="stage2-inv-title">Resolved IPs ({model.uniqueIps.length})</div>
-                          {model.uniqueIps.map((item) => (
-                            <div key={item.ip} className="stage2-inv-row">
-                              <span className="stage2-inv-key">{item.ip}</span>
-                              <span className="stage2-inv-val">
-                                {item.country} · {item.asn} · {item.domains.length}{' '}
-                                {item.domains.length === 1 ? 'domain' : 'domains'}
-                              </span>
-                            </div>
-                          ))}
+                          {model.uniqueIps.map((item) => {
+                            const flag = countryCodeToFlag(item.country);
+                            return (
+                              <div key={item.ip} className="stage2-inv-row">
+                                <span className="stage2-inv-key font-mono-metric">
+                                  <CountryFlagBadge code={item.country} />
+                                  <span>{item.ip}</span>
+                                </span>
+                                <span className="stage2-inv-val font-mono-metric">
+                                  {flag !== '--' ? item.country : '--'} · {item.asn} ·{' '}
+                                  {item.domains.length}{' '}
+                                  {item.domains.length === 1 ? 'domain' : 'domains'}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="stage2-inv-group">
+                          <div className="stage2-inv-title">ASNs ({model.uniqueAsns.length})</div>
+                          {model.uniqueAsns.map((asn) => {
+                            const flag = countryCodeToFlag(asn.country);
+                            return (
+                              <div key={asn.asn} className="stage2-inv-row">
+                                <span className="stage2-inv-key font-mono-metric">
+                                  <CountryFlagBadge code={asn.country} />
+                                  <span>{asn.asn}</span>
+                                </span>
+                                <span className="stage2-inv-val font-mono-metric">
+                                  {flag !== '--' ? `${asn.country} · ` : '-- · '}
+                                  {asn.org} · {asn.domains.length}{' '}
+                                  {asn.domains.length === 1 ? 'host' : 'hosts'}
+                                </span>
+                              </div>
+                            );
+                          })}
                         </div>
                         <div className="stage2-inv-group">
                           <div className="stage2-inv-title">TLS Issuers ({model.uniqueTls.length})</div>
                           {model.uniqueTls.map((tls) => (
                             <div key={tls.issuer} className="stage2-inv-row">
-                              <span className="stage2-inv-key">{tls.issuer}</span>
-                              <span className="stage2-inv-val">
+                              <span className="stage2-inv-key font-mono-metric">{tls.issuer}</span>
+                              <span className="stage2-inv-val font-mono-metric">
                                 {tls.domains.length} {tls.domains.length === 1 ? 'host' : 'hosts'}
                                 {tls.expires ? ` · exp ${tls.expires}` : ''}
                               </span>
@@ -2446,8 +2603,8 @@ export function Stage2AnalyticsView({
                           </div>
                           {model.uniqueRegistrars.map((reg) => (
                             <div key={reg.registrar} className="stage2-inv-row">
-                              <span className="stage2-inv-key">{reg.registrar}</span>
-                              <span className="stage2-inv-val">
+                              <span className="stage2-inv-key font-mono-metric">{reg.registrar}</span>
+                              <span className="stage2-inv-val font-mono-metric">
                                 {reg.domains.length} {reg.domains.length === 1 ? 'domain' : 'domains'}
                               </span>
                             </div>
@@ -2465,41 +2622,32 @@ export function Stage2AnalyticsView({
                   <div className="stage2-kpi-grid" aria-label="Mail Shield posture summary">
                     <div className="stage2-kpi-card">
                       <span className="stage2-kpi-label">MX Routing Active</span>
-                      <div className="stage2-kpi-value">{model.mxCount}</div>
-                      <span className="stage2-kpi-sub">
-                        {model.mxWithoutDmarcCount} active MX without DMARC
-                      </span>
+                      <div className="stage2-kpi-value font-mono-metric">{model.mxCount}</div>
                     </div>
                     <div className="stage2-kpi-card">
                       <span className="stage2-kpi-label">SPF / DMARC Policy</span>
-                      <div className="stage2-kpi-value">{model.spfObservedCount}</div>
-                      <span className="stage2-kpi-sub">
-                        {model.spfObservedCount} SPF · {model.dmarcObservedCount} DMARC observed
-                      </span>
+                      <div className="stage2-kpi-value font-mono-metric">
+                        {model.spfObservedCount}
+                      </div>
                     </div>
                     <div className="stage2-kpi-card">
                       <span className="stage2-kpi-label">Mail Exposure Signals</span>
-                      <div className="stage2-kpi-value">{model.mailSignalHitCount}</div>
-                      <span className="stage2-kpi-sub">
-                        Lookalikes with mail-host or spoofing indicators
-                      </span>
+                      <div
+                        className="stage2-kpi-value font-mono-metric"
+                        data-semantic={model.mailSignalHitCount > 0 ? 'high' : 'low'}
+                      >
+                        {model.mailSignalHitCount}
+                      </div>
                     </div>
                     <div className="stage2-kpi-card">
-                      <span className="stage2-kpi-label">Mail Shield Audit Status</span>
-                      <div className="stage2-kpi-value">
+                      <span className="stage2-kpi-label">Mail Shield Audit Checks</span>
+                      <div className="stage2-kpi-value font-mono-metric">
                         {activeMailAudit
                           ? activeMailAudit.findings.length
                           : auditStatus === 'loading'
                             ? '…'
                             : '0'}
                       </div>
-                      <span className="stage2-kpi-sub">
-                        {activeMailAudit
-                          ? `${activeMailAudit.domain} · ${activeMailAudit.dns_queries_used} DNS (${activeMailAudit.runtime_seconds}s)`
-                          : auditStatus === 'loading'
-                            ? `Checking ${cleanAuditTarget}…`
-                            : 'Run audit via /api/mail-shield/audit'}
-                      </span>
                     </div>
                   </div>
 
@@ -2509,15 +2657,7 @@ export function Stage2AnalyticsView({
                     aria-label="Mail Shield domain audit"
                   >
                     <div className="stage2-panel-head">
-                      <div>
-                        <h4 className="stage2-panel-title">
-                          Mail Shield Domain Audit
-                        </h4>
-                        <p className="stage2-panel-sub">
-                          Queries SPF, DKIM, DMARC, MTA-STS, TLS-RPT, and MX records via{' '}
-                          <code>/api/mail-shield/audit</code>.
-                        </p>
-                      </div>
+                      <h4 className="stage2-panel-title">Mail Shield Domain Audit</h4>
 
                       <div
                         className="stage2-mail-target-switch"
@@ -2621,10 +2761,6 @@ export function Stage2AnalyticsView({
                       <div className="stage2-mail-alert" role="alert">
                         <div className="stage2-mail-alert-copy">
                           <strong>Mail Shield audit unavailable:</strong> {auditError}
-                          <span className="stage2-mail-alert-sub">
-                            Scan-level MX, SPF, DMARC, and mail-risk observations extracted from
-                            domain findings remain displayed below without synthetic data.
-                          </span>
                         </div>
                         <button
                           type="button"
@@ -2642,7 +2778,7 @@ export function Stage2AnalyticsView({
                       <div className="stage2-mail-empty" role="status">
                         <span>
                           Select the root brand or any lookalike candidate and click{' '}
-                          <strong>Run Mail Shield Audit</strong> to retrieve real-time SPF, DKIM, DMARC,
+                          <strong>Run Mail Shield Audit</strong> to inspect SPF, DKIM, DMARC,
                           MTA-STS, TLS-RPT, and MX verification records.
                         </span>
                       </div>
@@ -2651,12 +2787,12 @@ export function Stage2AnalyticsView({
                     {/* Populated Backend MailAudit Findings */}
                     {activeMailAudit && auditStatus !== 'loading' && (
                       <div className="stage2-mail-audit-results">
-                        <div className="stage2-mail-audit-meta">
+                        <div className="stage2-mail-audit-meta font-mono-metric">
                           <span>
                             Target: <strong>{activeMailAudit.domain}</strong>
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>{activeMailAudit.findings.length} protocol checks</span>
+                          <span>{activeMailAudit.findings.length} checks</span>
                           <span aria-hidden="true">·</span>
                           <span>{activeMailAudit.dns_queries_used} DNS queries</span>
                           <span aria-hidden="true">·</span>
@@ -2670,16 +2806,10 @@ export function Stage2AnalyticsView({
                               className="stage2-mail-check-card"
                             >
                               <div className="stage2-mail-check-head">
-                                <div className="stage2-mail-check-title-wrap">
-                                  <h5 className="stage2-mail-check-title">
-                                    {MAIL_CHECK_NAMES[finding.check_type]}
-                                    {finding.selector ? ` · ${finding.selector}` : ''}
-                                  </h5>
-                                  <span className="stage2-mail-check-meta">
-                                    {finding.configuration_status} · {finding.severity} severity ·{' '}
-                                    {finding.confidence} confidence
-                                  </span>
-                                </div>
+                                <h5 className="stage2-mail-check-title">
+                                  {MAIL_CHECK_NAMES[finding.check_type]}
+                                  {finding.selector ? ` · ${finding.selector}` : ''}
+                                </h5>
                                 <span
                                   className="stage2-mail-status"
                                   data-status={finding.status}
@@ -2698,9 +2828,9 @@ export function Stage2AnalyticsView({
                                   <summary>
                                     DNS Query Evidence ({finding.evidence.length})
                                   </summary>
-                                  <ul className="stage2-mail-evidence-list">
+                                  <div className="stage2-mail-ev-rows">
                                     {finding.evidence.map((ev, evIdx) => (
-                                      <li key={`${ev.query_name}-${evIdx}`}>
+                                      <div key={`${ev.query_name}-${evIdx}`} className="stage2-mail-ev-row">
                                         <div className="stage2-mail-ev-head">
                                           <code>{ev.query_name}</code>
                                           <span>
@@ -2708,17 +2838,14 @@ export function Stage2AnalyticsView({
                                             {ev.lookup_status.replaceAll('_', ' ')}
                                           </span>
                                         </div>
-                                        {ev.detail && (
-                                          <p className="stage2-mail-ev-detail">{ev.detail}</p>
-                                        )}
-                                        {ev.records.map((rec, rIdx) => (
-                                          <pre key={rIdx} className="stage2-mail-ev-pre">
-                                            {rec}
+                                        {ev.records.length > 0 && (
+                                          <pre className="stage2-mail-ev-pre">
+                                            {ev.records.join('\n')}
                                           </pre>
-                                        ))}
-                                      </li>
+                                        )}
+                                      </div>
                                     ))}
-                                  </ul>
+                                  </div>
                                 </details>
                               )}
                             </article>
@@ -2728,11 +2855,13 @@ export function Stage2AnalyticsView({
                         {activeMailAudit.limitations.length > 0 && (
                           <div className="stage2-mail-limitations">
                             <div className="stage2-proof-col-title">Audit Limitations</div>
-                            <ul>
+                            <div className="stage2-mail-lim-rows">
                               {activeMailAudit.limitations.map((item) => (
-                                <li key={item}>{item}</li>
+                                <div key={item} className="stage2-mail-lim-row">
+                                  {item}
+                                </div>
                               ))}
-                            </ul>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -2746,44 +2875,39 @@ export function Stage2AnalyticsView({
                       aria-label="Lookalike mail exposure distribution"
                     >
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">
-                            Lookalike Mail &amp; Spoofing Exposure
-                          </h4>
-                          <p className="stage2-panel-sub">
-                            Grounded strictly in observed MX, SPF, DMARC, and mail-risk signals.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">
+                          Lookalike Mail &amp; Spoofing Exposure
+                        </h4>
                       </div>
                       <div className="stage2-chart-box">
-                        <ResponsiveContainer width="100%" height={268}>
+                        <ResponsiveContainer width="100%" height={272}>
                           <BarChart
                             data={model.mailExposureBars}
-                            margin={{ top: 18, right: 18, left: 6, bottom: 26 }}
+                            margin={{ top: 18, right: 18, left: 8, bottom: 26 }}
                           >
                             <CartesianGrid
-                              stroke="rgba(148, 163, 184, 0.1)"
+                              stroke="rgba(156, 163, 175, 0.14)"
                               strokeDasharray="3 3"
                               vertical={false}
                             />
                             <XAxis
                               dataKey="label"
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 10.5,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
-                              axisLine={{ stroke: '#1e2430' }}
+                              axisLine={{ stroke: '#262e3d' }}
                               tickLine={false}
                               interval={0}
-                              tickMargin={8}
+                              tickMargin={10}
                             />
                             <YAxis
                               allowDecimals={false}
-                              width={36}
+                              width={40}
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 11,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
                               axisLine={false}
@@ -2791,15 +2915,18 @@ export function Stage2AnalyticsView({
                             />
                             <Tooltip
                               content={<CountBarTooltip />}
-                              cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }}
+                              cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                             />
                             <Bar
                               dataKey="count"
-                              fill="#38BDF8"
                               radius={[3, 3, 0, 0]}
                               maxBarSize={36}
                               isAnimationActive={!reducedMotion}
-                            />
+                            >
+                              {model.mailExposureBars.map((entry) => (
+                                <Cell key={entry.label} fill={entry.color} />
+                              ))}
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -2810,13 +2937,7 @@ export function Stage2AnalyticsView({
                       aria-label="Evaluated lookalikes mail posture ledger"
                     >
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Lookalike Mail Posture Ledger</h4>
-                          <p className="stage2-panel-sub">
-                            Click <strong>Audit</strong> on any lookalike domain to run live Mail
-                            Shield checks.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Lookalike Mail Posture Ledger</h4>
                       </div>
 
                       {model.mailPostureRows.length === 0 ? (
@@ -2825,7 +2946,7 @@ export function Stage2AnalyticsView({
                         </p>
                       ) : (
                         <div className="stage2-table-wrap">
-                          <table className="stage2-table">
+                          <table className="stage2-table font-mono-metric">
                             <thead>
                               <tr>
                                 <th>Lookalike Domain</th>
@@ -2852,7 +2973,10 @@ export function Stage2AnalyticsView({
                                     onClick={() => onSelectDomain(row.domain)}
                                   >
                                     <td className="stage2-td-mono">
-                                      <Stage2DiffDomain brand={brand} domain={row.domain} />
+                                      <div className="stage2-domain-cell">
+                                        <CountryFlagBadge code={row.country} />
+                                        <Stage2DiffDomain brand={brand} domain={row.domain} />
+                                      </div>
                                     </td>
                                     <td className="stage2-td-mono">
                                       {!row.hasFacts
@@ -2873,7 +2997,14 @@ export function Stage2AnalyticsView({
                                         ? truncateLabel(row.dmarc, 20)
                                         : 'Not observed'}
                                     </td>
-                                    <td className="stage2-td-mono">{row.postureLabel}</td>
+                                    <td>
+                                      <span
+                                        className="stage2-tier-label"
+                                        data-semantic={row.postureSemantic}
+                                      >
+                                        {row.postureLabel}
+                                      </span>
+                                    </td>
                                     <td>
                                       <button
                                         type="button"
@@ -2905,12 +3036,7 @@ export function Stage2AnalyticsView({
                   <div className="stage2-charts-two">
                     <section className="stage2-panel" aria-label="Signal weight contributions">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Cumulative Signal Weights</h4>
-                          <p className="stage2-panel-sub">
-                            Top contributing indicators summed by point weight across filtered domains.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Cumulative Signal Weights</h4>
                       </div>
                       {model.signalBars.length === 0 ? (
                         <p className="stage2-empty-inline">No weighted signals in current scope.</p>
@@ -2918,7 +3044,7 @@ export function Stage2AnalyticsView({
                         <div className="stage2-chart-box">
                           <ResponsiveContainer
                             width="100%"
-                            height={Math.max(244, model.signalBars.length * 36)}
+                            height={Math.max(256, model.signalBars.length * 38)}
                           >
                             <BarChart
                               data={model.signalBars}
@@ -2926,27 +3052,27 @@ export function Stage2AnalyticsView({
                               margin={{ top: 8, right: 20, left: 10, bottom: 8 }}
                             >
                               <CartesianGrid
-                                stroke="rgba(148, 163, 184, 0.1)"
+                                stroke="rgba(156, 163, 175, 0.14)"
                                 strokeDasharray="3 3"
                                 horizontal={false}
                               />
                               <XAxis
                                 type="number"
                                 tick={{
-                                  fill: '#94A3B8',
-                                  fontSize: 11,
+                                  fill: '#d1d5db',
+                                  fontSize: 13,
                                   fontFamily: 'JetBrains Mono, monospace',
                                 }}
-                                axisLine={{ stroke: '#1e2430' }}
+                                axisLine={{ stroke: '#262e3d' }}
                                 tickLine={false}
                               />
                               <YAxis
                                 type="category"
                                 dataKey="shortLabel"
-                                width={196}
+                                width={206}
                                 tick={{
-                                  fill: '#CBD5E1',
-                                  fontSize: 11,
+                                  fill: '#f3f4f6',
+                                  fontSize: 13,
                                   fontFamily: 'JetBrains Mono, monospace',
                                 }}
                                 axisLine={false}
@@ -2954,15 +3080,27 @@ export function Stage2AnalyticsView({
                               />
                               <Tooltip
                                 content={<SignalTooltip />}
-                                cursor={{ fill: 'rgba(56, 189, 248, 0.06)' }}
+                                cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                               />
                               <Bar
                                 dataKey="totalPoints"
-                                fill="#38BDF8"
                                 radius={[0, 3, 3, 0]}
                                 barSize={15}
                                 isAnimationActive={!reducedMotion}
-                              />
+                              >
+                                {model.signalBars.map((entry) => (
+                                  <Cell
+                                    key={`${entry.key}-${entry.provenance}`}
+                                    fill={
+                                      entry.totalPoints >= 45
+                                        ? '#ef4444'
+                                        : entry.totalPoints >= 20
+                                          ? '#f59e0b'
+                                          : '#22c55e'
+                                    }
+                                  />
+                                ))}
+                              </Bar>
                             </BarChart>
                           </ResponsiveContainer>
                         </div>
@@ -2971,12 +3109,7 @@ export function Stage2AnalyticsView({
 
                     <section className="stage2-panel" aria-label="Signal provenance summary">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Evidence Provenance Mix</h4>
-                          <p className="stage2-panel-sub">
-                            Total weighted score contribution grouped by telemetry source layer.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Evidence Provenance Mix</h4>
                       </div>
                       <div className="stage2-prov-grid">
                         {model.provenanceSummary.map((item) => {
@@ -2993,7 +3126,7 @@ export function Stage2AnalyticsView({
                               <div className="stage2-posture-track" aria-hidden="true">
                                 <span
                                   className="stage2-posture-fill"
-                                  style={{ width: `${pct}%` }}
+                                  style={{ width: `${pct}%`, background: '#f59e0b' }}
                                 />
                               </div>
                               <div className="stage2-prov-hits">
@@ -3025,6 +3158,7 @@ export function Stage2AnalyticsView({
                         {model.filteredFindings.map((f) => {
                           const isCurrent = f.domain === model.activeFinding?.domain;
                           const pTier = primaryTier(f);
+                          const semantic = getSemanticLevel(pTier);
                           return (
                             <button
                               key={f.domain}
@@ -3034,10 +3168,15 @@ export function Stage2AnalyticsView({
                               className={`stage2-proof-item${isCurrent ? ' is-active' : ''}`}
                               onClick={() => onSelectDomain(f.domain)}
                             >
-                              <span className="stage2-proof-item-domain">
+                              <span className="stage2-proof-item-domain font-mono-metric">
+                                <CountryFlagBadge code={f.facts?.country} />
                                 <Stage2DiffDomain brand={brand} domain={f.domain} />
                               </span>
-                              <span className="stage2-proof-item-score" data-tier={pTier}>
+                              <span
+                                className="stage2-proof-item-score font-mono-metric"
+                                data-tier={pTier}
+                                data-semantic={semantic}
+                              >
                                 {f.score}
                               </span>
                             </button>
@@ -3050,27 +3189,28 @@ export function Stage2AnalyticsView({
                           <div>
                             <div className="stage2-proof-kicker">
                               <ShieldAlert size={13} aria-hidden="true" />
-                              <span>
-                                {formatPrimaryTier(model.activeFinding)} ·{' '}
-                                {formatStatusLabel(model.activeFinding.status)}
+                              <span
+                                className="stage2-tier-label"
+                                data-tier={primaryTier(model.activeFinding)}
+                                data-semantic={getSemanticLevel(primaryTier(model.activeFinding))}
+                              >
+                                {formatPrimaryTier(model.activeFinding)}
                               </span>
+                              <span>{formatStatusLabel(model.activeFinding.status)}</span>
                             </div>
-                            <h4 className="stage2-proof-domain">
+                            <h4 className="stage2-proof-domain font-mono-metric">
+                              <CountryFlagBadge code={model.activeFinding.facts?.country} />
                               <Stage2DiffDomain
                                 brand={brand}
                                 domain={model.activeFinding.domain}
                               />
                             </h4>
-                            <p className="stage2-proof-meta">
-                              Vector: {model.activeFinding.mutation_type} · Lexical Similarity:{' '}
-                              {model.activeFinding.similarity_pct}% · Technique:{' '}
-                              {model.activeFinding.candidate.technique}
-                            </p>
                           </div>
                           <div className="stage2-proof-score-box">
                             <span
-                              className="stage2-proof-score-num"
+                              className="stage2-proof-score-num font-mono-metric"
                               data-tier={primaryTier(model.activeFinding)}
+                              data-semantic={getSemanticLevel(primaryTier(model.activeFinding))}
                             >
                               {model.activeFinding.score}
                             </span>
@@ -3102,30 +3242,32 @@ export function Stage2AnalyticsView({
                                 No weighted risk signals attributed to this candidate.
                               </p>
                             ) : (
-                              <ul className="stage2-signal-list">
+                              <div className="stage2-signal-rows">
                                 {model.activeFinding.signals.map((sig) => (
-                                  <li
+                                  <div
                                     key={`${sig.key}-${sig.label}`}
-                                    className="stage2-signal-card"
+                                    className="stage2-signal-row"
                                   >
-                                    <div className="stage2-signal-top">
-                                      <span className="stage2-signal-label">
-                                        {sig.label || sig.key}
-                                      </span>
-                                      <span
-                                        className="stage2-signal-pts"
-                                        data-tier={primaryTier(model.activeFinding!)}
-                                      >
-                                        +{sig.points}
-                                      </span>
-                                    </div>
-                                    <div className="stage2-signal-ev">
-                                      <span>{(sig.provenance || 'observed').toUpperCase()}</span>
-                                      {sig.evidence ? <span> · Proof: {sig.evidence}</span> : null}
-                                    </div>
-                                  </li>
+                                    <span className="stage2-signal-label">
+                                      {sig.label || sig.key}
+                                    </span>
+                                    <span className="stage2-signal-ev">
+                                      {sig.evidence
+                                        ? `${(sig.provenance || 'observed').toUpperCase()} · ${sig.evidence}`
+                                        : (sig.provenance || 'observed').toUpperCase()}
+                                    </span>
+                                    <span
+                                      className="stage2-signal-pts"
+                                      data-tier={primaryTier(model.activeFinding!)}
+                                      data-semantic={getSemanticLevel(
+                                        primaryTier(model.activeFinding!)
+                                      )}
+                                    >
+                                      +{sig.points}
+                                    </span>
+                                  </div>
                                 ))}
-                              </ul>
+                              </div>
                             )}
 
                             {model.activeFinding.business_impact?.summary && (
@@ -3142,12 +3284,31 @@ export function Stage2AnalyticsView({
                             {model.activeFinding.facts ? (
                               <dl className="stage2-facts-dl">
                                 <div className="stage2-fact-row">
+                                  <dt>Vector / Sim</dt>
+                                  <dd className="font-mono-metric">
+                                    {model.activeFinding.mutation_type} ·{' '}
+                                    {model.activeFinding.similarity_pct}% ·{' '}
+                                    {model.activeFinding.candidate.technique}
+                                  </dd>
+                                </div>
+                                <div className="stage2-fact-row">
                                   <dt>Primary IP</dt>
-                                  <dd>{getPrimaryIp(model.activeFinding)}</dd>
+                                  <dd className="font-mono-metric">
+                                    {hasActiveIp(getPrimaryIp(model.activeFinding)) ? (
+                                      <span className="stage2-ip-cell">
+                                        <CountryFlagBadge
+                                          code={model.activeFinding.facts.country}
+                                        />
+                                        <span>{getPrimaryIp(model.activeFinding)}</span>
+                                      </span>
+                                    ) : (
+                                      'NXDOMAIN'
+                                    )}
+                                  </dd>
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>ASN / Network</dt>
-                                  <dd>
+                                  <dd className="font-mono-metric">
                                     {[
                                       model.activeFinding.facts.asn,
                                       model.activeFinding.facts.asn_org,
@@ -3158,18 +3319,25 @@ export function Stage2AnalyticsView({
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>Jurisdiction</dt>
-                                  <dd>
-                                    {[
-                                      model.activeFinding.facts.country,
-                                      model.activeFinding.facts.region,
-                                    ]
-                                      .filter(Boolean)
-                                      .join(' · ') || 'Unmapped'}
+                                  <dd className="font-mono-metric">
+                                    <span className="stage2-ip-cell">
+                                      <CountryFlagBadge
+                                        code={model.activeFinding.facts.country}
+                                      />
+                                      <span>
+                                        {[
+                                          model.activeFinding.facts.country,
+                                          model.activeFinding.facts.region,
+                                        ]
+                                          .filter(Boolean)
+                                          .join(' · ') || '--'}
+                                      </span>
+                                    </span>
                                   </dd>
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>RDAP Age / Reg</dt>
-                                  <dd>
+                                  <dd className="font-mono-metric">
                                     {model.activeFinding.facts.created_days_ago != null
                                       ? `${model.activeFinding.facts.created_days_ago}d`
                                       : 'Age unverified'}{' '}
@@ -3178,7 +3346,7 @@ export function Stage2AnalyticsView({
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>TLS Certificate</dt>
-                                  <dd>
+                                  <dd className="font-mono-metric">
                                     {model.activeFinding.facts.tls_issuer || 'No TLS observed'}
                                     {model.activeFinding.facts.tls_not_after
                                       ? ` (exp ${model.activeFinding.facts.tls_not_after.slice(0, 10)})`
@@ -3187,13 +3355,13 @@ export function Stage2AnalyticsView({
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>TLS Fingerprint</dt>
-                                  <dd>
+                                  <dd className="font-mono-metric">
                                     {model.activeFinding.facts.tls_fingerprint || 'Not recorded'}
                                   </dd>
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>Mail / MX &amp; SPF</dt>
-                                  <dd>
+                                  <dd className="font-mono-metric">
                                     {model.activeFinding.facts.mx_records.length > 0
                                       ? model.activeFinding.facts.mx_records.join(', ')
                                       : 'No MX records'}
@@ -3204,7 +3372,7 @@ export function Stage2AnalyticsView({
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>Nameservers</dt>
-                                  <dd>
+                                  <dd className="font-mono-metric">
                                     {model.activeFinding.facts.ns_records.length > 0
                                       ? model.activeFinding.facts.ns_records.join(', ')
                                       : 'None observed'}
@@ -3212,43 +3380,42 @@ export function Stage2AnalyticsView({
                                 </div>
                                 <div className="stage2-fact-row">
                                   <dt>Abuse / Source</dt>
-                                  <dd>
+                                  <dd className="font-mono-metric">
                                     {model.activeFinding.facts.abuse_contact || 'N/A'} ·{' '}
                                     {model.activeFinding.facts.source} (
                                     {model.activeFinding.facts.dns_status})
                                   </dd>
                                 </div>
+                                {model.activeFinding.confidence_score != null && (
+                                  <div className="stage2-fact-row">
+                                    <dt>Confidence</dt>
+                                    <dd className="font-mono-metric">
+                                      {model.activeFinding.confidence_score}/100 (
+                                      {model.activeFinding.confidence_level || 'N/A'})
+                                    </dd>
+                                  </div>
+                                )}
+                                {model.activeFinding.confidence_factors.length > 0 && (
+                                  <div className="stage2-fact-row">
+                                    <dt>Factors</dt>
+                                    <dd className="font-mono-metric">
+                                      {model.activeFinding.confidence_factors.join('; ')}
+                                    </dd>
+                                  </div>
+                                )}
+                                {model.activeFinding.confidence_missing.length > 0 && (
+                                  <div className="stage2-fact-row">
+                                    <dt>Gaps</dt>
+                                    <dd className="font-mono-metric">
+                                      {model.activeFinding.confidence_missing.join('; ')}
+                                    </dd>
+                                  </div>
+                                )}
                               </dl>
                             ) : (
                               <p className="stage2-empty-inline">
                                 NXDOMAIN / unresolved — no DNS, ASN, RDAP, or TLS records active.
                               </p>
-                            )}
-
-                            {(model.activeFinding.confidence_score != null ||
-                              model.activeFinding.confidence_factors.length > 0 ||
-                              model.activeFinding.confidence_missing.length > 0) && (
-                              <div className="stage2-assessment-note">
-                                {model.activeFinding.confidence_score != null && (
-                                  <div>
-                                    <strong>Confidence:</strong>{' '}
-                                    {model.activeFinding.confidence_score}/100 (
-                                    {model.activeFinding.confidence_level || 'N/A'})
-                                  </div>
-                                )}
-                                {model.activeFinding.confidence_factors.length > 0 && (
-                                  <div>
-                                    <strong>Factors:</strong>{' '}
-                                    {model.activeFinding.confidence_factors.join('; ')}
-                                  </div>
-                                )}
-                                {model.activeFinding.confidence_missing.length > 0 && (
-                                  <div>
-                                    <strong>Gaps:</strong>{' '}
-                                    {model.activeFinding.confidence_missing.join('; ')}
-                                  </div>
-                                )}
-                              </div>
                             )}
                           </div>
                         </div>
@@ -3256,15 +3423,8 @@ export function Stage2AnalyticsView({
                         {/* Mail Shield Summary Band Inside Proof Inspector */}
                         <div className="stage2-proof-mail-card">
                           <div className="stage2-proof-mail-head">
-                            <div>
-                              <div className="stage2-proof-col-title">
-                                Mail Shield &amp; Email Impersonation Exposure
-                              </div>
-                              <div className="stage2-proof-mail-sub">
-                                {activeProofMailAudit
-                                  ? `Live Mail Shield audit recorded for ${activeProofMailAudit.domain} (${activeProofMailAudit.findings.length} checks)`
-                                  : `Scan-level MX, SPF, DMARC & mail-signal posture for ${model.activeFinding.domain}`}
-                              </div>
+                            <div className="stage2-proof-col-title">
+                              Mail Shield &amp; Email Impersonation Exposure
                             </div>
                             <button
                               type="button"
@@ -3345,42 +3505,37 @@ export function Stage2AnalyticsView({
                   <div className="stage2-charts-two">
                     <section className="stage2-panel" aria-label="Evidence completeness chart">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Evidence Artifact Coverage</h4>
-                          <p className="stage2-panel-sub">
-                            Record counts included in the exported dossier for {brand}.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Evidence Artifact Coverage</h4>
                       </div>
                       <div className="stage2-chart-box">
-                        <ResponsiveContainer width="100%" height={248}>
+                        <ResponsiveContainer width="100%" height={264}>
                           <BarChart
                             data={model.completenessBars}
-                            margin={{ top: 16, right: 16, left: 6, bottom: 24 }}
+                            margin={{ top: 18, right: 16, left: 8, bottom: 24 }}
                           >
                             <CartesianGrid
-                              stroke="rgba(148, 163, 184, 0.1)"
+                              stroke="rgba(156, 163, 175, 0.14)"
                               strokeDasharray="3 3"
                               vertical={false}
                             />
                             <XAxis
                               dataKey="label"
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 10.5,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
-                              axisLine={{ stroke: '#1e2430' }}
+                              axisLine={{ stroke: '#262e3d' }}
                               tickLine={false}
                               interval={0}
-                              tickMargin={8}
+                              tickMargin={10}
                             />
                             <YAxis
                               allowDecimals={false}
-                              width={36}
+                              width={40}
                               tick={{
-                                fill: '#94A3B8',
-                                fontSize: 11,
+                                fill: '#d1d5db',
+                                fontSize: 13,
                                 fontFamily: 'JetBrains Mono, monospace',
                               }}
                               axisLine={false}
@@ -3388,15 +3543,18 @@ export function Stage2AnalyticsView({
                             />
                             <Tooltip
                               content={<CountBarTooltip />}
-                              cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }}
+                              cursor={{ fill: 'rgba(245, 158, 11, 0.08)' }}
                             />
                             <Bar
                               dataKey="count"
-                              fill="#38BDF8"
                               radius={[3, 3, 0, 0]}
                               maxBarSize={36}
                               isAnimationActive={!reducedMotion}
-                            />
+                            >
+                              {model.completenessBars.map((entry) => (
+                                <Cell key={entry.label} fill={entry.color} />
+                              ))}
+                            </Bar>
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -3404,23 +3562,12 @@ export function Stage2AnalyticsView({
 
                     <section className="stage2-panel" aria-label="Export actions matrix">
                       <div className="stage2-panel-head">
-                        <div>
-                          <h4 className="stage2-panel-title">Portable Export Package</h4>
-                          <p className="stage2-panel-sub">
-                            Download structured CSV, JSON, or TXT dossiers including Mail Shield
-                            audit records when executed.
-                          </p>
-                        </div>
+                        <h4 className="stage2-panel-title">Portable Export Package</h4>
                       </div>
 
                       <div className="stage2-export-matrix">
                         <div className="stage2-export-card">
                           <div className="stage2-export-card-title">Complete Scan Report</div>
-                          <p className="stage2-export-card-desc">
-                            All {model.allFindings.length} evaluated domains, {results.geo.length}{' '}
-                            regions, {Object.keys(auditsByDomain).length} live Mail Shield audit(s),
-                            and weighted signals.
-                          </p>
                           <div className="stage2-export-btn-row">
                             <button
                               type="button"
@@ -3462,9 +3609,6 @@ export function Stage2AnalyticsView({
                             <div className="stage2-export-card-title">
                               Filtered Subset ({model.filteredFindings.length} domains)
                             </div>
-                            <p className="stage2-export-card-desc">
-                              Scoped strictly to search query &ldquo;{searchQuery.trim()}&rdquo;.
-                            </p>
                             <div className="stage2-export-btn-row">
                               <button
                                 type="button"
@@ -3497,13 +3641,7 @@ export function Stage2AnalyticsView({
                   {/* Live Dossier Preview */}
                   <section className="stage2-panel" aria-label="Dossier payload preview">
                     <div className="stage2-panel-head">
-                      <div>
-                        <h4 className="stage2-panel-title">Live Dossier Payload Preview</h4>
-                        <p className="stage2-panel-sub">
-                          Exact plain-text or JSON representation generated from the scan and Mail
-                          Shield dataset.
-                        </p>
-                      </div>
+                      <h4 className="stage2-panel-title">Live Dossier Payload Preview</h4>
                       <div className="stage2-preview-toggle" role="group" aria-label="Preview format">
                         <button
                           type="button"
@@ -3521,7 +3659,7 @@ export function Stage2AnalyticsView({
                         </button>
                       </div>
                     </div>
-                    <pre className="stage2-dossier-pre">
+                    <pre className="stage2-dossier-pre font-mono-metric">
                       {previewFormat === 'txt' ? dossierTxtPreview : dossierJsonPreview}
                     </pre>
                   </section>
@@ -3531,7 +3669,8 @@ export function Stage2AnalyticsView({
           )}
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
 

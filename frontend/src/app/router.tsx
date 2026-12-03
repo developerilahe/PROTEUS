@@ -43,6 +43,7 @@ export type RouteMatch =
   | { name: 'monitoring' }
   | { name: 'cases' }
   | { name: 'settings' }
+  | { name: 'experimental-discovery' }
   | { name: 'not-found'; path: string };
 
 export const ROUTE_TITLES: Record<RouteMatch['name'], string> = {
@@ -60,6 +61,7 @@ export const ROUTE_TITLES: Record<RouteMatch['name'], string> = {
   monitoring: 'Monitoring - PROTEUS',
   cases: 'Case workspace - PROTEUS',
   settings: 'Settings - PROTEUS',
+  'experimental-discovery': 'Experimental discovery - PROTEUS',
   'not-found': 'Page not found - PROTEUS',
 };
 
@@ -106,6 +108,7 @@ export function matchRoute(pathname: string): RouteMatch {
   if (path === '/monitoring') return { name: 'monitoring' };
   if (path === '/cases') return { name: 'cases' };
   if (path === '/settings') return { name: 'settings' };
+  if (path === '/experimental-discovery') return { name: 'experimental-discovery' };
 
   const scan = /^\/scan\/([^/]+)$/.exec(path);
   if (scan) {

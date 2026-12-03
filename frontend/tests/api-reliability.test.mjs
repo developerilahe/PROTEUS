@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { apiFetch, isCrossOriginUrl, resolveApiUrl } from '../src/api/client.ts';
 import {
   AuthApiError,
   acceptInvitation,
@@ -368,4 +369,50 @@ test('finding normalization and presentation handle unresolved and drift states 
   assert.equal(formatRiskLevel(drift.score, drift.status), 'Critical');
   assert.match(getPlainTakeaway(drift), /observed change/);
   assert.match(getRecommendedStep(drift), /takedown notice/i);
+});
+
+test('apiFetch keeps relative /api paths in dev/same-origin and omits credentials/custom headers on cross-origin Railway URLs', async () => {
+  const originalWindow = globalThis.window;
+  const mock = withMockBrowser({
+    cookie: '',
+    handler: async () => jsonResponse({ ok: true }, 200),
+  });
+
+  try {
+    globalThis.window = { location: { origin: 'https://ais-dev-example.run.app' } };
+    assert.equal(resolveApiUrl('/api/scan'), '/api/scan');
+    assert.equal(resolveApiUrl('/assets/logo.png'), '/assets/logo.png');
+    assert.equal(isCrossOriginUrl('/api/scan'), false);
+    assert.equal(isCrossOriginUrl('https://proteus.up.railway.app/api/ai/assistant'), true);
+
+    const devRes = await apiFetch('/api/ai/assistant', {
+      method: 'POST',
+      body: JSON.stringify({ message: 'status' }),
+    });
+    assert.equal(devRes.status, 200);
+    assert.equal(mock.calls[0].url, '/api/ai/assistant');
+    assert.equal(mock.calls[0].headers['content-type'], 'application/json');
+    assert.equal(mock.calls[0].headers['x-csrf-token'], undefined);
+    assert.equal(mock.calls[0].credentials, 'include');
+
+    const prodRes = await apiFetch('https://proteus.up.railway.app/api/ai/assistant', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': 'stale-token',
+        'X-Organization-Id': 'org-1',
+      },
+      body: JSON.stringify({ message: 'status' }),
+    });
+    assert.equal(prodRes.status, 200);
+    assert.equal(mock.calls[1].url, 'https://proteus.up.railway.app/api/ai/assistant');
+    assert.equal(mock.calls[1].headers['content-type'], 'application/json');
+    assert.equal(mock.calls[1].headers['x-csrf-token'], undefined);
+    assert.equal(mock.calls[1].headers['x-organization-id'], undefined);
+    assert.equal(mock.calls[1].credentials, 'omit');
+  } finally {
+    globalThis.window = originalWindow;
+    mock.restore();
+  }
 });

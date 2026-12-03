@@ -1,11 +1,7 @@
-﻿"""Authenticated AI request context; close auth transaction before provider I/O."""
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-import uuid
+"""Authenticated AI request context; close auth transaction before provider I/O."""
 from fastapi import Depends, HTTPException, Request
 
 from auth.deps import require_csrf, require_trusted_origin
-from core.ai_provider import ProviderUsage
 from core.org_ai import OrgAiDenied, OrgAiResolver
 from persistence.org_ai_store import OrgAiStore
 from persistence.ai_usage import DATABASE_ERRORS, UsageLedger, validate_idempotency_key
@@ -13,41 +9,7 @@ from persistence.deps import get_header_tenant_context
 from tenancy.context import TenantContext
 
 
-@dataclass
-class _LocalAttempt:
-    id: uuid.UUID = field(default_factory=uuid.uuid4)
-    number: int = 1
-    started_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    price: object | None = None
-    status: str = "started"
-    failure_category: str | None = None
-    usage: ProviderUsage = field(default_factory=ProviderUsage)
-    completed_at: datetime | None = None
-
-
-class _LocalNoDbLedger:
-    local_no_db = True
-    request_id = "local-dev-request"
-    organization_id = "local-dev"
-    user_id = "local-user"
-    org_ai_required = False
-    ai_selection = None
-    tenant = None
-
-    async def admit(self) -> None:
-        return None
-
-    async def start_attempt(self, provider: str, model: str) -> _LocalAttempt:
-        return _LocalAttempt()
-
-    async def pre_provider(self, outcome: str) -> None:
-        return None
-
-    async def finalize(self, succeeded: bool, failure_category: str | None = None) -> None:
-        return None
-
-
-async def _get_db_ai_ledger(
+async def get_ai_ledger(
     request: Request,
     tenant: TenantContext = Depends(get_header_tenant_context),
     _csrf: None = Depends(require_csrf),
@@ -65,6 +27,8 @@ async def _get_db_ai_ledger(
         "explain_domain" if request.url.path.endswith("/explain-domain") else "assistant",
         idempotency_key_hash=idempotency_key_hash,
     )
+    # Carry the already-authorized tenant context so provenance lookups reuse the
+    # same auth/RLS path instead of introducing a second, eager DB dependency.
     ledger.tenant = tenant
     try:
         await tenant.db.commit()
@@ -80,10 +44,3 @@ async def _get_db_ai_ledger(
     except DATABASE_ERRORS:
         raise HTTPException(503, "Organization AI configuration unavailable") from None
     return ledger
-
-
-async def get_ai_ledger(request: Request):
-    db = getattr(request.app.state, "db", None)
-    if db is None or getattr(db, "engine", None) is None:
-        return _LocalNoDbLedger()
-    return await _get_db_ai_ledger(request)

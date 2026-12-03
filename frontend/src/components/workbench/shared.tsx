@@ -107,3 +107,36 @@ export function DomainWithConfusables({ domain }: { domain: string }) {
     </>
   );
 }
+
+export function countryCodeToFlag(code?: string | null): string {
+  const clean = (code ?? '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(clean)) return '--';
+  if (/^(XX|ZZ|AA|Q.|X.)$/.test(clean)) return '--';
+  const c0 = clean.charCodeAt(0) - 65;
+  const c1 = clean.charCodeAt(1) - 65;
+  return String.fromCodePoint(0x1f1e6 + c0, 0x1f1e6 + c1);
+}
+
+export function CountryFlagBadge({
+  code,
+  showCode = false,
+}: {
+  code?: string | null;
+  showCode?: boolean;
+}) {
+  const clean = (code ?? '').trim().toUpperCase();
+  const flag = countryCodeToFlag(clean);
+  if (flag === '--') {
+    return (
+      <span className="proteus-flag-chip is-unknown" title="Country unknown">
+        --
+      </span>
+    );
+  }
+  return (
+    <span className="proteus-flag-chip" title={clean}>
+      <span aria-hidden="true">{flag}</span>
+      {showCode ? <span className="proteus-flag-code">{clean}</span> : null}
+    </span>
+  );
+}

@@ -204,8 +204,9 @@ function detectSoftwareWebGL(): boolean {
 }
 
 function beaconColorHex(geo: GeoPointDto): number {
-  if (geo.threats > 1) return 0xf87171;
-  return 0x38bdf8;
+  if (geo.threats > 3) return 0xef4444;
+  if (geo.threats > 0) return 0xf59e0b;
+  return 0x22c55e;
 }
 
 function pseudoNoise(x: number, y: number): number {

@@ -2097,13 +2097,13 @@
 }
 
 #proteus-workbench .hud-risk-score[data-tier='CRITICAL'],
-#demo-workbench-shell .hud-risk-score[data-tier='CRITICAL'] { color: #f87171; }
+#demo-workbench-shell .hud-risk-score[data-tier='CRITICAL'],
 #proteus-workbench .hud-risk-score[data-tier='HIGH'],
-#demo-workbench-shell .hud-risk-score[data-tier='HIGH'] { color: #fb923c; }
+#demo-workbench-shell .hud-risk-score[data-tier='HIGH'] { color: #fca5a5; }
 #proteus-workbench .hud-risk-score[data-tier='WATCH'],
-#demo-workbench-shell .hud-risk-score[data-tier='WATCH'] { color: #7dd3fc; }
+#demo-workbench-shell .hud-risk-score[data-tier='WATCH'] { color: #fcd34d; }
 #proteus-workbench .hud-risk-score[data-tier='LOW'],
-#demo-workbench-shell .hud-risk-score[data-tier='LOW'] { color: #34d399; }
+#demo-workbench-shell .hud-risk-score[data-tier='LOW'] { color: #86efac; }
 
 #proteus-workbench .hud-risk-tag,
 #demo-workbench-shell .hud-risk-tag {
@@ -2114,13 +2114,13 @@
 }
 
 #proteus-workbench .hud-risk-tag[data-tier='CRITICAL'],
-#demo-workbench-shell .hud-risk-tag[data-tier='CRITICAL'] { color: #f87171; }
+#demo-workbench-shell .hud-risk-tag[data-tier='CRITICAL'],
 #proteus-workbench .hud-risk-tag[data-tier='HIGH'],
-#demo-workbench-shell .hud-risk-tag[data-tier='HIGH'] { color: #fb923c; }
+#demo-workbench-shell .hud-risk-tag[data-tier='HIGH'] { color: #fca5a5; }
 #proteus-workbench .hud-risk-tag[data-tier='WATCH'],
-#demo-workbench-shell .hud-risk-tag[data-tier='WATCH'] { color: #7dd3fc; }
+#demo-workbench-shell .hud-risk-tag[data-tier='WATCH'] { color: #fcd34d; }
 #proteus-workbench .hud-risk-tag[data-tier='LOW'],
-#demo-workbench-shell .hud-risk-tag[data-tier='LOW'] { color: #34d399; }
+#demo-workbench-shell .hud-risk-tag[data-tier='LOW'] { color: #86efac; }
 
 #proteus-workbench .hud-dossier-link,
 #demo-workbench-shell .hud-dossier-link {
@@ -2244,20 +2244,20 @@
 
 #proteus-workbench .hud-tier-pin.is-critical,
 #demo-workbench-shell .hud-tier-pin.is-critical {
-  background: #f87171;
-  box-shadow: 0 0 8px rgba(248, 113, 113, 0.7);
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
 }
 
 #proteus-workbench .hud-tier-pin.is-watch,
 #demo-workbench-shell .hud-tier-pin.is-watch {
-  background: #38bdf8;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
 }
 
 #proteus-workbench .hud-tier-pin.is-low,
 #demo-workbench-shell .hud-tier-pin.is-low {
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
 }
 
 #proteus-workbench .hud-line-btn:hover .hud-tier-pin,
@@ -2320,25 +2320,25 @@
 
 #proteus-workbench .hud-beacon-dot.is-crit,
 #demo-workbench-shell .hud-beacon-dot.is-crit {
-  background: #f87171;
-  box-shadow: 0 0 8px rgba(248, 113, 113, 0.65);
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
 }
 
 #proteus-workbench .hud-beacon-dot.is-watch,
 #demo-workbench-shell .hud-beacon-dot.is-watch {
-  background: #38bdf8;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
 }
 
 #proteus-workbench .hud-beacon-dot.is-low,
 #demo-workbench-shell .hud-beacon-dot.is-low {
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
 }
 
 #proteus-workbench .hud-beacon-dot.is-active,
 #demo-workbench-shell .hud-beacon-dot.is-active {
-  background: #38bdf8;
+  background: #f59e0b;
 }
 
 #proteus-workbench .hud-relay-line,

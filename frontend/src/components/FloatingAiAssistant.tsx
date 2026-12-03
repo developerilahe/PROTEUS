@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { RotateCcw, Send, ShieldCheck, X } from 'lucide-react';
 import { readCsrfToken } from '../api/auth.ts';
-import { apiFetch } from '../api/client.ts';
+import { apiFetch, isCrossOriginApi } from '../api/client.ts';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 
@@ -137,6 +137,13 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
   }, [scopeKey]);
 
   useEffect(() => {
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.dataset.floatingAiOpen = open ? 'true' : 'false';
+      window.dispatchEvent(new CustomEvent('proteus:ai-drawer-toggle'));
+    }
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const timer = window.setTimeout(() => {
       inputRef.current?.focus();
@@ -189,16 +196,19 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
       const timeoutId = window.setTimeout(() => controller.abort(), 28000);
 
       try {
+        const crossOrigin = isCrossOriginApi();
         const headers: Record<string, string> = {
           'Content-Type': 'application/json',
-          'X-Organization-Id': organizationId,
         };
-        const csrf = readCsrfToken();
-        if (csrf) headers['X-CSRF-Token'] = csrf;
+        if (!crossOrigin) {
+          headers['X-Organization-Id'] = organizationId;
+          const csrf = readCsrfToken();
+          if (csrf) headers['X-CSRF-Token'] = csrf;
+        }
         const res = await apiFetch('/api/ai/assistant', {
           method: 'POST',
           headers,
-          credentials: 'include',
+          credentials: crossOrigin ? 'omit' : 'include',
           signal: controller.signal,
           body: JSON.stringify({
             message: text,
@@ -215,6 +225,7 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
           model_label?: string;
           detail?: string;
           error?: string;
+          message?: string;
         } = {};
         try {
           data = JSON.parse(rawBody);
@@ -223,8 +234,14 @@ export function FloatingAiAssistant({ route }: FloatingAiAssistantProps) {
         }
 
         if (!res.ok) {
+          const textFallback = rawBody.trim() ? rawBody.trim().slice(0, 160) : '';
           throw new Error(
-            data.detail || data.error || `HTTP ${res.status} — Unable to reach PROTEUS AI`
+            data.detail ||
+              data.error ||
+              data.message ||
+              (textFallback
+                ? `HTTP ${res.status} — ${textFallback}`
+                : `HTTP ${res.status} — Unable to reach PROTEUS AI`)
           );
         }
 
