@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import type { FindingDto, GeoPointDto, SignalDto } from '../../types/proteus-api.ts';
 import {
-  countryCodeToFlag,
+  CountryFlagBadge,
   DomainWithConfusables,
   formatPrimaryTier,
   formatStatusLabel,
@@ -613,7 +613,7 @@ export function WorldThreatMap({
                             aria-hidden="true"
                           />
                           <span className="hud-region-code">
-                            {countryCodeToFlag(region.code)} {region.code}
+                            <CountryFlagBadge code={region.code} /> {region.code}
                           </span>{' '}
                           <span className="hud-region-name">{region.name}</span>
                         </span>{' '}
@@ -629,7 +629,7 @@ export function WorldThreatMap({
               {activeReadout ? (
                 <>
                   <div className="hud-display-title">
-                    {countryCodeToFlag(activeReadout.code)} {activeReadout.code} / {activeReadout.name.toUpperCase()}
+                    <CountryFlagBadge code={activeReadout.code} /> {activeReadout.code} / {activeReadout.name.toUpperCase()}
                   </div>
                   <div className="hud-meta-line">
                     {activeReadout.count}{' '}
@@ -674,7 +674,7 @@ export function WorldThreatMap({
             >
               <div className="hud-rule-head">
                 <span className="hud-kicker">
-                  {countryCodeToFlag(normalizedInspectedCountry.code)} {normalizedInspectedCountry.code} / {normalizedInspectedCountry.name.toUpperCase()}
+                  <CountryFlagBadge code={normalizedInspectedCountry.code} /> {normalizedInspectedCountry.code} / {normalizedInspectedCountry.name.toUpperCase()}
                 </span>{' '}
                 <button
                   type="button"
@@ -759,7 +759,7 @@ export function WorldThreatMap({
                   <div className="hud-callout-head">
                     <div className="hud-callout-identity">
                       <span className="hud-callout-kicker">
-                        {countryCodeToFlag(normalizedInspectedCountry.code)} {normalizedInspectedCountry.code} · TARGET TELEMETRY
+                        <CountryFlagBadge code={normalizedInspectedCountry.code} /> {normalizedInspectedCountry.code} ? TARGET TELEMETRY
                       </span>
                       <div className="hud-domain-display">
                         <DomainWithConfusables domain={activeFinding.domain} />
@@ -835,7 +835,7 @@ export function WorldThreatMap({
                   <div className="hud-callout-head">
                     <div className="hud-callout-identity">
                       <span className="hud-callout-kicker">
-                        {countryCodeToFlag(normalizedInspectedCountry.code)} {normalizedInspectedCountry.code} · REGION
+                        <CountryFlagBadge code={normalizedInspectedCountry.code} /> {normalizedInspectedCountry.code} ? REGION
                       </span>
                       <div className="hud-domain-display">
                         {normalizedInspectedCountry.name}
