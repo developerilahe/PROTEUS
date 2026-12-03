@@ -14,7 +14,8 @@
     "Public reference acquisition (4/5 success)",
     "HCD5 batch acquisition (3/32 success)",
     "False positive categorization (33 FPs analyzed)",
-    "Visual diagnostic expansion"
+    "Visual diagnostic expansion",
+    "Verified 3 HCD5 captured HTML files with detector inference"
   ],
   "tests": {
     "frontend": "156 passed",

@@ -40,7 +40,7 @@
     "target": 0.80,
     "target_met": false
   },
-  "scheduled_monitoring": "NOT_EXECUTED",
-  "sealed_acceptance_access": false,
+  "scheduled_monitoring": "NOT_EXECUTED - controller exists but no genuine scheduler cycles demonstrated",
+  "scheduled_monitoring_reason": "The existing monitoring scheduler is a generic job scheduler. Wiring it to the inspection controller requires implementing a monitoring job type, job handler, and execution loop. This was not completed in this checkpoint."
   "final_test_predictions": 0
 }
