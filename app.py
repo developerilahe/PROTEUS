@@ -217,8 +217,20 @@ def _independent_compromise(assessment: dict[str, Any]) -> bool:
     )
 
 
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="PROTEUS - Threat Intel")
 app.add_middleware(BodySizeLimitMiddleware, limits={**AI_BODY_LIMITS, MAIL_AUDIT_PATH: 16384})
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://proteus-frontend-omega.vercel.app",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(auth_router)
 app.include_router(organization_ai_router)
 app.include_router(integration_router)
