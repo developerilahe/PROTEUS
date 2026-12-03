@@ -1,0 +1,615 @@
+{
+  "baseline_comparison": {
+    "alternative_count": 4,
+    "alternative_only_by_source": {
+      "certspotter": 4
+    },
+    "alternative_only_count": 4,
+    "alternative_only_examples": [
+      "paypal-shopping.com",
+      "paypalcorp.com",
+      "paypalinc.com",
+      "paypalobjects.com"
+    ],
+    "alternative_only_exclusive_by_source": {
+      "certspotter": 4
+    },
+    "alternative_only_pct_of_alternatives": 100.0,
+    "approved_external_baseline_supplied": false,
+    "baseline_count": 278,
+    "baseline_only_count": 278,
+    "baseline_source": "PROTEUS permutation generation (core.permutations.generate)",
+    "jaccard": 0.0,
+    "note": "Set comparison only. The default baseline is PROTEUS permutation generation, not an approved ground-truth dataset; recall cannot be inferred.",
+    "overlap_count": 0,
+    "overlap_examples": [],
+    "union_count": 282
+  },
+  "candidates": [
+    {
+      "certificate": {
+        "age_days": 308,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-01-28T00:00:00Z",
+        "state": "HISTORICAL_CERTIFICATE"
+      },
+      "certificate_ids": [
+        "13596518848"
+      ],
+      "discovery_only": true,
+      "domain": "paypal-shopping.com",
+      "exclusive_source": "certspotter",
+      "first_observed_at": "2026-12-02T13:17:11+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:17:11+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "paypal",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "www.paypal-shopping.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-01-28T00:00:00Z",
+          "certificate_id": "13596518848",
+          "certificate_ids": [
+            "13596518848"
+          ],
+          "collected_at": "2026-12-02T13:17:11+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "1c6792b9388121ea8262a775",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "certspotter",
+          "source_kind": "certificate_transparency"
+        }
+      ],
+      "provenance_fingerprint": "ad265bc99db53ee3a4bafd7960509cc9",
+      "registrable": "paypal-shopping.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "certspotter"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 394,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2025-11-03T00:00:00Z",
+        "state": "HISTORICAL_CERTIFICATE"
+      },
+      "certificate_ids": [
+        "12552980358",
+        "13041131288",
+        "13135606235",
+        "13333178121",
+        "13333692939",
+        "13346107879",
+        "13425084960",
+        "13434290254",
+        "13435975615",
+        "13491305787",
+        "13491307088",
+        "13511740217",
+        "13651370778",
+        "13651665684",
+        "13653045065",
+        "13653054307",
+        "13658111737",
+        "13697658764",
+        "13697690989"
+      ],
+      "discovery_only": true,
+      "domain": "paypalinc.com",
+      "exclusive_source": "certspotter",
+      "first_observed_at": "2026-12-02T13:17:11+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:17:11+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "paypal",
+      "observation_count": 44,
+      "observed_host_count": 44,
+      "observed_hosts": [
+        "adjvendor-vip.ccg13.slc.paypalinc.com",
+        "airflowgcp-vip.dev51.cbf.dev.paypalinc.com",
+        "airflowgcpdevlogin-vip.dev51.cbf.dev.paypalinc.com",
+        "asia-south1-gradle-enterprise-node-lb-fe-vip.dev52-test-apps-android-ci.dev52.cbf.dev.paypalinc.com",
+        "cal-hadoop-vip.ccg15-hrzdmz-observability.ccg15.slc.paypalinc.com",
+        "calhadoop-vip.ccg01.phx.paypalinc.com",
+        "calhadoop-vip.ccg13.slc.paypalinc.com",
+        "calhadoop-vip.ccg14.slc.paypalinc.com",
+        "calhadoop-vip.ccg15-hrzdmz-observability.ccg15.slc.paypalinc.com",
+        "calhadoop.g.paypalinc.com",
+        "calhadoop.paypalinc.com",
+        "ccg13ctmem01.ccg13.slc.paypalinc.com",
+        "ccg13ctmem03.ccg13.slc.paypalinc.com",
+        "ccg13ctmem08.ccg13.slc.paypalinc.com",
+        "ccg13ctmem11.ccg13.slc.paypalinc.com",
+        "ccg13ctmem21.ccg13.slc.paypalinc.com",
+        "ccg13ctmem29.ccg13.slc.paypalinc.com",
+        "ccg13ctmem31.ccg13.slc.paypalinc.com",
+        "dev51-iaz-icm.dev51.cbf.dev.paypalinc.com",
+        "flyhooknodewebqa.cbf.g.dev.paypalinc.com",
+        "gradle-enterprise-lb-fe-vip.dev52-test-apps-android-ci.dev52.cbf.dev.paypalinc.com",
+        "icm-dev.g.dev.paypalinc.com",
+        "icm.dev.paypalinc.com",
+        "k8s2-fr-qyujol2m-xo-testing-tool-ingress-hw-idhaha3u-vip.dev52-test-apps-gke-generic.dev52.cbf.dev.paypalinc.com",
+        "node-flyhooknodewebqa-vip.dz1.dev51.cbf.dev.paypalinc.com",
+        "node-securityscannodeweb-vip.dz1.dev51.cbf.dev.paypalinc.com",
+        "optima-control-vip.dev51.cbf.dev.paypalinc.com",
+        "optimaweb-vip.dev51.cbf.dev.paypalinc.com",
+        "optimaweb-vip.dev52.cbf.dev.paypalinc.com",
+        "optimaweb.g.dev.paypalinc.com",
+        "payflowpro-sg.ccg01.phx.paypalinc.com",
+        "payflowpro.ccg13.slc.paypalinc.com",
+        "ppdba-cloud-console-vip.dev51.cbf.dev.paypalinc.com",
+        "ppdba-cloud-console-vip.dev52.cbf.dev.paypalinc.com",
+        "ppdba-cloud-console.g.dev.paypalinc.com",
+        "te-daon.dev51.cbf.dev.paypalinc.com",
+        "te-securityscanserv.dev51.cbf.dev.paypalinc.com",
+        "tfe-lnp.dev21.cbf.dev.paypalinc.com",
+        "tfe-lnp.dev22.cbf.dev.paypalinc.com",
+        "tfe-lnp.dev51.cbf.dev.paypalinc.com",
+        "tfe-lnp.dev52.cbf.dev.paypalinc.com",
+        "toporeadonlyserv.dev.paypalinc.com",
+        "toporeadserv-icm-vip.dev51.cbf.dev.paypalinc.com",
+        "us-central1-gradle-enterprise-node-lb-fe-vip.dev52-test-apps-android-ci.dev52.cbf.dev.paypalinc.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-01-19T00:00:00Z",
+          "certificate_id": "13491305787",
+          "certificate_ids": [
+            "13491305787"
+          ],
+          "collected_at": "2026-12-02T13:17:11+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0459c00c5d4dd644231283f0",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "certspotter",
+          "source_kind": "certificate_transparency"
+        },
+        {
+          "cert_not_before": "2025-12-11T00:00:00Z",
+          "certificate_id": "13041131288",
+          "certificate_ids": [
+            "13041131288"
+          ],
+          "collected_at": "2026-12-02T13:17:11+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "092433b77851abeaa2b523b7",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "certspotter",
+          "source_kind": "certificate_transparency"
+        }
+      ],
+      "provenance_fingerprint": "3a172a1e4809f449b1d3a0a537d7380d",
+      "registrable": "paypalinc.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.6667,
+      "source_count": 1,
+      "sources": [
+        "certspotter"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 303,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-02-02T00:00:00Z",
+        "state": "HISTORICAL_CERTIFICATE"
+      },
+      "certificate_ids": [
+        "13653045065"
+      ],
+      "discovery_only": true,
+      "domain": "paypalcorp.com",
+      "exclusive_source": "certspotter",
+      "first_observed_at": "2026-12-02T13:17:11+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:17:11+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "paypal",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "icm.paypalcorp.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-02-02T00:00:00Z",
+          "certificate_id": "13653045065",
+          "certificate_ids": [
+            "13653045065"
+          ],
+          "collected_at": "2026-12-02T13:17:11+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "7cfa5d9a4045e3861ddaf28c",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "certspotter",
+          "source_kind": "certificate_transparency"
+        }
+      ],
+      "provenance_fingerprint": "a267c689a14f808280823f38f02c1474",
+      "registrable": "paypalcorp.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.6,
+      "source_count": 1,
+      "sources": [
+        "certspotter"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 303,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-02-02T00:00:00Z",
+        "state": "HISTORICAL_CERTIFICATE"
+      },
+      "certificate_ids": [
+        "13651239609"
+      ],
+      "discovery_only": true,
+      "domain": "paypalobjects.com",
+      "exclusive_source": "certspotter",
+      "first_observed_at": "2026-12-02T13:17:11+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:17:11+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "paypal",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "poc-static.paypalobjects.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-02-02T00:00:00Z",
+          "certificate_id": "13651239609",
+          "certificate_ids": [
+            "13651239609"
+          ],
+          "collected_at": "2026-12-02T13:17:11+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "3e4612c5586ff46c3742a9df",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "certspotter",
+          "source_kind": "certificate_transparency"
+        }
+      ],
+      "provenance_fingerprint": "6aa1a8673527a7413b2bee6b2c4a6db2",
+      "registrable": "paypalobjects.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.4615,
+      "source_count": 1,
+      "sources": [
+        "certspotter"
+      ],
+      "validation_eligible": false
+    }
+  ],
+  "deduplication": {
+    "key": "registrable domain by default; full hostname for shared-host tenants and brand-in-subdomain cases",
+    "note": "One candidate row per registrable domain, with all observed hostnames, discovery sources and record IDs retained as provenance.",
+    "provenance_retained_per_source": 2
+  },
+  "generated_at": "2026-12-02T13:17:13+00:00",
+  "query": {
+    "aliases": [],
+    "brand_label": "paypal",
+    "brand_tokens": [
+      "paypal"
+    ],
+    "input": "paypal.com",
+    "official_domain": "paypal.com",
+    "official_registrable": "paypal.com",
+    "owned_domains": [
+      "paypal.com"
+    ]
+  },
+  "run_metadata": {
+    "baseline_mode": "permutation",
+    "collapse_registrable": true,
+    "completed_at": "2026-12-02T13:17:13+00:00",
+    "include_research_feeds": false,
+    "include_subdomain_brand": true,
+    "limit_per_source": 5000,
+    "rate_limit_enabled": false,
+    "rdap_domains_checked": 0,
+    "rdap_top_requested": 0,
+    "similarity_threshold": 0.72,
+    "source_metadata": {
+      "implemented": [
+        {
+          "capability": "Brand-substring CT search can return brand-containing names from a bare token.",
+          "default_enabled": true,
+          "kind": "certificate_transparency",
+          "limitation": "Only names with a logged (non-expired) certificate; no completeness guarantee; same upstream as PROTEUS existing adapter.",
+          "rate_limit": "Maintainer-stated 60 requests/IP/minute, burst 5; no formal license page",
+          "requires_domain": false,
+          "source_id": "crt.sh",
+          "status": "working",
+          "terms_url": "https://crt.sh/"
+        },
+        {
+          "capability": "octopus engine clusters domains sharing a registrable brand name.",
+          "default_enabled": true,
+          "kind": "brand_cluster",
+          "limitation": "Anonymous result is a shuffled sample, not complete; no timestamps; no explicit data license published.",
+          "rate_limit": "Anonymous: 5 requests/minute/IP, up to 500 shuffled results/query",
+          "requires_domain": true,
+          "source_id": "subdomain.center",
+          "status": "working",
+          "terms_url": "https://subdomain.center/"
+        },
+        {
+          "capability": "Historical scan search by page URL token, with domain-age, TLS-age, ASN and IP metadata.",
+          "default_enabled": true,
+          "kind": "historical_web_scan",
+          "limitation": "Only pages submitted to urlscan.io; unauthenticated history is recent; registration age is provider-derived.",
+          "rate_limit": "Unauthenticated search observed at 30 requests/minute/IP; recent-history limit applies",
+          "requires_domain": false,
+          "source_id": "urlscan.io",
+          "status": "working",
+          "terms_url": "https://urlscan.io/docs/api/"
+        },
+        {
+          "capability": "Second CT index for exact-domain/subdomain inventory and certificate freshness.",
+          "default_enabled": false,
+          "kind": "certificate_transparency",
+          "limitation": "Exact-domain only; cannot discover unrelated misspellings.",
+          "rate_limit": "Anonymous evaluation: 10 full-domain queries/hour",
+          "requires_domain": true,
+          "source_id": "certspotter",
+          "status": "working",
+          "terms_url": "https://sslmate.com/ct_search_api/"
+        },
+        {
+          "capability": "Exact-domain passive DNS for owned-infrastructure inventory.",
+          "default_enabled": false,
+          "kind": "passive_dns",
+          "limitation": "Cannot discover unrelated brand misspellings; measured zero-lookalike contribution.",
+          "rate_limit": "Free tier: 50 API calls/day/IP, ~2 requests/second",
+          "requires_domain": true,
+          "source_id": "hackertarget",
+          "status": "working",
+          "terms_url": "https://hackertarget.com/ip-tools"
+        },
+        {
+          "capability": "Historical URL captures for an exact domain.",
+          "default_enabled": false,
+          "kind": "historical_web_index",
+          "limitation": "Repeated HTTP 502/504 during development; not a lookalike discovery mechanism.",
+          "rate_limit": "Public index; no published per-client quota",
+          "requires_domain": true,
+          "source_id": "commoncrawl",
+          "status": "unreliable",
+          "terms_url": "https://commoncrawl.org/terms-of-use"
+        },
+        {
+          "capability": "Current reported phishing URLs, filtered by brand.",
+          "default_enabled": false,
+          "kind": "phishing_feed",
+          "limitation": "Non-commercial research only; feed used for discovery cannot be reused as independent validation.",
+          "rate_limit": "Community feed updated every 12 hours",
+          "requires_domain": false,
+          "source_id": "openphish",
+          "status": "research-only",
+          "terms_url": "https://openphish.com/terms.html"
+        }
+      ],
+      "investigated_not_enabled": [
+        {
+          "kind": "public CT stream",
+          "reason": "A continuous stream needs a long-running consumer and a WebSocket client; a short PoC window would not be reproducible. urlscan.io scan.source already exposes 'certstream-suspicious' provenance.",
+          "source": "Calidog CertStream",
+          "status": "documented, not enabled",
+          "terms": "https://certstream.calidog.io/"
+        },
+        {
+          "kind": "public passive DNS",
+          "reason": "Anonymous endpoint returned HTTP 429: 'Anonymous access to this endpoint is limited. Please authenticate.'",
+          "source": "AlienVault OTX passive DNS",
+          "status": "blocked in this environment",
+          "terms": "https://otx.alienvault.com/api"
+        },
+        {
+          "kind": "historical website intelligence",
+          "reason": "web.archive.org CDX requests timed out repeatedly from this host; Common Crawl is the tested historical alternative.",
+          "source": "Wayback Machine CDX",
+          "status": "blocked in this environment",
+          "terms": "https://archive.org/developers/"
+        },
+        {
+          "kind": "passive DNS / web scrape",
+          "reason": "HTML-only interface, no published API or data license; scraping terms unclear. Subdomain Center provides the same exact-domain capability with a documented JSON API.",
+          "source": "RapidDNS",
+          "status": "not enabled",
+          "terms": "https://rapiddns.io/"
+        },
+        {
+          "kind": "aggregated phishing blocklist",
+          "reason": "The aggregator grants no rights over upstream data; every upstream feed would need separate review. OpenPhish alone is sufficient for a research-only discovery check.",
+          "source": "Phishing Army",
+          "status": "not enabled",
+          "terms": "https://phishing.army/license/"
+        },
+        {
+          "kind": "registration/zone data",
+          "reason": "Requires account and per-TLD agreements, one download per 24 hours, and excludes ccTLDs. Not a zero-setup PoC mechanism.",
+          "source": "ICANN CZDS zone files",
+          "status": "documented, not enabled",
+          "terms": "https://czds.icann.org/"
+        },
+        {
+          "kind": "public/paid CT stream",
+          "reason": "USD 1,000/month; not zero-cost. Exact-domain Cert Spotter is used instead.",
+          "source": "SSLMate CT Firehose",
+          "status": "documented, not enabled",
+          "terms": "https://sslmate.com/ct_search_api/"
+        }
+      ]
+    },
+    "sources_requested": [
+      "certspotter",
+      "hackertarget"
+    ],
+    "started_at": "2026-12-02T13:17:10+00:00",
+    "timeout_seconds": 45.0,
+    "tool_version": "0.1.0"
+  },
+  "safeguards": {
+    "brand_in_subdomain_flagged": 0,
+    "no_candidate_contact": "Discovered domains were not resolved, visited, screenshotted or fetched. Only provider endpoints were queried.",
+    "owned_domains_excluded": [
+      "paypal.com"
+    ],
+    "ownership_state": "UNKNOWN for every candidate; no ownership inventory was supplied",
+    "reserved_names_excluded": 0,
+    "shared_infrastructure_flagged": 0,
+    "shared_infrastructure_policy": "Shared-host tenants are flagged, not promoted. A brand label on a shared platform needs page-content or ownership evidence before a malicious association.",
+    "sibling_of_official_flagged": 0,
+    "sibling_tld_policy": "A different TLD with the same label (for example example.net vs example.com) is not ownership evidence and is not treated as malicious.",
+    "validation_policy": "Discovery sources are excluded from validation. OpenPhish, urlscan.io and CT observations cannot be reused as independent validation for the same finding."
+  },
+  "sources": [
+    {
+      "brand_matched": 47,
+      "contributes_after_dedup": true,
+      "error": null,
+      "excluded_no_match": 177,
+      "excluded_owned": 425,
+      "excluded_reserved": 0,
+      "exclusive_candidates": 4,
+      "first_seen_candidates": 4,
+      "kept": 47,
+      "matched_domains": 47,
+      "merged_candidates": 4,
+      "notes": [
+        "Exact-domain query; cannot return unrelated brand misspellings. Anonymous API is for personal/evaluation use."
+      ],
+      "raw_names": 870,
+      "raw_records": 100,
+      "source_id": "certspotter",
+      "status": "ok",
+      "unique_names": 649
+    },
+    {
+      "brand_matched": 0,
+      "contributes_after_dedup": false,
+      "error": null,
+      "excluded_no_match": 0,
+      "excluded_owned": 51,
+      "excluded_reserved": 0,
+      "exclusive_candidates": 0,
+      "first_seen_candidates": 0,
+      "kept": 0,
+      "matched_domains": 0,
+      "merged_candidates": 0,
+      "notes": [
+        "Exact-domain passive DNS; no unrelated-brand discovery is expected."
+      ],
+      "raw_names": 51,
+      "raw_records": 51,
+      "source_id": "hackertarget",
+      "status": "ok",
+      "unique_names": 51
+    }
+  ],
+  "task": "Task 3 - Alternative Domain Discovery and Intelligence Correlation",
+  "temporal": {
+    "certificate_state_counts": {
+      "HISTORICAL_CERTIFICATE": 4
+    },
+    "new_certificate_and_new_registration": 0,
+    "new_certificate_only": 0,
+    "new_registration_only": 0,
+    "newly_observed_certificate_count": 0,
+    "newly_registered_domain_count": 0,
+    "note": "Certificate state uses the certificate notBefore date. Registration state uses an RDAP registration event or provider-derived domain age when available. A newly observed certificate is not a newly registered domain, and neither proves malicious intent.",
+    "registration_state_counts": {
+      "UNKNOWN_REGISTRATION_AGE": 4
+    }
+  },
+  "tool": {
+    "name": "PROTEUS Task 3 Alternative Domain Discovery",
+    "version": "0.1.0"
+  },
+  "totals": {
+    "brand_in_subdomain_flagged": 0,
+    "candidates": 4,
+    "exclusive_candidates": 4,
+    "multi_source_candidates": 0,
+    "observed_hosts": 47,
+    "registrable_domains": 4,
+    "shared_infrastructure_flagged": 0,
+    "sibling_of_official_flagged": 0
+  },
+  "validation_policy": {
+    "discovery_sources_are_not_validation_sources": true,
+    "note": "No candidate in this run is validated. OpenPhish/urlscan/CT observations are discovery provenance only and must not be reused as independent validation for the same finding.",
+    "validation_sources": []
+  }
+}

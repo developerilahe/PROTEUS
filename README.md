@@ -167,6 +167,7 @@ Enable **Live Enrich** in the Workbench or send `"online_enrich": true` to `POST
 
 ## Additional Documentation
 
+- **Task 3 Alternative Domain Discovery**: [`docs/TASK3_ALTERNATIVE_DOMAIN_DISCOVERY_REPORT.md`](docs/TASK3_ALTERNATIVE_DOMAIN_DISCOVERY_REPORT.md)
 - **Wazuh SIEM Integration**: [`docs/wazuh_integration.md`](docs/wazuh_integration.md)
 - **Shared Neon Development Guide**: [`docs/SHARED_NEON_DEVELOPMENT.md`](docs/SHARED_NEON_DEVELOPMENT.md)
 - **Repeatable Demo & Pre-Event Checklist**: [`docs/DEMO_AND_TESTING_RUNBOOK.md`](docs/DEMO_AND_TESTING_RUNBOOK.md)

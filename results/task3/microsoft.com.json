@@ -1,0 +1,4310 @@
+{
+  "baseline_comparison": {
+    "alternative_count": 58,
+    "alternative_only_by_source": {
+      "subdomain.center": 11,
+      "urlscan.io": 46
+    },
+    "alternative_only_count": 56,
+    "alternative_only_examples": [
+      "365-microsoft-helps.com",
+      "login-microsoft-baitless.github.io",
+      "microsoft--supportcontact.blogspot.com",
+      "microsoft-365.cloud",
+      "microsoft-add-in-alpha.pages.dev",
+      "microsoft-app-verification.amol-f82.workers.dev",
+      "microsoft-bancogalicia-bankpro.ph",
+      "microsoft-bancogalicia.ph",
+      "microsoft-casestudy.toplinepresenters.com",
+      "microsoft-clone-by-vaasu-gagneja.pages.dev",
+      "microsoft-com2110.ph",
+      "microsoft-data-base.deom.co.uk",
+      "microsoft-errorcode1020.ph",
+      "microsoft-errorcode1030.ph",
+      "microsoft-errorcode1050.ph",
+      "microsoft-errorcode1070.ph",
+      "microsoft-errorcode1080.ph",
+      "microsoft-errorcode730.ph",
+      "microsoft-errorcode740.ph",
+      "microsoft-errorcode750.ph",
+      "microsoft-errorcode760.ph",
+      "microsoft-errorcode780.ph",
+      "microsoft-errorcode820.ph",
+      "microsoft-errorcode830.ph",
+      "microsoft-errorcode840.ph"
+    ],
+    "alternative_only_exclusive_by_source": {
+      "subdomain.center": 10,
+      "urlscan.io": 45
+    },
+    "alternative_only_pct_of_alternatives": 96.55,
+    "approved_external_baseline_supplied": false,
+    "baseline_count": 329,
+    "baseline_only_count": 327,
+    "baseline_source": "PROTEUS permutation generation (core.permutations.generate)",
+    "jaccard": 0.0052,
+    "note": "Set comparison only. The default baseline is PROTEUS permutation generation, not an approved ground-truth dataset; recall cannot be inferred.",
+    "overlap_count": 2,
+    "overlap_examples": [
+      "microsoft.om",
+      "microsoftl.com"
+    ],
+    "union_count": 385
+  },
+  "candidates": [
+    {
+      "certificate": {
+        "age_days": 21,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-11-10T22:51:27.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-int.com",
+      "exclusive_source": null,
+      "first_observed_at": "2026-12-02T03:36:11.950Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 370,
+      "observed_host_count": 370,
+      "observed_hosts": [
+        "auto-s24328701-pbi-kv-httpszone1c.z1c.w.api.fabric.microsoft-int.com",
+        "auto-s2470901-pbi-kv-httpszone3b.z3b.w.api.fabric.microsoft-int.com",
+        "auto-s24714251-pbi-kv-httpszone06.z06.w.api.fabric.microsoft-int.com",
+        "auto-s2472201-pbi-kv-httpszone4f.z4f.w.api.fabric.microsoft-int.com",
+        "auto-s2472801-pbi-kv-httpszone0d.z0d.w.api.fabric.microsoft-int.com",
+        "auto-s24766331-pbi-kv-httpszone26.z26.w.api.fabric.microsoft-int.com",
+        "auto-s2483601-pbi-kv-httpszone10.z10.w.api.fabric.microsoft-int.com",
+        "auto-s2490501-pbi-kv-httpszone68.z68.w.api.fabric.microsoft-int.com",
+        "auto-s25125521-pbi-kv-httpszonef0.zf0.w.api.fabric.microsoft-int.com",
+        "auto-s25310221-pbi-kv-httpszone43.z43.w.api.fabric.microsoft-int.com",
+        "auto-s2538101-pbi-kv-httpszone49.z49.w.api.fabric.microsoft-int.com",
+        "auto-s25404371-pbi-kv-httpszone86.z86.w.api.fabric.microsoft-int.com",
+        "auto-s25498451-pbi-kv-httpszoneb9.zb9.w.api.fabric.microsoft-int.com",
+        "auto-s25543221-pbi-kv-httpszoneb8.zb8.w.api.fabric.microsoft-int.com",
+        "auto-s25588171-pbi-kv-httpszone08.z08.w.api.fabric.microsoft-int.com",
+        "auto-s2559601-pbi-kv-httpszone90.z90.w.api.fabric.microsoft-int.com",
+        "auto-s25635131-pbi-kv-httpszonec9.zc9.w.api.fabric.microsoft-int.com",
+        "auto-s25635371-pbi-kv-httpszone54.z54.w.api.fabric.microsoft-int.com",
+        "auto-s25684211-pbi-kv-httpszone05.z05.w.api.fabric.microsoft-int.com",
+        "auto-s2568451-pbi-kv-httpszone07.z07.w.api.fabric.microsoft-int.com",
+        "auto-s2577511-pbi-kv-httpszone33.z33.w.api.fabric.microsoft-int.com",
+        "auto-s25778341-pbi-kv-httpszone3a.z3a.w.api.fabric.microsoft-int.com",
+        "auto-s2581301-pbi-kv-httpszone8c.z8c.w.api.fabric.microsoft-int.com",
+        "auto-s2585001-pbi-kv-httpszone0f.z0f.w.api.fabric.microsoft-int.com",
+        "auto-s2587101-pbi-kv-httpszone22.z22.w.api.fabric.microsoft-int.com",
+        "auto-s25965211-pbi-kv-httpszone7e.z7e.w.api.fabric.microsoft-int.com",
+        "auto-s2601032b1-pbi-kv-httpszoned6.zd6.w.api.fabric.microsoft-int.com",
+        "auto-s2601036b5-pbi-kv-httpszonebe.zbe.w.api.fabric.microsoft-int.com",
+        "auto-s260420b2-pbi-kv-httpszonea2.za2.w.api.fabric.microsoft-int.com",
+        "auto-s2607801-pbi-kv-httpszone64.z64.w.api.fabric.microsoft-int.com",
+        "auto-s261170p2-pbi-kv-httpszone8a.z8a.w.api.fabric.microsoft-int.com",
+        "auto-s2613701-pbi-kv-httpszonec0.zc0.w.api.fabric.microsoft-int.com",
+        "auto-s26140101-pbi-kv-httpszone68.z68.w.api.fabric.microsoft-int.com",
+        "auto-s2614035p1-pbi-kv-httpszone3d.z3d.w.api.fabric.microsoft-int.com",
+        "auto-s2617401-pbi-kv-httpszone33.z33.w.api.fabric.microsoft-int.com",
+        "auto-s261810p5-pbi-kv-httpszoneef.zef.w.api.fabric.microsoft-int.com",
+        "auto-s2618724p2-pbi-kv-httpszone98.z98.w.api.fabric.microsoft-int.com",
+        "auto-s261930b5-pbi-kv-httpszone7d.z7d.w.api.fabric.microsoft-int.com",
+        "auto-s262010p4-pbi-kv-httpszone03.z03.w.api.fabric.microsoft-int.com",
+        "auto-s262110b1-pbi-kv-httpszone54.z54.w.api.fabric.microsoft-int.com",
+        "auto-s2623219p5-pbi-kv-httpszone71.z71.w.api.fabric.microsoft-int.com",
+        "auto-s262580b3-pbi-kv-httpszone6e.z6e.w.api.fabric.microsoft-int.com",
+        "auto-s2627821b5-pbi-kv-httpszonec8.zc8.w.api.fabric.microsoft-int.com",
+        "auto-s262930p1-pbi-kv-httpszone1c.z1c.w.api.fabric.microsoft-int.com",
+        "auto-s2630601-pbi-kv-httpszoneb6.zb6.w.api.fabric.microsoft-int.com",
+        "auto-s2632111p5-pbi-kv-httpszone53.z53.w.api.fabric.microsoft-int.com",
+        "auto-s2632120b4-pbi-kv-httpszone9a.z9a.w.api.fabric.microsoft-int.com",
+        "auto-s2632157p2-pbi-kv-httpszone9d.z9d.w.api.fabric.microsoft-int.com",
+        "auto-s2634501-pbi-kv-httpszone17.z17.w.api.fabric.microsoft-int.com",
+        "auto-s26369101-pbi-kv-httpszonee3.ze3.w.api.fabric.microsoft-int.com",
+        "auto-s2641471-pbi-kv-httpszonecc.zcc.w.api.fabric.microsoft-int.com",
+        "auto-s2641491-pbi-kv-httpszonebe.zbe.w.api.fabric.microsoft-int.com",
+        "auto-s264390b3-pbi-kv-httpszone75.z75.w.api.fabric.microsoft-int.com",
+        "auto-s264450p2-pbi-kv-httpszone61.z61.w.api.fabric.microsoft-int.com",
+        "auto-s2644801-pbi-kv-httpszone2c.z2c.w.api.fabric.microsoft-int.com",
+        "auto-s26462111-pbi-kv-httpszone39.z39.w.api.fabric.microsoft-int.com",
+        "auto-s26462211-pbi-kv-httpszone57.z57.w.api.fabric.microsoft-int.com",
+        "auto-s264680p1-pbi-kv-httpszonefa.zfa.w.api.fabric.microsoft-int.com",
+        "auto-s2648601-pbi-kv-httpszone23.z23.w.api.fabric.microsoft-int.com",
+        "auto-s2650742b3-pbi-kv-httpszone3a.z3a.w.api.fabric.microsoft-int.com",
+        "auto-s265640p2-pbi-kv-httpszonebe.zbe.w.api.fabric.microsoft-int.com",
+        "auto-s2656601-pbi-kv-httpszone43.z43.w.api.fabric.microsoft-int.com",
+        "auto-s2659811-pbi-kv-httpszoneb5.zb5.w.api.fabric.microsoft-int.com",
+        "auto-s2659821p4-pbi-kv-httpszone50.z50.w.api.fabric.microsoft-int.com",
+        "auto-s26598231-pbi-kv-httpszone6b.z6b.w.api.fabric.microsoft-int.com",
+        "auto-s26598241-pbi-kv-httpszone1c.z1c.w.api.fabric.microsoft-int.com",
+        "auto-s2663001-pbi-kv-httpszone63.z63.w.api.fabric.microsoft-int.com",
+        "auto-s266470p1-pbi-kv-httpszone0e.z0e.w.api.fabric.microsoft-int.com",
+        "auto-s266690p1-pbi-kv-httpszoneeb.zeb.w.api.fabric.microsoft-int.com",
+        "auto-s266720p4-pbi-kv-httpszone50.z50.w.api.fabric.microsoft-int.com",
+        "auto-s2668635p1-pbi-kv-httpszonec0.zc0.w.api.fabric.microsoft-int.com",
+        "auto-s26686361-pbi-kv-httpszone0b.z0b.w.api.fabric.microsoft-int.com",
+        "auto-s2668643b4-pbi-kv-httpszone39.z39.w.api.fabric.microsoft-int.com",
+        "auto-s266880b5-pbi-kv-httpszone90.z90.w.api.fabric.microsoft-int.com",
+        "auto-s2668901-pbi-kv-httpszone25.z25.w.api.fabric.microsoft-int.com",
+        "auto-s267030b1-pbi-kv-httpszone13.z13.w.api.fabric.microsoft-int.com",
+        "auto-s2673222b1-pbi-kv-httpszonec5.zc5.w.api.fabric.microsoft-int.com",
+        "auto-s2673227p5-pbi-kv-httpszone9c.z9c.w.api.fabric.microsoft-int.com",
+        "auto-s26732321-pbi-kv-httpszone1d.z1d.w.api.fabric.microsoft-int.com",
+        "auto-s2673256b2-pbi-kv-httpszoneb8.zb8.w.api.fabric.microsoft-int.com",
+        "auto-s267325p4-pbi-kv-httpszone6d.z6d.w.api.fabric.microsoft-int.com",
+        "auto-s267350p1-pbi-kv-httpszonec5.zc5.w.api.fabric.microsoft-int.com",
+        "auto-s2675701-pbi-kv-httpszone0e.z0e.w.api.fabric.microsoft-int.com",
+        "auto-s268070b4-pbi-kv-httpszonec6.zc6.w.api.fabric.microsoft-int.com",
+        "auto-s268230b5-pbi-kv-httpszone6a.z6a.w.api.fabric.microsoft-int.com",
+        "auto-s268450b5-pbi-kv-httpszone76.z76.w.api.fabric.microsoft-int.com",
+        "auto-s268610b1-pbi-kv-httpszonec9.zc9.w.api.fabric.microsoft-int.com",
+        "auto-s2686234b5-pbi-kv-httpszonee1.ze1.w.api.fabric.microsoft-int.com",
+        "auto-s2695227b3-pbi-kv-httpszone15.z15.w.api.fabric.microsoft-int.com",
+        "auto-s269550b5-pbi-kv-httpszone2b.z2b.w.api.fabric.microsoft-int.com",
+        "auto-s26998191-pbi-kv-httpszone25.z25.w.api.fabric.microsoft-int.com",
+        "auto-s269983b4-pbi-kv-httpszone26.z26.w.api.fabric.microsoft-int.com",
+        "auto-s2704638p5-pbi-kv-httpszone72.z72.w.api.fabric.microsoft-int.com",
+        "auto-s270468b4-pbi-kv-httpszone37.z37.w.api.fabric.microsoft-int.com",
+        "auto-s27133141-pbi-kv-httpszone20.z20.w.api.fabric.microsoft-int.com",
+        "auto-s271333b5-pbi-kv-httpszone98.z98.w.api.fabric.microsoft-int.com",
+        "auto-s2717201-pbi-kv-httpszoneb5.zb5.w.api.fabric.microsoft-int.com",
+        "auto-s601895mi6-pbi-kv-httpszone4e.z4e.w.api.fabric.microsoft-int.com",
+        "auto-s601941mza7-pbi-kv-httpszone14.z14.w.api.fabric.microsoft-int.com",
+        "auto-s606080mza3-pbi-kv-httpszone92.z92.w.api.fabric.microsoft-int.com",
+        "auto-s606876mi8-pbi-kv-httpszonecc.zcc.w.api.fabric.microsoft-int.com",
+        "auto-s611743mza9-pbi-kv-httpszone36.z36.w.api.fabric.microsoft-int.com",
+        "auto-s622042ma2-pbi-kv-httpszoned4.zd4.w.api.fabric.microsoft-int.com",
+        "auto-s634661mza0-pbi-kv-httpszonede.zde.w.api.fabric.microsoft-int.com",
+        "auto-s636992ma8-pbi-kv-httpszone7b.z7b.w.api.fabric.microsoft-int.com",
+        "auto-s644231mzi9-pbi-kv-httpszoneb7.zb7.w.api.fabric.microsoft-int.com",
+        "auto-s645747m6-pbi-kv-httpszone91.z91.w.api.fabric.microsoft-int.com",
+        "auto-s653959mi8-pbi-kv-httpszonea5.za5.w.api.fabric.microsoft-int.com",
+        "auto-s658808mzi5-pbi-kv-httpszone25.z25.w.api.fabric.microsoft-int.com",
+        "auto-s658818m3-pbi-kv-httpszone0d.z0d.w.api.fabric.microsoft-int.com",
+        "auto-s664828mi2-pbi-kv-httpszone78.z78.w.api.fabric.microsoft-int.com",
+        "auto-s666358m9-pbi-kv-httpszone54.z54.w.api.fabric.microsoft-int.com",
+        "auto-s667020mza5-pbi-kv-httpszone52.z52.w.api.fabric.microsoft-int.com",
+        "auto-s673829ma9-pbi-kv-httpszonedf.zdf.w.api.fabric.microsoft-int.com",
+        "auto-s683014mi7-pbi-kv-httpszoneaf.zaf.w.api.fabric.microsoft-int.com",
+        "auto-s683965ma2-pbi-kv-httpszone8d.z8d.w.api.fabric.microsoft-int.com",
+        "auto-s688484ma6-pbi-kv-httpszoned5.zd5.w.api.fabric.microsoft-int.com",
+        "auto-s688595m9-pbi-kv-httpszone16.z16.w.api.fabric.microsoft-int.com",
+        "auto-s688925mi2-pbi-kv-httpszoneae.zae.w.api.fabric.microsoft-int.com",
+        "auto-s694677ma0-pbi-kv-httpszonee3.ze3.w.api.fabric.microsoft-int.com",
+        "auto-s697891mzi5-pbi-kv-httpszone37.z37.w.api.fabric.microsoft-int.com",
+        "auto-s698187ma5-pbi-kv-httpszone83.z83.w.api.fabric.microsoft-int.com",
+        "auto-s698228mza9-pbi-kv-httpszone99.z99.w.api.fabric.microsoft-int.com",
+        "auto-s699254mza4-pbi-kv-httpszonede.zde.w.api.fabric.microsoft-int.com",
+        "auto-s701080mza6-pbi-kv-httpszoneab.zab.w.api.fabric.microsoft-int.com",
+        "auto-s704283m6-pbi-kv-httpszone0a.z0a.w.api.fabric.microsoft-int.com",
+        "auto-s720257mpf5-pbi-kv-httpszone60.z60.w.api.fabric.microsoft-int.com",
+        "auto-s720826mi7-pbi-kv-httpszone85.z85.w.api.fabric.microsoft-int.com",
+        "auto-s721753mi8-pbi-kv-httpszone12.z12.w.api.fabric.microsoft-int.com",
+        "auto-s731703m5-pbi-kv-httpszonec4.zc4.w.api.fabric.microsoft-int.com",
+        "auto-s735651m5-pbi-kv-httpszone33.z33.w.api.fabric.microsoft-int.com",
+        "auto-s742065ma7-pbi-kv-httpszone49.z49.w.api.fabric.microsoft-int.com",
+        "auto-s742697mi3-pbi-kv-httpszone25.z25.w.api.fabric.microsoft-int.com",
+        "auto-s743938mza8-pbi-kv-httpszone0b.z0b.w.api.fabric.microsoft-int.com",
+        "auto-s744106mi3-pbi-kv-httpszone5b.z5b.w.api.fabric.microsoft-int.com",
+        "auto-s744191ma3-pbi-kv-httpszone70.z70.w.api.fabric.microsoft-int.com",
+        "auto-s745719mza0-pbi-kv-httpszone30.z30.w.api.fabric.microsoft-int.com",
+        "auto-s747548mi3-pbi-kv-httpszone75.z75.w.api.fabric.microsoft-int.com",
+        "auto-s747695mzi7-pbi-kv-httpszoneae.zae.w.api.fabric.microsoft-int.com",
+        "auto-s750007m0-pbi-kv-httpszone86.z86.w.api.fabric.microsoft-int.com",
+        "auto-s751600m7-pbi-kv-httpszone7e.z7e.w.api.fabric.microsoft-int.com",
+        "auto-s752515m6-pbi-kv-httpszonef8.zf8.w.api.fabric.microsoft-int.com",
+        "auto-s756482mza3-pbi-kv-httpszonec4.zc4.w.api.fabric.microsoft-int.com",
+        "auto-s762058mza0-pbi-kv-httpszone39.z39.w.api.fabric.microsoft-int.com",
+        "auto-s762167mi3-pbi-kv-httpszone49.z49.w.api.fabric.microsoft-int.com",
+        "auto-s764393mza6-pbi-kv-httpszone36.z36.w.api.fabric.microsoft-int.com",
+        "auto-s769240mpf8-pbi-kv-httpszone73.z73.w.api.fabric.microsoft-int.com",
+        "auto-s774566ma7-pbi-kv-httpszone77.z77.w.api.fabric.microsoft-int.com",
+        "auto-s776857m7-pbi-kv-httpszone70.z70.w.api.fabric.microsoft-int.com",
+        "auto-s777180mzi9-pbi-kv-httpszonee8.ze8.w.api.fabric.microsoft-int.com",
+        "auto-s778008mpf6-pbi-kv-httpszone3d.z3d.w.api.fabric.microsoft-int.com",
+        "auto-s778962mzi2-pbi-kv-httpszone8a.z8a.w.api.fabric.microsoft-int.com",
+        "auto-s779105mi6-pbi-kv-httpszoneac.zac.w.api.fabric.microsoft-int.com",
+        "auto-s779592mza9-pbi-kv-httpszoneb6.zb6.w.api.fabric.microsoft-int.com",
+        "auto-s779669m6-pbi-kv-httpszoned7.zd7.w.api.fabric.microsoft-int.com",
+        "auto-s780097mza4-pbi-kv-httpszoneaf.zaf.w.api.fabric.microsoft-int.com",
+        "auto-s780162mi3-pbi-kv-httpszonedd.zdd.w.api.fabric.microsoft-int.com",
+        "auto-s780965mi4-pbi-kv-httpszone67.z67.w.api.fabric.microsoft-int.com",
+        "auto-s782902mpf7-pbi-kv-httpszone98.z98.w.api.fabric.microsoft-int.com",
+        "auto-s784347m9-pbi-kv-httpszone7b.z7b.w.api.fabric.microsoft-int.com",
+        "auto-s785077mzi9-pbi-kv-httpszone0c.z0c.w.api.fabric.microsoft-int.com",
+        "auto-s786284mpf8-pbi-kv-httpszonecc.zcc.w.api.fabric.microsoft-int.com",
+        "auto-s788114mzi7-pbi-kv-httpszone76.z76.w.api.fabric.microsoft-int.com",
+        "auto-s789128mpf5-pbi-kv-httpszonea2.za2.w.api.fabric.microsoft-int.com",
+        "auto-s789517mpf3-pbi-kv-httpszonef4.zf4.w.api.fabric.microsoft-int.com",
+        "auto-s791167mza5-pbi-kv-httpszonee4.ze4.w.api.fabric.microsoft-int.com",
+        "auto-s791305mi0-pbi-kv-httpszone1d.z1d.w.api.fabric.microsoft-int.com",
+        "auto-s791347mpf0-pbi-kv-httpszone4d.z4d.w.api.fabric.microsoft-int.com",
+        "auto-s794205mi9-pbi-kv-httpszone8c.z8c.w.api.fabric.microsoft-int.com",
+        "auto-s795125mza3-pbi-kv-httpszonec3.zc3.w.api.fabric.microsoft-int.com",
+        "auto-s795455ma5-pbi-kv-httpszone21.z21.w.api.fabric.microsoft-int.com",
+        "auto-s796321ma8-pbi-kv-httpszone18.z18.w.api.fabric.microsoft-int.com",
+        "auto-s796622m6-pbi-kv-httpszone02.z02.w.api.fabric.microsoft-int.com",
+        "auto-s796844mza2-pbi-kv-httpszone7f.z7f.w.api.fabric.microsoft-int.com",
+        "auto-s797624ma8-pbi-kv-httpszoneb7.zb7.w.api.fabric.microsoft-int.com",
+        "auto-s797904ma4-pbi-kv-httpszoned9.zd9.w.api.fabric.microsoft-int.com",
+        "auto-s798229mi7-pbi-kv-httpszone6c.z6c.w.api.fabric.microsoft-int.com",
+        "auto-s798312m7-pbi-kv-httpszone43.z43.w.api.fabric.microsoft-int.com",
+        "auto-s798853ma2-pbi-kv-httpszone70.z70.w.api.fabric.microsoft-int.com",
+        "auto-s799374mi0-pbi-kv-httpszoneaa.zaa.w.api.fabric.microsoft-int.com",
+        "auto-s799397ma4-pbi-kv-httpszonebf.zbf.w.api.fabric.microsoft-int.com",
+        "auto-s799838mpf3-pbi-kv-httpszone90.z90.w.api.fabric.microsoft-int.com",
+        "auto-s800308mzi5-pbi-kv-httpszonec7.zc7.w.api.fabric.microsoft-int.com",
+        "auto-s801834m3-pbi-kv-httpszoneee.zee.w.api.fabric.microsoft-int.com",
+        "auto-s802648mzi3-pbi-kv-httpszone31.z31.w.api.fabric.microsoft-int.com",
+        "auto-s802789ma7-pbi-kv-httpszone19.z19.w.api.fabric.microsoft-int.com",
+        "auto-s804268mza5-pbi-kv-httpszone2f.z2f.w.api.fabric.microsoft-int.com",
+        "auto-s804496mzi4-pbi-kv-httpszone25.z25.w.api.fabric.microsoft-int.com",
+        "auto-s806128ma7-pbi-kv-httpszone29.z29.w.api.fabric.microsoft-int.com",
+        "auto-s806417ma5-pbi-kv-httpszoneb1.zb1.w.api.fabric.microsoft-int.com",
+        "auto-s806590m5-pbi-kv-httpszone66.z66.w.api.fabric.microsoft-int.com",
+        "auto-s806670mi0-pbi-kv-httpszonea4.za4.w.api.fabric.microsoft-int.com",
+        "auto-s807156mzi4-pbi-kv-httpszone78.z78.w.api.fabric.microsoft-int.com",
+        "auto-s807868mi6-pbi-kv-httpszone69.z69.w.api.fabric.microsoft-int.com",
+        "auto-s808512ma2-pbi-kv-httpszonecd.zcd.w.api.fabric.microsoft-int.com",
+        "auto-s808527mi0-pbi-kv-httpszone53.z53.w.api.fabric.microsoft-int.com",
+        "auto-s808575mpf6-pbi-kv-httpszone5e.z5e.w.api.fabric.microsoft-int.com",
+        "auto-s808678mza3-pbi-kv-httpszoneb2.zb2.w.api.fabric.microsoft-int.com",
+        "auto-s809042mzi0-pbi-kv-httpszone25.z25.w.api.fabric.microsoft-int.com",
+        "auto-s809072mi2-pbi-kv-httpszone07.z07.w.api.fabric.microsoft-int.com",
+        "auto-s810794mzi3-pbi-kv-httpszone70.z70.w.api.fabric.microsoft-int.com",
+        "auto-s812578ma5-pbi-kv-httpszone33.z33.w.api.fabric.microsoft-int.com",
+        "auto-s813356mza6-pbi-kv-httpszone93.z93.w.api.fabric.microsoft-int.com",
+        "auto-s817250mi6-pbi-kv-httpszone28.z28.w.api.fabric.microsoft-int.com",
+        "auto-s817693m6-pbi-kv-httpszonef3.zf3.w.api.fabric.microsoft-int.com",
+        "auto-s817801ma0-pbi-kv-httpszonea1.za1.w.api.fabric.microsoft-int.com",
+        "auto-s819552ma9-pbi-kv-httpszone47.z47.w.api.fabric.microsoft-int.com",
+        "auto-s819737m9-pbi-kv-httpszone8a.z8a.w.api.fabric.microsoft-int.com",
+        "auto-s819748m3-pbi-kv-httpszone7c.z7c.w.api.fabric.microsoft-int.com",
+        "auto-s819964mi2-pbi-kv-httpszone45.z45.w.api.fabric.microsoft-int.com",
+        "auto-s820971mzi2-pbi-kv-httpszone13.z13.w.api.fabric.microsoft-int.com",
+        "auto-s821083ma8-pbi-kv-httpszone6d.z6d.w.api.fabric.microsoft-int.com",
+        "auto-s826250mi7-pbi-kv-httpszonedc.zdc.w.api.fabric.microsoft-int.com",
+        "auto-s827785mzi2-pbi-kv-httpszone00.z00.w.api.fabric.microsoft-int.com",
+        "auto-s829389mi6-pbi-kv-httpszoneab.zab.w.api.fabric.microsoft-int.com",
+        "auto-s830050ma9-pbi-kv-httpszoneb4.zb4.w.api.fabric.microsoft-int.com",
+        "auto-s830066ma5-pbi-kv-httpszone0d.z0d.w.api.fabric.microsoft-int.com",
+        "auto-s832471m2-pbi-kv-httpszone69.z69.w.api.fabric.microsoft-int.com",
+        "auto-s834586ma9-pbi-kv-httpszone0d.z0d.w.api.fabric.microsoft-int.com",
+        "auto-s835070ma3-pbi-kv-httpszonea4.za4.w.api.fabric.microsoft-int.com",
+        "auto-s840234vza5-pbi-kv-httpszone4d.z4d.w.api.fabric.microsoft-int.com",
+        "auto-s844628m2-pbi-kv-httpszonea5.za5.w.api.fabric.microsoft-int.com",
+        "auto-s844636mza5-pbi-kv-httpszone77.z77.w.api.fabric.microsoft-int.com",
+        "auto-s846011m8-pbi-kv-httpszone97.z97.w.api.fabric.microsoft-int.com",
+        "auto-s846016m0-pbi-kv-httpszone00.z00.w.api.fabric.microsoft-int.com",
+        "auto-s847098mzi7-pbi-kv-httpszone2a.z2a.w.api.fabric.microsoft-int.com",
+        "auto-s847598va0-pbi-kv-httpszone85.z85.w.api.fabric.microsoft-int.com",
+        "auto-s847706v7-pbi-kv-httpszoneeb.zeb.w.api.fabric.microsoft-int.com",
+        "auto-s848128mzi8-pbi-kv-httpszonee4.ze4.w.api.fabric.microsoft-int.com",
+        "auto-s851371ma2-pbi-kv-httpszoneab.zab.w.api.fabric.microsoft-int.com",
+        "auto-s852039mi4-pbi-kv-httpszone31.z31.w.api.fabric.microsoft-int.com",
+        "auto-s852720mi3-pbi-kv-httpszone4e.z4e.w.api.fabric.microsoft-int.com",
+        "auto-s853568m0-pbi-kv-httpszone59.z59.w.api.fabric.microsoft-int.com",
+        "auto-s853691mzi5-pbi-kv-httpszone32.z32.w.api.fabric.microsoft-int.com",
+        "auto-s854118mzi4-pbi-kv-httpszone09.z09.w.api.fabric.microsoft-int.com",
+        "auto-s854342ma6-pbi-kv-httpszone91.z91.w.api.fabric.microsoft-int.com",
+        "auto-s854863mza8-pbi-kv-httpszone6a.z6a.w.api.fabric.microsoft-int.com",
+        "auto-s855497ma4-pbi-kv-httpszone98.z98.w.api.fabric.microsoft-int.com",
+        "auto-s856232mi8-pbi-kv-httpszoneb9.zb9.w.api.fabric.microsoft-int.com",
+        "auto-s856406v7-pbi-kv-httpszone19.z19.w.api.fabric.microsoft-int.com",
+        "auto-s856612mi7-pbi-kv-httpszonea3.za3.w.api.fabric.microsoft-int.com",
+        "auto-s856721mza7-pbi-kv-httpszone38.z38.w.api.fabric.microsoft-int.com",
+        "auto-s857357vza7-pbi-kv-httpszoneb7.zb7.w.api.fabric.microsoft-int.com",
+        "auto-s858491v6-pbi-kv-httpszone2f.z2f.w.api.fabric.microsoft-int.com",
+        "auto-s859038mi6-pbi-kv-httpszone97.z97.w.api.fabric.microsoft-int.com",
+        "auto-s859928ma3-pbi-kv-httpszone30.z30.w.api.fabric.microsoft-int.com",
+        "auto-s861407mza4-pbi-kv-httpszonefe.zfe.w.api.fabric.microsoft-int.com",
+        "auto-s862962m4-pbi-kv-httpszone17.z17.w.api.fabric.microsoft-int.com",
+        "auto-s863094mi5-pbi-kv-httpszonec7.zc7.w.api.fabric.microsoft-int.com",
+        "auto-s865256m9-pbi-kv-httpszone9e.z9e.w.api.fabric.microsoft-int.com",
+        "auto-s865265mi9-pbi-kv-httpszone40.z40.w.api.fabric.microsoft-int.com",
+        "auto-s865589m0-pbi-kv-httpszonef8.zf8.w.api.fabric.microsoft-int.com",
+        "auto-s870680ma5-pbi-kv-httpszonebe.zbe.w.api.fabric.microsoft-int.com",
+        "auto-s871556v5-pbi-kv-httpszoneec.zec.w.api.fabric.microsoft-int.com",
+        "auto-s872910m7-pbi-kv-httpszone6f.z6f.w.api.fabric.microsoft-int.com",
+        "auto-s874335ma2-pbi-kv-httpszone74.z74.w.api.fabric.microsoft-int.com",
+        "auto-s874794mi7-pbi-kv-httpszone1c.z1c.w.api.fabric.microsoft-int.com",
+        "auto-s874919mi4-pbi-kv-httpszone45.z45.w.api.fabric.microsoft-int.com",
+        "auto-s875927mza7-pbi-kv-httpszone36.z36.w.api.fabric.microsoft-int.com",
+        "auto-s876405mza9-pbi-kv-httpszonecb.zcb.w.api.fabric.microsoft-int.com",
+        "auto-s877136mza5-pbi-kv-httpszoneaa.zaa.w.api.fabric.microsoft-int.com",
+        "auto-s877484m8-pbi-kv-httpszone51.z51.w.api.fabric.microsoft-int.com",
+        "auto-s885880m5-pbi-kv-httpszone4f.z4f.w.api.fabric.microsoft-int.com",
+        "auto-s891109m8-pbi-kv-httpszoneab.zab.w.api.fabric.microsoft-int.com",
+        "auto-s891632vi6-pbi-kv-httpszone52.z52.w.api.fabric.microsoft-int.com",
+        "auto-s891916mi7-pbi-kv-httpszonec6.zc6.w.api.fabric.microsoft-int.com",
+        "auto-s892736mzi0-pbi-kv-httpszone2c.z2c.w.api.fabric.microsoft-int.com",
+        "auto-s893540mza7-pbi-kv-httpszone57.z57.w.api.fabric.microsoft-int.com",
+        "auto-s896023mpf0-pbi-kv-httpszonec1.zc1.w.api.fabric.microsoft-int.com",
+        "auto-s896104m4-pbi-kv-httpszone8f.z8f.w.api.fabric.microsoft-int.com",
+        "auto-s897165vi3-pbi-kv-httpszoneaa.zaa.w.api.fabric.microsoft-int.com",
+        "auto-s898413mza4-pbi-kv-httpszone22.z22.w.api.fabric.microsoft-int.com",
+        "auto-s898546m6-pbi-kv-httpszone41.z41.w.api.fabric.microsoft-int.com",
+        "auto-s898987va3-pbi-kv-httpszone3e.z3e.w.api.fabric.microsoft-int.com",
+        "auto-s900217mi7-pbi-kv-httpszone3c.z3c.w.api.fabric.microsoft-int.com",
+        "auto-s903856ma9-pbi-kv-httpszone95.z95.w.api.fabric.microsoft-int.com",
+        "auto-s904032mza7-pbi-kv-httpszone4d.z4d.w.api.fabric.microsoft-int.com",
+        "auto-s904926mpf5-pbi-kv-httpszoned1.zd1.w.api.fabric.microsoft-int.com",
+        "auto-s905930vzi7-pbi-kv-httpszone32.z32.w.api.fabric.microsoft-int.com",
+        "auto-s907602mzi7-pbi-kv-httpszone46.z46.w.api.fabric.microsoft-int.com",
+        "auto-s907699mpf9-pbi-kv-httpszonecb.zcb.w.api.fabric.microsoft-int.com",
+        "auto-s908819mpf9-pbi-kv-httpszone8d.z8d.w.api.fabric.microsoft-int.com",
+        "auto-s909399va5-pbi-kv-httpszone7e.z7e.w.api.fabric.microsoft-int.com",
+        "auto-s910372m7-pbi-kv-httpszoned9.zd9.w.api.fabric.microsoft-int.com",
+        "auto-s910813vza6-pbi-kv-httpszone6f.z6f.w.api.fabric.microsoft-int.com",
+        "auto-s910828m4-pbi-kv-httpszone50.z50.w.api.fabric.microsoft-int.com",
+        "auto-s911366mpf2-pbi-kv-httpszonea0.za0.w.api.fabric.microsoft-int.com",
+        "auto-s913627mzi4-pbi-kv-httpszoneea.zea.w.api.fabric.microsoft-int.com",
+        "auto-s914924m6-pbi-kv-httpszonea8.za8.w.api.fabric.microsoft-int.com",
+        "auto-s915326vza9-pbi-kv-httpszoneff.zff.w.api.fabric.microsoft-int.com",
+        "auto-s915505ma7-pbi-kv-httpszonefb.zfb.w.api.fabric.microsoft-int.com",
+        "auto-s915629mpf7-pbi-kv-httpszone2e.z2e.w.api.fabric.microsoft-int.com",
+        "auto-s917346va3-pbi-kv-httpszone5b.z5b.w.api.fabric.microsoft-int.com",
+        "auto-s917502vzi8-pbi-kv-httpszoneb6.zb6.w.api.fabric.microsoft-int.com",
+        "auto-s918593vp1-pbi-kv-httpszone0f.z0f.w.api.fabric.microsoft-int.com",
+        "auto-s919589vzi9-pbi-kv-httpszonee2.ze2.w.api.fabric.microsoft-int.com",
+        "auto-s919589vzi9-pbi-kv-httpszoneff.zff.w.api.fabric.microsoft-int.com",
+        "auto-s920587vzi9-pbi-kv-httpszone72.z72.w.api.fabric.microsoft-int.com",
+        "auto-s923485mi4-pbi-kv-httpszone4e.z4e.w.api.fabric.microsoft-int.com",
+        "auto-s924921v9-pbi-kv-httpszone38.z38.w.api.fabric.microsoft-int.com",
+        "auto-s925826m9-pbi-kv-httpszonee3.ze3.w.api.fabric.microsoft-int.com",
+        "auto-s926087vzi6-pbi-kv-httpszone46.z46.w.api.fabric.microsoft-int.com",
+        "auto-s928638m8-pbi-kv-httpszonec7.zc7.w.api.fabric.microsoft-int.com",
+        "auto-s928643ma3-pbi-kv-httpszone1a.z1a.w.api.fabric.microsoft-int.com",
+        "auto-s930324mzi6-pbi-kv-httpszone20.z20.w.api.fabric.microsoft-int.com",
+        "auto-s930713ma6-pbi-kv-httpszone3a.z3a.w.api.fabric.microsoft-int.com",
+        "auto-s931116v5-pbi-kv-httpszone2c.z2c.w.api.fabric.microsoft-int.com",
+        "auto-s931137va5-pbi-kv-httpszone13.z13.w.api.fabric.microsoft-int.com",
+        "auto-s931760va3-pbi-kv-httpszonebc.zbc.w.api.fabric.microsoft-int.com",
+        "auto-s932010mza2-pbi-kv-httpszone78.z78.w.api.fabric.microsoft-int.com",
+        "auto-s933368vp3-pbi-kv-httpszone12.z12.w.api.fabric.microsoft-int.com",
+        "auto-s934064vi5-pbi-kv-httpszone36.z36.w.api.fabric.microsoft-int.com",
+        "auto-s936427v7-pbi-kv-httpszoned1.zd1.w.api.fabric.microsoft-int.com",
+        "auto-s936456mpf0-pbi-kv-httpszone3a.z3a.w.api.fabric.microsoft-int.com",
+        "auto-s936931mzi5-pbi-kv-httpszone57.z57.w.api.fabric.microsoft-int.com",
+        "auto-s937089vza9-pbi-kv-httpszonee6.ze6.w.api.fabric.microsoft-int.com",
+        "auto-s938065mpf4-pbi-kv-httpszone00.z00.w.api.fabric.microsoft-int.com",
+        "auto-s938275ma6-pbi-kv-httpszonea2.za2.w.api.fabric.microsoft-int.com",
+        "auto-s941376vi6-pbi-kv-httpszone91.z91.w.api.fabric.microsoft-int.com",
+        "auto-s941411mzi2-pbi-kv-httpszone06.z06.w.api.fabric.microsoft-int.com",
+        "auto-s942176vi6-pbi-kv-httpszonefa.zfa.w.api.fabric.microsoft-int.com",
+        "auto-s942550ma3-pbi-kv-httpszone56.z56.w.api.fabric.microsoft-int.com",
+        "auto-s942916vzi6-pbi-kv-httpszone2f.z2f.w.api.fabric.microsoft-int.com",
+        "auto-s943011ma0-pbi-kv-httpszone61.z61.w.api.fabric.microsoft-int.com",
+        "auto-s944934mpf8-pbi-kv-httpszone97.z97.w.api.fabric.microsoft-int.com",
+        "auto-s946070mi4-pbi-kv-httpszonebb.zbb.w.api.fabric.microsoft-int.com",
+        "auto-s947129mpf9-pbi-kv-httpszone08.z08.w.api.fabric.microsoft-int.com",
+        "auto-s948746vi5-pbi-kv-httpszone30.z30.w.api.fabric.microsoft-int.com",
+        "auto-s948807mi2-pbi-kv-httpszone2c.z2c.w.api.fabric.microsoft-int.com",
+        "auto-s950231vzi7-pbi-kv-httpszone96.z96.w.api.fabric.microsoft-int.com",
+        "auto-s953008ma9-pbi-kv-httpszone52.z52.w.api.fabric.microsoft-int.com",
+        "auto-s953168ma0-pbi-kv-httpszone38.z38.w.api.fabric.microsoft-int.com",
+        "auto-s954296vb4-pbi-kv-httpszone37.z37.w.api.fabric.microsoft-int.com",
+        "auto-s955080mza2-pbi-kv-httpszone5c.z5c.w.api.fabric.microsoft-int.com",
+        "auto-s955570vzi7-pbi-kv-httpszone4f.z4f.w.api.fabric.microsoft-int.com",
+        "auto-s956168vzi0-pbi-kv-httpszone72.z72.w.api.fabric.microsoft-int.com",
+        "auto-s956355mza4-pbi-kv-httpszonec7.zc7.w.api.fabric.microsoft-int.com",
+        "auto-s956752mpf4-pbi-kv-httpszonef4.zf4.w.api.fabric.microsoft-int.com",
+        "auto-s956838ma0-pbi-kv-httpszone27.z27.w.api.fabric.microsoft-int.com",
+        "auto-s956993vza3-pbi-kv-httpszone7c.z7c.w.api.fabric.microsoft-int.com",
+        "auto-s957264mzi4-pbi-kv-httpszone53.z53.w.api.fabric.microsoft-int.com",
+        "auto-s957723mzi0-pbi-kv-httpszonec2.zc2.w.api.fabric.microsoft-int.com",
+        "auto-s957899mpf4-pbi-kv-httpszonebb.zbb.w.api.fabric.microsoft-int.com",
+        "auto-s958488mza3-pbi-kv-httpszone63.z63.w.api.fabric.microsoft-int.com",
+        "auto-s959133ma5-pbi-kv-httpszoneb9.zb9.w.api.fabric.microsoft-int.com",
+        "auto-s959255mpf0-pbi-kv-httpszone06.z06.w.api.fabric.microsoft-int.com",
+        "auto-s959350mi0-pbi-kv-httpszone94.z94.w.api.fabric.microsoft-int.com",
+        "auto-s959581m9-pbi-kv-httpszone2d.z2d.w.api.fabric.microsoft-int.com",
+        "auto-s960110mza6-pbi-kv-httpszone74.z74.w.api.fabric.microsoft-int.com",
+        "auto-s961102mza2-pbi-kv-httpszone68.z68.w.api.fabric.microsoft-int.com",
+        "auto-s961995mi5-pbi-kv-httpszone91.z91.w.api.fabric.microsoft-int.com",
+        "auto-s962556v5-pbi-kv-httpszone75.z75.w.api.fabric.microsoft-int.com",
+        "auto-s963272vzi0-pbi-kv-httpszone1c.z1c.w.api.fabric.microsoft-int.com",
+        "auto-s963371mza4-pbi-kv-httpszone0b.z0b.w.api.fabric.microsoft-int.com",
+        "auto-s963745m0-pbi-kv-httpszone14.z14.w.api.fabric.microsoft-int.com",
+        "auto-s963959mza4-pbi-kv-httpszonedc.zdc.w.api.fabric.microsoft-int.com",
+        "auto-s964811mza3-pbi-kv-httpszone17.z17.w.api.fabric.microsoft-int.com",
+        "auto-s965313v7-pbi-kv-httpszone07.z07.w.api.fabric.microsoft-int.com",
+        "auto-s966406vp1-pbi-kv-httpszone85.z85.w.api.fabric.microsoft-int.com",
+        "auto-s966830va2-pbi-kv-httpszone9f.z9f.w.api.fabric.microsoft-int.com",
+        "auto-s966978m0-pbi-kv-httpszoneb0.zb0.w.api.fabric.microsoft-int.com",
+        "auto-s967453m2-pbi-kv-httpszone0e.z0e.w.api.fabric.microsoft-int.com",
+        "auto-s969811v5-pbi-kv-httpszonec7.zc7.w.api.fabric.microsoft-int.com",
+        "auto-s969903mi8-pbi-kv-httpszone08.z08.w.api.fabric.microsoft-int.com",
+        "auto-s970830mi3-pbi-kv-httpszone85.z85.w.api.fabric.microsoft-int.com",
+        "auto-s972104mi5-pbi-kv-httpszone2d.z2d.w.api.fabric.microsoft-int.com",
+        "auto-s972286mi3-pbi-kv-httpszone00.z00.w.api.fabric.microsoft-int.com",
+        "auto-s972360mza2-pbi-kv-httpszone68.z68.w.api.fabric.microsoft-int.com",
+        "int.blr.microsoft-int.com",
+        "microsoft-int.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "021e1744bb8d4393a57349f7",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0274973e3e770fe1f49ef44f",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": "2026-11-10T22:51:27.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T03:36:11.950Z",
+          "observed_url": "http://microsoft-int.com/",
+          "record_id": "279b0a8b989acb16079e0bad",
+          "registration_age_days": 1386,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "327d0fb057b3a7aaea1420a3d72d4c9f",
+      "registrable": "microsoft-int.com",
+      "registration": {
+        "age_days": 9111,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "rdap": {
+          "age_days": 9111,
+          "domain": "microsoft-int.com",
+          "error": null,
+          "registered": true,
+          "registrar": "MarkMonitor Inc.",
+          "registration_date": "2001-12-21T15:23:38Z",
+          "source": "AUTHORITATIVE RDAP"
+        },
+        "registrar": "MarkMonitor Inc.",
+        "registration_date": "2001-12-21T15:23:38Z",
+        "source": "AUTHORITATIVE RDAP",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 2,
+      "sources": [
+        "subdomain.center",
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 60,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-03T08:47:44.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "365-microsoft-helps.com",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T04:43:05.315Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T04:43:05.315Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "365-microsoft-helps.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-03T08:47:44.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T04:43:05.315Z",
+          "observed_url": "https://365-microsoft-helps.com/",
+          "record_id": "076e39fd44b0f399bae08a97",
+          "registration_age_days": 234,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "6b7b922bbf2bb7fb5e2d399f2b99ee20",
+      "registrable": "365-microsoft-helps.com",
+      "registration": {
+        "age_days": 234,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "rdap": {
+          "age_days": 234,
+          "domain": "365-microsoft-helps.com",
+          "error": null,
+          "registered": true,
+          "registrar": "Squarespace Domains II LLC",
+          "registration_date": "2026-04-12T02:08:47Z",
+          "source": "AUTHORITATIVE RDAP"
+        },
+        "registrar": "Squarespace Domains II LLC",
+        "registration_date": "2026-04-12T02:08:47Z",
+        "source": "AUTHORITATIVE RDAP",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-365.cloud",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T08:09:21.046Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T08:09:21.046Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-365.cloud"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T08:09:21.046Z",
+          "observed_url": "https://microsoft-365.cloud/",
+          "record_id": "204056c670798ca9a20ae5c5",
+          "registration_age_days": 2308,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "7a977384e14625626dc64757d4ae5cf8",
+      "registrable": "microsoft-365.cloud",
+      "registration": {
+        "age_days": 21,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "rdap": {
+          "age_days": 21,
+          "domain": "microsoft-365.cloud",
+          "error": null,
+          "registered": true,
+          "registrar": "GoDaddy",
+          "registration_date": "2026-11-11T04:55:38.725Z",
+          "source": "AUTHORITATIVE RDAP"
+        },
+        "registrar": "GoDaddy",
+        "registration_date": "2026-11-11T04:55:38.725Z",
+        "source": "AUTHORITATIVE RDAP",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 43,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-20T01:59:08.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-bancogalicia-bankpro.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T01:50:41.547Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T01:50:41.547Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-bancogalicia-bankpro.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-20T01:59:08.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T01:50:41.547Z",
+          "observed_url": "https://microsoft-bancogalicia-bankpro.ph/",
+          "record_id": "ab8657fb2f49f0051826976f",
+          "registration_age_days": 105,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "03cfa4c3ae4c448969f79f8b2207ba9b",
+      "registrable": "microsoft-bancogalicia-bankpro.ph",
+      "registration": {
+        "age_days": 105,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "notes": [
+          "RDAP inconclusive: unsupported TLD"
+        ],
+        "rdap": {
+          "age_days": null,
+          "domain": "microsoft-bancogalicia-bankpro.ph",
+          "error": "unsupported TLD",
+          "registered": null,
+          "registrar": null,
+          "registration_date": null,
+          "source": "IANA RDAP BOOTSTRAP"
+        },
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 26,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-11-05T20:42:03.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-bancogalicia.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:13:57.428Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:13:57.428Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-bancogalicia.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-11-05T20:42:03.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:13:57.428Z",
+          "observed_url": "https://microsoft-bancogalicia.ph/",
+          "record_id": "c5c27b327683022b80cda7d7",
+          "registration_age_days": 93,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "f486527bf73720f5f5c9af49519955f4",
+      "registrable": "microsoft-bancogalicia.ph",
+      "registration": {
+        "age_days": 93,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "notes": [
+          "RDAP inconclusive: unsupported TLD"
+        ],
+        "rdap": {
+          "age_days": null,
+          "domain": "microsoft-bancogalicia.ph",
+          "error": "unsupported TLD",
+          "registered": null,
+          "registrar": null,
+          "registration_date": null,
+          "source": "IANA RDAP BOOTSTRAP"
+        },
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 6,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-11-25T20:36:24.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-com2110.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:30:09.222Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:30:09.222Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-com2110.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-11-25T20:36:24.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:30:09.222Z",
+          "observed_url": "http://microsoft-com2110.ph/",
+          "record_id": "06ffdb3bed483c53637bcab2",
+          "registration_age_days": 153,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "f8a524cfe2b74a95a7d83d5c7e6e4d1e",
+      "registrable": "microsoft-com2110.ph",
+      "registration": {
+        "age_days": 153,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:28.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode1020.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:34:31.053Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:34:31.053Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode1020.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:28.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:34:31.053Z",
+          "observed_url": "https://microsoft-errorcode1020.ph/",
+          "record_id": "3959bb6c60ef06369ae9ce27",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "e135a1aa8dd55569ccdc3b0efe13938c",
+      "registrable": "microsoft-errorcode1020.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:08:11.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode1030.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:29:27.772Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:29:27.772Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode1030.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:08:11.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:29:27.772Z",
+          "observed_url": "https://microsoft-errorcode1030.ph/",
+          "record_id": "cc25cbf8b3596e0470d91fab",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "887397e82cfff6161fd3919db2c5afbc",
+      "registrable": "microsoft-errorcode1030.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:12.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode1050.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:33:33.039Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:33:33.039Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode1050.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:12.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:33:33.039Z",
+          "observed_url": "https://microsoft-errorcode1050.ph/",
+          "record_id": "5ad5b921874183d2579c2047",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "85d86a7db399ab9486c39ac67635479d",
+      "registrable": "microsoft-errorcode1050.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:15.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode1070.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:27:54.163Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:27:54.163Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode1070.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:15.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:27:54.163Z",
+          "observed_url": "https://microsoft-errorcode1070.ph/",
+          "record_id": "07473c3da0ea2b3a147e0704",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "bc70251257fe05987e258881505bd20c",
+      "registrable": "microsoft-errorcode1070.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:30.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode1080.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:36:10.816Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:36:10.816Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode1080.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:30.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:36:10.816Z",
+          "observed_url": "https://microsoft-errorcode1080.ph/",
+          "record_id": "3a7a3c94f0956bc543b4fc9a",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "5e602900b72fe1e7c6056ec047ceebde",
+      "registrable": "microsoft-errorcode1080.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T05:52:49.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode730.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:14:48.633Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:14:48.633Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode730.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T05:52:49.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:14:48.633Z",
+          "observed_url": "https://microsoft-errorcode730.ph/",
+          "record_id": "fe54465809c526fc4d5cdcc8",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "118d42bde07b3b5f734daeb5aa703a5e",
+      "registrable": "microsoft-errorcode730.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:13.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode740.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:27:55.125Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:27:55.125Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode740.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:13.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:27:55.125Z",
+          "observed_url": "https://microsoft-errorcode740.ph/",
+          "record_id": "aa85d1ccd9f5a557922f7006",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "b2ca86c5865efc94608be5269cdad4d6",
+      "registrable": "microsoft-errorcode740.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T05:53:35.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode750.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:13:37.404Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:13:37.404Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode750.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T05:53:35.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:13:37.404Z",
+          "observed_url": "https://microsoft-errorcode750.ph/",
+          "record_id": "c99772f6c3e410f2d467a36a",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "6a8c5d1b4abfe51cdffe38e4e803b634",
+      "registrable": "microsoft-errorcode750.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:26.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode760.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:29:05.015Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:29:05.015Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode760.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:26.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:29:05.015Z",
+          "observed_url": "https://microsoft-errorcode760.ph/",
+          "record_id": "96202ae536caeb7461910417",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "f1754f5834690784f0013debe8aff222",
+      "registrable": "microsoft-errorcode760.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:13.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode780.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:33:43.453Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:33:43.453Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode780.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:13.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:33:43.453Z",
+          "observed_url": "https://microsoft-errorcode780.ph/",
+          "record_id": "6cad21a1e68bcb55c37defd5",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "eee7ef65631da28cca75a050f63a4f35",
+      "registrable": "microsoft-errorcode780.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:30.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode820.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:28:05.847Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:28:05.847Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode820.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:30.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:28:05.847Z",
+          "observed_url": "https://microsoft-errorcode820.ph/",
+          "record_id": "67e3caddeb8f67acae82d36b",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "1ffe395b413dcdf17f7f0c7095dedf3f",
+      "registrable": "microsoft-errorcode820.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:13.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode830.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:28:17.088Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:28:17.088Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode830.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:13.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:28:17.088Z",
+          "observed_url": "https://microsoft-errorcode830.ph/",
+          "record_id": "c18addbcaaf6e445f0acffa1",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "ce5de2cb4375583ac210d8f1ec5a78a9",
+      "registrable": "microsoft-errorcode830.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:23.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode840.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:29:15.209Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:29:15.209Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode840.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:23.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:29:15.209Z",
+          "observed_url": "https://microsoft-errorcode840.ph/",
+          "record_id": "309a8b38fea8f83bc3c1501f",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "8e416c335f380b05a8a2db87e5634fa7",
+      "registrable": "microsoft-errorcode840.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:11.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode850.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:32:04.837Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:32:04.837Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode850.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:11.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:32:04.837Z",
+          "observed_url": "https://microsoft-errorcode850.ph/",
+          "record_id": "d60de306f88c7f1663a86c7d",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "84a9b6d16c274c9edccee27bbd27f2e7",
+      "registrable": "microsoft-errorcode850.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:08:17.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode860.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:29:11.775Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:29:11.775Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode860.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:08:17.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:29:11.775Z",
+          "observed_url": "https://microsoft-errorcode860.ph/",
+          "record_id": "ac6490f2ce2d874ff0e9b742",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "ff865d1e3462b8ef9f70eceba44412d2",
+      "registrable": "microsoft-errorcode860.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:00.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode880.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:31:35.573Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:31:42.214Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "microsoft-errorcode880.ph",
+        "www.microsoft-errorcode880.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:00.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:31:35.573Z",
+          "observed_url": "https://www.microsoft-errorcode880.ph/",
+          "record_id": "17bc0ca01c35c4ce80815f60",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        },
+        {
+          "cert_not_before": "2026-12-02T06:08:17.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:31:42.214Z",
+          "observed_url": "https://microsoft-errorcode880.ph/",
+          "record_id": "7f28f44a76e173715212da81",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "1579db25f7192cf94c09f7455a6bbfcc",
+      "registrable": "microsoft-errorcode880.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:11.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode900.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:35:50.968Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:35:50.968Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode900.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:11.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:35:50.968Z",
+          "observed_url": "https://microsoft-errorcode900.ph/",
+          "record_id": "3264e15bac2131ea04bad0b8",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "ddedc15a9dc87ffa13942ce9809a2ac5",
+      "registrable": "microsoft-errorcode900.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:14.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode910.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:32:25.357Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:32:25.357Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode910.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:14.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:32:25.357Z",
+          "observed_url": "https://microsoft-errorcode910.ph/",
+          "record_id": "8635652b6c011b18db1d96a2",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "eb8d9beae852148bdfdc3b4679d9d099",
+      "registrable": "microsoft-errorcode910.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:15.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode930.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:32:03.608Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:32:03.608Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode930.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:15.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:32:03.608Z",
+          "observed_url": "https://microsoft-errorcode930.ph/",
+          "record_id": "046ee2ce92680eb753f48843",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "1c74e5313713738a76ac04c92f16a784",
+      "registrable": "microsoft-errorcode930.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T05:52:51.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode950.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:11:58.689Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:11:58.689Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-errorcode950.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T05:52:51.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:11:58.689Z",
+          "observed_url": "https://microsoft-errorcode950.ph/",
+          "record_id": "837fbc720f8985cd63913c8e",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "a85c1533b0508b1117eaeeb5ddc0f4ea",
+      "registrable": "microsoft-errorcode950.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:07:00.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-errorcode980.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:28:57.086Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:31:22.885Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "microsoft-errorcode980.ph",
+        "www.microsoft-errorcode980.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:07:31.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:28:57.086Z",
+          "observed_url": "https://microsoft-errorcode980.ph/",
+          "record_id": "a044274d461434c36bd2dc0f",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        },
+        {
+          "cert_not_before": "2026-12-02T06:07:00.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:31:22.885Z",
+          "observed_url": "https://www.microsoft-errorcode980.ph/",
+          "record_id": "711f2ae581f19f1c8669e93a",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "def19adadea1ad26193c567b2aaa8a6c",
+      "registrable": "microsoft-errorcode980.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-falcon.net",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 10,
+      "observed_host_count": 10,
+      "observed_hosts": [
+        "ads-lws.sc-eus2-lf1zo.slb.eus2.microsoft-falcon.net",
+        "agenticshopping-dev.sc-eus2-mmwok.slb.eus2.microsoft-falcon.net",
+        "bing-dlise.sc-eus2-54967.slb.eus2.microsoft-falcon.net",
+        "dlis-llmclicksfreshv2.sc-neu-l5s18.slb.neu.microsoft-falcon.net",
+        "dlis-tsiprod.sc-wus2-oxq6p.slb.wus2.microsoft-falcon.net",
+        "falcon-grafana.sc-wus2-4gcj8.microsoft-falcon.net",
+        "msanintent-private.sc-wus2-b9zbw.slb.wus2.microsoft-falcon.net",
+        "serverless.sc-uks-h9t6m.slb.uks.microsoft-falcon.net",
+        "shopping-mcpserver-prd.sc-eas-etaoo.slb.eas.microsoft-falcon.net",
+        "wwe-logpipe.sc-uks-cc600.slb.uks.microsoft-falcon.net"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "32bf0f9efac05c93ffc303f6",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "66edab17f0e873b7af1c2e76",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "89b42bbc3dd9556062adc5f56b4dc781",
+      "registrable": "microsoft-falcon.net",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 1,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-11-30T13:49:45.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-fedex.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T08:26:49.787Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T08:26:49.787Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-fedex.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-11-30T13:49:45.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T08:26:49.787Z",
+          "observed_url": "https://microsoft-fedex.ph/",
+          "record_id": "2fc10c3974136ce6d15cc6a6",
+          "registration_age_days": 137,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "efd976622605a6f3241ff2811d49dd78",
+      "registrable": "microsoft-fedex.ph",
+      "registration": {
+        "age_days": 137,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 44,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-18T20:11:17.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-fedexsubdelive-audienceuphols.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T05:25:10.173Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T05:25:10.173Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-fedexsubdelive-audienceuphols.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-18T20:11:17.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T05:25:10.173Z",
+          "observed_url": "https://microsoft-fedexsubdelive-audienceuphols.ph/",
+          "record_id": "96ac0c88d4e2659f6007158e",
+          "registration_age_days": 106,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "8e126024a4d73f60b59b25459e0c5894",
+      "registrable": "microsoft-fedexsubdelive-audienceuphols.ph",
+      "registration": {
+        "age_days": 106,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 44,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-18T16:24:02.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-fedexsubdelive.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T06:10:17.813Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T06:10:17.813Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-fedexsubdelive.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-18T16:24:02.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T06:10:17.813Z",
+          "observed_url": "https://microsoft-fedexsubdelive.ph/",
+          "record_id": "fe0b47bcf0ce32e8b4710f22",
+          "registration_age_days": 106,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "579044282c0e3cb12709807eb9a31eec",
+      "registrable": "microsoft-fedexsubdelive.ph",
+      "registration": {
+        "age_days": 106,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T06:35:32.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-instance-load-data.com.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:57:27.050Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:57:27.050Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-instance-load-data.com.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T06:35:32.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:57:27.050Z",
+          "observed_url": "https://microsoft-instance-load-data.com.ph/",
+          "record_id": "b29b0d03b520b5398491ac26",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "3aa002956a30d738b7f38340a112ac59",
+      "registrable": "microsoft-instance-load-data.com.ph",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-int.om",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 90,
+      "observed_host_count": 90,
+      "observed_hosts": [
+        "auto-s2466701-pbi-kv-httpszone587.z58.w.api.fabric.microsoft-int.om",
+        "auto-s2469401-pbi-kv-httpszone44c.z44.w.api.fabric.microsoft-int.om",
+        "auto-s2472601-pbi-kv-httpszoneade.zad.w.api.fabric.microsoft-int.om",
+        "auto-s2482001-pbi-kv-httpszoneb1g.zb1.w.api.fabric.microsoft-int.om",
+        "auto-s25216221-pbi-kv-httpszone82i.z82.w.api.fabric.microsoft-int.om",
+        "auto-s2536101-pbi-kv-httpszone64m.z64.w.api.fabric.microsoft-int.om",
+        "auto-s2567501-pbi-kv-httpszonea1i.za1.w.api.fabric.microsoft-int.om",
+        "auto-s259580p3-pbi-kv-httpszone59w.z59.w.api.fabric.microsoft-int.om",
+        "auto-s597831mza3-pbi-kv-httpszoneeec.zee.w.api.fabric.microsoft-int.om",
+        "auto-s622270mi0-pbi-kv-httpszone36m.z36.w.api.fabric.microsoft-int.om",
+        "auto-s623220m6-pbi-kv-httpszone35u.z35.w.api.fabric.microsoft-int.om",
+        "auto-s636555m9-pbi-kv-httpszoneb87.zb8.w.api.fabric.microsoft-int.om",
+        "auto-s644826mza7-pbi-kv-httpszonee75.ze7.w.api.fabric.microsoft-int.om",
+        "auto-s644992mza9-pbi-kv-httpszone36g.z36.w.api.fabric.microsoft-int.om",
+        "auto-s648902ma6-pbi-kv-httpszone7ai.z7a.w.api.fabric.microsoft-int.om",
+        "auto-s649330mzi0-pbi-kv-httpszonebd3.zbd.w.api.fabric.microsoft-int.om",
+        "auto-s650987mza7-pbi-kv-httpszoned4s.zd4.w.api.fabric.microsoft-int.om",
+        "auto-s654255m0-pbi-kv-httpszone96m.z96.w.api.fabric.microsoft-int.om",
+        "auto-s655383mpf2-pbi-kv-httpszonef97.zf9.w.api.fabric.microsoft-int.om",
+        "auto-s657621mzi3-pbi-kv-httpszone5ca.z5c.w.api.fabric.microsoft-int.om",
+        "auto-s658904mi9-pbi-kv-httpszoned4u.zd4.w.api.fabric.microsoft-int.om",
+        "auto-s662671mi0-pbi-kv-httpszone9bg.z9b.w.api.fabric.microsoft-int.om",
+        "auto-s662955ma4-pbi-kv-httpszone3fg.z3f.w.api.fabric.microsoft-int.om",
+        "auto-s668711ma8-pbi-kv-httpszone651.z65.w.api.fabric.microsoft-int.om",
+        "auto-s669767mza0-pbi-kv-httpszone4ds.z4d.w.api.fabric.microsoft-int.om",
+        "auto-s670184ma6-pbi-kv-httpszone981.z98.w.api.fabric.microsoft-int.om",
+        "auto-s672181m6-pbi-kv-httpszonecfq.zcf.w.api.fabric.microsoft-int.om",
+        "auto-s672635mi9-pbi-kv-httpszone36m.z36.w.api.fabric.microsoft-int.om",
+        "auto-s673962ma2-pbi-kv-httpszone98g.z98.w.api.fabric.microsoft-int.om",
+        "auto-s673965mza0-pbi-kv-httpszone1ak.z1a.w.api.fabric.microsoft-int.om",
+        "auto-s676253mpf4-pbi-kv-httpszone437.z43.w.api.fabric.microsoft-int.om",
+        "auto-s676875mpf8-pbi-kv-httpszonecfi.zcf.w.api.fabric.microsoft-int.om",
+        "auto-s681286mi0-pbi-kv-httpszone63w.z63.w.api.fabric.microsoft-int.om",
+        "auto-s682408mza7-pbi-kv-httpszone9ai.z9a.w.api.fabric.microsoft-int.om",
+        "auto-s683262m0-pbi-kv-httpszone657.z65.w.api.fabric.microsoft-int.om",
+        "auto-s692686mi2-pbi-kv-httpszone4fa.z4f.w.api.fabric.microsoft-int.om",
+        "auto-s693693mpf9-pbi-kv-httpszone91y.z91.w.api.fabric.microsoft-int.om",
+        "auto-s694239ma5-pbi-kv-httpszone26o.z26.w.api.fabric.microsoft-int.om",
+        "auto-s694437mzi3-pbi-kv-httpszone2em.z2e.w.api.fabric.microsoft-int.om",
+        "auto-s696361mi3-pbi-kv-httpszonee0k.ze0.w.api.fabric.microsoft-int.om",
+        "auto-s697258mza0-pbi-kv-httpszone035.z03.w.api.fabric.microsoft-int.om",
+        "auto-s698061ma3-pbi-kv-httpszone22y.z22.w.api.fabric.microsoft-int.om",
+        "auto-s703007mzi5-pbi-kv-httpszone6dc.z6d.w.api.fabric.microsoft-int.om",
+        "auto-s703681mza4-pbi-kv-httpszoneddc.zdd.w.api.fabric.microsoft-int.om",
+        "auto-s708153mpf3-pbi-kv-httpszone035.z03.w.api.fabric.microsoft-int.om",
+        "auto-s710964mi3-pbi-kv-httpszone25g.z25.w.api.fabric.microsoft-int.om",
+        "auto-s715131mzi8-pbi-kv-httpszone003.z00.w.api.fabric.microsoft-int.om",
+        "auto-s718476mi8-pbi-kv-httpszonea1i.za1.w.api.fabric.microsoft-int.om",
+        "auto-s719162mza4-pbi-kv-httpszone61a.z61.w.api.fabric.microsoft-int.om",
+        "auto-s719317ma2-pbi-kv-httpszoneb85.zb8.w.api.fabric.microsoft-int.om",
+        "auto-s722009m0-pbi-kv-httpszoneecy.zec.w.api.fabric.microsoft-int.om",
+        "auto-s723965mza8-pbi-kv-httpszone07i.z07.w.api.fabric.microsoft-int.om",
+        "auto-s729343mzi8-pbi-kv-httpszone85q.z85.w.api.fabric.microsoft-int.om",
+        "auto-s739176ma8-pbi-kv-httpszonefeg.zfe.w.api.fabric.microsoft-int.om",
+        "auto-s741026mza6-pbi-kv-httpszone453.z45.w.api.fabric.microsoft-int.om",
+        "auto-s745466ma5-pbi-kv-httpszone935.z93.w.api.fabric.microsoft-int.om",
+        "auto-s747232mi6-pbi-kv-httpszone5du.z5d.w.api.fabric.microsoft-int.om",
+        "auto-s748017m5-pbi-kv-httpszone93u.z93.w.api.fabric.microsoft-int.om",
+        "auto-s756650m9-pbi-kv-httpszonedfy.zdf.w.api.fabric.microsoft-int.om",
+        "auto-s759923mza7-pbi-kv-httpszone08e.z08.w.api.fabric.microsoft-int.om",
+        "auto-s760925mi5-pbi-kv-httpszone1e7.z1e.w.api.fabric.microsoft-int.om",
+        "auto-s763861m6-pbi-kv-httpszoneddq.zdd.w.api.fabric.microsoft-int.om",
+        "auto-s764679m3-pbi-kv-httpszonef15.zf1.w.api.fabric.microsoft-int.om",
+        "auto-s767052mi2-pbi-kv-httpszoneebg.zeb.w.api.fabric.microsoft-int.om",
+        "auto-s775814ma0-pbi-kv-httpszone64q.z64.w.api.fabric.microsoft-int.om",
+        "auto-s791221mzi8-pbi-kv-httpszone13w.z13.w.api.fabric.microsoft-int.om",
+        "auto-s792199mi8-pbi-kv-httpszone76a.z76.w.api.fabric.microsoft-int.om",
+        "auto-s798739mpf8-pbi-kv-httpszonea1w.za1.w.api.fabric.microsoft-int.om",
+        "auto-s799084mza6-pbi-kv-httpszone31a.z31.w.api.fabric.microsoft-int.om",
+        "auto-s799540ma4-pbi-kv-httpszone1dc.z1d.w.api.fabric.microsoft-int.om",
+        "auto-s804695mza7-pbi-kv-httpszone629.z62.w.api.fabric.microsoft-int.om",
+        "auto-s805115m2-pbi-kv-httpszoneab1.zab.w.api.fabric.microsoft-int.om",
+        "auto-s806856m7-pbi-kv-httpszone91u.z91.w.api.fabric.microsoft-int.om",
+        "auto-s808798mzi6-pbi-kv-httpszone94c.z94.w.api.fabric.microsoft-int.om",
+        "auto-s809097mzi7-pbi-kv-httpszone7da.z7d.w.api.fabric.microsoft-int.om",
+        "auto-s824848mi5-pbi-kv-httpszone5ck.z5c.w.api.fabric.microsoft-int.om",
+        "auto-s825710v5-pbi-kv-httpszoneedc.zed.w.api.fabric.microsoft-int.om",
+        "auto-s825907v3-pbi-kv-httpszone4e7.z4e.w.api.fabric.microsoft-int.om",
+        "auto-s828570m2-pbi-kv-httpszone2bm.z2b.w.api.fabric.microsoft-int.om",
+        "auto-s832142v8-pbi-kv-httpszone81a.z81.w.api.fabric.microsoft-int.om",
+        "auto-s839198vb4-pbi-kv-httpszone199.z19.w.api.fabric.microsoft-int.om",
+        "auto-s839619vi2-pbi-kv-httpszone8d1.z8d.w.api.fabric.microsoft-int.om",
+        "auto-s849391va5-pbi-kv-httpszone47u.z47.w.api.fabric.microsoft-int.om",
+        "auto-s854450v4-pbi-kv-httpszone0au.z0a.w.api.fabric.microsoft-int.om",
+        "auto-s857560vzi8-pbi-kv-httpszone419.z41.w.api.fabric.microsoft-int.om",
+        "auto-s875952vza9-pbi-kv-httpszoneb5a.zb5.w.api.fabric.microsoft-int.om",
+        "auto-s885609vzi9-pbi-kv-httpszonee2s.ze2.w.api.fabric.microsoft-int.om",
+        "auto-s889173vza5-pbi-kv-httpszonedew.zde.w.api.fabric.microsoft-int.om",
+        "auto-s892923vza6-pbi-kv-httpszoned7c.zd7.w.api.fabric.microsoft-int.om",
+        "auto-s898891vzi0-pbi-kv-httpszonec57.zc5.w.api.fabric.microsoft-int.om"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "01d08b32dfc1bc02632ae33c",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0421ce036fc086793d0d643a",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "a070baeb547a7a5de090e4c35a44c576",
+      "registrable": "microsoft-int.om",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-network-security-09nmdq.gq",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "cpanel.microsoft-network-security-09nmdq.gq"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "4513aef17ff866180092cf42",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "127a48e51a7e9a807363fdc2b3361dce",
+      "registrable": "microsoft-network-security-09nmdq.gq",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-outlook-ilbhq.website",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-outlook-ilbhq.website"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "ca46d54382dfe1f5f86cbb3e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "7804545c244753818a82956e4022dbc4",
+      "registrable": "microsoft-outlook-ilbhq.website",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-01T23:01:42.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-sms-group.com",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T01:22:34.141Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T01:22:34.141Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-sms-group.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-01T23:01:42.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T01:22:34.141Z",
+          "observed_url": "https://microsoft-sms-group.com/",
+          "record_id": "2a2a9192a930e8e5c94c20fb",
+          "registration_age_days": 194,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "035b44d89e7468f17ae768c8e11a955a",
+      "registrable": "microsoft-sms-group.com",
+      "registration": {
+        "age_days": 194,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-verify-auth.com",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T10:56:05.466Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T10:56:05.466Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-verify-auth.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T10:56:05.466Z",
+          "observed_url": "http://microsoft-verify-auth.com/",
+          "record_id": "16f1d862c7ebe207a8f67d4c",
+          "registration_age_days": 296,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "72d8b8a5cd679b104dc82f60940e23c3",
+      "registrable": "microsoft-verify-auth.com",
+      "registration": {
+        "age_days": 296,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 60,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-03T01:17:55.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-visio.com",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T11:42:00.049Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T11:42:00.049Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-visio.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-03T01:17:55.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T11:42:00.049Z",
+          "observed_url": "https://microsoft-visio.com/",
+          "record_id": "c60d863c67445e581edacced",
+          "registration_age_days": 1889,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "266081ff3a8f67d53c5b688c32c346f9",
+      "registrable": "microsoft-visio.com",
+      "registration": {
+        "age_days": 1889,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-01T19:09:13.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-windows-deactivation-notice.ph",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T01:12:19.765Z",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T01:12:19.765Z",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-windows-deactivation-notice.ph"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-01T19:09:13.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T01:12:19.765Z",
+          "observed_url": "https://microsoft-windows-deactivation-notice.ph/",
+          "record_id": "d7c822ba9cb980ace2a3c6c6",
+          "registration_age_days": 144,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "6a929e5c81531adee21afa778a6f1960",
+      "registrable": "microsoft-windows-deactivation-notice.ph",
+      "registration": {
+        "age_days": 144,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft.om",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "auto-koreaab-pbi-kv-httpszone1ao.z1a.w.api.fabric.microsoft.om"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "932ef1748005928f2ff613db",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "491701b63cf6b126ffa426e9708b7f3c",
+      "registrable": "microsoft.om",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoftl.com",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "confusable skeleton contains brand",
+      "match_strength": "MODERATE",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "www.ww25.microsoftl.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "a6f368ac4390320061e5d1c6",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "f4e6824675a922a3bec236c9a0aab24b",
+      "registrable": "microsoftl.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.9,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft36.com",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "confusable skeleton contains brand",
+      "match_strength": "MODERATE",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "art.microsoft36.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "35c287eafc6b947eff9bc395",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "f5b3731c8c10a9974ab35252b445e041",
+      "registrable": "microsoft36.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.88,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoftoem3.com",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoftoem3.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "69388c2f17e08350d6874add",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "7ac7505ef812a7db4dc34f6985114a10",
+      "registrable": "microsoftoem3.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.6923,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoftazure.de",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "microsoft",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "azuregateway-2d7c0025-ed48-4d1a-8ac3-704663b2aa93-62f2eec000fc.vpn.microsoftazure.de",
+        "dsms.microsoftazure.de"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "073b25582401c458c5ee41b4",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "9ae6d827f770655636d91b5e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "162e85c357ccd0c52e342a9b804b33ea",
+      "registrable": "microsoftazure.de",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.6429,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoftazurelogicapps.net",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "microsoft",
+      "observation_count": 6,
+      "observed_host_count": 6,
+      "observed_hosts": [
+        "flow-bqjx6pk4lgs2s-par-apim-runtime.francecentral.environments.microsoftazurelogicapps.net",
+        "flow-qujyr4tqkttgs-am-apim-runtime.westeurope.environments.microsoftazurelogicapps.net",
+        "flow-svsyfstprsp6o-yt-apim-mgmtm.canadacentral.environments.microsoftazurelogicapps.net",
+        "flow-uyk5zxt37zbsc-hk-apim-mgmt.eastasia.environments.microsoftazurelogicapps.net",
+        "flow-vgmaolrpzsuyu-dm-ase.centralus.environments.microsoftazurelogicapps.net",
+        "scm.flow-bkju3nutcg4e4-pn-ase.centralindia.environments.microsoftazurelogicapps.net"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "11415d63c266223a4b74cf5e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "1721dc20f7bfb98f4d7af45c",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "19ac4fa24f1a17cfc776e2593ce096b4",
+      "registrable": "microsoftazurelogicapps.net",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.3913,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsofts365secureddocuments.cloud",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsofts365secureddocuments.cloud"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "37dffd77fc16454779d6d0b9",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "ea61070a789ac3bfae36c39b98a9d1b0",
+      "registrable": "microsofts365secureddocuments.cloud",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.3103,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoftcustomersupportnumberm.com",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:12:00+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:12:00+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "microsoft",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "www.microsoftcustomersupportnumberm.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:00+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "9b0969ff4917a1cc6e4eb318",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "7460307d4d7a959656665732408e5050",
+      "registrable": "microsoftcustomersupportnumberm.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.2903,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 62,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-09-30T23:44:46.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "login-microsoft-baitless.github.io",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T01:11:30.445Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T01:11:30.445Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "login-microsoft-baitless.github.io"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-09-30T23:44:46.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T01:11:30.445Z",
+          "observed_url": "https://login-microsoft-baitless.github.io/project",
+          "record_id": "322619426b15f503cd362479",
+          "registration_age_days": 329,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "87f71bab249eac64f3e42f79d6b2877e",
+      "registrable": "github.io",
+      "registration": {
+        "age_days": 329,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 29,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-11-03T08:28:12.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft--supportcontact.blogspot.com",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T00:25:43.622Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T00:25:43.622Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft--supportcontact.blogspot.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-11-03T08:28:12.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T00:25:43.622Z",
+          "observed_url": "https://www.microsoft--supportcontact.blogspot.be/login.php",
+          "record_id": "00b0b0bada1bd94ad5a59cbe",
+          "registration_age_days": 75,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "655e0f57c5ea6b25f5b8d64fb813f936",
+      "registrable": "blogspot.com",
+      "registration": {
+        "age_days": 75,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "RECENTLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 7,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-11-24T21:23:15.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-add-in-alpha.pages.dev",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T10:11:11.086Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T10:11:11.086Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-add-in-alpha.pages.dev"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-11-24T21:23:15.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T10:11:11.086Z",
+          "observed_url": "https://microsoft-add-in-alpha.pages.dev/",
+          "record_id": "8a585ee4aeb1ad77d6d33a09",
+          "registration_age_days": 953,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "6eab597bd9286ad51cc3fc4de3aef639",
+      "registrable": "pages.dev",
+      "registration": {
+        "age_days": 953,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-01T22:35:52.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-app-verification.amol-f82.workers.dev",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T06:04:50.225Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T06:04:50.225Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-app-verification.amol-f82.workers.dev"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-01T22:35:52.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T06:04:50.225Z",
+          "observed_url": "http://microsoft-app-verification.amol-f82.workers.dev/",
+          "record_id": "9d76ce0436f387a02d21b080",
+          "registration_age_days": 827,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "45b4814834e84a3acd364b1ffa7bf1ab",
+      "registrable": "workers.dev",
+      "registration": {
+        "age_days": 827,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T05:26:36.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-casestudy.toplinepresenters.com",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T10:44:53.444Z",
+      "flags": [
+        "brand_in_subdomain",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T10:44:53.444Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-casestudy.toplinepresenters.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T05:26:36.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T10:44:53.444Z",
+          "observed_url": "https://microsoft-casestudy.toplinepresenters.com/",
+          "record_id": "757d151249192b3517d919dc",
+          "registration_age_days": 237,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "a605610633b83391d1c12c7ef0daa303",
+      "registrable": "toplinepresenters.com",
+      "registration": {
+        "age_days": 237,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-01T18:09:44.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-clone-by-vaasu-gagneja.pages.dev",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T00:24:30.194Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T00:24:30.194Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-clone-by-vaasu-gagneja.pages.dev"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-01T18:09:44.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T00:24:30.194Z",
+          "observed_url": "https://microsoft-clone-by-vaasu-gagneja.pages.dev/",
+          "record_id": "3039050f8e76397bbf64e9a9",
+          "registration_age_days": 472,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "7125084dc40ce5bdf0135811884071e5",
+      "registrable": "pages.dev",
+      "registration": {
+        "age_days": 472,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-data-base.deom.co.uk",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T02:57:56.464Z",
+      "flags": [
+        "brand_in_subdomain",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T02:57:56.464Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-data-base.deom.co.uk"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T02:57:56.464Z",
+          "observed_url": "http://microsoft-data-base.deom.co.uk/",
+          "record_id": "ac970bf5cb1ee501bd530962",
+          "registration_age_days": 256,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "47366308976533f3d090328451f79dc1",
+      "registrable": "deom.co.uk",
+      "registration": {
+        "age_days": 256,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 0,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-12-02T05:22:08.000Z",
+        "state": "NEWLY_OBSERVED_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-identity-verification-25636564833-1dr.pages.dev",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T06:23:01.531Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T06:23:01.531Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-identity-verification-25636564833-1dr.pages.dev"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-12-02T05:22:08.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T06:23:01.531Z",
+          "observed_url": "http://microsoft-identity-verification-25636564833-1dr.pages.dev/",
+          "record_id": "91d4df1e93f6a735aaab085d",
+          "registration_age_days": 769,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "3a3fb766a53115f4168effd7027de18b",
+      "registrable": "pages.dev",
+      "registration": {
+        "age_days": 769,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 37,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-25T23:09:53.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-us-support.account-alert-us.com",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T10:45:54.140Z",
+      "flags": [
+        "brand_in_subdomain",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T10:45:54.140Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-us-support.account-alert-us.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-25T23:09:53.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T10:45:54.140Z",
+          "observed_url": "http://microsoft-us-support.account-alert-us.com/",
+          "record_id": "d3f3b1ef615701138121e1bf",
+          "registration_age_days": 0,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "98a9521ad0c0e2aa0e5494cebf053ff6",
+      "registrable": "account-alert-us.com",
+      "registration": {
+        "age_days": 0,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "NEWLY_REGISTERED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 39,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-23T22:41:35.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "microsoft-xbox-problems.pages.dev",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T10:49:10.739Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T10:49:10.739Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "microsoft-xbox-problems.pages.dev"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-23T22:41:35.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T10:49:10.739Z",
+          "observed_url": "https://microsoft-xbox-problems.pages.dev/",
+          "record_id": "e956e0395f5144157c75cab0",
+          "registration_age_days": 275,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "b62f8dfdb57d34bb4a993ca6815ffd35",
+      "registrable": "pages.dev",
+      "registration": {
+        "age_days": 275,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": 35,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": "2026-10-27T19:34:59.000Z",
+        "state": "RECENT_CERTIFICATE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "subscribe-6c32.microsoft-azure-365.workers.dev",
+      "exclusive_source": "urlscan.io",
+      "first_observed_at": "2026-12-02T00:47:23.044Z",
+      "flags": [
+        "brand_in_subdomain",
+        "shared_hosting",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T00:47:23.044Z",
+      "match_reason": "brand token appears only in subdomain",
+      "match_strength": "WEAK",
+      "matched_token": null,
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "subscribe-6c32.microsoft-azure-365.workers.dev"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": "2026-10-27T19:34:59.000Z",
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:12:01+00:00",
+          "observed_at": "2026-12-02T00:47:23.044Z",
+          "observed_url": "https://subscribe-6c32.microsoft-azure-365.workers.dev/",
+          "record_id": "11504292acb2f382cea6e805",
+          "registration_age_days": 1099,
+          "registration_source": "urlscan.io page.domainAgeDays (provider-derived)",
+          "source": "urlscan.io",
+          "source_kind": "historical_web_scan"
+        }
+      ],
+      "provenance_fingerprint": "64c68e5e88111f4c89bbf4958b9bd1a8",
+      "registrable": "workers.dev",
+      "registration": {
+        "age_days": 1099,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": "urlscan.io page.domainAgeDays (provider-derived)",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": true,
+      "similarity": 0.0,
+      "source_count": 1,
+      "sources": [
+        "urlscan.io"
+      ],
+      "validation_eligible": false
+    }
+  ],
+  "deduplication": {
+    "key": "registrable domain by default; full hostname for shared-host tenants and brand-in-subdomain cases",
+    "note": "One candidate row per registrable domain, with all observed hostnames, discovery sources and record IDs retained as provenance.",
+    "provenance_retained_per_source": 2
+  },
+  "generated_at": "2026-12-02T13:12:07+00:00",
+  "query": {
+    "aliases": [],
+    "brand_label": "microsoft",
+    "brand_tokens": [
+      "microsoft"
+    ],
+    "input": "microsoft.com",
+    "official_domain": "microsoft.com",
+    "official_registrable": "microsoft.com",
+    "owned_domains": [
+      "microsoft.com"
+    ]
+  },
+  "run_metadata": {
+    "baseline_mode": "permutation",
+    "collapse_registrable": true,
+    "completed_at": "2026-12-02T13:12:07+00:00",
+    "include_research_feeds": false,
+    "include_subdomain_brand": true,
+    "limit_per_source": 5000,
+    "rate_limit_enabled": true,
+    "rdap_domains_checked": 5,
+    "rdap_top_requested": 5,
+    "similarity_threshold": 0.72,
+    "source_metadata": {
+      "implemented": [
+        {
+          "capability": "Brand-substring CT search can return brand-containing names from a bare token.",
+          "default_enabled": true,
+          "kind": "certificate_transparency",
+          "limitation": "Only names with a logged (non-expired) certificate; no completeness guarantee; same upstream as PROTEUS existing adapter.",
+          "rate_limit": "Maintainer-stated 60 requests/IP/minute, burst 5; no formal license page",
+          "requires_domain": false,
+          "source_id": "crt.sh",
+          "status": "working",
+          "terms_url": "https://crt.sh/"
+        },
+        {
+          "capability": "octopus engine clusters domains sharing a registrable brand name.",
+          "default_enabled": true,
+          "kind": "brand_cluster",
+          "limitation": "Anonymous result is a shuffled sample, not complete; no timestamps; no explicit data license published.",
+          "rate_limit": "Anonymous: 5 requests/minute/IP, up to 500 shuffled results/query",
+          "requires_domain": true,
+          "source_id": "subdomain.center",
+          "status": "working",
+          "terms_url": "https://subdomain.center/"
+        },
+        {
+          "capability": "Historical scan search by page URL token, with domain-age, TLS-age, ASN and IP metadata.",
+          "default_enabled": true,
+          "kind": "historical_web_scan",
+          "limitation": "Only pages submitted to urlscan.io; unauthenticated history is recent; registration age is provider-derived.",
+          "rate_limit": "Unauthenticated search observed at 30 requests/minute/IP; recent-history limit applies",
+          "requires_domain": false,
+          "source_id": "urlscan.io",
+          "status": "working",
+          "terms_url": "https://urlscan.io/docs/api/"
+        },
+        {
+          "capability": "Second CT index for exact-domain/subdomain inventory and certificate freshness.",
+          "default_enabled": false,
+          "kind": "certificate_transparency",
+          "limitation": "Exact-domain only; cannot discover unrelated misspellings.",
+          "rate_limit": "Anonymous evaluation: 10 full-domain queries/hour",
+          "requires_domain": true,
+          "source_id": "certspotter",
+          "status": "working",
+          "terms_url": "https://sslmate.com/ct_search_api/"
+        },
+        {
+          "capability": "Exact-domain passive DNS for owned-infrastructure inventory.",
+          "default_enabled": false,
+          "kind": "passive_dns",
+          "limitation": "Cannot discover unrelated brand misspellings; measured zero-lookalike contribution.",
+          "rate_limit": "Free tier: 50 API calls/day/IP, ~2 requests/second",
+          "requires_domain": true,
+          "source_id": "hackertarget",
+          "status": "working",
+          "terms_url": "https://hackertarget.com/ip-tools"
+        },
+        {
+          "capability": "Historical URL captures for an exact domain.",
+          "default_enabled": false,
+          "kind": "historical_web_index",
+          "limitation": "Repeated HTTP 502/504 during development; not a lookalike discovery mechanism.",
+          "rate_limit": "Public index; no published per-client quota",
+          "requires_domain": true,
+          "source_id": "commoncrawl",
+          "status": "unreliable",
+          "terms_url": "https://commoncrawl.org/terms-of-use"
+        },
+        {
+          "capability": "Current reported phishing URLs, filtered by brand.",
+          "default_enabled": false,
+          "kind": "phishing_feed",
+          "limitation": "Non-commercial research only; feed used for discovery cannot be reused as independent validation.",
+          "rate_limit": "Community feed updated every 12 hours",
+          "requires_domain": false,
+          "source_id": "openphish",
+          "status": "research-only",
+          "terms_url": "https://openphish.com/terms.html"
+        }
+      ],
+      "investigated_not_enabled": [
+        {
+          "kind": "public CT stream",
+          "reason": "A continuous stream needs a long-running consumer and a WebSocket client; a short PoC window would not be reproducible. urlscan.io scan.source already exposes 'certstream-suspicious' provenance.",
+          "source": "Calidog CertStream",
+          "status": "documented, not enabled",
+          "terms": "https://certstream.calidog.io/"
+        },
+        {
+          "kind": "public passive DNS",
+          "reason": "Anonymous endpoint returned HTTP 429: 'Anonymous access to this endpoint is limited. Please authenticate.'",
+          "source": "AlienVault OTX passive DNS",
+          "status": "blocked in this environment",
+          "terms": "https://otx.alienvault.com/api"
+        },
+        {
+          "kind": "historical website intelligence",
+          "reason": "web.archive.org CDX requests timed out repeatedly from this host; Common Crawl is the tested historical alternative.",
+          "source": "Wayback Machine CDX",
+          "status": "blocked in this environment",
+          "terms": "https://archive.org/developers/"
+        },
+        {
+          "kind": "passive DNS / web scrape",
+          "reason": "HTML-only interface, no published API or data license; scraping terms unclear. Subdomain Center provides the same exact-domain capability with a documented JSON API.",
+          "source": "RapidDNS",
+          "status": "not enabled",
+          "terms": "https://rapiddns.io/"
+        },
+        {
+          "kind": "aggregated phishing blocklist",
+          "reason": "The aggregator grants no rights over upstream data; every upstream feed would need separate review. OpenPhish alone is sufficient for a research-only discovery check.",
+          "source": "Phishing Army",
+          "status": "not enabled",
+          "terms": "https://phishing.army/license/"
+        },
+        {
+          "kind": "registration/zone data",
+          "reason": "Requires account and per-TLD agreements, one download per 24 hours, and excludes ccTLDs. Not a zero-setup PoC mechanism.",
+          "source": "ICANN CZDS zone files",
+          "status": "documented, not enabled",
+          "terms": "https://czds.icann.org/"
+        },
+        {
+          "kind": "public/paid CT stream",
+          "reason": "USD 1,000/month; not zero-cost. Exact-domain Cert Spotter is used instead.",
+          "source": "SSLMate CT Firehose",
+          "status": "documented, not enabled",
+          "terms": "https://sslmate.com/ct_search_api/"
+        }
+      ]
+    },
+    "sources_requested": [
+      "crt.sh",
+      "subdomain.center",
+      "urlscan.io"
+    ],
+    "started_at": "2026-12-02T13:10:50+00:00",
+    "timeout_seconds": 60.0,
+    "tool_version": "0.1.0"
+  },
+  "safeguards": {
+    "brand_in_subdomain_flagged": 11,
+    "no_candidate_contact": "Discovered domains were not resolved, visited, screenshotted or fetched. Only provider endpoints were queried.",
+    "owned_domains_excluded": [
+      "microsoft.com"
+    ],
+    "ownership_state": "UNKNOWN for every candidate; no ownership inventory was supplied",
+    "reserved_names_excluded": 0,
+    "shared_infrastructure_flagged": 8,
+    "shared_infrastructure_policy": "Shared-host tenants are flagged, not promoted. A brand label on a shared platform needs page-content or ownership evidence before a malicious association.",
+    "sibling_of_official_flagged": 1,
+    "sibling_tld_policy": "A different TLD with the same label (for example example.net vs example.com) is not ownership evidence and is not treated as malicious.",
+    "validation_policy": "Discovery sources are excluded from validation. OpenPhish, urlscan.io and CT observations cannot be reused as independent validation for the same finding."
+  },
+  "sources": [
+    {
+      "brand_matched": 0,
+      "contributes_after_dedup": false,
+      "error": "ReadTimeout",
+      "excluded_no_match": 0,
+      "excluded_owned": 0,
+      "excluded_reserved": 0,
+      "exclusive_candidates": 0,
+      "first_seen_candidates": 0,
+      "kept": 0,
+      "matched_domains": 0,
+      "merged_candidates": 0,
+      "notes": [],
+      "raw_names": 0,
+      "raw_records": 0,
+      "source_id": "crt.sh",
+      "status": "error",
+      "unique_names": 0
+    },
+    {
+      "brand_matched": 485,
+      "contributes_after_dedup": true,
+      "error": null,
+      "excluded_no_match": 0,
+      "excluded_owned": 15,
+      "excluded_reserved": 0,
+      "exclusive_candidates": 12,
+      "first_seen_candidates": 12,
+      "kept": 485,
+      "matched_domains": 485,
+      "merged_candidates": 13,
+      "notes": [
+        "Anonymous result set is shuffled and capped at 500; no timestamps are supplied. No explicit public data license was found on the provider page."
+      ],
+      "raw_names": 500,
+      "raw_records": 500,
+      "source_id": "subdomain.center",
+      "status": "ok",
+      "unique_names": 500
+    },
+    {
+      "brand_matched": 48,
+      "contributes_after_dedup": true,
+      "error": null,
+      "excluded_no_match": 13,
+      "excluded_owned": 2,
+      "excluded_reserved": 0,
+      "exclusive_candidates": 45,
+      "first_seen_candidates": 46,
+      "kept": 48,
+      "matched_domains": 48,
+      "merged_candidates": 46,
+      "notes": [
+        "Provider total=5198; search_date_limit_days=30. Registration age is provider-derived, not authoritative RDAP."
+      ],
+      "raw_names": 100,
+      "raw_records": 100,
+      "source_id": "urlscan.io",
+      "status": "ok",
+      "unique_names": 63
+    }
+  ],
+  "task": "Task 3 - Alternative Domain Discovery and Intelligence Correlation",
+  "temporal": {
+    "certificate_state_counts": {
+      "NEWLY_OBSERVED_CERTIFICATE": 34,
+      "RECENT_CERTIFICATE": 9,
+      "UNKNOWN_CERTIFICATE_AGE": 15
+    },
+    "new_certificate_and_new_registration": 22,
+    "new_certificate_only": 12,
+    "new_registration_only": 2,
+    "newly_observed_certificate_count": 34,
+    "newly_registered_domain_count": 24,
+    "note": "Certificate state uses the certificate notBefore date. Registration state uses an RDAP registration event or provider-derived domain age when available. A newly observed certificate is not a newly registered domain, and neither proves malicious intent.",
+    "registration_state_counts": {
+      "ESTABLISHED_DOMAIN": 14,
+      "NEWLY_REGISTERED_DOMAIN": 24,
+      "RECENTLY_REGISTERED_DOMAIN": 8,
+      "UNKNOWN_REGISTRATION_AGE": 12
+    }
+  },
+  "tool": {
+    "name": "PROTEUS Task 3 Alternative Domain Discovery",
+    "version": "0.1.0"
+  },
+  "totals": {
+    "brand_in_subdomain_flagged": 11,
+    "candidates": 58,
+    "exclusive_candidates": 57,
+    "multi_source_candidates": 1,
+    "observed_hosts": 533,
+    "registrable_domains": 54,
+    "shared_infrastructure_flagged": 8,
+    "sibling_of_official_flagged": 1
+  },
+  "validation_policy": {
+    "discovery_sources_are_not_validation_sources": true,
+    "note": "No candidate in this run is validated. OpenPhish/urlscan/CT observations are discovery provenance only and must not be reused as independent validation for the same finding.",
+    "validation_sources": []
+  }
+}

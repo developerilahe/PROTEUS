@@ -1,0 +1,3780 @@
+{
+  "baseline_comparison": {
+    "alternative_count": 47,
+    "alternative_only_by_source": {
+      "subdomain.center": 42
+    },
+    "alternative_only_count": 42,
+    "alternative_only_examples": [
+      "pashabank-az.tk",
+      "pashabank-eu.com",
+      "pashabank.app",
+      "pashabank.business",
+      "pashabank.cards",
+      "pashabank.careers",
+      "pashabank.ch",
+      "pashabank.club",
+      "pashabank.co.uk",
+      "pashabank.com.tr",
+      "pashabank.data",
+      "pashabank.de",
+      "pashabank.dev",
+      "pashabank.digital",
+      "pashabank.email",
+      "pashabank.fun",
+      "pashabank.ge",
+      "pashabank.gp",
+      "pashabank.ist",
+      "pashabank.link",
+      "pashabank.ma",
+      "pashabank.mil",
+      "pashabank.mobile",
+      "pashabank.mx",
+      "pashabank.my"
+    ],
+    "alternative_only_exclusive_by_source": {
+      "subdomain.center": 42
+    },
+    "alternative_only_pct_of_alternatives": 89.36,
+    "approved_external_baseline_supplied": false,
+    "baseline_count": 333,
+    "baseline_only_count": 328,
+    "baseline_source": "PROTEUS permutation generation (core.permutations.generate)",
+    "jaccard": 0.0133,
+    "note": "Set comparison only. The default baseline is PROTEUS permutation generation, not an approved ground-truth dataset; recall cannot be inferred.",
+    "overlap_count": 5,
+    "overlap_examples": [
+      "pashabank.co",
+      "pashabank.com",
+      "pashabank.info",
+      "pashabank.om",
+      "pashabank.org"
+    ],
+    "union_count": 375
+  },
+  "candidates": [
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank-az.tk",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank-az.tk",
+        "www.pashabank-az.tk"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "154cebdfb75f1277cbba9143",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "9461331d19b7d85d6d4fa347",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "9e9116b1a728855506ee071faf4de5d8",
+      "registrable": "pashabank-az.tk",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "notes": [
+          "RDAP inconclusive: unsupported TLD"
+        ],
+        "rdap": {
+          "age_days": null,
+          "domain": "pashabank-az.tk",
+          "error": "unsupported TLD",
+          "registered": null,
+          "registrar": null,
+          "registration_date": null,
+          "source": "IANA RDAP BOOTSTRAP"
+        },
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank-eu.com",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "brand token at label boundary",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 4,
+      "observed_host_count": 4,
+      "observed_hosts": [
+        "pashabank-eu.com",
+        "webdisk.pashabank-eu.com",
+        "webmail.pashabank-eu.com",
+        "www.pashabank-eu.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "05d9ff195a2e4aaf96abcf95",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "78fe874292d03f2dc5b3a2ae",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "3a7f5dc54c2b9faf990a799880af3103",
+      "registrable": "pashabank-eu.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "notes": [
+          "RDAP inconclusive: not found"
+        ],
+        "rdap": {
+          "age_days": null,
+          "domain": "pashabank-eu.com",
+          "error": "not found",
+          "registered": false,
+          "registrar": null,
+          "registration_date": null,
+          "source": "AUTHORITATIVE RDAP"
+        },
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.95,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.app",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabank.app"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "7fdc8a72e0943ac69f681564",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "b985230533cd13909fe7cac4cf975985",
+      "registrable": "pashabank.app",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "notes": [
+          "RDAP inconclusive: not found"
+        ],
+        "rdap": {
+          "age_days": null,
+          "domain": "pashabank.app",
+          "error": "not found",
+          "registered": false,
+          "registrar": null,
+          "registration_date": null,
+          "source": "AUTHORITATIVE RDAP"
+        },
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.business",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "dev.pashabank.business",
+        "www.dev.pashabank.business"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "6c959e5cceded16c56440f40",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "7b521f89962c2ce8ffba7398",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "87a4925ad2174577dce049eaaf96e729",
+      "registrable": "pashabank.business",
+      "registration": {
+        "age_days": 1111,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "rdap": {
+          "age_days": 1111,
+          "domain": "pashabank.business",
+          "error": null,
+          "registered": true,
+          "registrar": "Amazon Registrar, Inc.",
+          "registration_date": "2023-11-17T06:19:23.132Z",
+          "source": "AUTHORITATIVE RDAP"
+        },
+        "registrar": "Amazon Registrar, Inc.",
+        "registration_date": "2023-11-17T06:19:23.132Z",
+        "source": "AUTHORITATIVE RDAP",
+        "state": "ESTABLISHED_DOMAIN"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.cards",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "az.pashabank.cards"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "fc3a7eadd810c6aa9f12659e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "4b7385b5d654ce7fafcb1fb0c6a912b9",
+      "registrable": "pashabank.cards",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "notes": [
+          "RDAP inconclusive: not found"
+        ],
+        "rdap": {
+          "age_days": null,
+          "domain": "pashabank.cards",
+          "error": "not found",
+          "registered": false,
+          "registrar": null,
+          "registration_date": null,
+          "source": "AUTHORITATIVE RDAP"
+        },
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.careers",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 3,
+      "observed_host_count": 3,
+      "observed_hosts": [
+        "az.pashabank.careers",
+        "com.pashabank.careers",
+        "pashabank.careers"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "2aacf67f0d4a585f4b4711b5",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "a789846879b4b5ce9676a8c3",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "f4717d65e003e659cb0487b91fd6a20f",
+      "registrable": "pashabank.careers",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.ch",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabank.ch"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "a0748a75128e3b68870f3e17",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "3180f2e56109325eca3e92a2adb8e381",
+      "registrable": "pashabank.ch",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.club",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank.club",
+        "www.pashabank.club"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "929ea2600326992325de70d4",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "d851ddb6e113a17e35f28535",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "0c0afce95be2dd98418b35dcb6bf060b",
+      "registrable": "pashabank.club",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.co",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabank.co"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "576ba1aec23f9bb1afecbd25",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "0e89622b98763c6281045a21ab51e8de",
+      "registrable": "pashabank.co",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.co.uk",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank.co.uk",
+        "www.pashabank.co.uk"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "5d46d6e0c6a3c00f78f9541e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "77f70db1dcb638d0f2075010",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "2614b837ec68886e8a54a672854e0e41",
+      "registrable": "pashabank.co.uk",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.com",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 18,
+      "observed_host_count": 18,
+      "observed_hosts": [
+        "careers.pashabank.com",
+        "careers3.pashabank.com",
+        "ge.pashabank.com",
+        "gp.pashabank.com",
+        "mail.pashabank.com",
+        "maile.pashabank.com",
+        "miles.pashabank.com",
+        "owa.pashabank.com",
+        "store.pashabank.com",
+        "storek.pashabank.com",
+        "vpn.pashabank.com",
+        "www.autodiscover.pashabank.com",
+        "www.ge.pashabank.com",
+        "www.ib.pashabank.com",
+        "www.mail.pashabank.com",
+        "www.smtp.mail.pashabank.com",
+        "www.webmail.pashabank.com",
+        "www.wildcard.pashabank.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "01618a8c5fed2b6b9f05f88c",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "2ffa37b5cd7a8245558df95d",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "77ad0a7c0585f71972ba4dc212f700ef",
+      "registrable": "pashabank.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.com.tr",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 15,
+      "observed_host_count": 15,
+      "observed_hosts": [
+        "autodiscover.pashabank.com.tr",
+        "mail.pashaonline.pashabank.com.tr",
+        "mortgage.pashabank.com.tr",
+        "owae.pashabank.com.tr",
+        "pashabank.com.tr",
+        "pashaonlinea.pashabank.com.tr",
+        "sslvpnqp.pashabank.com.tr",
+        "transfer.pashabank.com.tr",
+        "www.autodiscover.pashabank.com.tr",
+        "www.mail.pashabank.com.tr",
+        "www.mail.pashaonline.pashabank.com.tr",
+        "www.mortgage.pashabank.com.tr",
+        "www.owa.pashabank.com.tr",
+        "www.pashaonline.pashabank.com.tr",
+        "www.sslvpn.pashabank.com.tr"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "046f23fa54919c9b2c5f9a4f",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "4b73fcef50d7df14eb6c17b5",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "820ab14d420f4bb0b8c123acfc861dd1",
+      "registrable": "pashabank.com.tr",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.data",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "az.pashabank.data",
+        "azaz.pashabank.data"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "b1b64699b92f22b167fbb1c7",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "d3b486af4c92f4c8f34298fd",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "3048350238d303036e0c9d2c08ef5ff3",
+      "registrable": "pashabank.data",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.de",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 3,
+      "observed_host_count": 3,
+      "observed_hosts": [
+        "m.pashabank.de",
+        "pashabank.de",
+        "www.miles.pashabank.de"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "2e9e2e132914d7bf3d4289aa",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "7fae2920ba805cf67f3cff2c",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "457e7f45315d281cd75a3531fe7e6cff",
+      "registrable": "pashabank.de",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.dev",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "digital.pashabank.dev",
+        "www.pashabank.dev"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0308c706286c272c995e89d4",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "052c21a91d56017abf625ac3",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "83e12726d310dc6116f8f4f059d422f3",
+      "registrable": "pashabank.dev",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.digital",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 215,
+      "observed_host_count": 215,
+      "observed_hosts": [
+        "adminireland.pashabank.digital",
+        "alb-b2bpayments.pashabank.digital",
+        "alb-better.pashabank.digital",
+        "alb-betters.pashabank.digital",
+        "alb.pashabank.digital",
+        "albadmin.pashabank.digital",
+        "albadmindr.pashabank.digital",
+        "albadmink.pashabank.digital",
+        "albadminprod.pashabank.digital",
+        "albadminprodk.pashabank.digital",
+        "albapidoc.pashabank.digital",
+        "albapidocm.pashabank.digital",
+        "albb2bpaymentsprodi.pashabank.digital",
+        "albbranches-csiprod.pashabank.digital",
+        "albcashbackadmindevy.pashabank.digital",
+        "albdev.pashabank.digital",
+        "albdoc-signprod.pashabank.digital",
+        "albdoc-signprodc.pashabank.digital",
+        "albdr.pashabank.digital",
+        "albecommerce.pashabank.digital",
+        "albecommercem.pashabank.digital",
+        "albenabler.pashabank.digital",
+        "albenablerdevo.pashabank.digital",
+        "albgiftim.pashabank.digital",
+        "albgroadmin.pashabank.digital",
+        "albgroadmindev.pashabank.digital",
+        "albgroadmindevg.pashabank.digital",
+        "albgroadmins.pashabank.digital",
+        "alblinkprod.pashabank.digital",
+        "albmetricsprod.pashabank.digital",
+        "albmilesprod.pashabank.digital",
+        "albmobile.pashabank.digital",
+        "albmobiledev.pashabank.digital",
+        "albmockmobileprod.pashabank.digital",
+        "albmocksmemobileprod.pashabank.digital",
+        "albmocksmemobileprode.pashabank.digital",
+        "albonboarding.pashabank.digital",
+        "albonboardingdev.pashabank.digital",
+        "albonboardingdrs.pashabank.digital",
+        "albonboardingprods.pashabank.digital",
+        "albp2p.pashabank.digital",
+        "albstrapiadminprod.pashabank.digital",
+        "albtestimpr.pashabank.digital",
+        "albw.pashabank.digital",
+        "albworkspacedev.pashabank.digital",
+        "albworkspacedevi.pashabank.digital",
+        "api-docs.pashabank.digital",
+        "api-docsq.pashabank.digital",
+        "apidoc.pashabank.digital",
+        "b2bpayments.pashabank.digital",
+        "backup.pashabank.digital",
+        "better-team-dr.pashabank.digital",
+        "better-team.pashabank.digital",
+        "better-teamdevw.pashabank.digital",
+        "betterteamdev.pashabank.digital",
+        "betterteamdevy.pashabank.digital",
+        "branches-csi.pashabank.digital",
+        "cashback.pashabank.digital",
+        "cashbackadmin-dev.pashabank.digital",
+        "cashbackadmin.pashabank.digital",
+        "cashbackadmindevg.pashabank.digital",
+        "cashbackadminq.pashabank.digital",
+        "cashbackdev.pashabank.digital",
+        "cashbackg.pashabank.digital",
+        "consumer.pashabank.digital",
+        "consumerdevo.pashabank.digital",
+        "consumerk.pashabank.digital",
+        "cupc.pashabank.digital",
+        "dev.pashabank.digital",
+        "deva.pashabank.digital",
+        "developeralbg.pashabank.digital",
+        "developeri.pashabank.digital",
+        "devopenapii.pashabank.digital",
+        "disaster.pashabank.digital",
+        "disasteri.pashabank.digital",
+        "ecommercedev.pashabank.digital",
+        "ecommercek.pashabank.digital",
+        "efk-alb.pashabank.digital",
+        "efk-albprod.pashabank.digital",
+        "enabler.pashabank.digital",
+        "enablerdev.pashabank.digital",
+        "factoring-workspaces.pashabank.digital",
+        "factoring.pashabank.digital",
+        "factoringa.workspace.pashabank.digital",
+        "grafana.pashabank.digital",
+        "grafanadevq.pashabank.digital",
+        "internal-alb.pashabank.digital",
+        "internal-albdr.pashabank.digital",
+        "internal-albprod.pashabank.digital",
+        "internal-albprodk.pashabank.digital",
+        "internal-rabbitdevk.pashabank.digital",
+        "internal-rabbitprod.pashabank.digital",
+        "internal-redis-0.pashabank.digital",
+        "internal-redis-2.pashabank.digital",
+        "internal-redis-2g.pashabank.digital",
+        "internal-redis-3o.pashabank.digital",
+        "internal-redis-4y.pashabank.digital",
+        "internal-redis-5o.pashabank.digital",
+        "internal-redisdevs.pashabank.digital",
+        "irelando.onboarding.pashabank.digital",
+        "istio-prometheus-dev.pashabank.digital",
+        "istio-prometheus-deva.pashabank.digital",
+        "istio-prometheus.pashabank.digital",
+        "istiodev.pashabank.digital",
+        "istiodevg.pashabank.digital",
+        "kibana.pashabank.digital",
+        "linkerd.pashabank.digital",
+        "miles.pashabank.digital",
+        "mocksmemobile.pashabank.digital",
+        "mocksmemobileu.pashabank.digital",
+        "ms-columbus-1k.pashabank.digital",
+        "onboarding.pashabank.digital",
+        "onboardingy.pashabank.digital",
+        "openbanking-deve.pashabank.digital",
+        "openbankingdev.pashabank.digital",
+        "openbankingdevs.pashabank.digital",
+        "opensearch.pashabank.digital",
+        "p2p.pashabank.digital",
+        "p2pdev.pashabank.digital",
+        "pashabank.digital",
+        "paybylinkdev.pashabank.digital",
+        "payme.pashabank.digital",
+        "picus.pashabank.digital",
+        "prtg-gateway-devo.pashabank.digital",
+        "prtg-gateway.pashabank.digital",
+        "rabbit-uiu.pashabank.digital",
+        "report.pashabank.digital",
+        "reportalb.pashabank.digital",
+        "reportalbm.pashabank.digital",
+        "salary-payments-template.pashabank.digital",
+        "sandbox.pashabank.digital",
+        "sandboxdevs.pashabank.digital",
+        "sme.pashabank.digital",
+        "smea.pashabank.digital",
+        "smedev.pashabank.digital",
+        "storage-adminalb.pashabank.digital",
+        "storagealbs.pashabank.digital",
+        "storagedevc.pashabank.digital",
+        "strapiadmin.pashabank.digital",
+        "test-rabbitprod.pashabank.digital",
+        "test.pashabank.digital",
+        "testa.pashabank.digital",
+        "testimprs.pashabank.digital",
+        "victoria-dev.pashabank.digital",
+        "victoria.pashabank.digital",
+        "videocall.pashabank.digital",
+        "videocalldevq.pashabank.digital",
+        "videocallg.pashabank.digital",
+        "vizdev.pashabank.digital",
+        "vpne.pashabank.digital",
+        "www.admin.pashabank.digital",
+        "www.alb-better.pashabank.digital",
+        "www.alb-prtg.pashabank.digital",
+        "www.albadminprod.pashabank.digital",
+        "www.albb2bpaymentsprod.pashabank.digital",
+        "www.albenabler.pashabank.digital",
+        "www.albgiftim.pashabank.digital",
+        "www.albgroadmindev.pashabank.digital",
+        "www.albmilesprod.pashabank.digital",
+        "www.albmobile.pashabank.digital",
+        "www.albmobiledev.pashabank.digital",
+        "www.albmockmobileprod.pashabank.digital",
+        "www.albmocksmemobileprod.pashabank.digital",
+        "www.albopensearchprod.pashabank.digital",
+        "www.albp2p.pashabank.digital",
+        "www.albprod.pashabank.digital",
+        "www.albsandbox.pashabank.digital",
+        "www.albstrapiadminprod.pashabank.digital",
+        "www.albtestimpr.pashabank.digital",
+        "www.apidoc.pashabank.digital",
+        "www.b2bpayments.pashabank.digital",
+        "www.better-team.pashabank.digital",
+        "www.branches-csi.pashabank.digital",
+        "www.cashback.pashabank.digital",
+        "www.consumer.pashabank.digital",
+        "www.dev.pashabank.digital",
+        "www.developer.pashabank.digital",
+        "www.developeralb.pashabank.digital",
+        "www.disaster.pashabank.digital",
+        "www.doc-sign.pashabank.digital",
+        "www.ecommerce.pashabank.digital",
+        "www.efk-alb.pashabank.digital",
+        "www.efk-albprod.pashabank.digital",
+        "www.enabler.pashabank.digital",
+        "www.enablerdev.pashabank.digital",
+        "www.internal-alb.pashabank.digital",
+        "www.internal-albprod.pashabank.digital",
+        "www.internal-rabbitprod.pashabank.digital",
+        "www.ipoteka.pashabank.digital",
+        "www.istio-prometheus.pashabank.digital",
+        "www.kibanadev.pashabank.digital",
+        "www.link.pashabank.digital",
+        "www.linkerd.pashabank.digital",
+        "www.metrics.pashabank.digital",
+        "www.mocksmemobile.pashabank.digital",
+        "www.onboarding.pashabank.digital",
+        "www.onboardingdev.pashabank.digital",
+        "www.openapialb.pashabank.digital",
+        "www.p2p.pashabank.digital",
+        "www.pashabank.digital",
+        "www.paymealb.pashabank.digital",
+        "www.prtg-gateway.pashabank.digital",
+        "www.rabbitui-devalb.pashabank.digital",
+        "www.reportalb.pashabank.digital",
+        "www.sandbox.pashabank.digital",
+        "www.sme-mobile.pashabank.digital",
+        "www.sme.pashabank.digital",
+        "www.storage-admin.pashabank.digital",
+        "www.storage-adminalb.pashabank.digital",
+        "www.storage.pashabank.digital",
+        "www.storagealb.pashabank.digital",
+        "www.test-rabbitprod.pashabank.digital",
+        "www.testimpr.pashabank.digital",
+        "www.videocallalb.pashabank.digital",
+        "wwwa.pashabank.digital"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "019ba38fa6fc92e4175d2c90",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "028fb236ba50ff932b519625",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "a422ab61cacfcb505dd60a7986bd1c53",
+      "registrable": "pashabank.digital",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.email",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "ge6.pashabank.email"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0ca1e920a89857a205b30bdc",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "db67f1853152a272a2eef8e87bcbd4df",
+      "registrable": "pashabank.email",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.fun",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank.fun",
+        "www.pashabank.fun"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "16db737feb4764745caf8387",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "19e5da226270577b4e43d7c2",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "8e9c174c5bd65c0dcb6765e3a7384745",
+      "registrable": "pashabank.fun",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.ge",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 17,
+      "observed_host_count": 17,
+      "observed_hosts": [
+        "autodiscover.pashabank.ge",
+        "beesender.pashabank.ge",
+        "bpm.pashabank.ge",
+        "email2.pashabank.ge",
+        "emaila.pashabank.ge",
+        "fvpn.pashabank.ge",
+        "pashabank.ge",
+        "sip.pashabank.ge",
+        "stats.pashabank.ge",
+        "webdisk.pashabank.ge",
+        "www.beesender.pashabank.ge",
+        "www.bpm.pashabank.ge",
+        "www.cpanel.pashabank.ge",
+        "www.email.pashabank.ge",
+        "www.stats.pashabank.ge",
+        "www.webdisk.pashabank.ge",
+        "www.webmail.pashabank.ge"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0bbcf20cc84f3def3f82ff31",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "2b7249d09f3b77a1a0195a8d",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "3d54fb377240d0b6d08c301e14954bc3",
+      "registrable": "pashabank.ge",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.gp",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 4,
+      "observed_host_count": 4,
+      "observed_hosts": [
+        "azaz.pashabank.gp",
+        "com.pashabank.gp",
+        "pashabank.azaz.pashabank.gp",
+        "pashabank.gp"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "008e9e195bae5dcecab1013d",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "184cb05e063571afcc266aba",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "8375d5f0cd4114540b8908ad4c77a79b",
+      "registrable": "pashabank.gp",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.info",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank.info",
+        "www.pashabank.info"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "5841203030803ca70635c13b",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "df5aced16cd01fc1f42881be",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "0a72156dcdb818a5d3a5800f55310a05",
+      "registrable": "pashabank.info",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.ist",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabank.ist"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "c2d987f2df431c3160b5a5a9",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "7c423dd24cf45490e7cf6b46f894d94f",
+      "registrable": "pashabank.ist",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.link",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank.link",
+        "www.pashabank.link"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "16ab0eeb4b111c81b66b997a",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "36c205e4602007fdea7b64d7",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "1509152cc42187705c48d2d9d10a4d2e",
+      "registrable": "pashabank.link",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.ma",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 5,
+      "observed_host_count": 5,
+      "observed_hosts": [
+        "3mail.pashabank.azaz.pashabank.ma",
+        "3mail.pashabank.gege.pashabank.ma",
+        "gege.pashabank.ma",
+        "pashabank.gege.pashabank.ma",
+        "pashabank.ma"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "92aef5f8ef9dd04fea5cdb04",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "97deef9f4a9bc4245df42ee4",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "2ed38ec6508420fcbef54150fa71ffef",
+      "registrable": "pashabank.ma",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.mil",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabank.digitaldigital.pashabank.mil"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "fe4731f29bad63037927d138",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "693c6a046e38d022470cbe74452b1905",
+      "registrable": "pashabank.mil",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.mobile",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 3,
+      "observed_host_count": 3,
+      "observed_hosts": [
+        "3mobile.pashabank.digitaldigital.pashabank.mobile",
+        "businessbusiness.pashabank.mobile",
+        "digital.pashabank.mobile"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "3292c5ab6fa398dfb236c162",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "5a728635e189894c606ddb0c",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "cff7f3671f3bb4431ed46f449e1b4f58",
+      "registrable": "pashabank.mobile",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.mx",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "azaz.pashabank.mx"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "f533e128fc7b83fa152527a8",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "ca6024ba7d50438423becbbd43af8c8e",
+      "registrable": "pashabank.mx",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.my",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 4,
+      "observed_host_count": 4,
+      "observed_hosts": [
+        "3my.pashabank.azaz.pashabank.my",
+        "azaz.pashabank.my",
+        "pashabank.azaz.pashabank.my",
+        "pashabank.my"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "42d3dddf611e361e632bcac3",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "85e36d8298d3b8166a39db02",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "3b26a44a99a5dc1dc9e84e2fdfd14674",
+      "registrable": "pashabank.my",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.om",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 4,
+      "observed_host_count": 4,
+      "observed_hosts": [
+        "mail.pashabank.om",
+        "owa7.pashabank.om",
+        "smtp1.mail.pashabank.om",
+        "wwwa.pashabank.om"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0d484a7f36465d63e82e819b",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "9e31790c2b1811939d83fdfa",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "93a320dc5da71baa62053154fc2f71f6",
+      "registrable": "pashabank.om",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.online",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 5,
+      "observed_host_count": 5,
+      "observed_hosts": [
+        "autoconfiga.pashabank.online",
+        "autoconfigt.pashabank.online",
+        "kafka.pashabank.online",
+        "pashabank.online",
+        "www.pashabank.online"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "01a5005751c4ea617375dea5",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "4cf63db138bde7b71579b683",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "ee26f07297c60be527ee3e9afc62990f",
+      "registrable": "pashabank.online",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.org",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "www.pashabank.org"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "51378bfee41caa96515981ae",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "568cc6d1bb1f1fc9eed1698d0b509733",
+      "registrable": "pashabank.org",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.pay",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "az.pashabank.pay"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "5ae8f26d60b4a17d1eb7fc94",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "f1ca6a76e68870e23fc857b95dc08bc1",
+      "registrable": "pashabank.pay",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.pro",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabank.pro"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "17a4d89529d24b93dfa417f2",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "67970fe300cfbaabb0984b0a752b8506",
+      "registrable": "pashabank.pro",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.report",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 3,
+      "observed_host_count": 3,
+      "observed_hosts": [
+        "3report.pashabank.digitaldigital.pashabank.report",
+        "pashabank.digitaldigital.pashabank.report",
+        "pashabank.report"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0a4b44c7022c3bcdacf176a0",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "0c99379d3de3fa486c9fd2ca",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "80fb91344a43b4ff9e68bef35abc1728",
+      "registrable": "pashabank.report",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.ru",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 13,
+      "observed_host_count": 13,
+      "observed_hosts": [
+        "952cd7f5-55c2-472f-bc9d-08487ef75661.random.pashabank.ru",
+        "as.pashabank.ru",
+        "beheer.pashabank.ru",
+        "bitrix.pashabank.ru",
+        "mijn.pashabank.ru",
+        "pashabank.ru",
+        "payt.pashabank.ru",
+        "random.pashabank.ru",
+        "rdp.pashabank.ru",
+        "rvice.pashabank.ru",
+        "school.pashabank.ru",
+        "www.pashabank.ru",
+        "www.school.pashabank.ru"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "18c3aa76d2ddec39797c85f7",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "1c996f014d2a5e449f11e09b",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "f12c6fc0867eeca703e1d348ee110923",
+      "registrable": "pashabank.ru",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.services",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "az.pashabank.services",
+        "pashabank.services"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "a4e12c7cc281c637d8e1ebd2",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "d0ff9692d0b547ded19ea41e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "7afac48775db3bb37e330d4fc2ffd0a1",
+      "registrable": "pashabank.services",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.storage",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "az.pashabank.storage",
+        "digitaldigital.pashabank.storage"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "d8a3d83b52b092c67a087063",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "e617963867b0fea122baf59d",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "13f82ce0f0a4d688bf2862df52b62f84",
+      "registrable": "pashabank.storage",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.store",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "com.pashabank.store"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "009565cbbbccdf448acda24f",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "0233a2d4d0e5133a28a38933b1168f9d",
+      "registrable": "pashabank.store",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank.vip",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "sibling_tld"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "registrable label equals brand token",
+      "match_strength": "STRONG",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank.vip",
+        "www.pashabank.vip"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "955961d2f8983a480fdc74f9",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "b1c8a91b159c831bd66431f9",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "a3bfc9403883d024b43f55cf3d9d5edb",
+      "registrable": "pashabank.vip",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 1.0,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank1.az",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "confusable skeleton contains brand",
+      "match_strength": "MODERATE",
+      "matched_token": "pashabank",
+      "observation_count": 8,
+      "observed_host_count": 8,
+      "observed_hosts": [
+        "cpanel.pashabank1.az",
+        "pashabank1.az",
+        "webmail.pashabank1.az",
+        "www.cpanel.pashabank1.az",
+        "www.mail.pashabank1.az",
+        "www.server.pashabank1.az",
+        "www.webdisk.pashabank1.az",
+        "www.webmail.pashabank1.az"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "2607d9e5321b748469bc008c",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "314c63446c32b347d546ecee",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "71953656fbb534b33237e6a3f75e1ef9",
+      "registrable": "pashabank1.az",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.9,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabank7.om",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "confusable skeleton contains brand",
+      "match_strength": "MODERATE",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabank7.om",
+        "www.pashabank7.om"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "15a01e5ce73d251eebe7a3ad",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "351ce79e17a638cc4a6c0cf5",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "dc8ac865d578896964d9db9b2fd63ac5",
+      "registrable": "pashabank7.om",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.9,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabanko.com.tr",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "confusable skeleton contains brand",
+      "match_strength": "MODERATE",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabanko.com.tr",
+        "www.pashabanko.com.tr"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "2d6f4b599a6a0624b3346a04",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "c352bb4c673106746f84d52e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "845f8c271c9e9a6dc12b9e236a4f031a",
+      "registrable": "pashabanko.com.tr",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.9,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabanks.com",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "confusable skeleton contains brand",
+      "match_strength": "MODERATE",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabanks.com"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "46d5395c3ad698855f2fb033",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "2f5a34d5b770a0ed22903fcd887193a5",
+      "registrable": "pashabanks.com",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.9,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabanks7.om",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "confusable skeleton contains brand",
+      "match_strength": "MODERATE",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "pashabanks7.om"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "5450b944029cdc9aff998eba",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "b428926134b0d74281ff3fdeabdfc790",
+      "registrable": "pashabanks7.om",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.88,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabankmiles.az",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "pashabank",
+      "observation_count": 1,
+      "observed_host_count": 1,
+      "observed_hosts": [
+        "www.pashabankmiles.az"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "17812420427c2cfb9e5315ad",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "1bf71c6723d4ffb976777d40b5521df7",
+      "registrable": "pashabankmiles.az",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.6429,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabankilebashla.az",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "pashabank",
+      "observation_count": 3,
+      "observed_host_count": 3,
+      "observed_hosts": [
+        "pashabankilebashla.az",
+        "www.pashabankilebashla.az",
+        "wwwp.pashabankilebashla.az"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "11df1caf7a46924c7ac5c360",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "304dc1bb041aab7a254d8c3e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "9f9c4392da1b74835c89a41522edbd1b",
+      "registrable": "pashabankilebashla.az",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.5,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    },
+    {
+      "certificate": {
+        "age_days": null,
+        "basis": "certificate notBefore date (issuance time, not discovery time)",
+        "not_before": null,
+        "state": "UNKNOWN_CERTIFICATE_AGE"
+      },
+      "certificate_ids": [],
+      "discovery_only": true,
+      "domain": "pashabankqaynarxett.co",
+      "exclusive_source": "subdomain.center",
+      "first_observed_at": "2026-12-02T13:14:54+00:00",
+      "flags": [
+        "brand_composite_label",
+        "weak_lexical_match"
+      ],
+      "last_observed_at": "2026-12-02T13:14:54+00:00",
+      "match_reason": "brand substring inside label",
+      "match_strength": "WEAK",
+      "matched_token": "pashabank",
+      "observation_count": 2,
+      "observed_host_count": 2,
+      "observed_hosts": [
+        "pashabankqaynarxett.co",
+        "www.pashabankqaynarxett.co"
+      ],
+      "ownership_state": "UNKNOWN",
+      "provenance": [
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "6620d90a020d927d9795964e",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        },
+        {
+          "cert_not_before": null,
+          "certificate_id": null,
+          "certificate_ids": [],
+          "collected_at": "2026-12-02T13:14:54+00:00",
+          "observed_at": null,
+          "observed_url": null,
+          "record_id": "ce92c4dea49acb0821780db9",
+          "registration_age_days": null,
+          "registration_source": null,
+          "source": "subdomain.center",
+          "source_kind": "brand_cluster"
+        }
+      ],
+      "provenance_fingerprint": "aad3dcffc4712746f5adeaad9846d560",
+      "registrable": "pashabankqaynarxett.co",
+      "registration": {
+        "age_days": null,
+        "basis": "registrar/RDAP registration date or provider-derived domain age",
+        "source": null,
+        "state": "UNKNOWN_REGISTRATION_AGE"
+      },
+      "requires_content_review": true,
+      "shared_infrastructure": false,
+      "similarity": 0.4737,
+      "source_count": 1,
+      "sources": [
+        "subdomain.center"
+      ],
+      "validation_eligible": false
+    }
+  ],
+  "deduplication": {
+    "key": "registrable domain by default; full hostname for shared-host tenants and brand-in-subdomain cases",
+    "note": "One candidate row per registrable domain, with all observed hostnames, discovery sources and record IDs retained as provenance.",
+    "provenance_retained_per_source": 2
+  },
+  "generated_at": "2026-12-02T13:15:00+00:00",
+  "query": {
+    "aliases": [],
+    "brand_label": "pashabank",
+    "brand_tokens": [
+      "pashabank"
+    ],
+    "input": "pashabank.az",
+    "official_domain": "pashabank.az",
+    "official_registrable": "pashabank.az",
+    "owned_domains": [
+      "pashabank.az"
+    ]
+  },
+  "run_metadata": {
+    "baseline_mode": "permutation",
+    "collapse_registrable": true,
+    "completed_at": "2026-12-02T13:15:00+00:00",
+    "include_research_feeds": false,
+    "include_subdomain_brand": true,
+    "limit_per_source": 5000,
+    "rate_limit_enabled": true,
+    "rdap_domains_checked": 5,
+    "rdap_top_requested": 5,
+    "similarity_threshold": 0.72,
+    "source_metadata": {
+      "implemented": [
+        {
+          "capability": "Brand-substring CT search can return brand-containing names from a bare token.",
+          "default_enabled": true,
+          "kind": "certificate_transparency",
+          "limitation": "Only names with a logged (non-expired) certificate; no completeness guarantee; same upstream as PROTEUS existing adapter.",
+          "rate_limit": "Maintainer-stated 60 requests/IP/minute, burst 5; no formal license page",
+          "requires_domain": false,
+          "source_id": "crt.sh",
+          "status": "working",
+          "terms_url": "https://crt.sh/"
+        },
+        {
+          "capability": "octopus engine clusters domains sharing a registrable brand name.",
+          "default_enabled": true,
+          "kind": "brand_cluster",
+          "limitation": "Anonymous result is a shuffled sample, not complete; no timestamps; no explicit data license published.",
+          "rate_limit": "Anonymous: 5 requests/minute/IP, up to 500 shuffled results/query",
+          "requires_domain": true,
+          "source_id": "subdomain.center",
+          "status": "working",
+          "terms_url": "https://subdomain.center/"
+        },
+        {
+          "capability": "Historical scan search by page URL token, with domain-age, TLS-age, ASN and IP metadata.",
+          "default_enabled": true,
+          "kind": "historical_web_scan",
+          "limitation": "Only pages submitted to urlscan.io; unauthenticated history is recent; registration age is provider-derived.",
+          "rate_limit": "Unauthenticated search observed at 30 requests/minute/IP; recent-history limit applies",
+          "requires_domain": false,
+          "source_id": "urlscan.io",
+          "status": "working",
+          "terms_url": "https://urlscan.io/docs/api/"
+        },
+        {
+          "capability": "Second CT index for exact-domain/subdomain inventory and certificate freshness.",
+          "default_enabled": false,
+          "kind": "certificate_transparency",
+          "limitation": "Exact-domain only; cannot discover unrelated misspellings.",
+          "rate_limit": "Anonymous evaluation: 10 full-domain queries/hour",
+          "requires_domain": true,
+          "source_id": "certspotter",
+          "status": "working",
+          "terms_url": "https://sslmate.com/ct_search_api/"
+        },
+        {
+          "capability": "Exact-domain passive DNS for owned-infrastructure inventory.",
+          "default_enabled": false,
+          "kind": "passive_dns",
+          "limitation": "Cannot discover unrelated brand misspellings; measured zero-lookalike contribution.",
+          "rate_limit": "Free tier: 50 API calls/day/IP, ~2 requests/second",
+          "requires_domain": true,
+          "source_id": "hackertarget",
+          "status": "working",
+          "terms_url": "https://hackertarget.com/ip-tools"
+        },
+        {
+          "capability": "Historical URL captures for an exact domain.",
+          "default_enabled": false,
+          "kind": "historical_web_index",
+          "limitation": "Repeated HTTP 502/504 during development; not a lookalike discovery mechanism.",
+          "rate_limit": "Public index; no published per-client quota",
+          "requires_domain": true,
+          "source_id": "commoncrawl",
+          "status": "unreliable",
+          "terms_url": "https://commoncrawl.org/terms-of-use"
+        },
+        {
+          "capability": "Current reported phishing URLs, filtered by brand.",
+          "default_enabled": false,
+          "kind": "phishing_feed",
+          "limitation": "Non-commercial research only; feed used for discovery cannot be reused as independent validation.",
+          "rate_limit": "Community feed updated every 12 hours",
+          "requires_domain": false,
+          "source_id": "openphish",
+          "status": "research-only",
+          "terms_url": "https://openphish.com/terms.html"
+        }
+      ],
+      "investigated_not_enabled": [
+        {
+          "kind": "public CT stream",
+          "reason": "A continuous stream needs a long-running consumer and a WebSocket client; a short PoC window would not be reproducible. urlscan.io scan.source already exposes 'certstream-suspicious' provenance.",
+          "source": "Calidog CertStream",
+          "status": "documented, not enabled",
+          "terms": "https://certstream.calidog.io/"
+        },
+        {
+          "kind": "public passive DNS",
+          "reason": "Anonymous endpoint returned HTTP 429: 'Anonymous access to this endpoint is limited. Please authenticate.'",
+          "source": "AlienVault OTX passive DNS",
+          "status": "blocked in this environment",
+          "terms": "https://otx.alienvault.com/api"
+        },
+        {
+          "kind": "historical website intelligence",
+          "reason": "web.archive.org CDX requests timed out repeatedly from this host; Common Crawl is the tested historical alternative.",
+          "source": "Wayback Machine CDX",
+          "status": "blocked in this environment",
+          "terms": "https://archive.org/developers/"
+        },
+        {
+          "kind": "passive DNS / web scrape",
+          "reason": "HTML-only interface, no published API or data license; scraping terms unclear. Subdomain Center provides the same exact-domain capability with a documented JSON API.",
+          "source": "RapidDNS",
+          "status": "not enabled",
+          "terms": "https://rapiddns.io/"
+        },
+        {
+          "kind": "aggregated phishing blocklist",
+          "reason": "The aggregator grants no rights over upstream data; every upstream feed would need separate review. OpenPhish alone is sufficient for a research-only discovery check.",
+          "source": "Phishing Army",
+          "status": "not enabled",
+          "terms": "https://phishing.army/license/"
+        },
+        {
+          "kind": "registration/zone data",
+          "reason": "Requires account and per-TLD agreements, one download per 24 hours, and excludes ccTLDs. Not a zero-setup PoC mechanism.",
+          "source": "ICANN CZDS zone files",
+          "status": "documented, not enabled",
+          "terms": "https://czds.icann.org/"
+        },
+        {
+          "kind": "public/paid CT stream",
+          "reason": "USD 1,000/month; not zero-cost. Exact-domain Cert Spotter is used instead.",
+          "source": "SSLMate CT Firehose",
+          "status": "documented, not enabled",
+          "terms": "https://sslmate.com/ct_search_api/"
+        }
+      ]
+    },
+    "sources_requested": [
+      "subdomain.center"
+    ],
+    "started_at": "2026-12-02T13:14:45+00:00",
+    "timeout_seconds": 60.0,
+    "tool_version": "0.1.0"
+  },
+  "safeguards": {
+    "brand_in_subdomain_flagged": 5,
+    "no_candidate_contact": "Discovered domains were not resolved, visited, screenshotted or fetched. Only provider endpoints were queried.",
+    "owned_domains_excluded": [
+      "pashabank.az"
+    ],
+    "ownership_state": "UNKNOWN for every candidate; no ownership inventory was supplied",
+    "reserved_names_excluded": 0,
+    "shared_infrastructure_flagged": 0,
+    "shared_infrastructure_policy": "Shared-host tenants are flagged, not promoted. A brand label on a shared platform needs page-content or ownership evidence before a malicious association.",
+    "sibling_of_official_flagged": 37,
+    "sibling_tld_policy": "A different TLD with the same label (for example example.net vs example.com) is not ownership evidence and is not treated as malicious.",
+    "validation_policy": "Discovery sources are excluded from validation. OpenPhish, urlscan.io and CT observations cannot be reused as independent validation for the same finding."
+  },
+  "sources": [
+    {
+      "brand_matched": 372,
+      "contributes_after_dedup": true,
+      "error": null,
+      "excluded_no_match": 0,
+      "excluded_owned": 128,
+      "excluded_reserved": 0,
+      "exclusive_candidates": 47,
+      "first_seen_candidates": 47,
+      "kept": 372,
+      "matched_domains": 372,
+      "merged_candidates": 47,
+      "notes": [
+        "Anonymous result set is shuffled and capped at 500; no timestamps are supplied. No explicit public data license was found on the provider page."
+      ],
+      "raw_names": 500,
+      "raw_records": 500,
+      "source_id": "subdomain.center",
+      "status": "ok",
+      "unique_names": 500
+    }
+  ],
+  "task": "Task 3 - Alternative Domain Discovery and Intelligence Correlation",
+  "temporal": {
+    "certificate_state_counts": {
+      "UNKNOWN_CERTIFICATE_AGE": 47
+    },
+    "new_certificate_and_new_registration": 0,
+    "new_certificate_only": 0,
+    "new_registration_only": 0,
+    "newly_observed_certificate_count": 0,
+    "newly_registered_domain_count": 0,
+    "note": "Certificate state uses the certificate notBefore date. Registration state uses an RDAP registration event or provider-derived domain age when available. A newly observed certificate is not a newly registered domain, and neither proves malicious intent.",
+    "registration_state_counts": {
+      "ESTABLISHED_DOMAIN": 1,
+      "UNKNOWN_REGISTRATION_AGE": 46
+    }
+  },
+  "tool": {
+    "name": "PROTEUS Task 3 Alternative Domain Discovery",
+    "version": "0.1.0"
+  },
+  "totals": {
+    "brand_in_subdomain_flagged": 5,
+    "candidates": 47,
+    "exclusive_candidates": 47,
+    "multi_source_candidates": 0,
+    "observed_hosts": 372,
+    "registrable_domains": 47,
+    "shared_infrastructure_flagged": 0,
+    "sibling_of_official_flagged": 37
+  },
+  "validation_policy": {
+    "discovery_sources_are_not_validation_sources": true,
+    "note": "No candidate in this run is validated. OpenPhish/urlscan/CT observations are discovery provenance only and must not be reused as independent validation for the same finding.",
+    "validation_sources": []
+  }
+}
