@@ -1,0 +1,862 @@
+{
+  "total_eligible_positives": 2256,
+  "failure_analysis": {
+    "total_eligible_positives": 2256,
+    "failure_counts": {
+      "UNSUPPORTED_TRANSFORMATION": 2255,
+      "SUCCESS": 1
+    },
+    "failure_percentages": {
+      "UNSUPPORTED_TRANSFORMATION": 99.96,
+      "SUCCESS": 0.04
+    },
+    "per_brand": {
+      "other": {
+        "total": 1366,
+        "success": 0,
+        "reasons": {}
+      },
+      "facebook": {
+        "total": 193,
+        "success": 0,
+        "reasons": {}
+      },
+      "instagram": {
+        "total": 31,
+        "success": 0,
+        "reasons": {}
+      },
+      "meta": {
+        "total": 146,
+        "success": 0,
+        "reasons": {}
+      },
+      "rakuten": {
+        "total": 12,
+        "success": 0,
+        "reasons": {}
+      },
+      "dhl": {
+        "total": 4,
+        "success": 0,
+        "reasons": {}
+      },
+      "intuit": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "netflix": {
+        "total": 9,
+        "success": 0,
+        "reasons": {}
+      },
+      "booking": {
+        "total": 17,
+        "success": 0,
+        "reasons": {}
+      },
+      "helsana": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "usps": {
+        "total": 50,
+        "success": 0,
+        "reasons": {}
+      },
+      "at&t": {
+        "total": 39,
+        "success": 0,
+        "reasons": {}
+      },
+      "robinhood": {
+        "total": 27,
+        "success": 0,
+        "reasons": {}
+      },
+      "qmp": {
+        "total": 7,
+        "success": 0,
+        "reasons": {}
+      },
+      "dpd": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "outlook": {
+        "total": 6,
+        "success": 0,
+        "reasons": {}
+      },
+      "unknown": {
+        "total": 5,
+        "success": 0,
+        "reasons": {}
+      },
+      "whatsapp": {
+        "total": 49,
+        "success": 0,
+        "reasons": {}
+      },
+      "yahoo, inc.": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "optus": {
+        "total": 4,
+        "success": 0,
+        "reasons": {}
+      },
+      "schweizerische post": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "citadel credit union": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "navy federal credit union": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "at&amp;t": {
+        "total": 14,
+        "success": 0,
+        "reasons": {}
+      },
+      "ray ban": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "d account": {
+        "total": 5,
+        "success": 0,
+        "reasons": {}
+      },
+      "ing direct": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "hsbc group": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "uber": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "amazon.com": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "sbi securities co.,ltd.": {
+        "total": 6,
+        "success": 0,
+        "reasons": {}
+      },
+      "allegro": {
+        "total": 10,
+        "success": 0,
+        "reasons": {}
+      },
+      "microsoft": {
+        "total": 11,
+        "success": 0,
+        "reasons": {}
+      },
+      "swisspass": {
+        "total": 4,
+        "success": 0,
+        "reasons": {}
+      },
+      "stanleypmi": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "british telecom": {
+        "total": 4,
+        "success": 0,
+        "reasons": {}
+      },
+      "portal": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "the vanguard group": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "amazon": {
+        "total": 4,
+        "success": 0,
+        "reasons": {}
+      },
+      "juno": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "warrior trading": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "naver": {
+        "total": 40,
+        "success": 0,
+        "reasons": {}
+      },
+      "bhd": {
+        "total": 6,
+        "success": 0,
+        "reasons": {}
+      },
+      "swisscard": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "adobe": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "sicoob": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "bancobv": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "riot games": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "aeon credit service": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "css versicherung": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "att": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "mastercard": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "petz": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "skechers": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "spotify": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "apple": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "mcafee": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "her majesty's revenue and customs": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "messenger": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "billing": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "jpmorgan chase and co.": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "banco gnb": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "verif": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "postfinance": {
+        "total": 4,
+        "success": 0,
+        "reasons": {}
+      },
+      "salesforce": {
+        "total": 7,
+        "success": 0,
+        "reasons": {}
+      },
+      "gpt": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "bitcoin": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "holiganbet": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "jojobet": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "lloyds": {
+        "total": 5,
+        "success": 0,
+        "reasons": {}
+      },
+      "wepink": {
+        "total": 4,
+        "success": 0,
+        "reasons": {}
+      },
+      "internal revenue service": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "arlo": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "nomura holdings": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "smbc card": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "bancaribe": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "ice": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "sharepoint": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "jump operations llc": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "terra": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "roundcube": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "ebay": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "hype": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "victorias secret": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "nomura": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "banco promerica": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "unum insurance": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "swiss post": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "peoples": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "registrobr": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "banco promerica guatemala": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "7 for all mankind": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "intermedia cloud communications": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "yuh": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "activity": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "washington trust": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "attyahoo": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "rbc": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "claro colombia": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "google": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "australian government (mygov)": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "poundland": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "brooks running": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "swisscom": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "riot inc": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "usaa (united services automobile association)": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "online account": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "akachan-honpo": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "webmail": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "docusign": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "upgrade inc": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "banco bradesco": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "state farm": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "canva": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "twint": {
+        "total": 3,
+        "success": 1,
+        "reasons": {}
+      },
+      "sun win": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "jr east net station": {
+        "total": 3,
+        "success": 0,
+        "reasons": {}
+      },
+      "new balance": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "zimbra": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "mufg bank": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "inizio": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "e-mail provider": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "della adventure and resorts": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "correios": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "booking.com": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "govbr": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "coinbase": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "american airlines": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "deutsche bank": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "bradesco": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "plala": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "vineyard vines": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "ionos by 1&1": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "agoda": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "bci": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "network solutions": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "tecovas": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "mobilede": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "4front credit union": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "generic - no brand identified": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "bank of america corporation": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "commerce bank": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "paypay": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "generic login page": {
+        "total": 2,
+        "success": 0,
+        "reasons": {}
+      },
+      "yamato transport": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "tx group": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "banner bank": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "affinity plus federal credit union": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "aeon card": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "manpower": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      },
+      "seeking": {
+        "total": 1,
+        "success": 0,
+        "reasons": {}
+      }
+    },
+    "per_technique": {
+      "unknown": {
+        "total": 2105,
+        "success": 0
+      },
+      "character_substitution": {
+        "total": 40,
+        "success": 1
+      },
+      "tld_substitution": {
+        "total": 48,
+        "success": 1
+      },
+      "subdomain_impersonation": {
+        "total": 92,
+        "success": 0
+      },
+      "lexical_typo": {
+        "total": 105,
+        "success": 0
+      },
+      "hyphenation": {
+        "total": 64,
+        "success": 0
+      },
+      "brand_plus_context": {
+        "total": 8,
+        "success": 0
+      },
+      "character_insertion_or_omission": {
+        "total": 4,
+        "success": 0
+      }
+    }
+  },
+  "reachability": {
+    "total_positives": 2256,
+    "budgets": [
+      0,
+      500,
+      1000,
+      2000,
+      5000
+    ],
+    "budget_summary": {
+      "production": {
+        "total": 2256,
+        "reachable_and_generated": 1,
+        "reachable_omitted_by_budget": 0,
+        "not_reachable": 2255,
+        "unknown": 0,
+        "actual_hits": 1
+      },
+      "500": {
+        "total": 2256,
+        "reachable_and_generated": 1,
+        "reachable_omitted_by_budget": 0,
+        "not_reachable": 2255,
+        "unknown": 0,
+        "actual_hits": 1
+      },
+      "1000": {
+        "total": 2256,
+        "reachable_and_generated": 1,
+        "reachable_omitted_by_budget": 0,
+        "not_reachable": 2255,
+        "unknown": 0,
+        "actual_hits": 1
+      },
+      "2000": {
+        "total": 2256,
+        "reachable_and_generated": 1,
+        "reachable_omitted_by_budget": 0,
+        "not_reachable": 2255,
+        "unknown": 0,
+        "actual_hits": 1
+      },
+      "5000": {
+        "total": 2256,
+        "reachable_and_generated": 1,
+        "reachable_omitted_by_budget": 0,
+        "not_reachable": 2255,
+        "unknown": 0,
+        "actual_hits": 1
+      }
+    },
+    "note": "Bounded search does not prove mathematical impossibility. 'not_reachable_under_tested_grammar' means not found within tested bounds."
+  },
+  "reconciliation": {
+    "sum_of_failure_counts": 2256,
+    "matches_total": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "domains_total": 537,
+  "registration_supported": 85,
+  "by_provider": {
+    "WhoisJSON": 98
+  },
+  "attempts": 180,
+  "credits_consumed": 100,
+  "whoisfreaks_available": 449
+}

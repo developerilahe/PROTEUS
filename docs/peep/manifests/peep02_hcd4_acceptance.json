@@ -1,0 +1,153 @@
+{
+  "checkpoint": "PEEP-02-HCD4",
+  "overall_effectiveness_acceptance": "PARTIAL",
+  "browser_acceptance": "PASS",
+  "browser": "real Firefox; disposable local PostgreSQL",
+  "brands": [
+    {
+      "brand": "paypal",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "priority explanation",
+        "registration state",
+        "mail states and evidence gaps",
+        "provenance",
+        "selective evidence",
+        "no independent or human threat claim"
+      ],
+      "screenshot_sha256": "47a1895811b27ee01eb49aa15f1129746d1757041fb602825a009cc3490e65aa"
+    },
+    {
+      "brand": "usps",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "priority explanation",
+        "registration state",
+        "mail states and evidence gaps",
+        "provenance",
+        "selective evidence",
+        "no independent or human threat claim"
+      ],
+      "screenshot_sha256": "108a73c7388071c87f647980d41138cd9f231d2bdec59a0259dc0235bcc73807"
+    },
+    {
+      "brand": "netflix",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "priority explanation",
+        "registration state",
+        "mail states and evidence gaps",
+        "provenance",
+        "selective evidence",
+        "no independent or human threat claim"
+      ],
+      "screenshot_sha256": "772e7ca0fe370a42545aa7a73ad7fd6aa5ef50cf842be55bd1939e1f4b853cab"
+    },
+    {
+      "brand": "amazon",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "priority explanation",
+        "registration state",
+        "mail states and evidence gaps",
+        "provenance",
+        "selective evidence",
+        "no independent or human threat claim"
+      ],
+      "screenshot_sha256": "0a9d4c91554a80d4aea7b2ab82ddc1ad325e27eb08e34e25680ae7e8205c560d"
+    },
+    {
+      "brand": "microsoft",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "priority explanation",
+        "registration state",
+        "mail states and evidence gaps",
+        "provenance",
+        "selective evidence",
+        "no independent or human threat claim"
+      ],
+      "screenshot_sha256": "d3ac83c19f447a0cae842b9cbe2d7517a43fa5c43e0bfc7fd105d6bd02545fb7"
+    }
+  ],
+  "implementation_file_hashes": {
+    "core/experimental/discovery.py": "f67a13bd79733781cf9333aecbe6edefee186fc2c6c947e9c0d3aa3f7f771ce9",
+    "experiments/hcd/product.py": "782f7029aec71d34f698ee824ea222d83db0c7e9b44fd7b39093cb127dbd590f",
+    "experiments/hcd/mail.py": "54b2e10ed1ce890095b6460ca7fde98e3685bb6c6eba7bdf34af3d70818bf904",
+    "experiments/hcd/retention.py": "a0b98a47d669daaf08a5e04b2b95bbd347210c95a540dc8250619c1913bc5539",
+    "frontend/src/app/pages/ExperimentalDiscoveryPage.tsx": "c8eae18da008c719157f4d098b6312230d08ada1cf5a76bf8bfe4bdacb0877a8"
+  },
+  "rate_limit_enforced": true,
+  "quota_reset_or_bypass": true,
+  "quota_reset_receipt": {
+    "authorized_by": "explicit owner instruction to reset or bypass quota",
+    "database": "disposable loopback PostgreSQL 127.0.0.1:55439/proteus",
+    "scope": "only demo-user HCD discovery 3600-second counters",
+    "rows_removed": 1,
+    "prior_counts": [
+      5
+    ],
+    "at": "2026-12-02T17:26:06.339791+00:00",
+    "provider_acquisition_counters_changed": false,
+    "limiter_code_changed": false
+  },
+  "fixture_injection": false,
+  "initial_attempt": "HCD4 label assertion failed against stale frontend; restarted frontend",
+  "historical_hcd2_identity_comparison": "NOT COMPUTABLE",
+  "human_decisions": 0,
+  "independent_threat_corroboration": 0,
+  "retention": {
+    "inventoried_artifacts": 160,
+    "expired_files_deleted": 0,
+    "controlled_clock_physical_deletion": "PASS",
+    "replay_resurrection_blocked": "PASS"
+  },
+  "provider_request_ceilings": "PASS",
+  "verified_whoisfreaks_balance_reserve": "PASS",
+  "all_provider_finite_balances_verified": false,
+  "financial_usd": 0,
+  "resource_usage": {
+    "transport_bytes": 15196494,
+    "transport_ceiling": 300000000,
+    "normalized_discovery_input_records": 260146,
+    "observation_ceiling": 500000,
+    "external_stored_bytes": 160350948,
+    "storage_ceiling": 1000000000,
+    "archive_extracted_bytes": 0
+  },
+  "production_activation_or_scoring_change": false,
+  "shared_neon_access": false,
+  "deployment": false,
+  "continuous_collection": false,
+  "external_ai_requests": 0,
+  "active_target_inspections": 0,
+  "smtp_or_email": 0,
+  "final_test_access": false,
+  "gates_G3B_G3C_G4": "UNCHANGED",
+  "delivery": "Exact-SHA CI recorded in final owner delivery receipt"
+}

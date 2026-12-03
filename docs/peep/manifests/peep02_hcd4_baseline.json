@@ -1,0 +1,22 @@
+{
+  "baseline_sha": "22a0510aa0c06f2109e10c07605f94eb88ab68ba",
+  "profile_sha256": "6d20a668837458b198df0fbd59376b61c81d566ee86a455e619f5bf99a040f31",
+  "source_file_sha256": {
+    "dnsniffer-observations.json": "0ef60ed715e62d380e5620ac1215574391c0d89ae16d9dcbc59f8b772b4385a3",
+    "observations.json": "eaf3e86688f12f34d3b4095bb3396e858354851012861a7d77f9b0cd447f544e",
+    "review-blinded.json": "fd9e3fb7126a99fc9f6dc0f097c016cfbaf1c616c13a4553ab416487debb9d29"
+  },
+  "config_sha256": {
+    "experiments/hcd/discovery.py": "1438e6f176d38eade60b50f834d53a81b8f5837ea0e4610d2e99089d74bcc3e4",
+    "experiments/hcd/evaluator.py": "21045ba1b4170bb17ed12ed41751af6eb154dd6fb62f35eb23f289dc1e98ff0f",
+    "experiments/hcd/registry.py": "07e2373a03185024e6dad6dabcd73958554d1b6f3b4d5818756b4b9fa93fe745"
+  },
+  "observed_identities": 698,
+  "brand_identity_pairs": 698,
+  "retention_expires_epoch": 1798811171.0607996,
+  "historical_hcd2_identity_comparison": "NOT COMPUTABLE",
+  "historical_reason": "cbff938b HCD2 results contain no identity lists; acquisition manifest retains 200 probe records (100 authenticated DNSniffer, 100 reverse WHOIS), not the complete 2532 public-discovery identity set. No reconstruction attempted",
+  "retention_inventory_count": 94,
+  "expired_files_deleted_now": 0,
+  "review_package_preserved": true
+}

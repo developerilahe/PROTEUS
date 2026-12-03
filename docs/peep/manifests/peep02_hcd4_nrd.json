@@ -1,0 +1,31 @@
+{
+  "snapshots": [
+    {
+      "date": "2026-12-01",
+      "records": 70000,
+      "matched_records": 2,
+      "invalid": 0,
+      "sha256": "d8f9671b2eb632e1028c5f908c6ad37ff34d2b5232deb9710bbb787a349324b4"
+    },
+    {
+      "date": "2026-11-30",
+      "records": 70000,
+      "matched_records": 1,
+      "invalid": 0,
+      "sha256": "d0a41a411fff66b0298bea567c0de47ad7f527948802bbbb7a9d2537f1a6bd2c"
+    },
+    {
+      "date": "2026-11-29",
+      "records": 70000,
+      "matched_records": 2,
+      "invalid": 0,
+      "sha256": "24c2e690d0fe258f99ae42edc3d3624ea56d4206b6c4ef380d525282b840e50c"
+    }
+  ],
+  "unique_canonical_identities": 209938,
+  "matched_observations": 5,
+  "seconds": 109.906,
+  "peak_tracemalloc_bytes": 25231348,
+  "registration_date_claimed": false,
+  "permission": "https://www.whoisds.com/newly-registered-domains \u2014 free domain-only reuse"
+}

@@ -1,0 +1,4030 @@
+{
+  "schema": "cgo3-audit-v1",
+  "profile_changes": {
+    "A_broad": [
+      {
+        "brand": "allegro",
+        "target_conditioned_input": "allegro",
+        "official_input": "allegro.pl",
+        "positive_pairs": 8,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 290,
+        "R2_candidates": 290
+      },
+      {
+        "brand": "amazon",
+        "target_conditioned_input": "amazon",
+        "official_input": "amazon.com",
+        "positive_pairs": 3,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 275,
+        "R2_candidates": 275
+      },
+      {
+        "brand": "apple",
+        "target_conditioned_input": "apple",
+        "official_input": "apple.com",
+        "positive_pairs": 2,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 256,
+        "R2_candidates": 256
+      },
+      {
+        "brand": "bancaribe",
+        "target_conditioned_input": "bancaribe",
+        "official_input": "bancaribe.com.ve",
+        "positive_pairs": 2,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 334,
+        "R2_candidates": 335
+      },
+      {
+        "brand": "british telecom",
+        "target_conditioned_input": "british-telecom",
+        "official_input": "bt.com",
+        "positive_pairs": 3,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 445,
+        "R2_candidates": 194
+      },
+      {
+        "brand": "citadel credit union",
+        "target_conditioned_input": "citadel-credit-union",
+        "official_input": "citadelbanking.com",
+        "positive_pairs": 3,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 521,
+        "R2_candidates": 428
+      },
+      {
+        "brand": "css versicherung",
+        "target_conditioned_input": "css-versicherung",
+        "official_input": "css.ch",
+        "positive_pairs": 2,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 440,
+        "R2_candidates": 208
+      },
+      {
+        "brand": "google",
+        "target_conditioned_input": "google",
+        "official_input": "google.com",
+        "positive_pairs": 1,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 283,
+        "R2_candidates": 283
+      },
+      {
+        "brand": "instagram",
+        "target_conditioned_input": "instagram",
+        "official_input": "instagram.com",
+        "positive_pairs": 28,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 332,
+        "R2_candidates": 332
+      },
+      {
+        "brand": "meta",
+        "target_conditioned_input": "meta",
+        "official_input": "meta.com",
+        "positive_pairs": 138,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 242,
+        "R2_candidates": 242
+      },
+      {
+        "brand": "microsoft",
+        "target_conditioned_input": "microsoft",
+        "official_input": "microsoft.com",
+        "positive_pairs": 6,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 329,
+        "R2_candidates": 329
+      },
+      {
+        "brand": "naver",
+        "target_conditioned_input": "naver",
+        "official_input": "naver.com",
+        "positive_pairs": 33,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 252,
+        "R2_candidates": 252
+      },
+      {
+        "brand": "netflix",
+        "target_conditioned_input": "netflix",
+        "official_input": "netflix.com",
+        "positive_pairs": 9,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 293,
+        "R2_candidates": 293
+      },
+      {
+        "brand": "postfinance",
+        "target_conditioned_input": "postfinance",
+        "official_input": "postfinance.ch",
+        "positive_pairs": 4,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 366,
+        "R2_candidates": 367
+      },
+      {
+        "brand": "rakuten",
+        "target_conditioned_input": "rakuten",
+        "official_input": "rakuten.com",
+        "positive_pairs": 8,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 287,
+        "R2_candidates": 287
+      },
+      {
+        "brand": "robinhood",
+        "target_conditioned_input": "robinhood",
+        "official_input": "robinhood.com",
+        "positive_pairs": 22,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 326,
+        "R2_candidates": 326
+      },
+      {
+        "brand": "salesforce",
+        "target_conditioned_input": "salesforce",
+        "official_input": "salesforce.com",
+        "positive_pairs": 7,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 350,
+        "R2_candidates": 350
+      },
+      {
+        "brand": "stanleypmi",
+        "target_conditioned_input": "stanleypmi",
+        "official_input": "stanley1913.com",
+        "positive_pairs": 3,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 352,
+        "R2_candidates": 360
+      },
+      {
+        "brand": "usps",
+        "target_conditioned_input": "usps",
+        "official_input": "usps.com",
+        "positive_pairs": 39,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 236,
+        "R2_candidates": 236
+      },
+      {
+        "brand": "wepink",
+        "target_conditioned_input": "wepink",
+        "official_input": "wepink.com.br",
+        "positive_pairs": 4,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 273,
+        "R2_candidates": 274
+      },
+      {
+        "brand": "whatsapp",
+        "target_conditioned_input": "whatsapp",
+        "official_input": "whatsapp.com",
+        "positive_pairs": 42,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 310,
+        "R2_candidates": 310
+      }
+    ],
+    "B_dedicated": [
+      {
+        "brand": "amazon",
+        "target_conditioned_input": "amazon",
+        "official_input": "amazon.com",
+        "positive_pairs": 135,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 275,
+        "R2_candidates": 275
+      },
+      {
+        "brand": "apple",
+        "target_conditioned_input": "apple",
+        "official_input": "apple.com",
+        "positive_pairs": 27,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 256,
+        "R2_candidates": 256
+      },
+      {
+        "brand": "british telecom",
+        "target_conditioned_input": "british-telecom",
+        "official_input": "bt.com",
+        "positive_pairs": 0,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 0,
+        "R2_candidates": 194
+      },
+      {
+        "brand": "chase",
+        "target_conditioned_input": "chase",
+        "official_input": "chase.com",
+        "positive_pairs": 8,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 259,
+        "R2_candidates": 259
+      },
+      {
+        "brand": "google",
+        "target_conditioned_input": "google",
+        "official_input": "google.com",
+        "positive_pairs": 19,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 283,
+        "R2_candidates": 283
+      },
+      {
+        "brand": "instagram",
+        "target_conditioned_input": "instagram",
+        "official_input": "instagram.com",
+        "positive_pairs": 29,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 332,
+        "R2_candidates": 332
+      },
+      {
+        "brand": "microsoft",
+        "target_conditioned_input": "microsoft",
+        "official_input": "microsoft.com",
+        "positive_pairs": 645,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 329,
+        "R2_candidates": 329
+      },
+      {
+        "brand": "netflix",
+        "target_conditioned_input": "netflix",
+        "official_input": "netflix.com",
+        "positive_pairs": 16,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 293,
+        "R2_candidates": 293
+      },
+      {
+        "brand": "paypal",
+        "target_conditioned_input": "paypal",
+        "official_input": "paypal.com",
+        "positive_pairs": 233,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 278,
+        "R2_candidates": 278
+      },
+      {
+        "brand": "rakuten",
+        "target_conditioned_input": "rakuten",
+        "official_input": "rakuten.com",
+        "positive_pairs": 34,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 287,
+        "R2_candidates": 287
+      },
+      {
+        "brand": "usps",
+        "target_conditioned_input": "usps",
+        "official_input": "usps.com",
+        "positive_pairs": 138,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 236,
+        "R2_candidates": 236
+      },
+      {
+        "brand": "wells fargo",
+        "target_conditioned_input": "wellsfargo",
+        "official_input": "wellsfargo.com",
+        "positive_pairs": 26,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 347,
+        "R2_candidates": 347
+      },
+      {
+        "brand": "whatsapp",
+        "target_conditioned_input": "whatsapp",
+        "official_input": "whatsapp.com",
+        "positive_pairs": 67,
+        "R0_pool_hits": 0,
+        "R2_pool_hits": 0,
+        "R0_hits_at_250": 0,
+        "R2_hits_at_250": 0,
+        "R0_candidates": 310,
+        "R2_candidates": 310
+      }
+    ]
+  },
+  "rank_metrics": [
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.00011845534233593934,
+      "positive_level_reciprocal_rank": 6.778098607778546e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 1
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.043478260869565216
+      },
+      "query_level_brand_mrr": 0.0002467308166790032,
+      "positive_level_reciprocal_rank": 1.4118112126046506e-05,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.043478260869565216
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 1
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.043478260869565216
+      },
+      "query_level_brand_mrr": 0.00021547080370609784,
+      "positive_level_reciprocal_rank": 1.2329392037678623e-05,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.043478260869565216
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 9.053050878145935e-05,
+      "positive_level_reciprocal_rank": 5.180219848530371e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.00016767270288397049,
+      "positive_level_reciprocal_rank": 9.594350846221745e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.00015165301789505612,
+      "positive_level_reciprocal_rank": 8.677693122060432e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 8.642295393656554e-05,
+      "positive_level_reciprocal_rank": 4.945182650321189e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 8.642295393656554e-05,
+      "positive_level_reciprocal_rank": 4.945182650321189e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.00014046916701783958,
+      "positive_level_reciprocal_rank": 8.037745251701992e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 6.257430698955009e-05,
+      "positive_level_reciprocal_rank": 3.5805461765137654e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 8.673779165582444e-05,
+      "positive_level_reciprocal_rank": 4.963197887662979e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 8.673779165582444e-05,
+      "positive_level_reciprocal_rank": 4.963197887662979e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.00028735632183908046,
+      "positive_level_reciprocal_rank": 2.5041945258307666e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 1,
+        "250": 1
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.02564102564102564,
+        "250": 0.02564102564102564
+      },
+      "query_level_brand_mrr": 0.0008680555555555555,
+      "positive_level_reciprocal_rank": 7.56475429678044e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.03571428571428571,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 1
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.02564102564102564
+      },
+      "query_level_brand_mrr": 0.0007374631268436578,
+      "positive_level_reciprocal_rank": 6.42669391584887e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.03571428571428571,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0002458210422812193,
+      "positive_level_reciprocal_rank": 2.1422313052829564e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0002458210422812193,
+      "positive_level_reciprocal_rank": 2.1422313052829564e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 1
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.02564102564102564
+      },
+      "query_level_brand_mrr": 0.0005144032921810699,
+      "positive_level_reciprocal_rank": 4.482817361055076e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.03571428571428571,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.00046004554956485246,
+      "positive_level_reciprocal_rank": 4.009111543048823e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 2
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.05128205128205128
+      },
+      "query_level_brand_mrr": 0.0009352787130564909,
+      "positive_level_reciprocal_rank": 8.15057702010014e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.07142857142857142,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 2
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.05128205128205128
+      },
+      "query_level_brand_mrr": 0.0009352787130564909,
+      "positive_level_reciprocal_rank": 8.15057702010014e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.07142857142857142,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 500,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 1000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 1
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.043478260869565216
+      },
+      "query_level_brand_mrr": 0.00021547080370609784,
+      "positive_level_reciprocal_rank": 1.2329392037678623e-05,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.043478260869565216
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 2000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.00015165301789505612,
+      "positive_level_reciprocal_rank": 8.677693122060432e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 5000,
+      "scope_positive_pairs": 23,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 8.673779165582444e-05,
+      "positive_level_reciprocal_rank": 4.963197887662979e-06,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B0",
+      "budget": 2000,
+      "scope_positive_pairs": 7,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B1",
+      "budget": 2000,
+      "scope_positive_pairs": 7,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B8",
+      "budget": 2000,
+      "scope_positive_pairs": 7,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 500,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 1000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "composition": 0.0,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 2000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 1
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.02564102564102564
+      },
+      "query_level_brand_mrr": 0.0007374631268436578,
+      "positive_level_reciprocal_rank": 6.42669391584887e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.03571428571428571,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 5000,
+      "scope_positive_pairs": 39,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 2
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.05128205128205128
+      },
+      "query_level_brand_mrr": 0.0009352787130564909,
+      "positive_level_reciprocal_rank": 8.15057702010014e-06,
+      "per_technique_recall_at_250": {
+        "composition": 0.07142857142857142,
+        "unattributable_by_name": 0.0,
+        "subdomain": 0.0,
+        "idn": 0.0,
+        "single_edit": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B0",
+      "budget": 2000,
+      "scope_positive_pairs": 1,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B1",
+      "budget": 2000,
+      "scope_positive_pairs": 1,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B8",
+      "budget": 2000,
+      "scope_positive_pairs": 1,
+      "scope_hits_at_k": {
+        "8": 0,
+        "25": 0,
+        "50": 0,
+        "100": 0,
+        "250": 0
+      },
+      "scope_recall_at_k": {
+        "8": 0.0,
+        "25": 0.0,
+        "50": 0.0,
+        "100": 0.0,
+        "250": 0.0
+      },
+      "query_level_brand_mrr": 0.0,
+      "positive_level_reciprocal_rank": 0.0,
+      "per_technique_recall_at_250": {
+        "subdomain": 0.0,
+        "unattributable_by_name": 0.0,
+        "composition": 0.0
+      }
+    }
+  ],
+  "mrr_definitions": {
+    "results_mrr": "mean reciprocal positive rank, each missed positive contributes zero",
+    "query_level_brand_mrr": "mean reciprocal first-positive rank over brands, missed brands contribute zero"
+  },
+  "observation_dates": {
+    "A_broad:development": {
+      "earliest": "2024-07-04",
+      "latest": "2025-09-08"
+    },
+    "A_broad:validation": {
+      "earliest": "2024-07-02",
+      "latest": "2025-09-08"
+    },
+    "B_dedicated:development": {
+      "earliest": "2018-12-08T00:22:51.482Z",
+      "latest": "2023-05-08T08:06:20.214Z"
+    },
+    "B_dedicated:validation": {
+      "earliest": "2020-12-14T01:28:31.207Z",
+      "latest": "2023-05-08T04:37:22.162Z"
+    }
+  },
+  "connected_component_uncertainty": {
+    "connected_components": 2,
+    "interval95": null,
+    "status": "NOT_COMPUTABLE: fewer than five independent brand/domain components"
+  },
+  "safeguards": {
+    "B0": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B1": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B2": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B3": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B4": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B5": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B6": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B7": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    },
+    "B8": {
+      "supplemental_publisher_benign_hostnames": 952,
+      "benign_candidate_intersections": 0,
+      "official_primary_domain_intersections": 0
+    }
+  },
+  "allocation": {
+    "A_broad": {
+      "brands": 21,
+      "tld_starved_brands": 0,
+      "minimum_tld_accepted_lower_bound_after_guard": 737,
+      "tld_reservation_shortfalls": 0,
+      "all_family_reservation_shortfalls": 1668,
+      "shortfall_policy": "bounded exhausted streams do not fabricate candidates; capacity is redistributed",
+      "concentration_policy": "50% of requested budget slots; explicit relaxation on bounded exhaustion"
+    },
+    "B_dedicated": {
+      "brands": 13,
+      "tld_starved_brands": 0,
+      "minimum_tld_accepted_lower_bound_after_guard": 836,
+      "tld_reservation_shortfalls": 0,
+      "all_family_reservation_shortfalls": 1252,
+      "shortfall_policy": "bounded exhausted streams do not fabricate candidates; capacity is redistributed",
+      "concentration_policy": "50% of requested budget slots; explicit relaxation on bounded exhaustion"
+    }
+  },
+  "trial_ledger": [
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 500,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 1000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 5000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "pre_guard"
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B3",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B5",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B6",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B7",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B3",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B5",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B6",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B7",
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "brand_held_out",
+      "fold": 0,
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "brand_held_out",
+      "fold": 1,
+      "budget": 2000
+    },
+    {
+      "phase": "pre_guard",
+      "kind": "brand_held_out",
+      "fold": 2,
+      "budget": 2000
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B0",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B1",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B2",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B3",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B4",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B5",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B6",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B7",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "A_broad",
+      "partition": "validation",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 500,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 1000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "development",
+      "configuration": "B8",
+      "budget": 5000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B0",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B1",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "benchmark": "B_dedicated",
+      "partition": "validation",
+      "configuration": "B8",
+      "budget": 2000,
+      "phase": "ownership_guard"
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B3",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B5",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B6",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "A_broad",
+      "configuration": "B7",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B3",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B5",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B6",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "ranking_disabled",
+      "benchmark": "B_dedicated",
+      "configuration": "B7",
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "brand_held_out",
+      "fold": 0,
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "brand_held_out",
+      "fold": 1,
+      "budget": 2000
+    },
+    {
+      "phase": "ownership_guard",
+      "kind": "brand_held_out",
+      "fold": 2,
+      "budget": 2000
+    }
+  ],
+  "counter_scope": "invalid/duplicate counts cover experimental expansion only; production-internal pre-dedup counters unavailable",
+  "pattern_gain_attribution": {
+    "supported_compositions": 0,
+    "same_B5_B7_pool_count": 13,
+    "interpretation": "No supported patterns: any B5/B7 selection difference is removal of the old prior in ranking, not learned naming effectiveness."
+  },
+  "artifact_integrity": {
+    "DIE05D": "CRLF in experiment script and WhoisDS adapter",
+    "DIE08": "43 HTML fixtures CRLF; all 172 fixture hashes match either original bytes or LF restoration",
+    "DIE10": "CRLF in experiment script AND core.assessment.__init__ source hash",
+    "DIE11": "CRLF in experiment script",
+    "additional_identity_failure": "CRLF in vendored PSL/confusables; LF hashes exactly match manifest",
+    "expected_hashes_changed": false,
+    "line_ending_only_files": 50
+  },
+  "label_limit": "Publisher-curated phishing URL/brand labels, not independently re-adjudicated attacker-owned registrations."
+}

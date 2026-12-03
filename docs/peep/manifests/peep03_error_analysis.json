@@ -1,0 +1,193 @@
+{
+  "checkpoint": "PEEP-03",
+  "configuration": "M4 frozen experimental mapping (development)",
+  "development_confusion": {
+    "n": 4711,
+    "tp": 632,
+    "fp": 477,
+    "tn": 1857,
+    "fn": 1011,
+    "abstentions": 734,
+    "precision": 0.569882777276826,
+    "recall": 0.3846622032866707,
+    "specificity": 0.7956298200514139,
+    "f1": 0.4593023255813954,
+    "false_positive_rate": 0.2043701799485861,
+    "false_negative_rate": 0.6153377967133292,
+    "balanced_accuracy": 0.5901460116690423,
+    "decision_coverage": 0.844194438548079
+  },
+  "validation_confusion": {
+    "n": 1019,
+    "tp": 81,
+    "fp": 120,
+    "tn": 450,
+    "fn": 227,
+    "abstentions": 141,
+    "precision": 0.40298507462686567,
+    "recall": 0.262987012987013,
+    "specificity": 0.7894736842105263,
+    "f1": 0.31827111984282913,
+    "false_positive_rate": 0.21052631578947367,
+    "false_negative_rate": 0.737012987012987,
+    "balanced_accuracy": 0.5262303485987696,
+    "decision_coverage": 0.8616290480863592
+  },
+  "false_positives": {
+    "n": 477,
+    "credential_form_present": 402,
+    "lexical_ge_70": 81,
+    "examples": [
+      {
+        "host": "www.henryschein.com",
+        "lexical": 27,
+        "credential_forms": 1
+      },
+      {
+        "host": "www.amazon.com",
+        "lexical": 100,
+        "credential_forms": 0
+      },
+      {
+        "host": "www.spoiledchild.com",
+        "lexical": 33,
+        "credential_forms": 1
+      },
+      {
+        "host": "alief.schoology.com",
+        "lexical": 22,
+        "credential_forms": 1
+      },
+      {
+        "host": "account.amd.com",
+        "lexical": 33,
+        "credential_forms": 1
+      },
+      {
+        "host": "messages.google.com",
+        "lexical": 100,
+        "credential_forms": 0
+      },
+      {
+        "host": "www.fenixlighting.com",
+        "lexical": 29,
+        "credential_forms": 1
+      },
+      {
+        "host": "www.arsl.org",
+        "lexical": 40,
+        "credential_forms": 1
+      },
+      {
+        "host": "himovies.sx",
+        "lexical": 25,
+        "credential_forms": 2
+      },
+      {
+        "host": "www.thecanadianencyclopedia.ca",
+        "lexical": 26,
+        "credential_forms": 1
+      }
+    ]
+  },
+  "false_negatives": {
+    "n": 1575,
+    "no_credential_form": 1575,
+    "no_html": 0,
+    "lexical_below_70": 1575,
+    "examples": [
+      {
+        "host": "forms.formium.io",
+        "lexical": 29,
+        "credential_forms": 0
+      },
+      {
+        "host": "btvrecord.onepage.me",
+        "lexical": 33,
+        "credential_forms": 0
+      },
+      {
+        "host": "labelmastersoftware.zendesk.com",
+        "lexical": 29,
+        "credential_forms": 0
+      },
+      {
+        "host": "multi-node-validator.vercel.app",
+        "lexical": 30,
+        "credential_forms": 0
+      },
+      {
+        "host": "innovative-solutions-mna5bo7.gamma.site",
+        "lexical": 33,
+        "credential_forms": 0
+      },
+      {
+        "host": "raikuen-bank.444lex.top",
+        "lexical": 33,
+        "credential_forms": 0
+      },
+      {
+        "host": "gmfdxvk.lamarina-shop.com",
+        "lexical": 31,
+        "credential_forms": 0
+      },
+      {
+        "host": "ins-united.us",
+        "lexical": 30,
+        "credential_forms": 0
+      },
+      {
+        "host": "1111978.wcomhost.com",
+        "lexical": 38,
+        "credential_forms": 0
+      },
+      {
+        "host": "flowto.it",
+        "lexical": 29,
+        "credential_forms": 0
+      }
+    ]
+  },
+  "largest_categories": [
+    "benign pages with login/credential forms",
+    "phishing pages without credential forms",
+    "common-word or unrelated brands with high lexical resemblance",
+    "missing or blocked archived HTML",
+    "publisher target brand not in the frozen independent profile set"
+  ],
+  "authorization_unknown": "ownership/compromise cannot be established from archived labels",
+  "signal_prevalence": {
+    "credential_form_dev": 857,
+    "payment_field_dev": 10,
+    "off_domain_form_dev": 1041,
+    "lexical_ge_70_dev": 314,
+    "url_structure_signals_dev": {
+      "risky_tld": 634,
+      "deep_subdomain": 332,
+      "url_lure_tokens": 615,
+      "insecure_http": 283,
+      "url_userinfo": 2,
+      "redirect_query_param": 2,
+      "ip_host_url": 3,
+      "non_standard_port": 2,
+      "idn_punycode": 2
+    }
+  },
+  "label_association": {
+    "phish": {
+      "n": 2207,
+      "credential_form_rate": 0.20616221114635253,
+      "mean_lexical_score": 40.755777072949705,
+      "mean_url_structure_score": 5.410058903488899
+    },
+    "benign": {
+      "n": 2504,
+      "credential_form_rate": 0.16054313099041534,
+      "mean_lexical_score": 33.93730031948882,
+      "mean_url_structure_score": 2.6381789137380194
+    }
+  },
+  "primary_bottleneck": "Static credential-form evidence has low standalone discrimination and lexical resemblance alone does not separate phishing from benign; joined, independently labelled multimodal populations are unavailable.",
+  "peep04_priorities_not_executed": true,
+  "no_ground_truth_manipulation": true
+}

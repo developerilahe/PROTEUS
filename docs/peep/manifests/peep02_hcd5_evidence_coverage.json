@@ -1,0 +1,222 @@
+{
+  "checkpoint": "PEEP-02-HCD5",
+  "cohort_denominator": 600,
+  "dns": {
+    "planned_unique_queries": 3599,
+    "attempts": 3621,
+    "states": {
+      "POSITIVE": 1187,
+      "NODATA": 1635,
+      "NXDOMAIN": 531,
+      "SERVFAIL": 236,
+      "INVALID_RESPONSE": 10
+    },
+    "identities_with_any_dns": 558,
+    "identities_fresh_dns": 355,
+    "identities_address_resolution": 176,
+    "latency": {
+      "n": 3621,
+      "min": 0.07,
+      "median": 0.093,
+      "max": 6.015,
+      "mean": 0.241
+    }
+  },
+  "registration": {
+    "source": "provider WHOIS (WhoisJSON/WhoisFreaks), NOT RDAP",
+    "identities_with_registration": 124,
+    "rdap_attempts": 0,
+    "rdap_status": "NOT EXECUTED \u2014 registry terms forbid high-volume automated access"
+  },
+  "mail": {
+    "identities_mail_evaluated": 547,
+    "explicit_mx": 65,
+    "null_mx": 19,
+    "no_explicit_mx": 202,
+    "spf_evaluated": 292,
+    "dmarc_evaluated": 322
+  },
+  "threat": {
+    "identities_with_threat_association": 0,
+    "independent_corroboration": 0
+  },
+  "readiness": {
+    "investigation_ready": 32
+  },
+  "cost": {
+    "response_bytes": 334362,
+    "cache_hits": 0,
+    "retries": 0,
+    "redirects_followed": 0,
+    "financial_usd": 0
+  },
+  "per_brand": {
+    "salesforce": {
+      "cohort": 38,
+      "fresh_dns": 37,
+      "registration": 38,
+      "ready": 5
+    },
+    "stanleypmi": {
+      "cohort": 23,
+      "fresh_dns": 14,
+      "registration": 2,
+      "ready": 0
+    },
+    "netflix": {
+      "cohort": 23,
+      "fresh_dns": 3,
+      "registration": 3,
+      "ready": 0
+    },
+    "allegro": {
+      "cohort": 25,
+      "fresh_dns": 14,
+      "registration": 6,
+      "ready": 3
+    },
+    "wells fargo": {
+      "cohort": 26,
+      "fresh_dns": 23,
+      "registration": 7,
+      "ready": 3
+    },
+    "robinhood": {
+      "cohort": 30,
+      "fresh_dns": 14,
+      "registration": 9,
+      "ready": 2
+    },
+    "dropbox": {
+      "cohort": 21,
+      "fresh_dns": 3,
+      "registration": 2,
+      "ready": 0
+    },
+    "rakuten": {
+      "cohort": 31,
+      "fresh_dns": 28,
+      "registration": 10,
+      "ready": 1
+    },
+    "amazon": {
+      "cohort": 25,
+      "fresh_dns": 20,
+      "registration": 4,
+      "ready": 2
+    },
+    "meta": {
+      "cohort": 21,
+      "fresh_dns": 11,
+      "registration": 2,
+      "ready": 0
+    },
+    "naver": {
+      "cohort": 22,
+      "fresh_dns": 13,
+      "registration": 3,
+      "ready": 1
+    },
+    "microsoft": {
+      "cohort": 25,
+      "fresh_dns": 22,
+      "registration": 5,
+      "ready": 2
+    },
+    "instagram": {
+      "cohort": 25,
+      "fresh_dns": 20,
+      "registration": 6,
+      "ready": 2
+    },
+    "github": {
+      "cohort": 25,
+      "fresh_dns": 7,
+      "registration": 4,
+      "ready": 0
+    },
+    "american express": {
+      "cohort": 24,
+      "fresh_dns": 22,
+      "registration": 4,
+      "ready": 1
+    },
+    "wepink": {
+      "cohort": 21,
+      "fresh_dns": 1,
+      "registration": 2,
+      "ready": 0
+    },
+    "usps": {
+      "cohort": 24,
+      "fresh_dns": 9,
+      "registration": 3,
+      "ready": 2
+    },
+    "paypal": {
+      "cohort": 24,
+      "fresh_dns": 20,
+      "registration": 3,
+      "ready": 2
+    },
+    "postfinance": {
+      "cohort": 21,
+      "fresh_dns": 12,
+      "registration": 1,
+      "ready": 0
+    },
+    "citadel credit union": {
+      "cohort": 9,
+      "fresh_dns": 7,
+      "registration": 4,
+      "ready": 3
+    },
+    "apple": {
+      "cohort": 20,
+      "fresh_dns": 12,
+      "registration": 1,
+      "ready": 1
+    },
+    "bancaribe": {
+      "cohort": 2,
+      "fresh_dns": 1,
+      "registration": 2,
+      "ready": 1
+    },
+    "chase": {
+      "cohort": 20,
+      "fresh_dns": 13,
+      "registration": 2,
+      "ready": 1
+    },
+    "google": {
+      "cohort": 20,
+      "fresh_dns": 5,
+      "registration": 1,
+      "ready": 0
+    },
+    "samsung": {
+      "cohort": 19,
+      "fresh_dns": 8,
+      "registration": 0,
+      "ready": 0
+    },
+    "whatsapp": {
+      "cohort": 17,
+      "fresh_dns": 6,
+      "registration": 0,
+      "ready": 0
+    },
+    "zoom": {
+      "cohort": 19,
+      "fresh_dns": 10,
+      "registration": 0,
+      "ready": 0
+    }
+  },
+  "human_reviewed": 0,
+  "completed_human_decisions": 0,
+  "rdap_latency": {
+    "n": 0
+  }
+}

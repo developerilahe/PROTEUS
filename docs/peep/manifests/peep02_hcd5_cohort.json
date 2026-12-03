@@ -1,0 +1,74 @@
+{
+  "baseline_sha": "951ad50e1edc776f722bfd6ca913d41004cf3f66",
+  "hcd4_delivery_closed": true,
+  "hcd4_ci": {
+    "Backend CI": 46933403911,
+    "Frontend CI": 46933403951,
+    "Evaluation CI": 46933403940
+  },
+  "configuration": "hcd5-selection-v1; 100 uniform-random controls first; 500 round-robin ranked candidates",
+  "selection_order": [
+    "brand resemblance",
+    "recent observation",
+    "absent predictive",
+    "evidence gaps",
+    "identity"
+  ],
+  "eligible_observed": 3648,
+  "selected": 600,
+  "selected_registrable_domains": 537,
+  "rdap_selected": 250,
+  "rdap_qualification_scope": "IANA-routed, subject to per-registry qualification; unresolved routes skipped",
+  "arms": {
+    "representative_random": 100,
+    "ranked_brand_balanced": 500
+  },
+  "per_brand": {
+    "salesforce": 38,
+    "stanleypmi": 23,
+    "netflix": 23,
+    "allegro": 25,
+    "wells fargo": 26,
+    "robinhood": 30,
+    "dropbox": 21,
+    "rakuten": 31,
+    "amazon": 25,
+    "meta": 21,
+    "naver": 22,
+    "microsoft": 25,
+    "instagram": 25,
+    "github": 25,
+    "american express": 24,
+    "wepink": 21,
+    "usps": 24,
+    "paypal": 24,
+    "postfinance": 21,
+    "citadel credit union": 9,
+    "apple": 20,
+    "bancaribe": 2,
+    "chase": 20,
+    "google": 20,
+    "samsung": 19,
+    "whatsapp": 17,
+    "zoom": 19
+  },
+  "physically_deleted_files": {
+    "hcd3-research": 0,
+    "hcd4-research": 0
+  },
+  "historical_hcd4_population": 3648,
+  "missing_vs_hcd4": 0,
+  "review_items_preserved": 261,
+  "completed_human_decisions": 0,
+  "source_hashes": {
+    "hcd3-research/dnsniffer-observations.json": "0ef60ed715e62d380e5620ac1215574391c0d89ae16d9dcbc59f8b772b4385a3",
+    "hcd3-research/observations.json": "eaf3e86688f12f34d3b4095bb3396e858354851012861a7d77f9b0cd447f544e",
+    "hcd4-research/observations.json": "3a36484cd7718f7b5e83de404dc86c532063abc1812fdc7c2267fec46358fb4c",
+    "hcd4-research/nrd-observations.json": "8f570a29b00aa03cca1da80cf06c9a3c8c02f225ad692c74957935b3c95c3b9f"
+  },
+  "cohort_sha256": "b24d7d1b5f672a1345b7b4913e9f038a9a48dbf970d03350e684923adc8a5809",
+  "frozen_epoch": 1796233309.3752828,
+  "expires_epoch": 1796833952.7353253,
+  "network_requests_before_freeze": 0,
+  "pre_acquisition_correction": "Review container normalized; RDAP planned domain scope broadened before any external verification. Selected 600 identities unchanged."
+}

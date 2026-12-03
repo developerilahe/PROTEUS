@@ -1,0 +1,2386 @@
+{
+  "checkpoint": "PEEP-03",
+  "baseline_sha": "7452be7bbe174ffe1e169b3bc368bfa841c7b428",
+  "frozen_configuration": {
+    "version": "peep03-internal-v1",
+    "seed": 42,
+    "validation_modulo_threshold": 20,
+    "lexical_phish_threshold": 70,
+    "visual_accept_threshold": 0.8,
+    "html_max_bytes": 2000000,
+    "image_max_bytes": 12000000,
+    "image_hash_bits": 16,
+    "brand_source": "docs/peep/manifests/peep02_cgo3_brand_profiles.json (30 official-source profiles)",
+    "experimental_mapping": "Frozen before execution; clearly distinguished from production behaviour.",
+    "brand_profile_sha256": "6d20a668837458b198df0fbd59376b61c81d566ee86a455e619f5bf99a040f31",
+    "development_majority_class": "benign",
+    "development_median_url_length": 48,
+    "brand_profiles": 30
+  },
+  "population": {
+    "development": {
+      "n": 4711,
+      "labels": {
+        "phish": 2207,
+        "benign": 2504
+      },
+      "unique_domains": 2653
+    },
+    "internal_validation": {
+      "n": 1019,
+      "labels": {
+        "benign": 630,
+        "phish": 389
+      },
+      "unique_domains": 656
+    },
+    "diagnostic": {
+      "n": 993,
+      "labels": {
+        "benign": 540,
+        "phish": 453
+      },
+      "unique_domains": 794
+    }
+  },
+  "target_leakage_control": {
+    "target_column_used_as_detector_input": false,
+    "brand_profiles_are_official_source_only": true,
+    "permutation_test": "target field permuted; predictions unchanged by construction (detectors receive host/url/html only)"
+  },
+  "classification": {
+    "development": {
+      "M0": {
+        "n": 4711,
+        "positive_denominator": 2207,
+        "negative_denominator": 2504,
+        "tp": 757,
+        "fp": 1539,
+        "tn": 965,
+        "fn": 1450,
+        "abstentions": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.3297038327526132,
+        "recall": 0.34299954689623924,
+        "specificity": 0.38538338658146964,
+        "f1": 0.33622029757939154,
+        "balanced_accuracy": 0.36419146673885444,
+        "false_positive_rate": 0.6146166134185304,
+        "false_negative_rate": 0.6570004531037608,
+        "decision_coverage": 1.0,
+        "abstention_rate": 0.0,
+        "roc_auc": 0.33421414726016985,
+        "pr_auc": 0.4078135487611946
+      },
+      "M1": {
+        "n": 4711,
+        "positive_denominator": 2207,
+        "negative_denominator": 2504,
+        "tp": 233,
+        "fp": 81,
+        "tn": 2423,
+        "fn": 1974,
+        "abstentions": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.7420382165605095,
+        "recall": 0.10557317625736294,
+        "specificity": 0.9676517571884984,
+        "f1": 0.1848472828242761,
+        "balanced_accuracy": 0.5366124667229306,
+        "false_positive_rate": 0.032348242811501594,
+        "false_negative_rate": 0.894426823742637,
+        "decision_coverage": 1.0,
+        "abstention_rate": 0.0,
+        "roc_auc": 0.6049338729080141,
+        "pr_auc": 0.591102190020465
+      },
+      "M2": {
+        "n": 4711,
+        "positive_denominator": 2207,
+        "negative_denominator": 2504,
+        "tp": 455,
+        "fp": 402,
+        "tn": 1924,
+        "fn": 1127,
+        "abstentions": 803,
+        "positive_abstentions": 625,
+        "negative_abstentions": 178,
+        "precision": 0.5309218203033839,
+        "recall": 0.28761061946902655,
+        "specificity": 0.827171109200344,
+        "f1": 0.37310373103731037,
+        "balanced_accuracy": 0.5573908643346852,
+        "false_positive_rate": 0.17282889079965605,
+        "false_negative_rate": 0.7123893805309734,
+        "decision_coverage": 0.8295478666949693,
+        "abstention_rate": 0.17045213330503078,
+        "roc_auc": 0.5222633365229136,
+        "pr_auc": 0.49357342691112743
+      },
+      "M4": {
+        "n": 4711,
+        "positive_denominator": 2207,
+        "negative_denominator": 2504,
+        "tp": 632,
+        "fp": 477,
+        "tn": 1857,
+        "fn": 1011,
+        "abstentions": 734,
+        "positive_abstentions": 564,
+        "negative_abstentions": 170,
+        "precision": 0.569882777276826,
+        "recall": 0.3846622032866707,
+        "specificity": 0.7956298200514139,
+        "f1": 0.4593023255813954,
+        "balanced_accuracy": 0.5901460116690423,
+        "false_positive_rate": 0.2043701799485861,
+        "false_negative_rate": 0.6153377967133292,
+        "decision_coverage": 0.844194438548079,
+        "abstention_rate": 0.15580556145192104,
+        "roc_auc": 0.6240386021242315,
+        "pr_auc": 0.5883279540167622
+      },
+      "native_policy": {
+        "M7_legacy_authoritative": {
+          "status": "NOT COMPUTABLE",
+          "reason": "Native policy emits a heuristic risk score/tier, not a binary phishing decision; mapping nonzero score to malicious is an invalid inference.",
+          "descriptive": {
+            "emitted_findings": 4711,
+            "tier_distribution": {
+              "LOW": 4711
+            },
+            "generic_brand_used": "example (no target leakage)"
+          }
+        },
+        "M8_die10_unified": {
+          "status": "NOT COMPUTABLE",
+          "reason": "DIE-10 emits independent ordinal dimensions with UNCALIBRATED_POLICY and no binary phishing decision; NO_ADVERSE_EVIDENCE_OBSERVED is not a benign verdict."
+        }
+      }
+    },
+    "internal_validation": {
+      "M0": {
+        "n": 1019,
+        "positive_denominator": 389,
+        "negative_denominator": 630,
+        "tp": 111,
+        "fp": 393,
+        "tn": 237,
+        "fn": 278,
+        "abstentions": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.22023809523809523,
+        "recall": 0.2853470437017995,
+        "specificity": 0.3761904761904762,
+        "f1": 0.24860022396416573,
+        "balanced_accuracy": 0.33076875994613786,
+        "false_positive_rate": 0.6238095238095238,
+        "false_negative_rate": 0.7146529562982005,
+        "decision_coverage": 1.0,
+        "abstention_rate": 0.0,
+        "roc_auc": 0.2973252540090586,
+        "pr_auc": 0.2950705531364485
+      },
+      "M1": {
+        "n": 1019,
+        "positive_denominator": 389,
+        "negative_denominator": 630,
+        "tp": 0,
+        "fp": 26,
+        "tn": 604,
+        "fn": 389,
+        "abstentions": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 0.9587301587301588,
+        "f1": null,
+        "balanced_accuracy": 0.4793650793650794,
+        "false_positive_rate": 0.04126984126984127,
+        "false_negative_rate": 1.0,
+        "decision_coverage": 1.0,
+        "abstention_rate": 0.0,
+        "roc_auc": 0.41566287183253764,
+        "pr_auc": 0.326253469946875
+      },
+      "M2": {
+        "n": 1019,
+        "positive_denominator": 389,
+        "negative_denominator": 630,
+        "tp": 81,
+        "fp": 94,
+        "tn": 475,
+        "fn": 227,
+        "abstentions": 142,
+        "positive_abstentions": 81,
+        "negative_abstentions": 61,
+        "precision": 0.46285714285714286,
+        "recall": 0.262987012987013,
+        "specificity": 0.8347978910369068,
+        "f1": 0.3354037267080745,
+        "balanced_accuracy": 0.5488924520119599,
+        "false_positive_rate": 0.16520210896309315,
+        "false_negative_rate": 0.737012987012987,
+        "decision_coverage": 0.8606476938174681,
+        "abstention_rate": 0.1393523061825319,
+        "roc_auc": 0.5293140735300118,
+        "pr_auc": 0.41534505908878333
+      },
+      "M4": {
+        "n": 1019,
+        "positive_denominator": 389,
+        "negative_denominator": 630,
+        "tp": 81,
+        "fp": 120,
+        "tn": 450,
+        "fn": 227,
+        "abstentions": 141,
+        "positive_abstentions": 81,
+        "negative_abstentions": 60,
+        "precision": 0.40298507462686567,
+        "recall": 0.262987012987013,
+        "specificity": 0.7894736842105263,
+        "f1": 0.31827111984282913,
+        "balanced_accuracy": 0.5262303485987696,
+        "false_positive_rate": 0.21052631578947367,
+        "false_negative_rate": 0.737012987012987,
+        "decision_coverage": 0.8616290480863592,
+        "abstention_rate": 0.13837095191364082,
+        "roc_auc": 0.4603439833516954,
+        "pr_auc": 0.3629980010888934
+      },
+      "native_policy": {
+        "M7_legacy_authoritative": {
+          "status": "NOT COMPUTABLE",
+          "reason": "Native policy emits a heuristic risk score/tier, not a binary phishing decision; mapping nonzero score to malicious is an invalid inference.",
+          "descriptive": {
+            "emitted_findings": 1019,
+            "tier_distribution": {
+              "LOW": 1019
+            },
+            "generic_brand_used": "example (no target leakage)"
+          }
+        },
+        "M8_die10_unified": {
+          "status": "NOT COMPUTABLE",
+          "reason": "DIE-10 emits independent ordinal dimensions with UNCALIBRATED_POLICY and no binary phishing decision; NO_ADVERSE_EVIDENCE_OBSERVED is not a benign verdict."
+        }
+      }
+    },
+    "diagnostic": {
+      "M0": {
+        "n": 993,
+        "positive_denominator": 453,
+        "negative_denominator": 540,
+        "tp": 125,
+        "fp": 343,
+        "tn": 197,
+        "fn": 328,
+        "abstentions": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.2670940170940171,
+        "recall": 0.27593818984547464,
+        "specificity": 0.3648148148148148,
+        "f1": 0.2714440825190011,
+        "balanced_accuracy": 0.3203765023301447,
+        "false_positive_rate": 0.6351851851851852,
+        "false_negative_rate": 0.7240618101545254,
+        "decision_coverage": 1.0,
+        "abstention_rate": 0.0,
+        "roc_auc": 0.30422083231134006,
+        "pr_auc": 0.41314573639666846
+      },
+      "M1": {
+        "n": 993,
+        "positive_denominator": 453,
+        "negative_denominator": 540,
+        "tp": 17,
+        "fp": 13,
+        "tn": 527,
+        "fn": 436,
+        "abstentions": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.5666666666666667,
+        "recall": 0.037527593818984545,
+        "specificity": 0.975925925925926,
+        "f1": 0.07039337474120083,
+        "balanced_accuracy": 0.5067267598724553,
+        "false_positive_rate": 0.024074074074074074,
+        "false_negative_rate": 0.9624724061810155,
+        "decision_coverage": 1.0,
+        "abstention_rate": 0.0,
+        "roc_auc": 0.432305208077835,
+        "pr_auc": 0.4383694104760419
+      },
+      "M2": {
+        "n": 993,
+        "positive_denominator": 453,
+        "negative_denominator": 540,
+        "tp": 40,
+        "fp": 75,
+        "tn": 422,
+        "fn": 202,
+        "abstentions": 254,
+        "positive_abstentions": 211,
+        "negative_abstentions": 43,
+        "precision": 0.34782608695652173,
+        "recall": 0.1652892561983471,
+        "specificity": 0.8490945674044266,
+        "f1": 0.22408963585434172,
+        "balanced_accuracy": 0.5071919118013868,
+        "false_positive_rate": 0.15090543259557343,
+        "false_negative_rate": 0.8347107438016529,
+        "decision_coverage": 0.7442094662638469,
+        "abstention_rate": 0.25579053373615307,
+        "roc_auc": 0.4738696754149293,
+        "pr_auc": 0.4186811038221811
+      },
+      "M4": {
+        "n": 993,
+        "positive_denominator": 453,
+        "negative_denominator": 540,
+        "tp": 53,
+        "fp": 87,
+        "tn": 410,
+        "fn": 196,
+        "abstentions": 247,
+        "positive_abstentions": 204,
+        "negative_abstentions": 43,
+        "precision": 0.37857142857142856,
+        "recall": 0.21285140562248997,
+        "specificity": 0.8249496981891348,
+        "f1": 0.27249357326478146,
+        "balanced_accuracy": 0.5189005519058124,
+        "false_positive_rate": 0.1750503018108652,
+        "false_negative_rate": 0.7871485943775101,
+        "decision_coverage": 0.7512588116817724,
+        "abstention_rate": 0.24874118831822759,
+        "roc_auc": 0.420286566920121,
+        "pr_auc": 0.42341948766276294
+      },
+      "native_policy": {
+        "M7_legacy_authoritative": {
+          "status": "NOT COMPUTABLE",
+          "reason": "Native policy emits a heuristic risk score/tier, not a binary phishing decision; mapping nonzero score to malicious is an invalid inference.",
+          "descriptive": {
+            "emitted_findings": 993,
+            "tier_distribution": {
+              "LOW": 993
+            },
+            "generic_brand_used": "example (no target leakage)"
+          }
+        },
+        "M8_die10_unified": {
+          "status": "NOT COMPUTABLE",
+          "reason": "DIE-10 emits independent ordinal dimensions with UNCALIBRATED_POLICY and no binary phishing decision; NO_ADVERSE_EVIDENCE_OBSERVED is not a benign verdict."
+        }
+      }
+    }
+  },
+  "signals": {
+    "prevalence": {
+      "credential_form_dev": 857,
+      "payment_field_dev": 10,
+      "off_domain_form_dev": 1041,
+      "lexical_ge_70_dev": 314,
+      "url_structure_signals_dev": {
+        "risky_tld": 634,
+        "deep_subdomain": 332,
+        "url_lure_tokens": 615,
+        "insecure_http": 283,
+        "url_userinfo": 2,
+        "redirect_query_param": 2,
+        "ip_host_url": 3,
+        "non_standard_port": 2,
+        "idn_punycode": 2
+      }
+    },
+    "label_association": {
+      "phish": {
+        "n": 2207,
+        "credential_form_rate": 0.20616221114635253,
+        "mean_lexical_score": 40.755777072949705,
+        "mean_url_structure_score": 5.410058903488899
+      },
+      "benign": {
+        "n": 2504,
+        "credential_form_rate": 0.16054313099041534,
+        "mean_lexical_score": 33.93730031948882,
+        "mean_url_structure_score": 2.6381789137380194
+      }
+    },
+    "credential_form_note": "Static form counts are not proof of credential harvesting."
+  },
+  "missing_evidence": {
+    "variants": {
+      "conflicting_evidence": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "abstentions": 800,
+        "positive_abstentions": 331,
+        "negative_abstentions": 469,
+        "precision": null,
+        "recall": null,
+        "specificity": null,
+        "f1": null,
+        "balanced_accuracy": null,
+        "false_positive_rate": null,
+        "false_negative_rate": null,
+        "decision_coverage": 0.0,
+        "abstention_rate": 1.0,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "expired_evidence": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "abstentions": 800,
+        "positive_abstentions": 331,
+        "negative_abstentions": 469,
+        "precision": null,
+        "recall": null,
+        "specificity": null,
+        "f1": null,
+        "balanced_accuracy": null,
+        "false_positive_rate": null,
+        "false_negative_rate": null,
+        "decision_coverage": 0.0,
+        "abstention_rate": 1.0,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "html_only": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 67,
+        "fp": 73,
+        "tn": 355,
+        "fn": 187,
+        "abstentions": 118,
+        "positive_abstentions": 77,
+        "negative_abstentions": 41,
+        "precision": 0.4785714285714286,
+        "recall": 0.2637795275590551,
+        "specificity": 0.8294392523364486,
+        "f1": 0.3401015228426395,
+        "balanced_accuracy": 0.5466093899477518,
+        "false_positive_rate": 0.1705607476635514,
+        "false_negative_rate": 0.7362204724409449,
+        "decision_coverage": 0.8525,
+        "abstention_rate": 0.1475,
+        "roc_auc": 0.5222205760150478,
+        "pr_auc": 0.4534947617112678
+      },
+      "lexical_only": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 18,
+        "fp": 17,
+        "tn": 452,
+        "fn": 313,
+        "abstentions": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.5142857142857142,
+        "recall": 0.054380664652567974,
+        "specificity": 0.9637526652452025,
+        "f1": 0.09836065573770492,
+        "balanced_accuracy": 0.5090666649488853,
+        "false_positive_rate": 0.03624733475479744,
+        "false_negative_rate": 0.945619335347432,
+        "decision_coverage": 1.0,
+        "abstention_rate": 0.0,
+        "roc_auc": 0.5246748561894885,
+        "pr_auc": 0.46735311842819266
+      },
+      "missing_html": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "abstentions": 800,
+        "positive_abstentions": 331,
+        "negative_abstentions": 469,
+        "precision": null,
+        "recall": null,
+        "specificity": null,
+        "f1": null,
+        "balanced_accuracy": null,
+        "false_positive_rate": null,
+        "false_negative_rate": null,
+        "decision_coverage": 0.0,
+        "abstention_rate": 1.0,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "missing_visual": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "abstentions": 800,
+        "positive_abstentions": 331,
+        "negative_abstentions": 469,
+        "precision": null,
+        "recall": null,
+        "specificity": null,
+        "f1": null,
+        "balanced_accuracy": null,
+        "false_positive_rate": null,
+        "false_negative_rate": null,
+        "decision_coverage": 0.0,
+        "abstention_rate": 1.0,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "unrecognized_brand": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "abstentions": 800,
+        "positive_abstentions": 331,
+        "negative_abstentions": 469,
+        "precision": null,
+        "recall": null,
+        "specificity": null,
+        "f1": null,
+        "balanced_accuracy": null,
+        "false_positive_rate": null,
+        "false_negative_rate": null,
+        "decision_coverage": 0.0,
+        "abstention_rate": 1.0,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "visual_only": {
+        "n": 800,
+        "positive_denominator": 331,
+        "negative_denominator": 469,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "abstentions": 800,
+        "positive_abstentions": 331,
+        "negative_abstentions": 469,
+        "precision": null,
+        "recall": null,
+        "specificity": null,
+        "f1": null,
+        "balanced_accuracy": null,
+        "false_positive_rate": null,
+        "false_negative_rate": null,
+        "decision_coverage": 0.0,
+        "abstention_rate": 1.0,
+        "roc_auc": null,
+        "pr_auc": null
+      }
+    },
+    "note": "Missing evidence is an ABSTAIN, never evidence of safety; no difficult cases silently excluded."
+  },
+  "visual": {
+    "meta": {
+      "brands": 277,
+      "archive_images": 3459,
+      "archive_html": 333,
+      "evaluation_images": 1567,
+      "byte_duplicates_excluded": 28,
+      "gallery_source": "frozen deterministic archive-derived reference per brand (NOT verified official imagery)"
+    },
+    "gallery_brands": 277,
+    "evaluated_images": 1567,
+    "top1_correct": 57,
+    "top3_correct": 82,
+    "top1_accuracy": 0.036375239310784936,
+    "top3_accuracy": 0.05232929164007658,
+    "accepted_at_threshold": 179,
+    "unknown_rejected": 1388,
+    "incorrect_brand_matches": 155,
+    "legitimate_reference_false_matches": "NOT MEASURABLE: archive has no verified benign class",
+    "per_brand": {
+      "1&1 Ionos": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ADP": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "AOL": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ASB Bank Limited": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "AT&T": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ATB Financial": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Absa Group": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Adobe": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Airbnb, Inc": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Alaska USA Federal Credit Union": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Alibaba": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Allegro": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Amazon": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "American Express": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Americanas.com S": {
+        "n": 2,
+        "top1": 0,
+        "top3": 0
+      },
+      "Apple": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Aruba S.p.A": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "AutoScout24": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "BB&T Corporation": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "BH Telecom": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "BNP Paribas": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "BT Group plc": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "BZSt": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "Banca Sella": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Banco Safra": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Banco de Chile": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Banco de Cordoba": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Banco del Estado de Chile": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Banco do Brasil S.A": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bank Al Habib": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bank of America": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bank of Montreal": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bank of New Zealand": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bank of Scotland": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bank of The Bahamas Limited": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bankia": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Belize Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bet365": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bethpage Federal Credit Union": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Blockchain": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "Bouygues Telecom": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Boxberry": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Cairo Amman Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Caixa Economica Federal": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Caixa Geral de Depositos": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "CaixaBank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Canadian Imperial Bank of Commerce": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Capitec Bank Limited": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "Cembra Money Bank AG": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "CenturyLink": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Charities Aid Foundation": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Chase Personal Banking": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Chronopost International": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Citrix ShareFile": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Comcast Corporation": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Commonwealth Bank of Australia": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Cox Communications": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Credit Agricole S.A": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Credit Suisse AG": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Credit du Nord": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "DGI (French Tax Authority)": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "DHL": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Daum": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Delta Air Lines": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Desjardins": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Deutsche Telekom": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Digital Federal Credit Union": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Discover": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "DocuSign": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Dropbox": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "EE Limited": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "EMS": {
+        "n": 6,
+        "top1": 1,
+        "top3": 2
+      },
+      "EarthLink": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Emirates NBD": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Enel Energia S.p.A": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Equa bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Etisalat": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Facebook": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Fifth Third Bank": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "First Investment Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "First National Bank SA": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Free ISP": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Frontier Communications": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "GMX Mail": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "Giffgaff": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Global Sources HK": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "GoDaddy": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Google": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Government of Canada": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Grupo Santander": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "HSBC Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Halifax Bank of Scotland Plc": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Huntington Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "IBC Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ICICI Bank Limited": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ING": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "IRS": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Instagram": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "International Card Services B.V": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Itau Unibanco S.A": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Juno Online Services": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Key Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Kiwibank Limited": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "La Poste": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Landesbank Berlin AG": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "LinkedIn Corporation": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Lloyds TSB Group": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Luno": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "M & T Bank Coporation": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "MBNA Corportation": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "MWeb": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Made-In-China": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Maersk": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Magalu": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Mastercard International": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Match": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Meridian Credit Union": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Microsoft OneDrive": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Mobile.de": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Monmouth Telecom": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "MyEtherWallet": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "NBT Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "NatWest Personal Banking": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "National Australia Bank Limited": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "National Bank of Canada": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Nationwide Building Society": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Naver": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Navy Federal Credit Union": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "NedBank Limited": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "NetEase": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Neteller": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Netflix": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Office365": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Ooredoo QSC": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Orange": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "OurTime Dating": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Outlook": {
+        "n": 6,
+        "top1": 2,
+        "top3": 2
+      },
+      "POF": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "PayPal": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "PostFinance": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "RBC Royal Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Rabobank Nederland": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Rackspace": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Raiffeisen Bank S.A": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Rakuten": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "Royal KPN N.V": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "RuneScape": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "SF Express Co": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "SMBC": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "SNS Bank N.V": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "SOCIETE FRANCAISE DU RADIOTELEPHONE": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Sakura Internet": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Scotiabank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Senior People Meet": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Simplii Financial": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "Singtel Optus": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Societe Generale": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Spark New Zealand": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Sparkasse Bank": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Spectrum": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Spotify": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Square": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Standard Chartered Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Steam": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "Stripe": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "SunTrust Bank": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Suncorp Group": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Swiss Post": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Swisscom IT Services AG": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "TD Bank Group": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "TPG Telecom": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "TSB Bank Plc": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "TalkTalk Communications": {
+        "n": 6,
+        "top1": 0,
+        "top3": 2
+      },
+      "Telekom Brunei": {
+        "n": 3,
+        "top1": 0,
+        "top3": 0
+      },
+      "Telstra Corporation Limited": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Telus": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "The Vanguard Group": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Three UK": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Trade Me NZ": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "TradeKey": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Twitter, Inc": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "U.S. Bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "UBS AG": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "URSSAF": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "Uber": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "UniCredit Bank Aktiengesellschaft": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "United Services Automobile Association": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Universo Online": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "VKontakte": {
+        "n": 4,
+        "top1": 2,
+        "top3": 3
+      },
+      "Verizon Wireless": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Visa International Service Association": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Vodafone": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "WeTransfer": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Webmail Provider": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "Wells Fargo & Company": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Westpac Institutional Banking": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "WhatsApp": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Yahoo!": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "Yandex": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "Zoopla": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "adidas": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "ameli_fr": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "anadolubank": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "arnet_tech": {
+        "n": 2,
+        "top1": 0,
+        "top3": 0
+      },
+      "azul": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "bahia": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "banco_de_occidente": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "banco_inter": {
+        "n": 6,
+        "top1": 1,
+        "top3": 2
+      },
+      "barclaycard": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "barclays": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "bcp": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "bestchange": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "blizzard": {
+        "n": 5,
+        "top1": 1,
+        "top3": 2
+      },
+      "bradesco": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "capital_one": {
+        "n": 6,
+        "top1": 1,
+        "top3": 3
+      },
+      "cathay_bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "cetelem": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "cloudconvert": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "cloudns": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "cogeco": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "crate_and_barrel": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "cryptobridge": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "db": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "dkb": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "docmagic": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "eBay": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "eharmony": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "erste": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "etrade": {
+        "n": 4,
+        "top1": 1,
+        "top3": 1
+      },
+      "file_transfer": {
+        "n": 2,
+        "top1": 0,
+        "top3": 0
+      },
+      "fnac": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "fsnb": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "gov_uk": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "grupo_bancolombia": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "hfe": {
+        "n": 4,
+        "top1": 1,
+        "top3": 2
+      },
+      "htb": {
+        "n": 6,
+        "top1": 0,
+        "top3": 3
+      },
+      "ieee": {
+        "n": 6,
+        "top1": 1,
+        "top3": 2
+      },
+      "iiNet Limited": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "infinisource": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "itunes": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "knab": {
+        "n": 6,
+        "top1": 2,
+        "top3": 2
+      },
+      "la_banque_postale": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "latam": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "lcl": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "mbank": {
+        "n": 6,
+        "top1": 3,
+        "top3": 3
+      },
+      "mdpd": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "momentum_office_design": {
+        "n": 1,
+        "top1": 1,
+        "top3": 1
+      },
+      "ms_bing": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ms_skype": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "netsons": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "nordea": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ocn": {
+        "n": 4,
+        "top1": 2,
+        "top3": 3
+      },
+      "orange_rockland": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "otrs": {
+        "n": 6,
+        "top1": 0,
+        "top3": 1
+      },
+      "paschoalotto": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "postbank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "qnb": {
+        "n": 6,
+        "top1": 1,
+        "top3": 2
+      },
+      "sharp": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "shoptet": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "sicil_shop": {
+        "n": 1,
+        "top1": 0,
+        "top3": 0
+      },
+      "smartsheet": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "smiles": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "snapchat": {
+        "n": 6,
+        "top1": 2,
+        "top3": 2
+      },
+      "strato": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "summit_bank": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "sunrise": {
+        "n": 4,
+        "top1": 0,
+        "top3": 0
+      },
+      "taxact": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "tech_target": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "test_rite": {
+        "n": 6,
+        "top1": 1,
+        "top3": 2
+      },
+      "timeweb": {
+        "n": 5,
+        "top1": 0,
+        "top3": 0
+      },
+      "typeform": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      },
+      "walmart": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "wp60": {
+        "n": 1,
+        "top1": 0,
+        "top3": 0
+      },
+      "xtrix_tv": {
+        "n": 2,
+        "top1": 1,
+        "top3": 1
+      },
+      "youtube": {
+        "n": 6,
+        "top1": 0,
+        "top3": 0
+      },
+      "ziggo": {
+        "n": 5,
+        "top1": 1,
+        "top3": 1
+      },
+      "zoominfo": {
+        "n": 6,
+        "top1": 1,
+        "top3": 1
+      }
+    },
+    "classification": {
+      "status": "NOT COMPUTABLE",
+      "reason": "PhishingEval provides publisher brand targets, not independent phish/benign labels; directory names are not phishing labels."
+    }
+  },
+  "multimodal": {
+    "M3_visual": "see visual (brand identification only; Task A NOT COMPUTABLE)",
+    "M5_lexical_plus_visual": {
+      "status": "UNAVAILABLE",
+      "reason": "No sample-level join between PhreshPhish URLs and PhishingEval screenshots without using the target label as a join key (leakage)."
+    },
+    "M6_html_plus_visual": {
+      "status": "UNAVAILABLE",
+      "reason": "PhishingEval archive HTML has brand targets but no independent benign labels; no defensible phishing classification population."
+    },
+    "M7": {
+      "status": "NOT COMPUTABLE",
+      "reason": "Native policy emits a heuristic risk score/tier, not a binary phishing decision; mapping nonzero score to malicious is an invalid inference.",
+      "descriptive": {
+        "emitted_findings": 4711,
+        "tier_distribution": {
+          "LOW": 4711
+        },
+        "generic_brand_used": "example (no target leakage)"
+      }
+    },
+    "M8": {
+      "status": "NOT COMPUTABLE",
+      "reason": "DIE-10 emits independent ordinal dimensions with UNCALIBRATED_POLICY and no binary phishing decision; NO_ADVERSE_EVIDENCE_OBSERVED is not a benign verdict."
+    }
+  },
+  "performance": {
+    "repetitions_after_warmup": 5,
+    "detailed": {
+      "lexical": {
+        "median_ms": 4.943799998727627,
+        "min_ms": 4.939799997373484,
+        "max_ms": 5.070500003057532,
+        "p95_ms": 5.070500003057532
+      },
+      "html": {
+        "median_ms": 5.541799997445196,
+        "min_ms": 5.411000005551614,
+        "max_ms": 5.55750000057742,
+        "p95_ms": 5.55750000057742
+      },
+      "legacy": {
+        "median_ms": 0.29999999969732016,
+        "min_ms": 0.2995999966515228,
+        "max_ms": 0.3139000036753714,
+        "p95_ms": 0.3139000036753714
+      },
+      "visual_phash": {
+        "median_ms": 63.81519998831209,
+        "min_ms": 62.96360000851564,
+        "max_ms": 64.63890000304673,
+        "p95_ms": 64.63890000304673
+      },
+      "combined": {
+        "median_ms": 10.94829999783542,
+        "min_ms": 10.903599992161617,
+        "max_ms": 11.555300006875768,
+        "p95_ms": 11.555300006875768
+      }
+    },
+    "peak_memory_bytes_100_samples": 20239159,
+    "throughput_samples_per_second_lexical": 202.2735548075099,
+    "artifact_size_bytes": {
+      "train_parquet": 322018201,
+      "visual_archive": 219297084
+    },
+    "note": "Pure detector timings plus combined path; not matcher-only end-to-end product latency."
+  },
+  "error_analysis": {
+    "configuration": "M4 frozen experimental mapping (development)",
+    "false_positives": {
+      "n": 477,
+      "credential_form_present": 402,
+      "lexical_ge_70": 81,
+      "examples": [
+        {
+          "host": "www.henryschein.com",
+          "lexical": 27,
+          "credential_forms": 1
+        },
+        {
+          "host": "www.amazon.com",
+          "lexical": 100,
+          "credential_forms": 0
+        },
+        {
+          "host": "www.spoiledchild.com",
+          "lexical": 33,
+          "credential_forms": 1
+        },
+        {
+          "host": "alief.schoology.com",
+          "lexical": 22,
+          "credential_forms": 1
+        },
+        {
+          "host": "account.amd.com",
+          "lexical": 33,
+          "credential_forms": 1
+        },
+        {
+          "host": "messages.google.com",
+          "lexical": 100,
+          "credential_forms": 0
+        },
+        {
+          "host": "www.fenixlighting.com",
+          "lexical": 29,
+          "credential_forms": 1
+        },
+        {
+          "host": "www.arsl.org",
+          "lexical": 40,
+          "credential_forms": 1
+        },
+        {
+          "host": "himovies.sx",
+          "lexical": 25,
+          "credential_forms": 2
+        },
+        {
+          "host": "www.thecanadianencyclopedia.ca",
+          "lexical": 26,
+          "credential_forms": 1
+        }
+      ]
+    },
+    "false_negatives": {
+      "n": 1575,
+      "no_credential_form": 1575,
+      "no_html": 0,
+      "lexical_below_70": 1575,
+      "examples": [
+        {
+          "host": "forms.formium.io",
+          "lexical": 29,
+          "credential_forms": 0
+        },
+        {
+          "host": "btvrecord.onepage.me",
+          "lexical": 33,
+          "credential_forms": 0
+        },
+        {
+          "host": "labelmastersoftware.zendesk.com",
+          "lexical": 29,
+          "credential_forms": 0
+        },
+        {
+          "host": "multi-node-validator.vercel.app",
+          "lexical": 30,
+          "credential_forms": 0
+        },
+        {
+          "host": "innovative-solutions-mna5bo7.gamma.site",
+          "lexical": 33,
+          "credential_forms": 0
+        },
+        {
+          "host": "raikuen-bank.444lex.top",
+          "lexical": 33,
+          "credential_forms": 0
+        },
+        {
+          "host": "gmfdxvk.lamarina-shop.com",
+          "lexical": 31,
+          "credential_forms": 0
+        },
+        {
+          "host": "ins-united.us",
+          "lexical": 30,
+          "credential_forms": 0
+        },
+        {
+          "host": "1111978.wcomhost.com",
+          "lexical": 38,
+          "credential_forms": 0
+        },
+        {
+          "host": "flowto.it",
+          "lexical": 29,
+          "credential_forms": 0
+        }
+      ]
+    },
+    "categories": [
+      "benign pages with login/credential forms",
+      "phishing pages without credential forms",
+      "common-word or unrelated brands with high lexical resemblance",
+      "missing or blocked archived HTML",
+      "publisher target brand not in the frozen independent profile set"
+    ],
+    "authorization_unknown": "ownership/compromise cannot be established from archived labels"
+  },
+  "alert_burden": {
+    "illustrative_only": true,
+    "inputs": {
+      "validation_precision": 0.40298507462686567,
+      "validation_recall": 0.262987012987013,
+      "validation_fpr": 0.21052631578947367
+    },
+    "scenarios": {
+      "p0.001_n1000": {
+        "expected_alerts": 210.58,
+        "expected_true_alerts": 0.26,
+        "expected_false_alerts": 210.32,
+        "precision_at_prevalence": 0.001248877106110734
+      },
+      "p0.001_n10000": {
+        "expected_alerts": 2105.79,
+        "expected_true_alerts": 2.63,
+        "expected_false_alerts": 2103.16,
+        "precision_at_prevalence": 0.001248877106110734
+      },
+      "p0.01_n1000": {
+        "expected_alerts": 211.05,
+        "expected_true_alerts": 2.63,
+        "expected_false_alerts": 208.42,
+        "precision_at_prevalence": 0.012460832179552577
+      },
+      "p0.01_n10000": {
+        "expected_alerts": 2110.51,
+        "expected_true_alerts": 26.3,
+        "expected_false_alerts": 2084.21,
+        "precision_at_prevalence": 0.012460832179552577
+      },
+      "p0.05_n1000": {
+        "expected_alerts": 213.15,
+        "expected_true_alerts": 13.15,
+        "expected_false_alerts": 200.0,
+        "precision_at_prevalence": 0.06169078446306169
+      },
+      "p0.05_n10000": {
+        "expected_alerts": 2131.49,
+        "expected_true_alerts": 131.49,
+        "expected_false_alerts": 2000.0,
+        "precision_at_prevalence": 0.061690784463061685
+      },
+      "p0.1_n1000": {
+        "expected_alerts": 215.77,
+        "expected_true_alerts": 26.3,
+        "expected_false_alerts": 189.47,
+        "precision_at_prevalence": 0.1218816821097648
+      },
+      "p0.1_n10000": {
+        "expected_alerts": 2157.72,
+        "expected_true_alerts": 262.99,
+        "expected_false_alerts": 1894.74,
+        "precision_at_prevalence": 0.12188168210976479
+      }
+    },
+    "limits": "Benchmark-to-production transfer is unvalidated; prevalence is assumed."
+  },
+  "hcd5_compatibility": {
+    "assessed": 600,
+    "engine": "core.assessment.UnifiedAssessmentEngine (real)",
+    "policy_version": "die10-unified-assessment-policy-v1",
+    "threat_dimension_distribution": {
+      "NO_ADVERSE_EVIDENCE_OBSERVED": 396,
+      "INSUFFICIENT_EVIDENCE": 204
+    },
+    "priority_distribution": {
+      "ROUTINE": 600
+    },
+    "investigation_ready_reported": 32,
+    "examples": [
+      {
+        "identity": "aisalesforce.us",
+        "priority": "ROUTINE",
+        "threat": "NO_ADVERSE_EVIDENCE_OBSERVED",
+        "confidence": "MODERATE",
+        "rule_ids": [
+          "R014_BRAND_RELEVANCE_UNKNOWN",
+          "R072_UNKNOWN_NOT_VERIFIED_NOT_OWNED",
+          "R021_THREAT_NO_ADVERSE_EVIDENCE_OBSERVED",
+          "R032_CONFIDENCE_MODERATE",
+          "R050_PRIORITY_ROUTINE",
+          "R061_POTENTIAL_IMPACT_UNKNOWN",
+          "R080_ONE_CONTRIBUTION_PER_UPSTREAM_GROUP",
+          "R090_CALIBRATION_UNCALIBRATED_POLICY",
+          "R091_NO_AI_CONCLUSIONS_NO_PROBABILITIES"
+        ],
+        "explanation": "entity=aisalesforce.us; brand_relevance=UNKNOWN (separate dimension); threat_assessment=NO_ADVERSE_EVIDENCE_OBSERVED; evidence_confidence=MODERATE; priority=ROUTINE; ownership_state=UNKNOWN; eligible="
+      },
+      {
+        "identity": "allegro.careers",
+        "priority": "ROUTINE",
+        "threat": "NO_ADVERSE_EVIDENCE_OBSERVED",
+        "confidence": "MODERATE",
+        "rule_ids": [
+          "R014_BRAND_RELEVANCE_UNKNOWN",
+          "R072_UNKNOWN_NOT_VERIFIED_NOT_OWNED",
+          "R021_THREAT_NO_ADVERSE_EVIDENCE_OBSERVED",
+          "R032_CONFIDENCE_MODERATE",
+          "R050_PRIORITY_ROUTINE",
+          "R061_POTENTIAL_IMPACT_UNKNOWN",
+          "R080_ONE_CONTRIBUTION_PER_UPSTREAM_GROUP",
+          "R090_CALIBRATION_UNCALIBRATED_POLICY",
+          "R091_NO_AI_CONCLUSIONS_NO_PROBABILITIES"
+        ],
+        "explanation": "entity=allegro.careers; brand_relevance=UNKNOWN (separate dimension); threat_assessment=NO_ADVERSE_EVIDENCE_OBSERVED; evidence_confidence=MODERATE; priority=ROUTINE; ownership_state=UNKNOWN; eligible="
+      },
+      {
+        "identity": "salesforceiq.com",
+        "priority": "ROUTINE",
+        "threat": "NO_ADVERSE_EVIDENCE_OBSERVED",
+        "confidence": "MODERATE",
+        "rule_ids": [
+          "R014_BRAND_RELEVANCE_UNKNOWN",
+          "R072_UNKNOWN_NOT_VERIFIED_NOT_OWNED",
+          "R021_THREAT_NO_ADVERSE_EVIDENCE_OBSERVED",
+          "R032_CONFIDENCE_MODERATE",
+          "R050_PRIORITY_ROUTINE",
+          "R061_POTENTIAL_IMPACT_UNKNOWN",
+          "R080_ONE_CONTRIBUTION_PER_UPSTREAM_GROUP",
+          "R090_CALIBRATION_UNCALIBRATED_POLICY",
+          "R091_NO_AI_CONCLUSIONS_NO_PROBABILITIES"
+        ],
+        "explanation": "entity=salesforceiq.com; brand_relevance=UNKNOWN (separate dimension); threat_assessment=NO_ADVERSE_EVIDENCE_OBSERVED; evidence_confidence=MODERATE; priority=ROUTINE; ownership_state=UNKNOWN; eligible"
+      },
+      {
+        "identity": "mywellsfargo.biz",
+        "priority": "ROUTINE",
+        "threat": "NO_ADVERSE_EVIDENCE_OBSERVED",
+        "confidence": "MODERATE",
+        "rule_ids": [
+          "R014_BRAND_RELEVANCE_UNKNOWN",
+          "R072_UNKNOWN_NOT_VERIFIED_NOT_OWNED",
+          "R021_THREAT_NO_ADVERSE_EVIDENCE_OBSERVED",
+          "R032_CONFIDENCE_MODERATE",
+          "R050_PRIORITY_ROUTINE",
+          "R061_POTENTIAL_IMPACT_UNKNOWN",
+          "R080_ONE_CONTRIBUTION_PER_UPSTREAM_GROUP",
+          "R090_CALIBRATION_UNCALIBRATED_POLICY",
+          "R091_NO_AI_CONCLUSIONS_NO_PROBABILITIES"
+        ],
+        "explanation": "entity=mywellsfargo.biz; brand_relevance=UNKNOWN (separate dimension); threat_assessment=NO_ADVERSE_EVIDENCE_OBSERVED; evidence_confidence=MODERATE; priority=ROUTINE; ownership_state=UNKNOWN; eligible"
+      },
+      {
+        "identity": "robinhood.consulting",
+        "priority": "ROUTINE",
+        "threat": "NO_ADVERSE_EVIDENCE_OBSERVED",
+        "confidence": "MODERATE",
+        "rule_ids": [
+          "R014_BRAND_RELEVANCE_UNKNOWN",
+          "R072_UNKNOWN_NOT_VERIFIED_NOT_OWNED",
+          "R021_THREAT_NO_ADVERSE_EVIDENCE_OBSERVED",
+          "R032_CONFIDENCE_MODERATE",
+          "R050_PRIORITY_ROUTINE",
+          "R061_POTENTIAL_IMPACT_UNKNOWN",
+          "R080_ONE_CONTRIBUTION_PER_UPSTREAM_GROUP",
+          "R090_CALIBRATION_UNCALIBRATED_POLICY",
+          "R091_NO_AI_CONCLUSIONS_NO_PROBABILITIES"
+        ],
+        "explanation": "entity=robinhood.consulting; brand_relevance=UNKNOWN (separate dimension); threat_assessment=NO_ADVERSE_EVIDENCE_OBSERVED; evidence_confidence=MODERATE; priority=ROUTINE; ownership_state=UNKNOWN; elig"
+      }
+    ],
+    "independent_phishing_ground_truth": false,
+    "accuracy_claimed": false,
+    "note": "Descriptive outputs only; unreported candidates are not benign.",
+    "no_new_live_requests": true
+  },
+  "determinism": {
+    "repeat_match": true,
+    "subset": 25
+  }
+}

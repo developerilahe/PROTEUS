@@ -1,0 +1,109 @@
+# PEEP Progress Register
+
+## PEEP-03 — current authoritative status: IN PROGRESS
+
+Multimodal threat detection and empirical effectiveness evaluation on the baseline
+`7452be7bbe174ffe1e169b3bc368bfa841c7b428` (all three CI workflows green).
+Audit actual detection implementations, verify benchmark eligibility and leakage,
+then execute supported lexical, static-HTML, visual and combined assessments on
+eligible existing datasets only. No new acquisitions, live intelligence, external
+AI, active inspection, production scoring or shared Neon. The 10,995 sealed
+final-test records and 1,121 CGO3 acceptance records are NOT accessed. G3-B/G3-C/G4
+unchanged. See `reports/PEEP_03_MULTIMODAL_DETECTION_REPORT.md`.
+
+## PEEP-02 — ENGINEERING CLOSED WITH LIMITATIONS
+
+Engineering delivered through HCD5 at `7452be7b` (five-brand browser acceptance
+PASS, exact-SHA CI green). Empirical discovery effectiveness remains PENDING
+INDEPENDENT PROSPECTIVE VALIDATION: zero independently corroborated threats and
+zero human-reviewed candidates. G3-B/G3-C/G4 unpassed. Historical detail below.
+
+## PEEP-02-HCD5 — current authoritative status: PARTIAL
+
+Verification and enrichment of the retained HCD4 population (no new broad
+acquisition). Frozen cohort of 600 observed identities (100 uniform-random
+controls + 500 round-robin brand-balanced ranked) drawn from the retention-
+eligible 3,648; frozen in `peep02_hcd5_cohort.json` before any network request.
+Free-first verification: existing evidence, then bounded public DNS (Quad9
+9.9.9.9 over UDP/53 — DoH/443 is egress-blocked here — A/AAAA/CNAME/MX/SPF/DMARC),
+then provider WHOIS registration (WhoisJSON first, WhoisFreaks fallback), then
+IP/threat enrichment within provider ceilings. Authoritative bulk RDAP is NOT EXECUTED (registry terms forbid
+high-volume automated access; owner approved provider-WHOIS replacement). V0–V6
+comparison delivered (V6: 124 registration-evidence, 355 fresh DNS, 547 mail,
+32 investigation-ready leads, 0 independent threat corroboration, 0 human
+decisions); blinded human-review workflow preserved (261 items); product
+panels and 5-brand browser acceptance delivered (PASS, 429 enforcement verified,
+$0). See [HCD5 report](reports/PEEP_02_HCD5_VERIFICATION_REPORT.md) and the
+`peep02_hcd5_*` manifests for measured results. No promotion; G3-B/G3-C/G4
+unchanged. Historical checkpoint status below is preserved.
+
+## PEEP-02-HCD4 — current authoritative status: PARTIAL
+
+3,648 observed matched identities, 2,950 new versus the reproducible HCD3
+baseline; nine evidence-supported investigation candidates, zero independent
+threat corroboration or human decisions. Physical retention deletion and
+tombstones implemented; three fresh NRD snapshots acquired. E0–E8 and 111
+supplemental blinded items delivered. See [HCD4 report](reports/PEEP_02_HCD4_REPORT.md)
+and its acceptance manifest for browser/delivery status. No promotion;
+G3-B/G3-C/G4 unchanged. Historical checkpoint status below is preserved.
+
+## PEEP-02-HCD3 — current authoritative status: PARTIAL
+
+HCD2 remains PARTIAL. Provider recovery, 698 matched observed identities, corrected
+H6 union, 150 blinded review items and real authenticated discovery/enrichment UI
+are implemented. Real Firefox passed 13 checks on an earlier working revision.
+Exact HCD2 identity comparison and final-code 5–10-brand browser acceptance remain
+open. No promotion; G3-B/G3-C/G4 unchanged. See
+[HCD3 closure report](reports/PEEP_02_HCD3_FINAL_CLOSURE_REPORT.md).
+Historical sections below retain their original evidence and are superseded
+where they describe current credential availability or completion.
+
+## PEEP-02-HCD delivery
+
+Real keyless DNSniffer keyword retrieval executed (27 attempts / 25 successes /
+2,422 observations), retained WhoisDS NRD replay (70,000 lines), unified candidate
+registry, observation-assisted generation, source-neutral ranking and an executed
+single-brand demo. H1 added 278 brand-relevant candidates absent from H0; H7 added
+2,304 naming hypotheses. Eight provider keys were absent, so credentialed sources
+remain UNAVAILABLE. **No promotion; G3-B/C/G4 unchanged.** See
+[implementation report](reports/PEEP_02_HCD_IMPLEMENTATION_REPORT.md).
+
+## CGO3 research delivery
+
+Thirty minimal independent profiles, two licensed static source acquisitions,
+full-PSL grouped partitions, guarded allocation, structural learning and measured
+B0–B8 experiments are implemented. Dedicated naming Recall@250 is 1/39 (2.56%);
+validation is 0/15. No learned structure reaches three-brand support.
+**Research objectives unmet; no promotion. G3-B/C/G4 remain unpassed.**
+See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md).
+
+## CGO2 internal research update
+
+The historical table below is preserved. Actual CGO2 implementation and the
+replacement partition are documented in [the correction/protocol addendum](PEEP_CGO2_CORRECTIONS.md).
+Historical validation is non-reproducible; CG6/CG7 were the same implementation.
+CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
+
+## Checkpoint status
+
+| Checkpoint | Status | Evidence |
+|---|---|---|
+| PEEP-01 | In progress | 1 dataset acquired (PhreshPhish, 1,000 rows). Evaluation infrastructure: existing evaluation/ components. Detection evaluation: DIE-16C1 (empirical on 1,000 samples). Discovery evaluation: DIE-16B1-FINAL (descriptive, 0 independent labels). |
+| PEEP-02 | Not started | Blocked on PEEP-01 benchmark |
+| PEEP-03 | Not started | Blocked on PEEP-01 benchmark |
+| PEEP-04 | Not started | Blocked on PEEP-03 |
+| PEEP-05 | Not started | Blocked on PEEP-03 + separate AI budget |
+| PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
+
+## Outstanding work
+
+- Acquire 3 qualifying datasets (budget: 100,000 records, 3 datasets).
+- Construct 20-30 brand profiles, 300 positives, 300 hard negatives.
+- Build development/validation/test partitions.
+- Implement reusable evaluation CLI extensions.
+- Dataset integrity tests and leakage tests.
+- Frozen partition manifests.
+
+## DIE-16A engineering baseline
+
+Preserved. 16 capabilities classified. Engineering acceptance: PASS. G3-B/C/G4 NOT PASSED.

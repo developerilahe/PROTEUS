@@ -1,0 +1,2890 @@
+{
+  "checkpoint": "PEEP-02-HCD4",
+  "profiles": 30,
+  "matching": "UNCHANGED HCD3 contextual matcher",
+  "generation_capacity_per_brand": 2000,
+  "global_selection_budgets": [
+    8,
+    25,
+    50,
+    100,
+    250
+  ],
+  "selection_scope": "global brand-candidate pairs; independent per-brand runs reported separately",
+  "strategies": {
+    "E0": {
+      "brand_candidate_pairs": 8812,
+      "unique_identities": 8782,
+      "observed_identities": 0,
+      "observed_membership_overlap": 238,
+      "new_vs_hcd3_observed": null,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 8,
+          "observed_pairs": 0,
+          "unique_identities": 8,
+          "displaced_E0": 0,
+          "per_brand_selected": {
+            "ibm": 4,
+            "instagram": 4
+          }
+        },
+        "25": {
+          "selected_pairs": 25,
+          "observed_pairs": 0,
+          "unique_identities": 25,
+          "displaced_E0": 0,
+          "per_brand_selected": {
+            "ibm": 4,
+            "instagram": 4,
+            "allegro": 4,
+            "amazon": 4,
+            "american express": 4,
+            "apple": 4,
+            "salesforce": 1
+          }
+        },
+        "50": {
+          "selected_pairs": 50,
+          "observed_pairs": 0,
+          "unique_identities": 50,
+          "displaced_E0": 0,
+          "per_brand_selected": {
+            "ibm": 4,
+            "instagram": 4,
+            "allegro": 4,
+            "amazon": 4,
+            "american express": 4,
+            "apple": 4,
+            "salesforce": 4,
+            "samsung": 4,
+            "stanleypmi": 4,
+            "bancaribe": 4,
+            "british telecom": 4,
+            "github": 4,
+            "google": 2
+          }
+        },
+        "100": {
+          "selected_pairs": 100,
+          "observed_pairs": 0,
+          "unique_identities": 100,
+          "displaced_E0": 0,
+          "per_brand_selected": {
+            "ibm": 5,
+            "instagram": 5,
+            "allegro": 11,
+            "amazon": 11,
+            "american express": 7,
+            "apple": 7,
+            "salesforce": 5,
+            "samsung": 5,
+            "stanleypmi": 5,
+            "bancaribe": 9,
+            "british telecom": 6,
+            "github": 5,
+            "google": 5,
+            "chase": 1,
+            "citadel credit union": 1,
+            "css versicherung": 1,
+            "dropbox": 1,
+            "meta": 1,
+            "microsoft": 1,
+            "naver": 1,
+            "netflix": 1,
+            "paypal": 1,
+            "postfinance": 1,
+            "rakuten": 1,
+            "robinhood": 1,
+            "usps": 1,
+            "wells fargo": 1
+          }
+        },
+        "250": {
+          "selected_pairs": 250,
+          "observed_pairs": 0,
+          "unique_identities": 250,
+          "displaced_E0": 0,
+          "per_brand_selected": {
+            "ibm": 8,
+            "instagram": 8,
+            "allegro": 79,
+            "amazon": 15,
+            "american express": 15,
+            "apple": 12,
+            "salesforce": 8,
+            "samsung": 7,
+            "stanleypmi": 7,
+            "bancaribe": 11,
+            "british telecom": 8,
+            "github": 8,
+            "google": 8,
+            "chase": 4,
+            "citadel credit union": 4,
+            "css versicherung": 4,
+            "dropbox": 4,
+            "meta": 3,
+            "microsoft": 3,
+            "naver": 3,
+            "netflix": 3,
+            "paypal": 3,
+            "postfinance": 3,
+            "rakuten": 4,
+            "robinhood": 3,
+            "usps": 3,
+            "wells fargo": 3,
+            "wepink": 3,
+            "whatsapp": 3,
+            "zoom": 3
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 240
+        },
+        "robinhood": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "whatsapp": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "usps": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 234
+        },
+        "naver": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "instagram": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "netflix": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "allegro": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "rakuten": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "salesforce": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "amazon": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "postfinance": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "wepink": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "british telecom": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 192
+        },
+        "citadel credit union": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "stanleypmi": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "apple": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "bancaribe": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "css versicherung": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 206
+        },
+        "paypal": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "google": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "dropbox": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "chase": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "wells fargo": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "american express": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "github": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "ibm": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 218
+        },
+        "samsung": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "zoom": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 233
+        },
+        "microsoft": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        }
+      }
+    },
+    "E1": {
+      "brand_candidate_pairs": 698,
+      "unique_identities": 698,
+      "observed_identities": 698,
+      "observed_membership_overlap": 698,
+      "new_vs_hcd3_observed": 0,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 8,
+          "observed_pairs": 8,
+          "unique_identities": 8,
+          "displaced_E0": 8,
+          "per_brand_selected": {
+            "allegro": 8
+          }
+        },
+        "25": {
+          "selected_pairs": 25,
+          "observed_pairs": 25,
+          "unique_identities": 25,
+          "displaced_E0": 25,
+          "per_brand_selected": {
+            "allegro": 21,
+            "amazon": 2,
+            "american express": 2
+          }
+        },
+        "50": {
+          "selected_pairs": 50,
+          "observed_pairs": 50,
+          "unique_identities": 50,
+          "displaced_E0": 50,
+          "per_brand_selected": {
+            "allegro": 21,
+            "amazon": 2,
+            "american express": 6,
+            "apple": 1,
+            "bancaribe": 2,
+            "chase": 1,
+            "citadel credit union": 5,
+            "dropbox": 12
+          }
+        },
+        "100": {
+          "selected_pairs": 100,
+          "observed_pairs": 100,
+          "unique_identities": 100,
+          "displaced_E0": 100,
+          "per_brand_selected": {
+            "allegro": 21,
+            "amazon": 2,
+            "american express": 6,
+            "apple": 1,
+            "bancaribe": 2,
+            "chase": 1,
+            "citadel credit union": 5,
+            "dropbox": 36,
+            "github": 7,
+            "google": 3,
+            "instagram": 3,
+            "microsoft": 3,
+            "naver": 1,
+            "netflix": 3,
+            "paypal": 3,
+            "postfinance": 3
+          }
+        },
+        "250": {
+          "selected_pairs": 250,
+          "observed_pairs": 250,
+          "unique_identities": 250,
+          "displaced_E0": 250,
+          "per_brand_selected": {
+            "allegro": 21,
+            "amazon": 2,
+            "american express": 6,
+            "apple": 1,
+            "bancaribe": 2,
+            "chase": 1,
+            "citadel credit union": 5,
+            "dropbox": 36,
+            "github": 7,
+            "google": 3,
+            "instagram": 3,
+            "microsoft": 3,
+            "naver": 1,
+            "netflix": 3,
+            "paypal": 3,
+            "postfinance": 22,
+            "rakuten": 5,
+            "robinhood": 65,
+            "salesforce": 44,
+            "samsung": 3,
+            "stanleypmi": 14
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 2,
+          "25": 2,
+          "50": 2,
+          "100": 2,
+          "250": 2
+        },
+        "robinhood": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 133
+        },
+        "whatsapp": {
+          "8": 3,
+          "25": 3,
+          "50": 3,
+          "100": 3,
+          "250": 3
+        },
+        "usps": {
+          "8": 4,
+          "25": 4,
+          "50": 4,
+          "100": 4,
+          "250": 4
+        },
+        "naver": {
+          "8": 8,
+          "25": 9,
+          "50": 9,
+          "100": 9,
+          "250": 9
+        },
+        "instagram": {
+          "8": 8,
+          "25": 8,
+          "50": 8,
+          "100": 8,
+          "250": 8
+        },
+        "netflix": {
+          "8": 8,
+          "25": 24,
+          "50": 24,
+          "100": 24,
+          "250": 24
+        },
+        "allegro": {
+          "8": 8,
+          "25": 25,
+          "50": 45,
+          "100": 45,
+          "250": 45
+        },
+        "rakuten": {
+          "8": 6,
+          "25": 6,
+          "50": 6,
+          "100": 6,
+          "250": 6
+        },
+        "salesforce": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 86,
+          "250": 86
+        },
+        "amazon": {
+          "8": 8,
+          "25": 19,
+          "50": 19,
+          "100": 19,
+          "250": 19
+        },
+        "postfinance": {
+          "8": 8,
+          "25": 25,
+          "50": 41,
+          "100": 41,
+          "250": 41
+        },
+        "wepink": {
+          "8": 8,
+          "25": 25,
+          "50": 48,
+          "100": 48,
+          "250": 48
+        },
+        "british telecom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "citadel credit union": {
+          "8": 8,
+          "25": 8,
+          "50": 8,
+          "100": 8,
+          "250": 8
+        },
+        "stanleypmi": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 75,
+          "250": 75
+        },
+        "apple": {
+          "8": 3,
+          "25": 3,
+          "50": 3,
+          "100": 3,
+          "250": 3
+        },
+        "bancaribe": {
+          "8": 2,
+          "25": 2,
+          "50": 2,
+          "100": 2,
+          "250": 2
+        },
+        "css versicherung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "paypal": {
+          "8": 8,
+          "25": 24,
+          "50": 24,
+          "100": 24,
+          "250": 24
+        },
+        "google": {
+          "8": 7,
+          "25": 7,
+          "50": 7,
+          "100": 7,
+          "250": 7
+        },
+        "dropbox": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 66,
+          "250": 66
+        },
+        "chase": {
+          "8": 3,
+          "25": 3,
+          "50": 3,
+          "100": 3,
+          "250": 3
+        },
+        "wells fargo": {
+          "8": 8,
+          "25": 9,
+          "50": 9,
+          "100": 9,
+          "250": 9
+        },
+        "american express": {
+          "8": 8,
+          "25": 25,
+          "50": 40,
+          "100": 40,
+          "250": 40
+        },
+        "github": {
+          "8": 8,
+          "25": 11,
+          "50": 11,
+          "100": 11,
+          "250": 11
+        },
+        "ibm": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "samsung": {
+          "8": 6,
+          "25": 6,
+          "50": 6,
+          "100": 6,
+          "250": 6
+        },
+        "zoom": {
+          "8": 5,
+          "25": 5,
+          "50": 5,
+          "100": 5,
+          "250": 5
+        },
+        "microsoft": {
+          "8": 8,
+          "25": 11,
+          "50": 11,
+          "100": 11,
+          "250": 11
+        }
+      }
+    },
+    "E2": {
+      "brand_candidate_pairs": 3592,
+      "unique_identities": 3592,
+      "observed_identities": 3592,
+      "observed_membership_overlap": 3592,
+      "new_vs_hcd3_observed": 2897,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 8,
+          "observed_pairs": 8,
+          "unique_identities": 8,
+          "displaced_E0": 8,
+          "per_brand_selected": {
+            "allegro": 8
+          }
+        },
+        "25": {
+          "selected_pairs": 25,
+          "observed_pairs": 25,
+          "unique_identities": 25,
+          "displaced_E0": 25,
+          "per_brand_selected": {
+            "allegro": 25
+          }
+        },
+        "50": {
+          "selected_pairs": 50,
+          "observed_pairs": 50,
+          "unique_identities": 50,
+          "displaced_E0": 50,
+          "per_brand_selected": {
+            "allegro": 50
+          }
+        },
+        "100": {
+          "selected_pairs": 100,
+          "observed_pairs": 100,
+          "unique_identities": 100,
+          "displaced_E0": 100,
+          "per_brand_selected": {
+            "allegro": 79,
+            "amazon": 21
+          }
+        },
+        "250": {
+          "selected_pairs": 250,
+          "observed_pairs": 250,
+          "unique_identities": 250,
+          "displaced_E0": 250,
+          "per_brand_selected": {
+            "allegro": 79,
+            "amazon": 31,
+            "american express": 42,
+            "rakuten": 2,
+            "apple": 6,
+            "stanleypmi": 13,
+            "bancaribe": 2,
+            "chase": 8,
+            "citadel credit union": 5,
+            "salesforce": 6,
+            "dropbox": 56
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 8,
+          "25": 25,
+          "50": 30,
+          "100": 30,
+          "250": 30
+        },
+        "robinhood": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "whatsapp": {
+          "8": 8,
+          "25": 16,
+          "50": 16,
+          "100": 16,
+          "250": 16
+        },
+        "usps": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 132
+        },
+        "naver": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 81,
+          "250": 81
+        },
+        "instagram": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "netflix": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 124
+        },
+        "allegro": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 228
+        },
+        "rakuten": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 201
+        },
+        "salesforce": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "amazon": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 126
+        },
+        "postfinance": {
+          "8": 8,
+          "25": 25,
+          "50": 44,
+          "100": 44,
+          "250": 44
+        },
+        "wepink": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 79,
+          "250": 79
+        },
+        "british telecom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "citadel credit union": {
+          "8": 8,
+          "25": 9,
+          "50": 9,
+          "100": 9,
+          "250": 9
+        },
+        "stanleypmi": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 161
+        },
+        "apple": {
+          "8": 8,
+          "25": 25,
+          "50": 30,
+          "100": 30,
+          "250": 30
+        },
+        "bancaribe": {
+          "8": 2,
+          "25": 2,
+          "50": 2,
+          "100": 2,
+          "250": 2
+        },
+        "css versicherung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "paypal": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 143
+        },
+        "google": {
+          "8": 8,
+          "25": 25,
+          "50": 34,
+          "100": 34,
+          "250": 34
+        },
+        "dropbox": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 158
+        },
+        "chase": {
+          "8": 8,
+          "25": 25,
+          "50": 30,
+          "100": 30,
+          "250": 30
+        },
+        "wells fargo": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 177
+        },
+        "american express": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 174
+        },
+        "github": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "ibm": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "samsung": {
+          "8": 8,
+          "25": 25,
+          "50": 46,
+          "100": 46,
+          "250": 46
+        },
+        "zoom": {
+          "8": 8,
+          "25": 20,
+          "50": 20,
+          "100": 20,
+          "250": 20
+        },
+        "microsoft": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 153
+        }
+      }
+    },
+    "E3": {
+      "brand_candidate_pairs": 53,
+      "unique_identities": 53,
+      "observed_identities": 53,
+      "observed_membership_overlap": 53,
+      "new_vs_hcd3_observed": 49,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 8,
+          "observed_pairs": 8,
+          "unique_identities": 8,
+          "displaced_E0": 8,
+          "per_brand_selected": {
+            "netflix": 4,
+            "paypal": 4
+          }
+        },
+        "25": {
+          "selected_pairs": 25,
+          "observed_pairs": 25,
+          "unique_identities": 25,
+          "displaced_E0": 25,
+          "per_brand_selected": {
+            "netflix": 4,
+            "paypal": 21
+          }
+        },
+        "50": {
+          "selected_pairs": 50,
+          "observed_pairs": 50,
+          "unique_identities": 50,
+          "displaced_E0": 50,
+          "per_brand_selected": {
+            "netflix": 4,
+            "paypal": 21,
+            "usps": 25
+          }
+        },
+        "100": {
+          "selected_pairs": 53,
+          "observed_pairs": 53,
+          "unique_identities": 53,
+          "displaced_E0": 100,
+          "per_brand_selected": {
+            "netflix": 4,
+            "paypal": 22,
+            "usps": 27
+          }
+        },
+        "250": {
+          "selected_pairs": 53,
+          "observed_pairs": 53,
+          "unique_identities": 53,
+          "displaced_E0": 250,
+          "per_brand_selected": {
+            "netflix": 4,
+            "paypal": 22,
+            "usps": 27
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "robinhood": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "whatsapp": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "usps": {
+          "8": 8,
+          "25": 25,
+          "50": 27,
+          "100": 27,
+          "250": 27
+        },
+        "naver": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "instagram": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "netflix": {
+          "8": 4,
+          "25": 4,
+          "50": 4,
+          "100": 4,
+          "250": 4
+        },
+        "allegro": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "rakuten": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "salesforce": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "amazon": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "postfinance": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "wepink": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "british telecom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "citadel credit union": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "stanleypmi": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "apple": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "bancaribe": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "css versicherung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "paypal": {
+          "8": 8,
+          "25": 22,
+          "50": 22,
+          "100": 22,
+          "250": 22
+        },
+        "google": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "dropbox": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "chase": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "wells fargo": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "american express": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "github": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "ibm": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "samsung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "zoom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "microsoft": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        }
+      }
+    },
+    "E4": {
+      "brand_candidate_pairs": 5,
+      "unique_identities": 5,
+      "observed_identities": 5,
+      "observed_membership_overlap": 5,
+      "new_vs_hcd3_observed": 5,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 5,
+          "observed_pairs": 5,
+          "unique_identities": 5,
+          "displaced_E0": 8,
+          "per_brand_selected": {
+            "paypal": 1,
+            "google": 1,
+            "amazon": 2,
+            "whatsapp": 1
+          }
+        },
+        "25": {
+          "selected_pairs": 5,
+          "observed_pairs": 5,
+          "unique_identities": 5,
+          "displaced_E0": 25,
+          "per_brand_selected": {
+            "paypal": 1,
+            "google": 1,
+            "amazon": 2,
+            "whatsapp": 1
+          }
+        },
+        "50": {
+          "selected_pairs": 5,
+          "observed_pairs": 5,
+          "unique_identities": 5,
+          "displaced_E0": 50,
+          "per_brand_selected": {
+            "paypal": 1,
+            "google": 1,
+            "amazon": 2,
+            "whatsapp": 1
+          }
+        },
+        "100": {
+          "selected_pairs": 5,
+          "observed_pairs": 5,
+          "unique_identities": 5,
+          "displaced_E0": 100,
+          "per_brand_selected": {
+            "paypal": 1,
+            "google": 1,
+            "amazon": 2,
+            "whatsapp": 1
+          }
+        },
+        "250": {
+          "selected_pairs": 5,
+          "observed_pairs": 5,
+          "unique_identities": 5,
+          "displaced_E0": 250,
+          "per_brand_selected": {
+            "paypal": 1,
+            "google": 1,
+            "amazon": 2,
+            "whatsapp": 1
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "robinhood": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "whatsapp": {
+          "8": 1,
+          "25": 1,
+          "50": 1,
+          "100": 1,
+          "250": 1
+        },
+        "usps": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "naver": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "instagram": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "netflix": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "allegro": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "rakuten": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "salesforce": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "amazon": {
+          "8": 2,
+          "25": 2,
+          "50": 2,
+          "100": 2,
+          "250": 2
+        },
+        "postfinance": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "wepink": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "british telecom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "citadel credit union": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "stanleypmi": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "apple": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "bancaribe": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "css versicherung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "paypal": {
+          "8": 1,
+          "25": 1,
+          "50": 1,
+          "100": 1,
+          "250": 1
+        },
+        "google": {
+          "8": 1,
+          "25": 1,
+          "50": 1,
+          "100": 1,
+          "250": 1
+        },
+        "dropbox": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "chase": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "wells fargo": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "american express": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "github": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "ibm": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "samsung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "zoom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "microsoft": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        }
+      }
+    },
+    "E5": {
+      "brand_candidate_pairs": 0,
+      "unique_identities": 0,
+      "observed_identities": 0,
+      "observed_membership_overlap": 0,
+      "new_vs_hcd3_observed": 0,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 0,
+          "observed_pairs": 0,
+          "unique_identities": 0,
+          "displaced_E0": 8,
+          "per_brand_selected": {}
+        },
+        "25": {
+          "selected_pairs": 0,
+          "observed_pairs": 0,
+          "unique_identities": 0,
+          "displaced_E0": 25,
+          "per_brand_selected": {}
+        },
+        "50": {
+          "selected_pairs": 0,
+          "observed_pairs": 0,
+          "unique_identities": 0,
+          "displaced_E0": 50,
+          "per_brand_selected": {}
+        },
+        "100": {
+          "selected_pairs": 0,
+          "observed_pairs": 0,
+          "unique_identities": 0,
+          "displaced_E0": 100,
+          "per_brand_selected": {}
+        },
+        "250": {
+          "selected_pairs": 0,
+          "observed_pairs": 0,
+          "unique_identities": 0,
+          "displaced_E0": 250,
+          "per_brand_selected": {}
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "robinhood": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "whatsapp": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "usps": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "naver": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "instagram": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "netflix": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "allegro": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "rakuten": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "salesforce": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "amazon": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "postfinance": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "wepink": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "british telecom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "citadel credit union": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "stanleypmi": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "apple": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "bancaribe": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "css versicherung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "paypal": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "google": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "dropbox": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "chase": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "wells fargo": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "american express": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "github": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "ibm": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "samsung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "zoom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "microsoft": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        }
+      }
+    },
+    "E6": {
+      "brand_candidate_pairs": 3648,
+      "unique_identities": 3648,
+      "observed_identities": 3648,
+      "observed_membership_overlap": 3648,
+      "new_vs_hcd3_observed": 2950,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 8,
+          "observed_pairs": 8,
+          "unique_identities": 8,
+          "displaced_E0": 8,
+          "per_brand_selected": {
+            "paypal": 2,
+            "allegro": 6
+          }
+        },
+        "25": {
+          "selected_pairs": 25,
+          "observed_pairs": 25,
+          "unique_identities": 25,
+          "displaced_E0": 25,
+          "per_brand_selected": {
+            "paypal": 2,
+            "google": 1,
+            "allegro": 22
+          }
+        },
+        "50": {
+          "selected_pairs": 50,
+          "observed_pairs": 50,
+          "unique_identities": 50,
+          "displaced_E0": 50,
+          "per_brand_selected": {
+            "paypal": 2,
+            "google": 1,
+            "amazon": 2,
+            "whatsapp": 1,
+            "allegro": 44
+          }
+        },
+        "100": {
+          "selected_pairs": 100,
+          "observed_pairs": 100,
+          "unique_identities": 100,
+          "displaced_E0": 100,
+          "per_brand_selected": {
+            "paypal": 2,
+            "google": 1,
+            "amazon": 16,
+            "whatsapp": 1,
+            "allegro": 80
+          }
+        },
+        "250": {
+          "selected_pairs": 250,
+          "observed_pairs": 250,
+          "unique_identities": 250,
+          "displaced_E0": 250,
+          "per_brand_selected": {
+            "paypal": 2,
+            "google": 1,
+            "amazon": 33,
+            "whatsapp": 1,
+            "allegro": 80,
+            "american express": 42,
+            "rakuten": 2,
+            "apple": 6,
+            "stanleypmi": 13,
+            "bancaribe": 2,
+            "chase": 8,
+            "citadel credit union": 5,
+            "salesforce": 6,
+            "dropbox": 49
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 8,
+          "25": 25,
+          "50": 30,
+          "100": 30,
+          "250": 30
+        },
+        "robinhood": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "whatsapp": {
+          "8": 8,
+          "25": 17,
+          "50": 17,
+          "100": 17,
+          "250": 17
+        },
+        "usps": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 159
+        },
+        "naver": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 81,
+          "250": 81
+        },
+        "instagram": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "netflix": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 127
+        },
+        "allegro": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 228
+        },
+        "rakuten": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 201
+        },
+        "salesforce": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "amazon": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 128
+        },
+        "postfinance": {
+          "8": 8,
+          "25": 25,
+          "50": 44,
+          "100": 44,
+          "250": 44
+        },
+        "wepink": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 79,
+          "250": 79
+        },
+        "british telecom": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "citadel credit union": {
+          "8": 8,
+          "25": 9,
+          "50": 9,
+          "100": 9,
+          "250": 9
+        },
+        "stanleypmi": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 161
+        },
+        "apple": {
+          "8": 8,
+          "25": 25,
+          "50": 30,
+          "100": 30,
+          "250": 30
+        },
+        "bancaribe": {
+          "8": 2,
+          "25": 2,
+          "50": 2,
+          "100": 2,
+          "250": 2
+        },
+        "css versicherung": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "paypal": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 165
+        },
+        "google": {
+          "8": 8,
+          "25": 25,
+          "50": 35,
+          "100": 35,
+          "250": 35
+        },
+        "dropbox": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 158
+        },
+        "chase": {
+          "8": 8,
+          "25": 25,
+          "50": 30,
+          "100": 30,
+          "250": 30
+        },
+        "wells fargo": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 177
+        },
+        "american express": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 174
+        },
+        "github": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "ibm": {
+          "8": 0,
+          "25": 0,
+          "50": 0,
+          "100": 0,
+          "250": 0
+        },
+        "samsung": {
+          "8": 8,
+          "25": 25,
+          "50": 46,
+          "100": 46,
+          "250": 46
+        },
+        "zoom": {
+          "8": 8,
+          "25": 20,
+          "50": 20,
+          "100": 20,
+          "250": 20
+        },
+        "microsoft": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 153
+        }
+      }
+    },
+    "E7": {
+      "brand_candidate_pairs": 19594,
+      "unique_identities": 19594,
+      "observed_identities": 0,
+      "observed_membership_overlap": 1302,
+      "new_vs_hcd3_observed": null,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 8,
+          "observed_pairs": 0,
+          "unique_identities": 8,
+          "displaced_E0": 8,
+          "per_brand_selected": {
+            "allegro": 4,
+            "amazon": 4
+          }
+        },
+        "25": {
+          "selected_pairs": 25,
+          "observed_pairs": 0,
+          "unique_identities": 25,
+          "displaced_E0": 25,
+          "per_brand_selected": {
+            "allegro": 4,
+            "amazon": 4,
+            "american express": 4,
+            "apple": 4,
+            "bancaribe": 4,
+            "british telecom": 4,
+            "chase": 1
+          }
+        },
+        "50": {
+          "selected_pairs": 50,
+          "observed_pairs": 0,
+          "unique_identities": 50,
+          "displaced_E0": 50,
+          "per_brand_selected": {
+            "allegro": 4,
+            "amazon": 4,
+            "american express": 4,
+            "apple": 4,
+            "bancaribe": 4,
+            "british telecom": 4,
+            "chase": 4,
+            "citadel credit union": 4,
+            "css versicherung": 4,
+            "dropbox": 4,
+            "github": 4,
+            "google": 4,
+            "ibm": 2
+          }
+        },
+        "100": {
+          "selected_pairs": 100,
+          "observed_pairs": 0,
+          "unique_identities": 100,
+          "displaced_E0": 100,
+          "per_brand_selected": {
+            "allegro": 4,
+            "amazon": 4,
+            "american express": 4,
+            "apple": 4,
+            "bancaribe": 4,
+            "british telecom": 4,
+            "chase": 4,
+            "citadel credit union": 4,
+            "css versicherung": 4,
+            "dropbox": 4,
+            "github": 4,
+            "google": 4,
+            "ibm": 4,
+            "instagram": 4,
+            "meta": 4,
+            "microsoft": 4,
+            "naver": 4,
+            "netflix": 4,
+            "paypal": 4,
+            "postfinance": 4,
+            "rakuten": 4,
+            "robinhood": 4,
+            "salesforce": 4,
+            "samsung": 4,
+            "stanleypmi": 4
+          }
+        },
+        "250": {
+          "selected_pairs": 250,
+          "observed_pairs": 0,
+          "unique_identities": 250,
+          "displaced_E0": 250,
+          "per_brand_selected": {
+            "allegro": 10,
+            "amazon": 8,
+            "american express": 8,
+            "apple": 8,
+            "bancaribe": 8,
+            "british telecom": 8,
+            "chase": 8,
+            "citadel credit union": 8,
+            "css versicherung": 8,
+            "dropbox": 8,
+            "github": 8,
+            "google": 8,
+            "ibm": 8,
+            "instagram": 8,
+            "meta": 8,
+            "microsoft": 8,
+            "naver": 8,
+            "netflix": 8,
+            "paypal": 8,
+            "postfinance": 8,
+            "rakuten": 8,
+            "robinhood": 8,
+            "salesforce": 8,
+            "samsung": 8,
+            "stanleypmi": 16,
+            "usps": 8,
+            "wells fargo": 8,
+            "wepink": 8,
+            "whatsapp": 8,
+            "zoom": 8
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "robinhood": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "whatsapp": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "usps": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "naver": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "instagram": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "netflix": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "allegro": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "rakuten": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "salesforce": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "amazon": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "postfinance": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "wepink": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "british telecom": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "citadel credit union": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "stanleypmi": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "apple": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "bancaribe": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "css versicherung": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "paypal": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "google": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "dropbox": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "chase": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "wells fargo": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "american express": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "github": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "ibm": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "samsung": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "zoom": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "microsoft": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        }
+      }
+    },
+    "E8": {
+      "brand_candidate_pairs": 21940,
+      "unique_identities": 21940,
+      "observed_identities": 3648,
+      "observed_membership_overlap": 3648,
+      "new_vs_hcd3_observed": null,
+      "ambiguous_pairs": 0,
+      "global_at_k": {
+        "8": {
+          "selected_pairs": 8,
+          "observed_pairs": 8,
+          "unique_identities": 8,
+          "displaced_E0": 8,
+          "per_brand_selected": {
+            "amazon": 1,
+            "bancaribe": 1,
+            "american express": 1,
+            "chase": 1,
+            "meta": 1,
+            "citadel credit union": 1,
+            "dropbox": 1,
+            "google": 1
+          }
+        },
+        "25": {
+          "selected_pairs": 25,
+          "observed_pairs": 25,
+          "unique_identities": 25,
+          "displaced_E0": 25,
+          "per_brand_selected": {
+            "amazon": 1,
+            "bancaribe": 1,
+            "american express": 1,
+            "chase": 1,
+            "meta": 1,
+            "citadel credit union": 1,
+            "dropbox": 1,
+            "google": 1,
+            "instagram": 1,
+            "allegro": 16
+          }
+        },
+        "50": {
+          "selected_pairs": 50,
+          "observed_pairs": 50,
+          "unique_identities": 50,
+          "displaced_E0": 50,
+          "per_brand_selected": {
+            "amazon": 1,
+            "bancaribe": 1,
+            "american express": 1,
+            "chase": 1,
+            "meta": 1,
+            "citadel credit union": 1,
+            "dropbox": 1,
+            "google": 1,
+            "instagram": 1,
+            "allegro": 41
+          }
+        },
+        "100": {
+          "selected_pairs": 100,
+          "observed_pairs": 100,
+          "unique_identities": 100,
+          "displaced_E0": 100,
+          "per_brand_selected": {
+            "amazon": 23,
+            "bancaribe": 1,
+            "american express": 5,
+            "chase": 1,
+            "meta": 1,
+            "citadel credit union": 1,
+            "dropbox": 1,
+            "google": 1,
+            "instagram": 1,
+            "allegro": 65
+          }
+        },
+        "250": {
+          "selected_pairs": 250,
+          "observed_pairs": 250,
+          "unique_identities": 250,
+          "displaced_E0": 250,
+          "per_brand_selected": {
+            "amazon": 23,
+            "bancaribe": 2,
+            "american express": 30,
+            "chase": 5,
+            "meta": 1,
+            "citadel credit union": 5,
+            "dropbox": 76,
+            "google": 1,
+            "instagram": 1,
+            "allegro": 65,
+            "apple": 4,
+            "github": 37
+          }
+        }
+      },
+      "independent_per_brand_at_k": {
+        "meta": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "robinhood": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "whatsapp": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "usps": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "naver": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "instagram": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "netflix": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "allegro": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "rakuten": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "salesforce": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "amazon": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "postfinance": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "wepink": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "british telecom": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "citadel credit union": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "stanleypmi": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "apple": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "bancaribe": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "css versicherung": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "paypal": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "google": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "dropbox": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "chase": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "wells fargo": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "american express": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "github": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "ibm": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "samsung": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "zoom": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        },
+        "microsoft": {
+          "8": 8,
+          "25": 25,
+          "50": 50,
+          "100": 100,
+          "250": 250
+        }
+      }
+    }
+  },
+  "observed_identities": 3648,
+  "new_observed_vs_hcd3": 2950,
+  "observed_absent_from_predictive_baseline": 3410,
+  "source_contributions": {
+    "dnsniffer_public_keyword": 3592,
+    "WhoisFreaks": 53,
+    "OTX": 1,
+    "WhoisDS": 5
+  },
+  "useful_discovery_channels": 4,
+  "source_overlap": {
+    "dnsniffer_public_keyword": {
+      "dnsniffer_public_keyword": 3592,
+      "WhoisFreaks": 2,
+      "OTX": 1,
+      "WhoisDS": 0
+    },
+    "WhoisFreaks": {
+      "dnsniffer_public_keyword": 2,
+      "WhoisFreaks": 53,
+      "OTX": 0,
+      "WhoisDS": 0
+    },
+    "OTX": {
+      "dnsniffer_public_keyword": 1,
+      "WhoisFreaks": 0,
+      "OTX": 1,
+      "WhoisDS": 0
+    },
+    "WhoisDS": {
+      "dnsniffer_public_keyword": 0,
+      "WhoisFreaks": 0,
+      "OTX": 0,
+      "WhoisDS": 5
+    }
+  },
+  "per_brand": {
+    "meta": 30,
+    "robinhood": 299,
+    "whatsapp": 17,
+    "usps": 159,
+    "naver": 81,
+    "instagram": 260,
+    "netflix": 127,
+    "allegro": 228,
+    "rakuten": 201,
+    "salesforce": 537,
+    "amazon": 128,
+    "postfinance": 44,
+    "wepink": 79,
+    "british telecom": 0,
+    "citadel credit union": 9,
+    "stanleypmi": 161,
+    "apple": 30,
+    "bancaribe": 2,
+    "css versicherung": 0,
+    "paypal": 165,
+    "google": 35,
+    "dropbox": 158,
+    "chase": 30,
+    "wells fargo": 177,
+    "american express": 174,
+    "github": 298,
+    "ibm": 0,
+    "samsung": 46,
+    "zoom": 20,
+    "microsoft": 153
+  },
+  "per_brand_distribution": {
+    "min": 0,
+    "median": 104.0,
+    "max": 537,
+    "mean": 121.6,
+    "zero_coverage_brands": 3
+  },
+  "equal_request_comparison": {
+    "baseline_100": {
+      "attempts": 27,
+      "parsed": 2532,
+      "matched": 326
+    },
+    "expanded_1000": {
+      "attempts": 27,
+      "parsed": 22710,
+      "matched": 1802
+    },
+    "cursor_expansion": {
+      "attempts": 15,
+      "parsed": 13502,
+      "matched": 1126
+    },
+    "hostname_index": {
+      "attempts": 15,
+      "parsed": 10631,
+      "matched": 686
+    },
+    "reverse_keyword": {
+      "attempts": 3,
+      "parsed": 300,
+      "matched": 9
+    },
+    "targeted_threat": {
+      "attempts": 2,
+      "parsed": 0,
+      "matched": 0
+    },
+    "recent_malware": {
+      "attempts": 1,
+      "parsed": 271,
+      "matched": 0
+    }
+  },
+  "equal_transfer_budget": false,
+  "funnel_brand_candidate_pairs": {
+    "observed_identity": 3648,
+    "brand_resemblance": 21940,
+    "generated_hypothesis": 19594,
+    "registration_evidence": 9,
+    "mail_evidence": 2,
+    "current_infrastructure_evidence": 0,
+    "provider_threat_association": 0,
+    "independent_corroboration": 0,
+    "human_reviewed": 0
+  },
+  "funnel_unique_identities": {
+    "observed_identity": 3648,
+    "brand_resemblance": 21940,
+    "generated_hypothesis": 19594,
+    "registration_evidence": 9,
+    "mail_evidence": 2,
+    "current_infrastructure_evidence": 0,
+    "provider_threat_association": 0,
+    "independent_corroboration": 0,
+    "human_reviewed": 0
+  },
+  "legitimate_association_supported": 0,
+  "legitimate_association_unresolved": 21940,
+  "evidence_supported_investigation_candidates": 9,
+  "investigation_candidate_definition": "Observed identity with registration, current provider infrastructure, passive mail evidence or provider-reported threat association; not confirmed malicious",
+  "mail_state_evidence_rows_and_missing_candidates": {
+    "EVIDENCE_UNAVAILABLE": 21928,
+    "EVIDENCE_EXPIRED": 14,
+    "MX_PRESENT": 1,
+    "NO_EXPLICIT_MX_OBSERVED": 1
+  },
+  "generation_comparison": {
+    "production": {
+      "hypotheses": 8782,
+      "overlap_with_observed": 238
+    },
+    "hcd3_assisted": {
+      "hypotheses": 10480,
+      "overlap_with_observed": 629
+    },
+    "hcd4_assisted": {
+      "hypotheses": 19594,
+      "overlap_with_observed": 1302
+    }
+  },
+  "generation_interpretation": "in-corpus coverage only, not held-out generalization or registered-domain discovery",
+  "one_hop_relationships": {
+    "records": 27,
+    "nonseed_parsed_identities": 1,
+    "brand_matched_identities": 1,
+    "inference": "provider-returned passive DNS association only; no ownership or coordination inference",
+    "used_as_independent_threat_confirmation": false
+  },
+  "hcd2_identity_comparison": "NOT COMPUTABLE",
+  "independent_threat_corroboration": 0,
+  "human_reviewed": 0,
+  "phishing_recall_precision": "NOT COMPUTABLE",
+  "seconds": 69.81,
+  "financial_expenditure": 0,
+  "active_website_inspections": 0,
+  "smtp_probes_or_emails": 0,
+  "final_test_access": false,
+  "final_test_predictions": 0,
+  "external_ai_requests": 0,
+  "shared_neon_accessed": false,
+  "production_discovery_activated": false,
+  "production_scoring_changed": false,
+  "continuous_collection_started": false,
+  "deployment": false,
+  "review": {
+    "hcd3_preserved": 150,
+    "supplemental_items": 111,
+    "human_decisions": 0
+  }
+}

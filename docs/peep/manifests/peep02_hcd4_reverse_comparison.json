@@ -1,0 +1,14 @@
+[
+  {
+    "strategy": "verified_alias_plus_workflow",
+    "term": "paypal-login",
+    "records": 100,
+    "matched": 18
+  },
+  {
+    "strategy": "verified_alias_plus_workflow",
+    "term": "usps-tracking",
+    "records": 100,
+    "matched": 26
+  }
+]

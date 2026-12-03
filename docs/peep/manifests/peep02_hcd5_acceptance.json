@@ -1,0 +1,161 @@
+{
+  "checkpoint": "PEEP-02-HCD5",
+  "overall_effectiveness_acceptance": "PARTIAL",
+  "browser_acceptance": "PASS",
+  "browser": "real Firefox; disposable local PostgreSQL; HCD5 verification panels",
+  "brands": [
+    {
+      "brand": "paypal",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "HCD5 verification panel",
+        "investigation-ready and priority reasons",
+        "maliciousness UNKNOWN",
+        "provenance",
+        "selective evidence",
+        "no site navigation"
+      ],
+      "screenshot_sha256": "adef7c0e81dcc815534bf82f19594252abad169fb0845bb5e5f45ddca6f1190f"
+    },
+    {
+      "brand": "usps",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "HCD5 verification panel",
+        "investigation-ready and priority reasons",
+        "maliciousness UNKNOWN",
+        "provenance",
+        "selective evidence",
+        "no site navigation"
+      ],
+      "screenshot_sha256": "b3ea528a0774407ef72a58ba1ad0229b6bcab83771438b2b55c3aabe596f5be5"
+    },
+    {
+      "brand": "netflix",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "HCD5 verification panel",
+        "investigation-ready and priority reasons",
+        "maliciousness UNKNOWN",
+        "provenance",
+        "selective evidence",
+        "no site navigation"
+      ],
+      "screenshot_sha256": "132bf1080aea5399819658f7ea4448eca76c2be1e907d84cb96dceeee00a5954"
+    },
+    {
+      "brand": "amazon",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "HCD5 verification panel",
+        "investigation-ready and priority reasons",
+        "maliciousness UNKNOWN",
+        "provenance",
+        "selective evidence",
+        "no site navigation"
+      ],
+      "screenshot_sha256": "84662337fb243dbc0e82171ba4533f2ac0097bc116b1826ff63d6c62f107921b"
+    },
+    {
+      "brand": "microsoft",
+      "mode": "REPLAY",
+      "passed": [
+        "authenticated run",
+        "all source toggles",
+        "observed/predictive separation",
+        "source contributions",
+        "quota display",
+        "HCD5 verification panel",
+        "investigation-ready and priority reasons",
+        "maliciousness UNKNOWN",
+        "provenance",
+        "selective evidence",
+        "no site navigation"
+      ],
+      "screenshot_sha256": "50fd57ff57ace5712059660614c1d130efdb87ea362ebffe72a713adc844dfa0"
+    }
+  ],
+  "implementation_file_hashes": {
+    "core/experimental/discovery.py": "7586326c529cd8f6191403dac4def16c9af5c6c33dfd3bacc2ce6cda46792c61",
+    "experiments/hcd/product.py": "04c4c0194e2dd334234d053d1cb6585cff32c22aa953c87e5279c7f9eeac2c9c",
+    "experiments/hcd/verification.py": "7b30cb573694c45346bb4c272098096ee2a9fd154e72abfd87e194171c360b93",
+    "experiments/hcd/mail.py": "54b2e10ed1ce890095b6460ca7fde98e3685bb6c6eba7bdf34af3d70818bf904",
+    "experiments/hcd/retention.py": "a0b98a47d669daaf08a5e04b2b95bbd347210c95a540dc8250619c1913bc5539",
+    "frontend/src/app/pages/ExperimentalDiscoveryPage.tsx": "fcaf4394748a1f00b5a330fcb94f16438c19de76a76f0ea58ec48f8c18877903"
+  },
+  "quota_reset_or_bypass": true,
+  "quota_reset_receipt": {
+    "utility": "hcd5_local_quota_reset (TEST-ONLY)",
+    "authorized_by": "owner (local acceptance-testing rate-limit reset)",
+    "verified_disposable": true,
+    "db_host": "127.0.0.1",
+    "db_port": 55439,
+    "container": "proteus-hcd3-local",
+    "limiter_code_changed": false,
+    "limiter_config_changed": false,
+    "production_impact": false,
+    "shared_neon_access": false,
+    "external_provider_quotas_touched": false,
+    "scopes_reset": [
+      "user",
+      "ip",
+      "operation"
+    ],
+    "active_counters_before": [],
+    "active_counters_deleted": 0,
+    "active_counters_remaining": [],
+    "recorded_utc": "2026-12-03T08:03:33.394842+00:00"
+  },
+  "fixture_injection": false,
+  "dns_source": "Quad9 (9.9.9.9) UDP/53; DoH/443 egress-blocked (documented substitution)",
+  "rdap_status": "NOT EXECUTED \u2014 registry terms forbid high-volume automated access",
+  "registration_source": "provider WHOIS (WhoisJSON/WhoisFreaks), NOT authoritative RDAP",
+  "human_decisions": 0,
+  "independent_threat_corroboration": 0,
+  "investigation_ready": 32,
+  "retention": {
+    "inventoried_artifacts": 40,
+    "expired_files_deleted": 0,
+    "cohort_and_blinded_review_preserved": true
+  },
+  "provider_request_ceilings": "PASS",
+  "verified_whoisfreaks_balance_reserve": "PASS",
+  "whoisfreaks_actual_balance": "449/500 (unchanged; servedRequest 51)",
+  "financial_usd": 0,
+  "resource_usage": {
+    "dns_attempts": 3599,
+    "provider_attempts": 290,
+    "provider_bytes": 382704,
+    "external_stored_bytes": 12554296
+  },
+  "production_activation_or_scoring_change": false,
+  "shared_neon_access": false,
+  "deployment": false,
+  "continuous_collection": false,
+  "external_ai_requests": 0,
+  "active_target_inspections": 0,
+  "smtp_or_email": 0,
+  "final_test_access": false,
+  "gates_G3B_G3C_G4": "UNCHANGED",
+  "delivery": "Exact-SHA CI recorded in final owner delivery receipt"
+}

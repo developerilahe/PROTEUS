@@ -1,0 +1,302 @@
+{
+  "checkpoint": "PEEP-03",
+  "baseline_sha": "7452be7bbe174ffe1e169b3bc368bfa841c7b428",
+  "policy": "Read only permitted existing artifacts; sealed records are stat-only.",
+  "resources": {
+    "train001": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-train-001.parquet",
+      "exists": true,
+      "size_bytes": 322018201,
+      "mtime_utc": "2026-12-01T09:40:46.492615+00:00",
+      "sha256_computed": "260cb9c93299f6b244d48321fe115523159770f4e73446b382473628c6e81d74",
+      "sha256_expected": "260cb9c93299f6b244d48321fe115523159770f4e73446b382473628c6e81d74",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false,
+      "rows": 5780,
+      "schema": [
+        [
+          "sha256",
+          "large_string"
+        ],
+        [
+          "url",
+          "large_string"
+        ],
+        [
+          "label",
+          "large_string"
+        ],
+        [
+          "target",
+          "large_string"
+        ],
+        [
+          "date",
+          "date32[day]"
+        ],
+        [
+          "lang",
+          "large_string"
+        ],
+        [
+          "lang_score",
+          "float"
+        ],
+        [
+          "html",
+          "large_string"
+        ]
+      ],
+      "label_counts": {
+        "phish": 2596,
+        "benign": 3184
+      },
+      "unique_urls": 5780,
+      "unique_hosts": 4688,
+      "html_embedded": true
+    },
+    "test000": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-test-000.parquet",
+      "exists": true,
+      "size_bytes": 55340975,
+      "mtime_utc": "2026-12-01T05:56:26.700061+00:00",
+      "sha256_computed": "9ae7908b64cc75669e4be4cbd0fec884ac2b3f4984211eacfbf013a2ada12851",
+      "sha256_expected": "9ae7908b64cc75669e4be4cbd0fec884ac2b3f4984211eacfbf013a2ada12851",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false,
+      "rows": 1000,
+      "schema": [
+        [
+          "sha256",
+          "large_string"
+        ],
+        [
+          "url",
+          "large_string"
+        ],
+        [
+          "label",
+          "large_string"
+        ],
+        [
+          "target",
+          "large_string"
+        ],
+        [
+          "date",
+          "date32[day]"
+        ],
+        [
+          "lang",
+          "large_string"
+        ],
+        [
+          "lang_score",
+          "float"
+        ],
+        [
+          "html",
+          "large_string"
+        ]
+      ],
+      "label_counts": {
+        "benign": 547,
+        "phish": 453
+      },
+      "unique_urls": 1000,
+      "unique_hosts": 924,
+      "html_embedded": true
+    },
+    "meta": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-meta.csv",
+      "exists": true,
+      "size_bytes": 90155,
+      "mtime_utc": "2026-12-01T05:57:01.946472+00:00",
+      "sha256_computed": "9f39da27054a910c15168032756d5869da1fd36db012e192f5b0a3ae9f842021",
+      "sha256_expected": "9f39da27054a910c15168032756d5869da1fd36db012e192f5b0a3ae9f842021",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    },
+    "train_meta": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-train-meta.csv",
+      "exists": true,
+      "size_bytes": 84612,
+      "mtime_utc": "2026-12-01T09:15:32.794159+00:00",
+      "sha256_computed": "4f798e98a83d874a8acda115d7337619aff595ac3760ed26ad564ee5b22836f1",
+      "sha256_expected": "4f798e98a83d874a8acda115d7337619aff595ac3760ed26ad564ee5b22836f1",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    },
+    "phishingeval": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\phishingeval-expand277_new.zip",
+      "exists": true,
+      "size_bytes": 219297084,
+      "mtime_utc": "2026-12-01T09:53:08.763182+00:00",
+      "sha256_computed": "e475989cd916ea64510c530762b7717bf404654f2764632e8285611ff0f91495",
+      "sha256_expected": "e475989cd916ea64510c530762b7717bf404654f2764632e8285611ff0f91495",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    },
+    "cgo3_dev": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cgo3-research\\partitions\\development.json",
+      "exists": true,
+      "size_bytes": 4161740,
+      "mtime_utc": "2026-12-01T16:31:14.712211+00:00",
+      "sha256_computed": "237e86537ccbc539b4cecc63dc20164d7bf0fdc1f1140ddb0d6ce58dbeeb1d65",
+      "sha256_expected": "237e86537ccbc539b4cecc63dc20164d7bf0fdc1f1140ddb0d6ce58dbeeb1d65",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    },
+    "cgo3_val": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cgo3-research\\partitions\\validation.json",
+      "exists": true,
+      "size_bytes": 628279,
+      "mtime_utc": "2026-12-01T16:31:14.721224+00:00",
+      "sha256_computed": "635bc49a23506a95c17ec37090e894b01fbde9cb75eb5532457b9ffe757a5e94",
+      "sha256_expected": "635bc49a23506a95c17ec37090e894b01fbde9cb75eb5532457b9ffe757a5e94",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    },
+    "hcd5_cohort": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\hcd5-research\\cohort.json",
+      "exists": true,
+      "size_bytes": 720054,
+      "mtime_utc": "2026-12-02T17:42:40.965071+00:00",
+      "sha256_computed": "b24d7d1b5f672a1345b7b4913e9f038a9a48dbf970d03350e684923adc8a5809",
+      "sha256_expected": "b24d7d1b5f672a1345b7b4913e9f038a9a48dbf970d03350e684923adc8a5809",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    },
+    "hcd5_verify": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\hcd5-research\\verification-evidence.json",
+      "exists": true,
+      "size_bytes": 837950,
+      "mtime_utc": "2026-12-03T06:22:11.805132+00:00",
+      "sha256_computed": "8eb4cd6fff1f3f1c596d67216e67301dbd3b3c77cfd9288835db8182cd4d13aa",
+      "sha256_expected": "8eb4cd6fff1f3f1c596d67216e67301dbd3b3c77cfd9288835db8182cd4d13aa",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    },
+    "review": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\hcd5-research\\review-blinded.json",
+      "exists": true,
+      "size_bytes": 61999,
+      "mtime_utc": "2026-12-02T17:42:40.969077+00:00",
+      "sha256_computed": "9fa4e3ff858db043da6fbb5dd59cb16e0a0b5a68a10b237334c63d17f3a80ea0",
+      "sha256_expected": "9fa4e3ff858db043da6fbb5dd59cb16e0a0b5a68a10b237334c63d17f3a80ea0",
+      "hash_match": true,
+      "opened": true,
+      "committed_to_git": false
+    }
+  },
+  "sealed_records": {
+    "final_test_001": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-test-001.parquet",
+      "exists": true,
+      "size_bytes": 349640343,
+      "mtime_utc": "2026-12-01T09:48:24.006230+00:00",
+      "documented_sha256": "bb122ccb309436b92e7edf11792d53efdbde46c4b5d2ad7d39a7d48b50d2b00f",
+      "opened": false,
+      "content_access": "STAT_ONLY",
+      "documented_rows": 5236
+    },
+    "final_test_002": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die16b2-phreshphish-test-002.parquet",
+      "exists": true,
+      "size_bytes": 309443239,
+      "mtime_utc": "2026-12-01T09:49:25.145896+00:00",
+      "documented_sha256": "da3e9b1fb7e537ea951bb6e9ac68ae5a0c48e6590714f2b90ecf5dd96276d894",
+      "opened": false,
+      "content_access": "STAT_ONLY",
+      "documented_rows": 5759
+    },
+    "cgo3_acceptance": {
+      "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cgo3-research\\partitions\\acceptance.json",
+      "exists": true,
+      "size_bytes": 693912,
+      "mtime_utc": "2026-12-01T16:31:14.728245+00:00",
+      "documented_sha256": "5a0443b59cc6dd78891b091410abd0d8612dd2eeb9da6eaefcd02f25d538ae39",
+      "opened": false,
+      "content_access": "STAT_ONLY",
+      "documented_rows": 1121
+    }
+  },
+  "cgo3_partitions": {
+    "development": {
+      "rows": 6591,
+      "labels": {
+        "phish": 3578,
+        "benign": 3013
+      }
+    },
+    "validation": {
+      "rows": 1019,
+      "labels": {
+        "benign": 978,
+        "phish": 41
+      }
+    },
+    "membership_recoverable": true,
+    "acceptance_sealed": true
+  },
+  "peep01_partition": {
+    "source": "docs/peep/manifests/peep01_partitions.json",
+    "membership_committed": false,
+    "regenerable_without_sealed_files": false,
+    "replacement": "peep03-internal-v1 (group-aware by registrable domain, seed 42, 80/20 development/validation from train-001 only)",
+    "final_test_non_overlap_independently_reverified": false
+  },
+  "leakage_audit": {
+    "train_diagnostic_host_overlap": 83,
+    "train_hosts": 4688,
+    "diagnostic_hosts": 924,
+    "final_test_overlap": "NOT_REVERIFIABLE_WITHOUT_OPENING_SEALED_FILES",
+    "brand_level_overlap_between_datasets": "yes (documented; no target label used as detector input)",
+    "duplicate_visual_assets": "audited in evaluation (byte-hash groups)",
+    "dataset_paths_ordering_metadata_used_as_features": false
+  },
+  "visual_assets": {
+    "archive_entries": 4347,
+    "brand_directories": 277,
+    "extension_counts": {
+      "png": 3115,
+      "txt": 333,
+      "csv": 277,
+      "jpg": 37,
+      "jpeg": 304,
+      "webp": 1,
+      "com s/": 1,
+      "a/": 6,
+      "gif": 2,
+      "v/": 3,
+      "de/": 1,
+      " bank/": 1
+    },
+    "benign_class_present": false,
+    "per_image_url_manifest": false,
+    "brand_label_source": "publisher directory name (diagnostic, not verified phishing)"
+  },
+  "hcd5": {
+    "cohort_candidates": 600,
+    "verification_results": 600,
+    "review_items": 261,
+    "independent_phishing_labels": false
+  },
+  "usable_populations": {
+    "phreshphish_train001": 5780,
+    "phreshphish_diagnostic": 1000,
+    "cgo3_development": 6591,
+    "cgo3_validation": 1019,
+    "phishingeval_screenshots": 3456,
+    "hcd5_technical": 600
+  }
+}

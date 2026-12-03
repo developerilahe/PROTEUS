@@ -1,0 +1,305 @@
+{
+  "checkpoint": "PEEP-02-HCD5",
+  "cohort": 600,
+  "dns_queries": 3599,
+  "dns_states": {
+    "POSITIVE": 1187,
+    "NODATA": 1635,
+    "NXDOMAIN": 531,
+    "SERVFAIL": 236,
+    "INVALID_RESPONSE": 10
+  },
+  "strategies": {
+    "V0": {
+      "dns_evaluated": 0,
+      "fresh_dns": 0,
+      "address_resolution": 0,
+      "registration_evidence": 4,
+      "mail_evaluated": 0,
+      "explicit_mx": 0,
+      "null_mx": 0,
+      "no_explicit_mx": 0,
+      "spf_evaluated": 0,
+      "dmarc_evaluated": 0,
+      "threat_associations": 0,
+      "independent_corroboration": 0,
+      "investigation_ready": 0
+    },
+    "V1": {
+      "dns_evaluated": 558,
+      "fresh_dns": 355,
+      "address_resolution": 176,
+      "registration_evidence": 4,
+      "mail_evaluated": 547,
+      "explicit_mx": 65,
+      "null_mx": 19,
+      "no_explicit_mx": 202,
+      "spf_evaluated": 292,
+      "dmarc_evaluated": 322,
+      "threat_associations": 0,
+      "independent_corroboration": 0,
+      "investigation_ready": 2
+    },
+    "V2": {
+      "dns_evaluated": 558,
+      "fresh_dns": 355,
+      "address_resolution": 176,
+      "registration_evidence": 124,
+      "mail_evaluated": 547,
+      "explicit_mx": 65,
+      "null_mx": 19,
+      "no_explicit_mx": 202,
+      "spf_evaluated": 292,
+      "dmarc_evaluated": 322,
+      "threat_associations": 0,
+      "independent_corroboration": 0,
+      "investigation_ready": 32
+    },
+    "V3": {
+      "dns_evaluated": 558,
+      "fresh_dns": 355,
+      "address_resolution": 176,
+      "registration_evidence": 124,
+      "mail_evaluated": 547,
+      "explicit_mx": 65,
+      "null_mx": 19,
+      "no_explicit_mx": 202,
+      "spf_evaluated": 292,
+      "dmarc_evaluated": 322,
+      "threat_associations": 0,
+      "independent_corroboration": 0,
+      "investigation_ready": 32
+    },
+    "V4": {
+      "dns_evaluated": 558,
+      "fresh_dns": 355,
+      "address_resolution": 176,
+      "registration_evidence": 124,
+      "mail_evaluated": 547,
+      "explicit_mx": 65,
+      "null_mx": 19,
+      "no_explicit_mx": 202,
+      "spf_evaluated": 292,
+      "dmarc_evaluated": 322,
+      "threat_associations": 0,
+      "independent_corroboration": 0,
+      "investigation_ready": 32
+    },
+    "V5": {
+      "dns_evaluated": 558,
+      "fresh_dns": 355,
+      "address_resolution": 176,
+      "registration_evidence": 124,
+      "mail_evaluated": 547,
+      "explicit_mx": 65,
+      "null_mx": 19,
+      "no_explicit_mx": 202,
+      "spf_evaluated": 292,
+      "dmarc_evaluated": 322,
+      "threat_associations": 0,
+      "independent_corroboration": 0,
+      "investigation_ready": 32
+    },
+    "V6": {
+      "dns_evaluated": 558,
+      "fresh_dns": 355,
+      "address_resolution": 176,
+      "registration_evidence": 124,
+      "mail_evaluated": 547,
+      "explicit_mx": 65,
+      "null_mx": 19,
+      "no_explicit_mx": 202,
+      "spf_evaluated": 292,
+      "dmarc_evaluated": 322,
+      "threat_associations": 0,
+      "independent_corroboration": 0,
+      "investigation_ready": 32
+    }
+  },
+  "ranking_displacement_vs_V0": {
+    "8": 7,
+    "25": 22,
+    "50": 36,
+    "100": 73,
+    "250": 120
+  },
+  "per_brand": {
+    "salesforce": {
+      "cohort": 38,
+      "fresh_dns": 37,
+      "registration": 38,
+      "ready": 5
+    },
+    "stanleypmi": {
+      "cohort": 23,
+      "fresh_dns": 14,
+      "registration": 2,
+      "ready": 0
+    },
+    "netflix": {
+      "cohort": 23,
+      "fresh_dns": 3,
+      "registration": 3,
+      "ready": 0
+    },
+    "allegro": {
+      "cohort": 25,
+      "fresh_dns": 14,
+      "registration": 6,
+      "ready": 3
+    },
+    "wells fargo": {
+      "cohort": 26,
+      "fresh_dns": 23,
+      "registration": 7,
+      "ready": 3
+    },
+    "robinhood": {
+      "cohort": 30,
+      "fresh_dns": 14,
+      "registration": 9,
+      "ready": 2
+    },
+    "dropbox": {
+      "cohort": 21,
+      "fresh_dns": 3,
+      "registration": 2,
+      "ready": 0
+    },
+    "rakuten": {
+      "cohort": 31,
+      "fresh_dns": 28,
+      "registration": 10,
+      "ready": 1
+    },
+    "amazon": {
+      "cohort": 25,
+      "fresh_dns": 20,
+      "registration": 4,
+      "ready": 2
+    },
+    "meta": {
+      "cohort": 21,
+      "fresh_dns": 11,
+      "registration": 2,
+      "ready": 0
+    },
+    "naver": {
+      "cohort": 22,
+      "fresh_dns": 13,
+      "registration": 3,
+      "ready": 1
+    },
+    "microsoft": {
+      "cohort": 25,
+      "fresh_dns": 22,
+      "registration": 5,
+      "ready": 2
+    },
+    "instagram": {
+      "cohort": 25,
+      "fresh_dns": 20,
+      "registration": 6,
+      "ready": 2
+    },
+    "github": {
+      "cohort": 25,
+      "fresh_dns": 7,
+      "registration": 4,
+      "ready": 0
+    },
+    "american express": {
+      "cohort": 24,
+      "fresh_dns": 22,
+      "registration": 4,
+      "ready": 1
+    },
+    "wepink": {
+      "cohort": 21,
+      "fresh_dns": 1,
+      "registration": 2,
+      "ready": 0
+    },
+    "usps": {
+      "cohort": 24,
+      "fresh_dns": 9,
+      "registration": 3,
+      "ready": 2
+    },
+    "paypal": {
+      "cohort": 24,
+      "fresh_dns": 20,
+      "registration": 3,
+      "ready": 2
+    },
+    "postfinance": {
+      "cohort": 21,
+      "fresh_dns": 12,
+      "registration": 1,
+      "ready": 0
+    },
+    "citadel credit union": {
+      "cohort": 9,
+      "fresh_dns": 7,
+      "registration": 4,
+      "ready": 3
+    },
+    "apple": {
+      "cohort": 20,
+      "fresh_dns": 12,
+      "registration": 1,
+      "ready": 1
+    },
+    "bancaribe": {
+      "cohort": 2,
+      "fresh_dns": 1,
+      "registration": 2,
+      "ready": 1
+    },
+    "chase": {
+      "cohort": 20,
+      "fresh_dns": 13,
+      "registration": 2,
+      "ready": 1
+    },
+    "google": {
+      "cohort": 20,
+      "fresh_dns": 5,
+      "registration": 1,
+      "ready": 0
+    },
+    "samsung": {
+      "cohort": 19,
+      "fresh_dns": 8,
+      "registration": 0,
+      "ready": 0
+    },
+    "whatsapp": {
+      "cohort": 17,
+      "fresh_dns": 6,
+      "registration": 0,
+      "ready": 0
+    },
+    "zoom": {
+      "cohort": 19,
+      "fresh_dns": 10,
+      "registration": 0,
+      "ready": 0
+    }
+  },
+  "registration_source": "provider WHOIS (WhoisJSON/WhoisFreaks); NOT authoritative RDAP",
+  "rdap_status": "NOT EXECUTED \u2014 registry terms forbid high-volume automated access",
+  "independent_threat_corroboration": 0,
+  "human_reviewed": 0,
+  "financial_usd": 0,
+  "active_website_inspections": 0,
+  "smtp_or_email": 0,
+  "port_scans": 0,
+  "external_ai_requests": 0,
+  "final_test_access": false,
+  "shared_neon_accessed": false,
+  "production_scoring_changed": false,
+  "production_discovery_activated": false,
+  "continuous_collection": false,
+  "seconds": 0.09
+}

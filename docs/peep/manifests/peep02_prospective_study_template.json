@@ -1,0 +1,69 @@
+{
+  "study_id": "peep02_prospective_v1",
+  "version": "1.0",
+  "created_at": "2026-12-01T00:00:00Z",
+  "status": "draft",
+  "brands": [],
+  "brand_count_target": "30-50",
+  "observation_period_days": 30,
+  "outcome_followup_days": 30,
+  "investigation_budgets": [8, 25, 50, 100, 250],
+  "observation_sources": [
+    {
+      "name": "WhoisDS NRD",
+      "url": "https://www.whoisds.com/newly-registered-domains",
+      "cost": "$0",
+      "frequency": "daily",
+      "estimated_daily_records": 70000,
+      "cumulative_30day_records": 2100000,
+      "retention": "3 days historical (free tier)",
+      "permissions": "Free reuse including commercial"
+    }
+  ],
+  "outcome_sources": [
+    {
+      "name": "PhishTank",
+      "url": "https://phishtank.org/",
+      "cost": "$0",
+      "authentication": "API key required (free)",
+      "permissions": "Research use with attribution",
+      "status": "requires owner approval"
+    },
+    {
+      "name": "OpenPhish",
+      "url": "https://openphish.com/",
+      "cost": "$0",
+      "authentication": "None for community feed",
+      "permissions": "Research use",
+      "status": "requires owner approval"
+    }
+  ],
+  "budget": {
+    "max_new_transfers_gb": 2.0,
+    "max_extracted_data_gb": 8.0,
+    "max_acquisition_requests": 300,
+    "max_metadata_records": 100000,
+    "financial_expenditure": "$0"
+  },
+  "budget_note": "100,000-record limit is insufficient for 70,000 daily records over 30 days. Proposed new ceiling: 2,500,000 records for prospective study.",
+  "lifecycle": [
+    "initialized",
+    "brands_frozen",
+    "config_frozen",
+    "obs_imported",
+    "predictions_generated",
+    "predictions_sealed",
+    "outcomes_imported",
+    "evaluated"
+  ],
+  "retention_requirement": "Predictions must be sealed and stored for at least 30 days + outcome follow-up. WhoisDS free tier provides 3 days historical. Alternative: local storage of candidate identities and metadata.",
+  "constraints": [
+    "No shared Neon access",
+    "No live AI requests",
+    "No active website inspections",
+    "No production scoring changes",
+    "No production discovery activation",
+    "No deployment",
+    "Continuous external collection requires separate owner approval"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "checkpoint": "PEEP-02-HCD3",
+  "status": "PARTIAL",
+  "evidence": "peep02_hcd3_acquisition_ledger.json",
+  "historical_failure_root_causes": "UNKNOWN; current successful calls do not establish causes of past 403/429 responses",
+  "providers": {
+    "DNSniffer": {"state": "RECOVERED", "diagnostic_attempts": 1, "discovery": "54 successful public queries; 5103 distinct parsed identities"},
+    "WhoisFreaks": {"state": "RECOVERED", "usage_reads": 2, "reverse_records": 100, "matched_identities": 4, "initial_available_credits": 489, "final_available_credits": 482, "checkpoint_credit_delta": 7, "reverse_cost_per_page": 5, "ordinary_whois_cost": 1, "documentation": "https://whoisfreaks.com/documentation/credit-usage"},
+    "WhoisJSON": {"state": "RECOVERED", "diagnostic_attempts": 1, "corrected_base": "https://whoisjson.com/api/v1", "initial_reported_remaining": 960},
+    "OTX": {"state": "PARTIAL", "search_attempts": 2, "search_state": "NETWORK_TIMEOUT", "search_cause": "UNKNOWN", "alternate": "subscribed pulses", "parsed_records": 24, "matched_identities": 0},
+    "Pulsedive": {"state": "RECOVERED_ZERO_DISCOVERY_YIELD", "diagnostic_attempts": 1, "parsed_records": 10, "matched_identities": 0, "indicator_attempts": 3, "indicator_successes": 1, "indicator_404": 2, "initial_remaining_day": 49, "initial_remaining_month": 499, "documentation": "https://pulsedive.com/api/"},
+    "abuse.ch": {"state": "AVAILABLE_ZERO_DISCOVERY_YIELD", "parsed_domain_url_records": 310, "matched_identities": 0},
+    "IPinfo": {"state": "ENRICHMENT_AVAILABLE", "attempts": 2, "successes": 2, "input": "IPs returned in WhoisJSON existing-data responses"},
+    "AbuseIPDB": {"state": "ENRICHMENT_AVAILABLE", "attempts": 2, "successes": 2, "input": "IPs returned in WhoisJSON existing-data responses"},
+    "WhoisDS": {"state": "NOT_REACQUIRED", "downloads": 0, "reason": "No verified current snapshot; H3 remains unavailable"}
+  },
+  "diagnostic_policy": "No further OTX search retries; cached failures are not automatically retried",
+  "interpretation": "HTTP success is not useful discovery coverage; no independent maliciousness established"
+}

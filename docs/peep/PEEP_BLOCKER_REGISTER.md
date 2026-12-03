@@ -1,0 +1,98 @@
+# PEEP Blocker Register
+
+## PEEP-03 — current authoritative blockers
+
+- Reserved final-test membership is unrecoverable without opening sealed files;
+  the documented replacement internal research split (`cgo2-internal-v1`) is
+  used where an original split is unrecoverable, with its limitations disclosed.
+- PhishingEval has brand-directory labels but no benign class and no per-image
+  URL join; legitimate reference gallery must be independently configured.
+- 91 duplicate-image groups exist in the visual archive; group-aware dedup required.
+- No independently labelled dynamic/runtime or DNS/RDAP/TLS evidence for the
+  historical phishing samples; no present-day HCD5 infrastructure evidence may
+  be attached to them.
+- Legacy authoritative policy may lack an explicit binary phishing decision;
+  classification metrics are NOT COMPUTABLE for that policy unless a separately
+  frozen experimental mapping is defined.
+- Zero human-reviewed ground truth; 261 blinded items remain unadjudicated.
+
+## PEEP-02-HCD4 — current authoritative blockers
+
+- Exact HCD2 identity comparison: NOT COMPUTABLE; only probe records survive.
+- Independent corroboration and human adjudication remain zero.
+- Three frozen-profile brands have zero coverage; ambiguity rules preserved.
+- OTX search timeout and Pulsedive 429 restrict threat-feed yield.
+- Most sampled passive DNS observations are stale; no current-infrastructure claim.
+- Not all providers expose finite balance evidence; universal half-balance
+  preservation cannot be certified from request ceilings alone.
+- Browser/delivery status: see `manifests/peep02_hcd4_acceptance.json`.
+- HCD3 physical purge and fresh NRD-input gaps are closed by HCD4 implementation
+  and controlled-clock verification. No promotion; stop at HCD4.
+
+## PEEP-02-HCD3 — authoritative open blockers
+
+- HCD2 and HCD3 are PARTIAL; no production promotion.
+- Exact `cbff938b` HCD2 candidate identity snapshot is unavailable locally;
+  aggregate results cannot prove new identity counts.
+- Final-code browser coverage of 5–10 brands is outstanding. Earlier real Firefox
+  execution covered PayPal and IBM and 13 workflow checks.
+- OTX search timed out twice; alternate subscribed retrieval works but contributes
+  no brand matches. No further search retries were attempted.
+- WhoisDS has no verified current input. Historical 403/429 root causes remain unknown.
+- Human adjudication remains zero; research effectiveness and G3-B/G3-C/G4 unproven.
+- Expired local data is excluded from display; physical retention purge remains open.
+
+All eight credentials are now present. Historical absent-key statements below
+describe earlier checkpoints, not current availability. See
+[HCD3 closure report](reports/PEEP_02_HCD3_FINAL_CLOSURE_REPORT.md).
+
+## PEEP-02-HCD current interpretation
+
+The historical table below is retained. DNSniffer public retrieval and retained
+WhoisDS NRD are now qualified and exercised. Remaining blockers:
+
+- All eight provider API keys are absent from every inspected scope; WhoisFreaks,
+  WhoisJSON, OTX, Pulsedive, abuse.ch, IPinfo and AbuseIPDB live operations are
+  UNAVAILABLE. Injection with verified entitlement is required.
+- WhoisFreaks reverse-WHOIS credit cost and remaining balance are not verifiable
+  without a key; half-balance reservation remains unexercised.
+- Threat-indicator strategies H2/H4 are unavailable; no recall/precision is
+  claimable against temporally incompatible historical labels.
+- Demo readiness does not satisfy G3-B, G3-C or G4.
+
+See [implementation report](reports/PEEP_02_HCD_IMPLEMENTATION_REPORT.md).
+
+## CGO3 current interpretation
+
+The historical table below is retained. Source acquisition is no longer absent:
+two CC-BY sources and 30 official-source profiles are available. However:
+
+- Representative independently adjudicated domain-name-abuse coverage is still
+  insufficient; website phishing labels are not malicious-registration proof.
+- Only 39 profiled development pairs are in frozen naming scope; validation has
+  15 profiled pairs from one brand and connected-component uncertainty is weak.
+- No generalizable naming pattern meets the three-brand support threshold.
+- Final-test overlap is not independently reverified; campaign provenance is unknown.
+- G3-B owner/source authorization, G3-C independent incremental equal-budget
+  effectiveness and G4 safeguarded authorized integration remain unpassed.
+- Four local artifact-integrity failures were line-ending drift, corrected without
+  changing expected hashes; Backend test-package collection was corrected separately.
+
+See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md) and acquisition ledger.
+
+## Unresolved blockers
+
+| ID | Severity | Capability | Evidence | Prevents | Required | Checkpoint |
+|---|---|---|---|---|---|---|
+| BLK-G3B | HIGH | Source rights | Roadmap/gap register | Commercial acceptance | Independent source-rights verification | PEEP-02 |
+| BLK-G3C | HIGH | Independent discovery | 0 independent labels | Commercial acceptance | Independently labelled dataset | PEEP-02 |
+| BLK-G4 | HIGH | Production discovery | G4 NOT PASSED | Commercial acceptance | Production acceptance protocol | PEEP-06 |
+| BLK-QUALITY | HIGH | AI quality/effectiveness | Controlled fixtures only | Commercial acceptance | Separately authorized empirical evaluation | PEEP-05 |
+| BLK-DATA | MEDIUM | Benchmark datasets | No qualifying dataset acquired | PEEP-02/03 | Owner authorization for dataset acquisition | PEEP-01 |
+| BLK-LABELS | MEDIUM | Independent labels | 0 human-reviewed annotations | PEEP-02/03 | Blinded annotation effort | PEEP-01/02 |
+| BLK-MISP | LOW | MISP compatibility | Local structural schema only | Neither (limited claim) | Controlled MISP consumer validation | Future |
+| BLK-CI-NOISE | LOW | Windows CI cleanliness | CPython/Windows GC artifact | Neither | Optional narrow test-only cleanup | Future |
+| BLK-DEVOPS | LOW | Worker deployment | Explicit CLI invocation only | Commercial operational acceptance | Separate deployment authorization | PEEP-06 |
+| BLK-HISTORICAL | MEDIUM | Historical evidence | No DNS/TLS/registration available for PhreshPhish | PEEP-03 | Acquire historical intelligence | PEEP-01/03 |
+
+No engineering-acceptance blockers remain. All blockers are commercial-readiness or data-availability.

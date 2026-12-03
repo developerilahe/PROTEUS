@@ -1,0 +1,404 @@
+{
+  "schema": "hcd2-acquisition-v1",
+  "dnsniffer_live": {
+    "report": {
+      "mode": "LIVE",
+      "provider": "dnsniffer_public_keyword",
+      "brands": 27,
+      "per_brand_rows": {
+        "meta": 100,
+        "robinhood": 100,
+        "whatsapp": 100,
+        "usps": 100,
+        "naver": 100,
+        "instagram": 100,
+        "netflix": 99,
+        "allegro": 100,
+        "rakuten": 100,
+        "salesforce": 100,
+        "amazon": 100,
+        "postfinance": 100,
+        "wepink": 100,
+        "citadel credit union": 10,
+        "stanleypmi": 100,
+        "apple": 100,
+        "bancaribe": 23,
+        "paypal": 100,
+        "google": 100,
+        "dropbox": 100,
+        "chase": 100,
+        "wells fargo": 100,
+        "american express": 100,
+        "github": 100,
+        "samsung": 100,
+        "zoom": 100,
+        "microsoft": 100
+      },
+      "raw_observations": 2532,
+      "failed_pages": 0,
+      "collected_at": "2026-12-02T10:03:33Z"
+    },
+    "ledger": {
+      "policy_version": "hcd-transport-v1",
+      "max_requests": 80,
+      "max_bytes": 150000000,
+      "attempted": 27,
+      "successful": 27,
+      "failed": 0,
+      "bytes_transferred": 682181,
+      "entries": [
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=meta",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:11Z",
+          "status": 200,
+          "bytes_transferred": 27574,
+          "sha256": "170339051575441226f23e08311b85b11c7bf1797847f82b66e8d71fb67a8b15",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=robinhood",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:12Z",
+          "status": 200,
+          "bytes_transferred": 28858,
+          "sha256": "1b67556577ce0faa4dd745987c195993ebc37d6a7be8896dcd3c613279c5af39",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=whatsapp",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:13Z",
+          "status": 200,
+          "bytes_transferred": 30294,
+          "sha256": "bba85573b0e632f1fcc071749535256cd99a99113a486cb43bd1723b5a1752b5",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=usps",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:14Z",
+          "status": 200,
+          "bytes_transferred": 25194,
+          "sha256": "36c4c5ed7c57e2511992d1eea4328ace1fe3c347a3b23ee6aff97913ccbc9182",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=naver",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:14Z",
+          "status": 200,
+          "bytes_transferred": 27436,
+          "sha256": "7ce0fbde2c01b9de3063209c098756df13eec09763ad35463f19a660db15524d",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=instagram",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:16Z",
+          "status": 200,
+          "bytes_transferred": 25313,
+          "sha256": "7252c7eb5ae67436e0636733a576fda63aa2ce1d5a8943cfa19e8ea7e32c4c10",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=netflix",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:16Z",
+          "status": 200,
+          "bytes_transferred": 27753,
+          "sha256": "8c72b666fbd6132c9231245c252b719f7ad03baf14a3074d48d51569c0ad58a4",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=allegro",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:18Z",
+          "status": 200,
+          "bytes_transferred": 28197,
+          "sha256": "0b7edc10e3f67ec55996d3f844ecf862f25a21461b29f8ab947f75e3bde532f3",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=rakuten",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:18Z",
+          "status": 200,
+          "bytes_transferred": 24490,
+          "sha256": "b1990a7ee7a7773a28a982a6d20410798e7ffd8b0a6d388281bc57bde7df8dca",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=salesforce",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:19Z",
+          "status": 200,
+          "bytes_transferred": 28147,
+          "sha256": "ca574d4e62b6e4a2b4030c4f25a53bf77e4a14a98913cb6388b45720334ac4e2",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=amazon",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:20Z",
+          "status": 200,
+          "bytes_transferred": 28742,
+          "sha256": "86cf790de0ed5eeca1c1df3e3247e7c4e18e061db4450aac4dc55dc186843953",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=postfinance",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:21Z",
+          "status": 200,
+          "bytes_transferred": 24719,
+          "sha256": "705ecdc33fddf685f356ee1834a352be50cea40d225c7f63feca6ff343fa8b20",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=wepink",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:21Z",
+          "status": 200,
+          "bytes_transferred": 29309,
+          "sha256": "c3cccc46551ded52ab052da8fe0fb6384be4e04f81a9c633b7ebbcfc2aaa7b99",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=citadelbanking",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:23Z",
+          "status": 200,
+          "bytes_transferred": 2536,
+          "sha256": "ea9eb6f5f5fddd6519c531f1eb86e32722e7099bd3a18ac5ec63b4f22ce57210",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=stanley1913",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:23Z",
+          "status": 200,
+          "bytes_transferred": 28574,
+          "sha256": "fb3c6e23bc96240a86c9b5205774705a0be4525ec33a84f59e60516501313eb6",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=apple",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:24Z",
+          "status": 200,
+          "bytes_transferred": 28467,
+          "sha256": "e7f3e54f75d86d5cccfa34997c4b04209a27302a638f63e363e5cd2c10c045ca",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=bancaribe",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:25Z",
+          "status": 200,
+          "bytes_transferred": 6250,
+          "sha256": "c3de8d193581b106fda6f9708d0f96c143033db1deac5fad8d22ae88e04a7dcb",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=paypal",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:26Z",
+          "status": 200,
+          "bytes_transferred": 24583,
+          "sha256": "66de15bb94416ed74a8ed1cf889e13f6630e5e0a410505a518df2ecf3ae81c9f",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=google",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:26Z",
+          "status": 200,
+          "bytes_transferred": 27407,
+          "sha256": "b53a8bd8aedbd592e0eb6e5acfd0d07c85b91429479bfb80fc5520b406e54ef5",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=dropbox",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:27Z",
+          "status": 200,
+          "bytes_transferred": 26463,
+          "sha256": "ff0d5ced98c21686b0ab3e2f17ed7adc1f253e1cbcd178d79ecbe404ae6df03f",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=chase",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:28Z",
+          "status": 200,
+          "bytes_transferred": 28189,
+          "sha256": "074edac8e499ec3933d3f3a569d83b989b709c41c4e03422e726ab0eccf2998b",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=wellsfargo",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:28Z",
+          "status": 200,
+          "bytes_transferred": 24633,
+          "sha256": "22412e2cc32e7e30ffda985721a6a093184d94c588786d654033d65d47a6fd05",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=americanexpress",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:30Z",
+          "status": 200,
+          "bytes_transferred": 22491,
+          "sha256": "5c216cdf024e3d5d31afac0526ef8913cb168e6da6306a1eeb2784383b825044",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=github",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:31Z",
+          "status": 200,
+          "bytes_transferred": 23956,
+          "sha256": "febd295cc0dce87d25e821b32dff3b6be2f860831974a8d93f80d7457b1aa0af",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=samsung",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:31Z",
+          "status": 200,
+          "bytes_transferred": 28476,
+          "sha256": "f42673f72432a32740ffd198241e57a39216c3c8ab878261eaea42916c7109be",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=zoom",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:32Z",
+          "status": 200,
+          "bytes_transferred": 28553,
+          "sha256": "ec5383b7e319259026c351c262a263ee8da6087e847804c80670029637395f7f",
+          "success": true,
+          "error_kind": null
+        },
+        {
+          "provider": "dnsniffer.com",
+          "url": "https://dnsniffer.com/api/v1/domains?q=microsoft",
+          "method": "GET",
+          "attempted_at": "2026-12-02T10:03:33Z",
+          "status": 200,
+          "bytes_transferred": 25577,
+          "sha256": "6190550c8bc6482df53139006bf10c37ef3aa133fef6790d5e42d3505d0704aa",
+          "success": true,
+          "error_kind": null
+        }
+      ]
+    }
+  },
+  "dnsniffer_replay": {
+    "report": {
+      "mode": "REPLAY",
+      "provider": "dnsniffer_public_keyword",
+      "retained_responses": 0,
+      "brands": 0,
+      "per_brand_rows": {},
+      "raw_observations": 0,
+      "collected_at": "2026-12-02T10:03:33Z",
+      "live_request_count": 0
+    }
+  },
+  "whoisds": {
+    "report": {
+      "mode": "REPLAY",
+      "provider": "whoisds_free_nrd_retained",
+      "available": false
+    }
+  },
+  "observation_counts": {
+    "live": 2532,
+    "replay": 0,
+    "whoisds_retained": 0,
+    "total": 2532
+  },
+  "related_expansion_candidates": 0,
+  "provider_attempts": {
+    "DNSniffer": 27,
+    "WhoisFreaks": 0,
+    "WhoisJSON": 0,
+    "OTX": 0,
+    "Pulsedive": 0,
+    "abuse.ch": 0,
+    "IPinfo": 0,
+    "AbuseIPDB": 0,
+    "WhoisDS": 0
+  },
+  "credits_consumed": {
+    "WhoisFreaks": 0,
+    "WhoisJSON": 0,
+    "OTX": 0,
+    "Pulsedive": 0,
+    "AbuseIPDB": 0
+  },
+  "network_bytes_total": 682181,
+  "extracted_bytes": 682181,
+  "elapsed_seconds": 52.839624,
+  "financial_usd": 0,
+  "ceiling_checks": {
+    "dnsniffer_requests": true,
+    "network_bytes": true,
+    "observations": true,
+    "extracted_bytes": true
+  }
+}

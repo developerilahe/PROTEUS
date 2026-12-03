@@ -1,0 +1,305 @@
+{
+  "checkpoint": "PEEP-03A",
+  "baseline_sha": "7452be7bbe174ffe1e169b3bc368bfa841c7b428",
+  "method": "source inspection of actual code paths; doc-only/simulated/display-only features are not counted as working detectors",
+  "capabilities": [
+    {
+      "capability": "lexical_domain_similarity",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/similarity.py::damerau_levenshtein",
+        "core/similarity.py::similarity_ratio",
+        "core/discovery/similarity.py::lexical_similarity",
+        "core/scoring.py::compute_similarity_pct",
+        "core/scoring.py::_similarity_signals"
+      ],
+      "required_inputs": "candidate domain, independently configured official domain/brand",
+      "actual_outputs": "0-100 similarity, similarity signals",
+      "execution_path": "core.scoring.analyze_candidate -> core.analysis.risk.calculate_risk",
+      "evidence_requirements": "none (pure string/skeleton computation)",
+      "known_limitations": "requires a protected brand input; uncalibrated heuristic weights; target label must never be supplied",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "brand_identification",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "experiments/discovery/brand_matching.py::match",
+        "::match_reference",
+        "::explain",
+        "experiments/discovery/contracts.py::BrandProfile",
+        "core/visual/reference.py::ReferenceRegistry"
+      ],
+      "required_inputs": "observation/candidate plus frozen independently authored BrandProfile list",
+      "actual_outputs": "brand_id -> relevance score; empty mapping = abstention",
+      "execution_path": "experiments.discovery.brand_matching.match (M1-M4)",
+      "evidence_requirements": "official-source domains/aliases; no target-derived aliases",
+      "known_limitations": "ambiguous matches abstain; confusable equality capped at 0.6; no autonomous discovery",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "unicode_confusable",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/confusables.py::skeleton",
+        "core/identity.py::confusable_skeleton",
+        "::has_mixed_script"
+      ],
+      "required_inputs": "domain/label string",
+      "actual_outputs": "folded skeleton, mixed-script boolean, similarity",
+      "execution_path": "core.discovery.similarity.lexical_similarity / core.scoring._similarity_signals",
+      "evidence_requirements": "vendored mapping data present locally",
+      "known_limitations": "two mappings differ; core.confusables is not a complete UTS #39 table; observational only",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "url_structure",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/url_risk.py::_prepare",
+        "::evaluate_url_risk",
+        "::_build_signals"
+      ],
+      "required_inputs": "raw URL, optional frozen reference brand, optional injected resolver/inspection",
+      "actual_outputs": "lexical signals (deep subdomain, IDN, risky TLD, userinfo, IP host, port, lures)",
+      "execution_path": "POST /api/inspect-url -> evaluate_url_risk (offline via injected resolver)",
+      "evidence_requirements": "URL only for lexical signals; DNS/inspection optional additive",
+      "known_limitations": "default resolver is online and Playwright-based; must inject offline seams for dataset work",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "website_inspection",
+      "implementation_status": "IMPLEMENTED_NETWORK_ONLY",
+      "source_files_and_functions": [
+        "core/inspection/browser.py::BrowserService",
+        "::inspect",
+        "core/inspection/orchestrator.py::inspect_findings"
+      ],
+      "required_inputs": "URL, brand, Playwright Chromium, network/SSRF preflight",
+      "actual_outputs": "NavigationResult with title, text, forms, redirects, screenshots, HTML",
+      "execution_path": "POST /api/scan / /api/inspect-url",
+      "evidence_requirements": "live network and browser",
+      "known_limitations": "must NEVER be used for archived dataset evaluation; archived InspectionResultSchema may be replayed",
+      "offline_capable": false,
+      "actually_executed_in_peep03": false,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "static_html",
+      "implementation_status": "PARTIALLY_IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/visual/dom.py::form_features",
+        "::destination_features",
+        "::dom_signature",
+        "core/visual/analyzer.py::analyze",
+        "scripts/eval/die16c1_detection_eval.py::StaticExtractor (ad-hoc)"
+      ],
+      "required_inputs": "bounded HTML string, optional official domains/brand",
+      "actual_outputs": "credential/OTP/payment/hidden field counts, off-domain destinations, DOM signature",
+      "execution_path": "core.visual.dom.form_features + destination_features (offline stdlib HTMLParser)",
+      "evidence_requirements": "caller-supplied archived HTML; no network, no script execution",
+      "known_limitations": "relative/missing action is AMBIGUOUS; counts are not proof of harvesting; no 'suspicious content' detector exists",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "visual_similarity",
+      "implementation_status": "PARTIALLY_IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/visual/hashing.py::dhash",
+        "::ahash",
+        "::phash",
+        "::hamming",
+        "::normalized_similarity",
+        "core/visual/analyzer.py::VisualAnalyzer.analyze"
+      ],
+      "required_inputs": "caller-supplied screenshot bytes plus frozen reference asset hashes",
+      "actual_outputs": "per-method OBSERVED/UNAVAILABLE/BLOCKED + similarity 0-1",
+      "execution_path": "core.visual.analyzer.VisualAnalyzer.analyze (offline)",
+      "evidence_requirements": "screenshot bytes and reference hashes supplied by caller",
+      "known_limitations": "logo always UNAVAILABLE; favicon/OCR need injected inputs; NO brand identification from image; production app path passes no bytes (presentation-only)",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "registration_dns_intelligence",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/discovery/registration.py::verify_registration",
+        "core/enrichment/rdap.py::collect_domain_evidence",
+        "core/enrichment/dns.py::lookup_dns",
+        "core/resolver.py::DynamicResolver(online=False)"
+      ],
+      "required_inputs": "domain, offline flag or injected records",
+      "actual_outputs": "RegistrationResult, DomainRegistrationEvidence, LookupResult, DnsFacts",
+      "execution_path": "app scan resolver path; offline via fixtures/injection",
+      "evidence_requirements": "injected RDAP/DNS records; live collection requires network",
+      "known_limitations": "DNS absence is not unregistered; fixtures must never count as live corroboration",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "mail_intelligence",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/mail_security/audit.py::audit_domain",
+        "core/mail_security/policies.py::assess_mx/assess_dmarc",
+        "core/mail_security/spf.py::assess_spf"
+      ],
+      "required_inputs": "domain, archived mail evidence",
+      "actual_outputs": "MailFinding with status/severity/confidence",
+      "execution_path": "POST /api/mail/audit; offline via supplied MailEvidence",
+      "evidence_requirements": "archived DNS evidence; live audit requires DNS/HTTPS",
+      "known_limitations": "SPF ptr/nested includes bounded; mail misconfiguration is not phishing evidence by itself",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "threat_associations",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/enrichment/reputation.py::lookup_reputation",
+        "core/analysis/risk.py::extract_threat_intel_signals",
+        "core/intelligence/evidence.py::correlate"
+      ],
+      "required_inputs": "threat_intel mapping (blocklists, votes, tags, source, checked_at, stale)",
+      "actual_outputs": "risk signals, confidence factors, EvidenceObservations",
+      "execution_path": "app scan _evidence_assessment_for",
+      "evidence_requirements": "supplied intel dict; live collection needs provider credentials",
+      "known_limitations": "stale reports ignored; one provider is not independent corroboration; no-match is not benign",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "infrastructure_relationships",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/relationships/engine.py::RelationshipEngine",
+        "::observe",
+        "core/relationships/correlation.py::detect_contradictions"
+      ],
+      "required_inputs": "canonical tenant-scoped observations with lineage",
+      "actual_outputs": "typed edges/clusters with strength/status",
+      "execution_path": "core.relationships.engine.RelationshipEngine.observe",
+      "evidence_requirements": "lineage-complete observations; one upstream group = at most one independent unit",
+      "known_limitations": "association only; no common control, ownership or maliciousness conclusion",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "evidence_confidence",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/analysis/confidence.py::calculate_confidence",
+        "core/intelligence/evidence.py::correlate",
+        "core/intelligence/provenance.py::are_independent",
+        "core/intelligence/conflicts.py::analyze_conflicts"
+      ],
+      "required_inputs": "Candidate, DnsFacts, inspection/intel dicts, EvidenceObservations",
+      "actual_outputs": "confidence 0-100 with factors/missing/coverage; independence counts; contradictions",
+      "execution_path": "core.analysis.assess_domain / core.intelligence.assess_evidence",
+      "evidence_requirements": "supplied evidence only",
+      "known_limitations": "fixtures never count as live corroboration; different provider names are insufficient",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "investigation_priority",
+      "implementation_status": "SHADOW_ONLY",
+      "source_files_and_functions": [
+        "core/assessment/policy.py::AssessmentPolicy.evaluate",
+        "core/assessment/contract.py::InvestigationPriority"
+      ],
+      "required_inputs": "DIE-10 assessment context and eligible observations",
+      "actual_outputs": "ROUTINE/REVIEW/PRIORITY/URGENT + actions",
+      "execution_path": "core.schemas.build_unified_assessment (SHADOW_EXPERIMENTAL)",
+      "evidence_requirements": "eligible observations with lineage/freshness",
+      "known_limitations": "never feeds the legacy finding gate; uncalibrated; NOT a phishing probability",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "legacy_authoritative_assessment",
+      "implementation_status": "IMPLEMENTED",
+      "source_files_and_functions": [
+        "core/scoring.py::analyze_candidate",
+        "core/analysis/risk.py::calculate_risk",
+        "core/analysis/__init__.py::assess_domain",
+        "app.py::_run_scan_job"
+      ],
+      "required_inputs": "brand, Candidate, optional DnsFacts/inspection/intel",
+      "actual_outputs": "risk_score, severity tier, signals, confidence",
+      "execution_path": "POST /api/scan -> assess_domain -> gating",
+      "evidence_requirements": "none required to emit a finding",
+      "known_limitations": "additive uncalibrated score; with no evidence it degenerates to flag-everything (prior FPR 1.0); no legitimate binary phishing decision => classification NOT COMPUTABLE for the native policy",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    },
+    {
+      "capability": "die10_unified_assessment",
+      "implementation_status": "IMPLEMENTED_SHADOW",
+      "source_files_and_functions": [
+        "core/assessment/engine.py::UnifiedAssessmentEngine.assess",
+        "core/assessment/eligibility.py::EvidenceEligibilityGate",
+        "core/assessment/policy.py::AssessmentPolicy.evaluate",
+        "core/schemas.py::build_unified_assessment"
+      ],
+      "required_inputs": "canonical observations with observation_id/signal/collection_outcome/freshness/scope/tenant/upstream",
+      "actual_outputs": "UnifiedAssessment dimensions (brand relevance, threat, confidence, priority, impacts) + rule IDs",
+      "execution_path": "core.schemas.build_unified_assessment -> engine.assess",
+      "evidence_requirements": "lineage/freshness/scope required; failures are UNAVAILABLE, not negatives",
+      "known_limitations": "no numeric score; UNCALIBRATED_POLICY; no binary phishing decision; shadow only, never promoted",
+      "offline_capable": true,
+      "actually_executed_in_peep03": true,
+      "empirically_evaluated_prior": false,
+      "ui_field_counted_as_detector": false
+    }
+  ],
+  "missing_source_paths": [
+    "scripts/eval/die16c1_detection_eval.py"
+  ],
+  "not_implemented": [
+    "suspicious_content_detector",
+    "image_brand_identification",
+    "runtime_behavior_from_archived_html",
+    "logo_detection_in_analyzer",
+    "production_promotion_of_die10"
+  ],
+  "network_only_paths_excluded": [
+    "core/inspection/browser.py",
+    "core/inspection/orchestrator.py",
+    "core/enrichment/http.py",
+    "core/enrichment/certificates.py"
+  ]
+}

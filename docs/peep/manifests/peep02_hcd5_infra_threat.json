@@ -1,0 +1,8 @@
+{
+  "infra_hosts": 75,
+  "ips_done": 50,
+  "threat_hosts": 100,
+  "domains_done": 59,
+  "attempts": 290,
+  "credits_consumed": 100
+}

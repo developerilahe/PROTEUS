@@ -1,0 +1,1702 @@
+{
+  "schema": "hcd2-acquisition-v1",
+  "auth_ledger": {
+    "schema": "hcd2-authenticated-v1",
+    "attempted": 26,
+    "successful": 21,
+    "failed": 5,
+    "bytes_transferred": 1260197,
+    "credits_consumed": 6,
+    "entries": [
+      {
+        "provider": "DNSniffer",
+        "operation": "dnsniffer.subdomains",
+        "url": "https://dnsniffer.com/api/v1/subdomains/search?domain=usps.com&tld=com&max_depth=1&limit=100",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 25511,
+        "sha256": "95a02117e8b7a852a7c46fe59b137ed842919e5c31e744cf516990e9166fb529",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:22:37Z"
+      },
+      {
+        "provider": "WhoisFreaks",
+        "operation": "whoisfreaks.reverse",
+        "url": "https://api.whoisfreaks.com/v2.0/whois/reverse?searchType=keyword&keyword=usps&mode=mini&page=1&format=json&apiKey=[REDACTED]",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 28643,
+        "sha256": "78c51b4887ecc3782c92d28a18afa118966936ed85bb5ce49a3e2bd0244a83a6",
+        "credits": 1,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:22:41Z"
+      },
+      {
+        "provider": "WhoisJSON",
+        "operation": "whoisjson.whois",
+        "url": "https://whoisjson.com/api/v1/whois?domain=usps.com",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 2172,
+        "sha256": "242ebeac177f786717da944d6ca48c6191648e5de5648010932502e2371c2ba9",
+        "credits": 1,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:22:42Z"
+      },
+      {
+        "provider": "OTX",
+        "operation": "otx.indicator",
+        "url": "https://otx.alienvault.com/api/v1/indicators/domain/usps.com/general",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 64836,
+        "sha256": "0de8c4e3a3adc0696f085215fbea58c99b2a024ec2195c67fc1afc853f74a933",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:22:43Z"
+      },
+      {
+        "provider": "Pulsedive",
+        "operation": "pulsedive.explore",
+        "url": "https://pulsedive.com/api/explore.php?q=usps&key=[REDACTED]",
+        "method": "GET",
+        "status": 429,
+        "bytes_transferred": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "credits": 0,
+        "success": false,
+        "error_kind": "http_429",
+        "attempted_at": "2026-12-02T06:22:44Z"
+      },
+      {
+        "provider": "abuse.ch",
+        "operation": "abusech.urlhaus",
+        "url": "https://urlhaus-api.abuse.ch/v1/host/",
+        "method": "POST",
+        "status": 200,
+        "bytes_transferred": 36,
+        "sha256": "3b3e5e4b7acf29002049c7dcb15f934f0b55ce9b0b6f5060e3fbc9f9b46141f0",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:22:45Z"
+      },
+      {
+        "provider": "IPinfo",
+        "operation": "ipinfo.details",
+        "url": "https://ipinfo.io/json/56.0.134.100",
+        "method": "GET",
+        "status": 404,
+        "bytes_transferred": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "credits": 0,
+        "success": false,
+        "error_kind": "http_404",
+        "attempted_at": "2026-12-02T06:24:33Z"
+      },
+      {
+        "provider": "AbuseIPDB",
+        "operation": "abuseipdb.check",
+        "url": "https://api.abuseipdb.com/api/v2/check?ipAddress=56.0.134.100&maxAgeInDays=90",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 303,
+        "sha256": "9ace99e7e4159df16728d22020d61adb3b4648847b7adb935919a9e29b6b9131",
+        "credits": 1,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:24:34Z"
+      },
+      {
+        "provider": "WhoisFreaks",
+        "operation": "whoisfreaks.whois",
+        "url": "https://api.whoisfreaks.com/v2.0/whois/live?domainName=1800theusps.com&format=json&apiKey=[REDACTED]",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 2409,
+        "sha256": "996e355e3200243dc362ec514c5fbd7a31830aa5a2f1b2c31c73bfc391f819d3",
+        "credits": 2,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:24:34Z"
+      },
+      {
+        "provider": "IPinfo",
+        "operation": "ipinfo.details",
+        "url": "https://ipinfo.io//56.0.134.100/json",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 260,
+        "sha256": "c5a7f1954e53b79bbab48f193812678ad1478763c955aa2188b61afe21ec2093",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:24:49Z"
+      },
+      {
+        "provider": "DNSniffer",
+        "operation": "dnsniffer.subdomains",
+        "url": "https://dnsniffer.com/api/v1/subdomains/search?domain=usps.com&tld=com&max_depth=1&limit=100",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 25511,
+        "sha256": "95a02117e8b7a852a7c46fe59b137ed842919e5c31e744cf516990e9166fb529",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:21Z"
+      },
+      {
+        "provider": "WhoisFreaks",
+        "operation": "whoisfreaks.reverse",
+        "url": "https://api.whoisfreaks.com/v2.0/whois/reverse?searchType=keyword&keyword=usps&mode=mini&page=1&format=json&apiKey=[REDACTED]",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 28643,
+        "sha256": "78c51b4887ecc3782c92d28a18afa118966936ed85bb5ce49a3e2bd0244a83a6",
+        "credits": 1,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:21Z"
+      },
+      {
+        "provider": "OTX",
+        "operation": "otx.indicator",
+        "url": "https://otx.alienvault.com/api/v1/indicators/domain/usps.com/general",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 64836,
+        "sha256": "33b45dfe50fbe45af07941a986132affaf5eefb32c4887faccc632d2ce5bdf20",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:24Z"
+      },
+      {
+        "provider": "abuse.ch",
+        "operation": "abusech.urlhaus",
+        "url": "https://urlhaus-api.abuse.ch/v1/host/",
+        "method": "POST",
+        "status": 200,
+        "bytes_transferred": 36,
+        "sha256": "3b3e5e4b7acf29002049c7dcb15f934f0b55ce9b0b6f5060e3fbc9f9b46141f0",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:25Z"
+      },
+      {
+        "provider": "DNSniffer",
+        "operation": "dnsniffer.subdomains",
+        "url": "https://dnsniffer.com/api/v1/subdomains/search?domain=paypal.com&tld=com&max_depth=1&limit=100",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 24404,
+        "sha256": "d53646f307960f9f8726a2d7d6cd3e1a95cb0aec298c911bd743f1be99170b68",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:25Z"
+      },
+      {
+        "provider": "WhoisFreaks",
+        "operation": "whoisfreaks.reverse",
+        "url": "https://api.whoisfreaks.com/v2.0/whois/reverse?searchType=keyword&keyword=paypal&mode=mini&page=1&format=json&apiKey=[REDACTED]",
+        "method": "GET",
+        "status": 429,
+        "bytes_transferred": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "credits": 0,
+        "success": false,
+        "error_kind": "http_429",
+        "attempted_at": "2026-12-02T06:27:25Z"
+      },
+      {
+        "provider": "OTX",
+        "operation": "otx.indicator",
+        "url": "https://otx.alienvault.com/api/v1/indicators/domain/paypal.com/general",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 301097,
+        "sha256": "fe95ef8d23e10a3a0acd282f10d3dd376e71c1b1f5c7fd00982af3ad0ffe20c7",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:26Z"
+      },
+      {
+        "provider": "abuse.ch",
+        "operation": "abusech.urlhaus",
+        "url": "https://urlhaus-api.abuse.ch/v1/host/",
+        "method": "POST",
+        "status": 200,
+        "bytes_transferred": 36,
+        "sha256": "3b3e5e4b7acf29002049c7dcb15f934f0b55ce9b0b6f5060e3fbc9f9b46141f0",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:27Z"
+      },
+      {
+        "provider": "DNSniffer",
+        "operation": "dnsniffer.subdomains",
+        "url": "https://dnsniffer.com/api/v1/subdomains/search?domain=netflix.com&tld=com&max_depth=1&limit=100",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 24270,
+        "sha256": "cffdc16ddfa3981f2db3ef66159fbd27fa41eff3f59d0e93ca3c034483a01f58",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:27Z"
+      },
+      {
+        "provider": "WhoisFreaks",
+        "operation": "whoisfreaks.reverse",
+        "url": "https://api.whoisfreaks.com/v2.0/whois/reverse?searchType=keyword&keyword=netflix&mode=mini&page=1&format=json&apiKey=[REDACTED]",
+        "method": "GET",
+        "status": 429,
+        "bytes_transferred": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "credits": 0,
+        "success": false,
+        "error_kind": "http_429",
+        "attempted_at": "2026-12-02T06:27:27Z"
+      },
+      {
+        "provider": "OTX",
+        "operation": "otx.indicator",
+        "url": "https://otx.alienvault.com/api/v1/indicators/domain/netflix.com/general",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 344293,
+        "sha256": "57ea7b17597bfa90d7b373fb7716eceacc2e802cb13dcca7a0af1ef6c1383ad2",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:28Z"
+      },
+      {
+        "provider": "abuse.ch",
+        "operation": "abusech.urlhaus",
+        "url": "https://urlhaus-api.abuse.ch/v1/host/",
+        "method": "POST",
+        "status": 200,
+        "bytes_transferred": 36,
+        "sha256": "3b3e5e4b7acf29002049c7dcb15f934f0b55ce9b0b6f5060e3fbc9f9b46141f0",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:29Z"
+      },
+      {
+        "provider": "DNSniffer",
+        "operation": "dnsniffer.subdomains",
+        "url": "https://dnsniffer.com/api/v1/subdomains/search?domain=amazon.com&tld=com&max_depth=1&limit=100",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 23462,
+        "sha256": "91fae2f1cd6632d2707ae7c386dc15eae465387119597ffcafd500250392fb8b",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:29Z"
+      },
+      {
+        "provider": "WhoisFreaks",
+        "operation": "whoisfreaks.reverse",
+        "url": "https://api.whoisfreaks.com/v2.0/whois/reverse?searchType=keyword&keyword=amazon&mode=mini&page=1&format=json&apiKey=[REDACTED]",
+        "method": "GET",
+        "status": 429,
+        "bytes_transferred": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "credits": 0,
+        "success": false,
+        "error_kind": "http_429",
+        "attempted_at": "2026-12-02T06:27:29Z"
+      },
+      {
+        "provider": "OTX",
+        "operation": "otx.indicator",
+        "url": "https://otx.alienvault.com/api/v1/indicators/domain/amazon.com/general",
+        "method": "GET",
+        "status": 200,
+        "bytes_transferred": 299367,
+        "sha256": "02491cd24d1b979c004ba631234a45ca4a909a4358af71dd81d3b3a9bbcf7e95",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:31Z"
+      },
+      {
+        "provider": "abuse.ch",
+        "operation": "abusech.urlhaus",
+        "url": "https://urlhaus-api.abuse.ch/v1/host/",
+        "method": "POST",
+        "status": 200,
+        "bytes_transferred": 36,
+        "sha256": "3b3e5e4b7acf29002049c7dcb15f934f0b55ce9b0b6f5060e3fbc9f9b46141f0",
+        "credits": 0,
+        "success": true,
+        "error_kind": null,
+        "attempted_at": "2026-12-02T06:27:31Z"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "hostname": "a3pas.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "a3pas-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "a3pas-cat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "a3pas-cat-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-api.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-beta.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-beta-api.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-cat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-cat-api.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-dev.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-dev-api.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-mcat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-mcat-api.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-sit.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-sit-api.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-tem.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "aap-tem-api.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "akastage-lastmiledelivery-cat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "api-cns-b.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-04p-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-id-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-id-gc-uscentral1.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-id-gc-useast4.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-informeddelivery-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-informeddelivery-gc-uscentral1.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat-informeddelivery-gc-useast4.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-id-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-id-gc-uscentral1.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-id-gc-useast4.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-informeddelivery-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-informeddelivery-gc-uscentral1.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat2-informeddelivery-gc-useast4.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-cat6-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-dev-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-dev-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-dev2-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-dev2-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-dev3-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-dev3-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-id-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-id-gc-uscentral1.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-id-gc-useast4.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-informeddelivery-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-informeddelivery-gc-uscentral1.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-informeddelivery-gc-useast4.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-sit-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-sit-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-sit2-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-sit2-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-sit3-id.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-sit3-informeddelivery.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-tem.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "apis-tem-gc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "ares.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "autodiscover.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bc-tools.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "beta-api-cnsb.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "beta-ares.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "beta-cnsb.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bulkclaims-cat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bulkclaims-cat-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bulkservicerefunds.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bulkservicerefunds-cat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bulkservicerefunds-cat-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bulkservices-cat.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-ares.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-ems.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-gopost.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-gopost-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-informedauth.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-informedcoupons.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-informeddeliverybusiness.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-informedgreetings.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-informedimages.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-informedinnovations.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-keyc-test-harness.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-m.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-origin-gateway.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-pfsc.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-pfsl.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-pfsl-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-reg.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-reship.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-reship-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-retail-pi.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-retail-pi-backend.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "cat-services.usps.com",
+      "registrable_domain": "usps.com",
+      "source_id": "dnsniffer_authenticated",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "1800theusps.com",
+      "registrable_domain": "1800theusps.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "usps-delivery.com",
+      "registrable_domain": "usps-delivery.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsphone.com",
+      "registrable_domain": "uspsphone.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "murcuspsp.com",
+      "registrable_domain": "murcuspsp.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "focuspsych.com",
+      "registrable_domain": "focuspsych.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspservices.co.uk",
+      "registrable_domain": "uspservices.co.uk",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "help-usps.net",
+      "registrable_domain": "help-usps.net",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsforeverpostagestamp.com",
+      "registrable_domain": "uspsforeverpostagestamp.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspscenters.com",
+      "registrable_domain": "uspscenters.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "tools-usps413.shop",
+      "registrable_domain": "tools-usps413.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "tools-usps749.shop",
+      "registrable_domain": "tools-usps749.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "usps-reminder0095.autos",
+      "registrable_domain": "usps-reminder0095.autos",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "supportdelivery-usps.com",
+      "registrable_domain": "supportdelivery-usps.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "notificationsusps-delivery.com",
+      "registrable_domain": "notificationsusps-delivery.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "tnla-usps.shop",
+      "registrable_domain": "tnla-usps.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspscenterv.com",
+      "registrable_domain": "uspscenterv.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "service-uspstell.top",
+      "registrable_domain": "service-uspstell.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsadub.top",
+      "registrable_domain": "uspsadub.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsqg.top",
+      "registrable_domain": "uspsqg.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspszl.top",
+      "registrable_domain": "uspszl.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "usps-suspend.xyz",
+      "registrable_domain": "usps-suspend.xyz",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsgl.top",
+      "registrable_domain": "uspsgl.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsirng.us",
+      "registrable_domain": "uspsirng.us",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "usps-dhgxhj.us",
+      "registrable_domain": "usps-dhgxhj.us",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspservi8.cc",
+      "registrable_domain": "uspservi8.cc",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspstl.co",
+      "registrable_domain": "uspstl.co",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspssecurity.cf",
+      "registrable_domain": "uspssecurity.cf",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "pluspseconsignacion.site",
+      "registrable_domain": "pluspseconsignacion.site",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "usps-fhkes.us",
+      "registrable_domain": "usps-fhkes.us",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "errorusps.site",
+      "registrable_domain": "errorusps.site",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsupdates.top",
+      "registrable_domain": "uspsupdates.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsuspsbaaa.com",
+      "registrable_domain": "uspsuspsbaaa.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsbzt.org",
+      "registrable_domain": "uspsbzt.org",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "bo-usps.com",
+      "registrable_domain": "bo-usps.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsko.shop",
+      "registrable_domain": "uspsko.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "us-usps-za.com",
+      "registrable_domain": "us-usps-za.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsly.net",
+      "registrable_domain": "uspsly.net",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "usps1z.com",
+      "registrable_domain": "usps1z.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "pay3buspsssecure.com",
+      "registrable_domain": "pay3buspsssecure.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsvvuu.info",
+      "registrable_domain": "uspsvvuu.info",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsmgtus.com",
+      "registrable_domain": "uspsmgtus.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswhrg.top",
+      "registrable_domain": "uspswhrg.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspssbxkcb.top",
+      "registrable_domain": "uspssbxkcb.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswhro.top",
+      "registrable_domain": "uspswhro.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsbaf.top",
+      "registrable_domain": "uspsbaf.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswrne.top",
+      "registrable_domain": "uspswrne.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswbrh.top",
+      "registrable_domain": "uspswbrh.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsrwnc.top",
+      "registrable_domain": "uspsrwnc.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsbah.top",
+      "registrable_domain": "uspsbah.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspszxpaq.top",
+      "registrable_domain": "uspszxpaq.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspskwlqe.top",
+      "registrable_domain": "uspskwlqe.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsyyiuo.top",
+      "registrable_domain": "uspsyyiuo.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspshjkn.top",
+      "registrable_domain": "uspshjkn.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswbrd.top",
+      "registrable_domain": "uspswbrd.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswnrg.top",
+      "registrable_domain": "uspswnrg.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswrmi.top",
+      "registrable_domain": "uspswrmi.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswhrn.top",
+      "registrable_domain": "uspswhrn.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsnwrz.top",
+      "registrable_domain": "uspsnwrz.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsfcfgkg.top",
+      "registrable_domain": "uspsfcfgkg.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswrno.top",
+      "registrable_domain": "uspswrno.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspszhskd.top",
+      "registrable_domain": "uspszhskd.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsdsdlsxc.top",
+      "registrable_domain": "uspsdsdlsxc.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsyyiuh.top",
+      "registrable_domain": "uspsyyiuh.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsxzhjx.top",
+      "registrable_domain": "uspsxzhjx.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspshdjklsd.top",
+      "registrable_domain": "uspshdjklsd.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsnsioak.top",
+      "registrable_domain": "uspsnsioak.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswnrf.top",
+      "registrable_domain": "uspswnrf.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswsqkj.top",
+      "registrable_domain": "uspswsqkj.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswrng.top",
+      "registrable_domain": "uspswrng.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsxzks.top",
+      "registrable_domain": "uspsxzks.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsxvnjcxk.top",
+      "registrable_domain": "uspsxvnjcxk.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspssdfkjonline.cfd",
+      "registrable_domain": "uspssdfkjonline.cfd",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswbre.top",
+      "registrable_domain": "uspswbre.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswbra.top",
+      "registrable_domain": "uspswbra.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswbrf.top",
+      "registrable_domain": "uspswbrf.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswrny.top",
+      "registrable_domain": "uspswrny.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsxvnldlf.top",
+      "registrable_domain": "uspsxvnldlf.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspssaomxc.top",
+      "registrable_domain": "uspssaomxc.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsxzhkzx.top",
+      "registrable_domain": "uspsxzhkzx.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswbrc.top",
+      "registrable_domain": "uspswbrc.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswhrz.top",
+      "registrable_domain": "uspswhrz.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "usps-packages-tas.top",
+      "registrable_domain": "usps-packages-tas.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsinfowg.top",
+      "registrable_domain": "uspsinfowg.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsinfoov.top",
+      "registrable_domain": "uspsinfoov.top",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "susananguspsychiatry.com",
+      "registrable_domain": "susananguspsychiatry.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsrn.com",
+      "registrable_domain": "uspsrn.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsqgepknlk.shop",
+      "registrable_domain": "uspsqgepknlk.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsohhdjc.shop",
+      "registrable_domain": "uspsohhdjc.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsomhxce.shop",
+      "registrable_domain": "uspsomhxce.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspssqprfx.shop",
+      "registrable_domain": "uspssqprfx.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswhhjvmnc.shop",
+      "registrable_domain": "uspswhhjvmnc.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsamvco.shop",
+      "registrable_domain": "uspsamvco.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsamvcw.shop",
+      "registrable_domain": "uspsamvcw.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsamvcu.shop",
+      "registrable_domain": "uspsamvcu.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsahdjxt.shop",
+      "registrable_domain": "uspsahdjxt.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspswisf.shop",
+      "registrable_domain": "uspswisf.shop",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsteam.sbs",
+      "registrable_domain": "uspsteam.sbs",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "uspsmailtruckcrash.com",
+      "registrable_domain": "uspsmailtruckcrash.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "emotiuspsychology.com",
+      "registrable_domain": "emotiuspsychology.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    },
+    {
+      "hostname": "adusps.com",
+      "registrable_domain": "adusps.com",
+      "source_id": "whoisfreaks_reverse",
+      "category": "OBSERVED_DOMAIN"
+    }
+  ],
+  "observation_count": 200,
+  "ceiling_checks": {
+    "requests": true,
+    "credits": true,
+    "bytes": true
+  },
+  "financial_usd": 0,
+  "enrichment": {
+    "ipinfo.details": {
+      "operation": "ipinfo.details",
+      "credential": "PRESENT",
+      "success": true,
+      "error": null
+    },
+    "abuseipdb.check": {
+      "operation": "abuseipdb.check",
+      "credential": "CREDENTIAL_PRESENT",
+      "success": true,
+      "error": null,
+      "response_keys": [
+        "data"
+      ]
+    },
+    "whoisfreaks.whois": {
+      "operation": "whoisfreaks.whois",
+      "credential": "CREDENTIAL_PRESENT",
+      "success": true,
+      "error": null,
+      "response_keys": [
+        "domain_name",
+        "domain_registered",
+        "query_time",
+        "status",
+        "whois_raw_domain"
+      ]
+    }
+  },
+  "enrichment_policy": "one provider-supplied IP and one high-priority domain; no bulk enrichment; IP reputation never becomes a domain-maliciousness verdict",
+  "multi_brand_collection": {
+    "dnsniffer.subdomains:usps": {
+      "brand": "usps",
+      "operation": "dnsniffer.subdomains",
+      "success": true,
+      "error": null,
+      "file": "hcd2-dnsniffer-subdomains-usps.json"
+    },
+    "whoisfreaks.reverse:usps": {
+      "brand": "usps",
+      "operation": "whoisfreaks.reverse",
+      "success": true,
+      "error": null,
+      "file": "hcd2-whoisfreaks-reverse-usps.json"
+    },
+    "otx.indicator:usps": {
+      "brand": "usps",
+      "operation": "otx.indicator",
+      "success": true,
+      "error": null,
+      "file": "hcd2-otx-indicator-usps.json"
+    },
+    "abusech.urlhaus:usps": {
+      "brand": "usps",
+      "operation": "abusech.urlhaus",
+      "success": true,
+      "error": null,
+      "file": "hcd2-abusech-urlhaus-usps.json"
+    },
+    "dnsniffer.subdomains:paypal": {
+      "brand": "paypal",
+      "operation": "dnsniffer.subdomains",
+      "success": true,
+      "error": null,
+      "file": "hcd2-dnsniffer-subdomains-paypal.json"
+    },
+    "whoisfreaks.reverse:paypal": {
+      "brand": "paypal",
+      "operation": "whoisfreaks.reverse",
+      "success": false,
+      "error": "http_429"
+    },
+    "otx.indicator:paypal": {
+      "brand": "paypal",
+      "operation": "otx.indicator",
+      "success": true,
+      "error": null,
+      "file": "hcd2-otx-indicator-paypal.json"
+    },
+    "abusech.urlhaus:paypal": {
+      "brand": "paypal",
+      "operation": "abusech.urlhaus",
+      "success": true,
+      "error": null,
+      "file": "hcd2-abusech-urlhaus-paypal.json"
+    },
+    "dnsniffer.subdomains:netflix": {
+      "brand": "netflix",
+      "operation": "dnsniffer.subdomains",
+      "success": true,
+      "error": null,
+      "file": "hcd2-dnsniffer-subdomains-netflix.json"
+    },
+    "whoisfreaks.reverse:netflix": {
+      "brand": "netflix",
+      "operation": "whoisfreaks.reverse",
+      "success": false,
+      "error": "http_429"
+    },
+    "otx.indicator:netflix": {
+      "brand": "netflix",
+      "operation": "otx.indicator",
+      "success": true,
+      "error": null,
+      "file": "hcd2-otx-indicator-netflix.json"
+    },
+    "abusech.urlhaus:netflix": {
+      "brand": "netflix",
+      "operation": "abusech.urlhaus",
+      "success": true,
+      "error": null,
+      "file": "hcd2-abusech-urlhaus-netflix.json"
+    },
+    "dnsniffer.subdomains:amazon": {
+      "brand": "amazon",
+      "operation": "dnsniffer.subdomains",
+      "success": true,
+      "error": null,
+      "file": "hcd2-dnsniffer-subdomains-amazon.json"
+    },
+    "whoisfreaks.reverse:amazon": {
+      "brand": "amazon",
+      "operation": "whoisfreaks.reverse",
+      "success": false,
+      "error": "http_429"
+    },
+    "otx.indicator:amazon": {
+      "brand": "amazon",
+      "operation": "otx.indicator",
+      "success": true,
+      "error": null,
+      "file": "hcd2-otx-indicator-amazon.json"
+    },
+    "abusech.urlhaus:amazon": {
+      "brand": "amazon",
+      "operation": "abusech.urlhaus",
+      "success": true,
+      "error": null,
+      "file": "hcd2-abusech-urlhaus-amazon.json"
+    }
+  }
+}
