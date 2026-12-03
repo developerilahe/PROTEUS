@@ -1,5 +1,7 @@
 # PROTEUS — Enterprise Brand Abuse & Lookalike Domain Intelligence Engine
 
+![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.png)
+
 PROTEUS identifies, scores, enriches, clusters, and investigates lookalike and brand-abuse domains using a **FastAPI + shared Neon PostgreSQL** backend and a **React 19 + Vite + TypeScript + Three.js** frontend.
 
 By default, scans run in **offline fixture mode** (`online_enrich: false`, `inspect_websites: false`) for deterministic testing and demonstrations without external network requests. Enabling **Live Enrich** collects public DNS, RDAP registration, certificate transparency, IP/ASN infrastructure, and optional threat-intelligence reputation data. Enabling **Website Inspection** launches headless Playwright Chromium to capture page evidence and screenshots.
@@ -177,28 +179,22 @@ Enable **Live Enrich** in the Workbench or send `"online_enrich": true` to `POST
 
 PROTEUS turns passive domain monitoring into **actionable brand-abuse intelligence** — mapping lookalike infrastructure, correlating DNS, TLS, and RDAP signals, and giving security teams audit-ready proof before phishing campaigns reach targets.
 
-### Why Teams Use PROTEUS
-* **Early Lookalike Detection:** Surfaces typosquatting, homoglyph, combosquatting, subdomain, and lure candidates around a protected specimen domain (example.com reference specimen shown below).
-* **Infrastructure & Topology Context:** Connects lookalike domains, hosting IPs, ASNs, and mail/TLS records so analysts can spot shared infrastructure across campaigns.
-* **Weighted Risk & Provenance:** Separates observed telemetry from lexical signals, ranking candidates by risk score and severity tier (CRITICAL, HIGH, WATCH, LOW).
-* **Demo-Ready & Live-Capable:** Runs deterministically out of the box in offline fixture mode, with opt-in live enrichment and headless Playwright Chromium evidence capture.
-
-### Visual Walkthrough
-
-#### 1. Hero & Brand Impersonation Entry
-![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.png)
-
-#### 2. Global Threat Map & Regional Footprint
 ![Global Threat Map](docs/screenshots/Screenshot%202026-12-03%20105412.png)
 
-#### 3. Infrastructure & Lookalike Topology Graph
+**Global Threat Map & Regional Footprint:** Tracks lookalike domain activity across regions (US, NL, DE, GB, SG on the example.com specimen) so teams see where campaign infrastructure concentrates.
+
 ![Infrastructure Topology](docs/screenshots/Screenshot%202026-12-03%20105445.png)
 
-#### 4. Overview Analytics & Evaluated Lookalike Ledger
+**Infrastructure & Lookalike Topology Graph:** Connects lookalike domains, hosting IPs, ASNs, and mail/TLS records so analysts can spot shared infrastructure across campaigns.
+
 ![Overview & Evaluated Lookalike Ledger](docs/screenshots/Screenshot%202026-12-03%20105501.png)
 
-#### 5. Infrastructure, ASN & Protocol Coverage
+**Overview Analytics & Evaluated Lookalike Ledger:** Summarizes evaluated candidates, peak risk scores, live protocols, and infrastructure footprint alongside a ranked ledger (CRITICAL, HIGH, WATCH, LOW).
+
 ![Infrastructure & Geo](docs/screenshots/Screenshot%202026-12-03%20105525.png)
 
-#### 6. Proof, Signal Weights & Verified Protocol Evidence
+**Infrastructure, ASN & Protocol Coverage:** Breaks down mapped jurisdictions, ASN hosting footprint, and protocol/age coverage (DNS A/AAAA, TLS, MX, SPF/DMARC, and fresh RDAP registrations).
+
 ![Proof & Signals](docs/screenshots/Screenshot%202026-12-03%20105542.png)
+
+**Proof, Signal Weights & Verified Protocol Evidence:** Separates observed telemetry from lexical signals, showing weighted risk points, lookalike vectors, and verified protocol proof before phishing campaigns reach targets.
