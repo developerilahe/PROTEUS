@@ -171,3 +171,34 @@ Enable **Live Enrich** in the Workbench or send `"online_enrich": true` to `POST
 - **Repeatable Demo & Pre-Event Checklist**: [`docs/DEMO_AND_TESTING_RUNBOOK.md`](docs/DEMO_AND_TESTING_RUNBOOK.md)
 - **Frontend Architecture & Proxy Details**: [`frontend/README.md`](frontend/README.md)
 - **Legacy Local PostgreSQL Role Model (diagnostics only)**: [`deploy/dev/README.md`](deploy/dev/README.md)
+---
+
+## Platform Walkthrough & Positioning
+
+PROTEUS turns passive domain monitoring into **actionable brand-abuse intelligence** — mapping lookalike infrastructure, correlating DNS, TLS, and RDAP signals, and giving security teams audit-ready proof before phishing campaigns reach targets.
+
+### Why Teams Use PROTEUS
+* **Early Lookalike Detection:** Surfaces typosquatting, homoglyph, combosquatting, subdomain, and lure candidates around a protected specimen domain (example.com reference specimen shown below).
+* **Infrastructure & Topology Context:** Connects lookalike domains, hosting IPs, ASNs, and mail/TLS records so analysts can spot shared infrastructure across campaigns.
+* **Weighted Risk & Provenance:** Separates observed telemetry from lexical signals, ranking candidates by risk score and severity tier (CRITICAL, HIGH, WATCH, LOW).
+* **Demo-Ready & Live-Capable:** Runs deterministically out of the box in offline fixture mode, with opt-in live enrichment and headless Playwright Chromium evidence capture.
+
+### Visual Walkthrough
+
+#### 1. Hero & Brand Impersonation Entry
+![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.jpg)
+
+#### 2. Global Threat Map & Regional Footprint
+![Global Threat Map](docs/screenshots/Screenshot%202026-12-03%20105412.jpg)
+
+#### 3. Infrastructure & Lookalike Topology Graph
+![Infrastructure Topology](docs/screenshots/Screenshot%202026-12-03%20105445.jpg)
+
+#### 4. Overview Analytics & Evaluated Lookalike Ledger
+![Overview & Evaluated Lookalike Ledger](docs/screenshots/Screenshot%202026-12-03%20105501.jpg)
+
+#### 5. Infrastructure, ASN & Protocol Coverage
+![Infrastructure & Geo](docs/screenshots/Screenshot%202026-12-03%20105525.jpg)
+
+#### 6. Proof, Signal Weights & Verified Protocol Evidence
+![Proof & Signals](docs/screenshots/Screenshot%202026-12-03%20105542.jpg)
