@@ -2,6 +2,10 @@
 
 ![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.png)
 
+PROTEUS turns passive domain monitoring into **actionable brand-abuse intelligence** ? mapping lookalike infrastructure, correlating DNS, TLS, and RDAP signals, and giving security teams audit-ready proof before phishing campaigns reach targets.
+
+![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.png)
+
 PROTEUS identifies, scores, enriches, clusters, and investigates lookalike and brand-abuse domains using a **FastAPI + shared Neon PostgreSQL** backend and a **React 19 + Vite + TypeScript + Three.js** frontend.
 
 By default, scans run in **offline fixture mode** (`online_enrich: false`, `inspect_websites: false`) for deterministic testing and demonstrations without external network requests. Enabling **Live Enrich** collects public DNS, RDAP registration, certificate transparency, IP/ASN infrastructure, and optional threat-intelligence reputation data. Enabling **Website Inspection** launches headless Playwright Chromium to capture page evidence and screenshots.
@@ -22,6 +26,11 @@ Optional server-side API keys (never exposed to the browser):
 - `GEMINI_API_KEY` (with optional `PROTEUS_AI_MODEL` / `PROTEUS_AI_FALLBACK_MODEL`) — AI analyst investigation panels.
 
 ---
+
+
+![Global Threat Map](docs/screenshots/Screenshot%202026-12-03%20105412.png)
+
+*Regional lookalike distribution and threat map coverage.*
 
 ## Quick Start (Local Development)
 
@@ -75,6 +84,11 @@ Vite proxies all `/api/*` requests directly to FastAPI on `http://127.0.0.1:8000
 Open `http://127.0.0.1:3000/register#invite=<TOKEN>` to finish account setup, then open the Workbench to run scans.
 
 ---
+
+
+![Infrastructure Topology](docs/screenshots/Screenshot%202026-12-03%20105445.png)
+
+*Lookalike domains linked to hosting IPs, ASNs, and mail/TLS records.*
 
 ## Database Setup (Shared Neon)
 
@@ -133,6 +147,11 @@ If `DATABASE_URL` is missing or invalid, startup reports a clear configuration e
 
 ---
 
+
+![Overview & Evaluated Lookalike Ledger](docs/screenshots/Screenshot%202026-12-03%20105501.png)
+
+*Evaluated candidates, risk scores, and severity tiers (`CRITICAL`, `HIGH`, `WATCH`, `LOW`).*
+
 ## Testing & Verification
 
 ### Frontend Checks (Offline by Default)
@@ -161,11 +180,21 @@ Database integration tests only run when explicitly configured with an isolated 
 
 ---
 
+
+![Infrastructure & Geo](docs/screenshots/Screenshot%202026-12-03%20105525.png)
+
+*Mapped jurisdictions, ASN hosting footprint, and protocol/age coverage.*
+
 ## Live Enrichment Notes
 
 Enable **Live Enrich** in the Workbench or send `"online_enrich": true` to `POST /api/scan`. Lookups can report `found`, `no_records`, `lookup_failed`, `source_unavailable`, or `not_collected`. Scans attempt live lookups for up to eight eligible candidates, ordered by initial technique weight, and up to four addresses per candidate. DNS and certificate searches query the exact hostname; domain RDAP queries the registrable domain.
 
 ---
+
+
+![Proof & Signals](docs/screenshots/Screenshot%202026-12-03%20105542.png)
+
+*Observed telemetry vs. lexical signals and verified protocol proof.*
 
 ## Additional Documentation
 
@@ -173,28 +202,3 @@ Enable **Live Enrich** in the Workbench or send `"online_enrich": true` to `POST
 - **Repeatable Demo & Pre-Event Checklist**: [`docs/DEMO_AND_TESTING_RUNBOOK.md`](docs/DEMO_AND_TESTING_RUNBOOK.md)
 - **Frontend Architecture & Proxy Details**: [`frontend/README.md`](frontend/README.md)
 - **Legacy Local PostgreSQL Role Model (diagnostics only)**: [`deploy/dev/README.md`](deploy/dev/README.md)
----
-
-## Platform Walkthrough & Positioning
-
-PROTEUS turns passive domain monitoring into **actionable brand-abuse intelligence** — mapping lookalike infrastructure, correlating DNS, TLS, and RDAP signals, and giving security teams audit-ready proof before phishing campaigns reach targets.
-
-![Global Threat Map](docs/screenshots/Screenshot%202026-12-03%20105412.png)
-
-**Global Threat Map & Regional Footprint:** Tracks lookalike domain activity across regions (US, NL, DE, GB, SG on the example.com specimen) so teams see where campaign infrastructure concentrates.
-
-![Infrastructure Topology](docs/screenshots/Screenshot%202026-12-03%20105445.png)
-
-**Infrastructure & Lookalike Topology Graph:** Connects lookalike domains, hosting IPs, ASNs, and mail/TLS records so analysts can spot shared infrastructure across campaigns.
-
-![Overview & Evaluated Lookalike Ledger](docs/screenshots/Screenshot%202026-12-03%20105501.png)
-
-**Overview Analytics & Evaluated Lookalike Ledger:** Summarizes evaluated candidates, peak risk scores, live protocols, and infrastructure footprint alongside a ranked ledger (CRITICAL, HIGH, WATCH, LOW).
-
-![Infrastructure & Geo](docs/screenshots/Screenshot%202026-12-03%20105525.png)
-
-**Infrastructure, ASN & Protocol Coverage:** Breaks down mapped jurisdictions, ASN hosting footprint, and protocol/age coverage (DNS A/AAAA, TLS, MX, SPF/DMARC, and fresh RDAP registrations).
-
-![Proof & Signals](docs/screenshots/Screenshot%202026-12-03%20105542.png)
-
-**Proof, Signal Weights & Verified Protocol Evidence:** Separates observed telemetry from lexical signals, showing weighted risk points, lookalike vectors, and verified protocol proof before phishing campaigns reach targets.
