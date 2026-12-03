@@ -4,7 +4,6 @@
 
 PROTEUS turns passive domain monitoring into **actionable brand-abuse intelligence** ? mapping lookalike infrastructure, correlating DNS, TLS, and RDAP signals, and giving security teams audit-ready proof before phishing campaigns reach targets.
 
-![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.png)
 
 PROTEUS identifies, scores, enriches, clusters, and investigates lookalike and brand-abuse domains using a **FastAPI + shared Neon PostgreSQL** backend and a **React 19 + Vite + TypeScript + Three.js** frontend.
 
