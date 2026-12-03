@@ -1,0 +1,25 @@
+{
+  "checkpoint": "PEEP-04R",
+  "baseline_sha": "ca14b94c34f25ce743dacebab47774a3b65476d7",
+  "blockers": [
+    {"id": "FPR", "status": "FAIL", "value": 0.0570, "target": 0.05, "root_cause": "Development FPR exceeds gate by 0.70 percentage points"},
+    {"id": "VISUAL", "status": "FAIL", "value": 0.75, "target": 0.80, "root_cause": "Only 4 known-brand images evaluated, insufficient population"},
+    {"id": "JOINED_MULTIMODAL", "status": "NOT_COMPUTABLE", "root_cause": "No independently labelled URL+HTML+image joined population"},
+    {"id": "SCHEDULED_MONITORING", "status": "NOT_EXECUTED", "root_cause": "Automatic monitoring integration not completed"},
+    {"id": "HCD5_CAPTURE", "status": "PARTIAL", "value": "3/32", "root_cause": "DNS staleness, target unavailability, TLS failures"},
+    {"id": "EMPIRICAL_ACCEPTANCE", "status": "FAIL", "root_cause": "FPR gate unmet, visual eligibility unresolved"}
+  ],
+  "corrections_attempted": [
+    "Transport timeout fix (bound_socket OSError)",
+    "Public reference acquisition (4/5 success)",
+    "HCD5 batch acquisition (3/32 success)",
+    "False positive categorization (33 FPs analyzed)",
+    "Visual diagnostic expansion"
+  ],
+  "tests": {
+    "frontend": "156 passed",
+    "backend_final": "30 passed",
+    "evaluation": "219 passed",
+    "transport": "12 passed"
+  }
+}

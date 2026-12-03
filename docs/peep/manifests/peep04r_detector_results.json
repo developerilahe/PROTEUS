@@ -1,0 +1,13 @@
+{
+  "checkpoint": "PEEP-04R",
+  "model_bundle_sha256": "70bf19647d87c6e887b4565df166d15d9c072eae052c05988ddd8ec1468839da",
+  "config": "fusion_with_url_fallback:0.575",
+  "calibration": {"n": 1259, "precision": 0.9451, "recall": 0.9107, "fpr": 0.0489},
+  "development": {"n": 970, "precision": 0.9143, "recall": 0.9003, "fpr": 0.0570},
+  "fpr_gate_met": false,
+  "fpr_gap": 0.0070,
+  "false_positives": 33,
+  "fp_categories": {"password_inputs": 12, "auth_vocabulary": 11, "suspicious_url_terms": 8, "missing_html": 1},
+  "model_retrained": false,
+  "threshold_changed": false
+}

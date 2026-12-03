@@ -1,0 +1,46 @@
+{
+  "checkpoint": "PEEP-04R",
+  "baseline_sha": "ca14b94c34f25ce743dacebab47774a3b65476d7",
+  "hcd5_acquisition": {
+    "total_investigation_ready": 32,
+    "total_attempted": 32,
+    "successful": 3,
+    "successful_hosts": ["bancaribe.com", "myinstagram.com", "navero.com"],
+    "failures": {
+      "gaierror": 18,
+      "TimeoutError": 6,
+      "REDIRECT_BLOCKED": 3,
+      "SSLError": 2,
+      "SSLEOFError": 2,
+      "CERTIFICATE_VERIFY_FAILED": 1
+    }
+  },
+  "public_references": {
+    "total": 5,
+    "successful": 4,
+    "successful_hosts": ["httpbin.org", "www.wikipedia.org", "www.google.com", "www.python.org"],
+    "failed": 1,
+    "failure": "www.github.com redirected to a different host"
+  },
+  "total_html_captures": 7,
+  "total_screenshots": 1,
+  "classifier": {
+    "config": "fusion_with_url_fallback:0.575",
+    "calibration_precision": 0.9451,
+    "calibration_recall": 0.9107,
+    "calibration_fpr": 0.0489,
+    "development_precision": 0.9143,
+    "development_recall": 0.9003,
+    "development_fpr": 0.0570,
+    "fpr_gate_met": false
+  },
+  "visual": {
+    "images_evaluated": 5,
+    "top1_accuracy": 0.75,
+    "target": 0.80,
+    "target_met": false
+  },
+  "scheduled_monitoring": "NOT_EXECUTED",
+  "sealed_acceptance_access": false,
+  "final_test_predictions": 0
+}
