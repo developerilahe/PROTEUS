@@ -12,6 +12,10 @@ or commercial activation has been performed under this program.
 
 ## Navigation
 
+- `reports/PEEP_04_FINAL_REPORT.md` — current FINAL delivery and failed empirical gates.
+- `PEEP_04_FINAL_REPRODUCTION.md` — isolated capture, browser acceptance and regressions.
+- `manifests/peep04_final_delivery.json` — retained evidence inventory and accounting limitations.
+
 - `PEEP_MASTER_ROADMAP.md` — checkpoints, dependencies, acceptance gates.
 - `PEEP_EVALUATION_PROTOCOL.md` — methodology, metrics, leakage controls, reproducibility.
 - `PEEP_ACCEPTANCE_CRITERIA.md` — measurable effectiveness requirements.

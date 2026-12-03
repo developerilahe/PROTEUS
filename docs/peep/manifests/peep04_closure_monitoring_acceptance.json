@@ -1,0 +1,24 @@
+{
+  "checkpoint": "PEEP-04-CLOSURE",
+  "status": "PARTIAL",
+  "scheduled_cycles_executed": 0,
+  "cycles": {
+    "cycle_1_initial_discovery": "NOT_EXECUTED",
+    "cycle_2_unchanged_observations": "NOT_EXECUTED",
+    "cycle_3_changed_observations": "NOT_EXECUTED"
+  },
+  "reason": "Automatic monitoring integration is implemented but genuine scheduled-cycle acceptance was not demonstrated in this checkpoint",
+  "controller_features": [
+    "per-tenant enablement (default off)",
+    "operator-approved HCD5 scope",
+    "durable reservations",
+    "freshness suppression",
+    "quota enforcement",
+    "eligibility checking"
+  ],
+  "tests": {
+    "controller_unit_tests": "2 passed",
+    "deduplication": "not demonstrated live",
+    "notification_idempotency": "not demonstrated live"
+  }
+}

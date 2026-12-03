@@ -1,51 +1,22 @@
 {
   "api_events": [],
   "artifact": "die12_application_restart",
-  "artifact_root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die12-artifacts-4845bc982217",
-  "blockers": [],
+  "artifact_root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die12-artifacts-613f221663ec",
+  "blockers": [
+    "no db_safety-verified disposable PostgreSQL"
+  ],
   "browser_events": [],
   "calibration": {
     "independent_threat_labels": 0,
     "new_weights_thresholds_probabilities": 0,
     "status": "BLOCKED"
   },
-  "checks": [
-    {
-      "evidence": "{'item_present': True, 'watchlist_count': 1, 'organization_prefix': '1284dd60'}",
-      "name": "watchlist_survives_real_process_restart",
-      "result": "PASS"
-    },
-    {
-      "evidence": "{'status_code': 200, 'alerts': 0, 'durable_rows': {'conditions': 0, 'occurrences': 0}, 'reason': 'persistence.monitoring_store exposes async record_alert_occurrence/list_alerts, but core.monitoring.alerts.AlertLifecycle requires get_alert_state, save_alert_state, append_alert_occurrence and list_alert_states; no adapter exists, so evaluated alerts are process-local and not persisted'}",
-      "name": "alerts_survive_real_process_restart",
-      "result": "UNAVAILABLE"
-    },
-    {
-      "evidence": "{'status_code': 200, 'events': 0}",
-      "name": "history_survives_real_process_restart",
-      "result": "PASS"
-    },
-    {
-      "evidence": "no HTTP execution/recovery route by design; fencing and recovery are verified with the real scheduler in die12_scheduler_concurrency.json",
-      "name": "lease_fencing_and_recovery_after_restart",
-      "result": "UNAVAILABLE"
-    }
-  ],
+  "checks": [],
   "clock": {
     "fixed_observed_at": "2026-11-30T12:00:00+00:00",
     "mode": "DETERMINISTIC"
   },
-  "database_identity": {
-    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
-    "database": "proteus",
-    "host": "127.0.0.1",
-    "marker": "die07b-disposable-marker",
-    "marker_environment": "disposable-test",
-    "neon": false,
-    "port": 55434,
-    "server_address": "172.17.0.3/32",
-    "verified_role": "proteus_owner"
-  },
+  "database_identity": null,
   "execution_contract": {
     "controlled_local_fixtures_only": true,
     "deployment": false,
@@ -54,44 +25,32 @@
     "network": "FORBIDDEN",
     "provider_calls": 0
   },
-  "generated_at": "2026-11-30T09:51:49.509705+00:00",
+  "generated_at": "2026-12-03T17:01:23.068194+00:00",
   "label": "SYNTHETIC_CONTROLLED",
-  "restart_method": "terminate real uvicorn subprocess; start a NEW uvicorn subprocess; authenticate with a new HTTP session; no in-memory service reuse",
-  "run_id": "4845bc982217",
-  "schema": "die12-controlled-monitoring-v1",
-  "status": "PARTIAL",
-  "steps": [
-    {
-      "name": "process_1_started",
-      "new_process": false,
-      "pid": 15608
-    },
-    {
-      "name": "authenticated_process_1",
-      "organization_prefix": "1284dd60"
-    },
-    {
-      "name": "process_1_stopped"
-    },
-    {
-      "name": "process_2_started",
-      "new_process": true,
-      "pid": 16260
-    },
-    {
-      "alert_count": 0,
-      "history_status": 200,
-      "name": "post_restart_reads",
-      "watchlist_count": 1
-    }
+  "not_run": [
+    "auth",
+    "watchlist",
+    "schedule",
+    "atomic_claim",
+    "investigation",
+    "alert",
+    "dedupe",
+    "meaningful_change",
+    "ack",
+    "failure_without_resolution",
+    "real_process_restart",
+    "recovery",
+    "fencing",
+    "pause_resume",
+    "tenant_denial",
+    "quota",
+    "zero_external_requests",
+    "zero_javascript_errors"
   ],
-  "summary": {
-    "fail": 0,
-    "pass": 2,
-    "unavailable": 2
-  },
-  "timings_ms": {
-    "process_1_shutdown": 1.0,
-    "process_2_start": 1598.1
-  }
+  "restart_method": "terminate real uvicorn subprocess; start a NEW uvicorn subprocess; authenticate with a new HTTP session; no in-memory service reuse",
+  "run_id": "613f221663ec",
+  "schema": "die12-controlled-monitoring-v1",
+  "status": "SKIPPED",
+  "steps": [],
+  "timings_ms": {}
 }

@@ -425,7 +425,7 @@
     }
   },
   "frozen_expectations_hash": "63186747aa92da966c6d12bde2a2081d6540724bdcab96dc853aaf0cb255afbf",
-  "generated_at": "2026-11-30T09:49:43.056627+00:00",
+  "generated_at": "2026-12-03T16:54:58.362560+00:00",
   "hashes": {
     "config_sha256": "51bdb9bd4b3d0ef7f228e89bb031ea67efe51f67ffc0ac920ae0b2fbb24835f1",
     "expectations_sha256": "63186747aa92da966c6d12bde2a2081d6540724bdcab96dc853aaf0cb255afbf",

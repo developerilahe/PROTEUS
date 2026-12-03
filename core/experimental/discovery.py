@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from auth.deps import require_csrf, require_trusted_origin
@@ -42,6 +43,113 @@ def experimental_product():
 
 router = APIRouter(prefix="/api/experimental/discovery", tags=["experimental"],
                    dependencies=[Depends(require_experimental)])
+
+
+def inspection_store():
+    from .inspection_evidence import EvidenceStore
+    raw = os.environ.get("PROTEUS_EXPERIMENTAL_INSPECTION_ROOT", "")
+    if not raw:
+        raise HTTPException(503, "Experimental inspection is not configured")
+    try:
+        return EvidenceStore(Path(raw)/"evidence")
+    except ValueError:
+        raise HTTPException(503, "External evidence storage required") from None
+
+
+class InspectionConfiguration(BaseModel):
+    enabled: bool = False
+
+
+@router.post("/inspection-configuration")
+async def configure_inspection(request: InspectionConfiguration, tenant=Depends(get_header_tenant_context),
+    _origin=Depends(require_trusted_origin), _csrf=Depends(require_csrf)):
+    require_admin(tenant)
+    if os.environ.get("PROTEUS_ENABLE_EXPERIMENTAL_INSPECTION") != "1":
+        raise HTTPException(404, "Experimental inspection is unavailable")
+    inspection_store()
+    from .inspection_controller import Controller
+    controller = Controller(os.environ["PROTEUS_EXPERIMENTAL_INSPECTION_ROOT"])
+    await asyncio.to_thread(controller.configure, str(tenant.organization.id), request.enabled)
+    return {"enabled": request.enabled, "organization_id": str(tenant.organization.id),
+            "scope": "Operator-approved existing HCD5 only; network-none static rendering"}
+
+
+@router.post("/runs/{run_id}/inspect")
+async def inspect_verified_run(run_id: str, tenant=Depends(get_header_tenant_context),
+    _origin=Depends(require_trusted_origin), _csrf=Depends(require_csrf)):
+    require_admin(tenant)
+    if os.environ.get("PROTEUS_ENABLE_EXPERIMENTAL_INSPECTION") != "1":
+        raise HTTPException(404, "Experimental inspection is unavailable")
+    run = await get_run(run_id, tenant)
+    guard = importlib.import_module("scripts.eval.peep04_final_preflight")
+    try:
+        await asyncio.to_thread(guard.preflight)
+    except Exception:
+        raise HTTPException(503, "Acceptance isolation verification failed") from None
+    if not await DISCOVERY_LIMITER.allow(tenant.db, f"inspection:{tenant.user.id}"):
+        raise HTTPException(429, "Experimental inspection limit reached")
+    await tenant.db.commit()
+    inspection_store()
+    from .inspection_controller import Controller
+    root = os.environ["PROTEUS_EXPERIMENTAL_INSPECTION_ROOT"]
+    pipeline = importlib.import_module("scripts.eval.peep04_final_pipeline")
+    def capture(acquired):
+        return pipeline.pipeline(root, os.environ["PROTEUS_EXPERIMENTAL_MODEL_DIR"],
+            os.environ["PROTEUS_EXPERIMENTAL_VISION_MODEL"], str(tenant.organization.id), acquired=acquired)
+    try:
+        return await asyncio.to_thread(Controller(root).run, str(tenant.organization.id), run, capture)
+    except ValueError:
+        raise HTTPException(409, "Verified cohort or approved inspection scope unavailable") from None
+
+
+@router.get("/inspections")
+async def list_inspections(tenant=Depends(get_header_tenant_context)):
+    return {"records": await asyncio.to_thread(inspection_store().list, str(tenant.organization.id))}
+
+
+@router.get("/inspections/{inspection_id}/screenshot")
+async def inspection_screenshot(inspection_id: str, tenant=Depends(get_header_tenant_context)):
+    try:
+        raw = await asyncio.to_thread(inspection_store().artifact,
+                                      str(tenant.organization.id), inspection_id, "screenshot.png")
+    except (OSError, ValueError, KeyError):
+        raise HTTPException(404, "Screenshot unavailable") from None
+    return Response(raw, media_type="image/png", headers={
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+    })
+
+
+@router.post("/inspections/controlled-fixture")
+async def inspect_controlled_fixture(
+    tenant=Depends(get_header_tenant_context),
+    _origin=Depends(require_trusted_origin), _csrf=Depends(require_csrf),
+):
+    require_admin(tenant)
+    if os.environ.get("PROTEUS_ENABLE_EXPERIMENTAL_INSPECTION") != "1":
+        raise HTTPException(404, "Experimental inspection is unavailable")
+    if os.environ.get("PROTEUS_ACCEPTANCE_MODE") != "disposable-local":
+        raise HTTPException(403, "Controlled fixture requires disposable acceptance")
+    # Verify the running local services before granting the capture request.
+    guard = importlib.import_module("scripts.eval.peep04_final_preflight")
+    try:
+        await asyncio.to_thread(guard.preflight)
+    except (OSError, ValueError, RuntimeError):
+        raise HTTPException(503, "Acceptance isolation verification failed") from None
+    if not await DISCOVERY_LIMITER.allow(tenant.db, f"inspection:{tenant.user.id}"):
+        raise HTTPException(429, "Experimental inspection limit reached")
+    await tenant.db.commit()
+    inspection_store()
+    pipeline = importlib.import_module("scripts.eval.peep04_final_pipeline")
+    try:
+        records = await asyncio.to_thread(pipeline.pipeline,
+            os.environ["PROTEUS_EXPERIMENTAL_INSPECTION_ROOT"],
+            os.environ["PROTEUS_EXPERIMENTAL_MODEL_DIR"],
+            os.environ["PROTEUS_EXPERIMENTAL_VISION_MODEL"],
+            str(tenant.organization.id))
+    except Exception:
+        raise HTTPException(503, "Isolated capture or inference unavailable") from None
+    return {"records": records}
 
 
 def data_root():

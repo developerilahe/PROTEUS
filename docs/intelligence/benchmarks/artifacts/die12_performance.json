@@ -1,21 +1,21 @@
 {
   "alert_dedup": [
     {
-      "dedup_ms": 0.63,
+      "dedup_ms": 0.646,
       "duplicate_suppressed": 9,
       "new_alerts": 1,
       "status": "MEASURED",
       "targets": 10
     },
     {
-      "dedup_ms": 6.195,
+      "dedup_ms": 6.72,
       "duplicate_suppressed": 99,
       "new_alerts": 1,
       "status": "MEASURED",
       "targets": 100
     },
     {
-      "dedup_ms": 65.672,
+      "dedup_ms": 65.258,
       "duplicate_suppressed": 999,
       "new_alerts": 1,
       "status": "MEASURED",
@@ -25,19 +25,19 @@
   "alert_processing": [
     {
       "notifications": 10,
-      "process_ms": 0.7,
+      "process_ms": 0.749,
       "status": "MEASURED",
       "targets": 10
     },
     {
       "notifications": 100,
-      "process_ms": 6.379,
+      "process_ms": 6.854,
       "status": "MEASURED",
       "targets": 100
     },
     {
       "notifications": 1000,
-      "process_ms": 66.346,
+      "process_ms": 68.438,
       "status": "MEASURED",
       "targets": 1000
     }
@@ -45,9 +45,9 @@
   "artifact_growth": {
     "append_only": true,
     "history_replay_ms": {
-      "dedup_10": 0.63,
-      "dedup_100": 6.195,
-      "dedup_1000": 65.672
+      "dedup_10": 0.646,
+      "dedup_100": 6.72,
+      "dedup_1000": 65.258
     },
     "measurement": "history latency is measured by replaying 10/100/1000 frozen occurrences through the alert lifecycle; no unbounded growth is claimed"
   },
@@ -58,50 +58,28 @@
   },
   "claim_latency": [
     {
-      "claim_ms": 0.216,
+      "claim_ms": 0.241,
       "claims": 8,
       "status": "MEASURED",
       "targets": 10
     },
     {
-      "claim_ms": 0.406,
+      "claim_ms": 0.432,
       "claims": 8,
       "status": "MEASURED",
       "targets": 100
     },
     {
-      "claim_ms": 2.471,
+      "claim_ms": 2.41,
       "claims": 8,
       "status": "MEASURED",
       "targets": 1000
     }
   ],
   "database": {
-    "cleanup_verified": true,
-    "credentials_in_artifact": false,
-    "database_identity": {
-      "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
-      "database": "proteus",
-      "host": "127.0.0.1",
-      "marker": "die07b-disposable-marker",
-      "marker_environment": "disposable-test",
-      "neon": false,
-      "port": 55434,
-      "server_address": "172.17.0.3/32",
-      "verified_role": "proteus_owner"
-    },
-    "database_size_bytes": 221184,
-    "index_sizes": {
-      "die12_perf_probe_7a063774b4_pkey": 40960,
-      "ix_die12_perf_probe_7a063774b4_tenant_condition": 40960
-    },
-    "indexed_query_ms": 1.494,
-    "insert_ms": 359.56,
-    "leftover_tables": [],
     "neon": false,
-    "query_rows": 9,
-    "rows_inserted": 1000,
-    "status": "MEASURED"
+    "reason": "disposable marker check failed",
+    "status": "UNAVAILABLE"
   },
   "error_count": 0,
   "execution_contract": {
@@ -112,7 +90,7 @@
     "network": "FORBIDDEN",
     "provider_calls": 0
   },
-  "generated_at": "2026-11-30T09:49:43.253767+00:00",
+  "generated_at": "2026-12-03T16:54:58.572400+00:00",
   "hashes": {
     "config_sha256": "952617bd28e7bf43f6387291c0abff601c532504d83682589122a765a6b3c88a",
     "expectations_sha256": "63186747aa92da966c6d12bde2a2081d6540724bdcab96dc853aaf0cb255afbf",
@@ -123,7 +101,7 @@
     "derivation": "len(utf-8 json of one frozen controlled observation + alert candidate)",
     "single_observation_and_alert_bytes": 466
   },
-  "peak_memory_bytes": 1441622,
+  "peak_memory_bytes": 1520926,
   "policy_version": "die12-monitoring-alert-policy-v1",
   "projected_workloads": {
     "assumptions": {
@@ -175,19 +153,19 @@
   },
   "schedule_materialization": [
     {
-      "materialize_ms": 0.257,
+      "materialize_ms": 0.196,
       "occurrences": 30,
       "status": "MEASURED",
       "targets": 10
     },
     {
-      "materialize_ms": 1.681,
+      "materialize_ms": 2.301,
       "occurrences": 300,
       "status": "MEASURED",
       "targets": 100
     },
     {
-      "materialize_ms": 16.976,
+      "materialize_ms": 22.477,
       "occurrences": 3000,
       "status": "MEASURED",
       "targets": 1000

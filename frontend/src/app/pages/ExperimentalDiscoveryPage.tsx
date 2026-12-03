@@ -45,6 +45,51 @@ type Detection = {
   investigation_priority: string; priority_explanation: string;
   missing_evidence_warnings: string[]; evidence_reference: string; retention: string;
 };
+type Capture = {
+  id: string; organization_id: string; requested_url: string; final_url: string | null;
+  status: string; population: string; capture_timestamp: number | null; expires_at: number;
+  artifacts: Record<string, {sha256: string; bytes: number}>;
+  detection: Detection & {refined_classification?: string};
+  visual: Record<string, unknown>; forms: unknown; redirects: unknown; limitations: string[];
+};
+
+function CaptureEvidence({capture, organizationId}: {capture: Capture; organizationId: string}) {
+  const [image, setImage] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl = '';
+    setImage('');
+    if (capture.artifacts['screenshot.png']) {
+      void apiFetch(`/api/experimental/discovery/inspections/${capture.id}/screenshot`, {
+        headers: {'X-Organization-Id': organizationId}, signal: controller.signal,
+      }).then(async response => {
+        if (!response.ok || response.headers.get('content-type') !== 'image/png') return;
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setImage(objectUrl);
+      }).catch(() => { /* Unavailable evidence remains unavailable. */ });
+    }
+    return () => { controller.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [capture.id, organizationId]);
+  return <article aria-label="Captured website evidence">
+    <h3>{capture.status} — {capture.population}</h3>
+    <p>Requested: {capture.requested_url}; final: {capture.final_url ?? 'UNAVAILABLE'}</p>
+    <p>Captured: {capture.capture_timestamp ? new Date(capture.capture_timestamp * 1000).toISOString() : 'UNAVAILABLE'}.
+      {' '}Expires: {new Date(capture.expires_at * 1000).toISOString()}</p>
+    {image ? <img src={image} alt={`Actual captured website: ${capture.requested_url}`}
+      style={{maxWidth: '100%', maxHeight: 600, objectFit: 'contain'}} /> : <p>Screenshot unavailable</p>}
+    <p>Screenshot SHA-256: {capture.artifacts['screenshot.png']?.sha256 ?? 'UNAVAILABLE'}</p>
+    <p>HTML SHA-256: {capture.artifacts['snapshot.html']?.sha256 ?? 'UNAVAILABLE'}</p>
+    <p>Experimental classification: {capture.detection.refined_classification ?? capture.detection.classification}.
+      {' '}Model: {capture.detection.detector_version}; authorization: {capture.detection.authorization}.</p>
+    <p>{capture.detection.model_score_semantics}</p>
+    <details><summary>Captured form and redirect evidence</summary>
+      <pre>{JSON.stringify({forms: capture.forms, redirects: capture.redirects}, null, 2)}</pre></details>
+    <details><summary>OCR and visual evidence</summary><pre>{JSON.stringify(capture.visual, null, 2)}</pre></details>
+    <ul>{capture.limitations.map(item => <li key={item}>{item}</li>)}</ul>
+  </article>;
+}
 
 export function ExperimentalDiscoveryPage() {
   const { activeOrganization } = useOrganizations();
@@ -61,6 +106,7 @@ export function ExperimentalDiscoveryPage() {
   const [archiveUrl, setArchiveUrl] = useState('');
   const [archiveHtml, setArchiveHtml] = useState('');
   const [detection, setDetection] = useState<Detection | null>(null);
+  const [captures, setCaptures] = useState<Capture[]>([]);
   const generation = useRef(0);
 
   useEffect(() => {
@@ -68,7 +114,16 @@ export function ExperimentalDiscoveryPage() {
     generation.current += 1;
     setResult(null); setEvidence(null); setBrands([]); setError(''); setLoading(false);
     setDetection(null); setArchiveUrl(''); setArchiveHtml('');
+    setCaptures([]);
     if (organizationId) {
+      void apiFetch('/api/experimental/discovery/inspections', {
+        headers: {'X-Organization-Id': organizationId}, signal: controller.signal,
+      }).then(async response => {
+        if (response.ok) {
+          const data = await response.json();
+          if (!controller.signal.aborted) setCaptures(data.records);
+        }
+      }).catch(() => {});
       void apiFetch('/api/experimental/discovery/brands', {
         headers: { 'X-Organization-Id': organizationId }, signal: controller.signal,
       }).then(async response => {
@@ -133,10 +188,55 @@ export function ExperimentalDiscoveryPage() {
     }
   }
 
+  async function captureFixture() {
+    const id = ++generation.current;
+    setLoading(true); setError('');
+    try {
+      const data = await post('/api/experimental/discovery/inspections/controlled-fixture', {});
+      if (id === generation.current) setCaptures(current => [...data.records, ...current]);
+    } catch (error) {
+      if (id === generation.current) setError(String(error));
+    } finally {
+      if (id === generation.current) setLoading(false);
+    }
+  }
+
+  async function inspectEligible() {
+    if (!result) return;
+    const id = ++generation.current;
+    setLoading(true); setError('');
+    try {
+      const data = await post(`/api/experimental/discovery/runs/${result.run_id}/inspect`, {});
+      if (id === generation.current) {
+        setCaptures(current => [...data.records, ...current]);
+        setEvidence(data);
+      }
+    } catch (error) {
+      if (id === generation.current) setError(String(error));
+    } finally {
+      if (id === generation.current) setLoading(false);
+    }
+  }
+
   return <AppLayout context="Experimental discovery">
     <section className="proteus-panel hcd-discovery">
       <h1>Experimental hybrid discovery</h1>
       <p>Research only. Lexical resemblance is not confirmed targeting, authorization or maliciousness.</p>
+      <details>
+        <summary>Captured website investigations</summary>
+        <p>Controlled fixture capture requires verified disposable infrastructure.
+          Live automatic collection is disabled by default. Archived HTML is never rendered.</p>
+        <button onClick={() => void captureFixture()} disabled={loading || !organizationId}>
+          Capture controlled website fixture
+        </button>
+        <button onClick={() => void inspectEligible()} disabled={loading || !result || !organizationId}>
+          Inspect eligible verified websites
+        </button>
+        <p>Batch selection additionally requires administrator enablement for this organization
+          and an operator-approved HCD5 scope. Missing permission evidence causes a skip.</p>
+        {organizationId && captures.filter(c => c.organization_id === organizationId).map(c =>
+          <CaptureEvidence key={c.id} capture={c} organizationId={organizationId} />)}
+      </details>
       <details>
         <summary>Experimental archived-evidence detection</summary>
         <p>Local URL and static HTML analysis. The URL is not visited and page scripts are not executed.</p>
@@ -144,7 +244,7 @@ export function ExperimentalDiscoveryPage() {
           maxLength={8192} onChange={e => setArchiveUrl(e.target.value)} /></label>
         <label>Archived HTML <textarea aria-label="Archived HTML" value={archiveHtml}
           maxLength={2_000_000} onChange={e => setArchiveHtml(e.target.value)} /></label>
-        <button onClick={() => void detectArchive()} disabled={loading || !organizationId || !archiveUrl}>
+        <button aria-label="Analyze archived evidence" onClick={() => void detectArchive()} disabled={loading || !organizationId || !archiveUrl}>
           Analyze archived evidence
         </button>
         {detection && <section aria-label="Experimental detection result">

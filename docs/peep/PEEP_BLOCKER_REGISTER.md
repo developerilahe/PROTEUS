@@ -1,5 +1,19 @@
 # PEEP Blocker Register
 
+## PEEP-04-FINAL — acceptance remains blocked
+
+- Calibration-selected policy reduces development FPR to5.70%, still above5%.
+- Real-image diagnostic OCR/combined75% is below80%; five assistant-reviewed
+  archive images do not constitute independent acceptance or qualified rights.
+- R6 has no independently labelled joined population; NOT COMPUTABLE.
+- Four-target public experiment produced zero captured pages.
+- Run-triggered selection is not scheduled automatic discovery integration.
+- Strict end-to-end30-second bounds, complete failed-request transfer accounting
+  and atomic cross-process storage quota enforcement are not proven.
+- Historical hosted receipt/database effects remain UNKNOWN after local review.
+- Temporal/campaign and original acceptance-membership limitations persist.
+- Both reserved acceptance populations remain sealed; PEEP-05 is not started.
+
 ## PEEP-04 — acceptance entry FAIL
 
 - Primary validation precision/FPR miss objectives; stricter unselected diagnostic

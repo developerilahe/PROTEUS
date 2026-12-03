@@ -1,0 +1,16 @@
+{
+  "version": "peep04-final-operating-point-v1",
+  "model_policy": "Reuse pinned PEEP-04 numeric models and sigmoid calibration without retraining",
+  "selection_population": "existing calibration; previously inspected validation is development-exposed",
+  "threshold_grid": {"start": 0.30, "stop": 0.95, "step": 0.025},
+  "families": ["fusion", "fusion_with_url_fallback", "url_html_agreement"],
+  "negative_decision": "score below 0.20; intermediate scores abstain",
+  "agreement": "both URL and HTML scores at or above the same grid threshold",
+  "fallback": "URL score alone only when HTML is missing",
+  "constraints_full_population": {"precision_min": 0.90, "recall_min": 0.70, "false_positive_rate_max": 0.05},
+  "minimum_positive_predictions": 30,
+  "selection_order": ["highest full-population recall", "highest precision", "lowest false-positive rate", "lexical configuration identifier"],
+  "no_feasible_candidate": "gate FAIL, no configuration promoted",
+  "acceptance_access": false,
+  "forbidden_features": ["label-derived domain exclusions", "publisher metadata", "true target brand", "acceptance feedback"]
+}

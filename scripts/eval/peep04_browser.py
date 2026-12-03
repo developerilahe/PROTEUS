@@ -19,9 +19,10 @@ from auth.service import create_user
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--capture-fixture", action="store_true")
     args = parser.parse_args()
-    if os.environ.get("PROTEUS_API_TARGET") != "http://127.0.0.1:8000":
-        raise ValueError("Start Vite with explicit loopback PROTEUS_API_TARGET and retain it for this runner")
+    from scripts.eval.peep04_final_preflight import preflight
+    preflight()
     assert verify_test_database() == "B"
     assert "@127.0.0.1:55440/proteus" in os.environ["PROTEUS_TEST_DATABASE_URL"]
     args.output.mkdir(parents=True, exist_ok=True)
@@ -67,7 +68,7 @@ def main():
           const observer=new MutationObserver(()=>{
             if(document.querySelector(selector)){observer.disconnect();done(true);}
           });
-          observer.observe(document,{childList:true,subtree:true});
+          observer.observe(document,{childList:true,subtree:true,attributes:true});
           setTimeout(()=>{observer.disconnect();done(false);},15000);
         """, [selector], True)
         assert ok, f"Expected browser element: {selector}"
@@ -100,10 +101,11 @@ def main():
         assert logged_in, "Browser login failed"
         request(prefix + "/url", {"url": "http://127.0.0.1:3000/experimental-discovery"})
         wait('input[aria-label="Archived page URL"]')
-        click("details > summary")
+        execute("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent==='Experimental archived-evidence detection').click()")
         fill('input[aria-label="Archived page URL"]', "https://controlled.example.test/login")
         fill('textarea[aria-label="Archived HTML"]',
              "<title>Controlled archived example</title><h1>Account verification</h1><form><input type=password></form>")
+        wait('button[aria-label="Analyze archived evidence"]:not(:disabled)')
         execute("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Analyze archived evidence').click()")
         wait('section[aria-label="Experimental detection result"]')
         text = execute("return document.querySelector('section[aria-label=\"Experimental detection result\"]').innerText")
@@ -132,10 +134,25 @@ def main():
         """, asynchronous=True)
         assert [r["status"] for r in quota] == [200, 200, 200, 200, 429], quota
         assert quota[0]["classification"] == "ABSTAIN"
+        capture_evidence = None
+        if args.capture_fixture:
+            execute("Array.from(document.querySelectorAll('summary')).find(e=>e.textContent==='Captured website investigations').click()")
+            execute("Array.from(document.querySelectorAll('button')).find(e=>e.textContent==='Capture controlled website fixture').click()")
+            wait('article[aria-label="Captured website evidence"] img')
+            capture_evidence = execute("""
+              const image=document.querySelector('article[aria-label="Captured website evidence"] img');
+              return {src_is_blob:image.src.startsWith('blob:'),width:image.naturalWidth,
+                rendered:document.querySelector('article[aria-label="Captured website evidence"]').innerText};
+            """)
+            assert capture_evidence["src_is_blob"] and capture_evidence["width"] > 0, capture_evidence
+            assert "CAPTURED" in capture_evidence["rendered"], capture_evidence
+            (args.output / "captured-website-investigation.png").write_bytes(
+                base64.b64decode(request(prefix + "/screenshot")))
         evidence = {"browser": "Firefox WebDriver, headless", "database": "verified disposable loopback:55440",
                     "ui_rendered": True, "rendered_text": text, "quota_sequence_after_first_ui_request": quota,
                     "suspicious_site_navigations": 0, "live_intelligence_requests": 0,
-                    "archive": "controlled inline HTML; synthetic engineering acceptance only"}
+                    "archive": "controlled inline HTML; synthetic engineering acceptance only",
+                    "capture_to_investigation": capture_evidence}
         (args.output / "browser.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(evidence, indent=2))
     finally:

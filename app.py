@@ -531,6 +531,13 @@ async def app_lifespan(app: FastAPI):
     QuotaSettings.from_env()
     browser_service = None
     inspection_orchestrator = None
+    experimental_retention_task = None
+    if (os.environ.get("PROTEUS_ENV") == "development"
+            and os.environ.get("PROTEUS_ENABLE_EXPERIMENTAL_INSPECTION") == "1"
+            and os.environ.get("PROTEUS_EXPERIMENTAL_INSPECTION_ROOT")):
+        from core.experimental.inspection_evidence import retention_worker
+        experimental_retention_task = asyncio.create_task(retention_worker(
+            os.environ["PROTEUS_EXPERIMENTAL_INSPECTION_ROOT"]))
 
     # Database lifecycle: create the engine during startup (never at import).
     # Missing configuration is allowed while features remain in-memory; an
@@ -586,6 +593,12 @@ async def app_lifespan(app: FastAPI):
             browser_service = None
             inspection_orchestrator = None
     finally:
+        if experimental_retention_task is not None:
+            experimental_retention_task.cancel()
+            try:
+                await experimental_retention_task
+            except asyncio.CancelledError:
+                pass
         await db_manager.shutdown()
 
 

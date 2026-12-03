@@ -22,6 +22,14 @@
         "tests/test_persistence_rls::test_rls_flags_and_privileges",
         "tests/test_persistence_rls::test_tenant_context_scopes_children_and_wrong_context_is_blocked",
         "tests/test_persistence_rls::test_user_context_scopes_scans_to_memberships",
+        "tests/test_relationship_persistence::test_app_role_rls_grants_and_restrictions",
+        "tests/test_relationship_persistence::test_cluster_versions_membership_and_changes",
+        "tests/test_relationship_persistence::test_compact_metadata_only",
+        "tests/test_relationship_persistence::test_concurrent_cluster_updates_do_not_corrupt_state",
+        "tests/test_relationship_persistence::test_expired_evidence_cannot_support_current_edge",
+        "tests/test_relationship_persistence::test_foreign_observation_fk_is_tenant_scoped",
+        "tests/test_relationship_persistence::test_put_edges_is_idempotent_and_temporal",
+        "tests/test_relationship_persistence::test_upgrade_schema_security",
         "tests/test_tenancy_rls::test_cross_tenant_delete_is_blocked",
         "tests/test_tenancy_rls::test_incorrect_context_cannot_expose_other_tenant",
         "tests/test_tenancy_rls::test_missing_organization_context_has_no_tenant_rows",
@@ -43,17 +51,7 @@
     "local_matrix": "curated mandatory files against verified disposable PostgreSQL 127.0.0.1:55434",
     "note": "DB-backed DIE-11 tests skip when the verified disposable marker/tables are absent; a skip is recorded as SKIPPED and never counted as PASSED. CI uses a different fresh port and marker, so skip counts are not directly comparable without the CI job output; no CI result is claimed here."
   },
-  "database_identity": {
-    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
-    "database": "proteus",
-    "host": "127.0.0.1",
-    "marker": "die07b-disposable-marker",
-    "marker_environment": "disposable-test",
-    "neon": false,
-    "port": 55434,
-    "server_address": "172.17.0.3/32",
-    "verified_role": "proteus_owner"
-  },
+  "database_identity": null,
   "execution": {
     "command": [
       "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
@@ -73,10 +71,10 @@
     "python": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cp5-audit-reports\\ci2-clean-venv\\Scripts\\python.exe",
     "returncode": 0,
     "stderr_tail": "",
-    "stdout_tail": "......................ssssssssssssssssssssssss.........                  [100%]\n31 passed, 24 skipped in 1.16s\n",
+    "stdout_tail": "..............ssssssssssssssssssssssssssssssss.........                  [100%]\n23 passed, 32 skipped in 10.35s\n",
     "test_cases_discovered": 55
   },
-  "generated_at": "2026-11-30T09:49:43.038769+00:00",
+  "generated_at": "2026-12-03T16:54:58.332491+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "mandatory_tests": [
     {
@@ -85,7 +83,7 @@
         "PASSED"
       ],
       "purpose": "typed extraction, hub/tenant/stale/replay safety, deterministic identity",
-      "ran_against_disposable_pg": true,
+      "ran_against_disposable_pg": false,
       "required": true,
       "test_count": 14,
       "test_file": "tests/test_relationship_engine.py",
@@ -165,53 +163,53 @@
     {
       "category": "persistence",
       "outcomes": [
-        "PASSED"
+        "SKIPPED"
       ],
       "purpose": "schema security, idempotent edges, versions, RLS and tenant-scoped FK",
-      "ran_against_disposable_pg": true,
+      "ran_against_disposable_pg": false,
       "required": true,
       "test_count": 8,
       "test_file": "tests/test_relationship_persistence.py",
       "tests": [
         {
           "nodeid": "tests/test_relationship_persistence::test_upgrade_schema_security",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         },
         {
           "nodeid": "tests/test_relationship_persistence::test_put_edges_is_idempotent_and_temporal",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         },
         {
           "nodeid": "tests/test_relationship_persistence::test_expired_evidence_cannot_support_current_edge",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         },
         {
           "nodeid": "tests/test_relationship_persistence::test_cluster_versions_membership_and_changes",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         },
         {
           "nodeid": "tests/test_relationship_persistence::test_concurrent_cluster_updates_do_not_corrupt_state",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         },
         {
           "nodeid": "tests/test_relationship_persistence::test_app_role_rls_grants_and_restrictions",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         },
         {
           "nodeid": "tests/test_relationship_persistence::test_foreign_observation_fk_is_tenant_scoped",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         },
         {
           "nodeid": "tests/test_relationship_persistence::test_compact_metadata_only",
-          "outcome": "PASSED",
-          "reason": ""
+          "outcome": "SKIPPED",
+          "reason": "verified disposable PostgreSQL with DIE-11 tables required"
         }
       ]
     },
@@ -221,7 +219,7 @@
         "SKIPPED"
       ],
       "purpose": "tenant isolation at the database boundary",
-      "ran_against_disposable_pg": true,
+      "ran_against_disposable_pg": false,
       "required": true,
       "test_count": 7,
       "test_file": "tests/test_tenancy_rls.py",
@@ -269,7 +267,7 @@
         "SKIPPED"
       ],
       "purpose": "role grants and row-level isolation",
-      "ran_against_disposable_pg": true,
+      "ran_against_disposable_pg": false,
       "required": true,
       "test_count": 5,
       "test_file": "tests/test_persistence_rls.py",
@@ -307,7 +305,7 @@
         "SKIPPED"
       ],
       "purpose": "versioned migration and RLS regression",
-      "ran_against_disposable_pg": true,
+      "ran_against_disposable_pg": false,
       "required": true,
       "test_count": 12,
       "test_file": "tests/test_die09_migration_rls.py",
@@ -380,7 +378,7 @@
         "PASSED"
       ],
       "purpose": "application integration with persisted authorized state",
-      "ran_against_disposable_pg": true,
+      "ran_against_disposable_pg": false,
       "required": true,
       "test_count": 9,
       "test_file": "tests/test_die10_integration.py",
@@ -448,7 +446,7 @@
   ],
   "schema": "die11-test-execution-matrix-v1",
   "skip_policy": {
-    "skipped_count": 24,
+    "skipped_count": 32,
     "skipped_is_not_passed": true,
     "skipped_tests": [
       "tests/test_die09_migration_rls::test_app_role_without_tenant_context_cannot_insert",
@@ -468,6 +466,14 @@
       "tests/test_persistence_rls::test_rls_flags_and_privileges",
       "tests/test_persistence_rls::test_tenant_context_scopes_children_and_wrong_context_is_blocked",
       "tests/test_persistence_rls::test_user_context_scopes_scans_to_memberships",
+      "tests/test_relationship_persistence::test_app_role_rls_grants_and_restrictions",
+      "tests/test_relationship_persistence::test_cluster_versions_membership_and_changes",
+      "tests/test_relationship_persistence::test_compact_metadata_only",
+      "tests/test_relationship_persistence::test_concurrent_cluster_updates_do_not_corrupt_state",
+      "tests/test_relationship_persistence::test_expired_evidence_cannot_support_current_edge",
+      "tests/test_relationship_persistence::test_foreign_observation_fk_is_tenant_scoped",
+      "tests/test_relationship_persistence::test_put_edges_is_idempotent_and_temporal",
+      "tests/test_relationship_persistence::test_upgrade_schema_security",
       "tests/test_tenancy_rls::test_cross_tenant_delete_is_blocked",
       "tests/test_tenancy_rls::test_incorrect_context_cannot_expose_other_tenant",
       "tests/test_tenancy_rls::test_missing_organization_context_has_no_tenant_rows",
@@ -480,7 +486,7 @@
   "status": "MEASURED",
   "summary": {
     "PARTIAL": 1,
-    "PASSED": 3,
-    "SKIPPED": 3
+    "PASSED": 2,
+    "SKIPPED": 4
   }
 }

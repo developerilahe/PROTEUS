@@ -1,5 +1,19 @@
 # PEEP Decision Log
 
+## PEEP-04-FINAL decisions
+
+- Freeze the existing numeric models; use the predeclared calibration-only
+  grid to select fusion+URL fallback0.575. Development validation stays exposed.
+- Preserve the failed empirical gate; do not retune against development errors.
+- Disable JavaScript in isolated capture after the controlled script-POST finding.
+- Use network-none offline replay for acquired HTML; label omitted assets explicitly.
+- Four lexically selected retained HCD5-ready identities yielded no public capture.
+  Preserve original failure outcomes and do not silently rerun or expand scope.
+- Record five real-image probes as a development diagnostic only. Two independent
+  icon references do not establish an independently validated legitimate website gallery.
+- Record partial automatic integration/resource controls honestly; no promotion,
+  sealed acceptance execution or PEEP-05 start.
+
 ## PEEP-04 decisions
 
 - Restore accepted assessment scoring only with explicit owner approval; preserve

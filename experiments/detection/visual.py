@@ -50,7 +50,7 @@ def ocr_image(path: Path) -> dict:
     script = Path(__file__).resolve().parents[2] / "scripts/eval/peep04_windows_ocr.ps1"
     result = subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(script), "-ImagePath", str(path)],
-        capture_output=True, text=True, timeout=30, check=False,
+        capture_output=True, text=True, encoding="utf-8-sig", timeout=30, check=False,
     )
     if result.returncode:
         return {"status": "UNAVAILABLE", "reason": "Local OCR failed"}

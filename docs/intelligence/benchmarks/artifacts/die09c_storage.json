@@ -1,180 +1,27 @@
 {
   "artifact": "die09c_storage",
-  "blockers": [],
-  "checks": [
-    {
-      "evidence": "v1=10623 bytes sha256=20bab2b0db918451e7c4878c62e34a8d3c15c7e14a8f57b748674e11d8f56c15",
-      "name": "actual_screenshot_bytes_persisted_and_retrieved",
-      "result": "PASS"
-    }
+  "blockers": [
+    "no db_safety-verified disposable loopback PostgreSQL (DIE09_* URLs absent or marker check failed)"
   ],
-  "database_identity": {
-    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
-    "database": "proteus",
-    "host": "127.0.0.1",
-    "marker": "die07b-disposable-marker",
-    "marker_environment": "disposable-test",
-    "neon": false,
-    "port": 55434,
-    "server_address": "172.17.0.3/32",
-    "verified_role": "proteus_owner"
-  },
-  "dedup": {
-    "dedup_savings_bytes": 4005,
-    "denominator": "two authorized screenshot retrievals by distinct investigation",
-    "logical_referenced_bytes": 25251,
-    "note": "distinct digests imply distinct physical objects; no same-byte replay was observed in this run, so dedup savings are measured as zero here",
-    "physical_distinct_artifact_bytes": 21246
-  },
-  "filesystem": {
-    "artifact_root": {
-      "available": true,
-      "file_count": 16,
-      "object_count": 8,
-      "root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die09c-09b06ebb14ab\\artifacts",
-      "sidecar_count": 8,
-      "total_bytes": 27946
-    },
-    "screenshot_dir": {
-      "available": true,
-      "file_count": 1436,
-      "root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\security-restore-main\\data\\screenshots",
-      "total_bytes": 1917110
-    }
-  },
-  "generated_at": "2026-11-30T08:32:13.973338+00:00",
+  "browser_detail": "chromium launch succeeded",
+  "database_identity": null,
+  "generated_at": "2026-12-03T17:01:05.078401+00:00",
   "label": "SYNTHETIC_CONTROLLED",
-  "measurement_scope": {
-    "controlled": "actual screenshot bytes from BrowserService, reference asset bytes, PostgreSQL relation/index sizes, filesystem artifact bytes, persist/retrieve/history/cleanup latencies",
-    "denominators": "explicit per measurement; bytes are measured, not projected",
-    "projections": "none; no comparison to DIE-05D JSON amplification (different workload)"
-  },
   "network_policy": {
-    "controlled_local_fixture": true,
     "deployment": false,
-    "external_browser_requests_aborted": 0,
     "live_provider_requests": 0,
     "neon": false
   },
-  "postgresql": {
-    "available": true,
-    "tables": {
-      "evidence_observations": {
-        "heap_bytes": 401408,
-        "index_bytes": 311296,
-        "rows": 202,
-        "total_bytes": 802816
-      },
-      "intel_artifacts": {
-        "heap_bytes": 122880,
-        "index_bytes": 131072,
-        "rows": 180,
-        "total_bytes": 286720
-      },
-      "reference_profiles": {
-        "heap_bytes": 8192,
-        "index_bytes": 98304,
-        "rows": 20,
-        "total_bytes": 114688
-      },
-      "reference_versions": {
-        "heap_bytes": 49152,
-        "index_bytes": 98304,
-        "rows": 38,
-        "total_bytes": 180224
-      }
-    }
-  },
-  "reference_assets": {
-    "hashes_only_no_raw_reference_bytes_written": true,
-    "v1": {
-      "04027882-5e04-53e5-83f4-53ec92ca4dcb": "sha256:a19732957a63feb1ee87c1570f5b01fc0a923d44fc8add9a19f02fd4e7d01bdb",
-      "085a349d-b7ff-51c1-9f4c-b17ae7d3d4c6": "sha256:b9946ff2c312a9d6f8abcf6625dec8f3a69e063833fd8f5c35248f2233ac9bfa",
-      "9a764bb4-9f7d-5e7b-867b-62fe95643655": "sha256:de9e6dae36d53c53a3bae0d9d73c5fe45507e2293ecff18313d7dd7c2391c644"
-    },
-    "v2": {
-      "5a338109-455d-5d18-ba10-ec7b487dac9c": "sha256:10473afc8261bb7fa36e75714f7e7b208bf3880736584b244fe7fd8b53d9ae61",
-      "d0e4df9c-c670-5f89-bfe3-7d69536fc21d": "sha256:11ed6f17ef2a917338eabc82c5fb0b94cae4ea11e23d4b1070aac9a5da57d849",
-      "df68fffd-60bb-51c0-9332-12ffe0ea1ff5": "sha256:08adc0eae1b6d1845d748f2e9c53bad2ed14131010e74bea1f7f38ac7d86dcb5"
-    }
-  },
-  "run_id": "09b06ebb14ab",
+  "not_run": [
+    "login",
+    "reference profile creation",
+    "inspection-enabled investigation",
+    "actual screenshot capture",
+    "historical comparison",
+    "process restart",
+    "foreign-tenant denial",
+    "zero unexpected JS errors"
+  ],
   "schema_version": "die09c-real-restart-browser-v1",
-  "screenshot": {
-    "capture_path": "BrowserService page.screenshot via controlled local fixture",
-    "retrieval_path": "GET /api/screenshot/{scan_id}/{reference_id}",
-    "v1_bytes": 10623,
-    "v1_sha256": "20bab2b0db918451e7c4878c62e34a8d3c15c7e14a8f57b748674e11d8f56c15",
-    "v2_bytes": 14628,
-    "v2_sha256": "992e2d5544605114457d31d06c268da4976ef25ae6b93ec36549a63a5fe41357"
-  },
-  "seams": {
-    "core.artifacts.storage": {
-      "available": true,
-      "reason": ""
-    },
-    "core.temporal.engine": {
-      "available": true,
-      "reason": ""
-    },
-    "die09_benchmark": {
-      "available": true,
-      "detail": {
-        "app_history_api": {
-          "available": true,
-          "die09_history_route": false,
-          "reason": "",
-          "scan_history_route": true
-        },
-        "core.artifacts.storage": {
-          "available": true,
-          "reason": "",
-          "symbols": {
-            "ArtifactDescriptor": "type",
-            "ArtifactStorage": "_ProtocolMeta",
-            "FilesystemArtifactStorage": "type",
-            "sha256_hex": "function"
-          }
-        },
-        "core.temporal.engine": {
-          "available": true,
-          "reason": "",
-          "symbols": {
-            "ChangeEngine": "type"
-          }
-        },
-        "frontend_history_views": {
-          "available": false,
-          "die09_timeline_comparison_views": [],
-          "reason": "scan history exists; DIE-09 timeline/comparison view not authored",
-          "scan_history_views": [
-            "frontend/src/app/pages/HistoryPage.tsx"
-          ]
-        },
-        "migration_0013": {
-          "available": true,
-          "files": [
-            "0013_durable_evidence.py"
-          ],
-          "reason": ""
-        },
-        "persistent.durable_store": {
-          "available": true,
-          "module": "persistence.durable_store",
-          "reason": "",
-          "symbols": {
-            "DurableEvidenceStore": "type"
-          }
-        }
-      },
-      "reason": ""
-    },
-    "persistence.durable_store": {
-      "available": true,
-      "reason": ""
-    }
-  },
-  "status": "MEASURED",
-  "steps": [],
-  "timings_ms": {}
+  "status": "SKIPPED"
 }

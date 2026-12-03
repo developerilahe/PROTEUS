@@ -1,0 +1,43 @@
+{
+  "checkpoint": "PEEP-04-CLOSURE",
+  "baseline": "698eb37bbb76612659f087f058061037a463b328",
+  "engineering": "PARTIAL",
+  "empirical_acceptance": "FAIL",
+  "sealed_acceptance_access": false,
+  "public_references": {
+    "total": 5,
+    "successful": 4,
+    "failed": 1,
+    "total_bytes": 272718,
+    "successful_hosts": ["httpbin.org", "www.wikipedia.org", "www.google.com", "www.python.org"],
+    "failure": "www.github.com redirected to a different host (REDIRECT_BLOCKED - correct safety behavior)"
+  },
+  "hcd5_candidates": {
+    "total": 4,
+    "successful": 0,
+    "outcomes": {
+      "aisalesforce.us": "REDIRECT_BLOCKED",
+      "allegro.careers": "DNS_FAILURE",
+      "allegro.gift": "NAVIGATION_TIMEOUT",
+      "amazon-support.help": "TLS_FAILURE"
+    }
+  },
+  "local_fixture": {
+    "successful": 1,
+    "screenshot": "1280x800 PNG",
+    "html_bytes": 745,
+    "javascript": "disabled",
+    "network": "none"
+  },
+  "limits": {
+    "public_references_max": 5,
+    "hcd5_candidates_max": 32,
+    "navigation_attempts_max": 80,
+    "concurrent_workers_max": 2,
+    "duration_per_navigation_seconds": 30,
+    "redirects_per_navigation_max": 5,
+    "aggregate_transfer_bytes_max": 150000000,
+    "stored_artifacts_bytes_max": 250000000
+  },
+  "cost_usd": 0
+}

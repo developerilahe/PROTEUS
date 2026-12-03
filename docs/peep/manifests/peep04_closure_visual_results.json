@@ -1,0 +1,22 @@
+{
+  "checkpoint": "PEEP-04-CLOSURE",
+  "population": "5 real archive images, 4 known-brand + 1 unknown-brand",
+  "reference_gallery": "2 Simple Icons (PayPal, eBay), CC0 collection",
+  "reference_commit": "9a08d3fb5d045bbc204d01c17c866d2c64377610",
+  "methods": {
+    "phash": {"top1_correct": 0, "top1_total": 4, "unknown_rejected": 1},
+    "ocr": {"top1_correct": 3, "top1_total": 4, "unknown_rejected": 1},
+    "clip": {"top1_correct": 0, "top1_total": 4, "unknown_rejected": 1},
+    "combined": {"top1_correct": 3, "top1_total": 4, "unknown_rejected": 1}
+  },
+  "top1_accuracy": 0.75,
+  "target": 0.80,
+  "target_met": false,
+  "limitations": [
+    "Convenience sample of 5 images",
+    "Assistant-reviewed labels, not independent adjudication",
+    "Two-class top-3 is trivial",
+    "Archive image rights unqualified",
+    "No independently labelled benign website controls"
+  ]
+}

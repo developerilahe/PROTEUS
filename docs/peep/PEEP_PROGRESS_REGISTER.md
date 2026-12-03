@@ -1,5 +1,24 @@
 # PEEP Progress Register
 
+## PEEP-04-CLOSURE — engineering delivery PARTIAL; empirical acceptance FAIL
+
+Public reference acquisition: 4/5 succeeded. HCD5 candidates: 0/4. Controlled
+fixture: 1 screenshot captured. Automatic monitoring: PARTIAL (not scheduled).
+Visual diagnostic: 75% top-1 on 4 known-brand images. Classifier frozen at
+fusion_with_url_fallback:0.575. Empirical acceptance remains FAIL. Both reserved
+populations remain sealed. See reports/PEEP_04_CLOSURE_REPORT.md. Stop before PEEP-05.
+
+Calibration-selected threshold0.575 preserves the frozen numeric models.
+Development-exposed n970: precision91.43%, recall90.03%, FPR5.70%; the5% FPR
+gate fails. Five real archive images support only a small diagnostic:
+OCR/combined3/4 known-brand recognition, not independent visual acceptance.
+The isolated controlled capture-to-inference-to-tenant-screenshot UI works in
+Firefox. Four existing HCD5 targets were attempted; no public page was captured.
+Run-triggered selection is implemented; scheduled automatic integration and
+strict end-to-end resource accounting remain incomplete. Sealed acceptance
+remains unopened. See `reports/PEEP_04_FINAL_REPORT.md` and
+`PEEP_04_FINAL_REPRODUCTION.md`. Stop before PEEP-05.
+
 ## PEEP-04 — internal implementation delivered; acceptance entry FAIL
 
 URL/HTML learning, group-safe fusion, calibrated experimental inference and local

@@ -1,5 +1,18 @@
 # PEEP Dataset Registry
 
+## PEEP-04-FINAL reuse and reference acquisition
+
+Frozen internal-v2 PhreshPhish models and partitions are reused unchanged.
+Five existing PhishingEval archive images were extracted for a pixel-reviewed
+brand-recognition diagnostic; directory membership is not a phishing label.
+Original third-party image rights remain unqualified; raw probes stay external.
+Two Simple Icons references (PayPal/eBay), commit
+`9a08d3fb5d045bbc204d01c17c866d2c64377610`, were acquired with CC0 collection
+license text: four publisher HTTP requests,16,095 response bytes. Trademark
+rights are separate. Source hashes, probe hashes and duplicate diagnostics are
+in the FINAL delivery/visual manifests. HCD5 remains unlabelled; four attempted
+identities yielded zero captured pages. Reserved acceptance remains sealed.
+
 ## PEEP-04 reuse and acquisitions
 
 No new dataset acquired. Pinned PhreshPhish train-001 supplies 5,730 eligible

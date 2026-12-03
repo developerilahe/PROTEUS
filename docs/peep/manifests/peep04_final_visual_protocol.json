@@ -1,0 +1,31 @@
+{
+  "status": "SMALL_DEVELOPMENT_DIAGNOSTIC_NOT_INDEPENDENT_ACCEPTANCE",
+  "reference_source": "Simple Icons",
+  "reference_version": "9a08d3fb5d045bbc204d01c17c866d2c64377610",
+  "reference_brands": ["PayPal", "eBay"],
+  "reference_rights": "CC0 collection; trademarks remain their owners' property; research comparison only",
+  "probe_source": "existing checksum-pinned PhishingEval expand277_new archive",
+  "labels": [
+    {"id": "probe-0", "brand": "PayPal", "evidence": "Visible PayPal wordmark and GRAB SMART WITH PAYPAL heading"},
+    {"id": "probe-1", "brand": "PayPal", "evidence": "Visible PayPal wordmark above login form"},
+    {"id": "probe-2", "brand": "eBay", "evidence": "Visible multicolour eBay wordmark in page header"},
+    {"id": "probe-3", "brand": "eBay", "evidence": "Visible eBay wordmark and sign-in text; small cropped login image"},
+    {"id": "probe-4", "brand": "DHL", "evidence": "Visible DHL wordmark and Welcome to DHL Interactive heading"}
+  ],
+  "label_method": "Assistant visual review of actual image pixels before inference; not independent human adjudication",
+  "phishing_ground_truth": "UNAVAILABLE; no binary labels inferred from directory names",
+  "gallery_probe_separation": "Separate publishers; no evaluation screenshot used as reference",
+  "unknown_brand": "DHL excluded from reference gallery",
+  "threshold": 0.85,
+  "minimum_margin": 0.05,
+  "ocr_aliases": {"PayPal": ["PayPal"], "eBay": ["eBay"]},
+  "combination": "OCR match preferred unless accepted CLIP match conflicts, in which case reject",
+  "limitations": [
+    "Convenience sample of five previously available archive images",
+    "Two-class top-3 is intrinsically trivial",
+    "Represented brand label is not legitimacy, authorization or phishing ground truth",
+    "No independently labelled benign-website false-match population",
+    "Original archive third-party image rights remain a qualification limitation; no redistribution",
+    "Whole-image-to-logo similarity is not logo localization"
+  ]
+}

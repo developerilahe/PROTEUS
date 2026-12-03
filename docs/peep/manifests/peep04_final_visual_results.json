@@ -1,0 +1,570 @@
+{
+  "status": "SMALL_DEVELOPMENT_DIAGNOSTIC_NOT_INDEPENDENT_ACCEPTANCE",
+  "protocol_sha256": "742011c8d6d9094c9327c26450aa9b3e4b81cc3f2131ab732bb2ff47571e4a3d",
+  "reference_hashes": {
+    "PayPal": "497c19ca36049bac5dfbb4bb6209ffda497ab1e4fc13aac918c49b909bd17602",
+    "eBay": "ef9d993dca5b3b51265c636b94da5ef35fc0cfc49d56a950f6552fc77b9dce32"
+  },
+  "metrics": {
+    "phash": {
+      "known_n": 4,
+      "accepted_correct": 0,
+      "top1_accuracy_with_rejections": 0.0,
+      "top3_correct": 4,
+      "top3_accuracy": 1.0,
+      "unknown_n": 1,
+      "unknown_rejected": 1,
+      "incorrect_assignments": 0,
+      "per_brand": {
+        "PayPal": {
+          "n": 2,
+          "correct": 0
+        },
+        "eBay": {
+          "n": 2,
+          "correct": 0
+        }
+      }
+    },
+    "ocr": {
+      "known_n": 4,
+      "accepted_correct": 3,
+      "top1_accuracy_with_rejections": 0.75,
+      "top3_correct": 3,
+      "top3_accuracy": 0.75,
+      "unknown_n": 1,
+      "unknown_rejected": 1,
+      "incorrect_assignments": 0,
+      "per_brand": {
+        "PayPal": {
+          "n": 2,
+          "correct": 2
+        },
+        "eBay": {
+          "n": 2,
+          "correct": 1
+        }
+      }
+    },
+    "clip": {
+      "known_n": 4,
+      "accepted_correct": 0,
+      "top1_accuracy_with_rejections": 0.0,
+      "top3_correct": 4,
+      "top3_accuracy": 1.0,
+      "unknown_n": 1,
+      "unknown_rejected": 1,
+      "incorrect_assignments": 0,
+      "per_brand": {
+        "PayPal": {
+          "n": 2,
+          "correct": 0
+        },
+        "eBay": {
+          "n": 2,
+          "correct": 0
+        }
+      }
+    },
+    "combined": {
+      "known_n": 4,
+      "accepted_correct": 3,
+      "top1_accuracy_with_rejections": 0.75,
+      "top3_correct": null,
+      "top3_accuracy": null,
+      "unknown_n": 1,
+      "unknown_rejected": 1,
+      "incorrect_assignments": 0,
+      "per_brand": {
+        "PayPal": {
+          "n": 2,
+          "correct": 2
+        },
+        "eBay": {
+          "n": 2,
+          "correct": 1
+        }
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "probe-0",
+      "expected_brand": "PayPal",
+      "known_brand": true,
+      "sha256": "825071136a65fa1a71bf4c5cf37557ca206a913d90b5454e9d96929034898061",
+      "phash": {
+        "brand": null,
+        "top3": [
+          {
+            "brand": "PayPal",
+            "similarity": 0.53125
+          },
+          {
+            "brand": "eBay",
+            "similarity": 0.5
+          }
+        ]
+      },
+      "ocr": {
+        "status": "MATCH",
+        "brand": "PayPal",
+        "top3": [
+          {
+            "brand": "PayPal",
+            "matched_aliases": [
+              "paypal"
+            ]
+          }
+        ],
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "source": "local_ocr_text"
+      },
+      "clip": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "top3": [
+          {
+            "brand": "eBay",
+            "cosine_similarity": 0.5626583961916184
+          },
+          {
+            "brand": "PayPal",
+            "cosine_similarity": 0.4983722275188012
+          }
+        ],
+        "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE"
+      },
+      "combined": {
+        "status": "MATCH",
+        "brand": "PayPal",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "ocr": {
+          "status": "MATCH",
+          "brand": "PayPal",
+          "top3": [
+            {
+              "brand": "PayPal",
+              "matched_aliases": [
+                "paypal"
+              ]
+            }
+          ],
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "source": "local_ocr_text"
+        },
+        "image_reference_match": {
+          "status": "UNKNOWN",
+          "brand": null,
+          "top3": [
+            {
+              "brand": "eBay",
+              "cosine_similarity": 0.5626583961916184
+            },
+            {
+              "brand": "PayPal",
+              "cosine_similarity": 0.4983722275188012
+            }
+          ],
+          "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE"
+        }
+      },
+      "ocr_ms": 346.65060000043013,
+      "clip_ms": 86.99490000071819
+    },
+    {
+      "id": "probe-1",
+      "expected_brand": "PayPal",
+      "known_brand": true,
+      "sha256": "48fc369d0eb46279f869ff2baef02af133b11b4845f521a6e5b25e6d2c8d257b",
+      "phash": {
+        "brand": null,
+        "top3": [
+          {
+            "brand": "PayPal",
+            "similarity": 0.53125
+          },
+          {
+            "brand": "eBay",
+            "similarity": 0.5078125
+          }
+        ]
+      },
+      "ocr": {
+        "status": "MATCH",
+        "brand": "PayPal",
+        "top3": [
+          {
+            "brand": "PayPal",
+            "matched_aliases": [
+              "paypal"
+            ]
+          }
+        ],
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "source": "local_ocr_text"
+      },
+      "clip": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "top3": [
+          {
+            "brand": "eBay",
+            "cosine_similarity": 0.684397474434678
+          },
+          {
+            "brand": "PayPal",
+            "cosine_similarity": 0.6133559874136414
+          }
+        ],
+        "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE"
+      },
+      "combined": {
+        "status": "MATCH",
+        "brand": "PayPal",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "ocr": {
+          "status": "MATCH",
+          "brand": "PayPal",
+          "top3": [
+            {
+              "brand": "PayPal",
+              "matched_aliases": [
+                "paypal"
+              ]
+            }
+          ],
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "source": "local_ocr_text"
+        },
+        "image_reference_match": {
+          "status": "UNKNOWN",
+          "brand": null,
+          "top3": [
+            {
+              "brand": "eBay",
+              "cosine_similarity": 0.684397474434678
+            },
+            {
+              "brand": "PayPal",
+              "cosine_similarity": 0.6133559874136414
+            }
+          ],
+          "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE"
+        }
+      },
+      "ocr_ms": 305.2587999991374,
+      "clip_ms": 66.29369999973278
+    },
+    {
+      "id": "probe-2",
+      "expected_brand": "eBay",
+      "known_brand": true,
+      "sha256": "29abbaf176f050da46d01d940b5fd301e614fa39e1886a6b2b1ffb67836a100b",
+      "phash": {
+        "brand": null,
+        "top3": [
+          {
+            "brand": "eBay",
+            "similarity": 0.5546875
+          },
+          {
+            "brand": "PayPal",
+            "similarity": 0.453125
+          }
+        ]
+      },
+      "ocr": {
+        "status": "MATCH",
+        "brand": "eBay",
+        "top3": [
+          {
+            "brand": "eBay",
+            "matched_aliases": [
+              "ebay"
+            ]
+          }
+        ],
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "source": "local_ocr_text"
+      },
+      "clip": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "top3": [
+          {
+            "brand": "eBay",
+            "cosine_similarity": 0.6539004403125185
+          },
+          {
+            "brand": "PayPal",
+            "cosine_similarity": 0.5509177979221486
+          }
+        ],
+        "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE"
+      },
+      "combined": {
+        "status": "MATCH",
+        "brand": "eBay",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "ocr": {
+          "status": "MATCH",
+          "brand": "eBay",
+          "top3": [
+            {
+              "brand": "eBay",
+              "matched_aliases": [
+                "ebay"
+              ]
+            }
+          ],
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "source": "local_ocr_text"
+        },
+        "image_reference_match": {
+          "status": "UNKNOWN",
+          "brand": null,
+          "top3": [
+            {
+              "brand": "eBay",
+              "cosine_similarity": 0.6539004403125185
+            },
+            {
+              "brand": "PayPal",
+              "cosine_similarity": 0.5509177979221486
+            }
+          ],
+          "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE"
+        }
+      },
+      "ocr_ms": 341.6897999995854,
+      "clip_ms": 77.18829999976151
+    },
+    {
+      "id": "probe-3",
+      "expected_brand": "eBay",
+      "known_brand": true,
+      "sha256": "da95716a466b40d6d28cb6242ecdc46547747aec781e2ec55d8e50347797843a",
+      "phash": {
+        "brand": null,
+        "top3": [
+          {
+            "brand": "PayPal",
+            "similarity": 0.5390625
+          },
+          {
+            "brand": "eBay",
+            "similarity": 0.4921875
+          }
+        ]
+      },
+      "ocr": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "top3": [],
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "source": "local_ocr_text"
+      },
+      "clip": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "top3": [
+          {
+            "brand": "eBay",
+            "cosine_similarity": 0.7406637295459482
+          },
+          {
+            "brand": "PayPal",
+            "cosine_similarity": 0.5176095695145003
+          }
+        ],
+        "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE"
+      },
+      "combined": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "ocr": {
+          "status": "UNKNOWN",
+          "brand": null,
+          "top3": [],
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "source": "local_ocr_text"
+        },
+        "image_reference_match": {
+          "status": "UNKNOWN",
+          "brand": null,
+          "top3": [
+            {
+              "brand": "eBay",
+              "cosine_similarity": 0.7406637295459482
+            },
+            {
+              "brand": "PayPal",
+              "cosine_similarity": 0.5176095695145003
+            }
+          ],
+          "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE"
+        }
+      },
+      "ocr_ms": 282.0110000011482,
+      "clip_ms": 54.281900000205496
+    },
+    {
+      "id": "probe-4",
+      "expected_brand": "DHL",
+      "known_brand": false,
+      "sha256": "e576c96e354a347b9b83687db8372bdd7af607f0e725263330ce20fb57c94a51",
+      "phash": {
+        "brand": null,
+        "top3": [
+          {
+            "brand": "eBay",
+            "similarity": 0.5234375
+          },
+          {
+            "brand": "PayPal",
+            "similarity": 0.5
+          }
+        ]
+      },
+      "ocr": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "top3": [],
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "source": "local_ocr_text"
+      },
+      "clip": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "top3": [
+          {
+            "brand": "eBay",
+            "cosine_similarity": 0.501831598558469
+          },
+          {
+            "brand": "PayPal",
+            "cosine_similarity": 0.4360968276435497
+          }
+        ],
+        "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE"
+      },
+      "combined": {
+        "status": "UNKNOWN",
+        "brand": null,
+        "authorization": "UNKNOWN",
+        "phishing_classification": "NOT_COMPUTABLE",
+        "ocr": {
+          "status": "UNKNOWN",
+          "brand": null,
+          "top3": [],
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "source": "local_ocr_text"
+        },
+        "image_reference_match": {
+          "status": "UNKNOWN",
+          "brand": null,
+          "top3": [
+            {
+              "brand": "eBay",
+              "cosine_similarity": 0.501831598558469
+            },
+            {
+              "brand": "PayPal",
+              "cosine_similarity": 0.4360968276435497
+            }
+          ],
+          "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE"
+        }
+      },
+      "ocr_ms": 360.7081999998627,
+      "clip_ms": 93.78130000004603
+    }
+  ],
+  "near_duplicate_probe_pairs_phash_ge_0_9": [],
+  "exact_duplicate_probes": 0,
+  "reference_self_checks": {
+    "PayPal": {
+      "status": "MATCH",
+      "brand": "PayPal",
+      "top3": [
+        {
+          "brand": "PayPal",
+          "cosine_similarity": 1.0
+        },
+        {
+          "brand": "eBay",
+          "cosine_similarity": 0.6796664159259623
+        }
+      ],
+      "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+      "authorization": "UNKNOWN",
+      "phishing_classification": "NOT_COMPUTABLE"
+    },
+    "eBay": {
+      "status": "MATCH",
+      "brand": "eBay",
+      "top3": [
+        {
+          "brand": "eBay",
+          "cosine_similarity": 1.0
+        },
+        {
+          "brand": "PayPal",
+          "cosine_similarity": 0.6796664159259623
+        }
+      ],
+      "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+      "authorization": "UNKNOWN",
+      "phishing_classification": "NOT_COMPUTABLE"
+    }
+  },
+  "self_check_caveat": "Engineering check, not independent false-match accuracy",
+  "legitimate_website_false_matches": "NOT_COMPUTABLE",
+  "R6_classification": "NOT_COMPUTABLE",
+  "available_images": 5,
+  "limitations": [
+    "Convenience sample of five previously available archive images",
+    "Two-class top-3 is intrinsically trivial",
+    "Represented brand label is not legitimacy, authorization or phishing ground truth",
+    "No independently labelled benign-website false-match population",
+    "Original archive third-party image rights remain a qualification limitation; no redistribution",
+    "Whole-image-to-logo similarity is not logo localization"
+  ],
+  "peak_python_working_set_bytes": 203333632
+}
