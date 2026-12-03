@@ -1,0 +1,19 @@
+{
+  "entry_gate": "FAIL",
+  "execution_status": "NOT_EXECUTED",
+  "reasons": [
+    "Selected paired validation precision 0.870229 < 0.90",
+    "Selected paired validation FPR 0.089947 > 0.05",
+    "Unselected calibration-derived stricter diagnostic validation FPR 0.050086 still exceeds 0.05",
+    "Independent visual benchmark and legitimate gallery not qualified",
+    "Temporal/campaign isolation not established; final partition overlap remains unverified",
+    "Acquisition transport accounting and first browser proxy boundary incident remain disclosed limitations"
+  ],
+  "sealed_phreshphish_records": 10995,
+  "sealed_cgo3_records": 1121,
+  "final_test_access": false,
+  "final_test_predictions": 0,
+  "post_acceptance_model_retuning": false,
+  "model_promotion": false,
+  "deployment": false
+}

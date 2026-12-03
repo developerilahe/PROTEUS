@@ -16,6 +16,18 @@ type Candidate = {
     mail: { provider: string; mx_state: string; spf_state: string; dmarc_state: string;
       dmarc_policy: string | null; observed_at: string | null; note: string }[];
   };
+  verification?: {
+    dns_evaluated: boolean; fresh_dns: boolean; dns_existence: boolean;
+    address_resolution: boolean; public_addresses: string[];
+    registration_evidence: boolean; investigation_ready: boolean;
+    evidence_conflict: boolean; evidence_confidence: string;
+    brand_relevance: number; legitimate_association: string;
+    priority: number; priority_reasons: string[]; maliciousness: string;
+    mail: { mx_state: string; spf_state: string; dmarc_state: string;
+      dmarc_policy: string | null; dmarc_scope: string | null; complete: boolean };
+    correlation: { provider_count: number; independent_corroboration: boolean };
+    threat_associations: unknown[]; policy: string; limitations: string[];
+  };
   attributions: { source_id: string; observed_at: string | null; acquired_at: string;
     match_explanation: string; threat_category: string }[];
 };
@@ -25,6 +37,13 @@ type Run = {
   sources: { source: string; state: string; mode: string; records: number }[];
   candidates: Candidate[];
   quota: { attempted: number; bytes: number; documented_credit_units: number; cache_hits: number };
+};
+type Detection = {
+  detector_version: string; classification: string; model_score: number | null;
+  model_score_semantics: string; available_modalities: Record<string, boolean>;
+  brand_identification: string; authorization: string; evidence_confidence: string;
+  investigation_priority: string; priority_explanation: string;
+  missing_evidence_warnings: string[]; evidence_reference: string; retention: string;
 };
 
 export function ExperimentalDiscoveryPage() {
@@ -39,12 +58,16 @@ export function ExperimentalDiscoveryPage() {
   const [evidence, setEvidence] = useState<unknown>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [archiveUrl, setArchiveUrl] = useState('');
+  const [archiveHtml, setArchiveHtml] = useState('');
+  const [detection, setDetection] = useState<Detection | null>(null);
   const generation = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
     generation.current += 1;
     setResult(null); setEvidence(null); setBrands([]); setError(''); setLoading(false);
+    setDetection(null); setArchiveUrl(''); setArchiveHtml('');
     if (organizationId) {
       void apiFetch('/api/experimental/discovery/brands', {
         headers: { 'X-Organization-Id': organizationId }, signal: controller.signal,
@@ -96,10 +119,50 @@ export function ExperimentalDiscoveryPage() {
     }
   }
 
+  async function detectArchive() {
+    const id = ++generation.current;
+    setLoading(true); setError(''); setDetection(null);
+    try {
+      const data = await post('/api/experimental/discovery/detect',
+        { url: archiveUrl, html: archiveHtml || null });
+      if (id === generation.current) setDetection(data);
+    } catch (error) {
+      if (id === generation.current) setError(String(error));
+    } finally {
+      if (id === generation.current) setLoading(false);
+    }
+  }
+
   return <AppLayout context="Experimental discovery">
     <section className="proteus-panel hcd-discovery">
       <h1>Experimental hybrid discovery</h1>
       <p>Research only. Lexical resemblance is not confirmed targeting, authorization or maliciousness.</p>
+      <details>
+        <summary>Experimental archived-evidence detection</summary>
+        <p>Local URL and static HTML analysis. The URL is not visited and page scripts are not executed.</p>
+        <label>Archived page URL <input aria-label="Archived page URL" value={archiveUrl}
+          maxLength={8192} onChange={e => setArchiveUrl(e.target.value)} /></label>
+        <label>Archived HTML <textarea aria-label="Archived HTML" value={archiveHtml}
+          maxLength={2_000_000} onChange={e => setArchiveHtml(e.target.value)} /></label>
+        <button onClick={() => void detectArchive()} disabled={loading || !organizationId || !archiveUrl}>
+          Analyze archived evidence
+        </button>
+        {detection && <section aria-label="Experimental detection result">
+          <h3>Experimental classification: {detection.classification}</h3>
+          <p>Detector {detection.detector_version}</p>
+          <p>Available modalities: {Object.entries(detection.available_modalities)
+            .map(([name, available]) => `${name}: ${available ? 'available' : 'missing'}`).join('; ')}</p>
+          <p>Model estimate: {detection.model_score?.toFixed(3) ?? 'UNAVAILABLE'}.
+            {' '}{detection.model_score_semantics}</p>
+          <p>Brand {detection.brand_identification}; authorization {detection.authorization};
+            {' '}evidence confidence {detection.evidence_confidence}.</p>
+          <p>Investigation priority: {detection.investigation_priority}.
+            {' '}{detection.priority_explanation}</p>
+          <ul>{detection.missing_evidence_warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>
+          <p>Evidence SHA-256: <code>{detection.evidence_reference}</code></p>
+          <p>{detection.retention}</p>
+        </section>}
+      </details>
       <label>Protected brand <select aria-label="Protected brand" value={brand}
         onChange={e => setBrand(e.target.value)}>
         {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -153,6 +216,28 @@ export function ExperimentalDiscoveryPage() {
               <p>{candidate.evidence_summary.policy}</p>
             </details>}
             <details><summary>Relevance and provenance</summary>
+              {candidate.verification && <div>
+                <h4>Verification evidence (HCD5)</h4>
+                <p>DNS evaluated {String(candidate.verification.dns_evaluated)} ·
+                  fresh {String(candidate.verification.fresh_dns)} ·
+                  address resolution {String(candidate.verification.address_resolution)} ·
+                  conflict {String(candidate.verification.evidence_conflict)} ·
+                  confidence {candidate.verification.evidence_confidence}</p>
+                <p>Registration evidence {String(candidate.verification.registration_evidence)}
+                  {' '}· investigation-ready {String(candidate.verification.investigation_ready)}
+                  {' '}· priority {candidate.verification.priority}
+                  {' '}({candidate.verification.priority_reasons.join(', ')})</p>
+                <p>MX {candidate.verification.mail.mx_state} ·
+                  SPF {candidate.verification.mail.spf_state} ·
+                  DMARC {candidate.verification.mail.dmarc_state}
+                  ({candidate.verification.mail.dmarc_policy ?? 'UNKNOWN'},
+                  scope {candidate.verification.mail.dmarc_scope ?? 'UNKNOWN'})</p>
+                <p>Threat associations {candidate.verification.threat_associations.length} ·
+                  independent corroboration {String(candidate.verification.correlation.independent_corroboration)}
+                  {' '}· maliciousness {candidate.verification.maliciousness}</p>
+                <p>Legitimate association {candidate.verification.legitimate_association}.
+                  {' '}{candidate.verification.policy}</p>
+              </div>}
               {candidate.attributions.map((a, i) => <p key={i}>{a.source_id}: {a.match_explanation};
                 observed {a.observed_at ?? 'UNKNOWN'}; acquired {a.acquired_at};
                 provider category {a.threat_category}</p>)}

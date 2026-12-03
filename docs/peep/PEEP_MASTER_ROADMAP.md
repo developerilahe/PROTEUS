@@ -1,6 +1,6 @@
 # PEEP Master Roadmap
 
-## Current research checkpoint: PEEP-03 (in progress)
+## Current research checkpoint: PEEP-04 (acceptance entry FAIL)
 
 PEEP-02 ENGINEERING: **CLOSED WITH LIMITATIONS** (HCD4/HCD5 delivered; exact-SHA
 CI green; five-brand browser acceptance PASS).
@@ -17,12 +17,14 @@ definitions and unpassed status are preserved; no promotion or deployment.
 | PEEP-02 | Discovery effectiveness | ENGINEERING CLOSED WITH LIMITATIONS; empirical effectiveness pending independent prospective validation | PEEP-01 |
 | PEEP-02-HCD5 | Technical-evidence verification | DELIVERED | PEEP-02 |
 | PEEP-03 | Multimodal detection effectiveness | IN PROGRESS | PEEP-01, PEEP-02 engineering closure |
-| PEEP-04 | Experimental assessment improvement and calibration | Not started | PEEP-03 |
+| PEEP-04 | Detection intelligence, multimodal fusion and empirical optimization | Internal implementation delivered; acceptance entry FAIL; final engineering verification pending | PEEP-03 corrected measurements |
 | PEEP-05 | Actual AI analyst effectiveness | Not started | PEEP-03, separately approved budget |
 | PEEP-06 | End-to-end effectiveness | Not started | PEEP-02, PEEP-03 |
 
 DIE-16D operational readiness and DIE-16E commercial acceptance remain subsequent.
-Engineering acceptance from DIE-16A is preserved. No production scoring, discovery or deployment changes during PEEP.
+Engineering acceptance from DIE-16A is preserved. PEEP-04 includes the owner's
+explicitly approved restoration of accepted production scoring; no experimental
+scoring promotion or deployment. PEEP-05 remains not started.
 
 ## Acceptance gates
 

@@ -1,5 +1,16 @@
 # PEEP Progress Register
 
+## PEEP-04 — internal implementation delivered; acceptance entry FAIL
+
+URL/HTML learning, group-safe fusion, calibrated experimental inference and local
+visual engineering controls are implemented. Paired validation D4 precision
+87.02%, recall 94.74%, FPR 8.99%; all-eligible recall 87.47%.
+No qualified joined visual classification cohort. Reserved 10,995 PhreshPhish
+and 1,121 CGO3 records remain sealed. Final verification is pending.
+See `reports/PEEP_04_DETECTION_OPTIMIZATION_REPORT.md` and the `peep04_*` manifests.
+PEEP-03 measurements are superseded where identified by the correction ledger;
+its historical evidence remains preserved. G3-B/G3-C/G4 remain unpassed.
+
 ## PEEP-03 — current authoritative status: IN PROGRESS
 
 Multimodal threat detection and empirical effectiveness evaluation on the baseline

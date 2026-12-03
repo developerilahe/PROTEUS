@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -138,7 +139,25 @@ def test_authorized_reference_returns_screenshot(client, shot_env):
     assert response.headers["content-type"].startswith("image/png")
     serialized_headers = str(response.headers).lower()
     assert str(png_path.parent).lower() not in serialized_headers
-    assert ":\\" not in serialized_headers and ":/" not in serialized_headers
+    # Match drive-qualified paths, not the :// in a legitimate CORS origin.
+    assert not _contains_drive_path(serialized_headers)
+
+
+def _contains_drive_path(value: str) -> bool:
+    return bool(re.search(r"(?<![a-zA-Z0-9])[a-zA-Z]:[\\/]", value))
+
+
+@pytest.mark.parametrize("value", [
+    r"attachment; filename=C:\private\shot.png",
+    "attachment; filename=C:/private/shot.png",
+    "file:///C:/private/shot.png",
+])
+def test_screenshot_header_guard_detects_drive_paths(value):
+    assert _contains_drive_path(value)
+
+
+def test_screenshot_header_guard_allows_http_origin():
+    assert not _contains_drive_path("http://127.0.0.1:3000")
 
 
 def test_unknown_scan_returns_404(client, shot_env):

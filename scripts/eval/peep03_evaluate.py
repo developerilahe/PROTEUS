@@ -21,8 +21,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import urlparse
 
-import pyarrow.parquet as pq
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 EXTERNAL = ROOT.parent
@@ -69,10 +67,12 @@ def confusion(records: list[dict], decision_key: str, score_key: str = "score") 
     pos_abst = neg_abst = 0
     scores: list[tuple[float, int]] = []
     for r in records:
+        if r["label"] not in ("phish", "benign"):
+            raise ValueError("classification requires a phish or benign label")
         truth = r["label"] == "phish"
         decision = r.get(decision_key, "ABSTAIN")
         score = r.get(score_key)
-        if isinstance(score, (int, float)):
+        if isinstance(score, (int, float)) and math.isfinite(score):
             scores.append((float(score), 1 if truth else 0))
         if decision in ("ABSTAIN", "UNKNOWN", "UNAVAILABLE"):
             abst += 1
@@ -86,13 +86,18 @@ def confusion(records: list[dict], decision_key: str, score_key: str = "score") 
             fn += int(truth)
         else:
             abst += 1
+            pos_abst += int(truth)
+            neg_abst += int(not truth)
     n = len(records)
+    positives = tp + fn + pos_abst
+    negatives = tn + fp + neg_abst
     prec = tp / (tp + fp) if tp + fp else None
-    rec = tp / (tp + fn) if tp + fn else None
-    spec = tn / (tn + fp) if tn + fp else None
-    fpr = fp / (tn + fp) if tn + fp else None
-    fnr = fn / (fn + tp) if fn + tp else None
-    f1 = 2 * prec * rec / (prec + rec) if prec is not None and rec is not None and (prec + rec) else None
+    rec = tp / positives if positives else None
+    spec = tn / negatives if negatives else None
+    fpr = fp / negatives if negatives else None
+    fnr = (fn + pos_abst) / positives if positives else None
+    f1_denominator = 2 * tp + fp + fn + pos_abst
+    f1 = 2 * tp / f1_denominator if f1_denominator else None
     bal = (rec + spec) / 2 if rec is not None and spec is not None else None
     auc = _auc(scores)
     prauc = _pr_auc(scores)
@@ -102,6 +107,13 @@ def confusion(records: list[dict], decision_key: str, score_key: str = "score") 
         "tp": tp, "fp": fp, "tn": tn, "fn": fn, "abstentions": abst,
         "positive_abstentions": pos_abst, "negative_abstentions": neg_abst,
         "precision": prec, "recall": rec, "specificity": spec, "f1": f1,
+        "decided_recall": tp / (tp + fn) if tp + fn else None,
+        "decided_specificity": tn / (tn + fp) if tn + fp else None,
+        "decided_false_positive_rate": fp / (tn + fp) if tn + fp else None,
+        "decided_false_negative_rate": fn / (tp + fn) if tp + fn else None,
+        "negative_abstention_rate": neg_abst / negatives if negatives else None,
+        "score_coverage": len(scores) / n if n else None,
+        "metric_convention": "full population; abstention is undetected, not benign",
         "balanced_accuracy": bal, "false_positive_rate": fpr, "false_negative_rate": fnr,
         "decision_coverage": (n - abst) / n if n else None,
         "abstention_rate": abst / n if n else None,
@@ -125,15 +137,16 @@ def _pr_auc(scores: list[tuple[float, int]]) -> float | None:
     total_pos = sum(y for _, y in scores)
     if not total_pos:
         return None
-    ordered = sorted(scores, key=lambda pair: -pair[0])
+    grouped: dict[float, list[int]] = defaultdict(list)
+    for score, label in scores:
+        grouped[score].append(label)
     tp = fp = 0
     area = 0.0
     prev_recall = 0.0
-    for _, y in ordered:
-        if y:
-            tp += 1
-        else:
-            fp += 1
+    for score in sorted(grouped, reverse=True):
+        labels = grouped[score]
+        tp += sum(labels)
+        fp += len(labels) - sum(labels)
         recall = tp / total_pos
         precision = tp / (tp + fp)
         area += (recall - prev_recall) * precision
@@ -142,6 +155,8 @@ def _pr_auc(scores: list[tuple[float, int]]) -> float | None:
 
 
 def load_phreshphish(path: Path) -> list[dict]:
+    import pyarrow.parquet as pq
+
     table = pq.read_table(path, columns=["url", "label", "target", "date", "lang", "html"])
     rows = []
     for i in range(table.num_rows):

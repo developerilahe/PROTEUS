@@ -1,0 +1,2687 @@
+{
+  "training": {
+    "version": "peep04-internal-v2",
+    "feature_version": "peep04-static-v2",
+    "source_sha256": "260cb9c93299f6b244d48321fe115523159770f4e73446b382473628c6e81d74",
+    "source_rows": 5780,
+    "eligible_rows": 5730,
+    "exclusions": {
+      "invalid_url_or_html_type": 50
+    },
+    "html_states": {
+      "AVAILABLE": 5641,
+      "OVERSIZE": 84,
+      "BLOCKED": 5
+    },
+    "partitions": {
+      "training": {
+        "n": 3501,
+        "positive": 1600,
+        "negative": 1901,
+        "groups": 1766
+      },
+      "validation": {
+        "n": 970,
+        "positive": 391,
+        "negative": 579,
+        "groups": 611
+      },
+      "calibration": {
+        "n": 1259,
+        "positive": 605,
+        "negative": 654,
+        "groups": 612
+      }
+    },
+    "grouping": "connected conservative last-two-label domain + exact text + 64-bit simhash distance<=3",
+    "limitations": [
+      "Internal validation used for model selection; not untouched acceptance.",
+      "Calibration used for sigmoid fitting and threshold selection; its results are optimistic.",
+      "Temporal and externally annotated campaign grouping unavailable.",
+      "Simhash is a bounded heuristic, not proof of absence of all near-duplicate leakage.",
+      "No screenshots; D3/D5/D6/D7 unavailable on this population."
+    ],
+    "candidates": {
+      "D1_logistic": {
+        "validation": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 326,
+          "fp": 34,
+          "tn": 545,
+          "fn": 65,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9055555555555556,
+          "recall": 0.8337595907928389,
+          "specificity": 0.9412780656303973,
+          "f1": 0.8681757656458056,
+          "decided_recall": 0.8337595907928389,
+          "decided_specificity": 0.9412780656303973,
+          "decided_false_positive_rate": 0.05872193436960276,
+          "decided_false_negative_rate": 0.16624040920716113,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8875188282116181,
+          "false_positive_rate": 0.05872193436960276,
+          "false_negative_rate": 0.16624040920716113,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9647906921272676,
+          "pr_auc": 0.9519255423101395
+        },
+        "wall_seconds": 0.46937679999973625,
+        "selection_eligible": true,
+        "score_semantics": "uncalibrated linear margin"
+      },
+      "D1_svm": {
+        "validation": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 328,
+          "fp": 37,
+          "tn": 542,
+          "fn": 63,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8986301369863013,
+          "recall": 0.8388746803069054,
+          "specificity": 0.9360967184801382,
+          "f1": 0.8677248677248677,
+          "decided_recall": 0.8388746803069054,
+          "decided_specificity": 0.9360967184801382,
+          "decided_false_positive_rate": 0.06390328151986183,
+          "decided_false_negative_rate": 0.16112531969309463,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8874856993935218,
+          "false_positive_rate": 0.06390328151986183,
+          "false_negative_rate": 0.16112531969309463,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.963355110009762,
+          "pr_auc": 0.9479756155141456
+        },
+        "wall_seconds": 0.43320849999963684,
+        "selection_eligible": true,
+        "score_semantics": "uncalibrated linear margin"
+      },
+      "D1_structured_boosting": {
+        "validation": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 320,
+          "fp": 66,
+          "tn": 513,
+          "fn": 71,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8290155440414507,
+          "recall": 0.8184143222506394,
+          "specificity": 0.8860103626943006,
+          "f1": 0.8236808236808236,
+          "decided_recall": 0.8184143222506394,
+          "decided_specificity": 0.8860103626943006,
+          "decided_false_positive_rate": 0.11398963730569948,
+          "decided_false_negative_rate": 0.1815856777493606,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8522123424724699,
+          "false_positive_rate": 0.11398963730569948,
+          "false_negative_rate": 0.1815856777493606,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9277725507864781,
+          "pr_auc": 0.9090540012060033
+        },
+        "selection_eligible": false,
+        "reason": "Comparator only; compact safe linear deployment family predeclared",
+        "score_semantics": "uncalibrated classifier response"
+      },
+      "D2_logistic": {
+        "validation": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 285,
+          "fp": 35,
+          "tn": 532,
+          "fn": 76,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.890625,
+          "recall": 0.7894736842105263,
+          "specificity": 0.9382716049382716,
+          "f1": 0.8370044052863436,
+          "decided_recall": 0.7894736842105263,
+          "decided_specificity": 0.9382716049382716,
+          "decided_false_positive_rate": 0.06172839506172839,
+          "decided_false_negative_rate": 0.21052631578947367,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8638726445743989,
+          "false_positive_rate": 0.06172839506172839,
+          "false_negative_rate": 0.21052631578947367,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9601171544846522,
+          "pr_auc": 0.9377550610031762
+        },
+        "wall_seconds": 6.740749800000231,
+        "selection_eligible": true,
+        "score_semantics": "uncalibrated linear margin"
+      },
+      "D2_svm": {
+        "validation": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 284,
+          "fp": 34,
+          "tn": 533,
+          "fn": 77,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8930817610062893,
+          "recall": 0.7867036011080333,
+          "specificity": 0.9400352733686067,
+          "f1": 0.8365243004418262,
+          "decided_recall": 0.7867036011080333,
+          "decided_specificity": 0.9400352733686067,
+          "decided_false_positive_rate": 0.059964726631393295,
+          "decided_false_negative_rate": 0.21329639889196675,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.86336943723832,
+          "false_positive_rate": 0.059964726631393295,
+          "false_negative_rate": 0.21329639889196675,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9616756315740619,
+          "pr_auc": 0.9390173517304461
+        },
+        "wall_seconds": 6.772280500000306,
+        "selection_eligible": true,
+        "score_semantics": "uncalibrated linear margin"
+      },
+      "D2_structured_boosting": {
+        "validation": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 259,
+          "fp": 75,
+          "tn": 492,
+          "fn": 102,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.7754491017964071,
+          "recall": 0.7174515235457064,
+          "specificity": 0.8677248677248677,
+          "f1": 0.7453237410071942,
+          "decided_recall": 0.7174515235457064,
+          "decided_specificity": 0.8677248677248677,
+          "decided_false_positive_rate": 0.13227513227513227,
+          "decided_false_negative_rate": 0.28254847645429365,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.792588195635287,
+          "false_positive_rate": 0.13227513227513227,
+          "false_negative_rate": 0.28254847645429365,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.8812723817340623,
+          "pr_auc": 0.8046978000663586
+        },
+        "selection_eligible": false,
+        "reason": "Comparator only; compact safe linear deployment family predeclared",
+        "score_semantics": "uncalibrated classifier response"
+      }
+    },
+    "selected": {
+      "D1": {
+        "candidate": "D1_logistic",
+        "model_sha256": "013a9b23dc3e144cc0dc6036c86304c7a512a9a4b14ff1e9baaa847116c10d00",
+        "model_bytes": 2549858,
+        "export_max_error": 2.220446049250313e-15,
+        "threshold": 0.5362588712058959,
+        "calibration_coef": 2.0459632710338065,
+        "calibration_intercept": 0.915723239167353
+      },
+      "D2": {
+        "candidate": "D2_logistic",
+        "model_sha256": "6ac9fcd8322420ad099ab3b29e6261bb97870975e467712b733bddcaab8757c1",
+        "model_bytes": 2088014,
+        "export_max_error": 7.105427357601002e-15,
+        "threshold": 0.5310880452888813,
+        "calibration_coef": 1.809859268359947,
+        "calibration_intercept": 0.45687244526717546
+      },
+      "D4": {
+        "threshold": 0.3258769361896405,
+        "calibration_coef": 0.8997903724491776,
+        "calibration_intercept": -0.48807425569351487
+      }
+    },
+    "classification": {
+      "D1": {
+        "training": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1514,
+          "fp": 17,
+          "tn": 1827,
+          "fn": 15,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9888961463096015,
+          "recall": 0.9901896664486592,
+          "specificity": 0.9907809110629068,
+          "f1": 0.9895424836601308,
+          "decided_recall": 0.9901896664486592,
+          "decided_specificity": 0.9907809110629068,
+          "decided_false_positive_rate": 0.009219088937093275,
+          "decided_false_negative_rate": 0.009810333551340745,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.990485288755783,
+          "false_positive_rate": 0.009219088937093275,
+          "false_negative_rate": 0.009810333551340745,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9989441300440224,
+          "pr_auc": 0.9988496766604904,
+          "brier_score": 0.01356205798157264
+        },
+        "validation": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 326,
+          "fp": 56,
+          "tn": 511,
+          "fn": 35,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8534031413612565,
+          "recall": 0.9030470914127424,
+          "specificity": 0.9012345679012346,
+          "f1": 0.8775235531628532,
+          "decided_recall": 0.9030470914127424,
+          "decided_specificity": 0.9012345679012346,
+          "decided_false_positive_rate": 0.09876543209876543,
+          "decided_false_negative_rate": 0.09695290858725762,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9021408296569885,
+          "false_positive_rate": 0.09876543209876543,
+          "false_negative_rate": 0.09695290858725762,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9639254080620654,
+          "pr_auc": 0.9475005048081515,
+          "brier_score": 0.07043990701203547
+        },
+        "calibration": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 526,
+          "fp": 57,
+          "tn": 572,
+          "fn": 58,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.902229845626072,
+          "recall": 0.9006849315068494,
+          "specificity": 0.9093799682034976,
+          "f1": 0.9014567266495287,
+          "decided_recall": 0.9006849315068494,
+          "decided_specificity": 0.9093799682034976,
+          "decided_false_positive_rate": 0.09062003179650238,
+          "decided_false_negative_rate": 0.09931506849315068,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9050324498551735,
+          "false_positive_rate": 0.09062003179650238,
+          "false_negative_rate": 0.09931506849315068,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9691862491016399,
+          "pr_auc": 0.9700949613633788,
+          "brier_score": 0.06924761549854452
+        }
+      },
+      "D2": {
+        "training": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1496,
+          "fp": 52,
+          "tn": 1792,
+          "fn": 33,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9664082687338501,
+          "recall": 0.9784172661870504,
+          "specificity": 0.9718004338394793,
+          "f1": 0.9723756906077348,
+          "decided_recall": 0.9784172661870504,
+          "decided_specificity": 0.9718004338394793,
+          "decided_false_positive_rate": 0.028199566160520606,
+          "decided_false_negative_rate": 0.02158273381294964,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9751088500132649,
+          "false_positive_rate": 0.028199566160520606,
+          "false_negative_rate": 0.02158273381294964,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9959284987706936,
+          "pr_auc": 0.9958276176214302,
+          "brier_score": 0.02398299729700237
+        },
+        "validation": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 300,
+          "fp": 42,
+          "tn": 525,
+          "fn": 61,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8771929824561403,
+          "recall": 0.8310249307479224,
+          "specificity": 0.9259259259259259,
+          "f1": 0.8534850640113798,
+          "decided_recall": 0.8310249307479224,
+          "decided_specificity": 0.9259259259259259,
+          "decided_false_positive_rate": 0.07407407407407407,
+          "decided_false_negative_rate": 0.16897506925207756,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8784754283369242,
+          "false_positive_rate": 0.07407407407407407,
+          "false_negative_rate": 0.16897506925207756,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9601171544846522,
+          "pr_auc": 0.9377550610031762,
+          "brier_score": 0.07704387089301123
+        },
+        "calibration": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 536,
+          "fp": 57,
+          "tn": 572,
+          "fn": 48,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9038785834738617,
+          "recall": 0.9178082191780822,
+          "specificity": 0.9093799682034976,
+          "f1": 0.9107901444350043,
+          "decided_recall": 0.9178082191780822,
+          "decided_specificity": 0.9093799682034976,
+          "decided_false_positive_rate": 0.09062003179650238,
+          "decided_false_negative_rate": 0.0821917808219178,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9135940936907899,
+          "false_positive_rate": 0.09062003179650238,
+          "false_negative_rate": 0.0821917808219178,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9691209138227672,
+          "pr_auc": 0.9692030768070639,
+          "brier_score": 0.06698786751143408
+        }
+      },
+      "D4": {
+        "training": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1527,
+          "fp": 47,
+          "tn": 1797,
+          "fn": 2,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9701397712833545,
+          "recall": 0.9986919555264879,
+          "specificity": 0.9745119305856833,
+          "f1": 0.9842088301643571,
+          "decided_recall": 0.9986919555264879,
+          "decided_specificity": 0.9745119305856833,
+          "decided_false_positive_rate": 0.0254880694143167,
+          "decided_false_negative_rate": 0.0013080444735120995,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9866019430560856,
+          "false_positive_rate": 0.0254880694143167,
+          "false_negative_rate": 0.0013080444735120995,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9996627032824539,
+          "pr_auc": 0.9996774692563821,
+          "brier_score": 0.006986929941892894
+        },
+        "validation": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 342,
+          "fp": 51,
+          "tn": 516,
+          "fn": 19,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8702290076335878,
+          "recall": 0.9473684210526315,
+          "specificity": 0.91005291005291,
+          "f1": 0.9071618037135278,
+          "decided_recall": 0.9473684210526315,
+          "decided_specificity": 0.91005291005291,
+          "decided_false_positive_rate": 0.08994708994708994,
+          "decided_false_negative_rate": 0.05263157894736842,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9287106655527708,
+          "false_positive_rate": 0.08994708994708994,
+          "false_negative_rate": 0.05263157894736842,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9835456086610288,
+          "pr_auc": 0.9758556959982685,
+          "brier_score": 0.04825318378273043
+        },
+        "calibration": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 559,
+          "fp": 61,
+          "tn": 568,
+          "fn": 25,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9016129032258065,
+          "recall": 0.9571917808219178,
+          "specificity": 0.9030206677265501,
+          "f1": 0.9285714285714286,
+          "decided_recall": 0.9571917808219178,
+          "decided_specificity": 0.9030206677265501,
+          "decided_false_positive_rate": 0.09697933227344992,
+          "decided_false_negative_rate": 0.04280821917808219,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.930106224274234,
+          "false_positive_rate": 0.09697933227344992,
+          "false_negative_rate": 0.04280821917808219,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9859910272883682,
+          "pr_auc": 0.9866222236982228,
+          "brier_score": 0.047038135619723496
+        }
+      },
+      "D8": {
+        "training": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1527,
+          "fp": 47,
+          "tn": 1755,
+          "fn": 1,
+          "abstentions": 43,
+          "positive_abstentions": 1,
+          "negative_abstentions": 42,
+          "precision": 0.9701397712833545,
+          "recall": 0.9986919555264879,
+          "specificity": 0.9517353579175705,
+          "f1": 0.9842088301643571,
+          "decided_recall": 0.9993455497382199,
+          "decided_specificity": 0.9739178690344062,
+          "decided_false_positive_rate": 0.026082130965593784,
+          "decided_false_negative_rate": 0.0006544502617801048,
+          "negative_abstention_rate": 0.0227765726681128,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9752136567220292,
+          "false_positive_rate": 0.0254880694143167,
+          "false_negative_rate": 0.0013080444735120995,
+          "decision_coverage": 0.9872517047139046,
+          "abstention_rate": 0.012748295286095465,
+          "roc_auc": 0.9996627032824539,
+          "pr_auc": 0.9996774692563821
+        },
+        "validation": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 342,
+          "fp": 51,
+          "tn": 499,
+          "fn": 13,
+          "abstentions": 23,
+          "positive_abstentions": 6,
+          "negative_abstentions": 17,
+          "precision": 0.8702290076335878,
+          "recall": 0.9473684210526315,
+          "specificity": 0.8800705467372134,
+          "f1": 0.9071618037135278,
+          "decided_recall": 0.9633802816901409,
+          "decided_specificity": 0.9072727272727272,
+          "decided_false_positive_rate": 0.09272727272727273,
+          "decided_false_negative_rate": 0.036619718309859155,
+          "negative_abstention_rate": 0.029982363315696647,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9137194838949225,
+          "false_positive_rate": 0.08994708994708994,
+          "false_negative_rate": 0.05263157894736842,
+          "decision_coverage": 0.9752155172413793,
+          "abstention_rate": 0.02478448275862069,
+          "roc_auc": 0.9835456086610288,
+          "pr_auc": 0.9758556959982685
+        },
+        "calibration": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 559,
+          "fp": 61,
+          "tn": 539,
+          "fn": 18,
+          "abstentions": 36,
+          "positive_abstentions": 7,
+          "negative_abstentions": 29,
+          "precision": 0.9016129032258065,
+          "recall": 0.9571917808219178,
+          "specificity": 0.8569157392686805,
+          "f1": 0.9285714285714286,
+          "decided_recall": 0.9688041594454073,
+          "decided_specificity": 0.8983333333333333,
+          "decided_false_positive_rate": 0.10166666666666667,
+          "decided_false_negative_rate": 0.03119584055459272,
+          "negative_abstention_rate": 0.046104928457869634,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9070537600452991,
+          "false_positive_rate": 0.09697933227344992,
+          "false_negative_rate": 0.04280821917808219,
+          "decision_coverage": 0.9703215169002474,
+          "abstention_rate": 0.02967848309975268,
+          "roc_auc": 0.9859910272883682,
+          "pr_auc": 0.9866222236982228
+        }
+      }
+    },
+    "resources": {
+      "wall_seconds": 110.2275696000006,
+      "process_cpu_seconds": 108.8125,
+      "threads": 1
+    },
+    "final_test_access": false,
+    "final_test_predictions": 0,
+    "fusion_folds": [
+      {
+        "fold": 0,
+        "training": 2334,
+        "held_out": 1167,
+        "group_overlap": 0
+      },
+      {
+        "fold": 1,
+        "training": 2333,
+        "held_out": 1168,
+        "group_overlap": 0
+      },
+      {
+        "fold": 2,
+        "training": 2335,
+        "held_out": 1166,
+        "group_overlap": 0
+      }
+    ],
+    "entry_gate": {
+      "status": "FAIL",
+      "reason": "Full engineering, leakage review, visual eligibility and committed freeze pending"
+    }
+  },
+  "fixed_artifact_evaluation": {
+    "bundle_sha256": "70bf19647d87c6e887b4565df166d15d9c072eae052c05988ddd8ec1468839da",
+    "frozen_model_parameters_modified": false,
+    "all_eligible": {
+      "training": {
+        "D0": {
+          "n": 3501,
+          "positive_denominator": 1600,
+          "negative_denominator": 1901,
+          "tp": 569,
+          "fp": 356,
+          "tn": 1387,
+          "fn": 795,
+          "abstentions": 394,
+          "positive_abstentions": 236,
+          "negative_abstentions": 158,
+          "precision": 0.6151351351351352,
+          "recall": 0.355625,
+          "specificity": 0.7296159915833772,
+          "f1": 0.4506930693069307,
+          "decided_recall": 0.41715542521994137,
+          "decided_specificity": 0.795754446356856,
+          "decided_false_positive_rate": 0.204245553643144,
+          "decided_false_negative_rate": 0.5828445747800587,
+          "negative_abstention_rate": 0.08311415044713309,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.5426204957916886,
+          "false_positive_rate": 0.18726985796948975,
+          "false_negative_rate": 0.644375,
+          "decision_coverage": 0.887460725506998,
+          "abstention_rate": 0.112539274493002,
+          "roc_auc": 0.6306971659652815,
+          "pr_auc": 0.6074075480407144,
+          "precision_ci95_wilson": [
+            0.5833645397830091,
+            0.6459533895334063
+          ],
+          "recall_ci95_wilson": [
+            0.332540376732634,
+            0.3794012260616291
+          ],
+          "fpr_ci95_wilson": [
+            0.17036952215164852,
+            0.2054315480664885
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D1": {
+          "n": 3501,
+          "positive_denominator": 1600,
+          "negative_denominator": 1901,
+          "tp": 1584,
+          "fp": 17,
+          "tn": 1884,
+          "fn": 16,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9893816364772018,
+          "recall": 0.99,
+          "specificity": 0.99105733824303,
+          "f1": 0.9896907216494846,
+          "decided_recall": 0.99,
+          "decided_specificity": 0.99105733824303,
+          "decided_false_positive_rate": 0.008942661756970016,
+          "decided_false_negative_rate": 0.01,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9905286691215149,
+          "false_positive_rate": 0.008942661756970016,
+          "false_negative_rate": 0.01,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.998789452919516,
+          "pr_auc": 0.9987403945420631,
+          "precision_ci95_wilson": [
+            0.9830605414446106,
+            0.9933598964667446
+          ],
+          "recall_ci95_wilson": [
+            0.9838174289322946,
+            0.9938353130992973
+          ],
+          "fpr_ci95_wilson": [
+            0.00559085660707815,
+            0.014275079555463244
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D2": {
+          "n": 3501,
+          "positive_denominator": 1600,
+          "negative_denominator": 1901,
+          "tp": 1496,
+          "fp": 52,
+          "tn": 1792,
+          "fn": 33,
+          "abstentions": 128,
+          "positive_abstentions": 71,
+          "negative_abstentions": 57,
+          "precision": 0.9664082687338501,
+          "recall": 0.935,
+          "specificity": 0.9426617569700158,
+          "f1": 0.9504447268106735,
+          "decided_recall": 0.9784172661870504,
+          "decided_specificity": 0.9718004338394793,
+          "decided_false_positive_rate": 0.028199566160520606,
+          "decided_false_negative_rate": 0.02158273381294964,
+          "negative_abstention_rate": 0.02998421883219358,
+          "score_coverage": 0.9634390174235933,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9388308784850079,
+          "false_positive_rate": 0.027354024197790636,
+          "false_negative_rate": 0.065,
+          "decision_coverage": 0.9634390174235933,
+          "abstention_rate": 0.03656098257640674,
+          "roc_auc": 0.9959284987706936,
+          "pr_auc": 0.9958276176214308,
+          "precision_ci95_wilson": [
+            0.9562152748069186,
+            0.9742921502862045
+          ],
+          "recall_ci95_wilson": [
+            0.9218481310210589,
+            0.9460680787416809
+          ],
+          "fpr_ci95_wilson": [
+            0.02092046005161401,
+            0.03569394127890923
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D4": {
+          "n": 3501,
+          "positive_denominator": 1600,
+          "negative_denominator": 1901,
+          "tp": 1527,
+          "fp": 47,
+          "tn": 1797,
+          "fn": 2,
+          "abstentions": 128,
+          "positive_abstentions": 71,
+          "negative_abstentions": 57,
+          "precision": 0.9701397712833545,
+          "recall": 0.954375,
+          "specificity": 0.9452919516044187,
+          "f1": 0.9621928166351607,
+          "decided_recall": 0.9986919555264879,
+          "decided_specificity": 0.9745119305856833,
+          "decided_false_positive_rate": 0.0254880694143167,
+          "decided_false_negative_rate": 0.0013080444735120995,
+          "negative_abstention_rate": 0.02998421883219358,
+          "score_coverage": 0.9634390174235933,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9498334758022093,
+          "false_positive_rate": 0.02472382956338769,
+          "false_negative_rate": 0.045625,
+          "decision_coverage": 0.9634390174235933,
+          "abstention_rate": 0.03656098257640674,
+          "roc_auc": 0.9996627032824539,
+          "pr_auc": 0.9996774692563818,
+          "precision_ci95_wilson": [
+            0.960519429188879,
+            0.9774708813878108
+          ],
+          "recall_ci95_wilson": [
+            0.943016461809313,
+            0.963556935457227
+          ],
+          "fpr_ci95_wilson": [
+            0.018643415047617126,
+            0.032721205544622996
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D8": {
+          "n": 3501,
+          "positive_denominator": 1600,
+          "negative_denominator": 1901,
+          "tp": 1527,
+          "fp": 47,
+          "tn": 1755,
+          "fn": 1,
+          "abstentions": 171,
+          "positive_abstentions": 72,
+          "negative_abstentions": 99,
+          "precision": 0.9701397712833545,
+          "recall": 0.954375,
+          "specificity": 0.923198316675434,
+          "f1": 0.9621928166351607,
+          "decided_recall": 0.9993455497382199,
+          "decided_specificity": 0.9739178690344062,
+          "decided_false_positive_rate": 0.026082130965593784,
+          "decided_false_negative_rate": 0.0006544502617801048,
+          "negative_abstention_rate": 0.05207785376117833,
+          "score_coverage": 0.9634390174235933,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9387866583377169,
+          "false_positive_rate": 0.02472382956338769,
+          "false_negative_rate": 0.045625,
+          "decision_coverage": 0.9511568123393316,
+          "abstention_rate": 0.04884318766066838,
+          "roc_auc": 0.9996627032824539,
+          "pr_auc": 0.9996774692563818,
+          "precision_ci95_wilson": [
+            0.960519429188879,
+            0.9774708813878108
+          ],
+          "recall_ci95_wilson": [
+            0.943016461809313,
+            0.963556935457227
+          ],
+          "fpr_ci95_wilson": [
+            0.018643415047617126,
+            0.032721205544622996
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        }
+      },
+      "validation": {
+        "D0": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 71,
+          "fp": 109,
+          "tn": 429,
+          "fn": 228,
+          "abstentions": 133,
+          "positive_abstentions": 92,
+          "negative_abstentions": 41,
+          "precision": 0.39444444444444443,
+          "recall": 0.1815856777493606,
+          "specificity": 0.7409326424870466,
+          "f1": 0.2486865148861646,
+          "decided_recall": 0.23745819397993312,
+          "decided_specificity": 0.7973977695167286,
+          "decided_false_positive_rate": 0.20260223048327136,
+          "decided_false_negative_rate": 0.7625418060200669,
+          "negative_abstention_rate": 0.07081174438687392,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.4612591601182036,
+          "false_positive_rate": 0.18825561312607944,
+          "false_negative_rate": 0.8184143222506394,
+          "decision_coverage": 0.8628865979381444,
+          "abstention_rate": 0.13711340206185568,
+          "roc_auc": 0.5074937386533798,
+          "pr_auc": 0.41636658865895426,
+          "precision_ci95_wilson": [
+            0.32596824258285667,
+            0.46733191808948377
+          ],
+          "recall_ci95_wilson": [
+            0.14653302942406018,
+            0.22283410658108724
+          ],
+          "fpr_ci95_wilson": [
+            0.15850753706124893,
+            0.2221130510306864
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D1": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 355,
+          "fp": 62,
+          "tn": 517,
+          "fn": 36,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8513189448441247,
+          "recall": 0.907928388746803,
+          "specificity": 0.8929188255613126,
+          "f1": 0.8787128712871287,
+          "decided_recall": 0.907928388746803,
+          "decided_specificity": 0.8929188255613126,
+          "decided_false_positive_rate": 0.1070811744386874,
+          "decided_false_negative_rate": 0.09207161125319693,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9004236071540579,
+          "false_positive_rate": 0.1070811744386874,
+          "false_negative_rate": 0.09207161125319693,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9647906921272676,
+          "pr_auc": 0.9519255423101388,
+          "precision_ci95_wilson": [
+            0.8139702405998558,
+            0.8822539404042241
+          ],
+          "recall_ci95_wilson": [
+            0.8751663557300822,
+            0.9327528555725604
+          ],
+          "fpr_ci95_wilson": [
+            0.08443407929468721,
+            0.1349076591591371
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D2": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 300,
+          "fp": 42,
+          "tn": 525,
+          "fn": 61,
+          "abstentions": 42,
+          "positive_abstentions": 30,
+          "negative_abstentions": 12,
+          "precision": 0.8771929824561403,
+          "recall": 0.7672634271099744,
+          "specificity": 0.9067357512953368,
+          "f1": 0.8185538881309686,
+          "decided_recall": 0.8310249307479224,
+          "decided_specificity": 0.9259259259259259,
+          "decided_false_positive_rate": 0.07407407407407407,
+          "decided_false_negative_rate": 0.16897506925207756,
+          "negative_abstention_rate": 0.02072538860103627,
+          "score_coverage": 0.9567010309278351,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8369995892026556,
+          "false_positive_rate": 0.07253886010362694,
+          "false_negative_rate": 0.23273657289002558,
+          "decision_coverage": 0.9567010309278351,
+          "abstention_rate": 0.04329896907216495,
+          "roc_auc": 0.9601171544846522,
+          "pr_auc": 0.9377550610031752,
+          "precision_ci95_wilson": [
+            0.8381590340131729,
+            0.9078475346607214
+          ],
+          "recall_ci95_wilson": [
+            0.7229008597159865,
+            0.8064255201029862
+          ],
+          "fpr_ci95_wilson": [
+            0.05411111809450789,
+            0.09660132264097132
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D4": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 342,
+          "fp": 51,
+          "tn": 516,
+          "fn": 19,
+          "abstentions": 42,
+          "positive_abstentions": 30,
+          "negative_abstentions": 12,
+          "precision": 0.8702290076335878,
+          "recall": 0.8746803069053708,
+          "specificity": 0.8911917098445595,
+          "f1": 0.8724489795918368,
+          "decided_recall": 0.9473684210526315,
+          "decided_specificity": 0.91005291005291,
+          "decided_false_positive_rate": 0.08994708994708994,
+          "decided_false_negative_rate": 0.05263157894736842,
+          "negative_abstention_rate": 0.02072538860103627,
+          "score_coverage": 0.9567010309278351,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8829360083749651,
+          "false_positive_rate": 0.08808290155440414,
+          "false_negative_rate": 0.12531969309462915,
+          "decision_coverage": 0.9567010309278351,
+          "abstention_rate": 0.04329896907216495,
+          "roc_auc": 0.9835456086610288,
+          "pr_auc": 0.9758556959982692,
+          "precision_ci95_wilson": [
+            0.8333882721094276,
+            0.8999020470643141
+          ],
+          "recall_ci95_wilson": [
+            0.8381755670627589,
+            0.9038944295255618
+          ],
+          "fpr_ci95_wilson": [
+            0.06762926809429429,
+            0.11396635661444021
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D8": {
+          "n": 970,
+          "positive_denominator": 391,
+          "negative_denominator": 579,
+          "tp": 342,
+          "fp": 51,
+          "tn": 499,
+          "fn": 13,
+          "abstentions": 65,
+          "positive_abstentions": 36,
+          "negative_abstentions": 29,
+          "precision": 0.8702290076335878,
+          "recall": 0.8746803069053708,
+          "specificity": 0.8618307426597582,
+          "f1": 0.8724489795918368,
+          "decided_recall": 0.9633802816901409,
+          "decided_specificity": 0.9072727272727272,
+          "decided_false_positive_rate": 0.09272727272727273,
+          "decided_false_negative_rate": 0.036619718309859155,
+          "negative_abstention_rate": 0.05008635578583765,
+          "score_coverage": 0.9567010309278351,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8682555247825645,
+          "false_positive_rate": 0.08808290155440414,
+          "false_negative_rate": 0.12531969309462915,
+          "decision_coverage": 0.9329896907216495,
+          "abstention_rate": 0.06701030927835051,
+          "roc_auc": 0.9835456086610288,
+          "pr_auc": 0.9758556959982692,
+          "precision_ci95_wilson": [
+            0.8333882721094276,
+            0.8999020470643141
+          ],
+          "recall_ci95_wilson": [
+            0.8381755670627589,
+            0.9038944295255618
+          ],
+          "fpr_ci95_wilson": [
+            0.06762926809429429,
+            0.11396635661444021
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        }
+      },
+      "calibration": {
+        "D0": {
+          "n": 1259,
+          "positive_denominator": 605,
+          "negative_denominator": 654,
+          "tp": 73,
+          "fp": 132,
+          "tn": 491,
+          "fn": 215,
+          "abstentions": 348,
+          "positive_abstentions": 317,
+          "negative_abstentions": 31,
+          "precision": 0.35609756097560974,
+          "recall": 0.1206611570247934,
+          "specificity": 0.7507645259938838,
+          "f1": 0.18024691358024691,
+          "decided_recall": 0.2534722222222222,
+          "decided_specificity": 0.7881219903691814,
+          "decided_false_positive_rate": 0.21187800963081863,
+          "decided_false_negative_rate": 0.7465277777777778,
+          "negative_abstention_rate": 0.047400611620795105,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.4357128415093386,
+          "false_positive_rate": 0.2018348623853211,
+          "false_negative_rate": 0.8793388429752066,
+          "decision_coverage": 0.7235901509134234,
+          "abstention_rate": 0.2764098490865767,
+          "roc_auc": 0.5874049081305128,
+          "pr_auc": 0.5579404889036694,
+          "precision_ci95_wilson": [
+            0.29374731525358877,
+            0.42374172962683465
+          ],
+          "recall_ci95_wilson": [
+            0.09707045484020556,
+            0.14903870321702023
+          ],
+          "fpr_ci95_wilson": [
+            0.17285533193861144,
+            0.23429665769252375
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D1": {
+          "n": 1259,
+          "positive_denominator": 605,
+          "negative_denominator": 654,
+          "tp": 545,
+          "fp": 58,
+          "tn": 596,
+          "fn": 60,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9038142620232172,
+          "recall": 0.9008264462809917,
+          "specificity": 0.9113149847094801,
+          "f1": 0.902317880794702,
+          "decided_recall": 0.9008264462809917,
+          "decided_specificity": 0.9113149847094801,
+          "decided_false_positive_rate": 0.08868501529051988,
+          "decided_false_negative_rate": 0.09917355371900827,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9060707154952359,
+          "false_positive_rate": 0.08868501529051988,
+          "false_negative_rate": 0.09917355371900827,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9678772714635934,
+          "pr_auc": 0.9697461909556478,
+          "precision_ci95_wilson": [
+            0.8776603743647929,
+            0.9248556583176343
+          ],
+          "recall_ci95_wilson": [
+            0.8744212878798988,
+            0.9221736104692199
+          ],
+          "fpr_ci95_wilson": [
+            0.06923015877575367,
+            0.1129436115359149
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D2": {
+          "n": 1259,
+          "positive_denominator": 605,
+          "negative_denominator": 654,
+          "tp": 536,
+          "fp": 57,
+          "tn": 572,
+          "fn": 48,
+          "abstentions": 46,
+          "positive_abstentions": 21,
+          "negative_abstentions": 25,
+          "precision": 0.9038785834738617,
+          "recall": 0.8859504132231405,
+          "specificity": 0.8746177370030581,
+          "f1": 0.8948247078464107,
+          "decided_recall": 0.9178082191780822,
+          "decided_specificity": 0.9093799682034976,
+          "decided_false_positive_rate": 0.09062003179650238,
+          "decided_false_negative_rate": 0.0821917808219178,
+          "negative_abstention_rate": 0.0382262996941896,
+          "score_coverage": 0.9634630659253376,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8802840751130994,
+          "false_positive_rate": 0.0871559633027523,
+          "false_negative_rate": 0.1140495867768595,
+          "decision_coverage": 0.9634630659253376,
+          "abstention_rate": 0.03653693407466243,
+          "roc_auc": 0.9691209138227672,
+          "pr_auc": 0.9692030768070635,
+          "precision_ci95_wilson": [
+            0.8774892282504156,
+            0.9250689602280817
+          ],
+          "recall_ci95_wilson": [
+            0.8581489245602443,
+            0.9088816270460205
+          ],
+          "fpr_ci95_wilson": [
+            0.0678780405754211,
+            0.11125548352922765
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D4": {
+          "n": 1259,
+          "positive_denominator": 605,
+          "negative_denominator": 654,
+          "tp": 559,
+          "fp": 61,
+          "tn": 568,
+          "fn": 25,
+          "abstentions": 46,
+          "positive_abstentions": 21,
+          "negative_abstentions": 25,
+          "precision": 0.9016129032258065,
+          "recall": 0.9239669421487603,
+          "specificity": 0.8685015290519877,
+          "f1": 0.9126530612244897,
+          "decided_recall": 0.9571917808219178,
+          "decided_specificity": 0.9030206677265501,
+          "decided_false_positive_rate": 0.09697933227344992,
+          "decided_false_negative_rate": 0.04280821917808219,
+          "negative_abstention_rate": 0.0382262996941896,
+          "score_coverage": 0.9634630659253376,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8962342356003741,
+          "false_positive_rate": 0.09327217125382263,
+          "false_negative_rate": 0.07603305785123966,
+          "decision_coverage": 0.9634630659253376,
+          "abstention_rate": 0.03653693407466243,
+          "roc_auc": 0.9859910272883682,
+          "pr_auc": 0.9866222236982229,
+          "precision_ci95_wilson": [
+            0.8756377071820901,
+            0.9226420367474267
+          ],
+          "recall_ci95_wilson": [
+            0.9000691282571552,
+            0.9425147539141806
+          ],
+          "fpr_ci95_wilson": [
+            0.07329773191513697,
+            0.11799677701759106
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D8": {
+          "n": 1259,
+          "positive_denominator": 605,
+          "negative_denominator": 654,
+          "tp": 559,
+          "fp": 61,
+          "tn": 539,
+          "fn": 18,
+          "abstentions": 82,
+          "positive_abstentions": 28,
+          "negative_abstentions": 54,
+          "precision": 0.9016129032258065,
+          "recall": 0.9239669421487603,
+          "specificity": 0.8241590214067278,
+          "f1": 0.9126530612244897,
+          "decided_recall": 0.9688041594454073,
+          "decided_specificity": 0.8983333333333333,
+          "decided_false_positive_rate": 0.10166666666666667,
+          "decided_false_negative_rate": 0.03119584055459272,
+          "negative_abstention_rate": 0.08256880733944955,
+          "score_coverage": 0.9634630659253376,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8740629817777441,
+          "false_positive_rate": 0.09327217125382263,
+          "false_negative_rate": 0.07603305785123966,
+          "decision_coverage": 0.9348689436060366,
+          "abstention_rate": 0.06513105639396347,
+          "roc_auc": 0.9859910272883682,
+          "pr_auc": 0.9866222236982229,
+          "precision_ci95_wilson": [
+            0.8756377071820901,
+            0.9226420367474267
+          ],
+          "recall_ci95_wilson": [
+            0.9000691282571552,
+            0.9425147539141806
+          ],
+          "fpr_ci95_wilson": [
+            0.07329773191513697,
+            0.11799677701759106
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        }
+      }
+    },
+    "paired": {
+      "training": {
+        "D0": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 569,
+          "fp": 352,
+          "tn": 1355,
+          "fn": 785,
+          "abstentions": 312,
+          "positive_abstentions": 175,
+          "negative_abstentions": 137,
+          "precision": 0.6178067318132465,
+          "recall": 0.3721386527141923,
+          "specificity": 0.7348156182212582,
+          "f1": 0.46448979591836737,
+          "decided_recall": 0.4202363367799114,
+          "decided_specificity": 0.7937902753368483,
+          "decided_false_positive_rate": 0.20620972466315174,
+          "decided_false_negative_rate": 0.5797636632200887,
+          "negative_abstention_rate": 0.07429501084598698,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.5534771354677253,
+          "false_positive_rate": 0.19088937093275488,
+          "false_negative_rate": 0.6278613472858077,
+          "decision_coverage": 0.9075007411799585,
+          "abstention_rate": 0.09249925882004151,
+          "roc_auc": 0.6426896345278342,
+          "pr_auc": 0.6137969793236254,
+          "precision_ci95_wilson": [
+            0.5859964289322173,
+            0.6486383810996625
+          ],
+          "recall_ci95_wilson": [
+            0.348258727366067,
+            0.39665944551476084
+          ],
+          "fpr_ci95_wilson": [
+            0.17360159123461485,
+            0.20946236451862585
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D1": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1514,
+          "fp": 17,
+          "tn": 1827,
+          "fn": 15,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9888961463096015,
+          "recall": 0.9901896664486592,
+          "specificity": 0.9907809110629068,
+          "f1": 0.9895424836601308,
+          "decided_recall": 0.9901896664486592,
+          "decided_specificity": 0.9907809110629068,
+          "decided_false_positive_rate": 0.009219088937093275,
+          "decided_false_negative_rate": 0.009810333551340745,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.990485288755783,
+          "false_positive_rate": 0.009219088937093275,
+          "false_negative_rate": 0.009810333551340745,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9989441300440224,
+          "pr_auc": 0.9988496766604892,
+          "precision_ci95_wilson": [
+            0.982289228084631,
+            0.993055809278531
+          ],
+          "recall_ci95_wilson": [
+            0.9838765528713893,
+            0.9940458482836978
+          ],
+          "fpr_ci95_wilson": [
+            0.005763907263943356,
+            0.014714829502166883
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D2": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1496,
+          "fp": 52,
+          "tn": 1792,
+          "fn": 33,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9664082687338501,
+          "recall": 0.9784172661870504,
+          "specificity": 0.9718004338394793,
+          "f1": 0.9723756906077348,
+          "decided_recall": 0.9784172661870504,
+          "decided_specificity": 0.9718004338394793,
+          "decided_false_positive_rate": 0.028199566160520606,
+          "decided_false_negative_rate": 0.02158273381294964,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9751088500132649,
+          "false_positive_rate": 0.028199566160520606,
+          "false_negative_rate": 0.02158273381294964,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9959284987706936,
+          "pr_auc": 0.9958276176214308,
+          "precision_ci95_wilson": [
+            0.9562152748069186,
+            0.9742921502862045
+          ],
+          "recall_ci95_wilson": [
+            0.9698454685166032,
+            0.9845911378142124
+          ],
+          "fpr_ci95_wilson": [
+            0.021569038129941785,
+            0.036791736440794025
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D4": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1527,
+          "fp": 47,
+          "tn": 1797,
+          "fn": 2,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9701397712833545,
+          "recall": 0.9986919555264879,
+          "specificity": 0.9745119305856833,
+          "f1": 0.9842088301643571,
+          "decided_recall": 0.9986919555264879,
+          "decided_specificity": 0.9745119305856833,
+          "decided_false_positive_rate": 0.0254880694143167,
+          "decided_false_negative_rate": 0.0013080444735120995,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9866019430560856,
+          "false_positive_rate": 0.0254880694143167,
+          "false_negative_rate": 0.0013080444735120995,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9996627032824539,
+          "pr_auc": 0.9996774692563818,
+          "precision_ci95_wilson": [
+            0.960519429188879,
+            0.9774708813878108
+          ],
+          "recall_ci95_wilson": [
+            0.995243150378717,
+            0.9996412137050109
+          ],
+          "fpr_ci95_wilson": [
+            0.019221289937028242,
+            0.033727764947332484
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D8": {
+          "n": 3373,
+          "positive_denominator": 1529,
+          "negative_denominator": 1844,
+          "tp": 1527,
+          "fp": 47,
+          "tn": 1755,
+          "fn": 1,
+          "abstentions": 43,
+          "positive_abstentions": 1,
+          "negative_abstentions": 42,
+          "precision": 0.9701397712833545,
+          "recall": 0.9986919555264879,
+          "specificity": 0.9517353579175705,
+          "f1": 0.9842088301643571,
+          "decided_recall": 0.9993455497382199,
+          "decided_specificity": 0.9739178690344062,
+          "decided_false_positive_rate": 0.026082130965593784,
+          "decided_false_negative_rate": 0.0006544502617801048,
+          "negative_abstention_rate": 0.0227765726681128,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9752136567220292,
+          "false_positive_rate": 0.0254880694143167,
+          "false_negative_rate": 0.0013080444735120995,
+          "decision_coverage": 0.9872517047139046,
+          "abstention_rate": 0.012748295286095465,
+          "roc_auc": 0.9996627032824539,
+          "pr_auc": 0.9996774692563818,
+          "precision_ci95_wilson": [
+            0.960519429188879,
+            0.9774708813878108
+          ],
+          "recall_ci95_wilson": [
+            0.995243150378717,
+            0.9996412137050109
+          ],
+          "fpr_ci95_wilson": [
+            0.019221289937028242,
+            0.033727764947332484
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        }
+      },
+      "validation": {
+        "D0": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 71,
+          "fp": 109,
+          "tn": 425,
+          "fn": 224,
+          "abstentions": 99,
+          "positive_abstentions": 66,
+          "negative_abstentions": 33,
+          "precision": 0.39444444444444443,
+          "recall": 0.19667590027700832,
+          "specificity": 0.7495590828924162,
+          "f1": 0.26247689463955637,
+          "decided_recall": 0.24067796610169492,
+          "decided_specificity": 0.795880149812734,
+          "decided_false_positive_rate": 0.20411985018726592,
+          "decided_false_negative_rate": 0.7593220338983051,
+          "negative_abstention_rate": 0.0582010582010582,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.4731174915847123,
+          "false_positive_rate": 0.19223985890652556,
+          "false_negative_rate": 0.8033240997229917,
+          "decision_coverage": 0.8933189655172413,
+          "abstention_rate": 0.10668103448275862,
+          "roc_auc": 0.5214815791916438,
+          "pr_auc": 0.41234208661175453,
+          "precision_ci95_wilson": [
+            0.32596824258285667,
+            0.46733191808948377
+          ],
+          "recall_ci95_wilson": [
+            0.1589582361599609,
+            0.24078103495278214
+          ],
+          "fpr_ci95_wilson": [
+            0.16191854781137968,
+            0.22670329349460763
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D1": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 326,
+          "fp": 56,
+          "tn": 511,
+          "fn": 35,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8534031413612565,
+          "recall": 0.9030470914127424,
+          "specificity": 0.9012345679012346,
+          "f1": 0.8775235531628532,
+          "decided_recall": 0.9030470914127424,
+          "decided_specificity": 0.9012345679012346,
+          "decided_false_positive_rate": 0.09876543209876543,
+          "decided_false_negative_rate": 0.09695290858725762,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9021408296569885,
+          "false_positive_rate": 0.09876543209876543,
+          "false_negative_rate": 0.09695290858725762,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9639254080620655,
+          "pr_auc": 0.9475005048081521,
+          "precision_ci95_wilson": [
+            0.8144171302145795,
+            0.885352150217964
+          ],
+          "recall_ci95_wilson": [
+            0.8681461339052234,
+            0.9294605880408577
+          ],
+          "fpr_ci95_wilson": [
+            0.07684265325707348,
+            0.12608840059457194
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D2": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 300,
+          "fp": 42,
+          "tn": 525,
+          "fn": 61,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8771929824561403,
+          "recall": 0.8310249307479224,
+          "specificity": 0.9259259259259259,
+          "f1": 0.8534850640113798,
+          "decided_recall": 0.8310249307479224,
+          "decided_specificity": 0.9259259259259259,
+          "decided_false_positive_rate": 0.07407407407407407,
+          "decided_false_negative_rate": 0.16897506925207756,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.8784754283369242,
+          "false_positive_rate": 0.07407407407407407,
+          "false_negative_rate": 0.16897506925207756,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9601171544846522,
+          "pr_auc": 0.9377550610031752,
+          "precision_ci95_wilson": [
+            0.8381590340131729,
+            0.9078475346607214
+          ],
+          "recall_ci95_wilson": [
+            0.7889302947425361,
+            0.8661487655499498
+          ],
+          "fpr_ci95_wilson": [
+            0.05526614840912858,
+            0.09861450875646424
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D4": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 342,
+          "fp": 51,
+          "tn": 516,
+          "fn": 19,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8702290076335878,
+          "recall": 0.9473684210526315,
+          "specificity": 0.91005291005291,
+          "f1": 0.9071618037135278,
+          "decided_recall": 0.9473684210526315,
+          "decided_specificity": 0.91005291005291,
+          "decided_false_positive_rate": 0.08994708994708994,
+          "decided_false_negative_rate": 0.05263157894736842,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9287106655527708,
+          "false_positive_rate": 0.08994708994708994,
+          "false_negative_rate": 0.05263157894736842,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9835456086610288,
+          "pr_auc": 0.9758556959982692,
+          "precision_ci95_wilson": [
+            0.8333882721094276,
+            0.8999020470643141
+          ],
+          "recall_ci95_wilson": [
+            0.9192660317229676,
+            0.9660500204714798
+          ],
+          "fpr_ci95_wilson": [
+            0.06907464509855077,
+            0.11633840993664729
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D8": {
+          "n": 928,
+          "positive_denominator": 361,
+          "negative_denominator": 567,
+          "tp": 342,
+          "fp": 51,
+          "tn": 499,
+          "fn": 13,
+          "abstentions": 23,
+          "positive_abstentions": 6,
+          "negative_abstentions": 17,
+          "precision": 0.8702290076335878,
+          "recall": 0.9473684210526315,
+          "specificity": 0.8800705467372134,
+          "f1": 0.9071618037135278,
+          "decided_recall": 0.9633802816901409,
+          "decided_specificity": 0.9072727272727272,
+          "decided_false_positive_rate": 0.09272727272727273,
+          "decided_false_negative_rate": 0.036619718309859155,
+          "negative_abstention_rate": 0.029982363315696647,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9137194838949225,
+          "false_positive_rate": 0.08994708994708994,
+          "false_negative_rate": 0.05263157894736842,
+          "decision_coverage": 0.9752155172413793,
+          "abstention_rate": 0.02478448275862069,
+          "roc_auc": 0.9835456086610288,
+          "pr_auc": 0.9758556959982692,
+          "precision_ci95_wilson": [
+            0.8333882721094276,
+            0.8999020470643141
+          ],
+          "recall_ci95_wilson": [
+            0.9192660317229676,
+            0.9660500204714798
+          ],
+          "fpr_ci95_wilson": [
+            0.06907464509855077,
+            0.11633840993664729
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        }
+      },
+      "calibration": {
+        "D0": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 73,
+          "fp": 117,
+          "tn": 483,
+          "fn": 212,
+          "abstentions": 328,
+          "positive_abstentions": 299,
+          "negative_abstentions": 29,
+          "precision": 0.38421052631578945,
+          "recall": 0.125,
+          "specificity": 0.7678855325914149,
+          "f1": 0.18863049095607234,
+          "decided_recall": 0.256140350877193,
+          "decided_specificity": 0.805,
+          "decided_false_positive_rate": 0.195,
+          "decided_false_negative_rate": 0.743859649122807,
+          "negative_abstention_rate": 0.046104928457869634,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.44644276629570745,
+          "false_positive_rate": 0.18600953895071543,
+          "false_negative_rate": 0.875,
+          "decision_coverage": 0.72959604286892,
+          "abstention_rate": 0.27040395713107995,
+          "roc_auc": 0.6046126706884161,
+          "pr_auc": 0.5749414728768877,
+          "precision_ci95_wilson": [
+            0.31799277844966883,
+            0.45501759679363457
+          ],
+          "recall_ci95_wilson": [
+            0.10060368847318255,
+            0.15429745293542194
+          ],
+          "fpr_ci95_wilson": [
+            0.15753924277194173,
+            0.21829178963847254
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D1": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 526,
+          "fp": 57,
+          "tn": 572,
+          "fn": 58,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.902229845626072,
+          "recall": 0.9006849315068494,
+          "specificity": 0.9093799682034976,
+          "f1": 0.9014567266495287,
+          "decided_recall": 0.9006849315068494,
+          "decided_specificity": 0.9093799682034976,
+          "decided_false_positive_rate": 0.09062003179650238,
+          "decided_false_negative_rate": 0.09931506849315068,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9050324498551735,
+          "false_positive_rate": 0.09062003179650238,
+          "false_negative_rate": 0.09931506849315068,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9691862491016399,
+          "pr_auc": 0.9700949613633791,
+          "precision_ci95_wilson": [
+            0.8754232712706572,
+            0.9237704342021867
+          ],
+          "recall_ci95_wilson": [
+            0.8737476057546529,
+            0.9223854212334135
+          ],
+          "fpr_ci95_wilson": [
+            0.07060156138560889,
+            0.1156085188456907
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D2": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 536,
+          "fp": 57,
+          "tn": 572,
+          "fn": 48,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9038785834738617,
+          "recall": 0.9178082191780822,
+          "specificity": 0.9093799682034976,
+          "f1": 0.9107901444350043,
+          "decided_recall": 0.9178082191780822,
+          "decided_specificity": 0.9093799682034976,
+          "decided_false_positive_rate": 0.09062003179650238,
+          "decided_false_negative_rate": 0.0821917808219178,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9135940936907899,
+          "false_positive_rate": 0.09062003179650238,
+          "false_negative_rate": 0.0821917808219178,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9691209138227672,
+          "pr_auc": 0.9692030768070635,
+          "precision_ci95_wilson": [
+            0.8774892282504156,
+            0.9250689602280817
+          ],
+          "recall_ci95_wilson": [
+            0.8927078365207092,
+            0.9374479693984711
+          ],
+          "fpr_ci95_wilson": [
+            0.07060156138560889,
+            0.1156085188456907
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D4": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 559,
+          "fp": 61,
+          "tn": 568,
+          "fn": 25,
+          "abstentions": 0,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9016129032258065,
+          "recall": 0.9571917808219178,
+          "specificity": 0.9030206677265501,
+          "f1": 0.9285714285714286,
+          "decided_recall": 0.9571917808219178,
+          "decided_specificity": 0.9030206677265501,
+          "decided_false_positive_rate": 0.09697933227344992,
+          "decided_false_negative_rate": 0.04280821917808219,
+          "negative_abstention_rate": 0.0,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.930106224274234,
+          "false_positive_rate": 0.09697933227344992,
+          "false_negative_rate": 0.04280821917808219,
+          "decision_coverage": 1.0,
+          "abstention_rate": 0.0,
+          "roc_auc": 0.9859910272883682,
+          "pr_auc": 0.9866222236982229,
+          "precision_ci95_wilson": [
+            0.8756377071820901,
+            0.9226420367474267
+          ],
+          "recall_ci95_wilson": [
+            0.937569906499175,
+            0.9708382909615673
+          ],
+          "fpr_ci95_wilson": [
+            0.07624004165591816,
+            0.12261143538732239
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        },
+        "D8": {
+          "n": 1213,
+          "positive_denominator": 584,
+          "negative_denominator": 629,
+          "tp": 559,
+          "fp": 61,
+          "tn": 539,
+          "fn": 18,
+          "abstentions": 36,
+          "positive_abstentions": 7,
+          "negative_abstentions": 29,
+          "precision": 0.9016129032258065,
+          "recall": 0.9571917808219178,
+          "specificity": 0.8569157392686805,
+          "f1": 0.9285714285714286,
+          "decided_recall": 0.9688041594454073,
+          "decided_specificity": 0.8983333333333333,
+          "decided_false_positive_rate": 0.10166666666666667,
+          "decided_false_negative_rate": 0.03119584055459272,
+          "negative_abstention_rate": 0.046104928457869634,
+          "score_coverage": 1.0,
+          "metric_convention": "full population; abstention is undetected, not benign",
+          "balanced_accuracy": 0.9070537600452991,
+          "false_positive_rate": 0.09697933227344992,
+          "false_negative_rate": 0.04280821917808219,
+          "decision_coverage": 0.9703215169002474,
+          "abstention_rate": 0.02967848309975268,
+          "roc_auc": 0.9859910272883682,
+          "pr_auc": 0.9866222236982229,
+          "precision_ci95_wilson": [
+            0.8756377071820901,
+            0.9226420367474267
+          ],
+          "recall_ci95_wilson": [
+            0.937569906499175,
+            0.9708382909615673
+          ],
+          "fpr_ci95_wilson": [
+            0.07624004165591816,
+            0.12261143538732239
+          ],
+          "ci_caveat": "Wilson intervals assume independent records; grouped paired bootstrap is separate"
+        }
+      }
+    },
+    "operational_burden": {
+      "D0": [
+        {
+          "prevalence": 0.001,
+          "candidates": 1000,
+          "true_alerts": 0.1815856777493606,
+          "false_alerts": 188.06735751295335,
+          "alerts": 188.2489431907027,
+          "abstentions_requiring_separate_policy": 70.97622676013411,
+          "precision": 0.0009646039689338814
+        },
+        {
+          "prevalence": 0.001,
+          "candidates": 10000,
+          "true_alerts": 1.815856777493606,
+          "false_alerts": 1880.6735751295337,
+          "alerts": 1882.4894319070272,
+          "abstentions_requiring_separate_policy": 709.7622676013411,
+          "precision": 0.0009646039689338813
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 1000,
+          "true_alerts": 1.815856777493606,
+          "false_alerts": 186.37305699481865,
+          "alerts": 188.18891377231225,
+          "abstentions_requiring_separate_policy": 72.45656811947576,
+          "precision": 0.00964911663016766
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 10000,
+          "true_alerts": 18.15856777493606,
+          "false_alerts": 1863.7305699481865,
+          "alerts": 1881.8891377231225,
+          "abstentions_requiring_separate_policy": 724.5656811947576,
+          "precision": 0.00964911663016766
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 1000,
+          "true_alerts": 9.07928388746803,
+          "false_alerts": 178.84283246977546,
+          "alerts": 187.92211635724348,
+          "abstentions_requiring_separate_policy": 79.03586304988316,
+          "precision": 0.04831407853138552
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 10000,
+          "true_alerts": 90.7928388746803,
+          "false_alerts": 1788.4283246977548,
+          "alerts": 1879.221163572435,
+          "abstentions_requiring_separate_policy": 790.3586304988316,
+          "precision": 0.04831407853138552
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 1000,
+          "true_alerts": 18.15856777493606,
+          "false_alerts": 169.4300518134715,
+          "alerts": 187.58861958840754,
+          "abstentions_requiring_separate_policy": 87.25998171289241,
+          "precision": 0.0967999434868607
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 10000,
+          "true_alerts": 181.5856777493606,
+          "false_alerts": 1694.300518134715,
+          "alerts": 1875.8861958840757,
+          "abstentions_requiring_separate_policy": 872.5998171289241,
+          "precision": 0.09679994348686068
+        }
+      ],
+      "D1": [
+        {
+          "prevalence": 0.001,
+          "candidates": 1000,
+          "true_alerts": 0.907928388746803,
+          "false_alerts": 106.97409326424871,
+          "alerts": 107.8820216529955,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.008415937844279294
+        },
+        {
+          "prevalence": 0.001,
+          "candidates": 10000,
+          "true_alerts": 9.07928388746803,
+          "false_alerts": 1069.740932642487,
+          "alerts": 1078.8202165299551,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.008415937844279292
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 1000,
+          "true_alerts": 9.07928388746803,
+          "false_alerts": 106.01036269430053,
+          "alerts": 115.08964658176856,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.07888879805550021
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 10000,
+          "true_alerts": 90.7928388746803,
+          "false_alerts": 1060.103626943005,
+          "alerts": 1150.8964658176853,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.07888879805550023
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 1000,
+          "true_alerts": 45.39641943734015,
+          "false_alerts": 101.72711571675302,
+          "alerts": 147.12353515409316,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.30855987378085487
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 10000,
+          "true_alerts": 453.96419437340154,
+          "false_alerts": 1017.2711571675302,
+          "alerts": 1471.2353515409318,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.30855987378085487
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 1000,
+          "true_alerts": 90.7928388746803,
+          "false_alerts": 96.37305699481865,
+          "alerts": 187.16589586949897,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.48509285547397707
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 10000,
+          "true_alerts": 907.9283887468031,
+          "false_alerts": 963.7305699481865,
+          "alerts": 1871.6589586949895,
+          "abstentions_requiring_separate_policy": 0.0,
+          "precision": 0.4850928554739771
+        }
+      ],
+      "D2": [
+        {
+          "prevalence": 0.001,
+          "candidates": 1000,
+          "true_alerts": 0.7672634271099744,
+          "false_alerts": 72.46632124352331,
+          "alerts": 73.23358467063329,
+          "abstentions_requiring_separate_policy": 20.781389555146227,
+          "precision": 0.010476933917146452
+        },
+        {
+          "prevalence": 0.001,
+          "candidates": 10000,
+          "true_alerts": 7.672634271099744,
+          "false_alerts": 724.663212435233,
+          "alerts": 732.3358467063327,
+          "abstentions_requiring_separate_policy": 207.81389555146228,
+          "precision": 0.010476933917146455
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 1000,
+          "true_alerts": 7.672634271099744,
+          "false_alerts": 71.81347150259067,
+          "alerts": 79.48610577369041,
+          "abstentions_requiring_separate_policy": 21.285398142135875,
+          "precision": 0.09652799311800422
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 10000,
+          "true_alerts": 76.72634271099744,
+          "false_alerts": 718.1347150259066,
+          "alerts": 794.8610577369041,
+          "abstentions_requiring_separate_policy": 212.85398142135875,
+          "precision": 0.09652799311800424
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 1000,
+          "true_alerts": 38.36317135549872,
+          "false_alerts": 68.91191709844558,
+          "alerts": 107.2750884539443,
+          "abstentions_requiring_separate_policy": 23.525436306534328,
+          "precision": 0.35761491235655263
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 10000,
+          "true_alerts": 383.6317135549872,
+          "false_alerts": 689.1191709844559,
+          "alerts": 1072.7508845394432,
+          "abstentions_requiring_separate_policy": 235.25436306534326,
+          "precision": 0.3576149123565525
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 1000,
+          "true_alerts": 76.72634271099744,
+          "false_alerts": 65.28497409326424,
+          "alerts": 142.0113168042617,
+          "abstentions_requiring_separate_policy": 26.325484012032387,
+          "precision": 0.5402832988074576
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 10000,
+          "true_alerts": 767.2634271099744,
+          "false_alerts": 652.8497409326425,
+          "alerts": 1420.113168042617,
+          "abstentions_requiring_separate_policy": 263.2548401203239,
+          "precision": 0.5402832988074575
+        }
+      ],
+      "D4": [
+        {
+          "prevalence": 0.001,
+          "candidates": 1000,
+          "true_alerts": 0.8746803069053708,
+          "false_alerts": 87.99481865284973,
+          "alerts": 88.8694989597551,
+          "abstentions_requiring_separate_policy": 20.781389555146227,
+          "precision": 0.009842300419646488
+        },
+        {
+          "prevalence": 0.001,
+          "candidates": 10000,
+          "true_alerts": 8.746803069053708,
+          "false_alerts": 879.9481865284973,
+          "alerts": 888.6949895975511,
+          "abstentions_requiring_separate_policy": 207.81389555146228,
+          "precision": 0.009842300419646488
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 1000,
+          "true_alerts": 8.746803069053708,
+          "false_alerts": 87.2020725388601,
+          "alerts": 95.9488756079138,
+          "abstentions_requiring_separate_policy": 21.285398142135875,
+          "precision": 0.09116107941479908
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 10000,
+          "true_alerts": 87.46803069053708,
+          "false_alerts": 872.020725388601,
+          "alerts": 959.488756079138,
+          "abstentions_requiring_separate_policy": 212.85398142135875,
+          "precision": 0.09116107941479906
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 1000,
+          "true_alerts": 43.73401534526854,
+          "false_alerts": 83.67875647668393,
+          "alerts": 127.41277182195248,
+          "abstentions_requiring_separate_policy": 23.525436306534328,
+          "precision": 0.34324671475150675
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 10000,
+          "true_alerts": 437.3401534526854,
+          "false_alerts": 836.7875647668393,
+          "alerts": 1274.1277182195247,
+          "abstentions_requiring_separate_policy": 235.25436306534326,
+          "precision": 0.34324671475150675
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 1000,
+          "true_alerts": 87.46803069053708,
+          "false_alerts": 79.27461139896373,
+          "alerts": 166.7426420895008,
+          "abstentions_requiring_separate_policy": 26.325484012032387,
+          "precision": 0.5245690580072956
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 10000,
+          "true_alerts": 874.6803069053708,
+          "false_alerts": 792.7461139896373,
+          "alerts": 1667.426420895008,
+          "abstentions_requiring_separate_policy": 263.2548401203239,
+          "precision": 0.5245690580072956
+        }
+      ],
+      "D8": [
+        {
+          "prevalence": 0.001,
+          "candidates": 1000,
+          "true_alerts": 0.8746803069053708,
+          "false_alerts": 87.99481865284973,
+          "alerts": 88.8694989597551,
+          "abstentions_requiring_separate_policy": 50.12834104130501,
+          "precision": 0.009842300419646488
+        },
+        {
+          "prevalence": 0.001,
+          "candidates": 10000,
+          "true_alerts": 8.746803069053708,
+          "false_alerts": 879.9481865284973,
+          "alerts": 888.6949895975511,
+          "abstentions_requiring_separate_policy": 501.28341041305015,
+          "precision": 0.009842300419646488
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 1000,
+          "true_alerts": 8.746803069053708,
+          "false_alerts": 87.2020725388601,
+          "alerts": 95.9488756079138,
+          "abstentions_requiring_separate_policy": 50.50620834051125,
+          "precision": 0.09116107941479908
+        },
+        {
+          "prevalence": 0.01,
+          "candidates": 10000,
+          "true_alerts": 87.46803069053708,
+          "false_alerts": 872.020725388601,
+          "alerts": 959.488756079138,
+          "abstentions_requiring_separate_policy": 505.0620834051125,
+          "precision": 0.09116107941479906
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 1000,
+          "true_alerts": 43.73401534526854,
+          "false_alerts": 83.67875647668393,
+          "alerts": 127.41277182195248,
+          "abstentions_requiring_separate_policy": 52.18561855920561,
+          "precision": 0.34324671475150675
+        },
+        {
+          "prevalence": 0.05,
+          "candidates": 10000,
+          "true_alerts": 437.3401534526854,
+          "false_alerts": 836.7875647668393,
+          "alerts": 1274.1277182195247,
+          "abstentions_requiring_separate_policy": 521.8561855920561,
+          "precision": 0.34324671475150675
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 1000,
+          "true_alerts": 87.46803069053708,
+          "false_alerts": 79.27461139896373,
+          "alerts": 166.7426420895008,
+          "abstentions_requiring_separate_policy": 54.28488133257359,
+          "precision": 0.5245690580072956
+        },
+        {
+          "prevalence": 0.1,
+          "candidates": 10000,
+          "true_alerts": 874.6803069053708,
+          "false_alerts": 792.7461139896373,
+          "alerts": 1667.426420895008,
+          "abstentions_requiring_separate_policy": 542.8488133257358,
+          "precision": 0.5245690580072956
+        }
+      ]
+    },
+    "validation_error_categories": {
+      "false_positive": 51,
+      "false_positive_with_password": 20,
+      "undetected_positive": 49,
+      "undetected_without_password": 39
+    },
+    "final_test_access": false,
+    "final_test_predictions": 0,
+    "group_paired_comparison": {
+      "comparison": "D4 minus D1 population F1",
+      "resamples": 500,
+      "group_count": 584,
+      "mean_delta": 0.03153331128161889,
+      "percentile_ci95": [
+        0.007173093204032921,
+        0.06553607358436331
+      ]
+    },
+    "resources": {
+      "wall_seconds": 271.4780560999998,
+      "process_cpu_seconds": 268.15625,
+      "inference_latency": {
+        "combined_linear_inference_ms": {
+          "n": 5730,
+          "median": 0.6896999998389219,
+          "p95": 3.925600000002305
+        }
+      }
+    }
+  },
+  "stricter_operating_point_diagnostic": {
+    "status": "DIAGNOSTIC_NOT_SELECTED",
+    "selection_population": "calibration only",
+    "policy": "max recall with calibration precision>=.90, FPR<=.05, at least 10 positive predictions",
+    "model_or_primary_threshold_modified": false,
+    "final_test_access": false,
+    "threshold": 0.5498237786687885,
+    "classification": {
+      "calibration": {
+        "n": 1259,
+        "positive_denominator": 605,
+        "negative_denominator": 654,
+        "tp": 550,
+        "fp": 32,
+        "tn": 597,
+        "fn": 34,
+        "abstentions": 46,
+        "positive_abstentions": 21,
+        "negative_abstentions": 25,
+        "precision": 0.9450171821305842,
+        "recall": 0.9090909090909091,
+        "specificity": 0.9128440366972477,
+        "f1": 0.9267059814658803,
+        "decided_recall": 0.9417808219178082,
+        "decided_specificity": 0.9491255961844197,
+        "decided_false_positive_rate": 0.05087440381558029,
+        "decided_false_negative_rate": 0.05821917808219178,
+        "negative_abstention_rate": 0.0382262996941896,
+        "score_coverage": 0.9634630659253376,
+        "metric_convention": "full population; abstention is undetected, not benign",
+        "balanced_accuracy": 0.9109674728940784,
+        "false_positive_rate": 0.04892966360856269,
+        "false_negative_rate": 0.09090909090909091,
+        "decision_coverage": 0.9634630659253376,
+        "abstention_rate": 0.03653693407466243,
+        "roc_auc": 0.9859910272883682,
+        "pr_auc": 0.9866222236982229
+      },
+      "validation": {
+        "n": 970,
+        "positive_denominator": 391,
+        "negative_denominator": 579,
+        "tp": 326,
+        "fp": 29,
+        "tn": 538,
+        "fn": 35,
+        "abstentions": 42,
+        "positive_abstentions": 30,
+        "negative_abstentions": 12,
+        "precision": 0.9183098591549296,
+        "recall": 0.8337595907928389,
+        "specificity": 0.9291882556131261,
+        "f1": 0.8739946380697051,
+        "decided_recall": 0.9030470914127424,
+        "decided_specificity": 0.9488536155202821,
+        "decided_false_positive_rate": 0.05114638447971781,
+        "decided_false_negative_rate": 0.09695290858725762,
+        "negative_abstention_rate": 0.02072538860103627,
+        "score_coverage": 0.9567010309278351,
+        "metric_convention": "full population; abstention is undetected, not benign",
+        "balanced_accuracy": 0.8814739232029825,
+        "false_positive_rate": 0.05008635578583765,
+        "false_negative_rate": 0.16624040920716113,
+        "decision_coverage": 0.9567010309278351,
+        "abstention_rate": 0.04329896907216495,
+        "roc_auc": 0.9835456086610288,
+        "pr_auc": 0.9758556959982692
+      }
+    }
+  },
+  "visual_engineering_only": {
+    "population": "3 generated synthetic logo-text assets and their resized derivatives",
+    "purpose": "engineering execution only; references and probes intentionally related",
+    "real_world_visual_accuracy": "NOT_ESTABLISHED",
+    "visual_phishing_classification": "NOT_COMPUTABLE",
+    "reference_gallery_qualification": "CONTROLLED_SYNTHETIC_ONLY",
+    "image_preprocessing": "letterbox isolated logo assets; not screenshot logo localization",
+    "reference_embedding_cache_hits": 3,
+    "records": [
+      {
+        "controlled_brand": "Northwind",
+        "phash_same_asset_similarity": 1.0,
+        "embedding_ms": 57.76790000072651,
+        "ocr_ms": 282.87730000010924,
+        "combined": {
+          "status": "MATCH",
+          "brand": "Northwind",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "ocr": {
+            "status": "MATCH",
+            "brand": "Northwind",
+            "top3": [
+              {
+                "brand": "Northwind",
+                "matched_aliases": [
+                  "northwind"
+                ]
+              }
+            ],
+            "authorization": "UNKNOWN",
+            "phishing_classification": "NOT_COMPUTABLE",
+            "source": "local_ocr_text"
+          },
+          "image_reference_match": {
+            "status": "MATCH",
+            "brand": "Northwind",
+            "top3": [
+              {
+                "brand": "Northwind",
+                "cosine_similarity": 0.9902114878944219
+              },
+              {
+                "brand": "Cobalt",
+                "cosine_similarity": 0.6743262465630266
+              },
+              {
+                "brand": "Lumen",
+                "cosine_similarity": 0.6381544422679523
+              }
+            ],
+            "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+            "authorization": "UNKNOWN",
+            "phishing_classification": "NOT_COMPUTABLE"
+          }
+        }
+      },
+      {
+        "controlled_brand": "Lumen",
+        "phash_same_asset_similarity": 0.984375,
+        "embedding_ms": 52.727999999660824,
+        "ocr_ms": 272.40789999996196,
+        "combined": {
+          "status": "MATCH",
+          "brand": "Lumen",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "ocr": {
+            "status": "MATCH",
+            "brand": "Lumen",
+            "top3": [
+              {
+                "brand": "Lumen",
+                "matched_aliases": [
+                  "lumen"
+                ]
+              }
+            ],
+            "authorization": "UNKNOWN",
+            "phishing_classification": "NOT_COMPUTABLE",
+            "source": "local_ocr_text"
+          },
+          "image_reference_match": {
+            "status": "MATCH",
+            "brand": "Lumen",
+            "top3": [
+              {
+                "brand": "Lumen",
+                "cosine_similarity": 0.9904044521917987
+              },
+              {
+                "brand": "Cobalt",
+                "cosine_similarity": 0.6385730554731306
+              },
+              {
+                "brand": "Northwind",
+                "cosine_similarity": 0.6332227176898894
+              }
+            ],
+            "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+            "authorization": "UNKNOWN",
+            "phishing_classification": "NOT_COMPUTABLE"
+          }
+        }
+      },
+      {
+        "controlled_brand": "Cobalt",
+        "phash_same_asset_similarity": 1.0,
+        "embedding_ms": 53.18009999973583,
+        "ocr_ms": 269.1351000003124,
+        "combined": {
+          "status": "MATCH",
+          "brand": "Cobalt",
+          "authorization": "UNKNOWN",
+          "phishing_classification": "NOT_COMPUTABLE",
+          "ocr": {
+            "status": "MATCH",
+            "brand": "Cobalt",
+            "top3": [
+              {
+                "brand": "Cobalt",
+                "matched_aliases": [
+                  "cobalt"
+                ]
+              }
+            ],
+            "authorization": "UNKNOWN",
+            "phishing_classification": "NOT_COMPUTABLE",
+            "source": "local_ocr_text"
+          },
+          "image_reference_match": {
+            "status": "MATCH",
+            "brand": "Cobalt",
+            "top3": [
+              {
+                "brand": "Cobalt",
+                "cosine_similarity": 0.9892684383458794
+              },
+              {
+                "brand": "Northwind",
+                "cosine_similarity": 0.6584021772195485
+              },
+              {
+                "brand": "Lumen",
+                "cosine_similarity": 0.617788157863882
+              }
+            ],
+            "threshold_status": "EXPERIMENTAL_UNCALIBRATED",
+            "authorization": "UNKNOWN",
+            "phishing_classification": "NOT_COMPUTABLE"
+          }
+        }
+      }
+    ],
+    "model_bytes": 89117001,
+    "wall_seconds": 1.6804529000000912,
+    "process_cpu_seconds": 0.796875,
+    "python_onnx_peak_working_set_bytes": 176934912,
+    "ocr_subprocess_memory": "NOT_MEASURED"
+  },
+  "browser_acceptance": {
+    "browser": "Firefox WebDriver, headless",
+    "database": "verified disposable loopback:55440",
+    "ui_rendered": true,
+    "rendered_text": "Experimental classification: PHISH\n\nDetector peep04-internal-v1:70bf19647d87c6e8\n\nAvailable modalities: url: available; html: available; visual: missing\n\nModel estimate: 0.985. Internally sigmoid-calibrated research estimate; not production probability\n\nBrand UNKNOWN; authorization UNKNOWN; evidence confidence STATIC_ARCHIVE_ONLY.\n\nInvestigation priority: REVIEW. Experimental classifier suggestion only; authoritative assessment unchanged\n\nVisual evidence unavailable\nNo authorization or current infrastructure evidence\n\nEvidence SHA-256: ee566e825952f7c0a08cdb15e6b644e2d8a3e2e5bfa7fdf7fabca8c35711fa1e\n\nRequest-scoped inference; no URL, HTML or result persisted by this detector",
+    "quota_sequence_after_first_ui_request": [
+      {
+        "classification": "ABSTAIN",
+        "status": 200
+      },
+      {
+        "classification": "PHISH",
+        "status": 200
+      },
+      {
+        "classification": "PHISH",
+        "status": 200
+      },
+      {
+        "classification": "PHISH",
+        "status": 200
+      },
+      {
+        "classification": null,
+        "status": 429
+      }
+    ],
+    "suspicious_site_navigations": 0,
+    "live_intelligence_requests": 0,
+    "archive": "controlled inline HTML; synthetic engineering acceptance only"
+  },
+  "unavailable": {
+    "D3": "No qualified joined visual classification population",
+    "D5": "No qualified joined visual classification population",
+    "D6": "No qualified joined visual classification population",
+    "D7": "No qualified joined visual classification population"
+  },
+  "superseded_runs": [
+    {
+      "run": "internal-v1",
+      "reason": "Inserted text separators exceeded the intended 100k model bound; retained externally"
+    },
+    {
+      "run": "visual-controls-v1",
+      "reason": "Center crop discarded peripheral synthetic logo text; isolated assets now letterboxed"
+    }
+  ],
+  "browser_boundary_incident": {
+    "first_attempt": "Failed login through teammate Vite default hosted proxy; session closed",
+    "corrective_action": "Restarted Vite with explicit PROTEUS_API_TARGET=http://127.0.0.1:8000",
+    "direct_shared_neon_access": false,
+    "hosted_backend_database_access": "UNKNOWN",
+    "successful_acceptance": "Verified disposable loopback database only"
+  }
+}

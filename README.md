@@ -50,7 +50,7 @@ No Docker, local PostgreSQL or database initialization is needed. Full teammate 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r deploy/requirements.txt
 playwright install chromium        # Required for live website inspection; Linux: add --with-deps
 
 python scripts/check_neon.py             # read-only: TLS, role, Alembic revision

@@ -1,5 +1,17 @@
 # PEEP Blocker Register
 
+## PEEP-04 — acceptance entry FAIL
+
+- Primary validation precision/FPR miss objectives; stricter unselected diagnostic
+  FPR is 5.009%, still above 5%.
+- Independent legitimate visual gallery, benign website controls and sample-level
+  URL/HTML/screenshot classification joins remain unqualified.
+- Domain/simhash grouping is heuristic; temporal/campaign isolation is unproven.
+- Exact initial pip transport accounting is unavailable.
+- First browser login attempt used the hosted default proxy; hosted database
+  access is unknown. Successful rerun used verified disposable loopback services.
+- Final engineering verification and exact-SHA CI pending; acceptance remains sealed.
+
 ## PEEP-03 — current authoritative blockers
 
 - Reserved final-test membership is unrecoverable without opening sealed files;

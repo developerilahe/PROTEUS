@@ -1,0 +1,60 @@
+{
+  "status": "INTERNAL_ARTIFACT_SNAPSHOT_NOT_ACCEPTANCE_AUTHORIZATION",
+  "feature_version": "peep04-static-v2",
+  "models": {
+    "D1": {
+      "candidate": "D1_logistic",
+      "model_sha256": "013a9b23dc3e144cc0dc6036c86304c7a512a9a4b14ff1e9baaa847116c10d00",
+      "model_bytes": 2549858,
+      "export_max_error": 2.220446049250313e-15,
+      "threshold": 0.5362588712058959,
+      "calibration_coef": 2.0459632710338065,
+      "calibration_intercept": 0.915723239167353
+    },
+    "D2": {
+      "candidate": "D2_logistic",
+      "model_sha256": "6ac9fcd8322420ad099ab3b29e6261bb97870975e467712b733bddcaab8757c1",
+      "model_bytes": 2088014,
+      "export_max_error": 7.105427357601002e-15,
+      "threshold": 0.5310880452888813,
+      "calibration_coef": 1.809859268359947,
+      "calibration_intercept": 0.45687244526717546
+    },
+    "D4": {
+      "threshold": 0.3258769361896405,
+      "calibration_coef": 0.8997903724491776,
+      "calibration_intercept": -0.48807425569351487
+    }
+  },
+  "bundle_sha256": "70bf19647d87c6e887b4565df166d15d9c072eae052c05988ddd8ec1468839da",
+  "fusion_sha256": "7dfd15a011f123d878ce8c1110ba4a105fd1d3b8b8e269a625c5161f9a02f11a",
+  "membership_sha256": "0b717653a21fe91a38043c478aa62fc61f5a163b76084b43ab497215241e611a",
+  "code_sha256": {
+    "app.py": "5fc2dce7ddd6bb87468876e53973a8010d92cbe27f693dc658dae74c50df61af",
+    "core/experimental/detection_features.py": "7bd00a70dbe682810b4f7d39139a0b69717fd35cea9035f07a83ac6552910124",
+    "core/experimental/detection_inference.py": "d1154dbc27fb1e56c7a17bd97d839fb86c41bf41d18abd21aaa6226ce2fc5f8b",
+    "core/experimental/detection_model.py": "3df00dd7ef872338fa5db0db0df91d36b2dbf476b30ef7c1912d05ede7b76bab",
+    "core/experimental/discovery.py": "37f25f4d676719e8f95fb1fe7dcf33e66ed2497a43cd3b3501c46d58519c1c72",
+    "deploy/requirements-peep04-research.txt": "f2d5ab21d8346924420be46aa57a3e9c42f91ed6925412e63474f1ee4d7aa2fe",
+    "docs/peep/manifests/peep02_cgo3_brand_profiles.json": "6d20a668837458b198df0fbd59376b61c81d566ee86a455e619f5bf99a040f31",
+    "experiments/detection/__init__.py": "555a360fbed3062f4a025c487480c5df3bd26bdb1a744aca01cfb9d42489c47f",
+    "experiments/detection/embeddings.py": "2f978d159aef19dc93f3df9e575c9f50ec9633e5a3b3cfb53f958d8bebaee87d",
+    "experiments/detection/partitions.py": "7657c2c5f9cc24db0653a5f9b40e96f04dc4fc63af3c1a2c258d39f8663edd9c",
+    "experiments/detection/visual.py": "079a5d30d5b984c3777c3787c2a4fc9dd9ee61c2764bd9da2fbacf2a92f4ae59",
+    "frontend/src/app/pages/ExperimentalDiscoveryPage.tsx": "ac62bda6f5b1709f3d0796b05e888b14c113f4eec665fdab83ba929fb70e356c",
+    "scripts/eval/peep03_evaluate.py": "969bf93f13d76754a3128bd0327d198e6b18749ce03f0ab073e4016b3f92e173",
+    "scripts/eval/peep04_acquire_visual.py": "7e84b8823c8e9a48ce986bdf68fd88c0d8d46c090f02dbcf2377c1bad7e63abc",
+    "scripts/eval/peep04_browser.py": "db80186ae1d8e585fac4c2d05f5f1368869922b33ef520c4ee71ad82bdaf5afb",
+    "scripts/eval/peep04_deliver.py": "46faba88dbdc661f213ed76cc3928247f3aac1aa051f5ca8c02e8b5adc019699",
+    "scripts/eval/peep04_evaluate.py": "977519e183bfcc70632869d46713aa46fcf0d3c4371f171cf634a66b127bfe2f",
+    "scripts/eval/peep04_operating_point.py": "0db4d28a20b530485d963918317bbc3588acfc89dd1635c3619667a21610fda7",
+    "scripts/eval/peep04_reconcile.py": "e224554b0ce3f2621f48e07b4d74f053dcb0f951b493b45e54b78b74796f4816",
+    "scripts/eval/peep04_regress.ps1": "216300c038c3f12bb3d532a3ab2f8e3d6aa695628e660aee04f92a8d871f4d42",
+    "scripts/eval/peep04_train.py": "e1e745c3be42e3103d0dd14e70131d3c4c8a6457236a9ba60daa9a6c21042b59",
+    "scripts/eval/peep04_visual_controls.py": "a048fe4efcb461306ba462fa0196dea5dd3cceb92c57fcf45634cf4e954a0b6e",
+    "scripts/eval/peep04_windows_ocr.ps1": "d427062a394d33004df4932ff483a697fc82f3f6102d72b8af78ebc62c9c79ea"
+  },
+  "gallery": "No independent legitimate real-brand gallery frozen",
+  "acceptance_protocol": "NOT_ACTIVATED: gate fails; no reserved input paths are accepted by training/evaluation commands",
+  "post_acceptance_retuning": false
+}

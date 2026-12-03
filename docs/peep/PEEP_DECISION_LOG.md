@@ -1,5 +1,17 @@
 # PEEP Decision Log
 
+## PEEP-04 decisions
+
+- Restore accepted assessment scoring only with explicit owner approval; preserve
+  CP92C frozen hashes and teammate optional dependencies.
+- Train solely on pinned train-001, excluding publisher/target/path metadata.
+  Separate connected-group training, selection-validation and calibration.
+- Export numeric JSON; train fusion on group-safe out-of-fold margins.
+- Keep visual synthetic controls distinct from real-brand benchmark evidence.
+- Do not open acceptance: objectives and eligibility gates fail.
+- Retain superseded runs, historical evidence and the hosted-proxy boundary
+  incident. No experimental production promotion; stop before PEEP-05.
+
 ## PEEP-03 decisions
 
 - Baseline `7452be7b`; all three CI workflows green; preflight working tree clean

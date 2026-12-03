@@ -219,7 +219,10 @@ def _independent_compromise(assessment: dict[str, Any]) -> bool:
 
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="PROTEUS - Threat Intel")
-app.add_middleware(BodySizeLimitMiddleware, limits={**AI_BODY_LIMITS, MAIL_AUDIT_PATH: 16384})
+app.add_middleware(BodySizeLimitMiddleware, limits={
+    **AI_BODY_LIMITS, MAIL_AUDIT_PATH: 16384,
+    "/api/experimental/discovery/detect": 2_100_000,
+})
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

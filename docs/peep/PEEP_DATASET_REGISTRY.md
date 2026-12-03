@@ -1,5 +1,17 @@
 # PEEP Dataset Registry
 
+## PEEP-04 reuse and acquisitions
+
+No new dataset acquired. Pinned PhreshPhish train-001 supplies 5,730 eligible
+records (3,501 training / 970 selection-validation / 1,259 calibration).
+Source labels and restricted HTML remain external; committed membership uses hashes.
+One pinned MIT CLIP ONNX family and optional local dependencies are documented in
+`manifests/peep04_acquisition_ledger.json`. Windows OCR is proprietary OS tooling.
+Three generated synthetic logo controls establish execution only.
+PhishingEval remains ineligible for binary visual classification or independent
+legitimate-gallery claims. HCD5 remains unlabelled descriptive evidence.
+Acceptance shards and CGO3 acceptance remain sealed.
+
 ## PEEP-03 benchmark eligibility (2026-12-03)
 
 Verified safe/reusable: PhreshPhish train-001 (5,780 rows, embedded HTML),

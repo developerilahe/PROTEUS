@@ -66,12 +66,54 @@ class EvidenceRequest(BaseModel):
     mode: Literal["LIVE", "REPLAY"] = "REPLAY"
 
 
+class ArchivedDetectionRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=8192)
+    html: str | None = Field(default=None, max_length=2_000_000)
+
+
+@router.post("/detect")
+async def detect_archive(
+    request: ArchivedDetectionRequest,
+    tenant=Depends(get_header_tenant_context),
+    _origin=Depends(require_trusted_origin),
+    _csrf=Depends(require_csrf),
+):
+    if os.environ.get("PROTEUS_ENABLE_EXPERIMENTAL_DETECTION", "").lower() not in TRUE_VALUES:
+        raise HTTPException(404, "Experimental detection is unavailable")
+    if not await DISCOVERY_LIMITER.allow(tenant.db, f"hcd3:{tenant.user.id}"):
+        raise HTTPException(429, "Experimental discovery limit reached")
+    await tenant.db.commit()
+    raw = os.environ.get("PROTEUS_EXPERIMENTAL_MODEL_DIR", "")
+    checksum = os.environ.get("PROTEUS_EXPERIMENTAL_MODEL_SHA256", "")
+    if not raw or len(checksum) != 64:
+        raise HTTPException(503, "Pinned experimental model is not configured")
+    root = Path(raw).resolve()
+    if root.is_relative_to(Path(__file__).resolve().parents[2]) or not root.is_dir():
+        raise HTTPException(503, "External model directory required")
+    from .detection_inference import Detector
+    try:
+        detector = await asyncio.to_thread(Detector, root, checksum)
+    except (OSError, ValueError, KeyError, TypeError):
+        raise HTTPException(503, "Experimental model integrity validation failed") from None
+    try:
+        result = await asyncio.to_thread(detector.detect, request.url, request.html)
+    except ValueError:
+        raise HTTPException(422, "Invalid bounded archived evidence") from None
+    return {**result, "organization_id": str(tenant.organization.id)}
+
+
 @router.get("/brands")
 async def list_brands(tenant=Depends(get_header_tenant_context)):
     product = experimental_product()
     return {"brands": [{"id": p.brand_id, "name": p.primary_name}
                        for p in product.profiles()],
             "sources": list(product.source_options()), "modes": ["LIVE", "REPLAY"]}
+
+
+@router.get("/verification/progress")
+async def verification_progress(tenant=Depends(get_header_tenant_context)):
+    product = experimental_product()
+    return product.verification_progress(data_root())
 
 
 @router.post("/run")
@@ -140,3 +182,35 @@ async def candidate_evidence(
             "evidence": [r for r in rows if r["identity"] == request.identity and retained(r)],
             "missing_policy": "UNKNOWN", "maliciousness": "UNKNOWN",
             "note": "Retained selective lookup evidence; IP reputation is not a domain verdict"}
+
+
+class ReviewDecisionRequest(BaseModel):
+    review_id: str = Field(min_length=1, max_length=32)
+    decision: dict = Field(default_factory=dict)
+
+
+@router.get("/review")
+async def get_review(tenant=Depends(get_header_tenant_context)):
+    product = experimental_product()
+    return product.review_items(data_root())
+
+
+@router.get("/review/summary")
+async def get_review_summary(tenant=Depends(get_header_tenant_context)):
+    product = experimental_product()
+    return product.review_summary(data_root())
+
+
+@router.post("/review")
+async def post_review_decision(
+    request: ReviewDecisionRequest,
+    tenant=Depends(get_header_tenant_context),
+    _origin=Depends(require_trusted_origin),
+    _csrf=Depends(require_csrf),
+):
+    product = experimental_product()
+    try:
+        return product.submit_review_decision(
+            data_root(), str(tenant.organization.id), request.review_id, request.decision)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
