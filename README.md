@@ -186,19 +186,19 @@ PROTEUS turns passive domain monitoring into **actionable brand-abuse intelligen
 ### Visual Walkthrough
 
 #### 1. Hero & Brand Impersonation Entry
-![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.jpg)
+![PROTEUS Hero](docs/screenshots/Screenshot%202026-12-03%20105347.png)
 
 #### 2. Global Threat Map & Regional Footprint
-![Global Threat Map](docs/screenshots/Screenshot%202026-12-03%20105412.jpg)
+![Global Threat Map](docs/screenshots/Screenshot%202026-12-03%20105412.png)
 
 #### 3. Infrastructure & Lookalike Topology Graph
-![Infrastructure Topology](docs/screenshots/Screenshot%202026-12-03%20105445.jpg)
+![Infrastructure Topology](docs/screenshots/Screenshot%202026-12-03%20105445.png)
 
 #### 4. Overview Analytics & Evaluated Lookalike Ledger
-![Overview & Evaluated Lookalike Ledger](docs/screenshots/Screenshot%202026-12-03%20105501.jpg)
+![Overview & Evaluated Lookalike Ledger](docs/screenshots/Screenshot%202026-12-03%20105501.png)
 
 #### 5. Infrastructure, ASN & Protocol Coverage
-![Infrastructure & Geo](docs/screenshots/Screenshot%202026-12-03%20105525.jpg)
+![Infrastructure & Geo](docs/screenshots/Screenshot%202026-12-03%20105525.png)
 
 #### 6. Proof, Signal Weights & Verified Protocol Evidence
-![Proof & Signals](docs/screenshots/Screenshot%202026-12-03%20105542.jpg)
+![Proof & Signals](docs/screenshots/Screenshot%202026-12-03%20105542.png)
