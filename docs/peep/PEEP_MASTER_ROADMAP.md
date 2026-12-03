@@ -17,7 +17,7 @@ definitions and unpassed status are preserved; no promotion or deployment.
 | PEEP-02 | Discovery effectiveness | ENGINEERING CLOSED WITH LIMITATIONS; empirical effectiveness pending independent prospective validation | PEEP-01 |
 | PEEP-02-HCD5 | Technical-evidence verification | DELIVERED | PEEP-02 |
 | PEEP-03 | Multimodal detection effectiveness | IN PROGRESS | PEEP-01, PEEP-02 engineering closure |
-| PEEP-04 | Detection intelligence, multimodal fusion and empirical optimization | Internal implementation delivered; acceptance entry FAIL; final engineering verification pending | PEEP-03 corrected measurements |
+| PEEP-04 | Detection intelligence, multimodal fusion and empirical optimization | Engineering delivered with limitations; implementation exact-SHA CI green; acceptance entry FAIL | PEEP-03 corrected measurements |
 | PEEP-05 | Actual AI analyst effectiveness | Not started | PEEP-03, separately approved budget |
 | PEEP-06 | End-to-end effectiveness | Not started | PEEP-02, PEEP-03 |
 

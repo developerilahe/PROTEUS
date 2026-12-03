@@ -10,7 +10,8 @@
 - Exact initial pip transport accounting is unavailable.
 - First browser login attempt used the hosted default proxy; hosted database
   access is unknown. Successful rerun used verified disposable loopback services.
-- Final engineering verification and exact-SHA CI pending; acceptance remains sealed.
+- Implementation engineering CI passed on `9d2421f2`; empirical acceptance remains
+  blocked and sealed.
 
 ## PEEP-03 — current authoritative blockers
 

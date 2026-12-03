@@ -153,7 +153,11 @@ expanded run: **2,763 passed, 50 skipped**, one runtime/research import-boundary
 failure. Moving runtime inference into `core/experimental` fixed it; all **23**
 targeted boundary/API/runtime tests passed. Evaluation: **222 passed**.
 Frontend: **154 passed, 2 live-proxy skips**, lint/build passed; pip check passed.
-Exact-SHA CI is reported at delivery.
+Implementation SHA `9d2421f2f3aa4503abaf7aee1c3fd42c623321d2` passed
+[Backend](https://github.com/developerilahe/PROTEUS/actions/runs/47127909719),
+[Frontend](https://github.com/developerilahe/PROTEUS/actions/runs/47127910340) and
+[Evaluation](https://github.com/developerilahe/PROTEUS/actions/runs/47127909976).
+Documentation-closeout SHA verification is reported in the owner delivery.
 
 Production scoring changed **only through the explicitly authorized restoration**.
 Experimental policy promotion: **NO**. Deployment: **NO**. Suspicious-site

@@ -6,7 +6,8 @@ URL/HTML learning, group-safe fusion, calibrated experimental inference and loca
 visual engineering controls are implemented. Paired validation D4 precision
 87.02%, recall 94.74%, FPR 8.99%; all-eligible recall 87.47%.
 No qualified joined visual classification cohort. Reserved 10,995 PhreshPhish
-and 1,121 CGO3 records remain sealed. Final verification is pending.
+and 1,121 CGO3 records remain sealed. Backend, Frontend and Evaluation CI passed
+on implementation SHA `9d2421f2f3aa4503abaf7aee1c3fd42c623321d2`.
 See `reports/PEEP_04_DETECTION_OPTIMIZATION_REPORT.md` and the `peep04_*` manifests.
 PEEP-03 measurements are superseded where identified by the correction ledger;
 its historical evidence remains preserved. G3-B/G3-C/G4 remain unpassed.
