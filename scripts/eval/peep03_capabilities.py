@@ -53,7 +53,7 @@ CAPABILITIES = [
      False, False),
     ("static_html", "PARTIALLY_IMPLEMENTED", True,
      ["core/visual/dom.py::form_features", "::destination_features", "::dom_signature",
-      "core/visual/analyzer.py::analyze", "scripts/eval/die16c1_detection_eval.py::StaticExtractor (ad-hoc)"],
+      "core/visual/analyzer.py::analyze"],
      "bounded HTML string, optional official domains/brand",
      "credential/OTP/payment/hidden field counts, off-domain destinations, DOM signature",
      "core.visual.dom.form_features + destination_features (offline stdlib HTMLParser)",

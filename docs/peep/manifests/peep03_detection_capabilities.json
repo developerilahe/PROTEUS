@@ -104,8 +104,7 @@
         "core/visual/dom.py::form_features",
         "::destination_features",
         "::dom_signature",
-        "core/visual/analyzer.py::analyze",
-        "scripts/eval/die16c1_detection_eval.py::StaticExtractor (ad-hoc)"
+        "core/visual/analyzer.py::analyze"
       ],
       "required_inputs": "bounded HTML string, optional official domains/brand",
       "actual_outputs": "credential/OTP/payment/hidden field counts, off-domain destinations, DOM signature",
@@ -286,9 +285,7 @@
       "ui_field_counted_as_detector": false
     }
   ],
-  "missing_source_paths": [
-    "scripts/eval/die16c1_detection_eval.py"
-  ],
+  "missing_source_paths": [],
   "not_implemented": [
     "suspicious_content_detector",
     "image_brand_identification",
