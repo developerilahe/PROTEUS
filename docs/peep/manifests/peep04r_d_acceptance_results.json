@@ -1,0 +1,1506 @@
+{
+  "checkpoint": "PEEP-04R-D",
+  "baseline_sha": "3f7e4bc9113e046280f5e29c0d0b1647a4e6f256",
+  "protocol_sha256": "fa16199069d7c2401c34d3af46fa2e6325f27ab6dc7da36a498fa2941eb713f5",
+  "protocol_created_at": "2026-12-04T05:30:00Z",
+  "model": {
+    "bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+    "threshold": 0.03876433093579745,
+    "configuration": "D1+D2 URL+HTML fusion",
+    "artifact_verification": {
+      "status": "PASS",
+      "bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+      "expected_bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+      "match": true,
+      "artifacts": {
+        "bundle.json": {
+          "sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+          "bytes": 1588
+        },
+        "D1.json": {
+          "sha256": "fce641b19fa77fdc3f02730c5b07d501490d799a43b6e90f26be2795e619bebb",
+          "bytes": 1939470
+        },
+        "D2.json": {
+          "sha256": "a2c57860b019f10010f5b66b2c8ea9cfaf0c340b21deb15fac45eca8d183d4e2",
+          "bytes": 1599625
+        },
+        "D3.json": {
+          "sha256": "8219d9855db0630d51717bd884a1673f1773e81e4576bba5e414b791bf23e30d",
+          "bytes": 4707
+        }
+      },
+      "threshold": 0.03876433093579745,
+      "expected_threshold": 0.03876433093579745,
+      "threshold_match": true,
+      "retraining_or_retuning_performed": false
+    }
+  },
+  "results": {
+    "phish360_test": {
+      "stages": {
+        "original": {
+          "n": 2771,
+          "positive": 1272,
+          "negative": 1499
+        },
+        "paired_html": {
+          "n": 2766,
+          "positive": 1270,
+          "negative": 1496
+        },
+        "exact_qualified": {
+          "n": 2735,
+          "positive": 1254,
+          "negative": 1481
+        },
+        "domain_qualified": {
+          "n": 2237,
+          "positive": 956,
+          "negative": 1281
+        }
+      },
+      "leakage_counts": {
+        "exact_url": 14,
+        "exact_html": 13,
+        "near_duplicate_html": 13,
+        "domain_overlap": 515,
+        "invalid_or_missing_url": 0,
+        "missing_html": 5
+      },
+      "stage_metrics": {
+        "paired_html": {
+          "D1": {
+            "n": 2766,
+            "positive": 1270,
+            "negative": 1496,
+            "tp": 1046,
+            "fp": 168,
+            "tn": 1328,
+            "fn": 224,
+            "positive_abstentions": 133,
+            "negative_abstentions": 332,
+            "precision": 0.8616144975288303,
+            "recall_full": 0.8236220472440945,
+            "recall_decided": 0.9199648197009674,
+            "f1": 0.8421900161030597,
+            "fpr": 0.11229946524064172,
+            "specificity": 0.8877005347593583,
+            "balanced_accuracy": 0.8556612910017264,
+            "coverage": 0.8318872017353579,
+            "roc_auc": 0.9222551475851614,
+            "pr_auc": 0.9229763876590836
+          },
+          "D2": {
+            "n": 2766,
+            "positive": 1270,
+            "negative": 1496,
+            "tp": 1201,
+            "fp": 81,
+            "tn": 1415,
+            "fn": 69,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.9368174726989079,
+            "recall_full": 0.9456692913385827,
+            "recall_decided": 0.9456692913385827,
+            "f1": 0.9412225705329154,
+            "fpr": 0.05414438502673797,
+            "specificity": 0.945855614973262,
+            "balanced_accuracy": 0.9457624531559223,
+            "coverage": 1.0,
+            "roc_auc": 0.9854322813592151,
+            "pr_auc": 0.9835864271457251
+          },
+          "selected_url_html": {
+            "n": 2766,
+            "positive": 1270,
+            "negative": 1496,
+            "tp": 1242,
+            "fp": 129,
+            "tn": 1367,
+            "fn": 28,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.9059080962800875,
+            "recall_full": 0.9779527559055118,
+            "recall_decided": 0.9779527559055118,
+            "f1": 0.9405528209011738,
+            "fpr": 0.08622994652406417,
+            "specificity": 0.9137700534759359,
+            "balanced_accuracy": 0.9458614046907239,
+            "coverage": 1.0,
+            "roc_auc": 0.991828076971662,
+            "pr_auc": 0.990845544862429
+          },
+          "B4_fixed_0_575": {
+            "n": 2766,
+            "positive": 1270,
+            "negative": 1496,
+            "tp": 1019,
+            "fp": 76,
+            "tn": 1420,
+            "fn": 251,
+            "positive_abstentions": 204,
+            "negative_abstentions": 160,
+            "precision": 0.9305936073059361,
+            "recall_full": 0.8023622047244094,
+            "recall_decided": 0.9559099437148217,
+            "f1": 0.8617336152219872,
+            "fpr": 0.05080213903743316,
+            "specificity": 0.9491978609625669,
+            "balanced_accuracy": 0.8757800328434882,
+            "coverage": 0.8684020245842372,
+            "roc_auc": 0.9696776706387636,
+            "pr_auc": 0.9624857012013722
+          }
+        },
+        "exact_qualified": {
+          "D1": {
+            "n": 2735,
+            "positive": 1254,
+            "negative": 1481,
+            "tp": 1031,
+            "fp": 165,
+            "tn": 1316,
+            "fn": 223,
+            "positive_abstentions": 132,
+            "negative_abstentions": 329,
+            "precision": 0.8620401337792643,
+            "recall_full": 0.8221690590111643,
+            "recall_decided": 0.9188948306595366,
+            "f1": 0.8416326530612245,
+            "fpr": 0.11141120864280891,
+            "specificity": 0.888588791357191,
+            "balanced_accuracy": 0.8553789251841777,
+            "coverage": 0.8314442413162706,
+            "roc_auc": 0.921878079275286,
+            "pr_auc": 0.9224471168068642
+          },
+          "D2": {
+            "n": 2735,
+            "positive": 1254,
+            "negative": 1481,
+            "tp": 1185,
+            "fp": 81,
+            "tn": 1400,
+            "fn": 69,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.9360189573459715,
+            "recall_full": 0.9449760765550239,
+            "recall_decided": 0.9449760765550239,
+            "f1": 0.9404761904761906,
+            "fpr": 0.054692775151924375,
+            "specificity": 0.9453072248480756,
+            "balanced_accuracy": 0.9451416507015498,
+            "coverage": 1.0,
+            "roc_auc": 0.9852967465622501,
+            "pr_auc": 0.98333584811303
+          },
+          "selected_url_html": {
+            "n": 2735,
+            "positive": 1254,
+            "negative": 1481,
+            "tp": 1226,
+            "fp": 124,
+            "tn": 1357,
+            "fn": 28,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.9081481481481481,
+            "recall_full": 0.9776714513556619,
+            "recall_decided": 0.9776714513556619,
+            "f1": 0.9416282642089093,
+            "fpr": 0.0837272113436867,
+            "specificity": 0.9162727886563133,
+            "balanced_accuracy": 0.9469721200059876,
+            "coverage": 1.0,
+            "roc_auc": 0.9918688286611809,
+            "pr_auc": 0.990847817441493
+          },
+          "B4_fixed_0_575": {
+            "n": 2735,
+            "positive": 1254,
+            "negative": 1481,
+            "tp": 1004,
+            "fp": 74,
+            "tn": 1407,
+            "fn": 250,
+            "positive_abstentions": 203,
+            "negative_abstentions": 156,
+            "precision": 0.9313543599257885,
+            "recall_full": 0.8006379585326954,
+            "recall_decided": 0.9552806850618458,
+            "f1": 0.8610634648370497,
+            "fpr": 0.049966239027684,
+            "specificity": 0.950033760972316,
+            "balanced_accuracy": 0.8753358597525056,
+            "coverage": 0.8687385740402194,
+            "roc_auc": 0.9701740386199678,
+            "pr_auc": 0.9630633457736839
+          }
+        },
+        "domain_qualified": {
+          "D1": {
+            "n": 2237,
+            "positive": 956,
+            "negative": 1281,
+            "tp": 751,
+            "fp": 137,
+            "tn": 1144,
+            "fn": 205,
+            "positive_abstentions": 116,
+            "negative_abstentions": 301,
+            "precision": 0.8457207207207207,
+            "recall_full": 0.7855648535564853,
+            "recall_decided": 0.8940476190476191,
+            "f1": 0.814533622559653,
+            "fpr": 0.10694769711163153,
+            "specificity": 0.8930523028883685,
+            "balanced_accuracy": 0.8393085782224269,
+            "coverage": 0.813589628967367,
+            "roc_auc": 0.9083695073474894,
+            "pr_auc": 0.9057452018280487
+          },
+          "D2": {
+            "n": 2237,
+            "positive": 956,
+            "negative": 1281,
+            "tp": 905,
+            "fp": 68,
+            "tn": 1213,
+            "fn": 51,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.9301130524152107,
+            "recall_full": 0.946652719665272,
+            "recall_decided": 0.946652719665272,
+            "f1": 0.9383100051840332,
+            "fpr": 0.05308352849336456,
+            "specificity": 0.9469164715066355,
+            "balanced_accuracy": 0.9467845955859537,
+            "coverage": 1.0,
+            "roc_auc": 0.9848216122994914,
+            "pr_auc": 0.980857637858841
+          },
+          "selected_url_html": {
+            "n": 2237,
+            "positive": 956,
+            "negative": 1281,
+            "tp": 932,
+            "fp": 107,
+            "tn": 1174,
+            "fn": 24,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.8970163618864293,
+            "recall_full": 0.9748953974895398,
+            "recall_decided": 0.9748953974895398,
+            "f1": 0.9343358395989976,
+            "fpr": 0.08352849336455893,
+            "specificity": 0.9164715066354411,
+            "balanced_accuracy": 0.9456834520624904,
+            "coverage": 1.0,
+            "roc_auc": 0.9914578699303304,
+            "pr_auc": 0.9895520188077245
+          },
+          "B4_fixed_0_575": {
+            "n": 2237,
+            "positive": 956,
+            "negative": 1281,
+            "tp": 738,
+            "fp": 64,
+            "tn": 1217,
+            "fn": 218,
+            "positive_abstentions": 173,
+            "negative_abstentions": 142,
+            "precision": 0.9201995012468828,
+            "recall_full": 0.7719665271966527,
+            "recall_decided": 0.9425287356321839,
+            "f1": 0.8395904436860069,
+            "fpr": 0.04996096799375488,
+            "specificity": 0.9500390320062451,
+            "balanced_accuracy": 0.8610027796014489,
+            "coverage": 0.8591864103710326,
+            "roc_auc": 0.9655105680381764,
+            "pr_auc": 0.9521225790877805
+          }
+        }
+      },
+      "metrics": {
+        "D1": {
+          "n": 2237,
+          "positive": 956,
+          "negative": 1281,
+          "tp": 751,
+          "fp": 137,
+          "tn": 1144,
+          "fn": 205,
+          "positive_abstentions": 116,
+          "negative_abstentions": 301,
+          "precision": 0.8457207207207207,
+          "recall_full": 0.7855648535564853,
+          "recall_decided": 0.8940476190476191,
+          "f1": 0.814533622559653,
+          "fpr": 0.10694769711163153,
+          "specificity": 0.8930523028883685,
+          "balanced_accuracy": 0.8393085782224269,
+          "coverage": 0.813589628967367,
+          "roc_auc": 0.9083695073474894,
+          "pr_auc": 0.9057452018280487,
+          "group_ci": {
+            "precision": [
+              0.8210553253060267,
+              0.8724464325034358
+            ],
+            "recall_full": [
+              0.7564493968746409,
+              0.812102364682611
+            ],
+            "fpr": [
+              0.08806145431145432,
+              0.12500749762962107
+            ],
+            "f1": [
+              0.7927495293322552,
+              0.8354587154559444
+            ]
+          }
+        },
+        "D2": {
+          "n": 2237,
+          "positive": 956,
+          "negative": 1281,
+          "tp": 905,
+          "fp": 68,
+          "tn": 1213,
+          "fn": 51,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9301130524152107,
+          "recall_full": 0.946652719665272,
+          "recall_decided": 0.946652719665272,
+          "f1": 0.9383100051840332,
+          "fpr": 0.05308352849336456,
+          "specificity": 0.9469164715066355,
+          "balanced_accuracy": 0.9467845955859537,
+          "coverage": 1.0,
+          "roc_auc": 0.9848216122994914,
+          "pr_auc": 0.980857637858841,
+          "group_ci": {
+            "precision": [
+              0.9143865576405678,
+              0.946030210454854
+            ],
+            "recall_full": [
+              0.9314560295801387,
+              0.9589268204758471
+            ],
+            "fpr": [
+              0.040199885904862204,
+              0.06591916136704411
+            ],
+            "f1": [
+              0.9271449310922995,
+              0.9490063662082439
+            ]
+          }
+        },
+        "selected_url_html": {
+          "n": 2237,
+          "positive": 956,
+          "negative": 1281,
+          "tp": 932,
+          "fp": 107,
+          "tn": 1174,
+          "fn": 24,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.8970163618864293,
+          "recall_full": 0.9748953974895398,
+          "recall_decided": 0.9748953974895398,
+          "f1": 0.9343358395989976,
+          "fpr": 0.08352849336455893,
+          "specificity": 0.9164715066354411,
+          "balanced_accuracy": 0.9456834520624904,
+          "coverage": 1.0,
+          "roc_auc": 0.9914578699303304,
+          "pr_auc": 0.9895520188077245,
+          "group_ci": {
+            "precision": [
+              0.8790873465533523,
+              0.9169536452605694
+            ],
+            "recall_full": [
+              0.9640360671040878,
+              0.9836829584324575
+            ],
+            "fpr": [
+              0.06814297124600639,
+              0.09883194604219026
+            ],
+            "f1": [
+              0.9235235944441984,
+              0.94635742639086
+            ]
+          }
+        },
+        "B4_fixed_0_575": {
+          "n": 2237,
+          "positive": 956,
+          "negative": 1281,
+          "tp": 738,
+          "fp": 64,
+          "tn": 1217,
+          "fn": 218,
+          "positive_abstentions": 173,
+          "negative_abstentions": 142,
+          "precision": 0.9201995012468828,
+          "recall_full": 0.7719665271966527,
+          "recall_decided": 0.9425287356321839,
+          "f1": 0.8395904436860069,
+          "fpr": 0.04996096799375488,
+          "specificity": 0.9500390320062451,
+          "balanced_accuracy": 0.8610027796014489,
+          "coverage": 0.8591864103710326,
+          "roc_auc": 0.9655105680381764,
+          "pr_auc": 0.9521225790877805,
+          "group_ci": {
+            "precision": [
+              0.8997113803663309,
+              0.9378182539836202
+            ],
+            "recall_full": [
+              0.7422910316976532,
+              0.8021209038195553
+            ],
+            "fpr": [
+              0.038384971781105864,
+              0.06367931797434667
+            ],
+            "f1": [
+              0.8184651115281538,
+              0.8609798368439522
+            ]
+          }
+        }
+      },
+      "diagnostics": {
+        "html_text_length_auc": 0.9207605361919786,
+        "url_length_auc": 0.44652125202917436,
+        "password_form_count_auc": 0.7952420147701031,
+        "legitimate_password_pages": 81,
+        "legitimate_password_false_positives": 14,
+        "missing_html_records_original": 5,
+        "missing_html_url_only": {
+          "n": 5,
+          "positive": 2,
+          "metrics": {
+            "n": 5,
+            "positive": 2,
+            "negative": 3,
+            "tp": 2,
+            "fp": 0,
+            "tn": 3,
+            "fn": 0,
+            "positive_abstentions": 0,
+            "negative_abstentions": 1,
+            "precision": 1.0,
+            "recall_full": 1.0,
+            "recall_decided": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "coverage": 0.8,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "group_ci": {
+              "precision": [
+                0.0,
+                1.0
+              ],
+              "recall_full": [
+                0.0,
+                1.0
+              ],
+              "fpr": [
+                0.0,
+                0.0
+              ],
+              "f1": [
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "unseen_domain_population": {
+          "n": 2237,
+          "positive": 956,
+          "metrics": {
+            "n": 2237,
+            "positive": 956,
+            "negative": 1281,
+            "tp": 932,
+            "fp": 107,
+            "tn": 1174,
+            "fn": 24,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.8970163618864293,
+            "recall_full": 0.9748953974895398,
+            "recall_decided": 0.9748953974895398,
+            "f1": 0.9343358395989976,
+            "fpr": 0.08352849336455893,
+            "specificity": 0.9164715066354411,
+            "balanced_accuracy": 0.9456834520624904,
+            "coverage": 1.0,
+            "roc_auc": 0.9914578699303304,
+            "pr_auc": 0.9895520188077245,
+            "group_ci": {
+              "precision": [
+                0.8790873465533523,
+                0.9169536452605694
+              ],
+              "recall_full": [
+                0.9640360671040878,
+                0.9836829584324575
+              ],
+              "fpr": [
+                0.06814297124600639,
+                0.09883194604219026
+              ],
+              "f1": [
+                0.9235235944441984,
+                0.94635742639086
+              ]
+            }
+          }
+        },
+        "unseen_brand_population": {
+          "n": 956,
+          "positive": 956,
+          "metrics": {
+            "n": 956,
+            "positive": 956,
+            "negative": 0,
+            "tp": 932,
+            "fp": 0,
+            "tn": 0,
+            "fn": 24,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 1.0,
+            "recall_full": 0.9748953974895398,
+            "recall_decided": 0.9748953974895398,
+            "f1": 0.9872881355932204,
+            "fpr": 0.0,
+            "specificity": 0.0,
+            "balanced_accuracy": 0.4874476987447699,
+            "coverage": 1.0,
+            "group_ci": {
+              "precision": [
+                1.0,
+                1.0
+              ],
+              "recall_full": [
+                0.9632921580532402,
+                0.9834727113615505
+              ],
+              "fpr": [
+                0.0,
+                0.0
+              ],
+              "f1": [
+                0.9813029140935793,
+                0.9916674985568513
+              ]
+            }
+          }
+        }
+      },
+      "errors": {
+        "false_positive_categories": {
+          "other_legitimate": 90,
+          "legitimate_login_or_password": 14,
+          "legitimate_payment": 3
+        },
+        "false_negative_categories": {
+          "phishing_without_password": 14,
+          "other_phishing": 10
+        }
+      },
+      "alert_burden": [
+        {
+          "prevalence": 0.001,
+          "screened": 10000,
+          "alerts": 844.1986026868391,
+          "true_positives": 9.748953974895398,
+          "false_positives": 834.4496487119437,
+          "alerts_per_10k": 844.1986026868391,
+          "precision_at_prevalence": 0.011548175919584926
+        },
+        {
+          "prevalence": 0.01,
+          "screened": 10000,
+          "alerts": 924.4216240580874,
+          "true_positives": 97.48953974895397,
+          "false_positives": 826.9320843091334,
+          "alerts_per_10k": 924.4216240580874,
+          "precision_at_prevalence": 0.10546003815984736
+        },
+        {
+          "prevalence": 0.05,
+          "screened": 10000,
+          "alerts": 1280.96838570808,
+          "true_positives": 487.4476987447699,
+          "false_positives": 793.5206869633099,
+          "alerts_per_10k": 1280.96838570808,
+          "precision_at_prevalence": 0.38053062369320206
+        },
+        {
+          "prevalence": 0.1,
+          "screened": 10000,
+          "alerts": 1726.6518377705702,
+          "true_positives": 974.8953974895398,
+          "false_positives": 751.7564402810305,
+          "alerts_per_10k": 1726.6518377705702,
+          "precision_at_prevalence": 0.5646160830826855
+        }
+      ],
+      "periods": {}
+    },
+    "phreshphish_final": {
+      "stages": {
+        "original": {
+          "n": 10884,
+          "positive": 4978,
+          "negative": 5906
+        },
+        "paired_html": {
+          "n": 10302,
+          "positive": 4620,
+          "negative": 5682
+        },
+        "exact_qualified": {
+          "n": 10296,
+          "positive": 4614,
+          "negative": 5682
+        },
+        "domain_qualified": {
+          "n": 6889,
+          "positive": 3260,
+          "negative": 3629
+        }
+      },
+      "leakage_counts": {
+        "exact_url": 0,
+        "exact_html": 0,
+        "near_duplicate_html": 6,
+        "domain_overlap": 3407,
+        "invalid_or_missing_url": 111,
+        "missing_html": 582
+      },
+      "stage_metrics": {
+        "paired_html": {
+          "D1": {
+            "n": 10302,
+            "positive": 4620,
+            "negative": 5682,
+            "tp": 2316,
+            "fp": 661,
+            "tn": 5021,
+            "fn": 2304,
+            "positive_abstentions": 1379,
+            "negative_abstentions": 1053,
+            "precision": 0.7779643936849177,
+            "recall_full": 0.5012987012987012,
+            "recall_decided": 0.7145942610305461,
+            "f1": 0.6097143609319468,
+            "fpr": 0.11633227736712425,
+            "specificity": 0.8836677226328757,
+            "balanced_accuracy": 0.6924832119657884,
+            "coverage": 0.7639293341098816,
+            "roc_auc": 0.7879121201454887,
+            "pr_auc": 0.7306822131667404
+          },
+          "D2": {
+            "n": 10302,
+            "positive": 4620,
+            "negative": 5682,
+            "tp": 2769,
+            "fp": 987,
+            "tn": 4695,
+            "fn": 1851,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.737220447284345,
+            "recall_full": 0.5993506493506493,
+            "recall_decided": 0.5993506493506493,
+            "f1": 0.6611747851002864,
+            "fpr": 0.1737064413938754,
+            "specificity": 0.8262935586061246,
+            "balanced_accuracy": 0.712822103978387,
+            "coverage": 1.0,
+            "roc_auc": 0.8085763922221156,
+            "pr_auc": 0.7094169089701065
+          },
+          "selected_url_html": {
+            "n": 10302,
+            "positive": 4620,
+            "negative": 5682,
+            "tp": 3200,
+            "fp": 1048,
+            "tn": 4634,
+            "fn": 1420,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.7532956685499058,
+            "recall_full": 0.6926406926406926,
+            "recall_decided": 0.6926406926406926,
+            "f1": 0.7216959855660802,
+            "fpr": 0.18444209785286872,
+            "specificity": 0.8155579021471313,
+            "balanced_accuracy": 0.754099297393912,
+            "coverage": 1.0,
+            "roc_auc": 0.8346465865473257,
+            "pr_auc": 0.740895845888941
+          },
+          "B4_fixed_0_575": {
+            "n": 10302,
+            "positive": 4620,
+            "negative": 5682,
+            "tp": 3762,
+            "fp": 216,
+            "tn": 5466,
+            "fn": 858,
+            "positive_abstentions": 562,
+            "negative_abstentions": 448,
+            "precision": 0.9457013574660633,
+            "recall_full": 0.8142857142857143,
+            "recall_decided": 0.9270576638738295,
+            "f1": 0.8750872295882762,
+            "fpr": 0.03801478352692714,
+            "specificity": 0.9619852164730729,
+            "balanced_accuracy": 0.8881354653793936,
+            "coverage": 0.9019607843137255,
+            "roc_auc": 0.9712745573094042,
+            "pr_auc": 0.9664816092660915
+          }
+        },
+        "exact_qualified": {
+          "D1": {
+            "n": 10296,
+            "positive": 4614,
+            "negative": 5682,
+            "tp": 2312,
+            "fp": 661,
+            "tn": 5021,
+            "fn": 2302,
+            "positive_abstentions": 1377,
+            "negative_abstentions": 1053,
+            "precision": 0.777665657584931,
+            "recall_full": 0.5010836584308626,
+            "recall_decided": 0.7142415817114612,
+            "f1": 0.6094635560827731,
+            "fpr": 0.11633227736712425,
+            "specificity": 0.8836677226328757,
+            "balanced_accuracy": 0.6923756905318692,
+            "coverage": 0.763986013986014,
+            "roc_auc": 0.7877350768295137,
+            "pr_auc": 0.7303220355198825
+          },
+          "D2": {
+            "n": 10296,
+            "positive": 4614,
+            "negative": 5682,
+            "tp": 2763,
+            "fp": 987,
+            "tn": 4695,
+            "fn": 1851,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.7368,
+            "recall_full": 0.5988296488946684,
+            "recall_decided": 0.5988296488946684,
+            "f1": 0.6606886657101866,
+            "fpr": 0.1737064413938754,
+            "specificity": 0.8262935586061246,
+            "balanced_accuracy": 0.7125616037503966,
+            "coverage": 1.0,
+            "roc_auc": 0.8083574476895456,
+            "pr_auc": 0.7087537864581818
+          },
+          "selected_url_html": {
+            "n": 10296,
+            "positive": 4614,
+            "negative": 5682,
+            "tp": 3194,
+            "fp": 1048,
+            "tn": 4634,
+            "fn": 1420,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.752946723243753,
+            "recall_full": 0.6922410056350239,
+            "recall_decided": 0.6922410056350239,
+            "f1": 0.7213188798554653,
+            "fpr": 0.18444209785286872,
+            "specificity": 0.8155579021471313,
+            "balanced_accuracy": 0.7538994538910776,
+            "coverage": 1.0,
+            "roc_auc": 0.8344600558391149,
+            "pr_auc": 0.7402803115167749
+          },
+          "B4_fixed_0_575": {
+            "n": 10296,
+            "positive": 4614,
+            "negative": 5682,
+            "tp": 3762,
+            "fp": 216,
+            "tn": 5466,
+            "fn": 852,
+            "positive_abstentions": 556,
+            "negative_abstentions": 448,
+            "precision": 0.9457013574660633,
+            "recall_full": 0.8153446033810143,
+            "recall_decided": 0.9270576638738295,
+            "f1": 0.8756983240223464,
+            "fpr": 0.03801478352692714,
+            "specificity": 0.9619852164730729,
+            "balanced_accuracy": 0.8886649099270436,
+            "coverage": 0.9024864024864024,
+            "roc_auc": 0.9713469038951742,
+            "pr_auc": 0.9665521912289928
+          }
+        },
+        "domain_qualified": {
+          "D1": {
+            "n": 6889,
+            "positive": 3260,
+            "negative": 3629,
+            "tp": 1603,
+            "fp": 435,
+            "tn": 3194,
+            "fn": 1657,
+            "positive_abstentions": 860,
+            "negative_abstentions": 780,
+            "precision": 0.7865554465161924,
+            "recall_full": 0.49171779141104294,
+            "recall_decided": 0.6679166666666667,
+            "f1": 0.6051340128350321,
+            "fpr": 0.11986773215761917,
+            "specificity": 0.8801322678423809,
+            "balanced_accuracy": 0.6859250296267119,
+            "coverage": 0.7619393235592974,
+            "roc_auc": 0.7520655016592649,
+            "pr_auc": 0.7311411245673726
+          },
+          "D2": {
+            "n": 6889,
+            "positive": 3260,
+            "negative": 3629,
+            "tp": 1831,
+            "fp": 658,
+            "tn": 2971,
+            "fn": 1429,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.7356368019284854,
+            "recall_full": 0.5616564417177914,
+            "recall_decided": 0.5616564417177914,
+            "f1": 0.6369803444077231,
+            "fpr": 0.181317167263709,
+            "specificity": 0.8186828327362909,
+            "balanced_accuracy": 0.6901696372270412,
+            "coverage": 1.0,
+            "roc_auc": 0.7844581481487743,
+            "pr_auc": 0.6916169598946763
+          },
+          "selected_url_html": {
+            "n": 6889,
+            "positive": 3260,
+            "negative": 3629,
+            "tp": 2098,
+            "fp": 687,
+            "tn": 2942,
+            "fn": 1162,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.7533213644524237,
+            "recall_full": 0.6435582822085889,
+            "recall_decided": 0.6435582822085889,
+            "f1": 0.6941273779983458,
+            "fpr": 0.18930834940755029,
+            "specificity": 0.8106916505924497,
+            "balanced_accuracy": 0.7271249664005193,
+            "coverage": 1.0,
+            "roc_auc": 0.8041829874206926,
+            "pr_auc": 0.7159894686032835
+          },
+          "B4_fixed_0_575": {
+            "n": 6889,
+            "positive": 3260,
+            "negative": 3629,
+            "tp": 2492,
+            "fp": 174,
+            "tn": 3455,
+            "fn": 768,
+            "positive_abstentions": 499,
+            "negative_abstentions": 355,
+            "precision": 0.9347336834208552,
+            "recall_full": 0.7644171779141105,
+            "recall_decided": 0.9025715320536037,
+            "f1": 0.8410394870064125,
+            "fpr": 0.04794709286304767,
+            "specificity": 0.9520529071369523,
+            "balanced_accuracy": 0.8582350425255314,
+            "coverage": 0.8760342575119756,
+            "roc_auc": 0.9562181438886138,
+            "pr_auc": 0.9527103292754938
+          }
+        }
+      },
+      "metrics": {
+        "D1": {
+          "n": 6889,
+          "positive": 3260,
+          "negative": 3629,
+          "tp": 1603,
+          "fp": 435,
+          "tn": 3194,
+          "fn": 1657,
+          "positive_abstentions": 860,
+          "negative_abstentions": 780,
+          "precision": 0.7865554465161924,
+          "recall_full": 0.49171779141104294,
+          "recall_decided": 0.6679166666666667,
+          "f1": 0.6051340128350321,
+          "fpr": 0.11986773215761917,
+          "specificity": 0.8801322678423809,
+          "balanced_accuracy": 0.6859250296267119,
+          "coverage": 0.7619393235592974,
+          "roc_auc": 0.7520655016592649,
+          "pr_auc": 0.7311411245673726,
+          "group_ci": {
+            "precision": [
+              0.7595667425807938,
+              0.8119924151327351
+            ],
+            "recall_full": [
+              0.4620469442697488,
+              0.5243141492633965
+            ],
+            "fpr": [
+              0.1091304813485385,
+              0.1298662994608061
+            ],
+            "f1": [
+              0.5753088745787964,
+              0.6353714433052885
+            ]
+          }
+        },
+        "D2": {
+          "n": 6889,
+          "positive": 3260,
+          "negative": 3629,
+          "tp": 1831,
+          "fp": 658,
+          "tn": 2971,
+          "fn": 1429,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.7356368019284854,
+          "recall_full": 0.5616564417177914,
+          "recall_decided": 0.5616564417177914,
+          "f1": 0.6369803444077231,
+          "fpr": 0.181317167263709,
+          "specificity": 0.8186828327362909,
+          "balanced_accuracy": 0.6901696372270412,
+          "coverage": 1.0,
+          "roc_auc": 0.7844581481487743,
+          "pr_auc": 0.6916169598946763,
+          "group_ci": {
+            "precision": [
+              0.7091436341844317,
+              0.7608243591113476
+            ],
+            "recall_full": [
+              0.5386045811629913,
+              0.5812097765376109
+            ],
+            "fpr": [
+              0.16760404998599832,
+              0.1937144135548839
+            ],
+            "f1": [
+              0.6160198074318689,
+              0.6570517376699562
+            ]
+          }
+        },
+        "selected_url_html": {
+          "n": 6889,
+          "positive": 3260,
+          "negative": 3629,
+          "tp": 2098,
+          "fp": 687,
+          "tn": 2942,
+          "fn": 1162,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.7533213644524237,
+          "recall_full": 0.6435582822085889,
+          "recall_decided": 0.6435582822085889,
+          "f1": 0.6941273779983458,
+          "fpr": 0.18930834940755029,
+          "specificity": 0.8106916505924497,
+          "balanced_accuracy": 0.7271249664005193,
+          "coverage": 1.0,
+          "roc_auc": 0.8041829874206926,
+          "pr_auc": 0.7159894686032835,
+          "group_ci": {
+            "precision": [
+              0.7270555551170738,
+              0.7780102618255861
+            ],
+            "recall_full": [
+              0.6219135051125028,
+              0.6652891424097913
+            ],
+            "fpr": [
+              0.17567966886883346,
+              0.2030849680780326
+            ],
+            "f1": [
+              0.6737445967507317,
+              0.7144950289781377
+            ]
+          }
+        },
+        "B4_fixed_0_575": {
+          "n": 6889,
+          "positive": 3260,
+          "negative": 3629,
+          "tp": 2492,
+          "fp": 174,
+          "tn": 3455,
+          "fn": 768,
+          "positive_abstentions": 499,
+          "negative_abstentions": 355,
+          "precision": 0.9347336834208552,
+          "recall_full": 0.7644171779141105,
+          "recall_decided": 0.9025715320536037,
+          "f1": 0.8410394870064125,
+          "fpr": 0.04794709286304767,
+          "specificity": 0.9520529071369523,
+          "balanced_accuracy": 0.8582350425255314,
+          "coverage": 0.8760342575119756,
+          "roc_auc": 0.9562181438886138,
+          "pr_auc": 0.9527103292754938,
+          "group_ci": {
+            "precision": [
+              0.922993344698814,
+              0.9458458805061024
+            ],
+            "recall_full": [
+              0.738463550839372,
+              0.7888480603539986
+            ],
+            "fpr": [
+              0.041099174034947124,
+              0.0549694772299143
+            ],
+            "f1": [
+              0.8231611272785138,
+              0.8587699481628869
+            ]
+          }
+        }
+      },
+      "diagnostics": {
+        "html_text_length_auc": 0.827545953101042,
+        "url_length_auc": 0.6384149413298125,
+        "password_form_count_auc": 0.4799642704390501,
+        "legitimate_password_pages": 488,
+        "legitimate_password_false_positives": 279,
+        "missing_html_records_original": 693,
+        "missing_html_url_only": {
+          "n": 582,
+          "positive": 358,
+          "metrics": {
+            "n": 582,
+            "positive": 358,
+            "negative": 224,
+            "tp": 147,
+            "fp": 69,
+            "tn": 155,
+            "fn": 211,
+            "positive_abstentions": 113,
+            "negative_abstentions": 43,
+            "precision": 0.6805555555555556,
+            "recall_full": 0.4106145251396648,
+            "recall_decided": 0.6,
+            "f1": 0.5121951219512196,
+            "fpr": 0.3080357142857143,
+            "specificity": 0.6919642857142857,
+            "balanced_accuracy": 0.5512894054269752,
+            "coverage": 0.7319587628865979,
+            "roc_auc": 0.6041500399042299,
+            "pr_auc": 0.6870805175418991,
+            "group_ci": {
+              "precision": [
+                0.47723765432098764,
+                0.8615254565495873
+              ],
+              "recall_full": [
+                0.33877912461508336,
+                0.4811701081612586
+              ],
+              "fpr": [
+                0.11900462198745461,
+                0.5437605880413402
+              ],
+              "f1": [
+                0.42536977723395836,
+                0.5946699025583007
+              ]
+            }
+          }
+        },
+        "unseen_domain_population": {
+          "n": 6889,
+          "positive": 3260,
+          "metrics": {
+            "n": 6889,
+            "positive": 3260,
+            "negative": 3629,
+            "tp": 2098,
+            "fp": 687,
+            "tn": 2942,
+            "fn": 1162,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 0.7533213644524237,
+            "recall_full": 0.6435582822085889,
+            "recall_decided": 0.6435582822085889,
+            "f1": 0.6941273779983458,
+            "fpr": 0.18930834940755029,
+            "specificity": 0.8106916505924497,
+            "balanced_accuracy": 0.7271249664005193,
+            "coverage": 1.0,
+            "roc_auc": 0.8041829874206926,
+            "pr_auc": 0.7159894686032835,
+            "group_ci": {
+              "precision": [
+                0.7270555551170738,
+                0.7780102618255861
+              ],
+              "recall_full": [
+                0.6219135051125028,
+                0.6652891424097913
+              ],
+              "fpr": [
+                0.17567966886883346,
+                0.2030849680780326
+              ],
+              "f1": [
+                0.6737445967507317,
+                0.7144950289781377
+              ]
+            }
+          }
+        },
+        "unseen_brand_population": {
+          "n": 2104,
+          "positive": 2104,
+          "metrics": {
+            "n": 2104,
+            "positive": 2104,
+            "negative": 0,
+            "tp": 1258,
+            "fp": 0,
+            "tn": 0,
+            "fn": 846,
+            "positive_abstentions": 0,
+            "negative_abstentions": 0,
+            "precision": 1.0,
+            "recall_full": 0.5979087452471483,
+            "recall_decided": 0.5979087452471483,
+            "f1": 0.7483640690065437,
+            "fpr": 0.0,
+            "specificity": 0.0,
+            "balanced_accuracy": 0.29895437262357416,
+            "coverage": 1.0,
+            "group_ci": {
+              "precision": [
+                1.0,
+                1.0
+              ],
+              "recall_full": [
+                0.5642381033965612,
+                0.6292596388689234
+              ],
+              "fpr": [
+                0.0,
+                0.0
+              ],
+              "f1": [
+                0.7214218942457786,
+                0.7724485373705862
+              ]
+            }
+          }
+        }
+      },
+      "errors": {
+        "false_positive_categories": {
+          "legitimate_login_or_password": 279,
+          "other_legitimate": 366,
+          "legitimate_payment": 42
+        },
+        "false_negative_categories": {
+          "phishing_without_password": 1080,
+          "other_phishing": 82
+        }
+      },
+      "alert_burden": [
+        {
+          "prevalence": 0.001,
+          "screened": 10000,
+          "alerts": 1897.6259934035133,
+          "true_positives": 6.435582822085889,
+          "false_positives": 1891.1904105814274,
+          "alerts_per_10k": 1897.6259934035133,
+          "precision_at_prevalence": 0.0033913863134554037
+        },
+        {
+          "prevalence": 0.01,
+          "screened": 10000,
+          "alerts": 1938.5084873556068,
+          "true_positives": 64.3558282208589,
+          "false_positives": 1874.1526591347479,
+          "alerts_per_10k": 1938.5084873556068,
+          "precision_at_prevalence": 0.033198631133490225
+        },
+        {
+          "prevalence": 0.05,
+          "screened": 10000,
+          "alerts": 2120.208460476022,
+          "true_positives": 321.77914110429447,
+          "false_positives": 1798.4293193717276,
+          "alerts_per_10k": 2120.208460476022,
+          "precision_at_prevalence": 0.15176769034873566
+        },
+        {
+          "prevalence": 0.1,
+          "screened": 10000,
+          "alerts": 2347.3334268765416,
+          "true_positives": 643.5582822085889,
+          "false_positives": 1703.7751446679526,
+          "alerts_per_10k": 2347.3334268765416,
+          "precision_at_prevalence": 0.2741656872602603
+        }
+      ],
+      "periods": {
+        "2025-09": {
+          "n": 1230,
+          "positive": 187,
+          "negative": 1043,
+          "tp": 119,
+          "fp": 190,
+          "tn": 853,
+          "fn": 68,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.3851132686084142,
+          "recall_full": 0.6363636363636364,
+          "recall_decided": 0.6363636363636364,
+          "f1": 0.4798387096774194,
+          "fpr": 0.18216682646212848,
+          "specificity": 0.8178331735378715,
+          "balanced_accuracy": 0.727098404950754,
+          "coverage": 1.0,
+          "roc_auc": 0.8076968432278341,
+          "pr_auc": 0.3412283207762576
+        },
+        "2025-10": {
+          "n": 4756,
+          "positive": 2292,
+          "negative": 2464,
+          "tp": 1494,
+          "fp": 471,
+          "tn": 1993,
+          "fn": 798,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.7603053435114504,
+          "recall_full": 0.6518324607329843,
+          "recall_decided": 0.6518324607329843,
+          "f1": 0.7019027484143764,
+          "fpr": 0.1911525974025974,
+          "specificity": 0.8088474025974026,
+          "balanced_accuracy": 0.7303399316651935,
+          "coverage": 1.0,
+          "roc_auc": 0.8105704695609801,
+          "pr_auc": 0.7219510997483505
+        },
+        "2025-11": {
+          "n": 862,
+          "positive": 781,
+          "negative": 81,
+          "tp": 485,
+          "fp": 16,
+          "tn": 65,
+          "fn": 296,
+          "positive_abstentions": 0,
+          "negative_abstentions": 0,
+          "precision": 0.9680638722554891,
+          "recall_full": 0.6209987195902689,
+          "recall_decided": 0.6209987195902689,
+          "f1": 0.7566302652106084,
+          "fpr": 0.19753086419753085,
+          "specificity": 0.8024691358024691,
+          "balanced_accuracy": 0.711733927696369,
+          "coverage": 1.0,
+          "roc_auc": 0.7732884399551068,
+          "pr_auc": 0.9588957271818167
+        }
+      }
+    }
+  },
+  "decisions": {
+    "phish360_test": {
+      "selected_url_html": {
+        "status": "FAIL",
+        "checks": {
+          "precision": false,
+          "full_recall": true,
+          "fpr": false
+        }
+      },
+      "D1": {
+        "status": "FAIL",
+        "checks": {
+          "precision": false,
+          "full_recall": true,
+          "fpr": false
+        }
+      },
+      "D2": {
+        "status": "FAIL",
+        "checks": {
+          "precision": true,
+          "full_recall": true,
+          "fpr": false
+        }
+      },
+      "B4_comparator_not_selected": {
+        "status": "PASS",
+        "checks": {
+          "precision": true,
+          "full_recall": true,
+          "fpr": true
+        }
+      }
+    },
+    "phreshphish_final": {
+      "selected_url_html": {
+        "status": "FAIL",
+        "checks": {
+          "precision": false,
+          "full_recall": false,
+          "fpr": false
+        }
+      },
+      "D1": {
+        "status": "FAIL",
+        "checks": {
+          "precision": false,
+          "full_recall": false,
+          "fpr": false
+        }
+      },
+      "D2": {
+        "status": "FAIL",
+        "checks": {
+          "precision": false,
+          "full_recall": false,
+          "fpr": false
+        }
+      },
+      "B4_comparator_not_selected": {
+        "status": "PASS",
+        "checks": {
+          "precision": true,
+          "full_recall": true,
+          "fpr": true
+        }
+      }
+    }
+  },
+  "decision": {
+    "selected_url_html_empirical_acceptance": "FAIL",
+    "visual_acceptance": "DEFERRED",
+    "full_multimodal_acceptance": "NOT_ESTABLISHED",
+    "peep04_overall_acceptance": "FAIL",
+    "comparator_note": "B4_fixed_0_575 met the numerical criteria on both filtered populations but was not the predeclared primary. No post-hoc winner selection or promotion is made.",
+    "new_untouched_cohort_required_for_optimized_models": true,
+    "post_acceptance_retuning": false,
+    "model_selection_changed_after_acceptance": false
+  },
+  "product_verification": {
+    "interface": {
+      "detector_version": "peep04r-bc-v1:b33b6a62402c158e",
+      "classification": "PHISH",
+      "available_modalities": {
+        "url": true,
+        "html": true,
+        "visual": false,
+        "contextual": true
+      },
+      "modality_scores": {
+        "D1": 0.8135478437033745,
+        "D2": 0.9999780382055979,
+        "D3": 0.795542360225961
+      },
+      "evidence_reference": "866ab13da3bcbc2d465e98d20821edbb8ae51ff9b9789e870303dc5ca0bd4219",
+      "evidence_reference_length": 64,
+      "missing_html_classification": "PHISH",
+      "missing_html_modalities": {
+        "url": true,
+        "html": false,
+        "visual": false,
+        "contextual": true
+      },
+      "missing_html_warnings": [
+        "Visual evidence unavailable",
+        "No authorization or current infrastructure evidence",
+        "HTML unavailable; URL-only fallback used"
+      ],
+      "visual_available": false
+    },
+    "monitoring": {
+      "status": "PASS",
+      "execution": {
+        "status": "COMPLETED",
+        "escalation": "INITIAL",
+        "investigation_id": "62dc1ba5-a7c2-54e1-9274-445aa545152a",
+        "evidence_id": "1fdda442-9d74-47b6-a9f3-d20f6876702e",
+        "classification": "BENIGN",
+        "severity": "INFO",
+        "ocr_status": "UNAVAILABLE",
+        "clip_status": "UNAVAILABLE"
+      },
+      "detector_version": "peep04r-bc-v1:b33b6a62402c158e"
+    }
+  },
+  "resources": {
+    "wall_seconds": 269.419344199996
+  },
+  "generated_at": "2026-12-04T06:11:09.083869+00:00",
+  "leakage_audit_sha256": "7f08cc440c888ced7650b8be92e3a8aa426c3d26068cf0904a940585cc511a25"
+}

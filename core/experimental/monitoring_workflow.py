@@ -337,6 +337,10 @@ class MonitoringWorkflow:
         refined = refine(raw_result, reachable=bool(html))
         detection = _detection_payload(refined)
         severity = severity_for(detection.get("classification"))
+        context["detector_version"] = raw_result.get("detector_version")
+        context["available_modalities"] = raw_result.get("available_modalities")
+        context["evidence_reference"] = raw_result.get("evidence_reference")
+        context["investigation_priority"] = raw_result.get("investigation_priority")
 
         # Run OCR/CLIP against the exact captured bytes before durable storage,
         # so the evidence record is written once with complete metadata.
@@ -401,6 +405,9 @@ class MonitoringWorkflow:
             "score": detection.get("score"),
             "content_fingerprint": content_fingerprint,
             "detection": detection,
+            "detector_version": raw_result.get("detector_version"),
+            "available_modalities": raw_result.get("available_modalities"),
+            "evidence_reference": raw_result.get("evidence_reference"),
             "ocr": ocr_summary,
             "clip": clip_summary,
             "evidence_id": evidence_id,

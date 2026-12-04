@@ -1,0 +1,123 @@
+{
+  "checkpoint": "PEEP-04R-D",
+  "protocol_version": "peep04r-d-url-html-acceptance-v1",
+  "created_at": "2026-12-04T05:30:00Z",
+  "baseline_sha": "3f7e4bc9113e046280f5e29c0d0b1647a4e6f256",
+  "status_before_acceptance": "PREDECLARED; acceptance populations not yet opened for content",
+  "opened_before_protocol": false,
+  "label_counts_read_before_protocol": false,
+  "frozen_model": {
+    "configuration": "D1+D2 URL+HTML fusion",
+    "threshold": 0.03876433093579745,
+    "decision_policy": "PHISH if score >= threshold; ABSTAIN if score >= min(0.2, threshold); BENIGN otherwise",
+    "feature_version": "peep04-static-v2",
+    "bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+    "D1_sha256": "fce641b19fa77fdc3f02730c5b07d501490d799a43b6e90f26be2795e619bebb",
+    "D2_sha256": "a2c57860b019f10010f5b66b2c8ea9cfaf0c340b21deb15fac45eca8d183d4e2",
+    "D3_sha256": "8219d9855db0630d51717bd884a1673f1773e81e4576bba5e414b791bf23e30d",
+    "D1_bytes": 1939470,
+    "D2_bytes": 1599625,
+    "D3_bytes": 4707,
+    "bundle_bytes": 1588,
+    "retraining_or_threshold_optimization": "PROHIBITED"
+  },
+  "populations": {
+    "phish360_publisher_test": {
+      "role": "independent in-distribution acceptance",
+      "source": "official Phish360 combined Parquet; publisher test membership from zip central directory",
+      "expected_records": 2771,
+      "modalities": ["URL", "HTML"],
+      "screenshots": "UNAVAILABLE; visual acceptance deferred",
+      "labels_used_for_model_input": false
+    },
+    "phreshphish_final": {
+      "role": "cross-dataset generalization acceptance",
+      "source": "die16b2-phreshphish-test-001.parquet + die16b2-phreshphish-test-002.parquet",
+      "expected_records": 10995,
+      "files": [
+        {
+          "path": "C:/Users/hm/AppData/Local/Temp/opencode/die16b2-phreshphish-test-001.parquet",
+          "rows": 5236,
+          "sha256": "bb122ccb309436b92e7edf11792d53efdbde46c4b5d2ad7d39a7d48b50d2b00f"
+        },
+        {
+          "path": "C:/Users/hm/AppData/Local/Temp/opencode/die16b2-phreshphish-test-002.parquet",
+          "rows": 5759,
+          "sha256": "da3e9b1fb7e537ea951bb6e9ac68ae5a0c48e6590714f2b90ecf5dd96276d894"
+        }
+      ],
+      "modalities": ["URL", "HTML"],
+      "screenshots": "UNAVAILABLE; visual acceptance deferred",
+      "labels_used_for_model_input": false
+    }
+  },
+  "predeclared_leakage_exclusions": {
+    "development_sources": [
+      "Phish360 trainval membership (7,977) and feature cache",
+      "PhreshPhish train-001 development membership (5,730 from peep04_benchmark_partitions.json)"
+    ],
+    "rules": [
+      "exclude exact URL (sha256 of URL) overlap with any development sample",
+      "exclude exact HTML sha256 overlap where development HTML is available",
+      "exclude development group-hash overlap where comparable",
+      "primary conservative population excludes registrable-domain overlap with any development sample",
+      "exclude rows with missing/invalid URL, missing label, or unusable HTML from the URL+HTML population; report them separately",
+      "no label-based, error-based, or difficulty-based exclusion",
+      "CGO3 1,121 acceptance records remain sealed and are not used"
+    ],
+    "populations": {
+      "original": "all records in the publisher test/acceptance file with a valid label",
+      "exact_qualified": "original minus exact URL/HTML/group leakage overlaps",
+      "domain_qualified": "exact_qualified minus registrable-domain overlap with development (PRIMARY)"
+    },
+    "primary_acceptance_population": "domain_qualified",
+    "sensitivity_population": "exact_qualified"
+  },
+  "acceptance_criteria": {
+    "precision": {"operator": ">=", "value": 0.90},
+    "full_population_recall": {"operator": ">=", "value": 0.70},
+    "fpr": {"operator": "<=", "value": 0.05},
+    "decision": "PASS only if all three criteria are met on the primary domain-qualified population; report each dataset separately",
+    "no_retrospective_modification": true
+  },
+  "reported_configurations": [
+    "previous PEEP-04 detector (B4 fixed 0.575)",
+    "improved URL classifier (D1)",
+    "improved HTML classifier (D2)",
+    "selected URL+HTML fusion (D1+D2) — primary"
+  ],
+  "metrics": [
+    "positive and negative populations", "TP", "FP", "TN", "FN",
+    "positive and negative abstentions", "precision", "full-population recall",
+    "decided-sample recall", "F1", "FPR", "specificity", "balanced accuracy",
+    "decision coverage", "PR-AUC", "ROC-AUC", "group-aware 95% bootstrap CI"
+  ],
+  "diagnostics": [
+    "HTML length and collection artifacts",
+    "legitimate login pages and password-form presence",
+    "unseen domains and unseen brands",
+    "missing or unusable HTML",
+    "collection-period slices where dates exist",
+    "illustrative alert burden at prevalence 0.1%, 1%, 5%, 10%",
+    "dataset-specific feature dependencies"
+  ],
+  "product_verification": {
+    "controlled_local_fixtures": true,
+    "url_inference": true,
+    "html_inference": true,
+    "combined_inference": true,
+    "missing_modality": true,
+    "model_version_and_evidence_reference": true,
+    "investigation_display": true,
+    "postgresql_monitoring_compatibility": true,
+    "visual_modality": "UNAVAILABLE",
+    "production_activation": "PROHIBITED"
+  },
+  "prohibitions": [
+    "no retraining", "no threshold optimization", "no alternative-winner selection",
+    "no acceptance-label use in development", "no live website inspection",
+    "no external AI inference", "no shared Neon", "no production promotion", "no deployment",
+    "no PEEP-05"
+  ],
+  "acceptance_decision": "PENDING"
+}

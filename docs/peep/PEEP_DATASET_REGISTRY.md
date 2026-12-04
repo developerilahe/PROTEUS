@@ -1,5 +1,19 @@
 # PEEP Dataset Registry
 
+## PEEP-04R-D acceptance population access
+
+Authorized URL+HTML acceptance opened two previously reserved populations after
+the protocol was written: Phish360 publisher test (2,771 records) and the
+PhreshPhish final benchmark (10,995 documented; 10,884 valid after 111 invalid
+URLs). Labels were evaluation-only; no acceptance label, file/path, brand or
+date entered the detector. Phish360 test membership came from the zip central
+directory; PhreshPhish test-001/test-002 checksums matched their documented
+values. CGO3's 1,121 acceptance records remain sealed. Screenshots remain
+unavailable, so visual acceptance is deferred. Raw data and model weights stay
+outside Git. Domain-qualified primary populations and all leakage exclusions are
+recorded in `manifests/peep04r_d_leakage_audit.json` and
+`manifests/peep04r_d_acceptance_results.json`.
+
 ## PEEP-04R-B/C Phish360 acquisition repair
 
 The owner extracted `Phish360` to `C:\Users\hm\Downloads\phish360\Phish360`, but

@@ -1,5 +1,32 @@
 # PEEP Progress Register
 
+## PEEP-04R-D — selected URL+HTML model FAILS independent acceptance
+
+Protocol predeclared before opening either population (SHA-256
+`fa16199069d7c2401c34d3af46fa2e6325f27ab6dc7da36a498fa2941eb713f5`).
+Frozen artifacts and threshold verified; no retraining or post-acceptance
+selection. CGO3 acceptance remains sealed. Visual remains deferred.
+
+Phish360 publisher test, domain-qualified primary (2,237; 956 phish / 1,281
+legit): selected D1+D2 precision 89.70%, full recall 97.49%, FPR 8.35%, F1
+0.9343, coverage 100%. **FAIL** (precision and FPR objectives miss).
+
+PhreshPhish final, domain-qualified primary (6,889; 3,260 / 3,629): selected
+precision 75.33%, full recall 64.36%, FPR 18.93%, F1 0.6941, coverage 100%.
+**FAIL** (all three objectives miss). The selected fusion’s ROC-AUC 0.8042 is
+below the HTML-length-only shortcut AUC 0.8275.
+
+The previous PEEP-04 detector (B4 fixed 0.575) met the numerical criteria on both
+filtered populations (Phish360 test P 92.02%/R 77.20%/FPR 5.00%; Phresh final
+P 93.47%/R 76.44%/FPR 4.79%), but it was not the predeclared primary. No
+post-hoc winner selection, promotion or retuning is made. A new untouched cohort
+is required for optimized models.
+
+URL+HTML EMPIRICAL ACCEPTANCE: FAIL. VISUAL: DEFERRED. FULL MULTIMODAL:
+NOT ESTABLISHED. PEEP-04 OVERALL: FAIL. Product interface and one PostgreSQL
+monitoring cycle PASS with the frozen model. Final SHA and exact-SHA CI are in
+the delivery message. Stop before PEEP-05.
+
 ## PEEP-04R-B/C — URL/HTML remediation delivered; visual branch blocked
 
 Phish360 trainval qualified through the official Parquet repair: 7,977 records

@@ -1,5 +1,23 @@
 # PEEP Blocker Register
 
+## PEEP-04R-D - selected URL+HTML model fails independent acceptance
+
+- Phish360 publisher test, domain-qualified primary: selected precision 89.70%,
+  full recall 97.49%, FPR 8.35%, F1 0.9343. FAIL (precision/FPR).
+- PhreshPhish final, domain-qualified primary: selected precision 75.33%, full
+  recall 64.36%, FPR 18.93%, F1 0.6941. FAIL (all objectives).
+- Exact-qualified sensitivity also fails for the selected model.
+- The selected model is overfit/shortcut-dependent: PhreshPhish selected
+  ROC-AUC 0.8042 is below HTML-length-only AUC 0.8275; 279/488 legitimate
+  password pages are false positives.
+- B4 fixed 0.575 met the numerical criteria on both filtered populations but was
+  not the predeclared primary; no post-hoc winner selection or promotion.
+- Domain overlap materially reduced the primary populations; exact-qualified
+  results are reported. CGO3 remains sealed.
+- Visual acceptance DEFERRED; full multimodal NOT ESTABLISHED. PEEP-04 overall
+  FAIL. A new untouched cohort is required for optimized models. PEEP-05 not
+  started.
+
 ## PEEP-04R-B/C - URL/HTML objectives met internally; visual branch blocked
 
 - Phish360 trainval: 7,977 records (3,060 phish / 4,917 legit), 7,966 usable HTML.

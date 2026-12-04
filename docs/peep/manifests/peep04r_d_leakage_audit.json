@@ -1,0 +1,117 @@
+{
+  "checkpoint": "PEEP-04R-D",
+  "protocol_sha256": "fa16199069d7c2401c34d3af46fa2e6325f27ab6dc7da36a498fa2941eb713f5",
+  "opened_only_after_protocol": true,
+  "development_sources": {
+    "phish360_trainval_records": 7977,
+    "phreshphish_development_records": 5730,
+    "cgo3_acceptance_records_sealed": 1121,
+    "cgo3_acceptance_access": "NONE"
+  },
+  "publisher_membership_verified": {
+    "phish360_test_ids": 2771,
+    "phreshphish_final_documented_rows": 10995,
+    "phreshphish_final_files": [
+      {
+        "rows": 5236,
+        "sha256": "bb122ccb309436b92e7edf11792d53efdbde46c4b5d2ad7d39a7d48b50d2b00f"
+      },
+      {
+        "rows": 5759,
+        "sha256": "da3e9b1fb7e537ea951bb6e9ac68ae5a0c48e6590714f2b90ecf5dd96276d894"
+      }
+    ]
+  },
+  "per_dataset": {
+    "phish360_test": {
+      "stages": {
+        "original": {
+          "n": 2771,
+          "positive": 1272,
+          "negative": 1499
+        },
+        "paired_html": {
+          "n": 2766,
+          "positive": 1270,
+          "negative": 1496
+        },
+        "exact_qualified": {
+          "n": 2735,
+          "positive": 1254,
+          "negative": 1481
+        },
+        "domain_qualified": {
+          "n": 2237,
+          "positive": 956,
+          "negative": 1281
+        }
+      },
+      "leakage_counts": {
+        "exact_url": 14,
+        "exact_html": 13,
+        "near_duplicate_html": 13,
+        "domain_overlap": 515,
+        "invalid_or_missing_url": 0,
+        "missing_html": 5
+      },
+      "primary": "domain_qualified",
+      "sensitivity": [
+        "paired_html",
+        "exact_qualified"
+      ]
+    },
+    "phreshphish_final": {
+      "stages": {
+        "original": {
+          "n": 10884,
+          "positive": 4978,
+          "negative": 5906
+        },
+        "paired_html": {
+          "n": 10302,
+          "positive": 4620,
+          "negative": 5682
+        },
+        "exact_qualified": {
+          "n": 10296,
+          "positive": 4614,
+          "negative": 5682
+        },
+        "domain_qualified": {
+          "n": 6889,
+          "positive": 3260,
+          "negative": 3629
+        }
+      },
+      "leakage_counts": {
+        "exact_url": 0,
+        "exact_html": 0,
+        "near_duplicate_html": 6,
+        "domain_overlap": 3407,
+        "invalid_or_missing_url": 111,
+        "missing_html": 582
+      },
+      "primary": "domain_qualified",
+      "sensitivity": [
+        "paired_html",
+        "exact_qualified"
+      ]
+    }
+  },
+  "combined_parquet_filtering_audit": {
+    "procedure": "The official combined Parquet was filtered by opaque trainval prefixes from the zip central directory before PEEP-04R-B/C feature extraction and model development.",
+    "trainval_use": "Trainval rows only were retained and used for training/calibration/holdout.",
+    "test_physical_read": "The combined Parquet was physically read to filter rows; test labels/URLs/HTML were not inspected, retained, featurized or used for development.",
+    "test_use_in_peep04r_d": "Test content was opened only after this protocol was written; labels are evaluation-only and never model inputs.",
+    "material_leakage_defect_found": false
+  },
+  "target_label_isolation": "Acceptance labels are used only for metrics; no label, brand, date, filename, path or dataset metadata is a detector input.",
+  "residual_limitations": [
+    "Domain overlap is substantial: 515 Phish360 test rows and 3,407 PhreshPhish final rows were excluded from the primary population.",
+    "Near-duplicate HTML was detected by 64-bit simhash <=3; it is a bounded heuristic, not proof of absence of all campaign/template overlap.",
+    "Temporal/campaign annotations are not independently verified; PhreshPhish dates are publisher metadata.",
+    "The Phish360 publisher test membership is derived from the zip central directory; screenshots remain unavailable and visual leakage cannot be audited."
+  ],
+  "acceptance_results_sha256": "979f4c7f358acbf5f10bd0e6c53ff6c732c6191a84817bbe065e753adaedaad2",
+  "generated_at": "2026-12-04T06:11:09.084917+00:00"
+}
