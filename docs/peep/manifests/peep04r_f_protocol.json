@@ -1,0 +1,36 @@
+{
+  "checkpoint": "PEEP-04R-F",
+  "baseline_sha": "2e8379b5237e92680608a36cf04a4d80d6e01eb8",
+  "status": "PREDECLARED_BEFORE_OPTIMIZATION",
+  "data_boundary": {
+    "development_only": true,
+    "protected": ["PWD2016 2,200 sealed", "CGO3 1,121 sealed", "Phish360 publisher test screenshots"],
+    "acceptance_predictions": 0,
+    "exposed_populations_labelled": ["Phish360 trainval validation/calibration/holdout", "PhreshPhish trainval", "previous Phish360 test", "previous PhreshPhish final"]
+  },
+  "budget": {
+    "visual_configurations": 6,
+    "url_html_configurations": 6,
+    "multimodal_policy_configurations": 4,
+    "cpu_hours": 6,
+    "new_datasets": 0,
+    "new_model_families": 0
+  },
+  "selection_rule": {
+    "classification_objectives": {"precision": 0.90, "full_recall": 0.70, "fpr": 0.05},
+    "visual_objectives": {"top1": 0.80, "unknown_rejection_floor": 0.8555, "min_eval": 200, "min_brands": 10},
+    "priority": [
+      "compliance with numerical objectives on each eligible development source",
+      "worst-source effectiveness",
+      "reduced shortcut dependence under perturbation",
+      "explicit abstention and missing-modality robustness",
+      "lower false-alert burden and inference cost",
+      "simplicity and preservation of existing artifacts"
+    ],
+    "visual_selection": "choose the highest top-1 configuration on validation whose unknown rejection is at least the prior 85.55% on comparable controls; confirm once on holdout; never select using holdout",
+    "url_html_selection": "choose the configuration with the best worst-source F1 among those meeting all three objectives on both sources; otherwise retain the strongest prior candidate and report the gap",
+    "multimodal_selection": "prefer M4 unless a visual-assisted policy shows a positive paired incremental effect with confidence interval excluding zero at equivalent coverage; abstention-only gains are reported as such",
+    "acceptance_entry": "no configuration is acceptance-ready because all visual-assisted results are Phish360-only and the cross-source criteria remain unmet"
+  },
+  "notes": "This protocol was written before running any PEEP-04R-F optimization experiment."
+}

@@ -1,5 +1,19 @@
 # PEEP Blocker Register
 
+## PEEP-04R-F - final bounded optimization complete; readiness remains blocked
+
+- Visual top-1 remains 66.99%, below the 80% objective; unknown rejection is
+  improved to 98.98% but cannot compensate for weak candidate ranking.
+- No legitimate known-brand reference assets exist; legitimate pages have no
+  brand labels, so legitimate known-brand recognition is not computable.
+- All six new URL/HTML configurations miss the cross-source objectives;
+  worst-source FPR remains 6.7-7.3%.
+- Visual incremental value over URL+HTML is not demonstrated at equivalent
+  coverage or FPR; M8's apparent gain is abstention/threshold-driven.
+- No second qualified visual benchmark exists; PWD2016, CGO3 and Phish360 test
+  screenshots remain sealed with zero predictions.
+- No configuration is independent-acceptance-ready. PEEP-05 not started.
+
 ## PEEP-04R-C-VISUAL - visual target missed; generalization unproven
 
 - Best visual top-1 brand identification is 67.83% (V5), below the 80% target.

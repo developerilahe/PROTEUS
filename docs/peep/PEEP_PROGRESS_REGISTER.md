@@ -1,5 +1,33 @@
 # PEEP Progress Register
 
+## PEEP-04R-F - final bounded optimization complete; no acceptance-ready model
+
+Predeclared protocol bounded the iteration to 6 visual, 6 URL/HTML and 4
+multimodal policy configurations. Kaggle/Phish360 identity reconciliation:
+7,976 matched trainval rows, 7,971 readable screenshots, 2,772 unopened rows
+(2,757 test-only, 14 shared-URL, 1 duplicate) versus 2,771 publisher test
+records. Reference gallery is training phishing screenshots, not legitimate
+brand assets; legitimate brand labels are absent.
+
+Visual reranking FV1 improved top-3 to 96.08% and unknown rejection to 98.98%
+but top-1 remained 66.99%, below the 80% objective. FV1 is retained as an
+investigation capability. Shortcut perturbations changed top-1 by at most 0.67
+points under resize/JPEG with 87-91% prediction agreement; dimension AUC was
+about 0.49.
+
+Six normalized/contextual URL/HTML configurations (G7-G12) still failed the
+cross-source objectives: worst-source precision 87.2-88.3%, recall 78.1-79.2%,
+FPR 6.7-7.3%. No new URL/HTML model was selected.
+
+Multimodal policy work showed M8 F1 0.9686 but an equally conservative
+URL+HTML-only policy (FP1) reached 0.9696 with full coverage; paired intervals
+did not exclude zero. M8's gain is threshold/abstention-driven, not visual.
+Existing M4 URL+HTML remains the primary research candidate; FV1 visual and M8
+are retained as investigation capabilities only. No configuration is
+acceptance-ready. Product interface and PostgreSQL cycle passed with real
+screenshot/HTML, OCR/CLIP and explicit missing-modality states. Final SHA and
+CI are in the delivery message. Stop before PEEP-05.
+
 ## PEEP-04R-C-VISUAL - visual evidence measured, no independent visual acceptance
 
 Kaggle Phish360 mirror qualified: 10,748 rows/screenshots, 7,976 trainval rows

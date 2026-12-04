@@ -1,5 +1,22 @@
 # PEEP Decision Log
 
+## PEEP-04R-F decisions
+
+- Predeclare the bounded selection rule and experiment ceilings before optimization.
+- Reconcile Kaggle/Phish360 identity: 7,976 matched, 7,971 readable, 2,772
+  unopened rows versus 2,771 publisher test records; do not treat duplicate or
+  shared-URL rows as opened test screenshots.
+- Treat the training-only phishing-screenshot gallery as representation
+  evidence, not legitimate brand assets or authorization evidence.
+- Retain FV1 visual reranking only for investigation: top-3 and unknown
+  rejection improved, top-1 remained below 80%.
+- Retain existing M4 URL+HTML as the primary research candidate; do not promote
+  FV1, M8 or any new URL/HTML model.
+- Attribute M8's apparent gain to conservative thresholds and abstention:
+  an equally conservative URL+HTML-only policy matched or exceeded it.
+- Preserve sealed PWD2016, CGO3 and Phish360 test screenshots; zero predictions.
+- No independent-acceptance-ready configuration; no deployment; stop before PEEP-05.
+
 ## PEEP-04-FINAL decisions
 
 - Freeze the existing numeric models; use the predeclared calibration-only

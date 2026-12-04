@@ -1,0 +1,114 @@
+{
+  "checkpoint": "PEEP-04R-F",
+  "baseline_sha": "2e8379b5237e92680608a36cf04a4d80d6e01eb8",
+  "selection_protocol": "docs/peep/manifests/peep04r_f_protocol.json",
+  "primary_classification_candidate": {
+    "configuration": "M4 URL+HTML (existing Phish360-trained D1+D2 fusion)",
+    "status": "RESEARCH_CANDIDATE_NOT_ACCEPTANCE_READY",
+    "reason": "no visual-assisted configuration showed a paired incremental F1 gain with a confidence interval excluding zero at equivalent coverage; an equally conservative URL+HTML policy (FP1) matched M8 F1 without screenshots",
+    "artifacts": {
+      "bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+      "D1_sha256": "fce641b19fa77fdc3f02730c5b07d501490d799a43b6e90f26be2795e619bebb",
+      "D2_sha256": "a2c57860b019f10010f5b66b2c8ea9cfaf0c340b21deb15fac45eca8d183d4e2",
+      "D3_sha256": "8219d9855db0630d51717bd884a1673f1773e81e4576bba5e414b791bf23e30d"
+    },
+    "threshold": 0.03876433093579745,
+    "operating_point": "frozen PEEP-04R-B/C fusion with abstain band"
+  },
+  "visual_investigation_candidate": {
+    "configuration": "FV1 normalized OCR+CLIP candidate reranking",
+    "status": "INVESTIGATION_CAPABILITY_ONLY",
+    "top1_holdout": 0.6699346405228758,
+    "top3_holdout": 0.9607843137254902,
+    "unknown_rejection_holdout": 0.9898373983739838,
+    "objective_top1_met": false,
+    "artifacts": {
+      "brand_gallery_sha256": "3eada4effa05f338e294c646312bee9d4abd333cbfd426b80ae0f1c185f39f34",
+      "visual_model_sha256": "3e7bcc08a06b647e334cf8e5c44b4c411243a69f0ec758ea0face4da6f0bb01b",
+      "fusion_models_sha256": "d105f93114d069787adee529c073e8ae59c60f070675205ee7e019e63021e8fd",
+      "clip_model_sha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299"
+    },
+    "reference_gallery": "training-partition Phish360 phishing screenshots; not legitimate brand assets",
+    "parameters": {
+      "ocr_clip_weight": 0.35,
+      "score_normalization": "per-brand calibration z-score",
+      "open_set": "gallery cosine threshold"
+    }
+  },
+  "multimodal_policy": {
+    "configuration": "M8 two-of-three modality agreement",
+    "status": "ALTERNATIVE_INVESTIGATION_POLICY_NOT_PROMOTED",
+    "thresholds": 0.10968834906816483,
+    "abstention": "abstain unless at least two modalities agree",
+    "paired_f1_ci_vs_M4": [
+      -0.0062393437186748025,
+      0.013344259474338633
+    ],
+    "equally_conservative_url_html_f1": 0.9696323921150773,
+    "m8_f1": 0.9685807150595883
+  },
+  "url_html_candidates": {
+    "configurations": [
+      "G7",
+      "G8",
+      "G9",
+      "G10",
+      "G11",
+      "G12"
+    ],
+    "eligible": [],
+    "selected": null,
+    "note": "all new configurations remain research candidates; see generalization manifest"
+  },
+  "modality_specific_policies": {
+    "url_only": {
+      "threshold": 0.6028234706462436,
+      "fpr": 0.0461,
+      "coverage": 0.8854
+    },
+    "url_html": {
+      "threshold": 0.03876433093579745,
+      "fpr": 0.0407,
+      "coverage": 0.9992
+    },
+    "url_visual": {
+      "threshold": 0.19399969279766083,
+      "fpr": 0.0353,
+      "coverage": 0.9996
+    },
+    "url_html_visual": {
+      "threshold": 0.032038044184446335,
+      "fpr": 0.0407,
+      "coverage": 0.9883
+    }
+  },
+  "acceptance": {
+    "readiness": "NOT_READY",
+    "reason": "Phish360-only visual evidence, unresolved cross-source objectives, no second visual benchmark",
+    "acceptance_predictions": 0,
+    "protected": {
+      "PWD2016": 2200,
+      "CGO3": 1121,
+      "Phish360_test_screenshots": 0
+    }
+  },
+  "product_verification": {
+    "interface_detector_version": "peep04r-bc-v1:b33b6a62402c158e",
+    "monitoring_status": "PASS",
+    "ocr_status": "AVAILABLE",
+    "clip_status": "AVAILABLE",
+    "visual_policy": "peep04r-visual-v1"
+  },
+  "resource_consumption": {
+    "visual_configurations": 6,
+    "url_html_configurations": 6,
+    "multimodal_policy_configurations": 4,
+    "new_datasets": 0,
+    "new_model_families": 0,
+    "financial_expenditure_usd": 0,
+    "note": "reused all OCR, CLIP and screenshot caches from PEEP-04R-C-VISUAL"
+  },
+  "production_scoring_changed": false,
+  "shared_neon_accessed": false,
+  "external_ai_inference": 0
+}

@@ -1,0 +1,42 @@
+{
+  "checkpoint": "PEEP-04R-F",
+  "population": {
+    "holdout_known_brand": 300,
+    "perturbed_subset": 300
+  },
+  "perturbations": {
+    "baseline": {
+      "n": 300,
+      "top1": 0.68,
+      "agreement_with_baseline": 1.0
+    },
+    "resize_half": {
+      "n": 300,
+      "top1": 0.6733333333333333,
+      "agreement_with_baseline": 0.91
+    },
+    "jpeg_q50": {
+      "n": 300,
+      "top1": 0.6733333333333333,
+      "agreement_with_baseline": 0.8733333333333333
+    },
+    "metadata_stripped": {
+      "n": 300,
+      "top1": 0.68,
+      "agreement_with_baseline": 0.9966666666666667
+    }
+  },
+  "collection_artifact_auc": {
+    "image_width": 0.4950980392156863,
+    "image_height": 0.4918300653594771,
+    "image_bytes": 0.2602090971890111,
+    "ocr_length": 0.31367899463308363
+  },
+  "blank_error_diagnostics": {
+    "blank_or_short_ocr": 5,
+    "blank_top1": 0.8,
+    "error_like_pages": 2,
+    "note": "difficult samples were not silently removed from the primary evaluation"
+  },
+  "interpretation": "Prediction stability under resize, re-encoding and metadata removal is reported; AUC near 0.5 for dimensions indicates weak dimension dependence. A large drop under re-encoding would indicate collection-artifact dependence."
+}
