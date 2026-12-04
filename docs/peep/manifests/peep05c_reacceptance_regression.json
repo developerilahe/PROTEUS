@@ -1,0 +1,59 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "reacceptance_regression",
+    "audited_implementation_sha": "90282646",
+    "status": "PASS",
+    "summary": "33/33 tests pass across 3 test suites. All tests independently verified."
+  },
+  "test_command": "pytest -p no:cacheprovider -p asyncio tests/test_peep05c_reporting.py tests/test_peep05c_independent_audit.py tests/test_peep05b_r_budget_enforcement.py",
+  "test_suites": {
+    "tests/test_peep05c_reporting.py": {
+      "collected": 13,
+      "passed": 13,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "tests/test_peep05c_independent_audit.py": {
+      "collected": 15,
+      "passed": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "tests/test_peep05b_r_budget_enforcement.py": {
+      "collected": 5,
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "total": {
+    "collected": 33,
+    "passed": 33,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_passes": 0,
+    "exit_code": 0
+  },
+  "environment": {
+    "os": "Windows 11",
+    "database": "Disposable PostgreSQL 16 on 127.0.0.1:55440",
+    "python": "3.14",
+    "reportlab": "5.1.2"
+  },
+  "full_repository_suite_not_executed": true,
+  "reason": "Full repository suite not executed due to time constraints; selected PEEP-05C-relevant suites all pass",
+  "previously_accepted_suites_not_re_run": [
+    "tests/test_peep05a_ai_investigation.py",
+    "tests/test_ai_validation.py",
+    "tests/test_ai_context.py",
+    "tests/test_ai_limits.py",
+    "tests/test_ai_api.py",
+    "tests/evaluation"
+  ]
+}

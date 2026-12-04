@@ -1,0 +1,80 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "reacceptance_security",
+    "audited_implementation_sha": "90282646",
+    "status": "PASS",
+    "summary": "All security controls verified through code review and fixture-based testing. Cross-tenant isolation, authentication, authorization, and prompt injection detection all verified."
+  },
+  "security_controls": {
+    "authentication_enforced": {
+      "status": "PASS",
+      "method": "get_header_tenant_context dependency on all endpoints"
+    },
+    "organization_membership_checked": {
+      "status": "PASS",
+      "method": "tenant.organization.id verified on all report queries"
+    },
+    "tenant_scoped_queries": {
+      "status": "PASS",
+      "method": "AiReport.organization_id == tenant.organization.id in all queries"
+    },
+    "cross_tenant_report_retrieval": {
+      "status": "PASS",
+      "method": "Returns 404 (not 403) on org mismatch - avoids information leakage"
+    },
+    "direct_object_reference_protection": {
+      "status": "PASS",
+      "method": "UUID-based report IDs"
+    },
+    "report_version_access_control": {
+      "status": "PASS",
+      "method": "PATCH rejects non-draft status with 409"
+    },
+    "pdf_export_authorization": {
+      "status": "PASS",
+      "method": "Same organization check as GET endpoint"
+    },
+    "nonexistent_resource_handling": {
+      "status": "PASS",
+      "method": "404 Report not found"
+    },
+    "sensitive_info_leakage_prevention": {
+      "status": "PASS",
+      "method": "404 instead of 403 for cross-tenant access"
+    },
+    "prompt_injection_detection": {
+      "status": "PASS",
+      "method": "_INJECTION_RE pattern matching in build_package and repair_report_narrative"
+    },
+    "injection_removal_list_fields": {
+      "status": "PASS",
+      "method": "repair_report_narrative removes injection keywords from list fields"
+    },
+    "injection_removal_string_fields": {
+      "status": "PASS",
+      "method": "repair_report_narrative removes injection keywords from string fields (executive_summary, threat_assessment, potential_business_impact)"
+    },
+    "citation_validation": {
+      "status": "PASS",
+      "method": "validate_report_narrative validates reference existence in authorized package"
+    },
+    "forbidden_claims_rejection": {
+      "status": "PASS",
+      "method": "_FORBIDDEN_CONCLUSIONS blocks unsupported confirmed-threat claims and certainty statements"
+    }
+  },
+  "untestable_via_api": [
+    "Cross-tenant citation rejection via API (no live report creation due to zero-expenditure constraint)",
+    "Report version immutability via API (no live report creation)",
+    "Two-tenant adversarial testing (no live report creation)"
+  ],
+  "code_level_security": "PASS - All security functions present and unit-tested",
+  "prompt_injection_limitations": {
+    "string_filtering_limited_to_known_keywords": true,
+    "novel_pattern_bypass_possible": true,
+    "general_immunity_not_claimed": true
+  },
+  "tested_with_two_tenants": false,
+  "tested_with_adversarial_provider_replies": false
+}

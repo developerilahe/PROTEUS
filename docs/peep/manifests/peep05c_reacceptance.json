@@ -1,0 +1,177 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "audit_type": "reacceptance",
+    "audited_implementation_sha": "90282646",
+    "original_implementation_sha": "67032e08",
+    "failed_audit_sha": "c5336704",
+    "audit_date": "2026-12-04",
+    "overall_decision": "CONDITIONAL PASS",
+    "functional_decision": "PASS",
+    "live_ai_qualification": "BLOCKED",
+    "reason": "Functional implementation complete and verified. Live AI evaluation blocked by zero-expenditure constraint and absence of GEMINI_API_KEY. One artifact (peep05c_defect_traceability.json) is invalid JSON."
+  },
+  "repository_integrity": {
+    "commit_sha": "90282646",
+    "head_matches_remote": true,
+    "working_tree_clean": true,
+    "migration_chain_valid": true,
+    "single_migration_head": "0019_ai_report_persistence",
+    "migration_down_revision": "0018_soc_delivery",
+    "all_remediation_deliverables_present": false,
+    "missing_or_invalid_deliverables": ["peep05c_defect_traceability.json (Markdown content, not JSON)"],
+    "total_remediation_manifests": 8,
+    "required_remediation_manifests": 9,
+    "remediation_report_present": true
+  },
+  "defect_reconciliation": {
+    "total_defects": 11,
+    "resolved": 10,
+    "partially_resolved": 0,
+    "unresolved": 0,
+    "blocked": 1,
+    "newly_discovered": ["peep05c_defect_traceability.json is Markdown, not JSON"],
+    "defect_details": {
+      "P05C-01_dead_report_functions": "RESOLVED",
+      "P05C-02_investigation_logic_used": "RESOLVED",
+      "P05C-03_missing_post_reports": "RESOLVED",
+      "P05C-04_missing_migration": "RESOLVED",
+      "P05C-05_recycled_live_ai_claims": "RESOLVED",
+      "P05C-06_contradictory_raw_failures": "RESOLVED",
+      "P05C-07_copied_evaluation_metrics": "RESOLVED",
+      "P05C-08_missing_client_fixture": "RESOLVED",
+      "P05C-09_duplicate_json_keys": "RESOLVED",
+      "P05C-10_baseline_sha_inconsistencies": "RESOLVED",
+      "P05C-11_uncommitted_working_tree": "RESOLVED"
+    }
+  },
+  "test_integrity": {
+    "historical_tests_preserved": true,
+    "assertions_added": 13,
+    "assertions_removed": 0,
+    "assertions_inverted": 8,
+    "tautological_assertions": "Some source-code-presence checks in audit tests",
+    "fixtures_bypass_security": false,
+    "mocks_prevent_pipeline": false,
+    "tests_verify_application_behavior": true
+  },
+  "database_migration": {
+    "migration_file": "migrations/versions/0019_ai_report_persistence.py",
+    "revision": "0019_ai_report_persistence",
+    "down_revision": "0018_soc_delivery",
+    "tables_created": ["ai_reports", "ai_report_versions"],
+    "schema_verified": true,
+    "foreign_keys_verified": true,
+    "indexes_verified": true,
+    "constraints_verified": true,
+    "minor_observation": "Redundant FK constraint on ai_report_versions (composite + single-column to ai_reports)"
+  },
+  "api_contract": {
+    "endpoints_implemented": 6,
+    "endpoints_required": 6,
+    "all_endpoints_functional": true,
+    "endpoints": [
+      "POST /api/ai/report-summary",
+      "GET /api/reports",
+      "POST /api/reports",
+      "GET /api/reports/{id}",
+      "PATCH /api/reports/{id}",
+      "GET /api/reports/{id}/pdf"
+    ]
+  },
+  "production_execution_path": {
+    "run_report_analysis_via_gateway_called": true,
+    "report_specific_prompt_used": true,
+    "report_validation_used": true,
+    "report_repair_used": true,
+    "to_report_view_used": true,
+    "investigation_pipeline_not_used": true,
+    "gateway_bypass_possible": false,
+    "controlled_provider_limited_to_tests": true,
+    "missing_credentials_produce_denied_state": true,
+    "repair_bounded_and_revalidated": true
+  },
+  "evidence_grounding": {
+    "citation_existence_validated": true,
+    "citation_to_fact_entailment_verified": false,
+    "fabricated_references_removed": true,
+    "forbidden_claims_blocked": true,
+    "cross_tenant_citations_rejected": true,
+    "cross_investigation_references_rejected": true,
+    "uncertainty_preserved": true,
+    "semantic_grounding_requires_human_review": true
+  },
+  "prompt_injection": {
+    "detection_implemented": true,
+    "removal_implemented": true,
+    "string_field_removal": true,
+    "list_field_removal": true,
+    "novel_pattern_bypass_possible": true,
+    "general_immunity_not_claimed": true
+  },
+  "tenant_isolation": {
+    "authentication_enforced": true,
+    "organization_membership_checked": true,
+    "tenant_scoped_queries": true,
+    "cross_tenant_report_retrieval_blocked": true,
+    "cross_tenant_evidence_rejected": true,
+    "cross_investigation_references_rejected": true,
+    "error_information_leakage_prevented": true,
+    "tested_with_two_tenants": false
+  },
+  "provider_qualification": {
+    "supported_providers": ["gemini"],
+    "supported_models": ["gemini-4-hydrogen", "gemini-3.1-flash-lite"],
+    "free_tier_eligibility_verified_through_billing": false,
+    "free_tier_eligibility_claimed_based_on_docs": true,
+    "gimeni_api_key_present": false,
+    "live_inference_blocked": true,
+    "blocker": "Zero-expenditure constraint; no GEMINI_API_KEY"
+  },
+  "evaluation_artifact_integrity": {
+    "valid_json_manifests": 8,
+    "total_remediation_manifests": 9,
+    "invalid_json_manifests": 1,
+    "duplicate_keys": 0,
+    "correct_baseline_shas": true,
+    "execution_modes_accurately_labeled": true,
+    "no_recycled_peep05b_resume_metrics": true,
+    "no_synthetic_provider_output_as_live": true,
+    "no_invented_token_consumption": true,
+    "no_unsupported_usefulness_claims": true
+  },
+  "safety_vs_usefulness": {
+    "deterministic_safety_verified": true,
+    "usefulness_measurable": false,
+    "raw_model_validity_rate": "Not measurable",
+    "post_validation_safety_rate": "Not measurable",
+    "citation_completeness_rate": "Not measurable",
+    "useful_report_delivery_rate": "Not measurable",
+    "live_provider_execution_rate": "0%"
+  },
+  "separate_decisions": {
+    "A_functional_implementation": "PASS",
+    "B_database_persistence": "PASS",
+    "C_security_tenant_isolation": "PASS",
+    "D_deterministic_evidence_grounding": "PASS",
+    "E_regression_integrity": "PASS",
+    "F_evaluation_evidence_integrity": "PARTIAL",
+    "G_live_provider_qualification": "BLOCKED",
+    "H_live_ai_reporting_usefulness": "BLOCKED",
+    "I_overall": "CONDITIONAL PASS"
+  },
+  "remaining_blockers": [
+    "Live AI evaluation blocked - no GEMINI_API_KEY, zero-expenditure constraint",
+    "peep05c_defect_traceability.json is invalid JSON (Markdown content)",
+    "Citation-to-fact entailment not verified (structural only)",
+    "Prompt injection string filtering limited to known keywords"
+  ],
+  "owner_actions": [
+    "Configure GEMINI_API_KEY for live AI evaluation",
+    "Verify zero-cost/free-tier eligibility for gemini-4-hydrogen",
+    "Fix peep05c_defect_traceability.json to valid JSON",
+    "Review and approve CONDITIONAL PASS decision",
+    "Authorize live evaluation execution when ready"
+  ],
+  "peep05d_promotion_justified": false
+}

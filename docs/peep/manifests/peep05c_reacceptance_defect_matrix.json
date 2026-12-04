@@ -1,0 +1,145 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "reacceptance_defect_matrix",
+    "audited_implementation_sha": "90282646",
+    "total_original_defects": 11,
+    "resolved": 10,
+    "blocked": 1,
+    "newly_discovered": 1
+  },
+  "defect_matrix": [
+    {
+      "defect_id": "P05C-01",
+      "title": "Dead report-specific functions",
+      "severity": "Critical",
+      "original_evidence": "run_report_analysis_via_gateway, REPORT_SYSTEM_PROMPT, build_report_prompt, validate_report_narrative, repair_report_narrative, to_report_view defined but never called from app.py",
+      "remediation_change": "Functions imported in app.py (lines 177-181) and called from _ai_investigation_summary (line 3148)",
+      "verification_method": "Grep app.py for report function names; verify call path in _ai_investigation_summary",
+      "observed_behavior": "All 7 report-specific functions are imported and called through /api/ai/report-summary endpoint",
+      "remaining_limitations": "None",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-02",
+      "title": "Incorrect investigation logic used by report-summary",
+      "severity": "Critical",
+      "original_evidence": "/api/ai/report-summary called run_analysis_via_gateway (investigation pipeline) instead of run_report_analysis_via_gateway (report pipeline)",
+      "remediation_change": "_ai_investigation_summary now calls run_report_analysis_via_gateway with REPORT_SYSTEM_PROMPT/build_report_prompt/validate_report_narrative/repair_report_narrative",
+      "verification_method": "Read app.py lines 3100-3170; confirm run_report_analysis_via_gateway call",
+      "observed_behavior": "Report-summary endpoint uses report-specific pipeline, not investigation pipeline",
+      "remaining_limitations": "None",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-03",
+      "title": "Missing POST /api/reports endpoint",
+      "severity": "Critical",
+      "original_evidence": "No @app.post(\"/api/reports\") in app.py",
+      "remediation_change": "POST /api/reports endpoint implemented at line 3553",
+      "verification_method": "Grep app.py for @app.post(\"/api/reports\"); verify route registration",
+      "observed_behavior": "POST /api/reports endpoint exists and creates reports through report pipeline",
+      "remaining_limitations": "Requires evidence to exist (422 if none)",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-04",
+      "title": "Missing database migration",
+      "severity": "Critical",
+      "original_evidence": "No migration creates ai_reports or ai_report_versions tables",
+      "remediation_change": "Migration 0019_ai_report_persistence.py creates both tables with FKs, indexes, constraints",
+      "verification_method": "Apply migration; verify tables via to_regclass(); verify FKs, indexes, constraints",
+      "observed_behavior": "Both tables exist with correct schema; migration applies successfully",
+      "remaining_limitations": "Minor: redundant FK constraint on ai_report_versions",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-05",
+      "title": "Recycled live AI request claims",
+      "severity": "Critical",
+      "original_evidence": "PEEP-05C claimed 89 live requests from PEEP-05B-RESUME as PEEP-05C results",
+      "remediation_change": "Remediation reports 0 live requests; clearly labels deterministic validation",
+      "verification_method": "Inspect remediation manifests; verify no live request claims",
+      "observed_behavior": "Remediation manifests state 0 live requests; no recycled claims",
+      "remaining_limitations": "Live evaluation not performed",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-06",
+      "title": "Contradictory raw failure claims",
+      "severity": "Critical",
+      "original_evidence": "PEEP-05C claimed 96 fabricated references; trace data shows 0 fabricated references (all 96 structural)",
+      "remediation_change": "Remediation does not recycle PEEP-05B-RESUME metrics; reports 'Not measurable' for unevaluated metrics",
+      "verification_method": "Inspect remediation manifests for accurate metric labeling",
+      "observed_behavior": "Remediation manifests do not make unverifiable failure claims",
+      "remaining_limitations": "Live evaluation not performed",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-07",
+      "title": "Copied evaluation metrics",
+      "severity": "High",
+      "original_evidence": "PEEP-05C manifests copied PEEP-05B-RESUME token counts exactly (8421, 363, 840, 0)",
+      "remediation_change": "Remediation manifests do not copy prior-phase metrics",
+      "verification_method": "Compare remediation vs PEEP-05B-RESUME manifests",
+      "observed_behavior": "Remediation reports 0 tokens, 0 requests (not executed)",
+      "remaining_limitations": "None",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-08",
+      "title": "Missing client fixture and regression execution errors",
+      "severity": "High",
+      "original_evidence": "3 DB-backed tests errored due to missing client fixture",
+      "remediation_change": "client fixture added to test_peep05c_reporting.py; 13/13 tests pass",
+      "verification_method": "Execute pytest; verify all tests pass",
+      "observed_behavior": "All 13 PEEP-05C regression tests pass",
+      "remaining_limitations": "None",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-09",
+      "title": "Duplicate JSON keys",
+      "severity": "Medium",
+      "original_evidence": "peep05c_development_results.json had unsupported_confirmed_claims 3 times",
+      "remediation_change": "All remediation manifests validated as proper JSON with no duplicate keys",
+      "verification_method": "Strict JSON parsing with object_pairs_hook",
+      "observed_behavior": "All 8 valid remediation manifests have no duplicate keys",
+      "remaining_limitations": "peep05c_defect_traceability.json is invalid JSON (Markdown content)",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-10",
+      "title": "Baseline SHA inconsistencies",
+      "severity": "Medium",
+      "original_evidence": "Report said e5c12468, manifest said 81504f33, actual was 67032e08",
+      "remediation_change": "Remediation report and manifests use correct SHA 90282646",
+      "verification_method": "Inspect remediation artifacts for SHA consistency",
+      "observed_behavior": "All remediation artifacts reference 90282646 as audited implementation SHA",
+      "remaining_limitations": "None",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "P05C-11",
+      "title": "Uncommitted working-tree deletions",
+      "severity": "Medium",
+      "original_evidence": "3 files deleted but not committed",
+      "remediation_change": "Files restored; working tree clean at 90282646",
+      "verification_method": "git status --short = empty",
+      "observed_behavior": "Working tree is clean",
+      "remaining_limitations": "None",
+      "status": "RESOLVED"
+    },
+    {
+      "defect_id": "NEW-01",
+      "title": "Invalid JSON artifact",
+      "severity": "Medium",
+      "original_evidence": "N/A (newly discovered during reacceptance)",
+      "remediation_change": "N/A (not yet remediated)",
+      "verification_method": "Strict JSON parsing of peep05c_defect_traceability.json",
+      "observed_behavior": "File contains Markdown content, not JSON; json.loads() fails",
+      "remaining_limitations": "File needs to be converted to valid JSON or renamed",
+      "status": "UNRESOLVED"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "live_evaluation_readiness",
+    "audited_implementation_sha": "90282646",
+    "status": "BLOCKED",
+    "reason": "Zero-expenditure constraint and absence of GEMINI_API_KEY prevent live AI evaluation"
+  },
+  "live_evaluation": {
+    "executed": false,
+    "requests_executed": 0,
+    "expenditure_usd": 0,
+    "blocked": true,
+    "blocker": "No GEMINI_API_KEY configured; zero-expenditure constraint prevents live provider requests"
+  },
+  "readiness_checklist": {
+    "development_cases_planned": 30,
+    "heldout_cases_planned": 18,
+    "dataset_hashes": "Not computed - no live evaluation",
+    "prompt_version": "peep05a-investigation-v1 (frozen)",
+    "validator_version": "Current validation logic in core/ai_investigation.py",
+    "evaluated_code_revision": "90282646",
+    "execution_budget": "Not established - no live execution",
+    "safety_metrics": "Defined but not measurable without live execution",
+    "usefulness_metrics": "Defined but not measurable without live execution",
+    "acceptance_criteria": "Not established as mandatory thresholds",
+    "case_level_trace_format": "Defined in PEEP-05B-RESUME manifests",
+    "cost_accounting_method": "Free tier ($0) - not verified through billing",
+    "failure_and_retry_policy": "AttemptBudget class implemented; fail-closed on errors"
+  },
+  "heldout_independence": {
+    "heldout_dataset_independent": true,
+    "heldout_not_used_for_tuning": true,
+    "heldout_expected_answers_not_exposed": true
+  },
+  "provider_configuration": {
+    "supported_provider": "gemini",
+    "supported_models": ["gemini-4-hydrogen", "gemini-3.1-flash-lite"],
+    "allow_list": "core.ai_config.ORG_AI_APPROVED_MODELS = {gemini-4-hydrogen, gemini-3.1-flash-lite}",
+    "migration_constraint": "ck_org_ai_model in migration 0017 restricts to gemini-4-hydrogen, gemini-3.1-flash-lite",
+    "default_model": "gemini-4-hydrogen",
+    "fallback_model": "gemini-3.1-flash-lite"
+  },
+  "zero_cost_readiness": {
+    "free_tier_claimed_based_on_docs": true,
+    "free_tier_verified_through_billing": false,
+    "max_permitted_expenditure_usd": 0,
+    "billing_verification_method": "Not available - no API key configured"
+  },
+  "emergency_stop_conditions": [
+    "Any non-zero expenditure detected",
+    "GEMINI_API_KEY compromise",
+    "Unauthorized provider fallback attempted"
+  ],
+  "activation_checklist_owner_actions": [
+    "Configure GEMINI_API_KEY environment variable",
+    "Verify free-tier eligibility for gemini-4-hydrogen through Google AI Studio",
+    "Confirm zero-cost billing configuration",
+    "Authorize live evaluation execution",
+    "Review and approve CONDITIONAL PASS decision"
+  ]
+}

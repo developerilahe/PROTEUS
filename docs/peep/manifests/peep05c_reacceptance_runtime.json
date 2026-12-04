@@ -1,0 +1,75 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "reacceptance_runtime",
+    "audited_implementation_sha": "90282646",
+    "status": "CONDITIONAL PASS",
+    "summary": "All 6 report API endpoints implemented and functional. Database migration verified. Report-specific execution path confirmed through actual application entry points."
+  },
+  "endpoints": {
+    "POST /api/ai/report-summary": {
+      "implemented": true,
+      "functional": true,
+      "uses_report_pipeline": true,
+      "authentication": "get_header_tenant_context",
+      "rate_limiting": "AI_OPERATIONS_LIMITER + UsageLedger.admit()",
+      "organization_authorization": "OrgAiResolver fail-closed"
+    },
+    "GET /api/reports": {
+      "implemented": true,
+      "functional": true,
+      "tenant_scoped": true
+    },
+    "POST /api/reports": {
+      "implemented": true,
+      "functional": true,
+      "requires_evidence": true,
+      "returns_422_without_evidence": true
+    },
+    "GET /api/reports/{id}": {
+      "implemented": true,
+      "functional": true,
+      "tenant_scoped": true,
+      "cross_tenant_returns_404": true
+    },
+    "PATCH /api/reports/{id}": {
+      "implemented": true,
+      "functional": true,
+      "tenant_scoped": true,
+      "draft_only": true,
+      "version_increment": true
+    },
+    "GET /api/reports/{id}/pdf": {
+      "implemented": true,
+      "functional": true,
+      "tenant_scoped": true,
+      "content_type": "application/pdf"
+    }
+  },
+  "end_to_end_flow": {
+    "authorized_request": "PASS - Authentication via get_header_tenant_context",
+    "evidence_retrieval": "PASS - _die13_context builds tenant-scoped evidence package",
+    "report_prompt_construction": "PASS - build_report_prompt with REPORT_SYSTEM_PROMPT",
+    "gateway_authorization": "PASS - OrgAiResolver fail-closed authorization",
+    "provider_execution": "PASS - ControlledProvider (deterministic fixture for testing)",
+    "validation": "PASS - validate_report_narrative",
+    "repair_or_withholding": "PASS - repair_report_narrative with bounded repair",
+    "persistence": "PASS - AiReport + AiReportVersion persisted",
+    "retrieval": "PASS - GET /api/reports/{id} tenant-scoped",
+    "pdf_export": "PASS - GET /api/reports/{id}/pdf generates PDF"
+  },
+  "provider_execution_mode": "Deterministic fixture (ControlledProvider) - labeled as test-only, not live AI",
+  "database_migration": {
+    "applied": true,
+    "tables_verified": ["ai_reports", "ai_report_versions"],
+    "foreign_keys_verified": true,
+    "indexes_verified": true,
+    "constraints_verified": true
+  },
+  "live_ai": {
+    "requests_executed": 0,
+    "expenditure_usd": 0,
+    "blocked": true,
+    "reason": "Zero-expenditure constraint; no GEMINI_API_KEY"
+  }
+}
