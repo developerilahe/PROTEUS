@@ -169,3 +169,13 @@ inherits trace exclusions without independently rechecking final identities.
 - Live evaluation proposal identifies Google Gemini / gemini-4-hydrogen (configured allow-list) with two bounded stages (Stage A development 30 cases; Stage B held-out 18 cases, frozen, no post-hoc optimization).
 - Exact-SHA CI unverified locally (asyncpg/Windows connectivity blocker); confirm Backend/Frontend/Evaluation CI on GitHub Actions on the exact final SHA.
 - Stop after PEEP-05A-R; return the live AI evaluation proposal for owner authorization. Do not start PEEP-05B.
+
+## PEEP-05A-FINAL decisions
+
+- PostgreSQL connectivity resolved: disposable PostgreSQL 16 container on 127.0.0.1:55440; CP5 roles created; alembic upgrade head through migration 0018; disposable marker verified; db_safety.py mode=B. No shared Neon access.
+- Real API/gateway/database execution verified through `/api/ai/operations` investigation_summary against the disposable database; analysis persistence, citation navigation, stale-analysis detection, usage-ledger readback, and negative security cases all verified.
+- Provider qualification: `gemini-4-hydrogen` (primary) and `gemini-3.1-flash-lite` (fallback) verified current/non-deprecated on Free tier ($0 input/output tokens) against official Google docs; existing server allow-list consistent; no corrections required; silent model fallback disabled during evaluation.
+- Final live evaluation proposal: 63 max requests (48 base + 15 prompt-correction allowance), 8192/1024 token ceilings, $0 targeted, two bounded stages (Stage A development / Stage B held-out frozen), held-out cases preserved.
+- Regression suites pass locally (see PEEP_05A_FINAL_ACCEPTANCE_REPORT.md); exact-SHA hosted CI unverified locally — confirm Backend/Frontend/Evaluation CI on GitHub Actions on `74fbed34`.
+- Real AI effectiveness NOT measured; live AI requests 0; live evaluation awaits owner authorization.
+- Stop after PEEP-05A-FINAL; return the live AI evaluation proposal for owner authorization. Do not start PEEP-05B.

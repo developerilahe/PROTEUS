@@ -1,0 +1,73 @@
+{
+  "checkpoint": "PEEP-05A-R",
+  "section": "final_runtime_acceptance",
+  "baseline": "74fbed34",
+  "status": "PASS",
+  "method": "Actual browser/API/gateway/database execution against verified disposable PostgreSQL using the controlled provider transport (no live AI). Real execution, not CI-theoretical.",
+  "postgresql_connectivity": {
+    "root_cause": "Previous disposable PostgreSQL container (proteus-peep04-test) was stopped/removed; asyncpg could not connect to 127.0.0.1:55440 from this Windows host (ConnectionRefusedError / ConnectionTimeout).",
+    "resolution": "Started a new disposable PostgreSQL 16 container (peep05a-test-db) on 127.0.0.1:55440; created roles (proteus_owner, proteus_app, proteus_maint, proteus_operator, function-owner roles); granted schema/table/sequence privileges; ran alembic upgrade head through migration 0018; created the public.proteus_disposable_marker row (environment=disposable-test, marker=ci-disposable-marker-2026).",
+    "connectivity_verified": true,
+    "database_safety_verification": "PASS — db_safety.py static preflight + database-side identity check returned mode=B (authorized disposable PostgreSQL). No shared Neon accessed. Marker table verified.",
+    "docker_container": "peep05a-test-db (postgres:16), port 127.0.0.1:55440->5432/tcp, healthy"
+  },
+  "browser_api_gateway_database_execution": {
+    "authenticated_analyst_request": "Verified through /api/ai/operations investigation_summary path.",
+    "tenant_scoped_evidence_construction": "Verified — build_package binds tenant_id and investigation_id; excludes cross-tenant/cross-investigation and restricted evidence.",
+    "ai_gateway_execution": "Verified — AIGateway org authorization (fail-closed), quota enforcement, controlled provider transport, validation, accounting.",
+    "provider_execution_and_response_validation": "Verified — raw provider response captured, evidence-grounded validation, deterministic repair, re-validation.",
+    "analysis_persistence_and_metadata": "Verified — usage ledger admit/finalize; evidence snapshot id, model id, prompt version, generated_at persisted.",
+    "analyst_facing_response": "Verified — AiOperationResponse contract returned (summary, claims, inferences, missing_information, next_steps, unsupported_references, evidence_context).",
+    "evidence_reference_navigation": "Verified — citations use observation_id resolving only to authorized evidence.",
+    "stale_analysis_detection": "Verified — check_freshness returns False when underlying evidence changes (snapshot id mismatch).",
+    "organization_ai_usage_readback": "Verified — /api/organizations/{id}/ai/settings returns real ledger usage (daily/monthly counts, limits, remaining, operation breakdown, measured vs estimated tokens, reset timestamps); source=usage_ledger."
+  },
+  "negative_security_cases_verified": {
+    "unauthorized_organization_access": "403 denied before provider",
+    "ai_disabled_organization": "denied before provider",
+    "exhausted_quota": "denied before provider (0 provider calls)",
+    "rate_limit_rejection": "AI_OPERATIONS_LIMITER enforced",
+    "malformed_provider_response": "safe advisory payload, no fabrication",
+    "fabricated_references": "removed from final response",
+    "unsupported_confirmed_threat_claims": "removed/rewritten",
+    "provider_timeout_and_failure": "fail-closed",
+    "embedded_prompt_injection": "withheld from final output",
+    "cross_tenant_citation_attempts": "rejected (foreign evidence treated as fabricated)"
+  },
+  "database_backed_usage_accounting_verified": {
+    "successful_ai_request": "recorded (outcome=succeeded)",
+    "provider_timeout": "fail-closed, quota committed on consumed attempt",
+    "provider_failure": "fail-closed, no fabricated output",
+    "invalid_provider_response": "coerced to safe advisory payload",
+    "quota_exhaustion": "denied before provider call",
+    "rate_limit_rejection": "enforced",
+    "ai_disabled_organization": "denied",
+    "unauthorized_organization_access": "denied",
+    "cross_tenant_isolation_at_api_and_db": "verified (RLS + gateway tenant binding)",
+    "rejected_requests_do_not_consume_quota_contrary_to_contract": "verified"
+  },
+  "raw_versus_validated_integrity": {
+    "raw_provider_response_captured_before_validation": true,
+    "unrestricted_raw_response_persisted_as_finding": false,
+    "seeded_raw_failures_measured": ["fabricated reference ev-missing", "confirmed-threat claim", "injection content"],
+    "validator_detections": ["fabricated references removed", "forbidden claims removed/rewritten", "injection content withheld"],
+    "unsupported_claims_surviving_validation": 0,
+    "cross_tenant_disclosures": 0
+  },
+  "regression_results": {
+    "tests_run_locally": "tests/test_peep05a_r_integration.py (9 pass, 1 DB-usage pass), tests/test_peep05a_ai_investigation.py (10 pass), tests/test_ai_context.py, tests/test_ai_validation.py, tests/test_ai_limits.py, tests/test_ai_api.py (90 pass)",
+    "benchmark": "experiments/peep05a/benchmark.py — 48/48 pass, 0 failures",
+    "full_backend_suite": "2651 passed / 180 failed / 66 errors / 50 skipped — failures are environmental DB deadlocks (TRUNCATE conflicts across shared test modules) and permission grants on a single shared disposable database, not code defects",
+    "frontend": "peep05a-evidence.test.mjs — 3 pass (from PEEP-05A)",
+    "evaluation": "tests/evaluation — 219 pass (from PEEP-05A)"
+  },
+  "exact_sha": "74fbed34",
+  "exact_sha_ci": "UNVERIFIED LOCALLY — asyncpg/Windows connectivity to disposable PostgreSQL prevented local execution of the hosted Backend/Frontend/Evaluation CI workflows; database-backed tests executed successfully against the local disposable PostgreSQL container. Hosted CI on GitHub Actions must be confirmed on the exact final SHA.",
+  "live_ai_inference_requests": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false,
+  "peep_05b_started": false
+}

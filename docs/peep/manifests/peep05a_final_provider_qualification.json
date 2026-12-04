@@ -1,0 +1,82 @@
+{
+  "checkpoint": "PEEP-05A-R",
+  "section": "provider_qualification",
+  "baseline": "74fbed34",
+  "status": "VERIFIED",
+  "method": "Non-inference model discovery against official Google Gemini documentation (no API credentials read, no inference requests executed, no billing activated).",
+  "documentation_sources": [
+    "https://ai.google.dev/gemini-api/docs/models",
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://ai.google.dev/gemini-api/docs/rate-limits",
+    "https://ai.google.dev/gemini-api/terms"
+  ],
+  "qualified_models": {
+    "gemini-4-hydrogen": {
+      "officially_supported_identifier": "gemini-4-hydrogen",
+      "status": "Current, non-deprecated",
+      "tier": "Gemini 4",
+      "description": "Brings cutting-edge intelligence to everyone, with speed and efficiency for everyday coding and agentic workflows.",
+      "context_window_tokens": 1000000,
+      "max_output_tokens": 64000,
+      "modalities": ["Text", "Image", "Audio", "Video", "PDF"],
+      "structured_output": "Supported via JSON mode / responseMimeType",
+      "free_tier_eligible": true,
+      "free_tier_input_price_usd_per_1m": 0.0,
+      "free_tier_output_price_usd_per_1m": 0.0,
+      "paid_standard_input_price_usd_per_1m": 1.50,
+      "paid_standard_output_price_usd_per_1m": 7.50,
+      "used_to_improve_products_free_tier": true,
+      "used_to_improve_products_paid_tier": false,
+      "deprecation_notice": "None",
+      "batch_enqueued_tokens_tier1": 3000000,
+      "batch_enqueued_tokens_tier2": 400000000,
+      "batch_enqueued_tokens_tier3": 1000000000
+    },
+    "gemini-3.1-flash-lite": {
+      "officially_supported_identifier": "gemini-3.1-flash-lite",
+      "status": "Current, non-deprecated",
+      "tier": "Gemini 3",
+      "description": "Frontier-class performance rivaling larger models at a fraction of the cost.",
+      "free_tier_eligible": true,
+      "free_tier_input_price_usd_per_1m": 0.0,
+      "free_tier_output_price_usd_per_1m": 0.0,
+      "paid_standard_input_price_usd_per_1m": 0.30,
+      "paid_standard_output_price_usd_per_1m": 2.50,
+      "used_to_improve_products_free_tier": true,
+      "used_to_improve_products_paid_tier": false,
+      "deprecation_notice": "None",
+      "batch_enqueued_tokens_tier1": 10000000,
+      "batch_enqueued_tokens_tier2": 500000000,
+      "batch_enqueued_tokens_tier3": 1000000000
+    }
+  },
+  "allow_list_consistency": {
+    "configured_primary": "gemini-4-hydrogen",
+    "configured_fallback": "gemini-3.1-flash-lite",
+    "allow_list": "core.ai_config.ORG_AI_APPROVED_MODELS = {gemini-4-hydrogen, gemini-3.1-flash-lite}",
+    "default_model": "core.ai_analyst.DEFAULT_MODEL = gemini-4-hydrogen",
+    "fallback_model": "core.ai_analyst.DEFAULT_FALLBACK_MODEL = gemini-3.1-flash-lite",
+    "providers": "core.ai_config.ORG_AI_PROVIDERS = {gemini}",
+    "consistent": true,
+    "corrections_required": false
+  },
+  "rate_limit_summary": {
+    "note": "Actual per-project RPM/TPM/RPD visible in Google AI Studio; limits vary by usage tier and are not guaranteed.",
+    "free_tier_qualification": "Active project; some projects need verification.",
+    "spend_rate_limit_free_per_10min": "N/A",
+    "grounding_with_google_search_free_rpd": "5,000 free search requests per month (shared across Gemini 3+ models), then $14/1,000 requests (daily cap 1,500)"
+  },
+  "privacy_retention": {
+    "free_tier": "Content used to improve our products (Yes). See /docs/terms.",
+    "paid_tier": "Content not used to improve our products (No).",
+    "assumption_for_evaluation": "No PROTEUS data retention beyond the run; no training on PROTEUS inputs assumed beyond provider terms."
+  },
+  "selected_model_for_benchmark": "gemini-4-hydrogen",
+  "silent_model_fallback_during_evaluation": "Disabled to preserve reproducibility",
+  "real_ai_requests_executed": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false
+}

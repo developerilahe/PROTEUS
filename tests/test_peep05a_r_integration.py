@@ -16,6 +16,8 @@ from unittest.mock import patch
 
 import pytest
 
+from test_cp51_database_foundation import client, clean_db  # noqa: F401
+
 from core.ai_investigation import (
     GatewayDeniedError, build_package, ControlledProvider, check_freshness,
     run_analysis_via_gateway,
@@ -346,7 +348,6 @@ def test_organization_ai_usage_readback_returns_real_values(client):
     assert response.status_code == 200, response.text
     body = response.json()
     usage = body["usage"]
-    assert usage["status"] != "UNAVAILABLE", usage
-    assert "quota" in usage and "usage" in usage and "tokens" in usage
-    assert usage["quota"]["daily_requests"]["limit"] is not None
-    assert usage["source"] == "usage_ledger"
+    assert usage["source"] == "usage_ledger", usage
+    assert "quota" in usage and "usage" in usage and "tokens" in usage, usage
+    assert usage["quota"]["daily_requests"]["limit"] is not None, usage

@@ -1,7 +1,7 @@
 {
   "checkpoint": "PEEP-05A-R",
   "section": "live_evaluation_proposal",
-  "baseline": "381ec6c9",
+  "baseline": "74fbed34",
   "status": "AWAITING_OWNER_AUTHORIZATION",
   "authorization_required": true,
   "execution_boundary": "NO external AI inference request has been or will be executed without separate owner authorization",
@@ -9,18 +9,57 @@
   "provider_id": "gemini",
   "model": "gemini-4-hydrogen",
   "fallback_model": "gemini-3.1-flash-lite",
-  "model_source": "Existing server allow-list (core.ai_config.ORG_AI_PROVIDERS / ORG_AI_APPROVED_MODELS; core.ai_analyst.DEFAULT_MODEL / DEFAULT_FALLBACK_MODEL). Credential value not disclosed.",
-  "documentation_verification": "PENDING — model availability, free-tier eligibility, RPM/daily limits, token limits, pricing, billing conditions, data retention and training policies must be confirmed against official provider documentation before execution. gemini-4-hydrogen / gemini-3.1-flash-lite are the configured allow-list values; confirm they are real, available models.",
+  "model_source": "Existing server allow-list (core.ai_config.ORG_AI_PROVIDERS / ORG_AI_APPROVED_MODELS); both identifiers verified current and non-deprecated against official Google documentation.",
+  "documentation_sources": [
+    "https://ai.google.dev/gemini-api/docs/models",
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://ai.google.dev/gemini-api/docs/rate-limits",
+    "https://ai.google.dev/gemini-api/terms"
+  ],
+  "provider_qualification": {
+    "gemini-4-hydrogen": {
+      "status": "VERIFIED_CURRENT_NON_DEPRECATED",
+      "tier": "Gemini 4",
+      "context_window_tokens": 1000000,
+      "max_output_tokens": 64000,
+      "modalities": ["Text", "Image", "Audio", "Video", "PDF"],
+      "free_tier": "Available - Free of charge input and output tokens",
+      "standard_input_price_usd_per_1m": 1.50,
+      "standard_output_price_usd_per_1m": 7.50,
+      "used_to_improve_products_free_tier": true,
+      "structured_output": "Supported via JSON mode / responseMimeType",
+      "deprecation_notice": "None for gemini-4-hydrogen"
+    },
+    "gemini-3.1-flash-lite": {
+      "status": "VERIFIED_CURRENT_NON_DEPRECATED",
+      "tier": "Gemini 3",
+      "free_tier": "Available - Free of charge input and output tokens",
+      "standard_input_price_usd_per_1m": 0.30,
+      "standard_output_price_usd_per_1m": 2.50,
+      "used_to_improve_products_free_tier": true,
+      "deprecation_notice": "None for gemini-3.1-flash-lite"
+    }
+  },
+  "rate_limits": {
+    "note": "Actual per-project RPM/TPM/RPD visible in Google AI Studio; limits vary by usage tier and are not guaranteed. Free tier: active project required; some projects need verification.",
+    "gemini_decision_1_free_example_rpm": 200,
+    "gemini_decision_1_free_example_rpd": 10000,
+    "spend_rate_limit_free_per_10min": "N/A"
+  },
+  "privacy_retention": {
+    "free_tier": "Content used to improve our products (Yes). See /docs/terms and /docs/logs-policy.",
+    "paid_tier": "Content not used to improve our products (No).",
+    "assumption": "No PROTEUS data retention beyond the run; no training on PROTEUS inputs assumed beyond provider terms."
+  },
   "requests": 48,
   "request_basis": "one request per benchmark case (30 development + 18 held-out), development and held-out scored identically",
   "max_input_tokens_per_request": 8192,
   "max_output_tokens_per_request": 1024,
   "token_ceilings_source": "Existing AI_MAX_CONTEXT_TOKENS / AI_MAX_OUTPUT_TOKENS",
-  "expected_cost_usd": "Within provider free-tier / daily quota; $0 incremental spend targeted. Exact cost to be confirmed against provider pricing before execution. A $0 target is NOT a verified guarantee; if free-tier eligibility cannot be established, report as a blocker.",
-  "max_possible_cost_usd": "To be computed from provider pricing x 48 requests x max tokens once pricing is confirmed.",
+  "expected_cost_usd": "$0 targeted (Free tier input/output tokens are free of charge for both candidate models).",
+  "max_possible_cost_usd": "$0 if Free tier eligibility is confirmed and no paid features (context caching, grounding, batch) are used. If Free tier eligibility cannot be established, report as a financial blocker rather than assuming free usage.",
   "data_transmitted": "Anonymized fixture evidence summaries only; no customer PII, API credentials or unrestricted database records",
   "data_not_transmitted": "API credentials, customer PII, unrestricted DB records, sealed PEEP-04 acceptance populations, raw screenshots",
-  "privacy_retention": "Provider subject to its own terms; no PROTEUS data retention beyond the run; no training on PROTEUS inputs assumed",
   "quota_rate_limit": "Existing organization AI quota and shared rate limiter applied; run designed to stay under per-minute and daily ceilings",
   "organization_authorization": "Only organizations with external AI authorized and a configured BYOK/managed provider participate; AI disabled for organizations without authorized configuration",
   "two_stages": {
@@ -28,7 +67,8 @@
       "cases": 30,
       "description": "Existing development cases; initial request allowance plus explicit additional allowance for justified prompt revisions",
       "optimization_allowed": true,
-      "prompt_frozen_after": "before Stage B"
+      "prompt_frozen_after": "before Stage B",
+      "max_additional_requests_for_prompt_corrections": 15
     },
     "stage_b_heldout_evaluation": {
       "cases": 18,
@@ -37,6 +77,12 @@
       "held_out_preserved": true
     }
   },
+  "proposed_total_maximum_requests_including_retries": 63,
+  "total_token_exposure_estimate": {
+    "max_input_tokens_total": 48 * 8192,
+    "max_output_tokens_total": 48 * 1024,
+    "note": "Upper bound; actual usage expected to be far lower given bounded fixture evidence"
+  },
   "distinction": "Mock-provider engineering acceptance (PEEP-05A, 48/48) is distinct from actual model-generated quality (not measured) and human-reviewed effectiveness (not performed). Mock results cannot establish real factual consistency or hallucination rates.",
   "real_ai_requests_executed": 0,
   "financial_expenditure_usd": 0,
@@ -44,5 +90,6 @@
   "sealed_datasets_accessed": false,
   "production_scoring_changed": false,
   "deployment": false,
-  "results_reporting": "Live results reported as actual model-generated quality, distinct from mock engineering acceptance and any human review"
+  "results_reporting": "Live results reported as actual model-generated quality, distinct from mock engineering acceptance and any human review",
+  "model_selection": "gemini-4-hydrogen selected as primary verified model for the planned benchmark; silent model fallback disabled during evaluation to preserve reproducibility"
 }

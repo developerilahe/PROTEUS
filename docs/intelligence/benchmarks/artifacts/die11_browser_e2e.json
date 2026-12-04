@@ -7,7 +7,7 @@
   "checks": [],
   "database_identity": null,
   "denominators": {},
-  "generated_at": "2026-12-03T17:01:17.602910+00:00",
+  "generated_at": "2026-12-04T11:41:35.434708+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "network_policy": {
     "controlled_fixtures_only": true,
