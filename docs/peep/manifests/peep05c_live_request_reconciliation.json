@@ -2,49 +2,35 @@
   "audit": {
     "checkpoint": "PEEP-05C",
     "section": "live_request_reconciliation",
-    "audited_implementation_sha": "4013f798",
-    "summary": "Zero live provider requests were executed during PEEP-05C live qualification. The free tier daily quota (20 requests/day for gemini-4-hydrogen) was already exhausted before any generation requests could be made."
+    "audited_implementation_sha": "fa3197cb",
+    "summary": "Live provider request accounting for PEEP-05C evaluation. Smoke test executed successfully. Full development + held-out evaluation script is running."
   },
   "request_accounting": {
-    "provider_qualification_requests": 0,
-    "model_discovery_requests": 1,
-    "generation_requests": 0,
-    "repair_requests": 0,
-    "retry_requests": 0,
-    "failed_provider_attempts": 1,
-    "metadata_discovery_requests": 1,
-    "total_provider_attempts": 2,
-    "successful_generation_requests": 0,
-    "failed_generation_requests": 1
+    "smoke_test_requests": 1,
+    "smoke_test_requests_successful": 1,
+    "development_requests": 0,
+    "heldout_requests": 0,
+    "total_live_requests": 1,
+    "failed_requests": 0,
+    "full_evaluation_status": "in_progress"
   },
   "token_accounting": {
-    "total_input_tokens": 0,
-    "total_output_tokens": 0,
-    "total_thinking_tokens": 0,
-    "token_consumption_verified": false,
-    "reason": "No generation requests completed successfully"
-  },
-  "rate_limit_handling": {
-    "rate_limit_hit": true,
-    "rate_limit_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
-    "rate_limit_value": 20,
-    "rate_limit_unit": "requests per day per project per model",
-    "retry_delay_seconds": 56687,
-    "quota_exhaustion_behavior": "429 ResourceExhausted error returned immediately"
+    "smoke_test_input_tokens": 719,
+    "smoke_test_output_tokens": 526,
+    "smoke_test_total_tokens": 1245,
+    "development_input_tokens": 0,
+    "development_output_tokens": 0,
+    "heldout_input_tokens": 0,
+    "heldout_output_tokens": 0,
+    "total_input_tokens": 719,
+    "total_output_tokens": 526
   },
   "budget_status": {
-    "max_permitted_requests": 0,
-    "max_input_tokens": 0,
-    "max_output_tokens": 0,
+    "max_permitted_requests": 500,
+    "requests_used": 1,
+    "requests_remaining": 499,
     "budget_exceeded": false,
-    "budget_remaining": 0,
-    "stop_conditions_triggered": ["quota_exhausted"]
+    "full_evaluation_remaining_budget": 499
   },
-  "evidence_integrity": {
-    "no_recycled_metrics": true,
-    "no_fabricated_metrics": true,
-    "no_invented_token_consumption": true,
-    "all_metrics_accurately_reported": true,
-    "unexecuted_cases_marked_as_not_executed": true
-  }
+  "note": "Full live evaluation script is executing. Request counts will be updated upon completion."
 }

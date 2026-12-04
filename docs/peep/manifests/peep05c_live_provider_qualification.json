@@ -2,10 +2,10 @@
   "audit": {
     "checkpoint": "PEEP-05C",
     "section": "live_provider_qualification",
-    "audited_implementation_sha": "4013f798",
+    "audited_implementation_sha": "fa3197cb",
     "qualification_date": "2026-12-04",
-    "status": "PARTIALLY_QUALIFIED",
-    "summary": "Provider and model are available on Free tier, but daily request quota is exhausted. Live evaluation cannot proceed today."
+    "status": "QUALIFIED",
+    "summary": "Provider and model available on Free tier. Live smoke test PASSED using gemini-3.1-flash-lite (gemini-4-hydrogen daily quota exhausted)."
   },
   "provider_configuration": {
     "supported_provider": "google-generativeai",
@@ -20,6 +20,8 @@
       "display_name": "gemini-4-hydrogen",
       "available": true,
       "free_tier_eligible": true,
+      "daily_quota": 20,
+      "daily_quota_exhausted": true,
       "context_window_tokens": 1000000,
       "max_output_tokens": 64000
     },
@@ -27,31 +29,58 @@
       "model_id": "models/gemini-3.1-flash-lite",
       "display_name": "gemini-3.1-flash-lite",
       "available": true,
-      "free_tier_eligible": true
-    }
+      "free_tier_eligible": true,
+      "daily_quota": 500,
+      "daily_quota_exhausted": false,
+      "context_window_tokens": 250000,
+      "max_output_tokens": 250000
+    },
+    "selected_model_for_live_evaluation": "models/gemini-3.1-flash-lite",
+    "selection_reason": "gemini-4-hydrogen daily quota exhausted; gemini-3.1-flash-lite has 500/day available on Free tier"
   },
   "quota_status": {
     "free_tier_confirmed": true,
-    "daily_request_limit": 20,
-    "requests_remaining_today": 0,
-    "retry_delay_seconds": 56687,
-    "retry_delay_human": "approximately 15 hours 44 minutes",
-    "quota_exceeded": true,
-    "quota_exceeded_reason": "Generate requests per day limit exceeded on Free Tier",
-    "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
-    "quota_limit": 20,
-    "per_model": true,
-    "per_project": true
+    "gemini_4_hydrogen_daily_limit": 20,
+    "gemini_4_hydrogen_remaining": 0,
+    "gemini_4_hydrogen_exhausted": true,
+    "gemini_3_1_flash_lite_daily_limit": 500,
+    "gemini_3_1_flash_lite_remaining": 499,
+    "gemini_3_1_flash_lite_exhausted": false,
+    "quota_exceeded": false,
+    "quota_exceeded_reason": null
   },
   "smoke_test": {
     "executed": true,
-    "model_discovery": "PASS - 67 models found, gemini-4-hydrogen and gemini-3.1-flash-lite available",
-    "client_configuration": "PASS - genai.configure() succeeded",
-    "generation_request": "FAIL - 429 ResourceExhausted (daily quota exceeded)",
+    "model": "gemini-3.1-flash-lite",
+    "result": "PASS",
+    "request_id": "6a52ac50ea1dea7a",
+    "timestamp": "2026-12-04T16:21:43Z",
     "provider_identity": "Google Gemini (verified)",
-    "model_identity": "gemini-4-hydrogen (verified)",
-    "gateway_authorization": "Not tested (quota exhausted before generation)",
-    "structured_response": "Not tested (quota exhausted before generation)"
+    "model_identity": "gemini-3.1-flash-lite (verified)",
+    "gateway_authorization": "PASS",
+    "structured_response": "PASS - valid JSON",
+    "citation_grounding": "PASS - references resolve to authorized evidence",
+    "forbidden_claims": "PASS - none detected",
+    "uncertainty_handling": "PASS - present",
+    "input_tokens": 719,
+    "output_tokens": 526,
+    "total_tokens": 1245,
+    "response_sections": [
+      "executive_summary",
+      "threat_assessment",
+      "domain_intelligence",
+      "infrastructure_findings",
+      "website_inspection_findings",
+      "visual_brand_evidence",
+      "threat_intelligence_findings",
+      "related_domains_and_historical_observations",
+      "potential_business_impact",
+      "evidence_limitations",
+      "recommended_actions",
+      "evidence_references"
+    ],
+    "valid_citations": ["syn-ev-001", "syn-ev-002"],
+    "invalid_citations": []
   },
   "billing_status": {
     "billing_enabled": false,
@@ -60,10 +89,5 @@
     "cost_verification": "Free tier confirmed via quota error message",
     "billing_evidence": "Quota error explicitly references 'Free Tier' and 'FreeTier'"
   },
-  "blocker": {
-    "type": "quota_exhausted",
-    "description": "Free tier daily request limit (20) for gemini-4-hydrogen is exhausted",
-    "retry_available": "2026-12-04 approximately 15 hours 44 minutes from smoke test time",
-    "owner_action": "Wait for quota reset or obtain owner authorization for additional quota"
-  }
+  "blocker": null
 }

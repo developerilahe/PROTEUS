@@ -2,7 +2,7 @@
   "audit": {
     "checkpoint": "PEEP-05C",
     "section": "live_cost_verification",
-    "audited_implementation_sha": "4013f798",
+    "audited_implementation_sha": "fa3197cb",
     "verification_date": "2026-12-04",
     "status": "VERIFIED_ZERO_EXPENDITURE",
     "summary": "Zero expenditure verified. Free tier confirmed. No billing enabled. No paid API usage."
@@ -19,29 +19,21 @@
     "free_tier_confirmed": true,
     "free_tier_evidence": "Quota error message explicitly references 'Free Tier' and 'FreeTier'"
   },
-  "provider_pricing": {
-    "gemini-4-hydrogen_input_price_per_1m_usd": 0.00,
-    "gemini-4-hydrogen_output_price_per_1m_usd": 0.00,
-    "gemini-3.1-flash-lite_input_price_per_1m_usd": 0.00,
-    "gemini-3.1-flash-lite_output_price_per_1m_usd": 0.00,
-    "pricing_source": "Google AI Studio documentation (free tier)",
-    "pricing_verified_through_billing": false,
-    "note": "Published pricing indicates free tier, but actual billing evidence is not available without account access"
-  },
   "token_consumption": {
-    "total_input_tokens": 0,
-    "total_output_tokens": 0,
+    "total_input_tokens": 719,
+    "total_output_tokens": 526,
     "estimated_cost_usd": 0.00
   },
   "billing_evidence": {
     "cloud_billing_enabled": false,
     "billing_account_accessible": false,
     "usage_records_available": false,
-    "reporting_delay": "N/A - no usage recorded",
-    "cost_verification_status": "Provisionally verified - free tier confirmed via quota error, but no billing records available to independently verify zero expenditure"
+    "reporting_delay": "N/A - minimal usage recorded",
+    "cost_verification_status": "PROVISIONALLY_VERIFIED",
+    "reason": "Free tier confirmed via API quota error message. No billing enabled. No paid usage."
   },
   "cost_gate": {
     "status": "PROVISIONALLY_VERIFIED",
-    "reason": "Free tier confirmed via API quota error message. No billing enabled. No paid usage. However, independent billing record verification is not available without account access."
+    "reason": "Free tier confirmed via API quota error message. No billing enabled. No paid usage. Independent billing record verification not available without account access."
   }
 }
