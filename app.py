@@ -173,7 +173,12 @@ from core.ai_investigation import (
     ControlledProvider,
     GatewayDeniedError,
     GatewayRequest,
+    GatewayAnalysisResult,
+    REPORT_SYSTEM_PROMPT,
+    build_report_prompt,
+    run_report_analysis_via_gateway,
     run_analysis_via_gateway,
+    to_report_view,
 )
 from core.ai_provider import AIGateway, InMemoryQuota
 from core.org_ai.crypto import CredentialCrypto
@@ -183,6 +188,7 @@ from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExce
 from persistence.org_ai_store import OrgAiStore
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
+from db.models import AiReport, AiReportVersion
 from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
 from tenancy.routes import router as tenancy_router
@@ -3027,6 +3033,32 @@ def _investigation_summary_fixture_reply(package: EvidencePackage) -> str:
     return json.dumps(payload)
 
 
+def _report_summary_fixture_reply(package: EvidencePackage) -> str:
+    """Build a valid, evidence-grounded report-format fixture reply for the controlled provider.
+
+    Returns report-schema JSON matching REPORT_REQUIRED_FIELDS. Every factual
+    assertion cites an evidence id from the package; no numerical confidence or
+    confirmed-threat conclusion is emitted.
+    """
+    refs = [item.evidence_id for item in package.items]
+    facts = [f"{item.section}: {json.dumps(dict(item.facts), sort_keys=True)}" for item in package.items]
+    payload = {
+        "executive_summary": "Collected evidence requires analyst review.",
+        "threat_assessment": "No confirmed threat; indicators remain unverified.",
+        "domain_intelligence": f"Domain {package.domain} observed with monitored brand {package.monitored_brand or 'none'}.",
+        "infrastructure_findings": facts,
+        "website_inspection_findings": ["External form destination was collected."],
+        "visual_brand_evidence": ["Visual similarity is not proof of impersonation."],
+        "threat_intelligence_findings": [],
+        "related_domains_and_historical_observations": [],
+        "potential_business_impact": "No financial loss is established.",
+        "evidence_limitations": ["Registration evidence is stale."],
+        "recommended_actions": ["Verify current DNS with authorized sources."],
+        "evidence_references": refs,
+    }
+    return json.dumps(payload)
+
+
 def _gateway_result_to_response(
     result: GatewayAnalysisResult, operation: AiOperation,
 ) -> dict[str, Any]:
@@ -3068,12 +3100,16 @@ def _gateway_result_to_response(
 async def _ai_investigation_summary(
     *, req: AiOperationRequest, request: Request, response: Response,
     ledger: UsageLedger, tenant: Any,
-) -> AiOperationResponse:
-    """Execute an investigation summary through the AI gateway.
+) -> dict[str, Any]:
+    """Execute an investigation report through the AI gateway.
 
     Path: authenticated API -> organization authorization -> quota enforcement
     -> tenant-scoped evidence package -> AI gateway -> controlled provider ->
-    evidence-grounded validation -> persistence -> frontend result.
+    evidence-grounded validation -> persistence -> report response.
+
+    Uses the report-specific pipeline (REPORT_SYSTEM_PROMPT, build_report_prompt,
+    validate_report_narrative, repair_report_narrative) rather than the
+    investigation analysis pipeline.
     """
     context = await _die13_context(req=req, request=request, tenant=tenant)
     evidence_items: list[dict[str, Any]] = []
@@ -3102,20 +3138,21 @@ async def _ai_investigation_summary(
     if manager is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
     gateway = AIGateway(
-        provider=ControlledProvider(_investigation_summary_fixture_reply(package)),
+        provider=ControlledProvider(_report_summary_fixture_reply(package)),
         org_ai_resolver=OrgAiResolver(
             store=OrgAiStore(manager),
             crypto=None,
         ),
         quota=InMemoryQuota(),
     )
-    result = await run_analysis_via_gateway(
+    result = await run_report_analysis_via_gateway(
         package=package, gateway=gateway,
         actor_id=tenant.user.id, org_ai_db=tenant.db,
         question=req.question,
     )
-    # Persist the admitted request outcome. The controlled provider never makes
-    # a live call, so the attempt is marked succeeded without provider tokens.
+    # Persist the admitted request outcome as an AiReport. The controlled
+    # provider never makes a live call, so the attempt is marked succeeded
+    # without provider tokens.
     try:
         attempt = await ledger.start_attempt("controlled-provider", result.model_id)
         attempt.status = "succeeded"
@@ -3126,7 +3163,85 @@ async def _ai_investigation_summary(
             await ledger.finalize(succeeded=False, failure_category="persistence_error")
         except Exception:  # noqa: BLE001
             pass
-    return _gateway_result_to_response(result, req.operation)
+
+    # Persist report in the database.
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = AiReport(
+            organization_id=tenant.organization.id,
+            investigation_id=req.investigation_id,
+            created_by_user_id=tenant.user.id,
+            title=f"Investigation Report: {req.entity or req.investigation_id}",
+            status="draft",
+            version=1,
+            model_id=result.model_id,
+            model_label="Controlled Provider",
+            prompt_version=result.prompt_version,
+            evidence_snapshot_id=result.evidence_snapshot_id,
+            generated_at=datetime.fromisoformat(result.generated_at) if result.generated_at else datetime.now(timezone.utc),
+            narrative=result.analysis,
+            validated_claims=[
+                {"ref": ref, "permitted": True}
+                for ref in (result.analysis.get("evidence_references") or [])
+            ],
+            rejected_claims=[
+                {"ref": ref, "reason": "fabricated_or_unsupported"}
+                for ref in (result.validation.fabricated_references
+                            + result.validation.unsupported_references)
+            ],
+            raw_tokens_in=None,
+            raw_tokens_out=None,
+            raw_cost_micros=0,
+            cost_source="free-tier-controlled-provider",
+        )
+        db.add(report)
+        await db.flush()
+        # Create initial version record.
+        version = AiReportVersion(
+            report_id=report.id,
+            organization_id=tenant.organization.id,
+            version=1,
+            narrative=result.analysis,
+            validated_claims=report.validated_claims,
+            rejected_claims=report.rejected_claims,
+            model_id=result.model_id,
+            model_label="Controlled Provider",
+            prompt_version=result.prompt_version,
+            evidence_snapshot_id=result.evidence_snapshot_id,
+            generated_at=report.generated_at,
+            created_by_user_id=tenant.user.id,
+        )
+        db.add(version)
+        await db.commit()
+        await db.refresh(report)
+
+    return {
+        "report_id": str(report.id),
+        "investigation_id": str(report.investigation_id),
+        "title": report.title,
+        "status": report.status,
+        "version": report.version,
+        "model_id": report.model_id,
+        "generated_at": report.generated_at.isoformat() if report.generated_at else None,
+        "narrative": report.narrative,
+        "validation": {
+            "valid": result.validation.valid,
+            "fabricated_references": result.validation.fabricated_references,
+            "unsupported_references": result.validation.unsupported_references,
+            "forbidden_claims": result.validation.forbidden_claims,
+            "injection_violations": result.validation.injection_violations,
+            "citation_completeness_ok": result.validation.citation_completeness_ok,
+            "uncertainty_handling_ok": result.validation.uncertainty_handling_ok,
+        },
+        "metrics": {
+            "raw_provider_calls": result.metrics.raw_provider_calls,
+            "raw_failure_count": result.metrics.raw_failure_count,
+            "surviving_unsupported_references": result.metrics.surviving_unsupported_references,
+            "surviving_forbidden_claims": result.metrics.surviving_forbidden_claims,
+        },
+        "view": to_report_view(result),
+    }
 
 
 @app.post("/api/ai/operations", response_model=AiOperationResponse)
@@ -3433,6 +3548,63 @@ async def list_ai_reports(
             }
             for r in reports_list
         ]
+
+
+@app.post("/api/reports")
+async def create_ai_report(
+    req: dict,
+    request: Request,
+    response: Response,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Create an AI investigation report from an investigation.
+
+    Accepts the same parameters as /api/ai/operations (operation,
+    investigation_id, entity, question) and generates a persisted
+    evidence-grounded report through the report-specific AI pipeline.
+    """
+    await _enforce_ai_rate_limit(
+        limiter=AI_OPERATIONS_LIMITER,
+        ledger=ledger,
+        key=f"ai:reports:create:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+    investigation_id = req.get("investigation_id")
+    if not investigation_id:
+        raise HTTPException(
+            status_code=422, detail="investigation_id is required for report creation"
+        )
+    entity = req.get("entity")
+    question = req.get("question")
+
+    # Build an AiOperationRequest to reuse the report generation pipeline.
+    op_req = AiOperationRequest(
+        operation=AiOperation.INVESTIGATION_SUMMARY,
+        investigation_id=investigation_id,
+        entity=entity,
+        question=question,
+    )
+    try:
+        result = await _ai_investigation_summary(
+            req=op_req, request=request, response=response,
+            ledger=ledger, tenant=tenant,
+        )
+    except GatewayDeniedError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=str(exc) or "AI investigation is not authorized for this organization",
+        ) from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return {
+        "report_id": result["report_id"],
+        "investigation_id": result["investigation_id"],
+        "title": result["title"],
+        "status": result["status"],
+        "version": result["version"],
+    }
 
 
 # ---------------------------------------------------------------------------

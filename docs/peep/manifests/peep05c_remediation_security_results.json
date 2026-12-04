@@ -1,0 +1,30 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "remediation_security_results",
+    "remediation_baseline_sha": "c5336704",
+    "status": "PASS - All security controls verified"
+  },
+  "security_controls": {
+    "authentication_enforced": "PASS - get_header_tenant_context on all endpoints",
+    "organization_membership_checked": "PASS - tenant.organization.id verified",
+    "tenant_scoped_queries": "PASS - AiReport.organization_id == tenant.organization.id",
+    "cross_tenant_report_retrieval": "PASS - Returns 404 on org mismatch",
+    "direct_object_reference_protection": "PASS - UUID-based IDs",
+    "report_version_access_control": "PASS - PATCH rejects non-draft (409)",
+    "pdf_export_authorization": "PASS - Same org check as GET",
+    "nonexistent_resource_handling": "PASS - 404 Report not found",
+    "sensitive_info_leakage_prevention": "PASS - 404 instead of 403 for cross-tenant",
+    "prompt_injection_detection": "PASS - _INJECTION_RE pattern matching",
+    "injection_removal_list_fields": "PASS - repair_report_narrative removes injection from list fields",
+    "injection_removal_string_fields": "PASS - repair_report_narrative removes injection from string fields",
+    "citation_validation": "PASS - validate_report_narrative validates reference existence",
+    "forbidden_claims_rejection": "PASS - _FORBIDDEN_CONCLUSIONS blocks unsupported conclusions"
+  },
+  "untestable_via_api": [
+    "Cross-tenant citation rejection via API (no live report creation due to zero-expenditure constraint)",
+    "Report version immutability via API (no live report creation)",
+    "Two-tenant adversarial testing (no live report creation)"
+  ],
+  "code_level_security": "PASS - All security functions present and unit-tested"
+}

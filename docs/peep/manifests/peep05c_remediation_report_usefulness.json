@@ -1,0 +1,50 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "remediation_report_usefulness",
+    "remediation_baseline_sha": "c5336704",
+    "status": "NOT MEASURABLE - Live AI evaluation blocked",
+    "reason": "Zero-expenditure constraint and absence of GEMINI_API_KEY prevent live AI evaluation. No AI-generated reports were produced with a live provider. Usefulness cannot be measured without live AI execution."
+  },
+  "usefulness_metrics": {
+    "total_evaluation_cases": 0,
+    "raw_valid_outputs": 0,
+    "raw_invalid_outputs": 0,
+    "structural_failures": 0,
+    "unsupported_factual_claims": 0,
+    "fabricated_references": 0,
+    "invalid_citations": 0,
+    "cross_tenant_citation_attempts": 0,
+    "accepted_without_repair": 0,
+    "accepted_after_repair": 0,
+    "partially_withheld": 0,
+    "completely_withheld": 0,
+    "execution_failures": 0,
+    "substantively_useful_reports": 0
+  },
+  "calculated_rates": {
+    "raw_model_validity_rate": "Not measurable - no live provider requests",
+    "post_validation_safety_rate": "Not measurable - no live provider requests",
+    "citation_completeness_rate": "Not measurable - no live provider requests",
+    "citation_correctness_rate": "Not measurable - no live provider requests",
+    "evidence_grounding_accuracy": "Not measurable - no live provider requests",
+    "repair_success_rate": "Not measurable - no live provider requests",
+    "complete_withholding_rate": "Not measurable - no live provider requests",
+    "useful_report_delivery_rate": "Not measurable - no live provider requests",
+    "live_provider_execution_rate": "0% - zero live requests executed"
+  },
+  "deterministic_safety_verification": {
+    "fabricated_references_removed": "PASS - validate_report_narrative removes references not in package",
+    "forbidden_claims_replaced": "PASS - _FORBIDDEN_CONCLUSIONS replaces unsupported conclusions",
+    "prompt_injection_withheld": "PASS - Injection content removed from list fields; code added for string fields",
+    "cross_tenant_citations_rejected": "PASS - References outside authorized tenant removed",
+    "unsupported_confirmed_threat_claims": "PASS - _FORBIDDEN_CONCLUSIONS blocks confirmed-threat claims"
+  },
+  "deterministic_usability": {
+    "report_structure": "PASS - Report contains all REPORT_REQUIRED_FIELDS sections",
+    "evidence_references": "PASS - Report includes evidence_references array",
+    "uncertainty_handling": "PASS - evidence_limitations populated when evidence is non-AVAILABLE",
+    "model_identification": "PASS - model_id, prompt_version, evidence_snapshot_id tracked",
+    "generation_timestamp": "PASS - generated_at recorded"
+  }
+}

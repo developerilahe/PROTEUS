@@ -1,0 +1,32 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "remediation_development_results",
+    "remediation_baseline_sha": "c5336704",
+    "status": "BLOCKED - Live evaluation not performed",
+    "reason": "Zero-expenditure constraint and absence of GEMINI_API_KEY prevent live AI evaluation. No development cases were executed with a live provider."
+  },
+  "evaluation": {
+    "live_provider_executed": false,
+    "live_requests": 0,
+    "expenditure_usd": 0,
+    "development_cases": 0,
+    "heldout_cases": 0,
+    "method": "Deterministic fixture-controlled validation only; no live AI inference"
+  },
+  "deterministic_test_coverage": {
+    "report_generation_through_gateway": "PASS",
+    "cross_tenant_citation_rejected": "PASS",
+    "prompt_injection_withheld": "PASS",
+    "prompt_injection_malicious_provider": "PASS",
+    "unsupported_claims_withheld": "PASS",
+    "validation_repair_then_revalidate": "PASS",
+    "report_view_mapping": "PASS",
+    "withholding_completely_unsupported": "PASS",
+    "migration_tables_exist": "PASS",
+    "nonexistent_id_returns_404_or_500": "PASS",
+    "no_evidence_returns_422": "PASS",
+    "cross_tenant_retrieval_rejected": "PASS",
+    "report_list_empty": "PASS"
+  }
+}

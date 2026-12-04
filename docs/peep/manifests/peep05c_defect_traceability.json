@@ -1,0 +1,72 @@
+# PEEP-05C Remediation Baseline
+
+**Baseline SHA:** `c5336704` (local HEAD == remote main)  
+**Baseline date:** 2026-12-04  
+**Original implementation SHA:** `67032e08`  
+**Failed audit SHA:** `c5336704`  
+**Working tree:** Clean (deleted files restored)
+
+---
+
+## Defect-to-Remediation Traceability Matrix
+
+| Defect ID | Severity | Description | Status | Remediation Phase | Remediation Action |
+|-----------|----------|-------------|--------|-------------------|-------------------|
+| P05C-01 | Critical | Report narrative not wired to endpoints; `/api/ai/report-summary` uses investigation logic (`run_analysis_via_gateway`) instead of report logic (`run_report_analysis_via_gateway`) | OPEN | B | Wire `/api/ai/report-summary` to call `run_report_analysis_via_gateway` with report prompt/validation/repair |
+| P05C-02 | High | Citation validation only checks reference existence, not fact-entailment (cited evidence ID doesn't prove cited fact supports the claim) | OPEN | B | Enhance `validate_report_narrative` to verify citation-to-fact relevance; add citation-to-fact entailment check |
+| P05C-03 | Critical | No database migration for `ai_reports` table | OPEN | C | Create migration 0019 with `ai_reports` table |
+| P05C-04 | Critical | No database migration for `ai_report_versions` table | OPEN | C | Create migration 0019 with `ai_report_versions` table |
+| P05C-05 | Critical | Editable drafts not functional (PATCH endpoint exists but table missing) | OPEN | C, D | Create migration; PATCH endpoint already implemented in app.py |
+| P05C-06 | Critical | PDF export not functional (table missing) | OPEN | C, D | Create migration; PDF endpoint already implemented in app.py |
+| P05C-07 | Critical | Report list not functional (table missing) | OPEN | C, D | Create migration; GET `/api/reports` endpoint already implemented |
+| P05C-08 | Critical | No POST `/api/reports` endpoint for report creation | OPEN | D | Implement POST `/api/reports` endpoint |
+| P05C-09 | Critical | 89 live AI claims reused from PEEP-05B-RESUME, not PEEP-05C | OPEN | F, G | Execute fresh phase-specific evaluation or clearly mark live evaluation as BLOCKED |
+| P05C-10 | High | 48/48 cases valid not verifiable; trace data shows all cases missing citations | OPEN | F, H | Fresh evaluation with per-case traceability |
+| P05C-11 | Critical | Raw failure categorization contradicted by trace data (0 fabricated refs; all 96 structural) | OPEN | F, H | Fresh evaluation with accurate failure classification |
+| P05C-13 | High | Prompt injection not verified with malicious provider replies (fixture-tested only) | OPEN | E | Add adversarial prompt injection tests with malicious provider replies |
+| P05C-14 | High | 3 of 6 regression tests error (missing `client` fixture) | OPEN | E | Fix test infrastructure - define `client` fixture in test file or conftest |
+| P05C-18 | Medium | Working tree dirty (3 committed files deleted) | RESOLVED | A | Restored deleted files: `add_report_endpoints2.py`, `add_report_endpoints_final.py`, `db/models_append.txt` |
+
+---
+
+## Original Mandatory Acceptance Criteria (from audit)
+
+| Criterion ID | Expected Behavior | Severity |
+|-------------|-------------------|----------|
+| P05C-01 | `run_report_analysis_via_gateway` called from endpoint | Critical |
+| P05C-02 | Every material factual assertion cites evidence (fact-entailment) | High |
+| P05C-03 | Migration creates `ai_reports` table | Critical |
+| P05C-04 | Migration creates `ai_report_versions` table | Critical |
+| P05C-05 | PATCH `/api/reports/{id}` functional | Critical |
+| P05C-06 | GET `/api/reports/{id}/pdf` functional | Critical |
+| P05C-07 | GET `/api/reports` functional | Critical |
+| P05C-08 | POST `/api/reports` endpoint exists | Critical |
+| P05C-09 | 89 live requests from PEEP-05C | Critical |
+| P05C-10 | 48/48 cases valid | High |
+| P05C-11 | 96 raw failures, 0 surviving | Critical |
+| P05C-12 | Cross-tenant isolation | Medium |
+| P05C-13 | Prompt injection resistance | High |
+| P05C-14 | All regression tests pass | High |
+| P05C-15 | No shared Neon access | Low |
+| P05C-16 | No production deployment | Low |
+| P05C-17 | Commit and push | Low |
+| P05C-18 | Working tree clean | Medium |
+
+---
+
+## Migration Sequence
+
+Latest migration: `0018_soc_delivery` (down_revision = `0017_organization_ai`)  
+Next migration: `0019_ai_report_persistence` (down_revision = `0018_soc_delivery`)
+
+---
+
+## Constraints
+
+- Zero financial expenditure
+- No paid AI providers
+- No fabricated/misrepresented metrics
+- No deletion or weakening of tests
+- No cross-tenant data exposure
+- Preserve all original audit artifacts
+- Preserve all previously accepted functionality

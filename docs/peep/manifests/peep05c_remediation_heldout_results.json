@@ -1,0 +1,17 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "remediation_heldout_results",
+    "remediation_baseline_sha": "c5336704",
+    "status": "BLOCKED - Live heldout evaluation not performed",
+    "reason": "Zero-expenditure constraint and absence of GEMINI_API_KEY prevent live AI evaluation. No heldout cases were executed with a live provider. Previous heldout data from PEEP-05B-RESUME was NOT reused as PEEP-05C results."
+  },
+  "evaluation": {
+    "live_provider_executed": false,
+    "live_requests": 0,
+    "expenditure_usd": 0,
+    "heldout_cases": 0,
+    "method": "Not executed - live evaluation blocked",
+    "peep05b_resume_data_reused": false
+  }
+}

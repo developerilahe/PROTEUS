@@ -1185,7 +1185,7 @@ class AiReport(Base):
         ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
     )
     investigation_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("investigations.id", ondelete="RESTRICT"), nullable=False
+        nullable=False
     )
     created_by_user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="RESTRICT"), nullable=False

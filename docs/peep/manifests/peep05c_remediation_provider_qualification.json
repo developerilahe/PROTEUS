@@ -1,0 +1,28 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "remediation_provider_qualification",
+    "remediation_baseline_sha": "c5336704",
+    "status": "VERIFIED - Configuration only; no live provider requests",
+    "configured_models": {
+      "gemini-4-hydrogen": {
+        "status": "Current, non-deprecated",
+        "free_tier_eligible": true,
+        "allow_list_entry": "core.ai_config.ORG_AI_APPROVED_MODELS",
+        "migration_constraint": "ck_org_ai_model in migration 0017",
+        "live_requests_in_remediation": 0
+      },
+      "gemini-3.1-flash-lite": {
+        "status": "Current, non-deprecated",
+        "free_tier_eligible": true,
+        "allow_list_entry": "core.ai_config.ORG_AI_APPROVED_MODELS",
+        "migration_constraint": "ck_org_ai_model in migration 0017",
+        "live_requests_in_remediation": 0
+      }
+    },
+    "provider_in_production_code_path": "ControlledProvider (deterministic fixture) - not Gemini",
+    "zero_expenditure_verified": true,
+    "api_keys_accessed": false,
+    "live_inference_performed": false
+  }
+}

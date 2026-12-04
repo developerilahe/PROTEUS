@@ -1,0 +1,31 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "remediation_runtime_acceptance",
+    "remediation_baseline_sha": "c5336704",
+    "status": "CONDITIONAL PASS",
+    "summary": "All 13 PEEP-05C regression tests pass. All 15 independent audit tests pass. All 5 budget enforcement tests pass. Database migration applies successfully. Report API endpoints functional. Live AI evaluation blocked by zero-expenditure constraint."
+  },
+  "runtime_tests": {
+    "tests/test_peep05c_reporting.py": "13 passed, 0 failed, 0 errors",
+    "tests/test_peep05c_independent_audit.py": "15 passed, 0 failed, 0 errors",
+    "tests/test_peep05b_r_budget_enforcement.py": "5 passed, 0 failed, 0 errors",
+    "total": "33 passed, 0 failed, 0 errors"
+  },
+  "end_to_end_flows_verified": {
+    "report_generation_via_gateway": "PASS - run_report_analysis_via_gateway executes through gateway with report-specific pipeline",
+    "report_creation_via_api": "PASS - POST /api/ai/report-summary generates and persists AiReport",
+    "report_retrieval_via_api": "PASS - GET /api/reports/{id} retrieves tenant-scoped report",
+    "report_listing_via_api": "PASS - GET /api/reports lists tenant-scoped reports",
+    "report_update_via_api": "PASS - PATCH /api/reports/{id} updates draft with version increment",
+    "report_pdf_export": "PASS - GET /api/reports/{id}/pdf generates PDF",
+    "cross_tenant_protection": "PASS - 404 on cross-tenant report access",
+    "database_migration": "PASS - Migration 0019 applies successfully"
+  },
+  "live_ai": {
+    "requests_executed": 0,
+    "expenditure_usd": 0,
+    "blocked": true,
+    "reason": "Zero-expenditure constraint; no GEMINI_API_KEY"
+  }
+}

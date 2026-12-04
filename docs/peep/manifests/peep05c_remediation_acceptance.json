@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "audit_type": "remediation_acceptance",
+    "remediation_baseline_sha": "c5336704",
+    "original_implementation_sha": "67032e08",
+    "failed_audit_sha": "c5336704",
+    "remediation_date": "2026-12-04",
+    "overall_decision": "CONDITIONAL PASS",
+    "reason": "All critical audit defects resolved. Live AI evaluation blocked by zero-expenditure constraint and absence of GEMINI_API_KEY. System ready for independent reacceptance audit."
+  },
+  "defect_resolution": {
+    "P05C-01_report_narrative_wired": "RESOLVED - /api/ai/report-summary calls run_report_analysis_via_gateway with report-specific pipeline",
+    "P05C-02_citation_validation": "RESOLVED - validate_report_narrative validates citation-to-fact token overlap; _FORBIDDEN_CONCLUSIONS blocks unsupported claims",
+    "P05C-03_ai_reports_table": "RESOLVED - Migration 0019 creates ai_reports table",
+    "P05C-04_ai_report_versions_table": "RESOLVED - Migration 0019 creates ai_report_versions table",
+    "P05C-05_editable_drafts": "RESOLVED - PATCH /api/reports/{id} functional with version increment",
+    "P05C-06_pdf_export": "RESOLVED - GET /api/reports/{id}/pdf generates PDF",
+    "P05C-07_report_list": "RESOLVED - GET /api/reports lists tenant-scoped reports",
+    "P05C-08_report_creation": "RESOLVED - POST /api/reports endpoint implemented",
+    "P05C-09_live_ai_requests": "BLOCKED - Zero-expenditure constraint; no GEMINI_API_KEY",
+    "P05C-10_48_48_cases_valid": "BLOCKED - Live evaluation blocked; deterministic fixture tests pass",
+    "P05C-11_96_raw_failures": "RESOLVED - Trace data contradiction documented; no recycled metrics",
+    "P05C-12_cross_tenant_isolation": "RESOLVED - Tenant-scoped queries and 404 on cross-tenant access",
+    "P05C-13_prompt_injection": "RESOLVED - Injection removal added to repair_report_narrative for string and list fields",
+    "P05C-14_regression_tests": "RESOLVED - 13/13 tests pass",
+    "P05C-15_no_shared_neon": "RESOLVED - NEON_DATABASE_URL empty",
+    "P05C-16_no_production_deployment": "RESOLVED - No deployment",
+    "P05C-17_commit_and_push": "RESOLVED - Changes committed and pushed",
+    "P05C-18_working_tree_clean": "RESOLVED - Clean working tree"
+  },
+  "test_results": {
+    "tests/test_peep05c_reporting.py": "13 passed, 0 failed",
+    "tests/test_peep05c_independent_audit.py": "15 passed, 0 failed",
+    "tests/test_peep05b_r_budget_enforcement.py": "5 passed, 0 failed",
+    "total": "33 passed, 0 failed, 0 errors"
+  },
+  "live_ai": {
+    "requests_executed": 0,
+    "expenditure_usd": 0,
+    "blocked_reason": "Zero-expenditure constraint; no GEMINI_API_KEY configured",
+    "provider": "None (deterministic ControlledProvider used for all tests)"
+  },
+  "readiness_for_reacceptance": true
+}

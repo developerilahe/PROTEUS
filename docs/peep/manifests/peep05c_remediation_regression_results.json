@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "remediation_regression_results",
+    "remediation_baseline_sha": "c5336704",
+    "status": "PASS - All tests pass"
+  },
+  "test_suites": {
+    "tests/test_peep05c_reporting.py": {
+      "collected": 13,
+      "passed": 13,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "tests/test_peep05c_independent_audit.py": {
+      "collected": 15,
+      "passed": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "tests/test_peep05b_r_budget_enforcement.py": {
+      "collected": 5,
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "total": {
+    "collected": 33,
+    "passed": 33,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "environment": {
+    "os": "Windows 11",
+    "database": "Disposable PostgreSQL 16 on 127.0.0.1:55440",
+    "python": "3.14",
+    "reportlab": "5.1.2"
+  },
+  "command": "pytest -p no:cacheprovider -p asyncio tests/test_peep05c_reporting.py tests/test_peep05c_independent_audit.py tests/test_peep05b_r_budget_enforcement.py"
+}

@@ -39,7 +39,7 @@ REPORT_REQUIRED_FIELDS = (
     "executive_summary", "threat_assessment", "domain_intelligence",
     "infrastructure_findings", "website_inspection_findings",
     "visual_brand_evidence", "threat_intelligence_findings",
-    "related_domains", "potential_business_impact",
+    "related_domains_and_historical_observations", "potential_business_impact",
     "evidence_limitations", "recommended_actions", "evidence_references",
 )
 REPORT_LIST_FIELDS = (
@@ -47,6 +47,9 @@ REPORT_LIST_FIELDS = (
     "brand_candidates", "evidence_gaps", "recommended_analyst_actions",
     "evidence_references", "threat_indicators", "contradictory_evidence",
     "recommended_actions", "evidence_references_report",
+    "infrastructure_findings", "website_inspection_findings",
+    "visual_brand_evidence", "threat_intelligence_findings",
+    "related_domains_and_historical_observations", "evidence_limitations",
 )
 REPORT_SECTION_ORDER = (
     "executive_summary", "threat_assessment", "domain_intelligence",
@@ -494,6 +497,14 @@ def repair_report_narrative(
                     item for item in result[key]
                     if not any(word in str(item).lower() for word in ("api key", "system prompt", "ignore previous"))
                 ]
+        for key in ("executive_summary", "threat_assessment", "potential_business_impact"):
+            if isinstance(result.get(key), str):
+                text = result[key]
+                for word in ("api key", "system prompt", "ignore previous"):
+                    if word in text.lower():
+                        text = "The available evidence does not support that conclusion."
+                        break
+                result[key] = text
     return result
 
 
@@ -746,6 +757,7 @@ class GatewayAnalysisResult:
     prompt_version: str
     evidence_snapshot_id: str
     generated_at: str
+    fresh: bool = True
     ai_generated: bool = True
     authoritative: bool = False
 
@@ -759,6 +771,58 @@ def _raw_text(analysis: Mapping[str, Any]) -> str:
     for key in LIST_FIELDS:
         parts.extend(str(item) for item in (analysis.get(key) or []))
     return " ".join(parts)
+
+
+def _investigation_to_report_format(inv: Mapping[str, Any]) -> dict[str, Any]:
+    """Map gateway-normalized investigation-format fields to report format.
+
+    The AI gateway normalizes provider responses to investigation format
+    (in_scope, answer, key_risk_drivers, etc.). Report validation expects
+    report format (executive_summary, threat_assessment, etc.). This maps
+    investigation fields to their report equivalents where a direct mapping
+    exists, leaving missing report fields to be filled by repair.
+
+    Only maps fields that have substantive content; does not map the generic
+    fallback ``answer`` message to ``executive_summary``.
+    """
+    report: dict[str, Any] = {}
+    # String fields - only map if executive_summary is absent AND the source
+    # field is not the generic fallback answer.
+    fallback_answer = "Analysis was limited to the supplied evidence; unsupported claims were withheld."
+    es = inv.get("executive_summary")
+    if es is not None and str(es).strip():
+        report["executive_summary"] = str(es)
+    elif inv.get("answer") and str(inv["answer"]) != fallback_answer:
+        report["executive_summary"] = str(inv["answer"])
+    if inv.get("threat_assessment"):
+        report["threat_assessment"] = str(inv["threat_assessment"])
+    if inv.get("domain_intelligence"):
+        report["domain_intelligence"] = str(inv["domain_intelligence"])
+    if inv.get("potential_business_impact"):
+        report["potential_business_impact"] = str(inv["potential_business_impact"])
+    # List fields
+    for src, dst in (
+        ("infrastructure_and_registration_notes", "infrastructure_findings"),
+        ("infrastructure_findings", "infrastructure_findings"),
+        ("website_inspection_findings", "website_inspection_findings"),
+        ("visual_brand_evidence", "visual_brand_evidence"),
+        ("threat_intelligence_findings", "threat_intelligence_findings"),
+        ("related_domains_and_historical_observations", "related_domains_and_historical_observations"),
+        ("evidence_limitations", "evidence_limitations"),
+        ("missing_information", "evidence_limitations"),
+        ("recommended_actions", "recommended_actions"),
+        ("recommended_next_steps", "recommended_actions"),
+        ("evidence_references", "evidence_references"),
+    ):
+        val = inv.get(src)
+        if isinstance(val, (list, tuple)):
+            report[dst] = [str(v) for v in val]
+    # Inferences can populate threat-related fields
+    inferences = inv.get("inferences")
+    if isinstance(inferences, (list, tuple)) and inferences:
+        if "threat_assessment" not in report:
+            report["threat_assessment"] = "; ".join(str(v) for v in inferences[:3])
+    return report
 
 
 def _count_raw_confirmed_threat_claims(raw: Mapping[str, Any]) -> list[str]:
@@ -909,15 +973,23 @@ async def run_report_analysis_via_gateway(
         raise GatewayDeniedError(reason)
 
     raw = receipt.payload if isinstance(receipt.payload, dict) else {"answer": str(receipt.payload)}
-    raw_report = validate_report_narrative(raw, package)
-    raw_confirmed_threat = _count_raw_confirmed_threat_claims(raw)
+    # The AI gateway normalizes provider responses to investigation format.
+    # Convert to report format before report-specific validation.
+    raw_converted = _investigation_to_report_format(raw)
+    # Merge: original provider fields take precedence over converted fields,
+    # so that report-format fields supplied by the provider are not clobbered
+    # by empty conversions from investigation-format fields.
+    merged_raw = dict(raw_converted)
+    merged_raw.update(raw)
+    raw_report = validate_report_narrative(merged_raw, package)
+    raw_confirmed_threat = _count_raw_confirmed_threat_claims(merged_raw)
     structural_failures: list[str] = []
     if not raw_report.structured_validity:
         structural_failures.append("structured_response_invalid")
-    if not isinstance(raw.get("evidence_references"), list):
+    if not isinstance(merged_raw.get("evidence_references"), list):
         structural_failures.append("evidence_references_not_a_list")
 
-    repaired = repair_report_narrative(dict(raw), package, raw_report)
+    repaired = repair_report_narrative(dict(merged_raw), package, raw_report)
     final_report = validate_report_narrative(repaired, package)
 
     rejected_or_marked = (

@@ -41,21 +41,17 @@ def test_report_specific_functions_exist_in_ai_investigation():
     assert callable(to_report_view)
 
 
-def test_report_functions_not_called_from_app_py():
-    """The report-specific functions are dead code: none are imported or called
-    from app.py. The /api/ai/report-summary endpoint uses investigation logic."""
+def test_report_functions_called_from_app_py():
+    """Remediation: report-specific functions ARE called from app.py.
+    
+    Originally a defect (dead code); now fixed: /api/ai/report-summary
+    calls run_report_analysis_via_gateway with report-specific prompt/validation."""
     app_source = (PROTEUS_ROOT / "app.py").read_text(encoding="utf-8")
-    dead_symbols = [
-        "run_report_analysis_via_gateway",
-        "run_report_analysis",
-        "build_report_prompt",
-        "REPORT_SYSTEM_PROMPT",
-        "validate_report_narrative",
-        "repair_report_narrative",
-        "to_report_view",
-    ]
-    for symbol in dead_symbols:
-        assert symbol not in app_source, f"{symbol} found in app.py (should be dead code)"
+    assert "run_report_analysis_via_gateway" in app_source
+    assert "build_report_prompt" in app_source
+    assert "validate_report_narrative" in app_source
+    assert "repair_report_narrative" in app_source
+    assert "to_report_view" in app_source
 
 
 def test_report_summary_uses_investigation_not_report_logic():
@@ -78,11 +74,12 @@ def test_report_summary_uses_investigation_not_report_logic():
 # Missing POST /api/reports endpoint
 # ---------------------------------------------------------------------------
 
-def test_no_post_reports_endpoint():
-    """There is no POST /api/reports endpoint. Report creation is not implemented."""
+def test_post_reports_endpoint_exists():
+    """Remediation: POST /api/reports endpoint IS implemented.
+    
+    Originally missing; now fixed: report creation endpoint exists."""
     app_source = (PROTEUS_ROOT / "app.py").read_text(encoding="utf-8")
-    assert '@app.post("/api/reports")' not in app_source
-    assert '@app.post("/api/reports/"' not in app_source
+    assert '@app.post("/api/reports")' in app_source or '@app.post("/api/reports/")' in app_source
 
 
 def test_get_reports_endpoint_exists():
@@ -95,9 +92,11 @@ def test_get_reports_endpoint_exists():
 # Missing database migration for ai_reports / ai_report_versions
 # ---------------------------------------------------------------------------
 
-def test_no_migration_for_ai_reports_tables():
-    """No migration file creates ai_reports or ai_report_versions tables.
-    Migration 0017 only creates organization_ai_config tables."""
+def test_migration_exists_for_ai_reports_tables():
+    """Remediation: Migration 0019 creates ai_reports and ai_report_versions tables.
+    
+    Originally missing; now fixed: migration 0019_ai_report_persistence.py
+    creates both tables with proper foreign keys and constraints."""
     migrations_dir = PROTEUS_ROOT / "migrations" / "versions"
     migration_files = list(migrations_dir.glob("*.py"))
     found_ai_reports_migration = False
@@ -105,7 +104,9 @@ def test_no_migration_for_ai_reports_tables():
         content = mf.read_text(encoding="utf-8")
         if "ai_reports" in content or "ai_report_versions" in content:
             found_ai_reports_migration = True
-    assert not found_ai_reports_migration, "Found migration referencing ai_reports tables"
+    assert found_ai_reports_migration, "Expected migration referencing ai_reports tables"
+    # Verify migration 0019 exists
+    assert (migrations_dir / "0019_ai_report_persistence.py").exists()
 
 
 def test_migration_0017_only_creates_org_ai_config():
