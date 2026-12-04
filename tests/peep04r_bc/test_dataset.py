@@ -1,9 +1,11 @@
 import json
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("pyarrow")
 import pyarrow as pa
 import pyarrow.parquet as pq
-import pytest
 
 from experiments.peep04r_bc.dataset import inventory, iter_trainval
 

@@ -1,5 +1,9 @@
 import hashlib
 
+import pytest
+
+pytest.importorskip("sklearn")
+
 from experiments.peep04r_bc.partitioning import (
     PARTITIONS, assign_partitions, build_groups, manifest,
 )

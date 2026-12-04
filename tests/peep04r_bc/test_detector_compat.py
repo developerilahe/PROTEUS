@@ -1,6 +1,10 @@
 import hashlib
 import json
 
+import pytest
+
+pytest.importorskip("numpy")
+pytest.importorskip("sklearn")
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler

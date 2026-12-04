@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("numpy")
+
 from experiments.peep04r_bc.metrics import ABSTAIN, BENIGN, PHISH, alert_burden, confusion, decisions
 
 

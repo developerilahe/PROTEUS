@@ -136,9 +136,13 @@ financial expenditure, no production scoring or monitoring change. Reproduction
 commands and executable loaders/training/evaluation scripts are in
 `docs/peep/PEEP_04R_BC_REPRODUCTION.md` and `experiments/peep04r_bc/`.
 
-Regression tests: 17 new PEEP-04R-B/C tests; full suite/CI results are recorded at
-delivery. Final SHA and exact-SHA Backend/Frontend/Evaluation CI are recorded in
-the delivery message and progress register.
+Regression tests: 17 new PEEP-04R-B/C tests pass in the research environment.
+Four modules requiring research-only `numpy`/`pyarrow`/`scikit-learn` skip
+cleanly in the backend CI environment, which installs production dependencies
+only; the guard, leakage and visual-unavailability modules run there. Full
+suite/CI results are recorded at delivery. Final SHA and exact-SHA
+Backend/Frontend/Evaluation CI are recorded in the delivery message and progress
+register.
 
 Confirmations:
 
