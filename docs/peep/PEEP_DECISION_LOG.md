@@ -156,3 +156,16 @@ inherits trace exclusions without independently rechecking final identities.
 - No shared Neon access; no sealed datasets; no production scoring change; no deployment; financial expenditure $0.
 - Fix: case-refusal unreachable field code in core/ai_analyst.py so case refusals include answer/case_operation/case_id; buildAiCitations field aligned to observation_id DTO.
 - Stop after PEEP-05A; return the live AI evaluation proposal for owner authorization.
+
+## PEEP-05A-R decisions
+
+- Connect the actual investigation endpoint (`/api/ai/operations`, `investigation_summary`) to the evidence-grounded workflow through the existing AI gateway (`AIGateway`); no parallel AI endpoints or duplicate provider clients.
+- Reuse organization BYOK resolver, authorization, quota enforcement (`UsageLedger.admit` + gateway quota) and usage ledger; AI stays disabled for organizations without authorized configuration.
+- Raw provider response captured separately from evidence-grounded validation; unsupported references and forbidden claims removed/rewritten deterministically; raw failures measured, final response re-validated; unrestricted raw responses never persisted as findings.
+- Replace `{"status": "UNAVAILABLE"}` org-AI usage settings stub with `read_organization_usage()` backed by the usage ledger (daily/monthly counts, limits, remaining, success/failed, operation breakdown, measured vs estimated tokens, reset timestamps).
+- Controlled provider adapter at the transport boundary for engineering acceptance and evaluation; never a live AI call; no external inference.
+- 9 integration tests pass (gateway auth/quota, raw-vs-validated separation, cross-tenant citation rejection, injection withholding, stale-analysis detection, structured-failure detection); 1 DB-backed test skipped due to asyncpg/Windows connectivity blocker (CI-verifiable).
+- No shared Neon access; no sealed datasets; no production scoring change; no deployment; financial expenditure $0; live AI requests 0.
+- Live evaluation proposal identifies Google Gemini / gemini-4-hydrogen (configured allow-list) with two bounded stages (Stage A development 30 cases; Stage B held-out 18 cases, frozen, no post-hoc optimization).
+- Exact-SHA CI unverified locally (asyncpg/Windows connectivity blocker); confirm Backend/Frontend/Evaluation CI on GitHub Actions on the exact final SHA.
+- Stop after PEEP-05A-R; return the live AI evaluation proposal for owner authorization. Do not start PEEP-05B.

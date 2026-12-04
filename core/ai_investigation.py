@@ -14,7 +14,9 @@ import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
+
+from core.ai_provider import AIGateway, GatewayRequest, ProviderReply, ProviderUsage
 
 PROMPT_VERSION = "peep05a-investigation-v1"
 SCHEMA_VERSION = "peep05a-structured-v1"
@@ -359,3 +361,187 @@ def to_investigation_view(result: AnalysisResult) -> dict[str, Any]:
         "evidence_snapshot_id": result.evidence_snapshot_id,
         "generated_at": result.generated_at, "fresh": result.fresh,
     }
+
+
+# ---------------------------------------------------------------------------
+# AI gateway integration and raw-versus-validated response integrity
+# ---------------------------------------------------------------------------
+
+class GatewayDeniedError(RuntimeError):
+    """The AI gateway denied the request before the provider was reached."""
+
+
+class ControlledProvider:
+    """Deterministic provider adapter at the transport boundary.
+
+    Used for engineering acceptance and controlled evaluation: it returns a
+    fixed, well-formed JSON reply and never makes a live AI request. Production
+    callers may substitute the real Gemini transport through ``AIGateway``; this
+    checkpoint deliberately does not activate external inference.
+    """
+
+    def __init__(self, reply_text: str = '{"answer":"placeholder"}'):
+        self.reply_text = reply_text
+        self.calls: list[tuple[str, str, dict[str, Any]]] = []
+
+    async def __call__(self, system: str, message: str, **kwargs: Any) -> ProviderReply:
+        self.calls.append((system, message, dict(kwargs)))
+        return ProviderReply(self.reply_text)
+
+
+@dataclass(frozen=True)
+class RawValidatedMetrics:
+    """Independent raw-versus-validated integrity measurements.
+
+    A hallucination removed by validation remains a raw model failure; only the
+    final analyst-facing response is repaired. Raw and final are reported
+    separately so effectiveness is never overstated.
+    """
+    raw_provider_calls: int
+    raw_fabricated_references: list[str]
+    raw_unsupported_references: list[str]
+    raw_forbidden_claims: list[str]
+    raw_unsupported_confirmed_threat_claims: list[str]
+    structural_failures: list[str]
+    rejected_or_marked_claims: list[str]
+    surviving_unsupported_references: list[str]
+    surviving_forbidden_claims: list[str]
+
+    @property
+    def raw_failure_count(self) -> int:
+        return (
+            len(self.raw_fabricated_references)
+            + len(self.raw_unsupported_references)
+            + len(self.raw_forbidden_claims)
+            + len(self.structural_failures)
+        )
+
+
+@dataclass
+class GatewayAnalysisResult:
+    """Outcome of running the evidence-grounded workflow through AIGateway.
+
+    Keeps the raw provider response, the validation findings and the final
+    analyst-facing response strictly separated.
+    """
+    analysis: dict[str, Any]
+    validation: ValidationReport
+    raw_response: dict[str, Any]
+    raw_report: ValidationReport
+    metrics: RawValidatedMetrics
+    receipt: Any
+    model_id: str
+    prompt_version: str
+    evidence_snapshot_id: str
+    generated_at: str
+    ai_generated: bool = True
+    authoritative: bool = False
+
+
+def _raw_text(analysis: Mapping[str, Any]) -> str:
+    parts = [
+        str(analysis.get("executive_summary") or ""),
+        str(analysis.get("possible_threat_scenario") or ""),
+        str(analysis.get("potential_business_impact") or ""),
+    ]
+    for key in LIST_FIELDS:
+        parts.extend(str(item) for item in (analysis.get(key) or []))
+    return " ".join(parts)
+
+
+def _count_raw_confirmed_threat_claims(raw: Mapping[str, Any]) -> list[str]:
+    found: list[str] = []
+    text = _raw_text(raw)
+    for pattern in _FORBIDDEN_CONCLUSIONS:
+        if pattern.search(text):
+            found.append(pattern.pattern[:48])
+    return found
+
+
+async def run_analysis_via_gateway(
+    *,
+    package: EvidencePackage,
+    gateway: AIGateway,
+    actor_id: Any,
+    org_ai_db: Any,
+    question: str | None = None,
+) -> GatewayAnalysisResult:
+    """Execute the evidence-grounded investigation through the existing AI gateway.
+
+    Execution path:
+      1. Build the investigation prompt from the tenant-authorized package.
+      2. Authorize via the gateway's organization resolver (AI stays disabled for
+         organizations without an authorized configuration).
+      3. Enforce quota through the gateway before any provider transport call.
+      4. Invoke the configured (controlled) provider transport.
+      5. Separate the raw provider response from evidence-grounded validation.
+      6. Repair unsupported references and forbidden claims deterministically.
+      7. Re-validate the final response; report raw and final separately.
+
+    Unrestricted raw responses are never persisted or logged as findings.
+    """
+    system, user = build_prompt(package, question)
+    gw_request = GatewayRequest(
+        operation="investigation_summary",
+        system=system,
+        prompt=user,
+        tenant_id=package.tenant_id,
+        actor_id=actor_id,
+        org_ai_db=org_ai_db,
+        validation_context={
+            "tenant_id": str(package.tenant_id),
+            "investigation_id": str(package.investigation_id),
+        },
+    )
+    receipt = await gateway.execute(gw_request)
+    if receipt.outcome == "denied":
+        reason = receipt.redacted_errors[0] if receipt.redacted_errors else "organization_ai_denied"
+        raise GatewayDeniedError(reason)
+    if receipt.outcome == "rejected":
+        reason = receipt.redacted_errors[0] if receipt.redacted_errors else "request_rejected"
+        raise GatewayDeniedError(reason)
+
+    raw = receipt.payload if isinstance(receipt.payload, dict) else {"answer": str(receipt.payload)}
+    raw_report = validate_analysis(raw, package)
+    raw_confirmed_threat = _count_raw_confirmed_threat_claims(raw)
+    structural_failures: list[str] = []
+    if not raw_report.structured_validity:
+        structural_failures.append("structured_response_invalid")
+    if not isinstance(raw.get("evidence_references"), list):
+        structural_failures.append("evidence_references_not_a_list")
+
+    repaired = repair_analysis(dict(raw), package, raw_report)
+    final_report = validate_analysis(repaired, package)
+
+    rejected_or_marked = (
+        list(raw_report.fabricated_references)
+        + list(raw_report.unsupported_references)
+        + list(raw_report.forbidden_claims)
+    )
+    if raw_report.injection_violations:
+        rejected_or_marked.append("injection_content_withheld")
+
+    metrics = RawValidatedMetrics(
+        raw_provider_calls=receipt.provider_calls,
+        raw_fabricated_references=list(raw_report.fabricated_references),
+        raw_unsupported_references=list(raw_report.unsupported_references),
+        raw_forbidden_claims=list(raw_report.forbidden_claims),
+        raw_unsupported_confirmed_threat_claims=list(raw_confirmed_threat),
+        structural_failures=structural_failures,
+        rejected_or_marked_claims=rejected_or_marked,
+        surviving_unsupported_references=list(final_report.unsupported_references),
+        surviving_forbidden_claims=list(final_report.forbidden_claims),
+    )
+
+    return GatewayAnalysisResult(
+        analysis=repaired,
+        validation=final_report,
+        raw_response=raw,
+        raw_report=raw_report,
+        metrics=metrics,
+        receipt=receipt,
+        model_id=(receipt.usage.model_id or "controlled-provider"),
+        prompt_version=PROMPT_VERSION,
+        evidence_snapshot_id=package.snapshot_id,
+        generated_at=datetime.now(timezone.utc).isoformat(),
+    )

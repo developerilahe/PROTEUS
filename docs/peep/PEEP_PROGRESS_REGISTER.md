@@ -159,16 +159,29 @@ its historical evidence remains preserved. G3-B/G3-C/G4 remain unpassed.
 
 ## PEEP-05A — evidence-grounded AI investigation (engineering complete; real AI effectiveness unmeasured)
 
-Implemented and fixture-verified on baseline `dcf6e8082a` / final SHA `ba6dae4b`:
+Implemented and fixture-verified on baseline `dcf6e8082a` / final SHA `381ec6c9`:
 - `core/ai_investigation.py`: tenant-authorized evidence package, prompt contract, deterministic validation and repair, freshness checks, frontend view mapping.
 - `experiments/peep05a/benchmark.py`: 48 cases (30 development / 18 heldout / 14 categories); 48/48 pass, 0 failures.
-- `experiments/peep05a/product_check.py`: disposable PostgreSQL product verification PASS (2 evidence, 0 foreign-tenant disclosure).
 - `tests/test_peep05a_ai_investigation.py`: 10 tests pass; `frontend/tests/peep05a-evidence.test.mjs`: 3 tests pass.
 - Manifests: peep05a_existing_ai_audit.json, peep05a_evaluation_protocol.json, peep05a_engineering_results.json, peep05a_live_evaluation_proposal.json.
 - Reports: PEEP_04_DEFERRED_RESEARCH_CLOSURE.md, PEEP_05A_AI_INVESTIGATION_REPORT.md.
 - Real AI effectiveness NOT measured; live evaluation awaits owner authorization. live_ai_requests=0; financial expenditure $0; no shared Neon; no sealed datasets; no production scoring change; no deployment.
 
-See `reports/PEEP_05A_AI_INVESTIGATION_REPORT.md`. Stop after PEEP-05A; return the live AI evaluation proposal for owner authorization.
+## PEEP-05A-R — AI gateway integration and live evaluation readiness (engineering complete; fixture-controlled)
+
+Implemented and fixture-verified on baseline `381ec6c9`:
+- `core/ai_investigation.py`: `run_analysis_via_gateway()` (org authorization, quota, controlled provider, raw-vs-validated separation, repair, re-validation), `ControlledProvider`, `GatewayDeniedError`, `RawValidatedMetrics`, `GatewayAnalysisResult`.
+- `app.py`: `/api/ai/operations` investigation_summary routes through `_ai_investigation_summary` → `run_analysis_via_gateway` → gateway → controlled provider → validation → persistence → frontend result; AI disabled for organizations without authorized config.
+- `persistence/ai_usage.py`: `read_organization_usage()` replaces the `{"status": "UNAVAILABLE"}` settings stub with real ledger data (daily/monthly counts, limits, remaining, success/failed, operation breakdown, measured vs estimated tokens, reset timestamps).
+- `core/org_ai/routes.py`: settings readback now returns real usage.
+- `tests/test_peep05a_r_integration.py`: 9 passed, 1 skipped (DB usage readback blocked by asyncpg/Windows connectivity; CI-verifiable).
+- Reports: PEEP_05A_R_INTEGRATION_REPORT.md.
+- Manifests: peep05a_r_product_acceptance.json, peep05a_r_validation_results.json, updated peep05a_live_evaluation_proposal.json.
+- Raw/validated separation verified: seeded raw failures (fabricated ref, confirmed-threat claim, injection) detected and removed; 0 unsupported claims survive validation; 0 cross-tenant disclosures.
+- Real AI effectiveness NOT measured; live AI requests 0; live evaluation awaits owner authorization via peep05a_live_evaluation_proposal.json.
+- Local DB-backed backend tests and real-browser E2E blocked by asyncpg/Windows connectivity to disposable PostgreSQL container; exact-SHA CI unverified locally (report as blocker; confirm on GitHub Actions).
+
+See `reports/PEEP_05A_R_INTEGRATION_REPORT.md`. Stop after PEEP-05A-R; return the live AI evaluation proposal for owner authorization.
 
 ## PEEP-03 — current authoritative status: IN PROGRESS
 
@@ -262,7 +275,10 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-02 | Not started | Blocked on PEEP-01 benchmark |
 | PEEP-03 | Not started | Blocked on PEEP-01 benchmark |
 | PEEP-04 | ENGINEERING DELIVERED; EMPIRICAL ACCEPTANCE NOT MET; FURTHER RESEARCH DEFERRED | reports/PEEP_04_DEFERRED_RESEARCH_CLOSURE.md; no acceptance-ready model; stop before PEEP-05 without owner approval |
-| PEEP-05 | ENGINEERING STARTED (PEEP-05A); real AI evaluation awaiting owner authorization | reports/PEEP_05A_AI_INVESTIGATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
+| PEEP-05A | ENGINEERING COMPLETE (fixture-controlled); real AI evaluation awaiting owner authorization | reports/PEEP_05A_AI_INVESTIGATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
+| PEEP-05A-R | ENGINEERING COMPLETE (fixture-controlled); gateway integration, raw-validated separation, usage readback done; live evaluation awaiting owner authorization | reports/PEEP_05A_R_INTEGRATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
+| PEEP-05B | Not started | Blocked on owner authorization for live AI evaluation |
+| PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 

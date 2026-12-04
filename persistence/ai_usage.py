@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import AsyncIterator
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import and_, func, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -347,3 +347,111 @@ class UsageLedger:
             event.failure_category = category
             event.completed_at = event.finalized_at = event.updated_at = now
             event.duration_ms = max(0, int((now - event.started_at).total_seconds() * 1000))
+
+
+async def read_organization_usage(
+    manager: DatabaseManager, organization_id: uuid.UUID, user_id: uuid.UUID,
+) -> dict[str, Any]:
+    """Read tenant-isolated AI usage summary for an organization.
+
+    Returns measured values where the provider reported them and clearly marks
+    estimates or unavailable values. Does not expose credential material.
+    """
+    async with manager.session() as db:
+        await set_user_context(db, user_id)
+        await set_organization_context(db, organization_id)
+        now = (await db.execute(select(func.clock_timestamp()))).scalar_one()
+        quota = await db.get(OrganizationAiQuota, organization_id)
+
+        daily_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        monthly_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        daily_reset = daily_start + timedelta(days=1)
+        if monthly_start.month == 12:
+            monthly_reset = monthly_start.replace(year=monthly_start.year + 1, month=1)
+        else:
+            monthly_reset = monthly_start.replace(month=monthly_start.month + 1)
+
+        events = (
+            await db.execute(
+                select(AiUsageEvent).where(
+                    AiUsageEvent.organization_id == organization_id,
+                )
+            )
+        ).scalars().all()
+
+        attempts = (
+            await db.execute(
+                select(AiProviderAttempt).join(
+                    AiUsageEvent,
+                    and_(
+                        AiProviderAttempt.usage_event_id == AiUsageEvent.id,
+                        AiUsageEvent.organization_id == organization_id,
+                    ),
+                )
+            )
+        ).scalars().all()
+
+        def _in_period(started_at: Any, period_start: Any) -> bool:
+            if started_at is None:
+                return False
+            return started_at >= period_start
+
+        daily_events = [e for e in events if _in_period(e.started_at, daily_start)]
+        monthly_events = [e for e in events if _in_period(e.started_at, monthly_start)]
+
+        daily_requests = len(daily_events)
+        monthly_requests = len(monthly_events)
+        daily_success = sum(1 for e in daily_events if e.outcome == "succeeded")
+        daily_failed = sum(1 for e in daily_events if e.outcome in {"failed", "refused_input", "not_configured", "quota_denied"})
+        monthly_success = sum(1 for e in monthly_events if e.outcome == "succeeded")
+        monthly_failed = sum(1 for e in monthly_events if e.outcome in {"failed", "refused_input", "not_configured", "quota_denied"})
+
+        by_operation: dict[str, int] = {}
+        for e in monthly_events:
+            by_operation[e.operation] = by_operation.get(e.operation, 0) + 1
+
+        measured_tokens = 0
+        estimated_tokens = 0
+        measured_cost_micros = 0
+        for a in attempts:
+            if a.token_source == "provider" and a.total_tokens is not None:
+                measured_tokens += a.total_tokens
+            else:
+                estimated_tokens += a.total_tokens or 0
+            if a.estimated_cost_micros is not None:
+                measured_cost_micros += a.estimated_cost_micros
+
+        daily_limit = quota.daily_requests if quota is not None else None
+        monthly_limit = quota.monthly_requests if quota is not None else None
+        daily_remaining = (daily_limit - daily_requests) if daily_limit is not None else None
+        monthly_remaining = (monthly_limit - monthly_requests) if monthly_limit is not None else None
+
+        return {
+            "organization_id": str(organization_id),
+            "observed_at": now.isoformat(),
+            "quota": {
+                "plan_code": quota.plan_code if quota is not None else None,
+                "daily_requests": {"limit": daily_limit, "used": daily_requests, "remaining": daily_remaining},
+                "monthly_requests": {"limit": monthly_limit, "used": monthly_requests, "remaining": monthly_remaining},
+                "user_daily_requests": {"limit": quota.user_daily_requests if quota is not None else None},
+                "monthly_tokens": {"limit": quota.monthly_tokens if quota is not None else None, "used": measured_tokens},
+                "monthly_cost_micros": {"limit": quota.monthly_cost_micros if quota is not None else None, "used": measured_cost_micros},
+            },
+            "usage": {
+                "daily": {
+                    "requests": daily_requests, "success": daily_success, "failed": daily_failed,
+                    "reset_at": daily_reset.isoformat(),
+                },
+                "monthly": {
+                    "requests": monthly_requests, "success": monthly_success, "failed": monthly_failed,
+                    "reset_at": monthly_reset.isoformat(),
+                },
+                "by_operation": by_operation,
+            },
+            "tokens": {
+                "measured": measured_tokens,
+                "estimated": estimated_tokens,
+                "measured_cost_micros": measured_cost_micros,
+            },
+            "source": "usage_ledger",
+        }

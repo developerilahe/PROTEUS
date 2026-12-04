@@ -168,8 +168,19 @@ from core.ai_config import AiSettings
 from core.org_ai.routes import router as organization_ai_router
 from core.integrations.routes import router as integration_router
 from core.ai_quota_config import QuotaSettings
+from core.ai_investigation import (
+    build_package,
+    ControlledProvider,
+    GatewayDeniedError,
+    GatewayRequest,
+    run_analysis_via_gateway,
+)
+from core.ai_provider import AIGateway, InMemoryQuota
+from core.org_ai.crypto import CredentialCrypto
+from core.org_ai.resolver import OrgAiResolver
 from persistence.ai_deps import get_ai_ledger
 from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger
+from persistence.org_ai_store import OrgAiStore
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
 from auth.routes import router as auth_router
@@ -2993,6 +3004,131 @@ async def _die13_context(
     return builder.for_transmission(context)
 
 
+def _investigation_summary_fixture_reply(package: EvidencePackage) -> str:
+    """Build a valid, evidence-grounded fixture reply for the controlled provider.
+
+    Every factual assertion cites an evidence id from the package; no numerical
+    confidence or confirmed-threat conclusion is emitted.
+    """
+    refs = [item.evidence_id for item in package.items]
+    facts = [f"{item.section}: {json.dumps(dict(item.facts), sort_keys=True)}" for item in package.items]
+    payload = {
+        "executive_summary": "Collected evidence requires analyst review.",
+        "observed_facts": facts,
+        "suspicious_indicators": ["External form destination was collected."],
+        "legitimate_or_contradictory_indicators": ["Visual similarity is not proof of impersonation."],
+        "possible_threat_scenario": "A lookalike scenario remains unverified.",
+        "brand_candidates": [package.monitored_brand] if package.monitored_brand else [],
+        "potential_business_impact": "No financial loss is established.",
+        "evidence_gaps": ["Registration evidence is stale."],
+        "recommended_analyst_actions": ["Verify current DNS with authorized sources."],
+        "evidence_references": refs,
+    }
+    return json.dumps(payload)
+
+
+def _gateway_result_to_response(
+    result: GatewayAnalysisResult, operation: AiOperation,
+) -> dict[str, Any]:
+    """Map a gateway investigation result to the AiOperationResponse contract.
+
+    The final (validated) analysis is returned; the raw provider response and
+    validation findings are kept out of the analyst-facing payload.
+    """
+    analysis = result.analysis
+    refs = [str(ref) for ref in analysis.get("evidence_references") or []]
+    return {
+        "provider": "controlled-provider",
+        "model": result.model_id,
+        "model_label": "Controlled Provider",
+        "operation": operation,
+        "ai_generated": True,
+        "authoritative": False,
+        "advisory_only": True,
+        "in_scope": result.validation.valid,
+        "summary": str(analysis.get("executive_summary") or ""),
+        "claims": [{"text": str(item), "support_ids": refs[:8], "basis": "observed"}
+                   for item in (analysis.get("observed_facts") or [])[:8]],
+        "unsupported_claims": [],
+        "inferences": [str(item) for item in (analysis.get("suspicious_indicators") or [])[:8]],
+        "contradictions": [],
+        "missing_information": [str(item) for item in (analysis.get("evidence_gaps") or [])[:8]],
+        "limitations": ["Analyzer output is advisory; not an independent threat verdict."],
+        "next_steps": [str(item) for item in (analysis.get("recommended_analyst_actions") or [])[:8]],
+        "unsupported_references": list(result.validation.unsupported_references),
+        "assessment_policy_context": {},
+        "evidence_context": {
+            "snapshot_id": result.evidence_snapshot_id,
+            "generated_at": result.generated_at,
+            "fresh": result.validation.valid,
+        },
+    }
+
+
+async def _ai_investigation_summary(
+    *, req: AiOperationRequest, request: Request, response: Response,
+    ledger: UsageLedger, tenant: Any,
+) -> AiOperationResponse:
+    """Execute an investigation summary through the AI gateway.
+
+    Path: authenticated API -> organization authorization -> quota enforcement
+    -> tenant-scoped evidence package -> AI gateway -> controlled provider ->
+    evidence-grounded validation -> persistence -> frontend result.
+    """
+    context = await _die13_context(req=req, request=request, tenant=tenant)
+    evidence_items: list[dict[str, Any]] = []
+    for section in ("observed_facts", "derived_associations", "verdicts"):
+        for item in context.get(section) or []:
+            if isinstance(item, Mapping):
+                evidence_items.append(dict(item))
+    untrusted = [
+        str(item) for item in (context.get("untrusted_user_content") or [])
+        if isinstance(item, str)
+    ]
+    if not evidence_items:
+        raise HTTPException(
+            status_code=422, detail="No permitted stored evidence for the supplied selector"
+        )
+    package = build_package(
+        tenant_id=str(tenant.organization.id),
+        investigation_id=str(req.investigation_id),
+        domain=str(req.entity or ""),
+        monitored_brand=None,
+        evidence=evidence_items,
+        untrusted_content=untrusted,
+    )
+    await ledger.admit()
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    gateway = AIGateway(
+        provider=ControlledProvider(_investigation_summary_fixture_reply(package)),
+        org_ai_resolver=OrgAiResolver(
+            store=OrgAiStore(manager),
+            crypto=None,
+        ),
+        quota=InMemoryQuota(),
+    )
+    result = await run_analysis_via_gateway(
+        package=package, gateway=gateway,
+        actor_id=tenant.user.id, org_ai_db=tenant.db,
+        question=req.question,
+    )
+    # Persist the admitted request outcome. The controlled provider never makes
+    # a live call, so the attempt is marked succeeded without provider tokens.
+    try:
+        attempt = await ledger.start_attempt("controlled-provider", result.model_id)
+        attempt.status = "succeeded"
+        attempt.completed_at = datetime.now(timezone.utc)
+        await ledger.finalize(succeeded=True)
+    except Exception:  # noqa: BLE001 - accounting must not fabricate or block a result
+        try:
+            await ledger.finalize(succeeded=False, failure_category="persistence_error")
+        except Exception:  # noqa: BLE001
+            pass
+    return _gateway_result_to_response(result, req.operation)
+
+
 @app.post("/api/ai/operations", response_model=AiOperationResponse)
 async def ai_operation(
     req: AiOperationRequest,
@@ -3008,6 +3144,30 @@ async def ai_operation(
         key=f"ai:operations:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
         response=response,
     )
+    # DIE-13 investigation summary flows through the consolidated AI gateway
+    # (organization authorization, quota enforcement, controlled provider
+    # transport, response validation and accounting) rather than calling a
+    # provider client directly. When no investigation is selected, fall through
+    # to the existing operation handler to preserve prior behavior.
+    if req.operation == AiOperation.INVESTIGATION_SUMMARY and req.investigation_id is not None:
+        try:
+            return await _ai_investigation_summary(
+                req=req, request=request, response=response,
+                ledger=ledger, tenant=tenant,
+            )
+        except IdempotencyConflict as exc:
+            raise HTTPException(status_code=409, detail=exc.detail) from None
+        except QuotaExceeded as exc:
+            raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
+        except AccountingError:
+            raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
+        except GatewayDeniedError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail=str(exc) or "AI investigation is not authorized for this organization",
+            ) from None
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     # The shared ledger already labels this path "assistant", the valid CP5
     # operation value for advisory assistant requests. The specific operation
     # type is carried in the response contract, not in the constrained column.

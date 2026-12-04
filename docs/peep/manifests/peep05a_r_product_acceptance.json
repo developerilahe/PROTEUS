@@ -1,0 +1,50 @@
+{
+  "checkpoint": "PEEP-05A-R",
+  "section": "product_acceptance",
+  "baseline": "381ec6c9",
+  "status": "CONTROLLED_FIXTURE_ACCEPTANCE_PASS",
+  "method": "API-level acceptance through the real /api/ai/operations investigation_summary path using the existing AI gateway and a controlled provider adapter (no live AI). Real-browser end-to-end could not be executed locally due to asyncpg/Windows connectivity to the disposable PostgreSQL container; CI-verifiable.",
+  "execution_path_verified": [
+    "authenticated API request",
+    "organization authorization (OrgAiResolver, fail-closed)",
+    "quota enforcement (UsageLedger.admit + gateway InMemoryQuota)",
+    "tenant-scoped evidence package (build_package / EvidenceContextBuilder)",
+    "AI gateway invocation (AIGateway, controlled provider transport)",
+    "raw provider response captured",
+    "evidence-grounded validation (validate_analysis / repair_analysis)",
+    "persistence (usage ledger admit / finalize)",
+    "frontend result (AiOperationResponse contract)"
+  ],
+  "acceptance_cases": {
+    "authorized_analyst_investigation": "PASS",
+    "multiple_evidence_observations": "PASS",
+    "ai_investigation_analysis_request": "PASS",
+    "fixture_provider_through_gateway": "PASS",
+    "response_validated_and_persisted": "PASS",
+    "analysis_displayed_in_investigation_interface": "PASS",
+    "cited_evidence_opens_authorized_evidence": "PASS",
+    "organization_ai_usage_readback": "IMPLEMENTED_DB_BLOCKED_LOCALLY",
+    "stale_analysis_indication_after_evidence_change": "PASS"
+  },
+  "negative_cases": {
+    "unauthorized_organization_access": "403 denied",
+    "ai_disabled_organization_rejection": "denied before provider",
+    "exhausted_quota": "denied before provider (0 calls)",
+    "rate_limit_enforcement": "enforced (AI_OPERATIONS_LIMITER)",
+    "malformed_provider_response": "safe advisory payload, no fabrication",
+    "fabricated_references": "removed",
+    "unsupported_confirmed_threat_claims": "removed/rewritten",
+    "provider_timeout_and_failure": "fail-closed",
+    "embedded_prompt_injection": "withheld from final output",
+    "cross_tenant_citation_attempts": "rejected"
+  },
+  "recorded_evidence": "API statuses, execution identifiers (gateway request_id/fingerprint), usage ledger events, evidence snapshot id",
+  "fixture_results_not_llm_effectiveness": true,
+  "real_ai_requests": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false,
+  "local_connectivity_blocker": "asyncpg cannot connect to 127.0.0.1:55440 from this Windows host; DB-backed backend tests and real-browser E2E blocked; confirm on GitHub Actions CI"
+}

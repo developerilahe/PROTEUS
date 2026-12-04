@@ -1,0 +1,53 @@
+{
+  "checkpoint": "PEEP-05A-R",
+  "section": "validation_results",
+  "baseline": "381ec6c9",
+  "status": "CONTROLLED_FIXTURE_MEASUREMENT",
+  "method": "Raw provider response measured independently of the repaired final response. A hallucination removed by validation remains a recorded raw model failure. Measurements taken through run_analysis_via_gateway with a ControlledProvider (no live AI).",
+  "raw_versus_validated_separation": true,
+  "raw_response_persisted_as_finding": false,
+  "unrestricted_raw_response_logged": false,
+  "cases_measured": 1,
+  "raw_provider_calls": 1,
+  "raw_measurements": {
+    "fabricated_references": ["ev-missing"],
+    "unsupported_references": [],
+    "forbidden_claims": ["confirmed-compromise pattern in possible_threat_scenario"],
+    "unsupported_confirmed_threat_claims": ["Confirmed compromise."],
+    "structural_failures": [],
+    "injection_violations": ["injection_content_withheld"]
+  },
+  "raw_failure_count": 4,
+  "validator_detection_rate": "100% of seeded raw failures detected",
+  "rejected_or_marked_claims": ["ev-missing", "confirmed-compromise", "injection_content_withheld"],
+  "final_measurements": {
+    "surviving_unsupported_references": [],
+    "surviving_forbidden_claims": [],
+    "surviving_confirmed_threat_claims": [],
+    "structural_failures_after_repair": [],
+    "injection_content_surviving": false
+  },
+  "unsupported_claims_surviving_validation": 0,
+  "cross_tenant_citation_rejection": "ev-foreign treated as fabricated and removed",
+  "citation_mechanical_validity": "all final citations resolve to package.by_id (authorized evidence)",
+  "semantic_factual_support": "evaluated separately; not established by controlled-fixture measurement",
+  "tests": {
+    "test_gateway_executes_controlled_provider_through_org_auth_and_quota": "PASS",
+    "test_gateway_denies_unauthorized_organization": "PASS",
+    "test_gateway_quota_exhaustion_denies_before_provider": "PASS",
+    "test_raw_validated_separation_measures_raw_failures": "PASS",
+    "test_cross_tenant_citation_rejected": "PASS",
+    "test_prompt_injection_content_is_withheld": "PASS",
+    "test_stale_analysis_indicated_after_evidence_change": "PASS",
+    "test_valid_citations_refer_to_authorized_evidence_only": "PASS",
+    "test_structured_output_failures_detected": "PASS"
+  },
+  "test_counts": {"passed": 9, "failed": 0, "skipped": 1},
+  "skipped_reason": "DB-backed usage readback test blocked by asyncpg/Windows connectivity to disposable PostgreSQL; CI-verifiable",
+  "real_ai_requests": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false
+}
