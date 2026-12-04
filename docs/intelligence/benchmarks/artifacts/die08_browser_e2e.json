@@ -2,10 +2,10 @@
   "artifact": "die08_browser_e2e",
   "schema_version": "die08-browser-e2e-v1",
   "status": "PASSED",
-  "run_id": "9afa41329d02472b",
-  "generated_at": "2026-12-04T12:49:46.102821+00:00",
-  "execution_sha256": "ea4e293b4cab024e591391d566e1bb87e9836888fbe5a0e95918313a14fe2d83",
-  "git_head_sha": "7ec6a25cf30b760721eeb7517e1325562edac2d7",
+  "run_id": "33fe06da0d8c4103",
+  "generated_at": "2026-12-04T13:42:16.971628+00:00",
+  "execution_sha256": "c2e79ccd2377f9bfc145c4a73ef857caae2300a014a0df228dbdf2dcb17fa59f",
+  "git_head_sha": "e5c124682be0fc54645732e2f510238f3096da39",
   "label": "SYNTHETIC_CONTROLLED",
   "db_identity": {
     "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
@@ -34,33 +34,33 @@
   "steps": [
     {
       "seq": 1,
-      "at_ms": 283.1,
+      "at_ms": 269.9,
       "kind": "server",
       "name": "local_fixture_http_ready",
-      "port": 10792
+      "port": 17699
     },
     {
       "seq": 2,
-      "at_ms": 394.1,
+      "at_ms": 368.1,
       "kind": "db",
       "name": "bootstrap_two_principals",
-      "owner_id_prefix": "c156480e"
+      "owner_id_prefix": "02eaf017"
     },
     {
       "seq": 3,
-      "at_ms": 911.2,
+      "at_ms": 873.1,
       "kind": "server",
       "name": "backend_http_ready",
-      "port": 10793
+      "port": 17700
     },
     {
       "seq": 4,
-      "at_ms": 958.4,
+      "at_ms": 934.0,
       "kind": "config",
       "name": "reference_registered",
       "reference_id": "die08-e2e/acmecorp.example",
       "version": "controlled-1",
-      "tenant_id_prefix": "69aeed34",
+      "tenant_id_prefix": "9873811b",
       "flags": {
         "screenshot_hash_enabled": true,
         "structural_similarity_enabled": true,
@@ -73,14 +73,14 @@
     },
     {
       "seq": 5,
-      "at_ms": 1497.8,
+      "at_ms": 1459.2,
       "kind": "server",
       "name": "frontend_http_ready",
-      "port": 10794
+      "port": 17701
     },
     {
       "seq": 6,
-      "at_ms": 1823.4,
+      "at_ms": 1770.1,
       "kind": "browser",
       "name": "contexts_created",
       "contexts": 2,
@@ -88,24 +88,24 @@
     },
     {
       "seq": 7,
-      "at_ms": 2591.1,
+      "at_ms": 2504.9,
       "kind": "browser",
       "name": "owner_login",
       "email_domain": "example.com"
     },
     {
       "seq": 8,
-      "at_ms": 9112.1,
+      "at_ms": 8501.5,
       "kind": "browser",
       "name": "inspection_preference_enabled_via_ui"
     },
     {
       "seq": 9,
-      "at_ms": 17949.2,
+      "at_ms": 16781.8,
       "kind": "api",
       "name": "persisted_evidence_summaries",
       "visual": {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -184,7 +184,7 @@
     },
     {
       "seq": 10,
-      "at_ms": 19527.9,
+      "at_ms": 18314.1,
       "kind": "browser",
       "name": "foreign_login",
       "email_domain": "example.com"
@@ -204,7 +204,7 @@
     {
       "name": "investigation_created_in_browser",
       "result": "PASS",
-      "evidence": "addressable /scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749; controlled inspection calls=[8]"
+      "evidence": "addressable /scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df; controlled inspection calls=[8]"
     },
     {
       "name": "investigation_completed",
@@ -239,12 +239,12 @@
     {
       "name": "refresh_preserves_persisted_visual_evidence",
       "result": "PASS",
-      "evidence": "/results 200 count=48, reference and destination present after reload"
+      "evidence": "/results 200 count=64, reference and destination present after reload"
     },
     {
       "name": "foreign_tenant_denied_in_real_browser",
       "result": "PASS",
-      "evidence": "denied API events=[{'context': 'foreign', 'method': 'GET', 'path': '/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status', 'status': 404}], evidence cards rendered=0"
+      "evidence": "denied API events=[{'context': 'foreign', 'method': 'GET', 'path': '/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status', 'status': 404}], evidence cards rendered=0"
     },
     {
       "name": "no_unexpected_browser_javascript_errors",
@@ -291,13 +291,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/organizations",
+      "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/preferences",
+      "path": "/api/organizations",
       "status": 200
     },
     {
@@ -363,25 +363,31 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 200
     },
     {
@@ -393,31 +399,25 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
       "status": 200
     },
     {
@@ -442,6 +442,12 @@
       "context": "owner",
       "method": "GET",
       "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/preferences",
       "status": 200
     },
     {
@@ -459,49 +465,37 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/preferences",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scans",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
       "status": 200
     },
     {
@@ -513,13 +507,31 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/results",
       "status": 200
     },
     {
@@ -537,7 +549,7 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/organizations/69aeed34-cefa-46da-95d5-4d22a5f2442f/ai/settings",
+      "path": "/api/organizations/9873811b-d439-44c5-8df1-92db9bd0e5de/ai/settings",
       "status": 200
     },
     {
@@ -591,19 +603,19 @@
     {
       "context": "foreign",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 404
     },
     {
       "context": "foreign",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 404
     },
     {
       "context": "foreign",
       "method": "GET",
-      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "path": "/api/scan/c2c0030d-76ff-44ff-8f57-32c7cbe6d5df/status",
       "status": 404
     }
   ],
@@ -1026,11 +1038,131 @@
           "verification_budget"
         ],
         "finding_count": 8
+      },
+      {
+        "top_keys": [
+          "brand",
+          "clusters",
+          "completed_at",
+          "discovery_candidates",
+          "discovery_candidates_total",
+          "discovery_candidates_total_is_exact",
+          "evidence_tier_counts",
+          "findings",
+          "generated",
+          "geo",
+          "impact",
+          "inspect_websites",
+          "online_enrich",
+          "relationship_associations",
+          "scan_id",
+          "scan_pass",
+          "tiers",
+          "unified_assessment"
+        ],
+        "finding_keys": [
+          "assessment_basis",
+          "brand",
+          "business_impact",
+          "candidate",
+          "confidence_factors",
+          "confidence_level",
+          "confidence_missing",
+          "confidence_score",
+          "dna",
+          "drift",
+          "drift_data",
+          "evidence_correlation",
+          "evidence_observations",
+          "facts",
+          "historical_intelligence",
+          "initial_score",
+          "initial_signals",
+          "initial_tier",
+          "inspection",
+          "mutation_type",
+          "osint",
+          "osint_matrix",
+          "primary_threat_tier",
+          "score",
+          "score_capped",
+          "signal_total",
+          "signals",
+          "similarity_pct",
+          "status",
+          "threat_assessment",
+          "tier",
+          "timeline",
+          "unified_assessment",
+          "verification",
+          "verification_budget"
+        ],
+        "finding_count": 8
+      },
+      {
+        "top_keys": [
+          "brand",
+          "clusters",
+          "completed_at",
+          "discovery_candidates",
+          "discovery_candidates_total",
+          "discovery_candidates_total_is_exact",
+          "evidence_tier_counts",
+          "findings",
+          "generated",
+          "geo",
+          "impact",
+          "inspect_websites",
+          "online_enrich",
+          "relationship_associations",
+          "scan_id",
+          "scan_pass",
+          "tiers",
+          "unified_assessment"
+        ],
+        "finding_keys": [
+          "assessment_basis",
+          "brand",
+          "business_impact",
+          "candidate",
+          "confidence_factors",
+          "confidence_level",
+          "confidence_missing",
+          "confidence_score",
+          "dna",
+          "drift",
+          "drift_data",
+          "evidence_correlation",
+          "evidence_observations",
+          "facts",
+          "historical_intelligence",
+          "initial_score",
+          "initial_signals",
+          "initial_tier",
+          "inspection",
+          "mutation_type",
+          "osint",
+          "osint_matrix",
+          "primary_threat_tier",
+          "score",
+          "score_capped",
+          "signal_total",
+          "signals",
+          "similarity_pct",
+          "status",
+          "threat_assessment",
+          "tier",
+          "timeline",
+          "unified_assessment",
+          "verification",
+          "verification_budget"
+        ],
+        "finding_count": 8
       }
     ],
     "owner_visual": [
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1085,7 +1217,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1140,7 +1272,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1195,7 +1327,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1250,7 +1382,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1305,7 +1437,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1360,7 +1492,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1415,7 +1547,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1470,7 +1602,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1525,7 +1657,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1580,7 +1712,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1635,7 +1767,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1690,7 +1822,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1745,7 +1877,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1800,7 +1932,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1855,7 +1987,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1910,7 +2042,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1965,7 +2097,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2020,7 +2152,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2075,7 +2207,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2130,7 +2262,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2185,7 +2317,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2240,7 +2372,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2295,7 +2427,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2350,7 +2482,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2405,7 +2537,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2460,7 +2592,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2515,7 +2647,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2570,7 +2702,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2625,7 +2757,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2680,7 +2812,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2735,7 +2867,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2790,7 +2922,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2845,7 +2977,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2900,7 +3032,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2955,7 +3087,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3010,7 +3142,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3065,7 +3197,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3120,7 +3252,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3175,7 +3307,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3230,7 +3362,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3285,7 +3417,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3340,7 +3472,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3395,7 +3527,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3450,7 +3582,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3505,7 +3637,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3560,7 +3692,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3615,7 +3747,887 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
+        "status": "OBSERVED",
+        "reason": "computed from caller-supplied inputs",
+        "collection_status": "OBSERVED",
+        "reference": {
+          "brand": "acmecorp.example",
+          "version": "controlled-1",
+          "reference_id": "die08-e2e/acmecorp.example"
+        },
+        "metric_names": [
+          "behavioral",
+          "dom_similarity",
+          "favicon",
+          "logo",
+          "ocr",
+          "screenshot_hash",
+          "structural"
+        ],
+        "metric_statuses": [
+          "OBSERVED",
+          "UNAVAILABLE"
+        ],
+        "metric_by_name": {
+          "behavioral": {
+            "status": "OBSERVED",
+            "value": null
+          },
+          "dom_similarity": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "favicon": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "logo": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "ocr": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "screenshot_hash": {
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "structural": {
+            "status": "UNAVAILABLE",
+            "value": null
+          }
+        },
+        "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
+      },
+      {
+        "scan_id": "c2c0030d-76ff-44ff-8f57-32c7cbe6d5df",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3671,6 +4683,198 @@
       }
     ],
     "owner_behavioral": [
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
+      {
+        "status": "AVAILABLE",
+        "reason": "website inspection observations",
+        "collection_status": "OBSERVED",
+        "form_categories": [
+          "login"
+        ],
+        "external_destinations": [
+          "odd-northwind.example"
+        ],
+        "redirect_count": 0
+      },
       {
         "status": "AVAILABLE",
         "reason": "website inspection observations",
@@ -4728,6 +5932,166 @@
           "collection_status": "NOT COLLECTED",
           "eligible_for_evidence": false
         }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       }
     ]
   },
@@ -4832,13 +6196,13 @@
       "context": "owner",
       "type": "console",
       "level": "warning",
-      "text": "[.WebGL-0x68bc00607000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x62e406a05800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "context": "owner",
       "type": "console",
       "level": "warning",
-      "text": "[.WebGL-0x68bc0b99a800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "text": "[.WebGL-0x62e40c4f0c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     },
     {
       "context": "owner",
@@ -4890,12 +6254,12 @@
     }
   ],
   "timings_ms": {
-    "login": 708.8,
-    "controlled_fixture_visit": 87.3,
-    "create_investigation": 8173.0,
-    "investigation_completion": 472.6,
-    "refresh_persistence": 948.4,
-    "foreign_tenant_denial": 6375.3
+    "login": 681.3,
+    "controlled_fixture_visit": 78.8,
+    "create_investigation": 7702.2,
+    "investigation_completion": 290.7,
+    "refresh_persistence": 939.5,
+    "foreign_tenant_denial": 5424.3
   },
   "fixture_browser_observation": {
     "fixture": "beh_unexpected_action",

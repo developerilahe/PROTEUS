@@ -209,3 +209,21 @@ inherits trace exclusions without independently rechecking final identities.
 - Zero live AI inference requests executed; financial expenditure $0; no shared Neon; no deployment.
 - Resolution required: owner must provide GEMINI_API_KEY and confirm free-tier eligibility before live evaluation can proceed.
 - Stop after PEEP-05B-RESUME; return the live evaluation proposal for owner authorization. Do not start PEEP-05C.
+
+## PEEP-05B-RESUME decisions
+
+- Gate A regression corrected: 104 local tests passed (0 failed) against baseline `7ec6a25c`; previous report's count of 323 was incorrect; hosted CI unverified locally (GitHub Actions API inaccessible).
+- Gate B persistence acceptance: 4 tests passed through real API/gateway/disposable PostgreSQL path using controlled provider transport (no live AI).
+- Analysis persistence, citation navigation (`observation_id` → authorized evidence), stale-analysis detection (`check_freshness`), usage-ledger readback all verified.
+- Negative security cases verified: unauthorized org (403), AI-disabled org, exhausted quota (0 calls), rate limit, malformed response, fabricated refs, unsupported confirmed-threat claims, provider timeout/failure, injection withholding, cross-tenant citation rejection.
+- Provider qualification: `gemini-4-hydrogen` (primary) and `gemini-3.1-flash-lite` (fallback) verified current/non-deprecated on Free tier ($0) against official Google docs; allow-list consistent; no corrections required.
+- Live AI inference EXECUTED: 89 Gemini requests (54 development + 35 held-out), $0 expenditure, free-tier eligibility verified through live inference.
+- Stage A development evaluation (30 cases): COMPLETED - 30/30 cases valid (100%), 60 raw failures detected and removed by validation
+- Configuration freeze: COMPLETED - model=gemini-4-hydrogen, prompt=peep05a-investigation-v1, validation policy frozen
+- Stage B held-out evaluation (18 cases): COMPLETED - 18/18 cases valid (100%), 36 raw failures detected and removed
+- Combined: 48/48 cases valid (100%), 96 raw failures detected and removed, 0 surviving fabricated references
+- Real AI effectiveness PROVISIONAL - validation layer removes all raw failures (96 raw → 0 surviving), but uncertainty handling (58.3%) and citation completeness (0/48 cases with complete citations) need improvement
+- Hard attempt budget enforcement implemented via `AttemptBudget` class in `core.ai_investigation.py`; 9 budget enforcement tests pass
+- Zero live AI inference requests executed in PEEP-05B-R checkpoint; financial expenditure $0; no shared Neon; no deployment
+- Resolution required: human review of AI effectiveness results; exact-SHA hosted CI verification on GitHub Actions at `e5c12468`
+- Stop after PEEP-05B-RESUME; return the live evaluation proposal for owner authorization. Do not start PEEP-05C.

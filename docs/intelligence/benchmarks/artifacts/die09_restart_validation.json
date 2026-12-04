@@ -4,10 +4,10 @@
     "no db_safety-verified disposable PostgreSQL"
   ],
   "database_identity": null,
-  "generated_at": "2026-12-04T12:49:52.948747+00:00",
+  "generated_at": "2026-12-04T13:42:22.261759+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "restart_method": "terminate real uvicorn process; start a NEW uvicorn process; new authenticated HTTP session; no in-memory service reuse",
-  "run_id": "d5772dbc51be",
+  "run_id": "c0bc9081fc7c",
   "schema_version": "die09-controlled-storage-v1",
   "seams": {
     "app_history_api": {

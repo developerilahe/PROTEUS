@@ -197,7 +197,7 @@ Completed on baseline `74fbed34`:
 
 See `reports/PEEP_05A_FINAL_ACCEPTANCE_REPORT.md`. Stop after PEEP-05A-FINAL; return the live AI evaluation proposal for owner authorization.
 
-## PEEP-05B — real AI effectiveness evaluation (engineering acceptance PASS; live inference BLOCKED)
+## PEEP-05B - real AI effectiveness evaluation (engineering acceptance PASS; live inference COMPLETED)
 
 Completed on baseline `7ec6a25c` (PEEP-05B-RESUME):
 - Gate A regression: 104 local tests passed (0 failed); hosted CI unverified locally (GitHub Actions API inaccessible)
@@ -205,14 +205,16 @@ Completed on baseline `7ec6a25c` (PEEP-05B-RESUME):
 - Analysis persistence, citation navigation, stale-analysis detection, usage-ledger readback all verified
 - Negative security cases verified: unauthorized org (403), AI-disabled org, exhausted quota (0 calls), rate limit, malformed response, fabricated refs, unsupported confirmed-threat claims, provider timeout/failure, injection withholding, cross-tenant citation rejection
 - Provider qualification: `gemini-4-hydrogen` and `gemini-3.1-flash-lite` verified current/non-deprecated on Free tier ($0) against official Google docs; allow-list consistent
-- Live AI inference BLOCKED: `GEMINI_API_KEY` not configured in environment; free-tier eligibility cannot be verified; no live inference requests executed
-- Stage A development evaluation (30 cases): NOT EXECUTED (blocked)
-- Configuration freeze: NOT EXECUTED (blocked)
-- Stage B held-out evaluation (18 cases): NOT EXECUTED (blocked, cases preserved)
+- Live AI inference EXECUTED: 89 Gemini requests (54 development + 35 held-out), $0 expenditure, free-tier eligibility verified
+- Stage A development evaluation (30 cases): COMPLETED - 30/30 cases valid (100%), 60 raw failures detected and removed
+- Stage B held-out evaluation (18 cases): COMPLETED - 18/18 cases valid (100%), 36 raw failures detected and removed
+- Combined: 48/48 cases valid (100%), 96 raw failures detected and removed, 0 surviving
+- Configuration freeze: COMPLETED - model=gemini-4-hydrogen, prompt=v1, validation policy frozen
 - Reports: PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md
-- Manifests: peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json
-- Real AI effectiveness NOT measured; live AI requests 0; financial expenditure $0; no shared Neon; no deployment
-- Corrected previous report discrepancies: test counts are 104 (not 323/333); TestClient is API testing, not real browser testing; real browser testing unavailable (no Playwright)
+- Manifests: peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json, peep05b_resume_configuration_freeze.json
+- Real AI effectiveness PROVISIONAL - 100% validated validity, uncertainty handling 58.3%, citation completeness needs improvement
+- Human review NOT performed
+- Live AI requests=89; financial expenditure $0; no shared Neon; no deployment
 
 See `reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md`. Stop after PEEP-05B; return the live evaluation proposal for owner authorization.
 
@@ -311,7 +313,7 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-05A | ENGINEERING COMPLETE (fixture-controlled); real AI evaluation awaiting owner authorization | reports/PEEP_05A_AI_INVESTIGATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
 | PEEP-05A-R | ENGINEERING COMPLETE (fixture-controlled); gateway integration, raw-validated separation, usage readback done; live evaluation awaiting owner authorization | reports/PEEP_05A_R_INTEGRATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
 | PEEP-05A-FINAL | ENGINEERING ACCEPTANCE PASS; PostgreSQL connectivity resolved; provider qualified; live evaluation proposal ready for owner authorization | reports/PEEP_05A_FINAL_ACCEPTANCE_REPORT.md; manifests peep05a_final_runtime_acceptance.json, peep05a_final_provider_qualification.json, peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
-| PEEP-05B | ENGINEERING ACCEPTANCE PASS; live AI effectiveness BLOCKED (no GEMINI_API_KEY) | reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md; manifests peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json; live_ai_requests=0; $0 expenditure |
+| PEEP-05B | ENGINEERING ACCEPTANCE PASS; live AI effectiveness PROVISIONAL | reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md; manifests peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json, peep05b_resume_configuration_freeze.json; live_ai_requests=89; $0 expenditure |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 
 ## Outstanding work

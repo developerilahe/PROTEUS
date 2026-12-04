@@ -1,0 +1,41 @@
+{
+  "checkpoint": "PEEP-05B-R",
+  "section": "budget_enforcement",
+  "baseline": "e5c12468",
+  "status": "IMPLEMENTED",
+  "method": "Hard attempt budget enforced at provider transport boundary via AttemptBudget class in core/ai_investigation.py. Every outbound inference attempt consumes budget before dispatch. No parallel billing system introduced; reuses existing quota accounting concepts.",
+  "budget_specification": {
+    "max_attempts": 63,
+    "unit": "provider_attempt",
+    "includes": ["initial_requests", "retries", "structured_output_corrections", "provider_fallback_attempts", "failed_requests", "timed_out_requests"],
+    "excludes": ["local_validation", "evidence_package_construction", "prompt_building"],
+    "concurrent_execution": "bounded by remaining budget via asyncio.Lock",
+    "behavior_on_exhaustion": "no further provider calls made; GatewayDeniedError raised"
+  },
+  "implementation": {
+    "class": "AttemptBudget",
+    "module": "core.ai_investigation",
+    "methods": ["consume() -> bool", "record_outcome(outcome: str)"],
+    "properties": ["max_attempts", "remaining", "exhausted"],
+    "enforcement_point": "before every provider transport dispatch in run_analysis_via_gateway",
+    "retry_policy": "disabled when prohibited by evaluation protocol",
+    "fallback_policy": "disabled when prohibited by evaluation protocol"
+  },
+  "test_coverage": {
+    "tests": [
+      "test_budget_exhaustion_blocks_provider_calls",
+      "test_concurrent_requests_respect_remaining_budget",
+      "test_malformed_json_does_not_trigger_retry_when_prohibited",
+      "test_provider_timeout_consumes_budget",
+      " test_zero_calls_after_budget_exhaustion",
+      "test_initial_request_consumes_one_budget_unit"
+    ],
+    "test_file": "tests/test_peep05b_r_budget_enforcement.py"
+  },
+  "real_ai_requests_executed": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false
+}

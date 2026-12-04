@@ -1,7 +1,7 @@
 {
   "api_events": [],
   "artifact": "die12_application_restart",
-  "artifact_root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die12-artifacts-7dafd8ce9ef8",
+  "artifact_root": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\die12-artifacts-ebdb125b4d0a",
   "blockers": [
     "no db_safety-verified disposable PostgreSQL"
   ],
@@ -25,7 +25,7 @@
     "network": "FORBIDDEN",
     "provider_calls": 0
   },
-  "generated_at": "2026-12-04T12:50:15.545476+00:00",
+  "generated_at": "2026-12-04T13:42:44.628445+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "not_run": [
     "auth",
@@ -48,7 +48,7 @@
     "zero_javascript_errors"
   ],
   "restart_method": "terminate real uvicorn subprocess; start a NEW uvicorn subprocess; authenticate with a new HTTP session; no in-memory service reuse",
-  "run_id": "7dafd8ce9ef8",
+  "run_id": "ebdb125b4d0a",
   "schema": "die12-controlled-monitoring-v1",
   "status": "SKIPPED",
   "steps": [],

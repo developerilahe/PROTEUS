@@ -22,7 +22,7 @@
     "network": "FORBIDDEN_EXCEPT_LOOPBACK",
     "provider": "DETERMINISTIC_LOCAL_FIXTURE"
   },
-  "generated_at": "2026-12-04T12:50:16.023674+00:00",
+  "generated_at": "2026-12-04T13:42:45.057240+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "not_run": [
     "authenticated_tenant",
@@ -42,7 +42,7 @@
     "zero_external_network"
   ],
   "provider_log": [],
-  "run_id": "b3cc0918fb46",
+  "run_id": "d252d1e9f315",
   "schema": "die13-browser-e2e-v1",
   "status": "PASSED",
   "steps": [],

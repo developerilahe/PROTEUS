@@ -2,8 +2,8 @@
   "artifact": "die07c_browser_e2e",
   "schema_version": "die07c-browser-e2e-v1",
   "status": "PASSED",
-  "run_id": "b17893176f60461b",
-  "generated_at": "2026-12-04T12:49:19.271047+00:00",
+  "run_id": "d5e4cb45fe304ba1",
+  "generated_at": "2026-12-04T13:41:52.410679+00:00",
   "implementation_sha256": {
     "app.py": "106bf2a8b43adf714319c524a6fe89170edf8bde97be577989e254b168e604a4",
     "auth/service.py": "635ac33d778f1efbffd2f81805657547992058cf80a2eaef6b3732c1f37875cd",
@@ -24,8 +24,8 @@
     "frontend/src/components/ProteusWorkbench.tsx": "1e5a7577bd7b4a1a29282a96a62b1579456fff8d42c727623e368074e8f852c7",
     "tests/test_die07c_browser_e2e.py": "02d68865402a3c29502da5ecfe8adc49bf3696ecc4f70af0b9951b6256720d78"
   },
-  "execution_sha256": "caa58bef0b8e6427d9862cb6ee3a2878d1cf18688575ded095c4d5b688d8b7f0",
-  "git_head_sha": "7ec6a25cf30b760721eeb7517e1325562edac2d7",
+  "execution_sha256": "a88aa53e94566c9701a0f6b1263442883b2a57e1f690011ca2689939e1f5f47b",
+  "git_head_sha": "e5c124682be0fc54645732e2f510238f3096da39",
   "db_identity": {
     "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
     "validation_mode": "B",
@@ -58,28 +58,28 @@
   "steps": [
     {
       "seq": 1,
-      "at_ms": 373.4,
+      "at_ms": 374.8,
       "kind": "db",
       "name": "bootstrap_two_authenticated_principals",
-      "owner_id_prefix": "9538d2e9"
+      "owner_id_prefix": "f7683f4e"
     },
     {
       "seq": 2,
-      "at_ms": 930.6,
+      "at_ms": 935.6,
       "kind": "server",
       "name": "backend_http_ready",
-      "port": 45437
+      "port": 17545
     },
     {
       "seq": 3,
-      "at_ms": 1463.7,
+      "at_ms": 1465.2,
       "kind": "server",
       "name": "frontend_http_ready",
-      "port": 45438
+      "port": 17546
     },
     {
       "seq": 4,
-      "at_ms": 1858.5,
+      "at_ms": 1753.1,
       "kind": "browser",
       "name": "contexts_created",
       "contexts": 2,
@@ -87,32 +87,32 @@
     },
     {
       "seq": 5,
-      "at_ms": 3111.3,
+      "at_ms": 2640.0,
       "kind": "browser",
       "name": "owner_login",
       "email_domain": "example.com"
     },
     {
       "seq": 6,
-      "at_ms": 11453.0,
+      "at_ms": 10624.7,
       "kind": "browser",
       "name": "investigation_created",
-      "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+      "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
       "brand": "acmecorp.example"
     },
     {
       "seq": 7,
-      "at_ms": 11994.9,
+      "at_ms": 11084.9,
       "kind": "browser",
       "name": "investigation_completed",
-      "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94"
+      "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c"
     },
     {
       "seq": 8,
-      "at_ms": 12130.9,
+      "at_ms": 11158.0,
       "kind": "api",
       "name": "persisted_evidence_summary",
-      "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+      "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
       "findings_count": 8,
       "observation_count": 8,
       "providers": [
@@ -144,31 +144,31 @@
     },
     {
       "seq": 9,
-      "at_ms": 12278.5,
+      "at_ms": 11285.9,
       "kind": "browser",
       "name": "intelligence_checked",
       "screenshot": "die07c_browser_intelligence.png"
     },
     {
       "seq": 10,
-      "at_ms": 13202.4,
+      "at_ms": 12264.3,
       "kind": "browser",
       "name": "refresh_confirmed",
-      "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94"
+      "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c"
     },
     {
       "seq": 11,
-      "at_ms": 13972.6,
+      "at_ms": 12973.6,
       "kind": "browser",
       "name": "foreign_login",
       "email_domain": "example.com"
     },
     {
       "seq": 12,
-      "at_ms": 19947.7,
+      "at_ms": 17906.5,
       "kind": "browser",
       "name": "foreign_tenant_denial_confirmed",
-      "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94"
+      "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c"
     }
   ],
   "checks": [
@@ -180,12 +180,12 @@
     {
       "name": "investigation_created_in_browser",
       "result": "PASS",
-      "evidence": "addressable /scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94"
+      "evidence": "addressable /scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c"
     },
     {
       "name": "investigation_completed",
       "result": "PASS",
-      "evidence": "terminal status events=[{'status': 'complete', 'organization_id': 'ecf8be12-e469-44da-a8b0-8b676b8c31d9', 'progress_pct': 100, 'error': None}, {'status': 'complete', 'organization_id': 'ecf8be12-e469-44da-a8b0-8b676b8c31d9', 'progress_pct': 100, 'error': None}, {'status': 'complete', 'organization_id': 'ecf8be12-e469-44da-a8b0-8b676b8c31d9', 'progress_pct': 100, 'error': None}]"
+      "evidence": "terminal status events=[{'status': 'complete', 'organization_id': '6b5f75ca-0ad0-4f98-bee5-c9c112392ccc', 'progress_pct': 100, 'error': None}, {'status': 'complete', 'organization_id': '6b5f75ca-0ad0-4f98-bee5-c9c112392ccc', 'progress_pct': 100, 'error': None}, {'status': 'complete', 'organization_id': '6b5f75ca-0ad0-4f98-bee5-c9c112392ccc', 'progress_pct': 100, 'error': None}]"
     },
     {
       "name": "intelligence_displayed_from_persisted_results",
@@ -225,12 +225,12 @@
     {
       "name": "refresh_preserves_persisted_evidence",
       "result": "PASS",
-      "evidence": "/results 200 count=6, asn_org='Google LLC', scope note present after reload"
+      "evidence": "/results 200 count=8, asn_org='Google LLC', scope note present after reload"
     },
     {
       "name": "foreign_tenant_denied_in_real_browser",
       "result": "PASS",
-      "evidence": "denied API events=[{'context': 'foreign', 'at_ms': 19754.2, 'method': 'GET', 'path': '/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status', 'status': 404}, {'context': 'foreign', 'at_ms': 19754.5, 'method': 'GET', 'path': '/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status', 'status': 404}, {'context': 'foreign', 'at_ms': 19779.9, 'method': 'GET', 'path': '/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status', 'status': 404}], workbench rendered=0"
+      "evidence": "denied API events=[{'context': 'foreign', 'at_ms': 17728.8, 'method': 'GET', 'path': '/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status', 'status': 404}, {'context': 'foreign', 'at_ms': 17729.2, 'method': 'GET', 'path': '/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status', 'status': 404}, {'context': 'foreign', 'at_ms': 17750.7, 'method': 'GET', 'path': '/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status', 'status': 404}], workbench rendered=0"
     },
     {
       "name": "foreign_session_not_expired",
@@ -256,345 +256,359 @@
   "api_events": [
     {
       "context": "owner",
-      "at_ms": 2844.4,
+      "at_ms": 2433.1,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 401
     },
     {
       "context": "owner",
-      "at_ms": 2847.4,
+      "at_ms": 2433.4,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 401
     },
     {
       "context": "owner",
-      "at_ms": 3023.3,
+      "at_ms": 2569.1,
       "method": "POST",
       "path": "/api/auth/login",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 8392.3,
+      "at_ms": 7700.4,
       "method": "GET",
       "path": "/api/organizations",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 8481.5,
+      "at_ms": 7769.8,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 10259.5,
+      "at_ms": 9428.4,
       "method": "POST",
       "path": "/api/scan",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11518.6,
+      "at_ms": 10643.8,
       "method": "GET",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11529.4,
+      "at_ms": 10651.5,
       "method": "GET",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11538.1,
+      "at_ms": 10657.6,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11538.9,
+      "at_ms": 10658.0,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11624.6,
+      "at_ms": 10725.7,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/results",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11685.5,
+      "at_ms": 10774.7,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11685.9,
-      "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "at_ms": 11692.7,
+      "at_ms": 10775.0,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11697.1,
+      "at_ms": 10775.1,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11754.6,
+      "at_ms": 10775.3,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/results",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 11874.4,
+      "at_ms": 10838.9,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/results",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12020.5,
+      "at_ms": 10929.0,
+      "method": "GET",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11056.3,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12085.5,
+      "at_ms": 11114.1,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12179.5,
+      "at_ms": 11194.2,
       "method": "GET",
-      "path": "/api/organizations/ecf8be12-e469-44da-a8b0-8b676b8c31d9/ai/settings",
+      "path": "/api/organizations/6b5f75ca-0ad0-4f98-bee5-c9c112392ccc/ai/settings",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12670.6,
+      "at_ms": 11678.3,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12670.8,
+      "at_ms": 11717.1,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12740.6,
+      "at_ms": 11758.0,
       "method": "GET",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12741.9,
+      "at_ms": 11758.5,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11759.1,
       "method": "GET",
       "path": "/api/organizations",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12745.5,
+      "at_ms": 11759.4,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12748.7,
+      "at_ms": 11759.9,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12751.4,
+      "at_ms": 11788.9,
       "method": "GET",
-      "path": "/api/preferences",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12762.0,
+      "at_ms": 11841.5,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12815.2,
+      "at_ms": 11852.4,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/results",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12861.2,
+      "at_ms": 11920.6,
+      "method": "GET",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11955.5,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12861.3,
+      "at_ms": 11955.7,
+      "method": "GET",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "at_ms": 11956.0,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12861.5,
+      "at_ms": 11956.1,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12862.5,
+      "at_ms": 12000.1,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12908.9,
+      "at_ms": 12081.0,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/results",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/results",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 12987.1,
-      "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/results",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "at_ms": 13077.9,
+      "at_ms": 12171.4,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 13139.1,
+      "at_ms": 12229.0,
       "method": "GET",
       "path": "/api/scans",
       "status": 200
     },
     {
       "context": "owner",
-      "at_ms": 13234.9,
+      "at_ms": 12291.0,
       "method": "GET",
-      "path": "/api/organizations/ecf8be12-e469-44da-a8b0-8b676b8c31d9/ai/settings",
+      "path": "/api/organizations/6b5f75ca-0ad0-4f98-bee5-c9c112392ccc/ai/settings",
       "status": 200
     },
     {
       "context": "foreign",
-      "at_ms": 13803.8,
+      "at_ms": 12826.2,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 401
     },
     {
       "context": "foreign",
-      "at_ms": 13804.1,
+      "at_ms": 12826.9,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 401
     },
     {
       "context": "foreign",
-      "at_ms": 13908.8,
+      "at_ms": 12913.9,
       "method": "POST",
       "path": "/api/auth/login",
       "status": 200
     },
     {
       "context": "foreign",
-      "at_ms": 19665.2,
+      "at_ms": 17655.0,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 200
     },
     {
       "context": "foreign",
-      "at_ms": 19665.5,
+      "at_ms": 17656.0,
       "method": "GET",
       "path": "/api/auth/me",
       "status": 200
     },
     {
       "context": "foreign",
-      "at_ms": 19753.8,
+      "at_ms": 17728.4,
       "method": "GET",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "foreign",
-      "at_ms": 19754.1,
-      "method": "GET",
-      "path": "/api/preferences",
-      "status": 200
-    },
-    {
-      "context": "foreign",
-      "at_ms": 19754.2,
-      "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
-      "status": 404
-    },
-    {
-      "context": "foreign",
-      "at_ms": 19754.5,
-      "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
-      "status": 404
-    },
-    {
-      "context": "foreign",
-      "at_ms": 19754.7,
+      "at_ms": 17728.7,
       "method": "GET",
       "path": "/api/organizations",
       "status": 200
     },
     {
       "context": "foreign",
-      "at_ms": 19779.9,
+      "at_ms": 17728.8,
       "method": "GET",
-      "path": "/api/scan/78b7050b-2eee-47cf-8eee-6c3bddbe9c94/status",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "at_ms": 17729.1,
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "at_ms": 17729.2,
+      "method": "GET",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "at_ms": 17750.7,
+      "method": "GET",
+      "path": "/api/scan/6e18b1fd-8e18-4d71-9599-a97ca2c5a29c/status",
       "status": 404
     }
   ],
@@ -602,62 +616,62 @@
     "owner_status": [
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       },
       {
         "status": "complete",
-        "organization_id": "ecf8be12-e469-44da-a8b0-8b676b8c31d9",
+        "organization_id": "6b5f75ca-0ad0-4f98-bee5-c9c112392ccc",
         "progress_pct": 100,
         "error": null
       }
     ],
     "owner_results": [
       {
-        "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
         "findings_count": 8,
         "asn": "AS15169",
         "asn_org": "Google LLC",
@@ -699,7 +713,7 @@
         ]
       },
       {
-        "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
         "findings_count": 8,
         "asn": "AS15169",
         "asn_org": "Google LLC",
@@ -741,7 +755,7 @@
         ]
       },
       {
-        "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
         "findings_count": 8,
         "asn": "AS15169",
         "asn_org": "Google LLC",
@@ -783,7 +797,7 @@
         ]
       },
       {
-        "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
         "findings_count": 8,
         "asn": "AS15169",
         "asn_org": "Google LLC",
@@ -825,7 +839,7 @@
         ]
       },
       {
-        "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
         "findings_count": 8,
         "asn": "AS15169",
         "asn_org": "Google LLC",
@@ -867,7 +881,91 @@
         ]
       },
       {
-        "scan_id": "78b7050b-2eee-47cf-8eee-6c3bddbe9c94",
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 8,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS",
+          "ipinfo"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS",
+          "ipinfo:lite"
+        ],
+        "license_refs": [
+          "",
+          "ipinfo-lite-cc-by-sa-4.0"
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
+        "findings_count": 8,
+        "asn": "AS15169",
+        "asn_org": "Google LLC",
+        "country": "US",
+        "a_records": [
+          "8.8.8.8"
+        ],
+        "provider_source": "ipinfo:lite",
+        "asn_basis": null,
+        "country_basis": null,
+        "license_ref": "ipinfo-lite-cc-by-sa-4.0",
+        "attribution": "IPinfo Lite data (c) IPinfo, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); source: https://ipinfo.io/.",
+        "observation_count": 8,
+        "providers": [
+          "CT",
+          "PTR",
+          "RDAP",
+          "Reputation",
+          "System DNS",
+          "ipinfo"
+        ],
+        "upstream_sources": [
+          "CT:controlled",
+          "PTR",
+          "RDAP:arin",
+          "RDAP:controlled",
+          "Reputation:controlled",
+          "System DNS",
+          "ipinfo:lite"
+        ],
+        "license_refs": [
+          "",
+          "ipinfo-lite-cc-by-sa-4.0"
+        ],
+        "statuses": [
+          "CACHE_HIT",
+          "NO_RECORD",
+          "OBSERVED"
+        ]
+      },
+      {
+        "scan_id": "6e18b1fd-8e18-4d71-9599-a97ca2c5a29c",
         "findings_count": 8,
         "asn": "AS15169",
         "asn_org": "Google LLC",
@@ -969,25 +1067,25 @@
       "context": "owner",
       "type": "console",
       "level": "warning",
-      "text": "[.WebGL-0x5a7c06983600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x4dfc06ff4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "context": "owner",
       "type": "console",
       "level": "warning",
-      "text": "[.WebGL-0x5a7c06be9400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x4dfc09055000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "context": "owner",
       "type": "console",
       "level": "warning",
-      "text": "[.WebGL-0x5a7c06be9400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "text": "[.WebGL-0x4dfc09055000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     },
     {
       "context": "owner",
       "type": "console",
       "level": "warning",
-      "text": "[.WebGL-0x5a7c06983600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "text": "[.WebGL-0x4dfc06ff4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     },
     {
       "context": "owner",
@@ -1044,11 +1142,11 @@
     "unexpected": []
   },
   "timings_ms": {
-    "login": 1189.0,
-    "create_investigation": 8341.6,
-    "investigation_completion": 541.8,
-    "refresh_persistence": 923.8,
-    "foreign_tenant_denial": 6571.5
+    "login": 832.8,
+    "create_investigation": 7984.7,
+    "investigation_completion": 460.1,
+    "refresh_persistence": 978.4,
+    "foreign_tenant_denial": 5471.1
   },
   "blocked_external_browser_requests": [
     {
