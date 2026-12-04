@@ -1167,3 +1167,101 @@ class UserPreference(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class AiReport(Base):
+    """Evidence-grounded AI investigation report (PEEP-05C).
+
+    Tenant-scoped AI-generated investigation report with versioned history.
+    Reports are analyst-editable drafts that are never distributed automatically.
+    """
+
+    __tablename__ = "ai_reports"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
+    )
+    investigation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("investigations.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_by_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, server_default=text("'draft'")
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    model_id: Mapped[str | None] = mapped_column(String(128))
+    model_label: Mapped[str | None] = mapped_column(String(128))
+    prompt_version: Mapped[str | None] = mapped_column(String(128))
+    evidence_snapshot_id: Mapped[str | None] = mapped_column(String(128))
+    generated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    narrative: Mapped[dict | None] = mapped_column(JSONB)
+    validated_claims: Mapped[list[dict] | None] = mapped_column(JSONB)
+    rejected_claims: Mapped[list[dict] | None] = mapped_column(JSONB)
+    raw_tokens_in: Mapped[int | None] = mapped_column(Integer)
+    raw_tokens_out: Mapped[int | None] = mapped_column(Integer)
+    raw_cost_micros: Mapped[int | None] = mapped_column(BigInteger)
+    cost_source: Mapped[str | None] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        Index("ix_ai_reports_org_created", "organization_id", text("created_at DESC")),
+        Index("ix_ai_reports_investigation", "investigation_id"),
+        CheckConstraint(
+            "status IN ('draft','finalized','archived')",
+            name="ck_ai_reports_status",
+        ),
+    )
+
+
+class AiReportVersion(Base):
+    """Immutable version history for AI report narratives (PEEP-05C)."""
+
+    __tablename__ = "ai_report_versions"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    report_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("ai_reports.id", ondelete="CASCADE"), nullable=False
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    narrative: Mapped[dict | None] = mapped_column(JSONB)
+    validated_claims: Mapped[list[dict] | None] = mapped_column(JSONB)
+    rejected_claims: Mapped[list[dict] | None] = mapped_column(JSONB)
+    model_id: Mapped[str | None] = mapped_column(String(128))
+    model_label: Mapped[str | None] = mapped_column(String(128))
+    prompt_version: Mapped[str | None] = mapped_column(String(128))
+    evidence_snapshot_id: Mapped[str | None] = mapped_column(String(128))
+    generated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    created_by_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["report_id", "organization_id"],
+            ["ai_reports.id", "ai_reports.organization_id"],
+            name="fk_ai_report_versions_report", ondelete="CASCADE",
+        ),
+        Index("ix_ai_report_versions_report_version", "report_id", "version"),
+        UniqueConstraint("report_id", "version", name="uq_ai_report_versions_version"),
+    )

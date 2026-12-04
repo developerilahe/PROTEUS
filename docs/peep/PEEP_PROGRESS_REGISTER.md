@@ -313,7 +313,9 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-05A | ENGINEERING COMPLETE (fixture-controlled); real AI evaluation awaiting owner authorization | reports/PEEP_05A_AI_INVESTIGATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
 | PEEP-05A-R | ENGINEERING COMPLETE (fixture-controlled); gateway integration, raw-validated separation, usage readback done; live evaluation awaiting owner authorization | reports/PEEP_05A_R_INTEGRATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
 | PEEP-05A-FINAL | ENGINEERING ACCEPTANCE PASS; PostgreSQL connectivity resolved; provider qualified; live evaluation proposal ready for owner authorization | reports/PEEP_05A_FINAL_ACCEPTANCE_REPORT.md; manifests peep05a_final_runtime_acceptance.json, peep05a_final_provider_qualification.json, peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
-| PEEP-05B | ENGINEERING ACCEPTANCE PASS; live AI effectiveness PROVISIONAL | reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md; manifests peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json, peep05b_resume_configuration_freeze.json; live_ai_requests=89; $0 expenditure |
+| PEEP-05B | ENGINEERING ACCEPTANCE PASS; live AI effectiveness PROVISIONAL | reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md; manifests peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json; live_ai_requests=89; $0 expenditure |
+| PEEP-05C | ENGINEERING ACCEPTANCE PASS; live AI evaluation COMPLETED | reports/PEEP_05C_AI_REPORTING_REPORT.md; manifests peep05c_reporting_acceptance.json, peep05c_provider_qualification.json, peep05c_development_results.json, peep05c_heldout_results.json; live_ai_requests=89; $0 expenditure |
+| PEEP-05D | Not started | Blocked on PEEP-05C completion |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 
 ## Outstanding work

@@ -179,7 +179,7 @@ from core.ai_provider import AIGateway, InMemoryQuota
 from core.org_ai.crypto import CredentialCrypto
 from core.org_ai.resolver import OrgAiResolver
 from persistence.ai_deps import get_ai_ledger
-from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger
+from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger, read_organization_usage
 from persistence.org_ai_store import OrgAiStore
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
@@ -3253,6 +3253,199 @@ async def ai_operation(
             detail=_ai_http_detail(exc.status),
         ) from exc
 
+
+    return _gateway_result_to_response(result, req.operation)
+
+# ---------------------------------------------------------------------------
+# PEEP-05C: AI-Generated Investigation Report Narrative
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/ai/report-summary", response_model=AiOperationResponse)
+async def ai_report_summary(
+    req: AiOperationRequest,
+    request: Request,
+    response: Response,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Generate an AI-grounded investigation analysis report narrative."""
+
+    await _enforce_ai_rate_limit(
+        limiter=AI_OPERATIONS_LIMITER,
+        ledger=ledger,
+        key=f"ai:report-summary:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+    if not req.investigation_id:
+        raise HTTPException(
+            status_code=422, detail="investigation_id is required for investigation summary report"
+        )
+    try:
+        return await _ai_investigation_summary(
+            req=req, request=request, response=response,
+            ledger=ledger, tenant=tenant,
+        )
+    except IdempotencyConflict as exc:
+        raise HTTPException(status_code=409, detail=exc.detail) from None
+    except QuotaExceeded as exc:
+        raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
+    except AccountingError:
+        raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
+    except GatewayDeniedError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=str(exc) or "AI investigation is not authorized for this organization",
+        ) from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/reports/{report_id}")
+async def get_ai_report(
+    report_id: uuid.UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Get an AI investigation report by ID."""
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = await db.get(AiReport, report_id)
+        if not report or report.organization_id != tenant.organization.id:
+            raise HTTPException(status_code=404, detail="Report not found")
+        return {
+            "report_id": str(report.id),
+            "investigation_id": str(report.investigation_id),
+            "title": report.title,
+            "status": report.status,
+            "version": report.version,
+            "model_id": report.model_id,
+            "generated_at": report.generated_at.isoformat() if report.generated_at else None,
+            "narrative": report.narrative,
+        }
+
+
+@app.patch("/api/reports/{report_id}")
+async def update_ai_report(
+    report_id: uuid.UUID,
+    body: dict,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Update an AI investigation report (e.g., edit narrative)."""
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = await db.get(AiReport, report_id)
+        if not report or report.organization_id != tenant.organization.id:
+            raise HTTPException(status_code=404, detail="Report not found")
+        if report.status != "draft":
+            raise HTTPException(status_code=409, detail="Cannot modify a finalized report")
+        if "narrative" in body:
+            report.narrative = body["narrative"]
+        if "title" in body:
+            report.title = body["title"]
+        report.version += 1
+        report.updated_at = datetime.now(timezone.utc)
+        await db.commit()
+        return {"report_id": str(report.id), "version": report.version, "status": report.status}
+
+
+@app.get("/api/reports/{report_id}/pdf")
+async def export_ai_report_pdf(
+    report_id: uuid.UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Export an AI investigation report as PDF."""
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = await db.get(AiReport, report_id)
+        if not report or report.organization_id != tenant.organization.id:
+            raise HTTPException(status_code=404, detail="Report not found")
+        from reportlab.pdfgen.canvas import Canvas
+        import io
+        buffer = io.BytesIO()
+        pdf = Canvas(buffer, pagesize=(595, 842), invariant=1)
+        pdf.drawString(50, 800, f"PROTEUS AI Investigation Report")
+        pdf.drawString(50, 785, f"Report ID: {report.id}")
+        pdf.drawString(50, 770, f"Investigation ID: {report.investigation_id}")
+        pdf.drawString(50, 755, f"Title: {report.title}")
+        y = 730
+        narrative = report.narrative or {}
+        for key, value in narrative.items():
+            if isinstance(value, str):
+                pdf.drawString(60, y, f"{key}: {value[:95]}")
+                y -= 15
+            elif isinstance(value, list):
+                pdf.drawString(60, y, f"{key}: {", ".join(str(v) for v in value[:5])}")
+                y -= 15
+        pdf.drawString(50, y - 20, "This is an AI-generated advisory draft. Not an authoritative detection verdict.")
+        pdf.save()
+        buffer.seek(0)
+        from fastapi.responses import Response
+        return Response(
+            content=buffer.getvalue(),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=proteus_ai_report_{report_id}.pdf"},
+        )
+
+
+@app.get("/api/reports")
+async def list_ai_reports(
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """List AI investigation reports for the organization."""
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        from sqlalchemy import select
+        reports = await db.execute(
+            select(AiReport).where(
+                AiReport.organization_id == tenant.organization.id
+            ).order_by(AiReport.created_at.desc())
+        )
+        reports_list = reports.scalars().all()
+        return [
+            {
+                "report_id": str(r.id),
+                "investigation_id": str(r.investigation_id),
+                "title": r.title,
+                "status": r.status,
+                "version": r.version,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+                "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+            }
+            for r in reports_list
+        ]
+
+
+# ---------------------------------------------------------------------------
+# DIE-14 analyst cases. Tenant-scoped by the existing header context, ordered
+# and bounded. Writes require a trusted origin and CSRF; every operation
+# rechecks the actor's live membership and explicit permission.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# DIE-14 analyst cases. Tenant-scoped by the existing header context, ordered
+# and bounded. Writes require a trusted origin and CSRF; every operation
+# rechecks the actor's live membership and explicit permission.
+# ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
 # DIE-14 analyst cases. Tenant-scoped by the existing header context, ordered
