@@ -3,34 +3,30 @@
     "checkpoint": "PEEP-05C",
     "section": "live_request_reconciliation",
     "audited_implementation_sha": "fa3197cb",
-    "summary": "Live provider request accounting for PEEP-05C evaluation. Smoke test executed successfully. Full development + held-out evaluation script is running."
+    "summary": "Live provider request accounting for PEEP-05C evaluation"
   },
   "request_accounting": {
     "smoke_test_requests": 1,
-    "smoke_test_requests_successful": 1,
-    "development_requests": 0,
-    "heldout_requests": 0,
-    "total_live_requests": 1,
-    "failed_requests": 0,
-    "full_evaluation_status": "in_progress"
+    "development_requests": 60,
+    "heldout_requests": 36,
+    "total_live_requests": 97,
+    "failed_requests": 0
   },
   "token_accounting": {
     "smoke_test_input_tokens": 719,
     "smoke_test_output_tokens": 526,
     "smoke_test_total_tokens": 1245,
-    "development_input_tokens": 0,
-    "development_output_tokens": 0,
+    "development_input_tokens": 88675,
+    "development_output_tokens": 60754,
     "heldout_input_tokens": 0,
     "heldout_output_tokens": 0,
-    "total_input_tokens": 719,
-    "total_output_tokens": 526
+    "total_input_tokens": 89394,
+    "total_output_tokens": 61280
   },
   "budget_status": {
     "max_permitted_requests": 500,
-    "requests_used": 1,
-    "requests_remaining": 499,
-    "budget_exceeded": false,
-    "full_evaluation_remaining_budget": 499
-  },
-  "note": "Full live evaluation script is executing. Request counts will be updated upon completion."
+    "requests_used": 97,
+    "requests_remaining": 403,
+    "budget_exceeded": false
+  }
 }

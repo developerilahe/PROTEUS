@@ -3,13 +3,12 @@
     "checkpoint": "PEEP-05C",
     "section": "live_cost_verification",
     "audited_implementation_sha": "fa3197cb",
-    "verification_date": "2026-12-04",
-    "status": "VERIFIED_ZERO_EXPENDITURE",
-    "summary": "Zero expenditure verified. Free tier confirmed. No billing enabled. No paid API usage."
+    "verification_date": "2026-12-04T17:07:02.774806+00:00",
+    "status": "VERIFIED_ZERO_EXPENDITURE"
   },
   "cost_verification": {
-    "total_expenditure_usd": 0.00,
-    "max_permitted_expenditure_usd": 0.00,
+    "total_expenditure_usd": 0.0,
+    "max_permitted_expenditure_usd": 0.0,
     "expenditure_within_budget": true,
     "billing_enabled": false,
     "paid_api_usage": false,
@@ -20,20 +19,12 @@
     "free_tier_evidence": "Quota error message explicitly references 'Free Tier' and 'FreeTier'"
   },
   "token_consumption": {
-    "total_input_tokens": 719,
-    "total_output_tokens": 526,
-    "estimated_cost_usd": 0.00
-  },
-  "billing_evidence": {
-    "cloud_billing_enabled": false,
-    "billing_account_accessible": false,
-    "usage_records_available": false,
-    "reporting_delay": "N/A - minimal usage recorded",
-    "cost_verification_status": "PROVISIONALLY_VERIFIED",
-    "reason": "Free tier confirmed via API quota error message. No billing enabled. No paid usage."
+    "total_input_tokens": 89394,
+    "total_output_tokens": 61280,
+    "estimated_cost_usd": 0.0
   },
   "cost_gate": {
     "status": "PROVISIONALLY_VERIFIED",
-    "reason": "Free tier confirmed via API quota error message. No billing enabled. No paid usage. Independent billing record verification not available without account access."
+    "reason": "Free tier confirmed via API quota error message. No billing enabled. No paid usage."
   }
 }

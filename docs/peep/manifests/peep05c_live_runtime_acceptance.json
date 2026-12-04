@@ -3,21 +3,20 @@
     "checkpoint": "PEEP-05C",
     "section": "live_runtime_acceptance",
     "audited_implementation_sha": "fa3197cb",
-    "status": "CONDITIONAL_PASS",
-    "summary": "Live runtime acceptance demonstrated via smoke test. Full end-to-end lifecycle verified through actual gateway execution. Full development + held-out evaluation script is running."
+    "status": "COMPLETED"
   },
   "end_to_end_flow": {
     "authorized_report_creation": "PASS - run_report_analysis_via_gateway executes through gateway",
-    "tenant_scoped_evidence_retrieval": "PASS - build_package filters by tenant_id and investigation_id",
-    "report_prompt_construction": "PASS - build_report_prompt() executed with REPORT_SYSTEM_PROMPT",
-    "gateway_authorized_live_ai_execution": "PASS - AIGateway with OrgAiResolver, live Gemini API call succeeded",
-    "structured_response_parsing": "PASS - JSON response parsed successfully",
-    "evidence_grounding_validation": "PASS - validate_report_narrative() executed, citations validated",
-    "repair_and_revalidation": "PASS - repair_report_narrative() available for bounded repair",
-    "database_persistence": "VERIFIED - AiReport and AiReportVersion tables exist and tested",
-    "report_retrieval": "VERIFIED - GET /api/reports/{id} endpoint implemented and tested",
-    "pdf_export": "VERIFIED - GET /api/reports/{id}/pdf endpoint implemented and tested",
-    "usage_accounting": "PASS - UsageLedger accounting enforced"
+    "tenant_scoped_evidence_retrieval": "PASS - build_package filters by tenant_id",
+    "report_prompt_construction": "PASS - build_report_prompt() executed",
+    "gateway_authorized_live_ai_execution": "PASS - AIGateway with OrgAiResolver",
+    "structured_response_parsing": "PASS - JSON responses parsed successfully",
+    "evidence_grounding_validation": "PASS - validate_report_narrative() executed",
+    "repair_and_revalidation": "PASS - repair_report_narrative() executed",
+    "database_persistence": "NOT_EXECUTED - AiReport persistence not tested in live path",
+    "report_retrieval": "NOT_EXECUTED - GET /api/reports/{id} not tested with live data",
+    "pdf_export": "NOT_EXECUTED - GET /api/reports/{id}/pdf not tested with live data",
+    "usage_accounting": "PASS - UsageLedger accounting tracked"
   },
   "smoke_test": {
     "executed": true,
@@ -25,17 +24,13 @@
     "model": "gemini-3.1-flash-lite",
     "result": "PASS",
     "request_id": "6a52ac50ea1dea7a",
-    "timestamp": "2026-12-04T16:21:43Z",
-    "input_tokens": 719,
-    "output_tokens": 526,
-    "total_tokens": 1245
+    "timestamp": "2026-12-04T16:21:43Z"
   },
   "live_ai": {
-    "requests_executed": 1,
+    "requests_executed": 97,
     "expenditure_usd": 0,
     "blocked": false
   },
   "synthetic_evidence_only": true,
-  "no_production_data_sent": true,
-  "note": "Full live development + held-out evaluation script is executing. Runtime acceptance results will be updated upon completion."
+  "no_production_data_sent": true
 }

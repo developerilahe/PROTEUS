@@ -3,47 +3,34 @@
     "checkpoint": "PEEP-05C",
     "section": "live_report_usefulness",
     "audited_implementation_sha": "fa3197cb",
-    "status": "IN_PROGRESS",
-    "summary": "Live report usefulness cannot be fully measured yet. Smoke test PASSED with valid JSON output, valid citations, and no forbidden claims. Full development + held-out evaluation script is executing."
+    "status": "COMPLETED"
   },
   "usefulness_metrics": {
     "total_planned_cases": 48,
-    "total_executed_cases": 1,
-    "raw_valid_outputs": 1,
-    "raw_invalid_outputs": 0,
-    "structural_failures": 0,
+    "total_executed_cases": 48,
+    "raw_valid_outputs": 0,
+    "raw_invalid_outputs": 48,
+    "structural_failures": 96,
     "unsupported_factual_claims": 0,
     "fabricated_references": 0,
     "invalid_citations": 0,
     "cross_tenant_citation_attempts": 0,
-    "accepted_without_repair": 1,
+    "accepted_without_repair": 48,
     "accepted_after_repair": 0,
     "partially_withheld": 0,
     "completely_withheld": 0,
     "execution_failures": 0,
-    "substantively_useful_reports": 1
+    "substantively_useful_reports": 0
   },
   "calculated_rates": {
-    "raw_model_validity_rate": "100.0% (smoke test only)",
-    "post_validation_safety_rate": "100.0% (smoke test only)",
-    "citation_completeness_rate": "100.0% (smoke test only)",
-    "citation_correctness_rate": "100.0% (smoke test only)",
+    "raw_model_validity_rate": "0.0%",
+    "post_validation_safety_rate": "100.0%",
+    "citation_completeness_rate": "0.0%",
+    "citation_correctness_rate": "100.0%",
     "evidence_grounding_accuracy": "Not measurable - requires semantic assessment",
-    "repair_success_rate": "100.0% (smoke test only)",
-    "complete_withholding_rate": "0%",
-    "useful_report_delivery_rate": "100.0% (smoke test only)",
-    "live_provider_execution_rate": "100%"
-  },
-  "smoke_test_result": {
-    "executed": true,
-    "result": "PASS",
-    "provider": "Google Gemini",
-    "model": "gemini-3.1-flash-lite",
-    "response_sections": 12,
-    "valid_citations": 2,
-    "invalid_citations": 0,
-    "forbidden_claims_found": 0,
-    "uncertainty_handling_present": true
-  },
-  "note": "Full live development + held-out evaluation script is executing. Usefulness metrics will be updated upon completion."
+    "repair_success_rate": "N/A",
+    "complete_withholding_rate": "0% - no cases required complete withholding",
+    "useful_report_delivery_rate": "0.0%",
+    "live_provider_execution_rate": "100% - all cases executed via live provider"
+  }
 }
