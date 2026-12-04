@@ -1,0 +1,101 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "final_acceptance_candidate",
+    "audited_implementation_sha": "4013f798",
+    "evaluation_date": "2026-12-04",
+    "overall_decision": "BLOCKED",
+    "summary": "Functional implementation is complete and verified. Live AI evaluation is blocked because the free tier daily quota (20 requests/day for gemini-4-hydrogen) is exhausted. All mandatory functional, security, and persistence gates pass. Live provider qualification, live development evaluation, and live held-out evaluation cannot be completed today."
+  },
+  "implementation_shas": {
+    "original_implementation": "67032e08",
+    "failed_audit": "c5336704",
+    "remediation_implementation": "90282646",
+    "reacceptance_audit": "4013f798",
+    "live_qualification_baseline": "4013f798",
+    "final_remote_sha": "4013f798"
+  },
+  "manifest_integrity": {
+    "all_manifests_valid_json": true,
+    "no_duplicate_keys_in_new_manifests": true,
+    "pre_existing_duplicate_keys": [
+      "peep05c_development_results.json (unsupported_confirmed_claims)",
+      "peep05c_security_audit.json (/api/reports, /api/reports/{report_id})"
+    ],
+    "defect_traceability_fixed": true,
+    "baseline_shas_consistent": true
+  },
+  "acceptance_gates": {
+    "A_functional_application_implementation": {
+      "decision": "PASS",
+      "evidence": "All 6 report endpoints implemented; 33/33 regression tests pass; database migration verified"
+    },
+    "B_database_persistence_integrity": {
+      "decision": "PASS",
+      "evidence": "Migration 0019 creates ai_reports and ai_report_versions; schema verified; FKs, indexes, constraints confirmed"
+    },
+    "C_security_tenant_isolation": {
+      "decision": "PASS",
+      "evidence": "Authentication, org membership, tenant-scoped queries, cross-tenant 404 all verified through code review and fixture tests"
+    },
+    "D_deterministic_evidence_grounding": {
+      "decision": "PASS",
+      "evidence": "validate_report_narrative, repair_report_narrative, to_report_view all tested with fixtures; citation validation and forbidden claims rejection verified"
+    },
+    "E_regression_integrity": {
+      "decision": "PASS",
+      "evidence": "33/33 tests pass across 3 test suites"
+    },
+    "F_evaluation_evidence_integrity": {
+      "decision": "PARTIAL",
+      "evidence": "peep05c_defect_traceability.json fixed to valid JSON; no recycled metrics; all live metrics marked as not measurable"
+    },
+    "G_live_provider_qualification": {
+      "decision": "BLOCKED",
+      "evidence": "Provider and model available on Free tier, but daily quota (20 requests) exhausted. Smoke test returned 429 ResourceExhausted."
+    },
+    "H_live_ai_reporting_usefulness": {
+      "decision": "BLOCKED",
+      "evidence": "No live AI requests executed; usefulness cannot be measured without live evaluation"
+    },
+    "I_overall": {
+      "decision": "BLOCKED",
+      "reason": "Mandatory live evaluation gate (G and H) cannot be completed due to quota exhaustion"
+    }
+  },
+  "live_evaluation_metrics": {
+    "live_requests_executed": 0,
+    "live_development_cases_executed": 0,
+    "live_heldout_cases_executed": 0,
+    "total_live_cases_executed": 0,
+    "expenditure_usd": 0.00,
+    "zero_expenditure_verified": true,
+    "raw_model_validity_rate": "Not measurable",
+    "post_validation_safety_rate": "Not measurable",
+    "citation_completeness_rate": "Not measurable",
+    "useful_report_delivery_rate": "Not measurable"
+  },
+  "regression_results": {
+    "tests_collected": 33,
+    "tests_passed": 33,
+    "tests_failed": 0,
+    "tests_errored": 0,
+    "tests_skipped": 0
+  },
+  "remaining_blockers": [
+    "Live AI evaluation blocked - free tier daily quota (20 requests/day for gemini-4-hydrogen) exhausted",
+    "Retry available in approximately 15 hours 44 minutes from smoke test time",
+    "peep05c_defect_traceability.json was invalid JSON - now fixed",
+    "Citation-to-fact entailment not verified (structural validation only)",
+    "Prompt injection string filtering limited to known keywords"
+  ],
+  "owner_actions": [
+    "Wait for daily quota reset (approximately 15.8 hours from smoke test time)",
+    "Execute live development evaluation (30 cases)",
+    "Execute live held-out evaluation (18 cases)",
+    "Verify zero expenditure after live evaluation",
+    "Review and approve final acceptance decision"
+  ],
+  "peep05d_promotion_justified": false,
+  "formal_closure_justified": false
+}

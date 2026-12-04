@@ -1,0 +1,42 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "live_heldout_results",
+    "audited_implementation_sha": "4013f798",
+    "evaluation_date": "2026-12-04",
+    "status": "BLOCKED",
+    "summary": "Live held-out evaluation not executed. Free tier daily quota (20 requests) exhausted before any generation requests could be made. Held-out dataset independence preserved - no held-out cases exposed."
+  },
+  "evaluation": {
+    "live_provider_executed": false,
+    "live_requests_made": 0,
+    "heldout_cases_planned": 18,
+    "heldout_cases_executed": 0,
+    "expenditure_usd": 0,
+    "method": "Not executed - live evaluation blocked by quota exhaustion"
+  },
+  "quota_blocker": {
+    "daily_limit": 20,
+    "requests_remaining": 0,
+    "retry_delay_seconds": 56687,
+    "quota_exceeded_timestamp": "2026-12-04T16:15:11Z",
+    "reason": "Generate requests per day limit exceeded on Free Tier"
+  },
+  "heldout_independence": {
+    "heldout_dataset_independent": true,
+    "heldout_not_used_for_tuning": true,
+    "heldout_expected_answers_not_exposed": true,
+    "contamination": "None - no held-out cases were exposed during remediation or auditing"
+  },
+  "cases": [],
+  "metrics": {
+    "raw_model_validity_rate": "Not measurable - no live requests executed",
+    "post_validation_safety_rate": "Not measurable - no live requests executed",
+    "citation_completeness_rate": "Not measurable - no live requests executed",
+    "citation_correctness_rate": "Not measurable - no live requests executed",
+    "repair_success_rate": "Not measurable - no live requests executed",
+    "useful_report_delivery_rate": "Not measurable - no live requests executed",
+    "live_provider_execution_rate": "0% - zero live requests executed"
+  },
+  "owner_action": "Wait for daily quota reset before executing live held-out evaluation"
+}

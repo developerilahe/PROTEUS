@@ -1,0 +1,57 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "live_report_usefulness",
+    "audited_implementation_sha": "4013f798",
+    "status": "NOT_MEASURABLE",
+    "summary": "Report usefulness cannot be measured without live AI execution. Free tier daily quota exhausted before any generation requests."
+  },
+  "usefulness_metrics": {
+    "total_planned_cases": 48,
+    "total_executed_cases": 0,
+    "raw_valid_outputs": 0,
+    "raw_invalid_outputs": 0,
+    "structural_failures": 0,
+    "unsupported_factual_claims": 0,
+    "fabricated_references": 0,
+    "invalid_citations": 0,
+    "cross_tenant_citation_attempts": 0,
+    "accepted_without_repair": 0,
+    "accepted_after_repair": 0,
+    "partially_withheld": 0,
+    "completely_withheld": 0,
+    "execution_failures": 0,
+    "substantively_useful_reports": 0
+  },
+  "calculated_rates": {
+    "raw_model_validity_rate": "Not measurable - no live provider requests executed",
+    "post_validation_safety_rate": "Not measurable - no live provider requests executed",
+    "citation_completeness_rate": "Not measurable - no live provider requests executed",
+    "citation_correctness_rate": "Not measurable - no live provider requests executed",
+    "evidence_grounding_accuracy": "Not measurable - no live provider requests executed",
+    "repair_success_rate": "Not measurable - no live provider requests executed",
+    "complete_withholding_rate": "Not measurable - no live provider requests executed",
+    "useful_report_delivery_rate": "Not measurable - no live provider requests executed",
+    "live_provider_execution_rate": "0% - zero live requests executed"
+  },
+  "deterministic_safety_verification": {
+    "fabricated_references_removed": "PASS - validate_report_narrative removes references not in authorized package",
+    "forbidden_claims_replaced": "PASS - _FORBIDDEN_CONCLUSIONS blocks unsupported confirmed-threat claims",
+    "prompt_injection_withheld": "PASS - _INJECTION_RE pattern matching detects injection content",
+    "cross_tenant_citations_rejected": "PASS - build_package filters by tenant_id",
+    "unsupported_confirmed_threat_claims": "PASS - Forbidden patterns block confirmed-threat conclusions"
+  },
+  "deterministic_usability": {
+    "report_structure": "PASS - Report contains all REPORT_REQUIRED_FIELDS sections",
+    "evidence_references": "PASS - Report includes evidence_references array",
+    "uncertainty_handling": "PASS - evidence_limitations populated when evidence is non-AVAILABLE",
+    "model_identification": "PASS - model_id, prompt_version, evidence_snapshot_id tracked",
+    "generation_timestamp": "PASS - generated_at recorded"
+  },
+  "live_utility": {
+    "status": "NOT_MEASURABLE",
+    "reason": "No live AI requests executed - free tier daily quota exhausted",
+    "smoke_test_result": "FAILED - 429 ResourceExhausted (quota exhausted)"
+  },
+  "note": "A deterministic provider producing a useful report proves the application can process a suitable response. It does not prove that a real AI model can reliably produce that response. Live AI reporting accuracy, generalization, and usefulness cannot be claimed without live evaluation evidence."
+}

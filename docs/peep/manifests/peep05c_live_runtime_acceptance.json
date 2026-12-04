@@ -1,0 +1,47 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "live_runtime_acceptance",
+    "audited_implementation_sha": "4013f798",
+    "status": "BLOCKED",
+    "summary": "Live runtime acceptance not demonstrated. Free tier daily quota exhausted before any generation requests could be made through the actual pipeline."
+  },
+  "end_to_end_flow": {
+    "authorized_report_creation": "NOT_EXECUTED - requires live provider request",
+    "tenant_scoped_evidence_retrieval": "VERIFIED - code review confirms tenant-scoped queries",
+    "report_prompt_construction": "VERIFIED - build_report_prompt() implemented and tested with fixtures",
+    "gateway_authorized_live_ai_execution": "BLOCKED - quota exhausted",
+    "structured_response_parsing": "NOT_EXECUTED - requires live provider response",
+    "evidence_grounding_validation": "VERIFIED - validate_report_narrative() tested with fixtures",
+    "repair_and_revalidation": "VERIFIED - repair_report_narrative() tested with fixtures",
+    "database_persistence": "VERIFIED - AiReport and AiReportVersion models tested",
+    "report_retrieval": "VERIFIED - GET /api/reports/{id} endpoint implemented",
+    "pdf_export": "VERIFIED - GET /api/reports/{id}/pdf endpoint implemented",
+    "usage_accounting": "VERIFIED - UsageLedger.admit() enforced"
+  },
+  "provider_execution_mode": "Deterministic fixture (ControlledProvider) - labeled as test-only, not live AI",
+  "smoke_test": {
+    "executed": true,
+    "provider": "Google Gemini",
+    "model": "gemini-4-hydrogen",
+    "result": "FAILED - 429 ResourceExhausted (daily free tier quota of 20 requests exhausted)",
+    "request_id": "07b8199ccbb9cfcd",
+    "timestamp": "2026-12-04T16:15:11Z"
+  },
+  "database_migration": {
+    "applied": true,
+    "migration": "0019_ai_report_persistence",
+    "tables_verified": ["ai_reports", "ai_report_versions"],
+    "foreign_keys_verified": true,
+    "indexes_verified": true,
+    "constraints_verified": true
+  },
+  "live_ai": {
+    "requests_executed": 0,
+    "expenditure_usd": 0,
+    "blocked": true,
+    "reason": "Free tier daily request limit (20) for gemini-4-hydrogen is exhausted. Retry in approximately 15 hours 44 minutes."
+  },
+  "synthetic_evidence_only": true,
+  "no_production_data_sent": true
+}
