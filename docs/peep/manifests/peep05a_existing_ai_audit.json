@@ -1,0 +1,101 @@
+{
+  "checkpoint": "PEEP-05A",
+  "section": "existing_ai_audit",
+  "baseline": "dcf6e8082a7fa0fe434d25a32056227688907fa0",
+  "final_sha": "ba6dae4b",
+  "method": "repository inspection and classification; no code duplication of working provider clients, endpoints, persistence or authorization",
+  "capabilities": [
+    {
+      "name": "AI provider adapter / transport (Gemini REST)",
+      "classification": "Implemented and verified",
+      "evidence": "core/ai_analyst.py _generate_once; core/ai_provider.py AIGateway; tests/test_ai_api.py, test_ai_provider_error_paths.py; fixtures only, live_ai_requests=0",
+      "production_wired": false
+    },
+    {
+      "name": "Organization BYOK configuration",
+      "classification": "Implemented and verified",
+      "evidence": "core/org_ai/{config,crypto,resolver,permissions,routes}.py; persistence/org_ai_store.py; migrations/0017_organization_ai.py; tests/test_die14b_*; fail-closed, no managed fallback",
+      "production_wired": false
+    },
+    {
+      "name": "Investigation analysis (explain_domain / assistant / operations)",
+      "classification": "Implemented and verified (fixture-level)",
+      "evidence": "app.py endpoints :2547/:2677/:2996; core/ai_analyst.py explain_domain/ask_assistant/run_operation; persistence/ai_deps.py get_ai_ledger",
+      "production_wired": true
+    },
+    {
+      "name": "AI-generated reports",
+      "classification": "Partially implemented",
+      "evidence": "core/ai_analyst.py case_report_draft/_OPERATION_GUIDANCE report_draft; frontend/src/lib/presentation.ts buildAiReportDraft; core/reporting/formats.py build_report hard-codes ai_narrative=None",
+      "production_wired": false
+    },
+    {
+      "name": "Contextual investigation assistant",
+      "classification": "Implemented and verified",
+      "evidence": "core/ai_context.py EvidenceContextBuilder; core/ai_analyst.py CASE_OPERATIONS/case handlers; persistence/case_store.py CaseService.ai_sections; frontend DomainAiPanel/FloatingAiAssistant/DossierPane",
+      "production_wired": true
+    },
+    {
+      "name": "Prompt construction / injection handling",
+      "classification": "Implemented and verified (heuristic)",
+      "evidence": "core/ai_analyst.py _EXPLAIN_SYSTEM/_ASSISTANT_SYSTEM/_INJECTION_RE; core/ai_provider.py build_transport_messages; regex does not scan history/case-note text",
+      "production_wired": true
+    },
+    {
+      "name": "Structured response schemas / validation",
+      "classification": "Implemented and verified",
+      "evidence": "core/schemas.py AiOperationResponse server-enforced literals; core/ai_validation.py validate_response/FORBIDDEN_CLAIM_CODES; tests/test_ai_validation.py (24 tests)",
+      "production_wired": true
+    },
+    {
+      "name": "Evidence references",
+      "classification": "Implemented and verified (mechanical)",
+      "evidence": "core/ai_context.py _stable_id/evidence_ids; core/ai_validation.py _allowed/citation codes; frontend/src/lib/presentation.ts buildAiCitations; not empirically measured",
+      "production_wired": true
+    },
+    {
+      "name": "Organization-level AI permissions",
+      "classification": "Implemented and verified",
+      "evidence": "core/org_ai/permissions.py allowed_actions/can/require; AUTHORIZE_EXTERNAL owner-only; tests/test_die14b_route_policy.py",
+      "production_wired": true
+    },
+    {
+      "name": "Usage accounting, quotas and rate limiting",
+      "classification": "Implemented and verified (DB tests); settings readback is UNAVAILABLE stub",
+      "evidence": "persistence/ai_usage.py UsageLedger; core/ai_quota_config.py; core/ratelimit.py; core/org_ai/routes.py returns usage UNAVAILABLE; tests/test_cp52_ai_usage.py (26), test_cp53_quotas.py (27)",
+      "production_wired": true
+    },
+    {
+      "name": "Provider failures and fallback",
+      "classification": "Implemented and verified",
+      "evidence": "core/ai_analyst.py _generate retry model-unavailable primary->fallback AiUpstreamError(504); core/ai_provider.py AIGateway.execute AttemptRecord; tests/test_ai_provider_error_paths.py",
+      "production_wired": true
+    },
+    {
+      "name": "Frontend integration",
+      "classification": "Implemented and verified (static + fixtures)",
+      "evidence": "frontend/src/components/DomainAiPanel.tsx; FloatingAiAssistant.tsx; frontend/src/lib/presentation.ts; frontend/src/lib/orgAi.ts; frontend/tests/*",
+      "production_wired": true
+    },
+    {
+      "name": "Security and regression tests",
+      "classification": "Implemented and verified",
+      "evidence": "tests/test_ai_api.py, test_ai_validation.py, test_ai_context.py, test_ai_rate_limit.py, test_shared_rate_limit.py, test_ai_limits.py; tenant isolation, refusal, error redaction, quota/idempotency suites",
+      "production_wired": true
+    }
+  ],
+  "gaps": [
+    "ai_narrative None in build_report; no AI narrative in report products",
+    "org-AI settings usage readback is UNAVAILABLE stub; no usage endpoint",
+    "AIGateway not wired to production endpoints",
+    "non-case /api/ai/operations bypasses validate_response forbidden-claim scrubber",
+    "case-refusal unreachable field code (fixed in PEEP-05A)",
+    "no real-model grounding/factual-consistency benchmark; no measured fabrication rate"
+  ],
+  "real_ai_requests": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false
+}

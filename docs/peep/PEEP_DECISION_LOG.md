@@ -145,3 +145,14 @@ inherits trace exclusions without independently rechecking final identities.
 - DIE-16C: empirical detection on URL-level evidence, G3-B/C/G4 NOT PASSED.
 - DIE-16C1: evidence-rich detection evaluation, G3-B/C/G4 NOT PASSED.
 - PEEP-01: in progress.
+
+## PEEP-05A decisions
+
+- Reuse existing AI architecture (provider adapters, organization BYOK, structured schemas, validation, evidence references, permissions, quotas, rate limiting, frontend panels); no duplication of working provider clients, endpoints, persistence or authorization.
+- Evidence-grounded workflow: tenant-authorized evidence package, prompt contract, deterministic validation and repair, freshness checks, frontend view mapping; AI output is analyst assistance, not independent threat verification.
+- 48-case benchmark (30 development / 18 heldout / 14 categories); expectations separate from AI inputs; sealed PEEP-04 acceptance populations not used.
+- Engineering acceptance via mock/fixture transport only: 48/48, 0 failures; results are provisional and do not establish real model factual consistency or hallucination rates.
+- No live AI requests; live evaluation awaits separate owner authorization via peep05a_live_evaluation_proposal.json.
+- No shared Neon access; no sealed datasets; no production scoring change; no deployment; financial expenditure $0.
+- Fix: case-refusal unreachable field code in core/ai_analyst.py so case refusals include answer/case_operation/case_id; buildAiCitations field aligned to observation_id DTO.
+- Stop after PEEP-05A; return the live AI evaluation proposal for owner authorization.

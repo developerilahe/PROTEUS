@@ -194,7 +194,7 @@ See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md) and acquisi
 | BLK-G3B | HIGH | Source rights | Roadmap/gap register | Commercial acceptance | Independent source-rights verification | PEEP-02 |
 | BLK-G3C | HIGH | Independent discovery | 0 independent labels | Commercial acceptance | Independently labelled dataset | PEEP-02 |
 | BLK-G4 | HIGH | Production discovery | G4 NOT PASSED | Commercial acceptance | Production acceptance protocol | PEEP-06 |
-| BLK-QUALITY | HIGH | AI quality/effectiveness | Controlled fixtures only | Commercial acceptance | Separately authorized empirical evaluation | PEEP-05 |
+| BLK-QUALITY | HIGH | AI quality/effectiveness | PEEP-05A engineering complete (fixture-only); real model effectiveness unmeasured | Commercial acceptance | Separately authorized live evaluation (peep05a_live_evaluation_proposal.json) | PEEP-05A |
 | BLK-DATA | MEDIUM | Benchmark datasets | No qualifying dataset acquired | PEEP-02/03 | Owner authorization for dataset acquisition | PEEP-01 |
 | BLK-LABELS | MEDIUM | Independent labels | 0 human-reviewed annotations | PEEP-02/03 | Blinded annotation effort | PEEP-01/02 |
 | BLK-MISP | LOW | MISP compatibility | Local structural schema only | Neither (limited claim) | Controlled MISP consumer validation | Future |

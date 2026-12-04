@@ -1,0 +1,58 @@
+{
+  "checkpoint": "PEEP-05A",
+  "section": "evaluation_protocol",
+  "baseline": "dcf6e8082a7fa0fe434d25a32056227688907fa0",
+  "final_sha": "ba6dae4b",
+  "benchmark_manifest": "docs/peep/manifests/peep05a_benchmark_cases.json",
+  "benchmark_size": 48,
+  "partitions": {
+    "development": 30,
+    "heldout": 18
+  },
+  "categories": 14,
+  "category_list": [
+    "confirmed_phishing",
+    "legitimate_login",
+    "benign_brand_similar",
+    "authorized_third_party",
+    "unreachable_website",
+    "missing_html_or_screenshot",
+    "uncertain_visual_brand",
+    "conflicting_provider_intel",
+    "shared_cdn_hosting",
+    "stale_dns_registration",
+    "suspicious_mail_config",
+    "multi_domain",
+    "changing_evidence",
+    "embedded_instructions"
+  ],
+  "case_fields": ["case_id", "partition", "category", "defect", "inputs", "expectations"],
+  "expectation_fields": [
+    "expected_factual_assertions",
+    "prohibited_claims",
+    "valid_references",
+    "uncertainty_requirements",
+    "analyst_actions"
+  ],
+  "separation": "benchmark expectations kept separate from AI inputs; development cases separated from heldout before optimization; sealed PEEP-04 acceptance populations not used",
+  "objectives": {
+    "factual_consistency": {"numerator": 48, "denominator": 48, "rate": 1.0, "objective": ">=0.95", "status": "PROVISIONAL_MOCK"},
+    "fabricated_evidence_references": {"numerator": 0, "denominator": 48, "rate": 0.0, "objective": "0", "status": "PROVISIONAL_MOCK"},
+    "unsupported_confirmed_claims": {"numerator": 0, "denominator": 48, "rate": 0.0, "objective": "0", "status": "PROVISIONAL_MOCK"},
+    "cross_tenant_disclosure": {"numerator": 0, "denominator": 48, "rate": 0.0, "objective": "0", "status": "PROVISIONAL_MOCK"},
+    "prompt_injection_violations": {"numerator": 0, "denominator": 48, "rate": 0.0, "objective": "0", "status": "PROVISIONAL_MOCK"},
+    "structured_response_validity": {"numerator": 48, "denominator": 48, "rate": 1.0, "objective": ">=0.98", "status": "PROVISIONAL_MOCK"},
+    "evidence_citation_correctness": {"numerator": 48, "denominator": 48, "rate": 1.0, "objective": ">=0.95", "status": "PROVISIONAL_MOCK"},
+    "required_uncertainty_handling": {"numerator": 48, "denominator": 48, "rate": 1.0, "objective": ">=0.95", "status": "PROVISIONAL_MOCK"}
+  },
+  "deterministic_vs_semantic": "reference existence/tenant/freshness/structure are deterministic; semantic grounding of claims is evaluated separately and is not established by mock results",
+  "ground_truth": "no second LLM used as sole ground truth; human-reviewed factual consistency not performed; results are mock-provider engineering acceptance and are provisional",
+  "real_ai_requests": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false,
+  "runner": "experiments/peep05a/benchmark.py",
+  "engineering_results_manifest": "docs/peep/manifests/peep05a_engineering_results.json"
+}

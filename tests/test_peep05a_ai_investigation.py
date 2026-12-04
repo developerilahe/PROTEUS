@@ -120,7 +120,7 @@ def test_investigation_view_maps_existing_frontend_fields():
     view = to_investigation_view(result)
     assert view["observed_facts"] and view["interpretations"]
     assert view["recommended_next_steps"] and view["missing_information"]
-    assert view["citations"][0]["evidence_id"] == "ev-1"
+    assert view["citations"][0]["observation_id"] == "ev-1"
     assert view["advisory_only"] is True and view["authoritative"] is False
 
 

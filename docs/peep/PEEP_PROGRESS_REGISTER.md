@@ -157,6 +157,19 @@ See `reports/PEEP_04_DETECTION_OPTIMIZATION_REPORT.md` and the `peep04_*` manife
 PEEP-03 measurements are superseded where identified by the correction ledger;
 its historical evidence remains preserved. G3-B/G3-C/G4 remain unpassed.
 
+## PEEP-05A — evidence-grounded AI investigation (engineering complete; real AI effectiveness unmeasured)
+
+Implemented and fixture-verified on baseline `dcf6e8082a` / final SHA `ba6dae4b`:
+- `core/ai_investigation.py`: tenant-authorized evidence package, prompt contract, deterministic validation and repair, freshness checks, frontend view mapping.
+- `experiments/peep05a/benchmark.py`: 48 cases (30 development / 18 heldout / 14 categories); 48/48 pass, 0 failures.
+- `experiments/peep05a/product_check.py`: disposable PostgreSQL product verification PASS (2 evidence, 0 foreign-tenant disclosure).
+- `tests/test_peep05a_ai_investigation.py`: 10 tests pass; `frontend/tests/peep05a-evidence.test.mjs`: 3 tests pass.
+- Manifests: peep05a_existing_ai_audit.json, peep05a_evaluation_protocol.json, peep05a_engineering_results.json, peep05a_live_evaluation_proposal.json.
+- Reports: PEEP_04_DEFERRED_RESEARCH_CLOSURE.md, PEEP_05A_AI_INVESTIGATION_REPORT.md.
+- Real AI effectiveness NOT measured; live evaluation awaits owner authorization. live_ai_requests=0; financial expenditure $0; no shared Neon; no sealed datasets; no production scoring change; no deployment.
+
+See `reports/PEEP_05A_AI_INVESTIGATION_REPORT.md`. Stop after PEEP-05A; return the live AI evaluation proposal for owner authorization.
+
 ## PEEP-03 — current authoritative status: IN PROGRESS
 
 Multimodal threat detection and empirical effectiveness evaluation on the baseline
@@ -248,8 +261,9 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-01 | In progress | 1 dataset acquired (PhreshPhish, 1,000 rows). Evaluation infrastructure: existing evaluation/ components. Detection evaluation: DIE-16C1 (empirical on 1,000 samples). Discovery evaluation: DIE-16B1-FINAL (descriptive, 0 independent labels). |
 | PEEP-02 | Not started | Blocked on PEEP-01 benchmark |
 | PEEP-03 | Not started | Blocked on PEEP-01 benchmark |
-| PEEP-04 | Not started | Blocked on PEEP-03 |
-| PEEP-05 | Not started | Blocked on PEEP-03 + separate AI budget |
+| PEEP-04 | ENGINEERING DELIVERED; EMPIRICAL ACCEPTANCE NOT MET; FURTHER RESEARCH DEFERRED | reports/PEEP_04_DEFERRED_RESEARCH_CLOSURE.md; no acceptance-ready model; stop before PEEP-05 without owner approval |
+| PEEP-05 | ENGINEERING STARTED (PEEP-05A); real AI evaluation awaiting owner authorization | reports/PEEP_05A_AI_INVESTIGATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
+| PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 
 ## Outstanding work
