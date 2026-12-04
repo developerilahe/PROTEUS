@@ -1,0 +1,1806 @@
+{
+  "checkpoint": "PEEP-04R-C-VISUAL",
+  "population": {
+    "calibration_rows": 798,
+    "eval_rows": 2391,
+    "eval_known_brand": 917,
+    "eval_unknown_control": 1474,
+    "reference_brands": 45,
+    "reference_images": 522,
+    "regions": [
+      "whole",
+      "top",
+      "center"
+    ],
+    "target_top1": 0.8
+  },
+  "thresholds": {
+    "clip_whole": 0.8312437534332275,
+    "clip_top": 0.910750150680542,
+    "phash_distance": -3.0
+  },
+  "methods": {
+    "V0_pHash": {
+      "known": 917,
+      "top1_decided": 0.05997818974918211,
+      "top1_all": 0.05997818974918211,
+      "top3": 0.2595419847328244,
+      "unknown_total": 1474,
+      "unknown_rejection": 0.9430122116689281,
+      "per_brand": {
+        "adobe": {
+          "n": 22,
+          "top1": 0.045454545454545456
+        },
+        "alibaba": {
+          "n": 55,
+          "top1": 0.2545454545454545
+        },
+        "alllegro": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "amazon": {
+          "n": 30,
+          "top1": 0.03333333333333333
+        },
+        "amex": {
+          "n": 22,
+          "top1": 0.13636363636363635
+        },
+        "aol": {
+          "n": 13,
+          "top1": 0.0
+        },
+        "apple": {
+          "n": 30,
+          "top1": 0.0
+        },
+        "att": {
+          "n": 12,
+          "top1": 0.08333333333333333
+        },
+        "bmo": {
+          "n": 18,
+          "top1": 0.2222222222222222
+        },
+        "boa": {
+          "n": 45,
+          "top1": 0.0
+        },
+        "bradesco": {
+          "n": 9,
+          "top1": 0.1111111111111111
+        },
+        "bt": {
+          "n": 2,
+          "top1": 0.0
+        },
+        "caixa": {
+          "n": 11,
+          "top1": 0.0
+        },
+        "capitalone": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "chase": {
+          "n": 81,
+          "top1": 0.012345679012345678
+        },
+        "cibc": {
+          "n": 6,
+          "top1": 0.0
+        },
+        "cox": {
+          "n": 6,
+          "top1": 0.0
+        },
+        "dhl": {
+          "n": 33,
+          "top1": 0.0
+        },
+        "dropbox": {
+          "n": 27,
+          "top1": 0.0
+        },
+        "ebay": {
+          "n": 11,
+          "top1": 0.09090909090909091
+        },
+        "facebook": {
+          "n": 26,
+          "top1": 0.0
+        },
+        "google": {
+          "n": 26,
+          "top1": 0.0
+        },
+        "hsbc": {
+          "n": 5,
+          "top1": 0.0
+        },
+        "impots": {
+          "n": 4,
+          "top1": 0.0
+        },
+        "irs": {
+          "n": 7,
+          "top1": 0.2857142857142857
+        },
+        "itau": {
+          "n": 40,
+          "top1": 0.05
+        },
+        "linkedin": {
+          "n": 14,
+          "top1": 0.0
+        },
+        "match": {
+          "n": 4,
+          "top1": 0.25
+        },
+        "mic": {
+          "n": 8,
+          "top1": 0.25
+        },
+        "microsoft": {
+          "n": 23,
+          "top1": 0.43478260869565216
+        },
+        "nab": {
+          "n": 4,
+          "top1": 0.0
+        },
+        "natwest": {
+          "n": 10,
+          "top1": 0.0
+        },
+        "navy": {
+          "n": 3,
+          "top1": 0.6666666666666666
+        },
+        "netflix": {
+          "n": 14,
+          "top1": 0.0
+        },
+        "office": {
+          "n": 47,
+          "top1": 0.0
+        },
+        "orange": {
+          "n": 18,
+          "top1": 0.0
+        },
+        "outlook": {
+          "n": 26,
+          "top1": 0.07692307692307693
+        },
+        "paypal": {
+          "n": 62,
+          "top1": 0.06451612903225806
+        },
+        "santander": {
+          "n": 21,
+          "top1": 0.0
+        },
+        "sfr": {
+          "n": 8,
+          "top1": 0.0
+        },
+        "sparkasse": {
+          "n": 22,
+          "top1": 0.0
+        },
+        "tmobile": {
+          "n": 4,
+          "top1": 0.0
+        },
+        "usaa": {
+          "n": 16,
+          "top1": 0.0625
+        },
+        "wellsfargo": {
+          "n": 38,
+          "top1": 0.02631578947368421
+        },
+        "xfinity": {
+          "n": 11,
+          "top1": 0.0
+        },
+        "yahoo": {
+          "n": 21,
+          "top1": 0.047619047619047616
+        }
+      },
+      "confusion_top": [
+        [
+          "chase",
+          "UNKNOWN",
+          77
+        ],
+        [
+          "paypal",
+          "UNKNOWN",
+          43
+        ],
+        [
+          "boa",
+          "UNKNOWN",
+          39
+        ],
+        [
+          "alibaba",
+          "UNKNOWN",
+          38
+        ],
+        [
+          "office",
+          "UNKNOWN",
+          37
+        ],
+        [
+          "wellsfargo",
+          "UNKNOWN",
+          33
+        ],
+        [
+          "itau",
+          "UNKNOWN",
+          30
+        ],
+        [
+          "dhl",
+          "UNKNOWN",
+          28
+        ],
+        [
+          "apple",
+          "UNKNOWN",
+          25
+        ],
+        [
+          "sparkasse",
+          "UNKNOWN",
+          21
+        ],
+        [
+          "santander",
+          "UNKNOWN",
+          20
+        ],
+        [
+          "adobe",
+          "UNKNOWN",
+          20
+        ],
+        [
+          "dropbox",
+          "UNKNOWN",
+          19
+        ],
+        [
+          "amex",
+          "UNKNOWN",
+          19
+        ],
+        [
+          "outlook",
+          "UNKNOWN",
+          19
+        ],
+        [
+          "amazon",
+          "UNKNOWN",
+          18
+        ],
+        [
+          "orange",
+          "UNKNOWN",
+          15
+        ],
+        [
+          "facebook",
+          "UNKNOWN",
+          14
+        ],
+        [
+          "netflix",
+          "UNKNOWN",
+          14
+        ],
+        [
+          "alibaba",
+          "alibaba",
+          14
+        ]
+      ]
+    },
+    "V1_OCR": {
+      "known": 917,
+      "top1_decided": 0.688113413304253,
+      "top1_all": 0.688113413304253,
+      "top3": 0.826608505997819,
+      "unknown_total": 1474,
+      "unknown_rejection": 0.0,
+      "per_brand": {
+        "adobe": {
+          "n": 22,
+          "top1": 0.7272727272727273
+        },
+        "alibaba": {
+          "n": 55,
+          "top1": 0.9090909090909091
+        },
+        "alllegro": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "amazon": {
+          "n": 30,
+          "top1": 0.8333333333333334
+        },
+        "amex": {
+          "n": 22,
+          "top1": 1.0
+        },
+        "aol": {
+          "n": 13,
+          "top1": 0.6153846153846154
+        },
+        "apple": {
+          "n": 30,
+          "top1": 0.8333333333333334
+        },
+        "att": {
+          "n": 12,
+          "top1": 0.75
+        },
+        "bmo": {
+          "n": 18,
+          "top1": 0.5
+        },
+        "boa": {
+          "n": 45,
+          "top1": 0.5333333333333333
+        },
+        "bradesco": {
+          "n": 9,
+          "top1": 1.0
+        },
+        "bt": {
+          "n": 2,
+          "top1": 0.0
+        },
+        "caixa": {
+          "n": 11,
+          "top1": 0.8181818181818182
+        },
+        "capitalone": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "chase": {
+          "n": 81,
+          "top1": 0.8518518518518519
+        },
+        "cibc": {
+          "n": 6,
+          "top1": 1.0
+        },
+        "cox": {
+          "n": 6,
+          "top1": 1.0
+        },
+        "dhl": {
+          "n": 33,
+          "top1": 0.48484848484848486
+        },
+        "dropbox": {
+          "n": 27,
+          "top1": 0.4444444444444444
+        },
+        "ebay": {
+          "n": 11,
+          "top1": 0.36363636363636365
+        },
+        "facebook": {
+          "n": 26,
+          "top1": 1.0
+        },
+        "google": {
+          "n": 26,
+          "top1": 0.8846153846153846
+        },
+        "hsbc": {
+          "n": 5,
+          "top1": 0.8
+        },
+        "impots": {
+          "n": 4,
+          "top1": 1.0
+        },
+        "irs": {
+          "n": 7,
+          "top1": 0.2857142857142857
+        },
+        "itau": {
+          "n": 40,
+          "top1": 0.0
+        },
+        "linkedin": {
+          "n": 14,
+          "top1": 0.5714285714285714
+        },
+        "match": {
+          "n": 4,
+          "top1": 0.25
+        },
+        "mic": {
+          "n": 8,
+          "top1": 0.0
+        },
+        "microsoft": {
+          "n": 23,
+          "top1": 0.7391304347826086
+        },
+        "nab": {
+          "n": 4,
+          "top1": 1.0
+        },
+        "natwest": {
+          "n": 10,
+          "top1": 1.0
+        },
+        "navy": {
+          "n": 3,
+          "top1": 1.0
+        },
+        "netflix": {
+          "n": 14,
+          "top1": 0.7857142857142857
+        },
+        "office": {
+          "n": 47,
+          "top1": 0.2127659574468085
+        },
+        "orange": {
+          "n": 18,
+          "top1": 0.8333333333333334
+        },
+        "outlook": {
+          "n": 26,
+          "top1": 0.34615384615384615
+        },
+        "paypal": {
+          "n": 62,
+          "top1": 0.7580645161290323
+        },
+        "santander": {
+          "n": 21,
+          "top1": 0.9047619047619048
+        },
+        "sfr": {
+          "n": 8,
+          "top1": 0.75
+        },
+        "sparkasse": {
+          "n": 22,
+          "top1": 0.9090909090909091
+        },
+        "tmobile": {
+          "n": 4,
+          "top1": 0.0
+        },
+        "usaa": {
+          "n": 16,
+          "top1": 0.875
+        },
+        "wellsfargo": {
+          "n": 38,
+          "top1": 0.9473684210526315
+        },
+        "xfinity": {
+          "n": 11,
+          "top1": 0.45454545454545453
+        },
+        "yahoo": {
+          "n": 21,
+          "top1": 0.8571428571428571
+        }
+      },
+      "confusion_top": [
+        [
+          "chase",
+          "chase",
+          69
+        ],
+        [
+          "alibaba",
+          "alibaba",
+          50
+        ],
+        [
+          "paypal",
+          "paypal",
+          47
+        ],
+        [
+          "itau",
+          "UNKNOWN",
+          39
+        ],
+        [
+          "wellsfargo",
+          "wellsfargo",
+          36
+        ],
+        [
+          "office",
+          "UNKNOWN",
+          31
+        ],
+        [
+          "facebook",
+          "facebook",
+          26
+        ],
+        [
+          "apple",
+          "apple",
+          25
+        ],
+        [
+          "amazon",
+          "amazon",
+          25
+        ],
+        [
+          "boa",
+          "boa",
+          24
+        ],
+        [
+          "google",
+          "google",
+          23
+        ],
+        [
+          "amex",
+          "amex",
+          22
+        ],
+        [
+          "sparkasse",
+          "sparkasse",
+          20
+        ],
+        [
+          "boa",
+          "UNKNOWN",
+          20
+        ],
+        [
+          "santander",
+          "santander",
+          19
+        ],
+        [
+          "yahoo",
+          "yahoo",
+          18
+        ],
+        [
+          "microsoft",
+          "microsoft",
+          17
+        ],
+        [
+          "adobe",
+          "adobe",
+          16
+        ],
+        [
+          "dhl",
+          "dhl",
+          16
+        ],
+        [
+          "dhl",
+          "UNKNOWN",
+          16
+        ]
+      ]
+    },
+    "V2_CLIP_whole": {
+      "known": 917,
+      "top1_decided": 0.4580152671755725,
+      "top1_all": 0.4580152671755725,
+      "top3": 0.7895310796074155,
+      "unknown_total": 1474,
+      "unknown_rejection": 0.9640434192672999,
+      "per_brand": {
+        "adobe": {
+          "n": 22,
+          "top1": 0.22727272727272727
+        },
+        "alibaba": {
+          "n": 55,
+          "top1": 0.16363636363636364
+        },
+        "alllegro": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "amazon": {
+          "n": 30,
+          "top1": 0.6333333333333333
+        },
+        "amex": {
+          "n": 22,
+          "top1": 0.36363636363636365
+        },
+        "aol": {
+          "n": 13,
+          "top1": 0.3076923076923077
+        },
+        "apple": {
+          "n": 30,
+          "top1": 0.5666666666666667
+        },
+        "att": {
+          "n": 12,
+          "top1": 0.5833333333333334
+        },
+        "bmo": {
+          "n": 18,
+          "top1": 0.6111111111111112
+        },
+        "boa": {
+          "n": 45,
+          "top1": 0.6
+        },
+        "bradesco": {
+          "n": 9,
+          "top1": 0.3333333333333333
+        },
+        "bt": {
+          "n": 2,
+          "top1": 0.0
+        },
+        "caixa": {
+          "n": 11,
+          "top1": 0.6363636363636364
+        },
+        "capitalone": {
+          "n": 1,
+          "top1": 1.0
+        },
+        "chase": {
+          "n": 81,
+          "top1": 0.7283950617283951
+        },
+        "cibc": {
+          "n": 6,
+          "top1": 0.5
+        },
+        "cox": {
+          "n": 6,
+          "top1": 0.16666666666666666
+        },
+        "dhl": {
+          "n": 33,
+          "top1": 0.6363636363636364
+        },
+        "dropbox": {
+          "n": 27,
+          "top1": 0.2222222222222222
+        },
+        "ebay": {
+          "n": 11,
+          "top1": 0.7272727272727273
+        },
+        "facebook": {
+          "n": 26,
+          "top1": 0.8846153846153846
+        },
+        "google": {
+          "n": 26,
+          "top1": 0.6538461538461539
+        },
+        "hsbc": {
+          "n": 5,
+          "top1": 0.2
+        },
+        "impots": {
+          "n": 4,
+          "top1": 0.75
+        },
+        "irs": {
+          "n": 7,
+          "top1": 0.8571428571428571
+        },
+        "itau": {
+          "n": 40,
+          "top1": 0.125
+        },
+        "linkedin": {
+          "n": 14,
+          "top1": 0.5714285714285714
+        },
+        "match": {
+          "n": 4,
+          "top1": 1.0
+        },
+        "mic": {
+          "n": 8,
+          "top1": 0.25
+        },
+        "microsoft": {
+          "n": 23,
+          "top1": 0.782608695652174
+        },
+        "nab": {
+          "n": 4,
+          "top1": 0.25
+        },
+        "natwest": {
+          "n": 10,
+          "top1": 0.7
+        },
+        "navy": {
+          "n": 3,
+          "top1": 1.0
+        },
+        "netflix": {
+          "n": 14,
+          "top1": 0.35714285714285715
+        },
+        "office": {
+          "n": 47,
+          "top1": 0.19148936170212766
+        },
+        "orange": {
+          "n": 18,
+          "top1": 0.3333333333333333
+        },
+        "outlook": {
+          "n": 26,
+          "top1": 0.3076923076923077
+        },
+        "paypal": {
+          "n": 62,
+          "top1": 0.45161290322580644
+        },
+        "santander": {
+          "n": 21,
+          "top1": 0.19047619047619047
+        },
+        "sfr": {
+          "n": 8,
+          "top1": 0.25
+        },
+        "sparkasse": {
+          "n": 22,
+          "top1": 0.18181818181818182
+        },
+        "tmobile": {
+          "n": 4,
+          "top1": 0.5
+        },
+        "usaa": {
+          "n": 16,
+          "top1": 0.5625
+        },
+        "wellsfargo": {
+          "n": 38,
+          "top1": 0.4473684210526316
+        },
+        "xfinity": {
+          "n": 11,
+          "top1": 0.45454545454545453
+        },
+        "yahoo": {
+          "n": 21,
+          "top1": 0.3333333333333333
+        }
+      },
+      "confusion_top": [
+        [
+          "chase",
+          "chase",
+          59
+        ],
+        [
+          "alibaba",
+          "UNKNOWN",
+          38
+        ],
+        [
+          "paypal",
+          "paypal",
+          28
+        ],
+        [
+          "boa",
+          "boa",
+          27
+        ],
+        [
+          "facebook",
+          "facebook",
+          23
+        ],
+        [
+          "office",
+          "UNKNOWN",
+          21
+        ],
+        [
+          "dhl",
+          "dhl",
+          21
+        ],
+        [
+          "itau",
+          "UNKNOWN",
+          19
+        ],
+        [
+          "amazon",
+          "amazon",
+          19
+        ],
+        [
+          "dropbox",
+          "UNKNOWN",
+          18
+        ],
+        [
+          "microsoft",
+          "microsoft",
+          18
+        ],
+        [
+          "apple",
+          "apple",
+          17
+        ],
+        [
+          "google",
+          "google",
+          17
+        ],
+        [
+          "wellsfargo",
+          "wellsfargo",
+          17
+        ],
+        [
+          "sparkasse",
+          "UNKNOWN",
+          16
+        ],
+        [
+          "paypal",
+          "UNKNOWN",
+          16
+        ],
+        [
+          "chase",
+          "UNKNOWN",
+          15
+        ],
+        [
+          "apple",
+          "UNKNOWN",
+          12
+        ],
+        [
+          "bmo",
+          "bmo",
+          11
+        ],
+        [
+          "wellsfargo",
+          "UNKNOWN",
+          11
+        ]
+      ]
+    },
+    "V3_CLIP_top_reference": {
+      "known": 917,
+      "top1_decided": 0.3053435114503817,
+      "top1_all": 0.3053435114503817,
+      "top3": 0.7164667393675027,
+      "unknown_total": 1474,
+      "unknown_rejection": 0.9674355495251018,
+      "per_brand": {
+        "adobe": {
+          "n": 22,
+          "top1": 0.09090909090909091
+        },
+        "alibaba": {
+          "n": 55,
+          "top1": 0.2
+        },
+        "alllegro": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "amazon": {
+          "n": 30,
+          "top1": 0.5
+        },
+        "amex": {
+          "n": 22,
+          "top1": 0.4090909090909091
+        },
+        "aol": {
+          "n": 13,
+          "top1": 0.15384615384615385
+        },
+        "apple": {
+          "n": 30,
+          "top1": 0.2
+        },
+        "att": {
+          "n": 12,
+          "top1": 0.16666666666666666
+        },
+        "bmo": {
+          "n": 18,
+          "top1": 0.7777777777777778
+        },
+        "boa": {
+          "n": 45,
+          "top1": 0.37777777777777777
+        },
+        "bradesco": {
+          "n": 9,
+          "top1": 0.4444444444444444
+        },
+        "bt": {
+          "n": 2,
+          "top1": 0.0
+        },
+        "caixa": {
+          "n": 11,
+          "top1": 0.5454545454545454
+        },
+        "capitalone": {
+          "n": 1,
+          "top1": 1.0
+        },
+        "chase": {
+          "n": 81,
+          "top1": 0.24691358024691357
+        },
+        "cibc": {
+          "n": 6,
+          "top1": 0.5
+        },
+        "cox": {
+          "n": 6,
+          "top1": 0.3333333333333333
+        },
+        "dhl": {
+          "n": 33,
+          "top1": 0.24242424242424243
+        },
+        "dropbox": {
+          "n": 27,
+          "top1": 0.18518518518518517
+        },
+        "ebay": {
+          "n": 11,
+          "top1": 0.36363636363636365
+        },
+        "facebook": {
+          "n": 26,
+          "top1": 0.5
+        },
+        "google": {
+          "n": 26,
+          "top1": 0.34615384615384615
+        },
+        "hsbc": {
+          "n": 5,
+          "top1": 0.4
+        },
+        "impots": {
+          "n": 4,
+          "top1": 0.5
+        },
+        "irs": {
+          "n": 7,
+          "top1": 0.8571428571428571
+        },
+        "itau": {
+          "n": 40,
+          "top1": 0.3
+        },
+        "linkedin": {
+          "n": 14,
+          "top1": 0.5
+        },
+        "match": {
+          "n": 4,
+          "top1": 1.0
+        },
+        "mic": {
+          "n": 8,
+          "top1": 0.125
+        },
+        "microsoft": {
+          "n": 23,
+          "top1": 0.4782608695652174
+        },
+        "nab": {
+          "n": 4,
+          "top1": 0.25
+        },
+        "natwest": {
+          "n": 10,
+          "top1": 0.3
+        },
+        "navy": {
+          "n": 3,
+          "top1": 1.0
+        },
+        "netflix": {
+          "n": 14,
+          "top1": 0.21428571428571427
+        },
+        "office": {
+          "n": 47,
+          "top1": 0.0851063829787234
+        },
+        "orange": {
+          "n": 18,
+          "top1": 0.3333333333333333
+        },
+        "outlook": {
+          "n": 26,
+          "top1": 0.11538461538461539
+        },
+        "paypal": {
+          "n": 62,
+          "top1": 0.12903225806451613
+        },
+        "santander": {
+          "n": 21,
+          "top1": 0.19047619047619047
+        },
+        "sfr": {
+          "n": 8,
+          "top1": 0.25
+        },
+        "sparkasse": {
+          "n": 22,
+          "top1": 0.7727272727272727
+        },
+        "tmobile": {
+          "n": 4,
+          "top1": 0.25
+        },
+        "usaa": {
+          "n": 16,
+          "top1": 0.5625
+        },
+        "wellsfargo": {
+          "n": 38,
+          "top1": 0.34210526315789475
+        },
+        "xfinity": {
+          "n": 11,
+          "top1": 0.2727272727272727
+        },
+        "yahoo": {
+          "n": 21,
+          "top1": 0.09523809523809523
+        }
+      },
+      "confusion_top": [
+        [
+          "chase",
+          "UNKNOWN",
+          57
+        ],
+        [
+          "paypal",
+          "UNKNOWN",
+          43
+        ],
+        [
+          "alibaba",
+          "UNKNOWN",
+          38
+        ],
+        [
+          "office",
+          "UNKNOWN",
+          34
+        ],
+        [
+          "dhl",
+          "UNKNOWN",
+          25
+        ],
+        [
+          "apple",
+          "UNKNOWN",
+          22
+        ],
+        [
+          "itau",
+          "UNKNOWN",
+          22
+        ],
+        [
+          "chase",
+          "chase",
+          20
+        ],
+        [
+          "boa",
+          "UNKNOWN",
+          20
+        ],
+        [
+          "yahoo",
+          "UNKNOWN",
+          19
+        ],
+        [
+          "dropbox",
+          "UNKNOWN",
+          18
+        ],
+        [
+          "sparkasse",
+          "sparkasse",
+          17
+        ],
+        [
+          "boa",
+          "boa",
+          17
+        ],
+        [
+          "wellsfargo",
+          "UNKNOWN",
+          16
+        ],
+        [
+          "google",
+          "UNKNOWN",
+          16
+        ],
+        [
+          "amazon",
+          "amazon",
+          15
+        ],
+        [
+          "outlook",
+          "UNKNOWN",
+          15
+        ],
+        [
+          "bmo",
+          "bmo",
+          14
+        ],
+        [
+          "facebook",
+          "facebook",
+          13
+        ],
+        [
+          "wellsfargo",
+          "wellsfargo",
+          13
+        ]
+      ]
+    },
+    "V4_CLIP_center_reference": {
+      "known": 917,
+      "top1_decided": 0.20828789531079608,
+      "top1_all": 0.20828789531079608,
+      "top3": 0.4994547437295529,
+      "unknown_total": 1474,
+      "unknown_rejection": 0.9552238805970149,
+      "per_brand": {
+        "adobe": {
+          "n": 22,
+          "top1": 0.09090909090909091
+        },
+        "alibaba": {
+          "n": 55,
+          "top1": 0.05454545454545454
+        },
+        "alllegro": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "amazon": {
+          "n": 30,
+          "top1": 0.3333333333333333
+        },
+        "amex": {
+          "n": 22,
+          "top1": 0.18181818181818182
+        },
+        "aol": {
+          "n": 13,
+          "top1": 0.15384615384615385
+        },
+        "apple": {
+          "n": 30,
+          "top1": 0.1
+        },
+        "att": {
+          "n": 12,
+          "top1": 0.3333333333333333
+        },
+        "bmo": {
+          "n": 18,
+          "top1": 0.5555555555555556
+        },
+        "boa": {
+          "n": 45,
+          "top1": 0.13333333333333333
+        },
+        "bradesco": {
+          "n": 9,
+          "top1": 0.2222222222222222
+        },
+        "bt": {
+          "n": 2,
+          "top1": 0.0
+        },
+        "caixa": {
+          "n": 11,
+          "top1": 0.36363636363636365
+        },
+        "capitalone": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "chase": {
+          "n": 81,
+          "top1": 0.30864197530864196
+        },
+        "cibc": {
+          "n": 6,
+          "top1": 0.3333333333333333
+        },
+        "cox": {
+          "n": 6,
+          "top1": 0.0
+        },
+        "dhl": {
+          "n": 33,
+          "top1": 0.30303030303030304
+        },
+        "dropbox": {
+          "n": 27,
+          "top1": 0.1111111111111111
+        },
+        "ebay": {
+          "n": 11,
+          "top1": 0.45454545454545453
+        },
+        "facebook": {
+          "n": 26,
+          "top1": 0.2692307692307692
+        },
+        "google": {
+          "n": 26,
+          "top1": 0.23076923076923078
+        },
+        "hsbc": {
+          "n": 5,
+          "top1": 0.4
+        },
+        "impots": {
+          "n": 4,
+          "top1": 0.25
+        },
+        "irs": {
+          "n": 7,
+          "top1": 0.2857142857142857
+        },
+        "itau": {
+          "n": 40,
+          "top1": 0.125
+        },
+        "linkedin": {
+          "n": 14,
+          "top1": 0.42857142857142855
+        },
+        "match": {
+          "n": 4,
+          "top1": 0.75
+        },
+        "mic": {
+          "n": 8,
+          "top1": 0.125
+        },
+        "microsoft": {
+          "n": 23,
+          "top1": 0.6521739130434783
+        },
+        "nab": {
+          "n": 4,
+          "top1": 0.0
+        },
+        "natwest": {
+          "n": 10,
+          "top1": 0.5
+        },
+        "navy": {
+          "n": 3,
+          "top1": 1.0
+        },
+        "netflix": {
+          "n": 14,
+          "top1": 0.07142857142857142
+        },
+        "office": {
+          "n": 47,
+          "top1": 0.19148936170212766
+        },
+        "orange": {
+          "n": 18,
+          "top1": 0.1111111111111111
+        },
+        "outlook": {
+          "n": 26,
+          "top1": 0.038461538461538464
+        },
+        "paypal": {
+          "n": 62,
+          "top1": 0.08064516129032258
+        },
+        "santander": {
+          "n": 21,
+          "top1": 0.09523809523809523
+        },
+        "sfr": {
+          "n": 8,
+          "top1": 0.375
+        },
+        "sparkasse": {
+          "n": 22,
+          "top1": 0.045454545454545456
+        },
+        "tmobile": {
+          "n": 4,
+          "top1": 0.25
+        },
+        "usaa": {
+          "n": 16,
+          "top1": 0.3125
+        },
+        "wellsfargo": {
+          "n": 38,
+          "top1": 0.15789473684210525
+        },
+        "xfinity": {
+          "n": 11,
+          "top1": 0.18181818181818182
+        },
+        "yahoo": {
+          "n": 21,
+          "top1": 0.09523809523809523
+        }
+      },
+      "confusion_top": [
+        [
+          "alibaba",
+          "UNKNOWN",
+          43
+        ],
+        [
+          "chase",
+          "UNKNOWN",
+          35
+        ],
+        [
+          "chase",
+          "chase",
+          25
+        ],
+        [
+          "paypal",
+          "UNKNOWN",
+          25
+        ],
+        [
+          "sparkasse",
+          "UNKNOWN",
+          20
+        ],
+        [
+          "itau",
+          "UNKNOWN",
+          20
+        ],
+        [
+          "dhl",
+          "UNKNOWN",
+          20
+        ],
+        [
+          "wellsfargo",
+          "UNKNOWN",
+          19
+        ],
+        [
+          "office",
+          "UNKNOWN",
+          18
+        ],
+        [
+          "boa",
+          "UNKNOWN",
+          17
+        ],
+        [
+          "dropbox",
+          "UNKNOWN",
+          15
+        ],
+        [
+          "microsoft",
+          "microsoft",
+          15
+        ],
+        [
+          "adobe",
+          "UNKNOWN",
+          13
+        ],
+        [
+          "amazon",
+          "UNKNOWN",
+          12
+        ],
+        [
+          "apple",
+          "UNKNOWN",
+          12
+        ],
+        [
+          "outlook",
+          "UNKNOWN",
+          11
+        ],
+        [
+          "dhl",
+          "dhl",
+          10
+        ],
+        [
+          "amazon",
+          "amazon",
+          10
+        ],
+        [
+          "bmo",
+          "bmo",
+          10
+        ],
+        [
+          "yahoo",
+          "UNKNOWN",
+          10
+        ]
+      ]
+    },
+    "V5_OCR_CLIP": {
+      "known": 917,
+      "top1_decided": 0.678298800436205,
+      "top1_all": 0.678298800436205,
+      "top3": 0.8484187568157033,
+      "unknown_total": 1474,
+      "unknown_rejection": 0.8554952510176391,
+      "per_brand": {
+        "adobe": {
+          "n": 22,
+          "top1": 0.4090909090909091
+        },
+        "alibaba": {
+          "n": 55,
+          "top1": 0.8363636363636363
+        },
+        "alllegro": {
+          "n": 1,
+          "top1": 0.0
+        },
+        "amazon": {
+          "n": 30,
+          "top1": 0.7666666666666667
+        },
+        "amex": {
+          "n": 22,
+          "top1": 0.4090909090909091
+        },
+        "aol": {
+          "n": 13,
+          "top1": 0.7692307692307693
+        },
+        "apple": {
+          "n": 30,
+          "top1": 0.8333333333333334
+        },
+        "att": {
+          "n": 12,
+          "top1": 0.5833333333333334
+        },
+        "bmo": {
+          "n": 18,
+          "top1": 0.6666666666666666
+        },
+        "boa": {
+          "n": 45,
+          "top1": 0.6222222222222222
+        },
+        "bradesco": {
+          "n": 9,
+          "top1": 1.0
+        },
+        "bt": {
+          "n": 2,
+          "top1": 0.0
+        },
+        "caixa": {
+          "n": 11,
+          "top1": 1.0
+        },
+        "capitalone": {
+          "n": 1,
+          "top1": 1.0
+        },
+        "chase": {
+          "n": 81,
+          "top1": 0.8888888888888888
+        },
+        "cibc": {
+          "n": 6,
+          "top1": 1.0
+        },
+        "cox": {
+          "n": 6,
+          "top1": 0.5
+        },
+        "dhl": {
+          "n": 33,
+          "top1": 0.8484848484848485
+        },
+        "dropbox": {
+          "n": 27,
+          "top1": 0.5185185185185185
+        },
+        "ebay": {
+          "n": 11,
+          "top1": 0.8181818181818182
+        },
+        "facebook": {
+          "n": 26,
+          "top1": 0.8846153846153846
+        },
+        "google": {
+          "n": 26,
+          "top1": 0.6923076923076923
+        },
+        "hsbc": {
+          "n": 5,
+          "top1": 0.6
+        },
+        "impots": {
+          "n": 4,
+          "top1": 0.75
+        },
+        "irs": {
+          "n": 7,
+          "top1": 0.8571428571428571
+        },
+        "itau": {
+          "n": 40,
+          "top1": 0.125
+        },
+        "linkedin": {
+          "n": 14,
+          "top1": 0.6428571428571429
+        },
+        "match": {
+          "n": 4,
+          "top1": 1.0
+        },
+        "mic": {
+          "n": 8,
+          "top1": 0.25
+        },
+        "microsoft": {
+          "n": 23,
+          "top1": 0.9130434782608695
+        },
+        "nab": {
+          "n": 4,
+          "top1": 1.0
+        },
+        "natwest": {
+          "n": 10,
+          "top1": 1.0
+        },
+        "navy": {
+          "n": 3,
+          "top1": 1.0
+        },
+        "netflix": {
+          "n": 14,
+          "top1": 0.9285714285714286
+        },
+        "office": {
+          "n": 47,
+          "top1": 0.2765957446808511
+        },
+        "orange": {
+          "n": 18,
+          "top1": 0.5555555555555556
+        },
+        "outlook": {
+          "n": 26,
+          "top1": 0.46153846153846156
+        },
+        "paypal": {
+          "n": 62,
+          "top1": 0.6290322580645161
+        },
+        "santander": {
+          "n": 21,
+          "top1": 0.5238095238095238
+        },
+        "sfr": {
+          "n": 8,
+          "top1": 0.75
+        },
+        "sparkasse": {
+          "n": 22,
+          "top1": 0.8181818181818182
+        },
+        "tmobile": {
+          "n": 4,
+          "top1": 0.5
+        },
+        "usaa": {
+          "n": 16,
+          "top1": 0.875
+        },
+        "wellsfargo": {
+          "n": 38,
+          "top1": 0.7368421052631579
+        },
+        "xfinity": {
+          "n": 11,
+          "top1": 0.6363636363636364
+        },
+        "yahoo": {
+          "n": 21,
+          "top1": 0.7619047619047619
+        }
+      },
+      "confusion_top": [
+        [
+          "chase",
+          "chase",
+          72
+        ],
+        [
+          "alibaba",
+          "alibaba",
+          46
+        ],
+        [
+          "paypal",
+          "paypal",
+          39
+        ],
+        [
+          "dhl",
+          "dhl",
+          28
+        ],
+        [
+          "wellsfargo",
+          "wellsfargo",
+          28
+        ],
+        [
+          "boa",
+          "boa",
+          28
+        ],
+        [
+          "apple",
+          "apple",
+          25
+        ],
+        [
+          "facebook",
+          "facebook",
+          23
+        ],
+        [
+          "amazon",
+          "amazon",
+          23
+        ],
+        [
+          "microsoft",
+          "microsoft",
+          21
+        ],
+        [
+          "itau",
+          "UNKNOWN",
+          19
+        ],
+        [
+          "sparkasse",
+          "sparkasse",
+          18
+        ],
+        [
+          "google",
+          "google",
+          18
+        ],
+        [
+          "yahoo",
+          "yahoo",
+          16
+        ],
+        [
+          "dropbox",
+          "dropbox",
+          14
+        ],
+        [
+          "office",
+          "UNKNOWN",
+          14
+        ],
+        [
+          "usaa",
+          "usaa",
+          14
+        ],
+        [
+          "office",
+          "office",
+          13
+        ],
+        [
+          "netflix",
+          "netflix",
+          13
+        ],
+        [
+          "outlook",
+          "outlook",
+          12
+        ]
+      ]
+    }
+  },
+  "limitations": [
+    "Reference gallery is training-only Phish360 screenshots, not an independent legitimate logo gallery.",
+    "V2/V3/V4 measure whole-screenshot or region similarity, not logo detection.",
+    "Top-1 is reported both over all known-brand images (rejected counted wrong) and decided images.",
+    "The visual evaluation population is Phish360-only and development-exposed."
+  ]
+}

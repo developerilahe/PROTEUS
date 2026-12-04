@@ -1,0 +1,277 @@
+{
+  "checkpoint": "PEEP-04R-C-VISUAL",
+  "baseline_sha": "658e9282a8f927ec9aee61818208a968433c3ac6",
+  "source": {
+    "kaggle": "C:\\Users\\hm\\Downloads\\archive\\phish360-data",
+    "kaggle_url": "https://www.kaggle.com/datasets/nguyenquocvuongit/phish360",
+    "official_trainval_parquet": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\phish360_parquet\\phish360_trainval.parquet",
+    "dataset_name": "Phish360",
+    "version_provenance": "Kaggle mirror of Phish360 with screenshots; exact URL membership compared against the official publisher Parquet trainval split",
+    "labels": "phishing / legitimate; raw_label matches Class",
+    "brands": "47 values in official trainval; brands absent from Kaggle Parquet and recovered by URL join"
+  },
+  "rights": {
+    "kaggle_licence": "not separately verified in this run; Kaggle dataset page metadata is the governing mirror",
+    "publisher_access": "owner academic access to Phish360",
+    "commercial_or_redistribution": "NOT ESTABLISHED; no raw screenshots, HTML or derived image caches are committed",
+    "technical_availability": "local read-only use authorised by the owner",
+    "usage_limitation": "research development only; no redistribution or commercial claim"
+  },
+  "counts": {
+    "kaggle_rows": 10748,
+    "kaggle_unique_urls": 10609,
+    "official_trainval_rows": 7977,
+    "matched_trainval_rows": 7976,
+    "unmatched_official_trainval": 1,
+    "unused_kaggle_rows_treated_as_test": 2772,
+    "test_screenshots_opened": 0,
+    "readable_trainval_images": 7971,
+    "corrupt_trainval_images": 5,
+    "unique_trainval_images": 7970,
+    "exact_duplicate_trainval_rows": 2,
+    "exact_duplicate_groups": 1,
+    "cross_partition_exact_image_matches": 0,
+    "cross_partition_near_image_matches": 1727
+  },
+  "labels": {
+    "trainval_phish": 3059,
+    "trainval_legit": 4917,
+    "label_consistency": "all matched rows agree between Kaggle Class/raw_label and official trainval Class"
+  },
+  "partitions": {
+    "validation": 1594,
+    "holdout": 798,
+    "calibration": 798,
+    "training": 4786
+  },
+  "brands": {
+    "known_phish_brands_trainval": 46,
+    "top_brands": [
+      [
+        "facebook",
+        219
+      ],
+      [
+        "paypal",
+        211
+      ],
+      [
+        "chase",
+        182
+      ],
+      [
+        "office",
+        179
+      ],
+      [
+        "boa",
+        130
+      ],
+      [
+        "orange",
+        129
+      ],
+      [
+        "wellsfargo",
+        125
+      ],
+      [
+        "dhl",
+        115
+      ],
+      [
+        "alibaba",
+        107
+      ],
+      [
+        "apple",
+        107
+      ],
+      [
+        "itau",
+        102
+      ],
+      [
+        "yahoo",
+        101
+      ],
+      [
+        "outlook",
+        93
+      ],
+      [
+        "att",
+        90
+      ],
+      [
+        "google",
+        89
+      ],
+      [
+        "adobe",
+        82
+      ],
+      [
+        "dropbox",
+        82
+      ],
+      [
+        "microsoft",
+        82
+      ],
+      [
+        "amazon",
+        77
+      ],
+      [
+        "santander",
+        57
+      ]
+    ],
+    "eval_brands_validation_calibration_holdout": 46,
+    "eval_top_brands": [
+      [
+        "chase",
+        98
+      ],
+      [
+        "paypal",
+        87
+      ],
+      [
+        "office",
+        73
+      ],
+      [
+        "boa",
+        70
+      ],
+      [
+        "alibaba",
+        65
+      ],
+      [
+        "itau",
+        50
+      ],
+      [
+        "dhl",
+        49
+      ],
+      [
+        "wellsfargo",
+        47
+      ],
+      [
+        "orange",
+        44
+      ],
+      [
+        "apple",
+        38
+      ],
+      [
+        "google",
+        38
+      ],
+      [
+        "dropbox",
+        36
+      ],
+      [
+        "santander",
+        34
+      ],
+      [
+        "amazon",
+        33
+      ],
+      [
+        "outlook",
+        33
+      ],
+      [
+        "adobe",
+        31
+      ],
+      [
+        "facebook",
+        31
+      ],
+      [
+        "microsoft",
+        28
+      ],
+      [
+        "amex",
+        26
+      ],
+      [
+        "yahoo",
+        26
+      ],
+      [
+        "sparkasse",
+        23
+      ],
+      [
+        "att",
+        22
+      ],
+      [
+        "linkedin",
+        20
+      ],
+      [
+        "bmo",
+        20
+      ],
+      [
+        "usaa",
+        20
+      ]
+    ]
+  },
+  "image_quality": {
+    "formats": {
+      "PNG": 7904,
+      "null": 5,
+      "JPEG": 67
+    },
+    "modes": {
+      "RGB": 7948,
+      "null": 5,
+      "RGBA": 23
+    },
+    "width_min": 709,
+    "width_max": 1920,
+    "height_min": 467,
+    "height_max": 1514
+  },
+  "mirror_check": {
+    "trainval_screenshots": 7976,
+    "size_mismatches_screenshots_vs_images": 0,
+    "hash_sample": 100,
+    "hash_mismatches_in_sample": 0,
+    "conclusion": "images/ is a byte-equivalent mirror of screenshots/ for the checked trainval population"
+  },
+  "unmatched_examples": [
+    {
+      "folder_name": "P16987",
+      "url": "http://rieano.com/wp-content/plugins/megamenu/megamenu.php?redirect=GVFpljKsQn695AFkiHX0KeDqG3lAPMY6GTCnTLvC450EG6VLWW\n",
+      "label": 1,
+      "brand": "apple",
+      "reason": "url_absent_from_kaggle"
+    }
+  ],
+  "cache": {
+    "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\phish360_work\\visual\\trainval_images.parquet",
+    "inside_git": false,
+    "sha256": "e932fffa51b3de9318907cd293258f3388970f4d637feb308d1c16a364ff9ed6"
+  },
+  "isolation": {
+    "publisher_test_screenshots_accessed": false,
+    "pwd2016_records_accessed": false,
+    "cgo3_records_accessed": false
+  }
+}

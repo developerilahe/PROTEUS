@@ -1,5 +1,18 @@
 # PEEP Dataset Registry
 
+## PEEP-04R-C-VISUAL Kaggle Phish360 screenshot mirror
+
+Acquired the local Kaggle Phish360 distribution (`nguyenquocvuongit/phish360`):
+10,748 metadata rows and 10,748 screenshots in two byte-equivalent directories.
+Joined 7,976 of 7,977 official trainval rows by normalised URL and label;
+7,971 images decoded, 5 corrupt, 1 exact duplicate group, 46 known phishing
+brands. The 2,772 unmatched Kaggle rows were treated as publisher test and not
+opened. Rights: academic/local research only; Kaggle licence was not separately
+verified and owner academic access does not establish redistribution or
+commercial permission. Raw screenshots, HTML and derived caches remain outside
+Git. Counts, mirror check and provenance are in
+`manifests/peep04r_visual_dataset_inventory.json`.
+
 ## PEEP-04R-E untouched acceptance cohort - PWD2016 sealed
 
 Qualified a 2,200-record URL+HTML cohort (800 phishing / 1,400 legitimate) from

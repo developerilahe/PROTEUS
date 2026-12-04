@@ -1,5 +1,19 @@
 # PEEP Blocker Register
 
+## PEEP-04R-C-VISUAL - visual target missed; generalization unproven
+
+- Best visual top-1 brand identification is 67.83% (V5), below the 80% target.
+- OCR reaches 68.81% top-1 but rejects 0% of unknown controls; CLIP-based
+  methods reject 94-97% of controls but lose top-1 accuracy.
+- Visual evidence gives a measured gain over URL-only (M5-M1 F1 +0.050 to
+  +0.088) but no clear gain over URL+HTML (M7-M4 CI spans zero).
+- Visual data are Phish360-only; cross-dataset visual generalization is not
+  established. The evaluation population is development-exposed.
+- Kaggle mirror rights permit local research only; redistribution/commercial
+  use remain unresolved. No raw images are committed.
+- Publisher test screenshots, PWD2016 and CGO3 remain sealed; 0 acceptance
+  predictions. Visual acceptance is DEVELOPMENT_ONLY. PEEP-05 not started.
+
 ## PEEP-04R-E - no development configuration is compliant on both sources
 
 - No G0-G6 configuration met precision >=90%, full recall >=70% and FPR <=5% on

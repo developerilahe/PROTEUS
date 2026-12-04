@@ -1,0 +1,57 @@
+{
+  "checkpoint": "PEEP-04R-C-VISUAL",
+  "partition_source": "frozen Phish360 group-aware trainval partition from PEEP-04R-B/C",
+  "development_exposed": [
+    "validation",
+    "calibration",
+    "holdout"
+  ],
+  "untouched_acceptance": [
+    "PWD2016 sealed 2,200",
+    "CGO3 sealed 1,121"
+  ],
+  "partitions": {
+    "training": {
+      "n": 4786,
+      "positive": 1835,
+      "negative": 2951,
+      "known_brand_phish": 1835,
+      "membership_sha256": "7e0a935e9b549a5227c940e0ba8665debf1138ca88e9036880f9d782b6a4df55"
+    },
+    "validation": {
+      "n": 1594,
+      "positive": 612,
+      "negative": 982,
+      "known_brand_phish": 612,
+      "membership_sha256": "9ce2de7b92ef6da4462dc774a9bf0e6d786e6d4a3101c77c4dfa481b930fb99d"
+    },
+    "calibration": {
+      "n": 798,
+      "positive": 306,
+      "negative": 492,
+      "known_brand_phish": 306,
+      "membership_sha256": "dc1db21405b22e5f6bdfdba26fb130864056dc6b626d1c97e5e44de34b072984"
+    },
+    "holdout": {
+      "n": 798,
+      "positive": 306,
+      "negative": 492,
+      "known_brand_phish": 306,
+      "membership_sha256": "34b4848d6a5762ac77acc9be1a7de573564c38ce156f170dfaecfb6dfb1dba46"
+    }
+  },
+  "reference_policy": "training partition only, phishing rows with known brand, capped at 12 references per brand",
+  "eval_policy": "validation + holdout; calibration is used only for thresholds and fusion",
+  "leakage_audit": {
+    "exact_image_overlap_eval_vs_training": 0,
+    "clip_whole_cosine_overlap_eval_vs_training": {
+      "0.99": 0,
+      "0.98": 8,
+      "0.95": 99
+    },
+    "phash_near_cosine_note": "8x8 pHash is coarse; near counts are reported for audit but exact hash and CLIP cosine govern exclusion",
+    "domain_group_overlap": 0
+  },
+  "publisher_test_screenshots_opened": 0,
+  "predictions_on_reserved_acceptance": 0
+}

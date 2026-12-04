@@ -1,0 +1,44 @@
+{
+  "interface": {
+    "detector_version": "peep04-internal-v1:70bf19647d87c6e8",
+    "true_brand": "sparkasse",
+    "brand": null,
+    "brand_status": "UNKNOWN",
+    "visual_score": 0.3635550041969843,
+    "visual_call": "ABSTAIN",
+    "ocr_status": "AVAILABLE",
+    "multimodal_policy": "M7_full",
+    "multimodal_call": "PHISH",
+    "available_modalities": {
+      "url": true,
+      "html": true,
+      "visual": true,
+      "contextual": false
+    },
+    "missing_visual_status": "UNAVAILABLE",
+    "missing_visual_multimodal": "ABSTAIN",
+    "evidence_reference": "2c8a85620e52266213469f7be945a231da5d578de2a24270278d14d255a0e792",
+    "evidence_reference_length": 64,
+    "warning": "Visual and multimodal outputs are experimental; authoritative scoring is unchanged"
+  },
+  "monitoring": {
+    "status": "PASS",
+    "execution": {
+      "status": "COMPLETED",
+      "escalation": "INITIAL",
+      "investigation_id": "572f2f28-37c6-513b-b89b-c7e622defcc8",
+      "evidence_id": "8aca75c2-d4de-4b20-8cef-58782e3f1034",
+      "classification": "ABSTAIN",
+      "severity": "WARNING"
+    },
+    "detector_version": "peep04-internal-v1:70bf19647d87c6e8",
+    "ocr_status": "AVAILABLE",
+    "clip_status": "AVAILABLE",
+    "clip_brand": null,
+    "clip_brand_status": "UNKNOWN",
+    "clip_visual_score": 0.3635550041969843,
+    "clip_multimodal_call": "PHISH",
+    "clip_visual_policy": "peep04r-visual-v1"
+  }
+}
+

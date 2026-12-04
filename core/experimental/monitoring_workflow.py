@@ -370,6 +370,12 @@ class MonitoringWorkflow:
             "dimensions": clip.get("dimensions"),
             "vector_digest": clip.get("vector_digest"),
             "model_sha256": clip.get("model_sha256"),
+            "brand": clip.get("brand"),
+            "brand_status": clip.get("brand_status"),
+            "visual_score": clip.get("visual_score"),
+            "multimodal_call": clip.get("multimodal_call"),
+            "multimodal_score": clip.get("multimodal_score"),
+            "visual_policy": clip.get("visual_policy"),
         }
         metadata = {
             "entity": entity,

@@ -1,5 +1,29 @@
 # PEEP Progress Register
 
+## PEEP-04R-C-VISUAL - visual evidence measured, no independent visual acceptance
+
+Kaggle Phish360 mirror qualified: 10,748 rows/screenshots, 7,976 trainval rows
+joined by URL and label, 7,971 readable images, 5 corrupt, 1 exact duplicate
+group, 46 known brands. Two local screenshot directories are byte-equivalent.
+Publisher test screenshots were not opened; PWD2016 and CGO3 remain sealed.
+
+Visual brand identification on 917 known-brand held-out images plus 1,474
+controls: V0 pHash 6.00% top-1 / 94.30% unknown rejection; V1 OCR 68.81% /
+0.00%; V2 CLIP whole 45.80% / 96.40%; V5 OCR+CLIP 67.83% / 85.55%. The 80%
+top-1 target was not met. CLIP similarity is whole-screenshot or region
+similarity, not logo detection.
+
+Visual phishing classifier and M0-M8 fusion ran on the same 2,391 joined rows.
+M4 URL+HTML: precision 93.81%, full recall 99.24%, FPR 4.07%, F1 0.964.
+M7 full multimodal: 93.72%, 97.71%, 4.07%, 0.957. M8 modality-aware:
+96.34%, 97.49%, 2.31%, 0.969. Visual evidence improved URL-only fusion but
+showed no clear incremental gain over URL+HTML (paired CIs include zero).
+No cross-dataset visual generalization is claimed.
+
+Experimental interface and one PostgreSQL cycle passed with real OCR and CLIP
+on controlled archived evidence. Production scoring unchanged; no new model
+promoted. Final SHA and CI are in the delivery message. Stop before PEEP-05.
+
 ## PEEP-04R-E - generalization measured; B4 retained, no promotion
 
 Measurements reconciled: 81/488 are legitimate-password-page denominators, not

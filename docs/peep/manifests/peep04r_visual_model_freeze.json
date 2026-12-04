@@ -1,0 +1,118 @@
+{
+  "checkpoint": "PEEP-04R-C-VISUAL",
+  "baseline_sha": "658e9282a8f927ec9aee61818208a968433c3ac6",
+  "frozen_configurations": {
+    "visual_phishing_classifier": {
+      "artifact": "visual_model.json",
+      "sha256": "3e7bcc08a06b647e334cf8e5c44b4c411243a69f0ec758ea0face4da6f0bb01b",
+      "feature": "clip_whole_512 + clip_top_512 + ocr_contextual",
+      "threshold": 0.42272648215293884,
+      "fpr_target": 0.045,
+      "calibration": "Platt on calibration partition",
+      "training_membership_sha256": "46e4ea5b2333c74ce5682f575b87e261cf255702427888fc6036f644d3a4eb87"
+    },
+    "brand_reference_gallery": {
+      "artifact": "brand_gallery.json",
+      "sha256": "3eada4effa05f338e294c646312bee9d4abd333cbfd426b80ae0f1c185f39f34",
+      "membership_sha256": "10d0e9a0858ca60c7d06e4840c042f34e82a823f606727e146da65d1125e8ad8",
+      "brands": [
+        "adobe",
+        "alibaba",
+        "amazon",
+        "amex",
+        "aol",
+        "apple",
+        "att",
+        "bmo",
+        "boa",
+        "bradesco",
+        "bt",
+        "caixa",
+        "capitalone",
+        "chase",
+        "cibc",
+        "cox",
+        "dhl",
+        "dropbox",
+        "ebay",
+        "facebook",
+        "google",
+        "hsbc",
+        "impots",
+        "irs",
+        "itau",
+        "linkedin",
+        "match",
+        "mic",
+        "microsoft",
+        "nab",
+        "natwest",
+        "navy",
+        "netflix",
+        "office",
+        "orange",
+        "outlook",
+        "paypal",
+        "santander",
+        "sfr",
+        "sparkasse",
+        "tmobile",
+        "usaa",
+        "wellsfargo",
+        "xfinity",
+        "yahoo"
+      ],
+      "references_per_brand_cap": 12,
+      "thresholds": {
+        "clip_whole": 0.8312437534332275,
+        "clip_top": 0.910750150680542,
+        "phash": -3.0
+      },
+      "source": "training-partition Phish360 screenshots only; not independent logo assets"
+    },
+    "full_multimodal_fusion": {
+      "configuration": "M7 URL+HTML+visual, L2 logistic on calibration predictions",
+      "thresholds": {
+        "D1": 0.6028234706462436,
+        "D2": 0.188762807122549,
+        "visual": 0.42272627353668213,
+        "M5_url_visual": 0.19399969279766083,
+        "M6_html_visual": 0.08601914346218109,
+        "M7_full": 0.032038044184446335
+      },
+      "abstention": "M8 two-of-three modality agreement else ABSTAIN"
+    }
+  },
+  "clip_model": {
+    "family": "OpenAI CLIP ViT-B/32, Xenova quantized ONNX",
+    "sha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299",
+    "license": "MIT publisher model card"
+  },
+  "evaluation_membership_sha256": "bc56bad17fbb8be357efe34ddf6ac1ff5d093fd87c1eecd9cb9e32e2cb652f73",
+  "training_membership_sha256": "7e0a935e9b549a5227c940e0ba8665debf1138ca88e9036880f9d782b6a4df55",
+  "policies": {
+    "missing_visual": "visual modality unavailable; URL+HTML decision retained with explicit visual warning",
+    "missing_html": "visual and URL evidence retained; HTML-only and full fusion abstain",
+    "missing_both": "URL-only policy or explicit abstention",
+    "acceptance": "not executed in this checkpoint"
+  },
+  "selection_criteria": [
+    "Visual brand recognition: top-1 on known-brand held-out images, unknown rejection on legitimate/unknown controls.",
+    "Visual phishing: precision, full recall, FPR, coverage against the 90/70/5 objectives.",
+    "Incremental value: paired comparison against URL+HTML on identical joined rows."
+  ],
+  "dependencies": {
+    "python": "3.14.7",
+    "packages": [
+      "numpy==2.5.5",
+      "pyarrow==26.0.1",
+      "scikit-learn==1.9.1",
+      "scipy==1.18.1"
+    ]
+  },
+  "production_scoring_changed": false,
+  "shared_neon_accessed": false,
+  "external_ai_inference": 0,
+  "acceptance_predictions": 0,
+  "visual_acceptance": "DEVELOPMENT_ONLY"
+}

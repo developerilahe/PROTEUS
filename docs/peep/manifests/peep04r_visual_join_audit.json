@@ -1,0 +1,63 @@
+{
+  "checkpoint": "PEEP-04R-C-VISUAL",
+  "identity_method": "normalised URL plus label; official trainval folder_name is used only to recover the trainval partition through the frozen feature cache",
+  "counts": {
+    "official_trainval_rows": 7977,
+    "matched_rows": 7976,
+    "unmatched_rows": 1,
+    "readable_images": 7971,
+    "corrupt_images": 5,
+    "unique_images": 7975,
+    "exact_duplicate_groups": 1
+  },
+  "label_consistency": {
+    "matched_phish": 3059,
+    "matched_legit": 4917,
+    "conflicts": 0,
+    "rule": "a match required identical normalised URL and identical binary label"
+  },
+  "corrupt_records": [
+    {
+      "sample_id": "896932a7b122768c96920d20f24cf9c80f5546cb782a9433210e8a7124e1c864",
+      "error": "UnidentifiedImageError"
+    },
+    {
+      "sample_id": "7e0897564734f9ae5ea6e215926e99d099d7078febcfdc5b46dace7b07d343f1",
+      "error": "UnidentifiedImageError"
+    },
+    {
+      "sample_id": "4b6746692d041b6da9764bca95f2b6b0c21ec613eb38262de5039e5b98793cba",
+      "error": "UnidentifiedImageError"
+    },
+    {
+      "sample_id": "c82364af156dd6e163d36a06880ed30f17d77aafda4d6a72dd9a3270a14087e9",
+      "error": "UnidentifiedImageError"
+    },
+    {
+      "sample_id": "0218468af121857775f628d69cbd7a084906f60693ef78a4545869e9d18f77bd",
+      "error": "UnidentifiedImageError"
+    }
+  ],
+  "exact_duplicate_groups": [
+    [
+      "7eaeb8cbbf587d1786273b3b394cacb911c0f768881b065b1702d6bce015e7ee",
+      "7eaeb8cbbf587d1786273b3b394cacb911c0f768881b065b1702d6bce015e7ee"
+    ]
+  ],
+  "unmatched": [
+    {
+      "folder_name": "P16987",
+      "url": "http://rieano.com/wp-content/plugins/megamenu/megamenu.php?redirect=GVFpljKsQn695AFkiHX0KeDqG3lAPMY6GTCnTLvC450EG6VLWW\n",
+      "label": 1,
+      "brand": "apple",
+      "reason": "url_absent_from_kaggle"
+    }
+  ],
+  "modalities": {
+    "url": true,
+    "html": true,
+    "image": true
+  },
+  "raw_content_in_git": false,
+  "publisher_test_screenshots_opened": 0
+}
