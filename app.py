@@ -3137,6 +3137,16 @@ async def _ai_investigation_summary(
     manager = getattr(request.app.state, "db", None)
     if manager is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
+    # Build provider registry with available adapters. The gateway will use
+    # the registry when available, falling back to the controlled provider
+    # for deterministic/fixture execution.
+    from core.providers.adapter import ProviderSelection
+    from core.providers.registry import ProviderRegistry
+    from core.providers.config import provider_config_from_env
+    from core.providers.security import validate_provider_endpoint
+    
+    registry = ProviderRegistry()
+    
     gateway = AIGateway(
         provider=ControlledProvider(_report_summary_fixture_reply(package)),
         org_ai_resolver=OrgAiResolver(
@@ -3144,17 +3154,16 @@ async def _ai_investigation_summary(
             crypto=None,
         ),
         quota=InMemoryQuota(),
+        provider_registry=registry,
     )
     result = await run_report_analysis_via_gateway(
         package=package, gateway=gateway,
         actor_id=tenant.user.id, org_ai_db=tenant.db,
         question=req.question,
     )
-    # Persist the admitted request outcome as an AiReport. The controlled
-    # provider never makes a live call, so the attempt is marked succeeded
-    # without provider tokens.
+    # Persist the admitted request outcome as an AiReport.
     try:
-        attempt = await ledger.start_attempt("controlled-provider", result.model_id)
+        attempt = await ledger.start_attempt(result.model_id or "controlled-provider", result.model_id or "controlled-provider")
         attempt.status = "succeeded"
         attempt.completed_at = datetime.now(timezone.utc)
         await ledger.finalize(succeeded=True)
@@ -3176,7 +3185,7 @@ async def _ai_investigation_summary(
             status="draft",
             version=1,
             model_id=result.model_id,
-            model_label="Controlled Provider",
+            model_label=result.model_id or "Controlled Provider",
             prompt_version=result.prompt_version,
             evidence_snapshot_id=result.evidence_snapshot_id,
             generated_at=datetime.fromisoformat(result.generated_at) if result.generated_at else datetime.now(timezone.utc),

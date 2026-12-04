@@ -384,7 +384,16 @@ def _provider_kwargs(provider: ProviderCallable, base: dict[str, Any], resolved:
 
 
 class AIGateway:
-    """Single admission/execution/validation path for AI requests."""
+    """Single admission/execution/validation path for AI requests.
+
+    Supports two execution modes:
+    1. Legacy: a single ``provider`` callable (``ControlledProvider`` for tests).
+    2. Provider-agnostic: a ``ProviderRegistry`` that selects the correct
+       provider adapter based on organization AI configuration.
+
+    Exactly one of ``provider`` or ``provider_registry`` should be supplied.
+    When both are given, ``provider_registry`` takes precedence.
+    """
 
     def __init__(
         self, provider: ProviderCallable | None = None, *,
@@ -392,12 +401,14 @@ class AIGateway:
         config: GatewayQuotaConfig | None = None,
         now: Callable[[], float] | None = None,
         org_ai_resolver: Any = None,
+        provider_registry: Any = None,
     ) -> None:
         self.provider = provider or _unconfigured_provider
         self.quota = quota or InMemoryQuota()
         self.config = config or GatewayQuotaConfig.from_env()
         self.now = now or time.monotonic
         self.org_ai_resolver = org_ai_resolver
+        self.provider_registry = provider_registry
 
     @staticmethod
     def _org_denied(request_id: str, fp: str, exc: BaseException) -> "GatewayReceipt":
@@ -513,15 +524,67 @@ class AIGateway:
                 errors.append("organization_ai_denied")
                 break
             try:
-                provider_kwargs = _provider_kwargs(
-                    self.provider,
-                    {"attempt_number": number,
-                     "max_output_tokens": self.config.max_output_tokens},
-                    resolved,
-                )
+                # Select provider adapter if a registry is configured;
+                # otherwise fall back to the legacy callable transport.
+                # If registry selection fails (org not configured for AI),
+                # fall back to the legacy provider.
+                use_registry = False
+                adapter = None
+                if self.provider_registry is not None:
+                    from core.org_ai.resolver import OrgAiDenied
+                    try:
+                        selection = self.provider_registry.select(
+                            resolved=resolved,
+                            zero_cost_mode=self.config.zero_cost_mode,
+                            allow_fallback=self.config.allow_fallback,
+                        )
+                        adapter = selection.adapter
+                        use_registry = True
+                    except OrgAiDenied:
+                        # Fall through to legacy provider path
+                        use_registry = False
+                
+                if use_registry and adapter is not None:
+                    result = await adapter.generate(
+                        system_prompt=system,
+                        user_prompt=message,
+                        credential=getattr(resolved, "credential", None),
+                        temperature=self.config.temperature,
+                        max_output_tokens=self.config.max_output_tokens,
+                        json_mode=self.config.json_mode,
+                        timeout_seconds=self.config.attempt_timeout_seconds,
+                    )
+                    calls += 1
+                    elapsed = max(0, int((self.now() - started) * 1000))
+                    if result.usage.output_tokens and result.usage.output_tokens > self.config.max_output_tokens:
+                        raise ValueError("provider output exceeds the token ceiling")
+                    attempts.append(AttemptRecord(
+                        number, "succeeded",
+                        usage=result.usage, duration_ms=elapsed,
+                    ))
+                    await self.quota.commit(slot, usage=result.usage, reply_text=result.text)
+                    validation = validate_response(
+                        _coerce_payload(result.text), request.validation_context or {},
+                        max_repair_attempts=self.config.max_repair_attempts,
+                    )
+                    return GatewayReceipt(
+                        request_id, fp, "committed", validation.payload, validation,
+                        tuple(attempts), result.usage, result.usage.token_source,
+                        tuple(errors), calls,
+                    )
+                else:
+                    provider_kwargs = _provider_kwargs(
+                        self.provider,
+                        {"attempt_number": number,
+                         "max_output_tokens": self.config.max_output_tokens},
+                        resolved,
+                    )
             except Exception as exc:
-                await self.quota.release(slot, "provider_selection_unavailable")
-                return self._org_denied(request_id, fp, exc)
+                if calls == 0:
+                    await self.quota.release(slot, "organization_ai_denied")
+                    return self._org_denied(request_id, fp, exc)
+                errors.append("organization_ai_denied")
+                break
             # Count every attempt that reaches the provider, including failed
             # and timed-out invocations, so receipts cannot under-report calls.
             calls += 1
