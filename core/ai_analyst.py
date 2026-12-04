@@ -1478,7 +1478,7 @@ async def run_operation(
     if _INJECTION_RE.search(clean_question):
         if ledger is not None:
             await ledger.pre_provider("refused_input")
-        return {
+        refusal = {
             "provider": AI_PROVIDER,
             "model": _env("PROTEUS_AI_MODEL", DEFAULT_MODEL),
             "model_label": _model_label(_env("PROTEUS_AI_MODEL", DEFAULT_MODEL)),
@@ -1488,6 +1488,7 @@ async def run_operation(
             "advisory_only": True,
             "in_scope": False,
             "summary": ASSISTANT_REFUSAL,
+            "answer": ASSISTANT_REFUSAL,
             "claims": [],
             "unsupported_claims": [],
             "inferences": [],
@@ -1503,7 +1504,7 @@ async def run_operation(
             refusal.update(_case_response_fields(
                 case_operation=case_operation, context=context,
             ))
-            refusal["answer"] = refusal["summary"]
+        return refusal
 
     sections = {
         "observed_facts": context.get("observed_facts") or [],

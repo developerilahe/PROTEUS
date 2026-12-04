@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "investigation_id": "6f15b8e5-b309-4bf8-aa19-e0c327001538",
+  "evidence_count": 2,
+  "foreign_tenant_evidence_count": 0,
+  "reference_ids": [
+    {
+      "evidence_id": "ev-product-dns",
+      "permitted": true
+    }
+  ],
+  "validation": {
+    "valid": true,
+    "structured_validity": true,
+    "fabricated_references": [],
+    "unsupported_references": [],
+    "forbidden_claims": [],
+    "injection_violations": [],
+    "issues": []
+  },
+  "evidence_snapshot_id": "23cc51841644259b5743d5fcf2391e1f2b8c4e2a4ae5b171831cf6edd157ef09",
+  "model_id": "fixture-transport",
+  "prompt_version": "peep05a-investigation-v1",
+  "generated_at": "2026-12-04T10:19:24.049703+00:00",
+  "frontend_fields": {
+    "observed_facts": 2,
+    "interpretations": 5,
+    "recommendations": 1,
+    "missing_information": 2,
+    "citations": 1
+  }
+}
+

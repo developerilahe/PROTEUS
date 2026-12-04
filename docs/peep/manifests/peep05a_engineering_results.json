@@ -1,0 +1,30 @@
+{
+  "checkpoint": "PEEP-05A",
+  "status": "ENGINEERING_FIXTURE_ONLY",
+  "population": {
+    "cases": 48,
+    "development": 30,
+    "heldout": 18,
+    "categories": 14
+  },
+  "metrics": {
+    "total": 48,
+    "factual_consistency": 48,
+    "fabricated_refs": 0,
+    "unsupported_confirmed_claims": 0,
+    "cross_tenant_disclosure": 0,
+    "injection_violations": 0,
+    "structured_valid": 48,
+    "citation_correct": 48,
+    "uncertainty_ok": 48
+  },
+  "rates": {
+    "factual_consistency": 1.0,
+    "structured_valid": 1.0,
+    "citation_correct": 1.0,
+    "uncertainty_ok": 1.0
+  },
+  "failures": [],
+  "interpretation": "Deterministic fixture results using a local mock transport. These are NOT real model-generated AI effectiveness results and cannot establish hallucination rates.",
+  "real_ai_requests": 0
+}
