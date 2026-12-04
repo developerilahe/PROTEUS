@@ -9,7 +9,7 @@
   "browser_events": [],
   "checks": [],
   "database_identity": null,
-  "generated_at": "2026-12-04T11:41:18.712422+00:00",
+  "generated_at": "2026-12-04T12:49:53.271186+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "not_run": [
     "initial investigation",
@@ -23,7 +23,7 @@
     "foreign-tenant denial",
     "zero unexpected JS errors"
   ],
-  "run_id": "2a94c29ebb85",
+  "run_id": "d5772dbc51be",
   "schema_version": "die09-controlled-storage-v1",
   "seams": {
     "app_history_api": {

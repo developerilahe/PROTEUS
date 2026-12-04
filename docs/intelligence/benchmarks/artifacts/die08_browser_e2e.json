@@ -1,11 +1,11 @@
 {
   "artifact": "die08_browser_e2e",
   "schema_version": "die08-browser-e2e-v1",
-  "status": "FAILED",
-  "run_id": "0f5d36d86fb04aa2",
-  "generated_at": "2026-12-03T17:00:50.925973+00:00",
-  "execution_sha256": "2e655299637debe7fcd234294e83ba9dc11db0ae7d5b528b8097eb07ea3ff6d7",
-  "git_head_sha": "698eb37bbb76612659f087f058061037a463b328",
+  "status": "PASSED",
+  "run_id": "9afa41329d02472b",
+  "generated_at": "2026-12-04T12:49:46.102821+00:00",
+  "execution_sha256": "ea4e293b4cab024e591391d566e1bb87e9836888fbe5a0e95918313a14fe2d83",
+  "git_head_sha": "7ec6a25cf30b760721eeb7517e1325562edac2d7",
   "label": "SYNTHETIC_CONTROLLED",
   "db_identity": {
     "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
@@ -21,7 +21,7 @@
     "external_providers": 0,
     "local_fixture_http": true,
     "browser_external_requests_aborted": 23,
-    "python_external_socket_attempts_blocked": 12
+    "python_external_socket_attempts_blocked": 16
   },
   "browser": {
     "engine": "Playwright sync_api / Chromium (headless)",
@@ -34,33 +34,33 @@
   "steps": [
     {
       "seq": 1,
-      "at_ms": 297.8,
+      "at_ms": 283.1,
       "kind": "server",
       "name": "local_fixture_http_ready",
-      "port": 48844
+      "port": 10792
     },
     {
       "seq": 2,
-      "at_ms": 401.8,
+      "at_ms": 394.1,
       "kind": "db",
       "name": "bootstrap_two_principals",
-      "owner_id_prefix": "0ed47746"
+      "owner_id_prefix": "c156480e"
     },
     {
       "seq": 3,
-      "at_ms": 924.5,
+      "at_ms": 911.2,
       "kind": "server",
       "name": "backend_http_ready",
-      "port": 48845
+      "port": 10793
     },
     {
       "seq": 4,
-      "at_ms": 974.1,
+      "at_ms": 958.4,
       "kind": "config",
       "name": "reference_registered",
       "reference_id": "die08-e2e/acmecorp.example",
       "version": "controlled-1",
-      "tenant_id_prefix": "909c983f",
+      "tenant_id_prefix": "69aeed34",
       "flags": {
         "screenshot_hash_enabled": true,
         "structural_similarity_enabled": true,
@@ -73,14 +73,14 @@
     },
     {
       "seq": 5,
-      "at_ms": 1504.5,
+      "at_ms": 1497.8,
       "kind": "server",
       "name": "frontend_http_ready",
-      "port": 48846
+      "port": 10794
     },
     {
       "seq": 6,
-      "at_ms": 1784.9,
+      "at_ms": 1823.4,
       "kind": "browser",
       "name": "contexts_created",
       "contexts": 2,
@@ -88,24 +88,24 @@
     },
     {
       "seq": 7,
-      "at_ms": 2438.5,
+      "at_ms": 2591.1,
       "kind": "browser",
       "name": "owner_login",
       "email_domain": "example.com"
     },
     {
       "seq": 8,
-      "at_ms": 8022.9,
+      "at_ms": 9112.1,
       "kind": "browser",
       "name": "inspection_preference_enabled_via_ui"
     },
     {
       "seq": 9,
-      "at_ms": 27364.1,
+      "at_ms": 17949.2,
       "kind": "api",
       "name": "persisted_evidence_summaries",
       "visual": {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -172,14 +172,19 @@
         "redirect_count": 0
       },
       "dna": {
-        "visual_evidence_status": null,
+        "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
-        "lexical_similarity": null
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       }
     },
     {
       "seq": 10,
-      "at_ms": 29397.3,
+      "at_ms": 19527.9,
       "kind": "browser",
       "name": "foreign_login",
       "email_domain": "example.com"
@@ -199,7 +204,7 @@
     {
       "name": "investigation_created_in_browser",
       "result": "PASS",
-      "evidence": "addressable /scan/90b127d0-d387-4314-a4bd-698927ad37c6; controlled inspection calls=[]"
+      "evidence": "addressable /scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749; controlled inspection calls=[8]"
     },
     {
       "name": "investigation_completed",
@@ -228,8 +233,8 @@
     },
     {
       "name": "lexical_similarity_never_presented_as_visual_match",
-      "result": "FAIL",
-      "evidence": "dna={'visual_evidence_status': None, 'visual_match': None, 'lexical_similarity': None}; scope note shown in DOM"
+      "result": "PASS",
+      "evidence": "dna={'visual_evidence_status': 'UNAVAILABLE', 'visual_match': None, 'lexical_similarity': {'basis': 'domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)', 'value_pct': 96, 'collection_status': 'NOT COLLECTED', 'eligible_for_evidence': False}}; scope note shown in DOM"
     },
     {
       "name": "refresh_preserves_persisted_visual_evidence",
@@ -239,7 +244,7 @@
     {
       "name": "foreign_tenant_denied_in_real_browser",
       "result": "PASS",
-      "evidence": "denied API events=[{'context': 'foreign', 'method': 'GET', 'path': '/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status', 'status': 404}], evidence cards rendered=0"
+      "evidence": "denied API events=[{'context': 'foreign', 'method': 'GET', 'path': '/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status', 'status': 404}, {'context': 'foreign', 'method': 'GET', 'path': '/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status', 'status': 404}], evidence cards rendered=0"
     },
     {
       "name": "no_unexpected_browser_javascript_errors",
@@ -249,7 +254,7 @@
     {
       "name": "external_requests_contained_no_live_provider",
       "result": "PASS",
-      "evidence": "browser external requests aborted=23, python external socket attempts blocked=12 (hosts=['188.114.96.3', '188.114.97.3']); no successful external connection was permitted"
+      "evidence": "browser external requests aborted=23, python external socket attempts blocked=16 (hosts=['188.114.96.7', '188.114.97.7']); no successful external connection was permitted"
     }
   ],
   "api_events": [
@@ -286,13 +291,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/preferences",
+      "path": "/api/organizations",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/organizations",
+      "path": "/api/preferences",
       "status": 200
     },
     {
@@ -358,25 +363,25 @@
     {
       "context": "owner",
       "method": "GET",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
       "status": 200
     },
     {
@@ -388,7 +393,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 200
     },
     {
@@ -400,349 +411,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
       "status": 200
     },
     {
@@ -754,19 +429,7 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
       "path": "/api/scans",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
       "status": 200
     },
     {
@@ -779,6 +442,12 @@
       "context": "owner",
       "method": "GET",
       "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/preferences",
       "status": 200
     },
     {
@@ -790,19 +459,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/preferences",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 200
     },
     {
@@ -814,31 +477,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
-      "status": 200
-    },
-    {
-      "context": "owner",
-      "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
       "status": 200
     },
     {
@@ -850,7 +495,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 200
     },
     {
@@ -862,13 +513,13 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
       "status": 200
     },
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/results",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/results",
       "status": 200
     },
     {
@@ -886,7 +537,7 @@
     {
       "context": "owner",
       "method": "GET",
-      "path": "/api/organizations/909c983f-2101-4f0d-992d-32b68392e7a4/ai/settings",
+      "path": "/api/organizations/69aeed34-cefa-46da-95d5-4d22a5f2442f/ai/settings",
       "status": 200
     },
     {
@@ -928,31 +579,31 @@
     {
       "context": "foreign",
       "method": "GET",
-      "path": "/api/organizations",
-      "status": 200
-    },
-    {
-      "context": "foreign",
-      "method": "GET",
       "path": "/api/preferences",
       "status": 200
     },
     {
       "context": "foreign",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 404
     },
     {
       "context": "foreign",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 404
     },
     {
       "context": "foreign",
       "method": "GET",
-      "path": "/api/scan/90b127d0-d387-4314-a4bd-698927ad37c6/status",
+      "path": "/api/scan/2526ee7e-ef4a-4bc4-8dd1-c9057b619749/status",
       "status": 404
     }
   ],
@@ -970,293 +621,8 @@
     ],
     "owner_status": [
       {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 0,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
-        "error": null
-      },
-      {
-        "status": "running",
-        "progress_pct": 1,
+        "status": "complete",
+        "progress_pct": 100,
         "error": null
       },
       {
@@ -1660,131 +1026,11 @@
           "verification_budget"
         ],
         "finding_count": 8
-      },
-      {
-        "top_keys": [
-          "brand",
-          "clusters",
-          "completed_at",
-          "discovery_candidates",
-          "discovery_candidates_total",
-          "discovery_candidates_total_is_exact",
-          "evidence_tier_counts",
-          "findings",
-          "generated",
-          "geo",
-          "impact",
-          "inspect_websites",
-          "online_enrich",
-          "relationship_associations",
-          "scan_id",
-          "scan_pass",
-          "tiers",
-          "unified_assessment"
-        ],
-        "finding_keys": [
-          "assessment_basis",
-          "brand",
-          "business_impact",
-          "candidate",
-          "confidence_factors",
-          "confidence_level",
-          "confidence_missing",
-          "confidence_score",
-          "dna",
-          "drift",
-          "drift_data",
-          "evidence_correlation",
-          "evidence_observations",
-          "facts",
-          "historical_intelligence",
-          "initial_score",
-          "initial_signals",
-          "initial_tier",
-          "inspection",
-          "mutation_type",
-          "osint",
-          "osint_matrix",
-          "primary_threat_tier",
-          "score",
-          "score_capped",
-          "signal_total",
-          "signals",
-          "similarity_pct",
-          "status",
-          "threat_assessment",
-          "tier",
-          "timeline",
-          "unified_assessment",
-          "verification",
-          "verification_budget"
-        ],
-        "finding_count": 8
-      },
-      {
-        "top_keys": [
-          "brand",
-          "clusters",
-          "completed_at",
-          "discovery_candidates",
-          "discovery_candidates_total",
-          "discovery_candidates_total_is_exact",
-          "evidence_tier_counts",
-          "findings",
-          "generated",
-          "geo",
-          "impact",
-          "inspect_websites",
-          "online_enrich",
-          "relationship_associations",
-          "scan_id",
-          "scan_pass",
-          "tiers",
-          "unified_assessment"
-        ],
-        "finding_keys": [
-          "assessment_basis",
-          "brand",
-          "business_impact",
-          "candidate",
-          "confidence_factors",
-          "confidence_level",
-          "confidence_missing",
-          "confidence_score",
-          "dna",
-          "drift",
-          "drift_data",
-          "evidence_correlation",
-          "evidence_observations",
-          "facts",
-          "historical_intelligence",
-          "initial_score",
-          "initial_signals",
-          "initial_tier",
-          "inspection",
-          "mutation_type",
-          "osint",
-          "osint_matrix",
-          "primary_threat_tier",
-          "score",
-          "score_capped",
-          "signal_total",
-          "signals",
-          "similarity_pct",
-          "status",
-          "threat_assessment",
-          "tier",
-          "timeline",
-          "unified_assessment",
-          "verification",
-          "verification_budget"
-        ],
-        "finding_count": 8
       }
     ],
     "owner_visual": [
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1839,7 +1085,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1894,7 +1140,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -1949,7 +1195,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2004,7 +1250,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2059,7 +1305,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2114,7 +1360,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2169,7 +1415,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2224,7 +1470,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2279,7 +1525,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2334,7 +1580,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2389,7 +1635,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2444,7 +1690,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2499,7 +1745,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2554,7 +1800,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2609,7 +1855,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2664,7 +1910,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2719,7 +1965,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2774,7 +2020,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2829,7 +2075,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2884,7 +2130,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2939,7 +2185,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -2994,7 +2240,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3049,7 +2295,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3104,7 +2350,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3159,7 +2405,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3214,7 +2460,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3269,7 +2515,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3324,7 +2570,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3379,7 +2625,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3434,7 +2680,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3489,7 +2735,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3544,7 +2790,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3599,7 +2845,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3654,7 +2900,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3709,7 +2955,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3764,7 +3010,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3819,7 +3065,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3874,7 +3120,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3929,7 +3175,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -3984,7 +3230,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -4039,7 +3285,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -4094,7 +3340,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -4149,7 +3395,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -4204,7 +3450,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -4259,7 +3505,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -4314,7 +3560,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -4369,7 +3615,7 @@
         "ocr_status": "UNAVAILABLE (Screenshot not supplied)"
       },
       {
-        "scan_id": "90b127d0-d387-4314-a4bd-698927ad37c6",
+        "scan_id": "2526ee7e-ef4a-4bc4-8dd1-c9057b619749",
         "status": "OBSERVED",
         "reason": "computed from caller-supplied inputs",
         "collection_status": "OBSERVED",
@@ -5064,14 +4310,64 @@
         }
       },
       {
-        "visual_evidence_status": null,
+        "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
-        "lexical_similarity": null
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       },
       {
-        "visual_evidence_status": null,
+        "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
-        "lexical_similarity": null
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       },
       {
         "visual_evidence_status": "UNAVAILABLE",
@@ -5134,14 +4430,64 @@
         }
       },
       {
-        "visual_evidence_status": null,
+        "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
-        "lexical_similarity": null
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       },
       {
-        "visual_evidence_status": null,
+        "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
-        "lexical_similarity": null
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       },
       {
         "visual_evidence_status": "UNAVAILABLE",
@@ -5204,14 +4550,64 @@
         }
       },
       {
-        "visual_evidence_status": null,
+        "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
-        "lexical_similarity": null
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       },
       {
-        "visual_evidence_status": null,
+        "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
-        "lexical_similarity": null
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
+      },
+      {
+        "visual_evidence_status": "UNAVAILABLE",
+        "visual_match": null,
+        "lexical_similarity": {
+          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
+          "value_pct": 96,
+          "collection_status": "NOT COLLECTED",
+          "eligible_for_evidence": false
+        }
       },
       {
         "visual_evidence_status": "UNAVAILABLE",
@@ -5274,16 +4670,6 @@
         }
       },
       {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
         "visual_evidence_status": "UNAVAILABLE",
         "visual_match": null,
         "lexical_similarity": {
@@ -5342,226 +4728,6 @@
           "collection_status": "NOT COLLECTED",
           "eligible_for_evidence": false
         }
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": "UNAVAILABLE",
-        "visual_match": null,
-        "lexical_similarity": {
-          "basis": "domain-name lexical similarity (string/permutation heuristic; not page similarity, not visual evidence, not a threat probability)",
-          "value_pct": 96,
-          "collection_status": "NOT COLLECTED",
-          "eligible_for_evidence": false
-        }
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
-      },
-      {
-        "visual_evidence_status": null,
-        "visual_match": null,
-        "lexical_similarity": null
       }
     ]
   },
@@ -5635,14 +4801,44 @@
     {
       "context": "owner",
       "type": "console",
-      "level": "warning",
-      "text": "[.WebGL-0x478c0060d000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
     },
     {
       "context": "owner",
       "type": "console",
       "level": "warning",
-      "text": "[.WebGL-0x478c00ddea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      "text": "[.WebGL-0x68bc00607000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "context": "owner",
+      "type": "console",
+      "level": "warning",
+      "text": "[.WebGL-0x68bc0b99a800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
     },
     {
       "context": "owner",
@@ -5667,36 +4863,6 @@
       "type": "console",
       "level": "error",
       "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    },
-    {
-      "context": "foreign",
-      "type": "console",
-      "level": "error",
-      "text": "Failed to load resource: net::ERR_FAILED"
-    },
-    {
-      "context": "foreign",
-      "type": "console",
-      "level": "error",
-      "text": "Failed to load resource: net::ERR_FAILED"
-    },
-    {
-      "context": "foreign",
-      "type": "console",
-      "level": "error",
-      "text": "Failed to load resource: net::ERR_FAILED"
-    },
-    {
-      "context": "foreign",
-      "type": "console",
-      "level": "error",
-      "text": "Failed to load resource: net::ERR_FAILED"
-    },
-    {
-      "context": "foreign",
-      "type": "console",
-      "level": "error",
-      "text": "Failed to load resource: net::ERR_FAILED"
     },
     {
       "context": "foreign",
@@ -5724,12 +4890,12 @@
     }
   ],
   "timings_ms": {
-    "login": 604.1,
-    "controlled_fixture_visit": 76.9,
-    "create_investigation": 7043.7,
-    "investigation_completion": 12085.2,
-    "refresh_persistence": 1357.4,
-    "foreign_tenant_denial": 6359.3
+    "login": 708.8,
+    "controlled_fixture_visit": 87.3,
+    "create_investigation": 8173.0,
+    "investigation_completion": 472.6,
+    "refresh_persistence": 948.4,
+    "foreign_tenant_denial": 6375.3
   },
   "fixture_browser_observation": {
     "fixture": "beh_unexpected_action",
@@ -5777,6 +4943,12 @@
     },
     {
       "context": "owner",
+      "host": "dl.polyhaven.org",
+      "scheme": "https",
+      "aborted": true
+    },
+    {
+      "context": "owner",
       "host": "fonts.googleapis.com",
       "scheme": "https",
       "aborted": true
@@ -5862,12 +5034,6 @@
     {
       "context": "foreign",
       "host": "flagcdn.com",
-      "scheme": "https",
-      "aborted": true
-    },
-    {
-      "context": "foreign",
-      "host": "dl.polyhaven.org",
       "scheme": "https",
       "aborted": true
     },
@@ -5880,45 +5046,55 @@
   ],
   "blocked_external_socket_attempts": [
     {
-      "host": "188.114.96.3"
+      "host": "188.114.97.7"
     },
     {
-      "host": "188.114.97.3"
+      "host": "188.114.96.7"
     },
     {
-      "host": "188.114.96.3"
+      "host": "188.114.97.7"
     },
     {
-      "host": "188.114.97.3"
+      "host": "188.114.96.7"
     },
     {
-      "host": "188.114.96.3"
+      "host": "188.114.97.7"
     },
     {
-      "host": "188.114.97.3"
+      "host": "188.114.96.7"
     },
     {
-      "host": "188.114.96.3"
+      "host": "188.114.97.7"
     },
     {
-      "host": "188.114.97.3"
+      "host": "188.114.96.7"
     },
     {
-      "host": "188.114.96.3"
+      "host": "188.114.97.7"
     },
     {
-      "host": "188.114.97.3"
+      "host": "188.114.96.7"
     },
     {
-      "host": "188.114.96.3"
+      "host": "188.114.97.7"
     },
     {
-      "host": "188.114.97.3"
+      "host": "188.114.96.7"
+    },
+    {
+      "host": "188.114.97.7"
+    },
+    {
+      "host": "188.114.96.7"
+    },
+    {
+      "host": "188.114.97.7"
+    },
+    {
+      "host": "188.114.96.7"
     }
   ],
-  "failures": [
-    "lexical_similarity_never_presented_as_visual_match: dna={'visual_evidence_status': None, 'visual_match': None, 'lexical_similarity': None}; scope note shown in DOM"
-  ],
+  "failures": [],
   "not_run": [],
   "note": "Only sanitized DOM-derived text and status summaries are persisted; no raw screenshots, cookies or credential values are stored."
 }

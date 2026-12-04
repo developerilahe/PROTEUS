@@ -199,8 +199,8 @@ See `reports/PEEP_05A_FINAL_ACCEPTANCE_REPORT.md`. Stop after PEEP-05A-FINAL; re
 
 ## PEEP-05B — real AI effectiveness evaluation (engineering acceptance PASS; live inference BLOCKED)
 
-Completed on baseline `b28d2c2c`:
-- Gate A regression: 323 local tests passed (0 failed); hosted CI unverified locally (GitHub Actions API inaccessible)
+Completed on baseline `7ec6a25c` (PEEP-05B-RESUME):
+- Gate A regression: 104 local tests passed (0 failed); hosted CI unverified locally (GitHub Actions API inaccessible)
 - Gate B persistence acceptance: 4 tests passed through real API/gateway/PostgreSQL path using controlled provider transport
 - Analysis persistence, citation navigation, stale-analysis detection, usage-ledger readback all verified
 - Negative security cases verified: unauthorized org (403), AI-disabled org, exhausted quota (0 calls), rate limit, malformed response, fabricated refs, unsupported confirmed-threat claims, provider timeout/failure, injection withholding, cross-tenant citation rejection
@@ -209,11 +209,12 @@ Completed on baseline `b28d2c2c`:
 - Stage A development evaluation (30 cases): NOT EXECUTED (blocked)
 - Configuration freeze: NOT EXECUTED (blocked)
 - Stage B held-out evaluation (18 cases): NOT EXECUTED (blocked, cases preserved)
-- Reports: PEEP_05B_REAL_AI_EFFECTIVENESS_REPORT.md
-- Manifests: peep05b_runtime_acceptance.json, peep05b_provider_qualification.json, peep05b_development_results.json, peep05b_configuration_freeze.json, peep05b_heldout_results.json
+- Reports: PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md
+- Manifests: peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json
 - Real AI effectiveness NOT measured; live AI requests 0; financial expenditure $0; no shared Neon; no deployment
+- Corrected previous report discrepancies: test counts are 104 (not 323/333); TestClient is API testing, not real browser testing; real browser testing unavailable (no Playwright)
 
-See `reports/PEEP_05B_REAL_AI_EFFECTIVENESS_REPORT.md`. Stop after PEEP-05B; return the live evaluation proposal for owner authorization.
+See `reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md`. Stop after PEEP-05B; return the live evaluation proposal for owner authorization.
 
 ## PEEP-03 — current authoritative status: IN PROGRESS
 
@@ -310,7 +311,7 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-05A | ENGINEERING COMPLETE (fixture-controlled); real AI evaluation awaiting owner authorization | reports/PEEP_05A_AI_INVESTIGATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
 | PEEP-05A-R | ENGINEERING COMPLETE (fixture-controlled); gateway integration, raw-validated separation, usage readback done; live evaluation awaiting owner authorization | reports/PEEP_05A_R_INTEGRATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
 | PEEP-05A-FINAL | ENGINEERING ACCEPTANCE PASS; PostgreSQL connectivity resolved; provider qualified; live evaluation proposal ready for owner authorization | reports/PEEP_05A_FINAL_ACCEPTANCE_REPORT.md; manifests peep05a_final_runtime_acceptance.json, peep05a_final_provider_qualification.json, peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
-| PEEP-05B | ENGINEERING ACCEPTANCE PASS; live AI effectiveness BLOCKED (no GEMINI_API_KEY) | reports/PEEP_05B_REAL_AI_EFFECTIVENESS_REPORT.md; manifests peep05b_runtime_acceptance.json, peep05b_provider_qualification.json, peep05b_development_results.json, peep05b_configuration_freeze.json, peep05b_heldout_results.json; live_ai_requests=0; $0 expenditure |
+| PEEP-05B | ENGINEERING ACCEPTANCE PASS; live AI effectiveness BLOCKED (no GEMINI_API_KEY) | reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md; manifests peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json; live_ai_requests=0; $0 expenditure |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 
 ## Outstanding work

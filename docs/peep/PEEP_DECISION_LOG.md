@@ -194,3 +194,18 @@ inherits trace exclusions without independently rechecking final identities.
 - Zero live AI inference requests executed; financial expenditure $0; no shared Neon; no deployment.
 - Resolution required: owner must provide GEMINI_API_KEY and confirm free-tier eligibility before live evaluation can proceed.
 - Stop after PEEP-05B; return the live evaluation proposal for owner authorization. Do not start PEEP-05C.
+
+## PEEP-05B-RESUME decisions
+
+- Gate A regression corrected: 104 local tests passed (0 failed) against baseline `7ec6a25c`; previous report's count of 323 was incorrect. Hosted CI unverified locally (GitHub Actions API inaccessible).
+- Gate B persistence acceptance corrected: 4 tests passed through real API/gateway/disposable PostgreSQL path using controlled provider transport (no live AI). TestClient is API testing, not real browser testing — real browser testing unavailable (no Playwright installed).
+- Analysis persistence, citation navigation (`observation_id` → authorized evidence), stale-analysis detection (`check_freshness`), usage-ledger readback all verified.
+- Negative security cases verified: unauthorized org (403), AI-disabled org, exhausted quota (0 calls), rate limit, malformed response, fabricated refs, unsupported confirmed-threat claims, provider timeout/failure, injection withholding, cross-tenant citation rejection.
+- Provider qualification: `gemini-4-hydrogen` (primary) and `gemini-3.1-flash-lite` (fallback) verified current/non-deprecated on Free tier ($0) against official Google docs; allow-list consistent; no corrections required.
+- Live AI inference BLOCKED: `GEMINI_API_KEY` not configured in environment; free-tier project eligibility cannot be verified; no live inference requests executed.
+- Stage A development evaluation (30 cases): NOT EXECUTED (blocked by missing GEMINI_API_KEY).
+- Configuration freeze: NOT EXECUTED (requires Stage A completion).
+- Stage B held-out evaluation (18 cases): NOT EXECUTED (blocked; cases preserved).
+- Zero live AI inference requests executed; financial expenditure $0; no shared Neon; no deployment.
+- Resolution required: owner must provide GEMINI_API_KEY and confirm free-tier eligibility before live evaluation can proceed.
+- Stop after PEEP-05B-RESUME; return the live evaluation proposal for owner authorization. Do not start PEEP-05C.

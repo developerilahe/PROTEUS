@@ -24,7 +24,7 @@
     "network": "FORBIDDEN_EXCEPT_LOOPBACK",
     "provider": "DETERMINISTIC_LOCAL_FIXTURE"
   },
-  "generated_at": "2026-12-04T11:41:46.546214+00:00",
+  "generated_at": "2026-12-04T12:50:21.356677+00:00",
   "label": "SYNTHETIC_CONTROLLED",
   "not_run": [
     "real_stack_ready",
@@ -41,7 +41,7 @@
     "zero_errors_and_network_policy"
   ],
   "provider_log": [],
-  "run_id": "b6f583e5dd48",
+  "run_id": "98aa26fe9430",
   "schema": "die14-browser-e2e-v1",
   "status": "PASSED",
   "steps": [],
