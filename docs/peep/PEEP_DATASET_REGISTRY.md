@@ -1,5 +1,20 @@
 # PEEP Dataset Registry
 
+## PEEP-04R-E untouched acceptance cohort - PWD2016 sealed
+
+Qualified a 2,200-record URL+HTML cohort (800 phishing / 1,400 legitimate) from
+PWD2016 (30,000 rows, 1.16 GB), obtained from the almakhamreh
+Multimodal-Phishing-Benchmarks mirror within the 3 GB transfer and 6 GB storage
+ceilings. Filters: valid HTTP(S) URL, raw HTML >=500 bytes, text >=20 chars,
+exact-URL and exact-HTML dedup, near-duplicate text (simhash <=3), one record per
+registrable domain. Cross-source exclusions: phishing 42 exact URL, 1 exact HTML,
+6 near-text and 83 domain matches; legitimate 1,389 domain matches. No per-record
+collection timestamp or brand label is available; the dataset is from 2015-2016.
+Academic research use is asserted by the source publication; no explicit dataset
+licence was located. Raw HTML stays outside Git. The cohort is sealed, was not
+featurized or scored, and zero acceptance predictions were executed. Counts and
+hashes are in `manifests/peep04r_e_acceptance_eligibility.json`.
+
 ## PEEP-04R-D acceptance population access
 
 Authorized URL+HTML acceptance opened two previously reserved populations after

@@ -1,0 +1,46 @@
+{
+  "interface": {
+    "detector_version": "peep04-internal-v1:70bf19647d87c6e8",
+    "classification": "PHISH",
+    "available_modalities": {
+      "url": true,
+      "html": true,
+      "visual": false,
+      "contextual": false
+    },
+    "modality_scores": {
+      "D1": 0.9773854888211557,
+      "D2": 0.8913958127985834
+    },
+    "evidence_reference": "866ab13da3bcbc2d465e98d20821edbb8ae51ff9b9789e870303dc5ca0bd4219",
+    "evidence_reference_length": 64,
+    "missing_html_classification": "ABSTAIN",
+    "missing_html_modalities": {
+      "url": true,
+      "html": false,
+      "visual": false,
+      "contextual": false
+    },
+    "missing_html_warnings": [
+      "Visual evidence unavailable",
+      "No authorization or current infrastructure evidence",
+      "HTML unavailable; fusion abstained"
+    ],
+    "visual_available": false
+  },
+  "monitoring": {
+    "status": "PASS",
+    "execution": {
+      "status": "COMPLETED",
+      "escalation": "INITIAL",
+      "investigation_id": "c16cb410-a99c-5a15-be1f-ae5f6687baab",
+      "evidence_id": "004f7157-33ff-4427-8d51-49d6f597e56e",
+      "classification": "ABSTAIN",
+      "severity": "WARNING",
+      "ocr_status": "UNAVAILABLE",
+      "clip_status": "UNAVAILABLE"
+    },
+    "detector_version": "peep04-internal-v1:70bf19647d87c6e8"
+  }
+}
+

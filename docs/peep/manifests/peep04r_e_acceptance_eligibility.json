@@ -1,0 +1,99 @@
+{
+  "checkpoint": "PEEP-04R-E",
+  "status": "QUALIFIED_SEALED_NOT_EVALUATED",
+  "source": {
+    "name": "PWD2016",
+    "record": "Zenodo/almakhamreh Multimodal-Phishing-Benchmarks mirror",
+    "publication": "Chiew, Chang, Tan, Abdullah & Yong (2018), Building Standard Offline Anti-phishing Dataset for Benchmarking",
+    "access": "open download",
+    "license": "no explicit dataset licence located; academic research use asserted by the source publication; raw content kept outside Git",
+    "documented_records": 30000,
+    "modalities": [
+      "URL",
+      "raw HTML",
+      "extracted text",
+      "screenshot reference"
+    ],
+    "timestamps": "no per-record collection timestamp; dataset published 2016/2018; page content references 2015-2016",
+    "brand_labels": "not provided (all PWD2016 phishing rows carry brand=unknown)"
+  },
+  "filters": {
+    "valid_url_http_https": true,
+    "html_min_bytes": 500,
+    "text_min_chars": 20,
+    "exact_url_deduplicated": true,
+    "exact_html_deduplicated": true,
+    "near_duplicate_text_threshold": "64-bit simhash Hamming distance <= 3",
+    "one_record_per_registrable_domain": true
+  },
+  "counts": {
+    "raw_valid": {
+      "phish": 4473,
+      "legit": 14140
+    },
+    "after_in_cohort_dedup": {
+      "phish": 933,
+      "legit": 12819
+    },
+    "dedup_removed": {
+      "phish": {
+        "exact_html_removed": 2613,
+        "near_text_removed": 532,
+        "domain_removed": 395
+      },
+      "legit": {
+        "exact_html_removed": 31,
+        "near_text_removed": 213,
+        "domain_removed": 1077
+      }
+    },
+    "after_cross_source_overlap": {
+      "phish": 801,
+      "legit": 11430
+    },
+    "cross_source_overlap_removed": {
+      "phish": {
+        "domain": 83,
+        "exact_url": 42,
+        "near_duplicate_text": 6,
+        "exact_html": 1
+      },
+      "legit": {
+        "domain": 1389
+      }
+    },
+    "selected": {
+      "phish": 800,
+      "legit": 1400
+    },
+    "total": 2200,
+    "minimum_met": true
+  },
+  "modalities_available": {
+    "url": true,
+    "html": true,
+    "text": true,
+    "visual": "reference only; not used"
+  },
+  "sealed": {
+    "path": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\cohort\\peep04r_e_acceptance_cohort.parquet",
+    "records_written": 2200,
+    "file_sha256": "afca298dcc2af47f72fa338957646c27e768331ad61acfaf8cdd836b3b8848bf",
+    "membership_sha256": "9b12ed5797858257084b86baa340bece826d6e10417c17f7e285ccddde8afea4",
+    "inside_git": false
+  },
+  "isolation": {
+    "acceptance_predictions": 0,
+    "detector_features_extracted": false,
+    "used_for_model_development": false,
+    "cgo3_records_accessed": false,
+    "phish360_visual_test_imagery_accessed": false
+  },
+  "limitations": [
+    "PWD2016 is temporally distant (2015-2016) from the 2023-2025 development sources.",
+    "No per-record collection timestamp or brand label is available.",
+    "The source has high content duplication; de-duplication reduces 30,000 rows to the counts above.",
+    "The cohort is qualified for URL+HTML evaluation only; visual acceptance remains deferred.",
+    "Overlap was audited against development and exposed acceptance identifiers by URL, exact HTML, near-duplicate text and registrable domain; residual overlap cannot be excluded."
+  ]
+}

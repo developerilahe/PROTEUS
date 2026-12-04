@@ -1,0 +1,1794 @@
+{
+  "checkpoint": "PEEP-04R-E",
+  "baseline_sha": "b3766b9d99c8e1dd656bbf432255661abd7199e1",
+  "data_boundary": {
+    "development_only_for_model_selection": true,
+    "exposed_acceptance_used_for_selection": false,
+    "phish360_publisher_test_used_for_model_selection": false,
+    "phreshphish_final_used_for_model_selection": false,
+    "phish360_test_content_opened_for_overlap_audit": true,
+    "phreshphish_final_content_opened_for_overlap_audit": true,
+    "cgo3_records_accessed": false
+  },
+  "populations": {
+    "phish360_dev": {
+      "rows": 7237,
+      "groups": 5955,
+      "partitions": {
+        "training": 4342,
+        "validation": 1446,
+        "calibration": 726,
+        "holdout": 723
+      }
+    },
+    "phreshphish_dev": {
+      "rows": 4607,
+      "groups": 2914,
+      "partitions": {
+        "training": 2787,
+        "validation": 912,
+        "calibration": 454,
+        "holdout": 454
+      }
+    }
+  },
+  "cross_source_overlap": {
+    "phish360_dev": {
+      "before": 7977,
+      "excluded": 740,
+      "exact_url": 0,
+      "exact_html": 0,
+      "near_duplicate_text": 8,
+      "domain": 733,
+      "after": 7237
+    },
+    "phreshphish_dev": {
+      "before": 5730,
+      "excluded": 1123,
+      "exact_url": 0,
+      "exact_html": 0,
+      "near_duplicate_text": 2,
+      "domain": 1122,
+      "after": 4607
+    }
+  },
+  "training": {
+    "rows": 7129,
+    "positive": 2640,
+    "source_rows": {
+      "phish360_dev": 4342,
+      "phreshphish_dev": 2787
+    },
+    "calibration_rows": 1180,
+    "holdout_rows": 1177
+  },
+  "threshold_policy": {
+    "target_fpr_on_calibration": 0.045,
+    "rule": "global threshold = maximum of the two per-source calibration thresholds",
+    "note": "Pooled-threshold results are reported only as a correction; they let one source carry a much higher FPR.",
+    "pooled_threshold_results": {
+      "G2_combined__pooled_threshold": {
+        "pooled": {
+          "n": 1177,
+          "positive": 430,
+          "negative": 747,
+          "tp": 394,
+          "fp": 51,
+          "tn": 696,
+          "fn": 36,
+          "positive_abstentions": 20,
+          "negative_abstentions": 32,
+          "precision": 0.8853932584269663,
+          "recall_full": 0.9162790697674419,
+          "recall_decided": 0.9609756097560975,
+          "f1": 0.9005714285714286,
+          "fpr": 0.06827309236947791,
+          "specificity": 0.9317269076305221,
+          "coverage": 0.9558198810535259,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.8063784441517361,
+              0.9472012429951803
+            ],
+            "recall_full": [
+              0.8769066870629371,
+              0.951733682983683
+            ],
+            "fpr": [
+              0.03147866822477807,
+              0.11441691616766464
+            ],
+            "f1": [
+              0.8562159649958059,
+              0.9404190423605079
+            ]
+          }
+        },
+        "phish360_dev": {
+          "n": 723,
+          "positive": 253,
+          "negative": 470,
+          "tp": 248,
+          "fp": 8,
+          "tn": 462,
+          "fn": 5,
+          "positive_abstentions": 3,
+          "negative_abstentions": 9,
+          "precision": 0.96875,
+          "recall_full": 0.9802371541501976,
+          "recall_decided": 0.992,
+          "f1": 0.974459724950884,
+          "fpr": 0.01702127659574468,
+          "specificity": 0.9829787234042553,
+          "coverage": 0.983402489626556,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.9461160714285713,
+              0.9871323529411765
+            ],
+            "recall_full": [
+              0.9620758379397386,
+              0.9959104215456674
+            ],
+            "fpr": [
+              0.006636466424868944,
+              0.029444272445820433
+            ],
+            "f1": [
+              0.9594319779934262,
+              0.986842105263158
+            ]
+          }
+        },
+        "phreshphish_dev": {
+          "n": 454,
+          "positive": 177,
+          "negative": 277,
+          "tp": 146,
+          "fp": 43,
+          "tn": 234,
+          "fn": 31,
+          "positive_abstentions": 17,
+          "negative_abstentions": 23,
+          "precision": 0.7724867724867724,
+          "recall_full": 0.8248587570621468,
+          "recall_decided": 0.9125,
+          "f1": 0.7978142076502732,
+          "fpr": 0.1552346570397112,
+          "specificity": 0.8447653429602888,
+          "coverage": 0.9118942731277533,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.5834669567636306,
+              0.9015989977066168
+            ],
+            "recall_full": [
+              0.7275298408488063,
+              0.9161388888888888
+            ],
+            "fpr": [
+              0.06956810631229236,
+              0.26878517823639775
+            ],
+            "f1": [
+              0.6692622950819672,
+              0.8934253246753247
+            ]
+          }
+        }
+      },
+      "G3_source_balanced__pooled_threshold": {
+        "pooled": {
+          "n": 1177,
+          "positive": 430,
+          "negative": 747,
+          "tp": 397,
+          "fp": 53,
+          "tn": 694,
+          "fn": 33,
+          "positive_abstentions": 16,
+          "negative_abstentions": 24,
+          "precision": 0.8822222222222222,
+          "recall_full": 0.9232558139534883,
+          "recall_decided": 0.9589371980676329,
+          "f1": 0.9022727272727273,
+          "fpr": 0.07095046854082998,
+          "specificity": 0.92904953145917,
+          "coverage": 0.9660152931180969,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.8065200725930097,
+              0.9404744162940885
+            ],
+            "recall_full": [
+              0.8846153846153846,
+              0.9544043374925728
+            ],
+            "fpr": [
+              0.03578019277753135,
+              0.11621036871486758
+            ],
+            "f1": [
+              0.8588654990162866,
+              0.9376330962906015
+            ]
+          }
+        },
+        "phish360_dev": {
+          "n": 723,
+          "positive": 253,
+          "negative": 470,
+          "tp": 249,
+          "fp": 10,
+          "tn": 460,
+          "fn": 4,
+          "positive_abstentions": 1,
+          "negative_abstentions": 5,
+          "precision": 0.9613899613899614,
+          "recall_full": 0.9841897233201581,
+          "recall_decided": 0.9880952380952381,
+          "f1": 0.9726562499999999,
+          "fpr": 0.02127659574468085,
+          "specificity": 0.9787234042553191,
+          "coverage": 0.991701244813278,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.9308128078817733,
+              0.9836416861826698
+            ],
+            "recall_full": [
+              0.9679730769230769,
+              0.9963450585592812
+            ],
+            "fpr": [
+              0.008768174844043845,
+              0.0375600260983036
+            ],
+            "f1": [
+              0.9562478260869565,
+              0.9856571471762765
+            ]
+          }
+        },
+        "phreshphish_dev": {
+          "n": 454,
+          "positive": 177,
+          "negative": 277,
+          "tp": 148,
+          "fp": 43,
+          "tn": 234,
+          "fn": 29,
+          "positive_abstentions": 15,
+          "negative_abstentions": 19,
+          "precision": 0.774869109947644,
+          "recall_full": 0.8361581920903954,
+          "recall_decided": 0.9135802469135802,
+          "f1": 0.8043478260869565,
+          "fpr": 0.1552346570397112,
+          "specificity": 0.8447653429602888,
+          "coverage": 0.9251101321585903,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.5876596728512803,
+              0.907094017094017
+            ],
+            "recall_full": [
+              0.7492667597765363,
+              0.926875
+            ],
+            "fpr": [
+              0.06626160234489496,
+              0.26880140321766105
+            ],
+            "f1": [
+              0.6836846298710706,
+              0.9009395184967703
+            ]
+          }
+        }
+      },
+      "G4_shortcut_controlled__pooled_threshold": {
+        "pooled": {
+          "n": 1177,
+          "positive": 430,
+          "negative": 747,
+          "tp": 391,
+          "fp": 52,
+          "tn": 695,
+          "fn": 39,
+          "positive_abstentions": 23,
+          "negative_abstentions": 31,
+          "precision": 0.8826185101580135,
+          "recall_full": 0.9093023255813953,
+          "recall_decided": 0.9606879606879607,
+          "f1": 0.8957617411225658,
+          "fpr": 0.06961178045515395,
+          "specificity": 0.9303882195448461,
+          "coverage": 0.9541206457094308,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.8054365351990241,
+              0.9425610853517173
+            ],
+            "recall_full": [
+              0.8693678870149458,
+              0.9431944925195185
+            ],
+            "fpr": [
+              0.034959794949144946,
+              0.1140371087584397
+            ],
+            "f1": [
+              0.8551646462596331,
+              0.9335489663671037
+            ]
+          }
+        },
+        "phish360_dev": {
+          "n": 723,
+          "positive": 253,
+          "negative": 470,
+          "tp": 246,
+          "fp": 8,
+          "tn": 462,
+          "fn": 7,
+          "positive_abstentions": 5,
+          "negative_abstentions": 10,
+          "precision": 0.968503937007874,
+          "recall_full": 0.9723320158102767,
+          "recall_decided": 0.9919354838709677,
+          "f1": 0.9704142011834319,
+          "fpr": 0.01702127659574468,
+          "specificity": 0.9829787234042553,
+          "coverage": 0.979253112033195,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.9462006427915519,
+              0.9877333634447455
+            ],
+            "recall_full": [
+              0.9522813507873269,
+              0.9888744663269522
+            ],
+            "fpr": [
+              0.006731777000675206,
+              0.029608886107634534
+            ],
+            "f1": [
+              0.9565165211436398,
+              0.9837833585391285
+            ]
+          }
+        },
+        "phreshphish_dev": {
+          "n": 454,
+          "positive": 177,
+          "negative": 277,
+          "tp": 145,
+          "fp": 44,
+          "tn": 233,
+          "fn": 32,
+          "positive_abstentions": 18,
+          "negative_abstentions": 21,
+          "precision": 0.7671957671957672,
+          "recall_full": 0.8192090395480226,
+          "recall_decided": 0.9119496855345912,
+          "f1": 0.7923497267759562,
+          "fpr": 0.1588447653429603,
+          "specificity": 0.8411552346570397,
+          "coverage": 0.9140969162995595,
+          "roc_auc": null,
+          "pr_auc": null,
+          "group_ci": {
+            "precision": [
+              0.5846296296296296,
+              0.892518501387604
+            ],
+            "recall_full": [
+              0.7193649373881932,
+              0.9077414772727271
+            ],
+            "fpr": [
+              0.07391014052099598,
+              0.26724976830398506
+            ],
+            "f1": [
+              0.665524145397806,
+              0.8842970257755944
+            ]
+          }
+        }
+      }
+    }
+  },
+  "configurations": {
+    "G0": {
+      "description": "Previous frozen B4 detector, unchanged (fusion with URL fallback, 0.575 operating point)",
+      "thresholds": {}
+    },
+    "G1": {
+      "description": "Phish360-trained D1+D2 detector, unchanged (threshold 0.03876433093579745)",
+      "thresholds": {}
+    },
+    "G2_combined": {
+      "description": "Combined Phish360 + PhreshPhish training, unweighted, OOF group-aware D1+D2 fusion",
+      "thresholds": {
+        "threshold_worst_source": 0.7738054207234994,
+        "threshold_per_source": {
+          "phish360_dev": 0.21694349033098906,
+          "phreshphish_dev": 0.7738054207234994
+        },
+        "threshold_pooled": 0.37937647975684374,
+        "calibration": [
+          0.9281968784117371,
+          -0.3077834758037732
+        ],
+        "fusion_coef": [
+          1.312154002405981,
+          1.406062885043992
+        ],
+        "fusion_intercept": 0.44513502990997866
+      }
+    },
+    "G3_source_balanced": {
+      "description": "Combined training with equal total weight per source, OOF group-aware fusion",
+      "thresholds": {
+        "threshold_worst_source": 0.7373016074916401,
+        "threshold_per_source": {
+          "phish360_dev": 0.21750108417843741,
+          "phreshphish_dev": 0.7373016074916401
+        },
+        "threshold_pooled": 0.36759639770155145,
+        "calibration": [
+          0.9415688632825437,
+          -0.31164120737943973
+        ],
+        "fusion_coef": [
+          1.3739150716290822,
+          1.4093269305263767
+        ],
+        "fusion_intercept": 0.5047574586127964
+      }
+    },
+    "G4_shortcut_controlled": {
+      "description": "Combined training with binary TF-IDF and capped URL/text length",
+      "thresholds": {
+        "threshold_worst_source": 0.7693852344446955,
+        "threshold_per_source": {
+          "phish360_dev": 0.21482868639653757,
+          "phreshphish_dev": 0.7693852344446955
+        },
+        "threshold_pooled": 0.3727908977465146,
+        "calibration": [
+          0.9917963815717123,
+          -0.5075377648884256
+        ],
+        "fusion_coef": [
+          1.2880036788642728,
+          1.2417275163920134
+        ],
+        "fusion_intercept": 0.6454765115925117
+      }
+    },
+    "G5_conservative": {
+      "description": "Evidence-aware conjunction of D1, D2 and fusion gates with abstention",
+      "thresholds": {
+        "gates": {
+          "D1": 0.6957670747199137,
+          "D2": 0.7322971355017306,
+          "fusion": 0.7373016074916401
+        }
+      }
+    },
+    "G6_fallback": {
+      "description": "G3 fusion when HTML is present; separately calibrated URL-only fallback when missing",
+      "thresholds": {
+        "url_threshold_worst_source": 0.6957670747199137,
+        "html_threshold_worst_source": 0.7373016074916401
+      }
+    }
+  },
+  "frozen_thresholds": {
+    "G0": {
+      "D1": 0.5362588712058959,
+      "D2": 0.5310880452888813,
+      "D4_bundle": 0.3258769361896405,
+      "acceptance_operating_point": 0.575,
+      "freeze": "docs/peep/manifests/peep04_model_freeze.json"
+    },
+    "G1": {
+      "D1": 0.5821455617983463,
+      "D2": 0.1634412074499455,
+      "D3": 0.5723350414455679,
+      "D4": 0.03876433093579745,
+      "freeze": "docs/peep/manifests/peep04r_bc_model_freeze.json"
+    }
+  },
+  "results": {
+    "G0": {
+      "phish360_dev": {
+        "n": 723,
+        "positive": 253,
+        "negative": 470,
+        "tp": 201,
+        "fp": 125,
+        "tn": 345,
+        "fn": 52,
+        "positive_abstentions": 42,
+        "negative_abstentions": 125,
+        "precision": 0.6165644171779141,
+        "recall_full": 0.7944664031620553,
+        "recall_decided": 0.95260663507109,
+        "f1": 0.6943005181347149,
+        "fpr": 0.26595744680851063,
+        "specificity": 0.7340425531914894,
+        "coverage": 0.7690179806362379,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.5591538779842757,
+            0.6683656957928802
+          ],
+          "recall_full": [
+            0.7319115113226125,
+            0.8643796926837786
+          ],
+          "fpr": [
+            0.2234863466196873,
+            0.3033897299499841
+          ],
+          "f1": [
+            0.6522111241676459,
+            0.735861533267503
+          ]
+        },
+        "roc_auc_scored": 0.8599576931828716,
+        "pr_auc_scored": 0.7427466687294564,
+        "scored_n": 722
+      },
+      "phreshphish_dev": {
+        "n": 454,
+        "positive": 177,
+        "negative": 277,
+        "tp": 154,
+        "fp": 5,
+        "tn": 272,
+        "fn": 23,
+        "positive_abstentions": 19,
+        "negative_abstentions": 33,
+        "precision": 0.9685534591194969,
+        "recall_full": 0.8700564971751412,
+        "recall_decided": 0.9746835443037974,
+        "f1": 0.9166666666666666,
+        "fpr": 0.018050541516245487,
+        "specificity": 0.9819494584837545,
+        "coverage": 0.8854625550660793,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9322245520396493,
+            0.9934003572673406
+          ],
+          "recall_full": [
+            0.781430559655856,
+            0.9418304771505376
+          ],
+          "fpr": [
+            0.003729160573267037,
+            0.037097165598912796
+          ],
+          "f1": [
+            0.8542902614113504,
+            0.958811659192825
+          ]
+        },
+        "roc_auc_scored": 0.9938417921546756,
+        "pr_auc_scored": 0.991403966791615,
+        "scored_n": 427
+      },
+      "pooled": {
+        "n": 1177,
+        "positive": 430,
+        "negative": 747,
+        "tp": 355,
+        "fp": 130,
+        "tn": 617,
+        "fn": 75,
+        "positive_abstentions": 61,
+        "negative_abstentions": 158,
+        "precision": 0.7319587628865979,
+        "recall_full": 0.8255813953488372,
+        "recall_decided": 0.962059620596206,
+        "f1": 0.7759562841530054,
+        "fpr": 0.17402945113788487,
+        "specificity": 0.8259705488621151,
+        "coverage": 0.8139337298215803,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.6765744047619048,
+            0.7798088291993317
+          ],
+          "recall_full": [
+            0.7688223093964899,
+            0.8747098847098848
+          ],
+          "fpr": [
+            0.14095507270306806,
+            0.20716636453680684
+          ],
+          "f1": [
+            0.7321618185735832,
+            0.8149549579099081
+          ]
+        }
+      }
+    },
+    "G1": {
+      "phish360_dev": {
+        "n": 723,
+        "positive": 253,
+        "negative": 470,
+        "tp": 253,
+        "fp": 16,
+        "tn": 454,
+        "fn": 0,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "precision": 0.9405204460966543,
+        "recall_full": 1.0,
+        "recall_decided": 1.0,
+        "f1": 0.9693486590038314,
+        "fpr": 0.03404255319148936,
+        "specificity": 0.9659574468085106,
+        "coverage": 1.0,
+        "roc_auc": 0.9995626944748129,
+        "pr_auc": 0.9991798608915619,
+        "group_ci": {
+          "precision": [
+            0.9085849662704786,
+            0.9655794525417704
+          ],
+          "recall_full": [
+            1.0,
+            1.0
+          ],
+          "fpr": [
+            0.019148936170212766,
+            0.053294704880073394
+          ],
+          "f1": [
+            0.9521031746031746,
+            0.9824883449883449
+          ]
+        },
+        "roc_auc_scored": 0.9995626944748129,
+        "pr_auc_scored": 0.9991798608915619,
+        "scored_n": 723
+      },
+      "phreshphish_dev": {
+        "n": 454,
+        "positive": 177,
+        "negative": 277,
+        "tp": 138,
+        "fp": 81,
+        "tn": 196,
+        "fn": 39,
+        "positive_abstentions": 5,
+        "negative_abstentions": 1,
+        "precision": 0.6301369863013698,
+        "recall_full": 0.7796610169491526,
+        "recall_decided": 0.8023255813953488,
+        "f1": 0.6969696969696969,
+        "fpr": 0.2924187725631769,
+        "specificity": 0.7075812274368231,
+        "coverage": 0.986784140969163,
+        "roc_auc": 0.816292398376471,
+        "pr_auc": 0.664655565712892,
+        "group_ci": {
+          "precision": [
+            0.4322413748529621,
+            0.7955760066134993
+          ],
+          "recall_full": [
+            0.6835661764705883,
+            0.8689247311827956
+          ],
+          "fpr": [
+            0.1667087837837838,
+            0.4456703107019561
+          ],
+          "f1": [
+            0.5493394641780106,
+            0.8135995398015892
+          ]
+        },
+        "roc_auc_scored": 0.816292398376471,
+        "pr_auc_scored": 0.664655565712892,
+        "scored_n": 454
+      },
+      "pooled": {
+        "n": 1177,
+        "positive": 430,
+        "negative": 747,
+        "tp": 391,
+        "fp": 97,
+        "tn": 650,
+        "fn": 39,
+        "positive_abstentions": 5,
+        "negative_abstentions": 1,
+        "precision": 0.8012295081967213,
+        "recall_full": 0.9093023255813953,
+        "recall_decided": 0.92,
+        "f1": 0.8518518518518517,
+        "fpr": 0.12985274431057564,
+        "specificity": 0.8701472556894244,
+        "coverage": 0.9949022939677146,
+        "roc_auc": 0.9596401108309205,
+        "pr_auc": 0.9301695147435142,
+        "group_ci": {
+          "precision": [
+            0.7052781433145214,
+            0.8795791414557301
+          ],
+          "recall_full": [
+            0.8704738562091503,
+            0.9378068217091282
+          ],
+          "fpr": [
+            0.07888427091596822,
+            0.20041673401217602
+          ],
+          "f1": [
+            0.7901946539357457,
+            0.900328121984173
+          ]
+        }
+      }
+    },
+    "G2_combined": {
+      "phish360_dev": {
+        "n": 723,
+        "positive": 253,
+        "negative": 470,
+        "tp": 226,
+        "fp": 3,
+        "tn": 467,
+        "fn": 27,
+        "positive_abstentions": 25,
+        "negative_abstentions": 14,
+        "precision": 0.9868995633187773,
+        "recall_full": 0.8932806324110671,
+        "recall_decided": 0.9912280701754386,
+        "f1": 0.937759336099585,
+        "fpr": 0.006382978723404255,
+        "specificity": 0.9936170212765958,
+        "coverage": 0.946058091286307,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9685932629462042,
+            1.0
+          ],
+          "recall_full": [
+            0.8343109439255315,
+            0.9456488332384746
+          ],
+          "fpr": [
+            0.0,
+            0.014873875701629803
+          ],
+          "f1": [
+            0.902215048638343,
+            0.9669277163344677
+          ]
+        },
+        "roc_auc_scored": 0.9980026462829836,
+        "pr_auc_scored": 0.9962176397899886,
+        "scored_n": 722
+      },
+      "phreshphish_dev": {
+        "n": 454,
+        "positive": 177,
+        "negative": 277,
+        "tp": 122,
+        "fp": 16,
+        "tn": 261,
+        "fn": 55,
+        "positive_abstentions": 41,
+        "negative_abstentions": 50,
+        "precision": 0.8840579710144928,
+        "recall_full": 0.6892655367231638,
+        "recall_decided": 0.8970588235294118,
+        "f1": 0.7746031746031746,
+        "fpr": 0.05776173285198556,
+        "specificity": 0.9422382671480144,
+        "coverage": 0.7995594713656388,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.7580105814670228,
+            0.9640934539190352
+          ],
+          "recall_full": [
+            0.5663409961685824,
+            0.8025583791208791
+          ],
+          "fpr": [
+            0.019258332343155892,
+            0.10188657063657063
+          ],
+          "f1": [
+            0.6689285714285715,
+            0.8599656190983488
+          ]
+        },
+        "roc_auc_scored": 0.9487823015430377,
+        "pr_auc_scored": 0.9300161495136327,
+        "scored_n": 427
+      },
+      "pooled": {
+        "n": 1177,
+        "positive": 430,
+        "negative": 747,
+        "tp": 348,
+        "fp": 19,
+        "tn": 728,
+        "fn": 82,
+        "positive_abstentions": 66,
+        "negative_abstentions": 64,
+        "precision": 0.9482288828337875,
+        "recall_full": 0.8093023255813954,
+        "recall_decided": 0.9560439560439561,
+        "f1": 0.8732747804265997,
+        "fpr": 0.025435073627844713,
+        "specificity": 0.9745649263721553,
+        "coverage": 0.8895497026338148,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9077507246873983,
+            0.9835002270663034
+          ],
+          "recall_full": [
+            0.7505934743222878,
+            0.8579224829224829
+          ],
+          "fpr": [
+            0.008622903433902342,
+            0.043230949848182806
+          ],
+          "f1": [
+            0.8347473618139736,
+            0.9069891314531996
+          ]
+        }
+      }
+    },
+    "G3_source_balanced": {
+      "phish360_dev": {
+        "n": 723,
+        "positive": 253,
+        "negative": 470,
+        "tp": 227,
+        "fp": 4,
+        "tn": 466,
+        "fn": 26,
+        "positive_abstentions": 23,
+        "negative_abstentions": 11,
+        "precision": 0.9826839826839827,
+        "recall_full": 0.8972332015810277,
+        "recall_decided": 0.9869565217391304,
+        "f1": 0.9380165289256199,
+        "fpr": 0.00851063829787234,
+        "specificity": 0.9914893617021276,
+        "coverage": 0.9529737206085753,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9641255605381166,
+            0.9960166666666667
+          ],
+          "recall_full": [
+            0.8376602564102564,
+            0.9477272727272726
+          ],
+          "fpr": [
+            0.002055395002577298,
+            0.016932131723223564
+          ],
+          "f1": [
+            0.9039066895276877,
+            0.9654505232108997
+          ]
+        },
+        "roc_auc_scored": 0.9975054147669333,
+        "pr_auc_scored": 0.9952391240505212,
+        "scored_n": 722
+      },
+      "phreshphish_dev": {
+        "n": 454,
+        "positive": 177,
+        "negative": 277,
+        "tp": 129,
+        "fp": 19,
+        "tn": 258,
+        "fn": 48,
+        "positive_abstentions": 34,
+        "negative_abstentions": 43,
+        "precision": 0.8716216216216216,
+        "recall_full": 0.7288135593220338,
+        "recall_decided": 0.9020979020979021,
+        "f1": 0.7938461538461539,
+        "fpr": 0.06859205776173286,
+        "specificity": 0.9314079422382672,
+        "coverage": 0.8303964757709251,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.7291513111268604,
+            0.9559448627641487
+          ],
+          "recall_full": [
+            0.6180775944144716,
+            0.8326104746317511
+          ],
+          "fpr": [
+            0.022933304080737165,
+            0.12458274252629087
+          ],
+          "f1": [
+            0.6902732000292975,
+            0.873285799835317
+          ]
+        },
+        "roc_auc_scored": 0.9555911879531511,
+        "pr_auc_scored": 0.9410260882838202,
+        "scored_n": 427
+      },
+      "pooled": {
+        "n": 1177,
+        "positive": 430,
+        "negative": 747,
+        "tp": 356,
+        "fp": 23,
+        "tn": 724,
+        "fn": 74,
+        "positive_abstentions": 57,
+        "negative_abstentions": 54,
+        "precision": 0.9393139841688655,
+        "recall_full": 0.827906976744186,
+        "recall_decided": 0.9544235924932976,
+        "f1": 0.8800988875154512,
+        "fpr": 0.030789825970548863,
+        "specificity": 0.9692101740294511,
+        "coverage": 0.9056924384027187,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.8879585955402528,
+            0.9774832746478873
+          ],
+          "recall_full": [
+            0.7769906843089346,
+            0.8758949880668258
+          ],
+          "fpr": [
+            0.011653401688098341,
+            0.053654475435745565
+          ],
+          "f1": [
+            0.840919623144687,
+            0.9138151551222065
+          ]
+        }
+      }
+    },
+    "G4_shortcut_controlled": {
+      "phish360_dev": {
+        "n": 723,
+        "positive": 253,
+        "negative": 470,
+        "tp": 225,
+        "fp": 3,
+        "tn": 467,
+        "fn": 28,
+        "positive_abstentions": 26,
+        "negative_abstentions": 15,
+        "precision": 0.9868421052631579,
+        "recall_full": 0.8893280632411067,
+        "recall_decided": 0.9911894273127754,
+        "f1": 0.9355509355509356,
+        "fpr": 0.006382978723404255,
+        "specificity": 0.9936170212765958,
+        "coverage": 0.9432918395573997,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.968423019431988,
+            1.0
+          ],
+          "recall_full": [
+            0.8216346153846154,
+            0.9582391321208361
+          ],
+          "fpr": [
+            0.0,
+            0.01478601694915254
+          ],
+          "f1": [
+            0.8942831654213005,
+            0.9745373376623375
+          ]
+        },
+        "roc_auc_scored": 0.9977666720041801,
+        "pr_auc_scored": 0.9958843073076726,
+        "scored_n": 722
+      },
+      "phreshphish_dev": {
+        "n": 454,
+        "positive": 177,
+        "negative": 277,
+        "tp": 118,
+        "fp": 15,
+        "tn": 262,
+        "fn": 59,
+        "positive_abstentions": 45,
+        "negative_abstentions": 50,
+        "precision": 0.8872180451127819,
+        "recall_full": 0.6666666666666666,
+        "recall_decided": 0.8939393939393939,
+        "f1": 0.7612903225806451,
+        "fpr": 0.05415162454873646,
+        "specificity": 0.9458483754512635,
+        "coverage": 0.7907488986784141,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.7783876811594203,
+            0.9583333333333334
+          ],
+          "recall_full": [
+            0.5441191904047976,
+            0.783909574468085
+          ],
+          "fpr": [
+            0.02255246979012084,
+            0.08674915732764826
+          ],
+          "f1": [
+            0.6523088254597961,
+            0.8468207282913165
+          ]
+        },
+        "roc_auc_scored": 0.9415318832496747,
+        "pr_auc_scored": 0.9246037227499802,
+        "scored_n": 427
+      },
+      "pooled": {
+        "n": 1177,
+        "positive": 430,
+        "negative": 747,
+        "tp": 343,
+        "fp": 18,
+        "tn": 729,
+        "fn": 87,
+        "positive_abstentions": 71,
+        "negative_abstentions": 65,
+        "precision": 0.9501385041551247,
+        "recall_full": 0.7976744186046512,
+        "recall_decided": 0.9554317548746518,
+        "f1": 0.8672566371681416,
+        "fpr": 0.024096385542168676,
+        "specificity": 0.9759036144578314,
+        "coverage": 0.8844519966015293,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9178106936416185,
+            0.9789321682464455
+          ],
+          "recall_full": [
+            0.7292881648619433,
+            0.8526797725327137
+          ],
+          "fpr": [
+            0.011516468388075915,
+            0.037450823702975165
+          ],
+          "f1": [
+            0.8233587910302242,
+            0.9038278837567111
+          ]
+        }
+      }
+    },
+    "G5_conservative": {
+      "phish360_dev": {
+        "n": 723,
+        "positive": 253,
+        "negative": 470,
+        "tp": 168,
+        "fp": 1,
+        "tn": 469,
+        "fn": 85,
+        "positive_abstentions": 85,
+        "negative_abstentions": 122,
+        "precision": 0.9940828402366864,
+        "recall_full": 0.6640316205533597,
+        "recall_decided": 1.0,
+        "f1": 0.7962085308056873,
+        "fpr": 0.002127659574468085,
+        "specificity": 0.997872340425532,
+        "coverage": 0.7136929460580913,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9807537399309552,
+            1.0
+          ],
+          "recall_full": [
+            0.5890475832518981,
+            0.7510741989571241
+          ],
+          "fpr": [
+            0.0,
+            0.006670156654352934
+          ],
+          "f1": [
+            0.7394425780763967,
+            0.8571428571428571
+          ]
+        },
+        "roc_auc_scored": 0.9975054147669333,
+        "pr_auc_scored": 0.9952391240505212,
+        "scored_n": 722
+      },
+      "phreshphish_dev": {
+        "n": 454,
+        "positive": 177,
+        "negative": 277,
+        "tp": 88,
+        "fp": 3,
+        "tn": 274,
+        "fn": 89,
+        "positive_abstentions": 80,
+        "negative_abstentions": 100,
+        "precision": 0.967032967032967,
+        "recall_full": 0.4971751412429379,
+        "recall_decided": 0.9072164948453608,
+        "f1": 0.6567164179104479,
+        "fpr": 0.010830324909747292,
+        "specificity": 0.9891696750902527,
+        "coverage": 0.6035242290748899,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9166658637633683,
+            1.0
+          ],
+          "recall_full": [
+            0.34816411238825035,
+            0.624280168230346
+          ],
+          "fpr": [
+            0.0,
+            0.022957616707616698
+          ],
+          "f1": [
+            0.5086478969177499,
+            0.7616765404345583
+          ]
+        },
+        "roc_auc_scored": 0.9555911879531511,
+        "pr_auc_scored": 0.9410260882838202,
+        "scored_n": 427
+      },
+      "pooled": {
+        "n": 1177,
+        "positive": 430,
+        "negative": 747,
+        "tp": 256,
+        "fp": 4,
+        "tn": 743,
+        "fn": 174,
+        "positive_abstentions": 165,
+        "negative_abstentions": 222,
+        "precision": 0.9846153846153847,
+        "recall_full": 0.5953488372093023,
+        "recall_decided": 0.9660377358490566,
+        "f1": 0.7420289855072464,
+        "fpr": 0.00535475234270415,
+        "specificity": 0.9946452476572959,
+        "coverage": 0.6711979609175871,
+        "roc_auc": null,
+        "pr_auc": null,
+        "group_ci": {
+          "precision": [
+            0.9665357359317451,
+            0.9964610169916295
+          ],
+          "recall_full": [
+            0.5232261553588987,
+            0.6604167084494895
+          ],
+          "fpr": [
+            0.0013016541536959043,
+            0.011243328651685392
+          ],
+          "f1": [
+            0.6840184882002954,
+            0.7926694079738373
+          ]
+        }
+      }
+    },
+    "G6_fallback": {
+      "phish360_dev": {
+        "n": 723,
+        "positive": 253,
+        "negative": 470,
+        "tp": 227,
+        "fp": 4,
+        "tn": 466,
+        "fn": 26,
+        "positive_abstentions": 23,
+        "negative_abstentions": 10,
+        "precision": 0.9826839826839827,
+        "recall_full": 0.8972332015810277,
+        "recall_decided": 0.9869565217391304,
+        "f1": 0.9380165289256199,
+        "fpr": 0.00851063829787234,
+        "specificity": 0.9914893617021276,
+        "coverage": 0.9543568464730291,
+        "roc_auc": 0.9975107223950888,
+        "pr_auc": 0.9952391240505212,
+        "group_ci": {
+          "precision": [
+            0.9641255605381166,
+            0.9960166666666667
+          ],
+          "recall_full": [
+            0.8376602564102564,
+            0.9477272727272726
+          ],
+          "fpr": [
+            0.002055395002577298,
+            0.016932131723223564
+          ],
+          "f1": [
+            0.9039066895276877,
+            0.9654505232108997
+          ]
+        },
+        "roc_auc_scored": 0.9975107223950888,
+        "pr_auc_scored": 0.9952391240505212,
+        "scored_n": 723
+      },
+      "phreshphish_dev": {
+        "n": 454,
+        "positive": 177,
+        "negative": 277,
+        "tp": 138,
+        "fp": 27,
+        "tn": 250,
+        "fn": 39,
+        "positive_abstentions": 25,
+        "negative_abstentions": 33,
+        "precision": 0.8363636363636363,
+        "recall_full": 0.7796610169491526,
+        "recall_decided": 0.9078947368421053,
+        "f1": 0.8070175438596492,
+        "fpr": 0.09747292418772563,
+        "specificity": 0.9025270758122743,
+        "coverage": 0.8722466960352423,
+        "roc_auc": 0.9479899651226826,
+        "pr_auc": 0.932883538606679,
+        "group_ci": {
+          "precision": [
+            0.6367653276955603,
+            0.9578972950126796
+          ],
+          "recall_full": [
+            0.6788088918380889,
+            0.8678210218759365
+          ],
+          "fpr": [
+            0.022933304080737165,
+            0.2036518697101064
+          ],
+          "f1": [
+            0.6896385542168675,
+            0.8968620689655171
+          ]
+        },
+        "roc_auc_scored": 0.9479899651226826,
+        "pr_auc_scored": 0.932883538606679,
+        "scored_n": 454
+      },
+      "pooled": {
+        "n": 1177,
+        "positive": 430,
+        "negative": 747,
+        "tp": 365,
+        "fp": 31,
+        "tn": 716,
+        "fn": 65,
+        "positive_abstentions": 48,
+        "negative_abstentions": 43,
+        "precision": 0.9217171717171717,
+        "recall_full": 0.8488372093023255,
+        "recall_decided": 0.9554973821989529,
+        "f1": 0.8837772397094431,
+        "fpr": 0.041499330655957165,
+        "specificity": 0.9585006693440429,
+        "coverage": 0.9226847918436704,
+        "roc_auc": 0.9824849786743876,
+        "pr_auc": 0.9735245342154182,
+        "group_ci": {
+          "precision": [
+            0.8370629078132843,
+            0.9780779171341561
+          ],
+          "recall_full": [
+            0.7964306129997646,
+            0.8897023809523809
+          ],
+          "fpr": [
+            0.011653401688098341,
+            0.08346917615716354
+          ],
+          "f1": [
+            0.8370935960591133,
+            0.9222849462365591
+          ]
+        }
+      }
+    }
+  },
+  "worst_source": {
+    "G0": {
+      "worst_precision": 0.6165644171779141,
+      "worst_recall": 0.7944664031620553,
+      "worst_fpr": 0.26595744680851063,
+      "min_coverage": 0.7690179806362379,
+      "worst_f1": 0.6943005181347149,
+      "gap_f1": 0.2223661485319517
+    },
+    "G1": {
+      "worst_precision": 0.6301369863013698,
+      "worst_recall": 0.7796610169491526,
+      "worst_fpr": 0.2924187725631769,
+      "min_coverage": 0.986784140969163,
+      "worst_f1": 0.6969696969696969,
+      "gap_f1": 0.2723789620341345
+    },
+    "G2_combined": {
+      "worst_precision": 0.8840579710144928,
+      "worst_recall": 0.6892655367231638,
+      "worst_fpr": 0.05776173285198556,
+      "min_coverage": 0.7995594713656388,
+      "worst_f1": 0.7746031746031746,
+      "gap_f1": 0.16315616149641032
+    },
+    "G3_source_balanced": {
+      "worst_precision": 0.8716216216216216,
+      "worst_recall": 0.7288135593220338,
+      "worst_fpr": 0.06859205776173286,
+      "min_coverage": 0.8303964757709251,
+      "worst_f1": 0.7938461538461539,
+      "gap_f1": 0.14417037507946606
+    },
+    "G4_shortcut_controlled": {
+      "worst_precision": 0.8872180451127819,
+      "worst_recall": 0.6666666666666666,
+      "worst_fpr": 0.05415162454873646,
+      "min_coverage": 0.7907488986784141,
+      "worst_f1": 0.7612903225806451,
+      "gap_f1": 0.1742606129702905
+    },
+    "G5_conservative": {
+      "worst_precision": 0.967032967032967,
+      "worst_recall": 0.4971751412429379,
+      "worst_fpr": 0.010830324909747292,
+      "min_coverage": 0.6035242290748899,
+      "worst_f1": 0.6567164179104479,
+      "gap_f1": 0.13949211289523944
+    },
+    "G6_fallback": {
+      "worst_precision": 0.8363636363636363,
+      "worst_recall": 0.7796610169491526,
+      "worst_fpr": 0.09747292418772563,
+      "min_coverage": 0.8722466960352423,
+      "worst_f1": 0.8070175438596492,
+      "gap_f1": 0.13099898506597074
+    }
+  },
+  "selection": {
+    "objective": {
+      "precision": 0.9,
+      "recall_full": 0.7,
+      "fpr": 0.05
+    },
+    "eligible": [],
+    "selected": "G0",
+    "status": "RETAINED_NOT_PROMOTED",
+    "rule": "no configuration met all objectives on both development sources; retain unchanged frozen B4 for continuity and require fresh independent acceptance; combined models improve Phish360 but regress PhreshPhish and remain non-compliant",
+    "leading_challenger": "G3_source_balanced",
+    "new_model_promoted": false,
+    "interpretation": "No configuration met precision >= 90%, full recall >= 70% and FPR <= 5% on both development sources. Combined training repairs Phish360 but leaves PhreshPhish at 87-88% precision and 6-7% FPR on holdout. The unchanged B4 detector is retained for continuity, not declared robust: its Phish360 development FPR is 26.6%."
+  },
+  "interpretation": [
+    "The Phish360-trained and PhreshPhish-trained detectors are mirror images: each is strong on its own source and weak on the other.",
+    "Combined training with source-balanced weights materially improves worst-source precision and FPR versus B4, but does not reach the objectives on PhreshPhish.",
+    "Worst-source thresholding removes the pooled-threshold artefact that previously produced ~15-16% PhreshPhish FPR.",
+    "Calibration-to-holdout FPR overshoot remains (about 2.4 points on PhreshPhish), indicating threshold instability on small calibration partitions."
+  ],
+  "resources": {
+    "wall_seconds": 252.79552679999324
+  },
+  "dependencies": {
+    "python": "3.14.7",
+    "packages": [
+      "numpy==2.5.5",
+      "pyarrow==26.0.1",
+      "scikit-learn==1.9.1",
+      "scipy==1.18.1"
+    ]
+  },
+  "alert_burden": {
+    "G0": {
+      "phish360_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 2664.859557648642,
+          "true_phish_alerts_per_10k": 7.944664031620553,
+          "alert_precision": 0.002981269316357739
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 2712.4253637204606,
+          "true_phish_alerts_per_10k": 79.44664031620553,
+          "alert_precision": 0.02928988991875288
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 2923.828946261878,
+          "true_phish_alerts_per_10k": 397.23320158102763,
+          "alert_precision": 0.13586061595323187
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 3188.0834244386515,
+          "true_phish_alerts_per_10k": 794.4664031620553,
+          "alert_precision": 0.24919874965378067
+        }
+      },
+      "phreshphish_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 189.0254747190438,
+          "true_phish_alerts_per_10k": 8.700564971751412,
+          "alert_precision": 0.046028531258463505
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 265.70601072834444,
+          "true_phish_alerts_per_10k": 87.00564971751412,
+          "alert_precision": 0.32745081482732413
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 606.5083929919027,
+          "true_phish_alerts_per_10k": 435.0282485875706,
+          "alert_precision": 0.7172666588199688
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 1032.5113708213507,
+          "true_phish_alerts_per_10k": 870.0564971751412,
+          "alert_precision": 0.8426604507832407
+        }
+      }
+    },
+    "G1": {
+      "phish360_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 350.0851063829787,
+          "true_phish_alerts_per_10k": 10.0,
+          "alert_precision": 0.028564482800534825
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 437.0212765957447,
+          "true_phish_alerts_per_10k": 100.0,
+          "alert_precision": 0.2288218111002921
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 823.404255319149,
+          "true_phish_alerts_per_10k": 500.0,
+          "alert_precision": 0.607235142118863
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 1306.3829787234044,
+          "true_phish_alerts_per_10k": 1000.0,
+          "alert_precision": 0.765472312703583
+        }
+      },
+      "phreshphish_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 2929.0601480756286,
+          "true_phish_alerts_per_10k": 7.796610169491526,
+          "alert_precision": 0.002661812928155075
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 2972.9119500703664,
+          "true_phish_alerts_per_10k": 77.96610169491525,
+          "alert_precision": 0.026225499780802408
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 3167.808847824757,
+          "true_phish_alerts_per_10k": 389.8305084745763,
+          "alert_precision": 0.12305998474063916
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 3411.429970017745,
+          "true_phish_alerts_per_10k": 779.6610169491526,
+          "alert_precision": 0.22854375549297795
+        }
+      }
+    },
+    "G2_combined": {
+      "phish360_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 72.69876377091917,
+          "true_phish_alerts_per_10k": 8.932806324110672,
+          "alert_precision": 0.12287425343653446
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 152.51955260280886,
+          "true_phish_alerts_per_10k": 89.32806324110672,
+          "alert_precision": 0.5856826991470051
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 507.278614077874,
+          "true_phish_alerts_per_10k": 446.64031620553357,
+          "alert_precision": 0.8804635240092505
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 950.7274409217055,
+          "true_phish_alerts_per_10k": 893.2806324110671,
+          "alert_precision": 0.9395759436006758
+        }
+      },
+      "phreshphish_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 583.9323665585674,
+          "true_phish_alerts_per_10k": 6.892655367231638,
+          "alert_precision": 0.011803859080211332
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 640.7677089069736,
+          "true_phish_alerts_per_10k": 68.92655367231639,
+          "alert_precision": 0.10756870659086712
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 893.3692304554447,
+          "true_phish_alerts_per_10k": 344.6327683615819,
+          "alert_precision": 0.3857674482317755
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 1209.1211323910338,
+          "true_phish_alerts_per_10k": 689.2655367231638,
+          "alert_precision": 0.5700549913970514
+        }
+      }
+    },
+    "G3_source_balanced": {
+      "phish360_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 93.99360861155495,
+          "true_phish_alerts_per_10k": 8.972332015810277,
+          "alert_precision": 0.09545683103720394
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 173.97863930703895,
+          "true_phish_alerts_per_10k": 89.72332015810277,
+          "alert_precision": 0.5157145757402913
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 529.4676646203011,
+          "true_phish_alerts_per_10k": 448.61660079051387,
+          "alert_precision": 0.8472974475452278
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 973.8289462618787,
+          "true_phish_alerts_per_10k": 897.2332015810277,
+          "alert_precision": 0.9213457918098759
+        }
+      },
+      "phreshphish_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 692.5227926329316,
+          "true_phish_alerts_per_10k": 7.288135593220338,
+          "alert_precision": 0.010524037144699986
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 751.9427277733586,
+          "true_phish_alerts_per_10k": 72.88135593220339,
+          "alert_precision": 0.09692407844413704
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 1016.031328397479,
+          "true_phish_alerts_per_10k": 364.4067796610169,
+          "alert_precision": 0.35865703101475455
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 1346.1420791776295,
+          "true_phish_alerts_per_10k": 728.8135593220338,
+          "alert_precision": 0.5414090909090908
+        }
+      }
+    },
+    "G4_shortcut_controlled": {
+      "phish360_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 72.65923807921958,
+          "true_phish_alerts_per_10k": 8.893280632411066,
+          "alert_precision": 0.12239710830321149
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 152.1242956858128,
+          "true_phish_alerts_per_10k": 88.93280632411067,
+          "alert_precision": 0.5846061993133986
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 505.30232949289376,
+          "true_phish_alerts_per_10k": 444.6640316205534,
+          "alert_precision": 0.8799960056918891
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 946.7748717517451,
+          "true_phish_alerts_per_10k": 889.3280632411067,
+          "alert_precision": 0.9393236869453992
+        }
+      },
+      "phreshphish_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 547.6413959085439,
+          "true_phish_alerts_per_10k": 6.666666666666666,
+          "alert_precision": 0.012173416247335691
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 602.7677496991577,
+          "true_phish_alerts_per_10k": 66.66666666666666,
+          "alert_precision": 0.11060091834697543
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 847.7737665463297,
+          "true_phish_alerts_per_10k": 333.3333333333333,
+          "alert_precision": 0.3931866572036905
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 1154.031287605295,
+          "true_phish_alerts_per_10k": 666.6666666666666,
+          "alert_precision": 0.5776850886339937
+        }
+      }
+    },
+    "G5_conservative": {
+      "phish360_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 27.895635354469768,
+          "true_phish_alerts_per_10k": 6.640316205533598,
+          "alert_precision": 0.23804140401016563
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 87.46699184257002,
+          "true_phish_alerts_per_10k": 66.40316205533597,
+          "alert_precision": 0.7591796705990942
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 352.22857623412665,
+          "true_phish_alerts_per_10k": 332.0158102766799,
+          "alert_precision": 0.942614633447539
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 683.1805567235725,
+          "true_phish_alerts_per_10k": 664.0316205533597,
+          "alert_precision": 0.9719708999593781
+        }
+      },
+      "phreshphish_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 113.16669726080484,
+          "true_phish_alerts_per_10k": 4.971751412429379,
+          "alert_precision": 0.04393299029458678
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 156.93773073079197,
+          "true_phish_alerts_per_10k": 49.717514124293785,
+          "alert_precision": 0.3167977126518942
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 351.4756572640682,
+          "true_phish_alerts_per_10k": 248.58757062146893,
+          "alert_precision": 0.7072682431452197
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 594.6480654306636,
+          "true_phish_alerts_per_10k": 497.17514124293785,
+          "alert_precision": 0.8360830046304235
+        }
+      }
+    },
+    "G6_fallback": {
+      "phish360_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 93.99360861155495,
+          "true_phish_alerts_per_10k": 8.972332015810277,
+          "alert_precision": 0.09545683103720394
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 173.97863930703895,
+          "true_phish_alerts_per_10k": 89.72332015810277,
+          "alert_precision": 0.5157145757402913
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 529.4676646203011,
+          "true_phish_alerts_per_10k": 448.61660079051387,
+          "alert_precision": 0.8472974475452278
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 973.8289462618787,
+          "true_phish_alerts_per_10k": 897.2332015810277,
+          "alert_precision": 0.9213457918098759
+        }
+      },
+      "phreshphish_dev": {
+        "0.001": {
+          "alerts_per_10k_screened": 981.5511228048705,
+          "true_phish_alerts_per_10k": 7.796610169491526,
+          "alert_precision": 0.007943152412899302
+        },
+        "0.010": {
+          "alerts_per_10k_screened": 1042.9480511533989,
+          "true_phish_alerts_per_10k": 77.96610169491525,
+          "alert_precision": 0.07475549871222478
+        },
+        "0.050": {
+          "alerts_per_10k_screened": 1315.8232882579698,
+          "true_phish_alerts_per_10k": 389.8305084745763,
+          "alert_precision": 0.2962635727405892
+        },
+        "0.100": {
+          "alerts_per_10k_screened": 1656.9173346386833,
+          "true_phish_alerts_per_10k": 779.6610169491526,
+          "alert_precision": 0.4705491340152886
+        }
+      }
+    }
+  },
+  "alert_burden_note": "Illustrative projections from development-holdout recall and FPR at the stated prevalence. They are not measured production performance."
+}

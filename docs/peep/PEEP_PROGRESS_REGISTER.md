@@ -1,6 +1,27 @@
 # PEEP Progress Register
 
-## PEEP-04R-D — selected URL+HTML model FAILS independent acceptance
+## PEEP-04R-E - generalization measured; B4 retained, no promotion
+
+Measurements reconciled: 81/488 are legitimate-password-page denominators, not
+false positives; B4 exact FPR is 4.9961% (Phish360) and 4.7947% (PhreshPhish).
+Development-only experiments used 7,237 Phish360 and 4,607 PhreshPhish records;
+the exposed acceptance populations were not used for selection and CGO3 remains
+sealed. No configuration met precision >=90%, full recall >=70% and FPR <=5% on
+both sources.
+
+B4 is strong on PhreshPhish (96.86/87.01/1.81) but fails Phish360
+(61.66/79.45/26.60); the Phish360 model is the mirror image. Source-balanced
+combined training repairs Phish360 (98.27/89.72/0.85) but leaves PhreshPhish at
+87.16/72.88/6.86. Length capping (500-4000 chars) leaves PhreshPhish FPR at
+6.1-7.6%; missing-HTML fallback is not improved. Unchanged B4 is retained for
+continuity, not declared robust; fresh independent acceptance is mandatory.
+
+A 2,200-record PWD2016 cohort (800 phishing / 1,400 legitimate) is qualified and
+sealed outside Git; 0 acceptance predictions were executed. Visual acceptance
+remains deferred. Production scoring is unchanged. Final SHA and exact-SHA CI are
+in the delivery message. Stop before PEEP-05.
+
+## PEEP-04R-D - selected URL+HTML model FAILS independent acceptance
 
 Protocol predeclared before opening either population (SHA-256
 `fa16199069d7c2401c34d3af46fa2e6325f27ab6dc7da36a498fa2941eb713f5`).

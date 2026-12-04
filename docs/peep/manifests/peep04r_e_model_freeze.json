@@ -1,0 +1,67 @@
+{
+  "checkpoint": "PEEP-04R-E",
+  "selected_configuration": "G0_B4_unchanged",
+  "selection_status": "RETAINED_NOT_PROMOTED",
+  "new_model_promoted": false,
+  "rationale": "No development configuration met all operating objectives on both sources. Combined models shifted errors between sources and still failed PhreshPhish. The unchanged B4 detector is retained for continuity and fresh independent acceptance; it is not declared robust because its Phish360 development FPR is 26.6%.",
+  "artifacts": {
+    "directory_outside_git": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\peep04-research\\internal-v2",
+    "bundle_sha256": "70bf19647d87c6e887b4565df166d15d9c072eae052c05988ddd8ec1468839da",
+    "D1_sha256": "013a9b23dc3e144cc0dc6036c86304c7a512a9a4b14ff1e9baaa847116c10d00",
+    "D2_sha256": "6ac9fcd8322420ad099ab3b29e6261bb97870975e467712b733bddcaab8757c1",
+    "fusion_sha256": "7dfd15a011f123d878ce8c1110ba4a105fd1d3b8b8e269a625c5161f9a02f11a",
+    "membership_sha256": "0b717653a21fe91a38043c478aa62fc61f5a163b76084b43ab497215241e611a"
+  },
+  "feature_version": "peep04-static-v2",
+  "thresholds": {
+    "D1_calibrated": 0.5362588712058959,
+    "D2_calibrated": 0.5310880452888813,
+    "D4_bundle": 0.3258769361896405,
+    "acceptance_operating_point": 0.575,
+    "abstain_below": 0.2,
+    "policy": "peep04-final-fusion-url-fallback-0575-v1"
+  },
+  "score_semantics": "sigmoid-calibrated research estimate; not a production probability",
+  "training_membership": {
+    "source": "PhreshPhish internal trainval",
+    "eligible_rows": 5730,
+    "partitions": "PEEP-04 internal training/validation/calibration (frozen)",
+    "new_training_in_peep04r_e": false
+  },
+  "calibration_membership": {
+    "source": "PEEP-04 internal calibration partition (frozen)",
+    "new_calibration_in_peep04r_e": false
+  },
+  "missing_modality_behavior": {
+    "html_missing": "URL-only D1 score passed through detection_refinement.refine at 0.575",
+    "calibration_note": "0.575 is the fusion operating point, not a separately calibrated URL-only threshold; this is a known limitation.",
+    "visual": "UNAVAILABLE"
+  },
+  "acceptance_protocol": {
+    "cohort_manifest": "docs/peep/manifests/peep04r_e_acceptance_eligibility.json",
+    "predictions_executed": 0,
+    "execution_deferred_to_next_checkpoint": true,
+    "leakage_exclusion_policy": "exact URL, exact HTML, near-duplicate text (simhash <= 3), registrable-domain overlap against training and exposed acceptance populations"
+  },
+  "visual_acceptance": "DEFERRED",
+  "production_scoring_changed": false,
+  "production_monitoring_changed": false,
+  "shared_neon_access": false,
+  "external_ai_inference": 0,
+  "financial_expenditure_usd": 0,
+  "dependencies": {
+    "python": "3.14.7",
+    "packages": [
+      "numpy==2.5.5",
+      "pyarrow==26.0.1",
+      "scikit-learn==1.9.1",
+      "scipy==1.18.1"
+    ]
+  },
+  "limitations": [
+    "B4 was trained on PhreshPhish only and fails the Phish360 development holdout (precision 61.7%, FPR 26.6%).",
+    "The 0.575 operating point was informed by previously exposed comparator results; it requires fresh independent acceptance.",
+    "The URL-only fallback reuses a fusion-calibrated threshold.",
+    "Visual modalities remain unavailable."
+  ]
+}

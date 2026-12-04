@@ -1,0 +1,426 @@
+{
+  "checkpoint": "PEEP-04R-E",
+  "baseline_sha": "b3766b9d99c8e1dd656bbf432255661abd7199e1",
+  "diagnostics": {
+    "phish360_dev": {
+      "n": 723,
+      "positive": 253,
+      "feature_auc": {
+        "html_text_length": 0.13634681692035994,
+        "url_length": 0.8316079387772265,
+        "html_password_inputs": 0.7171768564460517,
+        "html_forms": 0.5070137078462702,
+        "html_inputs": 0.6175300647548566,
+        "html_iframes": 0.31862332856782444,
+        "html_hidden_inputs": 0.5234757379530738,
+        "html_cross_origin_forms": 0.49188041375830466,
+        "html_sensitive_inputs": 0.7815280464216635,
+        "html_static_redirects": 0.4996972500210243,
+        "brand_mentioned": 0.608889075771592,
+        "official_domain_match": null,
+        "url_host_entropy": 0.6073669161550753,
+        "url_digit_fraction": 0.563489193507695,
+        "html_text_length_only": 0.8636573879404592
+      }
+    },
+    "phreshphish_dev": {
+      "n": 454,
+      "positive": 177,
+      "feature_auc": {
+        "html_text_length": 0.24315201207448656,
+        "url_length": 0.2635379061371841,
+        "html_password_inputs": 0.5014889147239389,
+        "html_forms": 0.4241775275857146,
+        "html_inputs": 0.41776295661751206,
+        "html_iframes": 0.19322237859226168,
+        "html_hidden_inputs": 0.4802055926084562,
+        "html_cross_origin_forms": 0.46121683085520804,
+        "html_sensitive_inputs": 0.508005466152685,
+        "html_static_redirects": 0.5076893267249994,
+        "brand_mentioned": 0.4105121458728508,
+        "official_domain_match": null,
+        "url_host_entropy": 0.7206449244324787,
+        "url_digit_fraction": 0.5760876216116991,
+        "html_text_length_only": 0.7568479879255134
+      }
+    }
+  },
+  "direction_notes": {
+    "html_text_length_only": "AUC uses negative text length, so values above 0.5 mean phishing pages are shorter.",
+    "html_text_length": "Raw feature direction; values below 0.5 mean phishing pages are shorter.",
+    "url_length": "Phish360 values above 0.5 and PhreshPhish values below 0.5 indicate an unstable URL-length shortcut across sources."
+  },
+  "ablations": {
+    "500": {
+      "threshold": 0.6876460654720495,
+      "results": {
+        "phish360_dev": {
+          "n": 723,
+          "positive": 253,
+          "negative": 470,
+          "tp": 226,
+          "fp": 4,
+          "tn": 466,
+          "fn": 27,
+          "positive_abstentions": 24,
+          "negative_abstentions": 19,
+          "precision": 0.9826086956521739,
+          "recall_full": 0.8932806324110671,
+          "recall_decided": 0.9868995633187773,
+          "f1": 0.9358178053830228,
+          "fpr": 0.00851063829787234,
+          "specificity": 0.9914893617021276,
+          "balanced_accuracy": 0.9423849970565974,
+          "coverage": 0.9405255878284924,
+          "group_ci": {
+            "precision": [
+              0.964049208571121,
+              0.9962563131313131
+            ],
+            "recall_full": [
+              0.8390735294117647,
+              0.9432519022827393
+            ],
+            "fpr": [
+              0.001987881806108898,
+              0.018165510397277988
+            ],
+            "f1": [
+              0.9015322580645161,
+              0.9651673574281
+            ]
+          }
+        },
+        "phreshphish_dev": {
+          "n": 454,
+          "positive": 177,
+          "negative": 277,
+          "tp": 130,
+          "fp": 19,
+          "tn": 258,
+          "fn": 47,
+          "positive_abstentions": 32,
+          "negative_abstentions": 45,
+          "precision": 0.87248322147651,
+          "recall_full": 0.7344632768361582,
+          "recall_decided": 0.896551724137931,
+          "f1": 0.7975460122699386,
+          "fpr": 0.06859205776173286,
+          "specificity": 0.9314079422382672,
+          "balanced_accuracy": 0.8329356095372127,
+          "coverage": 0.8303964757709251,
+          "group_ci": {
+            "precision": [
+              0.7525413625304136,
+              0.9520161290322581
+            ],
+            "recall_full": [
+              0.609271523178808,
+              0.8399494949494949
+            ],
+            "fpr": [
+              0.02908120031743043,
+              0.11145145061210796
+            ],
+            "f1": [
+              0.7029807834990355,
+              0.8750108825670421
+            ]
+          }
+        }
+      }
+    },
+    "1000": {
+      "threshold": 0.7152121538659468,
+      "results": {
+        "phish360_dev": {
+          "n": 723,
+          "positive": 253,
+          "negative": 470,
+          "tp": 224,
+          "fp": 3,
+          "tn": 467,
+          "fn": 29,
+          "positive_abstentions": 28,
+          "negative_abstentions": 13,
+          "precision": 0.986784140969163,
+          "recall_full": 0.8853754940711462,
+          "recall_decided": 0.9955555555555555,
+          "f1": 0.9333333333333335,
+          "fpr": 0.006382978723404255,
+          "specificity": 0.9936170212765958,
+          "balanced_accuracy": 0.939496257673871,
+          "coverage": 0.9432918395573997,
+          "group_ci": {
+            "precision": [
+              0.9685932629462042,
+              1.0
+            ],
+            "recall_full": [
+              0.8240896871945259,
+              0.9426769911504425
+            ],
+            "fpr": [
+              0.0,
+              0.014873875701629803
+            ],
+            "f1": [
+              0.8970351160806501,
+              0.9644785432614242
+            ]
+          }
+        },
+        "phreshphish_dev": {
+          "n": 454,
+          "positive": 177,
+          "negative": 277,
+          "tp": 130,
+          "fp": 18,
+          "tn": 259,
+          "fn": 47,
+          "positive_abstentions": 32,
+          "negative_abstentions": 44,
+          "precision": 0.8783783783783784,
+          "recall_full": 0.7344632768361582,
+          "recall_decided": 0.896551724137931,
+          "f1": 0.8,
+          "fpr": 0.06498194945848375,
+          "specificity": 0.9350180505415162,
+          "balanced_accuracy": 0.8347406636888373,
+          "coverage": 0.8325991189427313,
+          "group_ci": {
+            "precision": [
+              0.7582338308457711,
+              0.9594183641409646
+            ],
+            "recall_full": [
+              0.6159168346290431,
+              0.839988874761602
+            ],
+            "fpr": [
+              0.0236234789500676,
+              0.10954492306482991
+            ],
+            "f1": [
+              0.7072491192862674,
+              0.875803457579835
+            ]
+          }
+        }
+      }
+    },
+    "2000": {
+      "threshold": 0.7661718871896016,
+      "results": {
+        "phish360_dev": {
+          "n": 723,
+          "positive": 253,
+          "negative": 470,
+          "tp": 223,
+          "fp": 2,
+          "tn": 468,
+          "fn": 30,
+          "positive_abstentions": 29,
+          "negative_abstentions": 18,
+          "precision": 0.9911111111111112,
+          "recall_full": 0.8814229249011858,
+          "recall_decided": 0.9955357142857143,
+          "f1": 0.9330543933054394,
+          "fpr": 0.00425531914893617,
+          "specificity": 0.9957446808510638,
+          "balanced_accuracy": 0.9385838028761249,
+          "coverage": 0.9349930843706777,
+          "group_ci": {
+            "precision": [
+              0.9765258215962441,
+              1.0
+            ],
+            "recall_full": [
+              0.8142409673659674,
+              0.9426769911504425
+            ],
+            "fpr": [
+              0.0,
+              0.011215040194663834
+            ],
+            "f1": [
+              0.8927089075941171,
+              0.9661792933332211
+            ]
+          }
+        },
+        "phreshphish_dev": {
+          "n": 454,
+          "positive": 177,
+          "negative": 277,
+          "tp": 128,
+          "fp": 17,
+          "tn": 260,
+          "fn": 49,
+          "positive_abstentions": 35,
+          "negative_abstentions": 47,
+          "precision": 0.8827586206896552,
+          "recall_full": 0.7231638418079096,
+          "recall_decided": 0.9014084507042254,
+          "f1": 0.7950310559006211,
+          "fpr": 0.061371841155234655,
+          "specificity": 0.9386281588447654,
+          "balanced_accuracy": 0.8308960003263375,
+          "coverage": 0.8193832599118943,
+          "group_ci": {
+            "precision": [
+              0.7613313356164384,
+              0.9609180035650624
+            ],
+            "recall_full": [
+              0.6111169415292355,
+              0.8271740609689711
+            ],
+            "fpr": [
+              0.02352515994094488,
+              0.10392054182376763
+            ],
+            "f1": [
+              0.6960081126546559,
+              0.8738245574472882
+            ]
+          }
+        }
+      }
+    },
+    "4000": {
+      "threshold": 0.7305900977481926,
+      "results": {
+        "phish360_dev": {
+          "n": 723,
+          "positive": 253,
+          "negative": 470,
+          "tp": 228,
+          "fp": 5,
+          "tn": 465,
+          "fn": 25,
+          "positive_abstentions": 23,
+          "negative_abstentions": 13,
+          "precision": 0.9785407725321889,
+          "recall_full": 0.9011857707509882,
+          "recall_decided": 0.991304347826087,
+          "f1": 0.9382716049382717,
+          "fpr": 0.010638297872340425,
+          "specificity": 0.9893617021276596,
+          "balanced_accuracy": 0.9452737364393239,
+          "coverage": 0.950207468879668,
+          "group_ci": {
+            "precision": [
+              0.9600688405797102,
+              0.9925674088201556
+            ],
+            "recall_full": [
+              0.8414891222805702,
+              0.9563409752547307
+            ],
+            "fpr": [
+              0.003935701884920635,
+              0.020412770783188296
+            ],
+            "f1": [
+              0.9019837144837145,
+              0.9675561808625108
+            ]
+          }
+        },
+        "phreshphish_dev": {
+          "n": 454,
+          "positive": 177,
+          "negative": 277,
+          "tp": 131,
+          "fp": 21,
+          "tn": 256,
+          "fn": 46,
+          "positive_abstentions": 32,
+          "negative_abstentions": 41,
+          "precision": 0.8618421052631579,
+          "recall_full": 0.7401129943502824,
+          "recall_decided": 0.903448275862069,
+          "f1": 0.796352583586626,
+          "fpr": 0.07581227436823104,
+          "specificity": 0.924187725631769,
+          "balanced_accuracy": 0.8321503599910257,
+          "coverage": 0.8392070484581498,
+          "group_ci": {
+            "precision": [
+              0.7076836284283092,
+              0.9582765780730897
+            ],
+            "recall_full": [
+              0.6347727272727273,
+              0.8397917366476317
+            ],
+            "fpr": [
+              0.02424126668161938,
+              0.13642627057981388
+            ],
+            "f1": [
+              0.6890288220551378,
+              0.8808803247692136
+            ]
+          }
+        }
+      }
+    }
+  },
+  "missing_html": {
+    "n": 28,
+    "positive": 14,
+    "negative": 14,
+    "tp": 9,
+    "fp": 8,
+    "tn": 6,
+    "fn": 5,
+    "positive_abstentions": 5,
+    "negative_abstentions": 3,
+    "precision": 0.5294117647058824,
+    "recall_full": 0.6428571428571429,
+    "recall_decided": 1.0,
+    "f1": 0.5806451612903226,
+    "fpr": 0.5714285714285714,
+    "specificity": 0.42857142857142855,
+    "balanced_accuracy": 0.5357142857142857,
+    "coverage": 0.7142857142857143,
+    "roc_auc": 0.7244897959183674,
+    "pr_auc": 0.8117643941634624,
+    "group_ci": {
+      "precision": [
+        0.2,
+        1.0
+      ],
+      "recall_full": [
+        0.2689009661835749,
+        1.0
+      ],
+      "fpr": [
+        0.0,
+        0.8888888888888888
+      ],
+      "f1": [
+        0.24818181818181814,
+        0.9615555555555556
+      ]
+    }
+  },
+  "selected_false_positives_on_password_pages": {
+    "phish360_dev": 2,
+    "phreshphish_dev": 5
+  },
+  "interpretation": [
+    "HTML text length is strongly predictive on Phish360 development (AUC 0.864) and moderately predictive on PhreshPhish (0.757).",
+    "Password-input presence separates Phish360 (AUC 0.717) but is uninformative on PhreshPhish (0.501), where legitimate password pages are common.",
+    "Capping or rebuilding the HTML model on 500-4000 characters does not remove the PhreshPhish FPR problem; the measured FPR remains 6.1-7.6%.",
+    "The failure is not explained by a single length shortcut: removing long-tail length leaves both precision and FPR outside the objectives.",
+    "Missing-HTML URL-only fallback remains weak (n=28 development; precision 52.9%, recall 64.3%, FPR 57.1%) and is not improved enough to claim operational readiness."
+  ],
+  "limitations": [
+    "Ablations retrain the HTML modality on capped text but reuse the G3 fusion; they isolate length sensitivity, not all shortcut classes.",
+    "The development holdouts are small (723 and 454 records), so per-source FPR confidence intervals are wide.",
+    "Numeric shortcut AUCs are descriptive, not causal."
+  ]
+}

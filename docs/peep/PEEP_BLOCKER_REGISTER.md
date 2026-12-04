@@ -1,5 +1,20 @@
 # PEEP Blocker Register
 
+## PEEP-04R-E - no development configuration is compliant on both sources
+
+- No G0-G6 configuration met precision >=90%, full recall >=70% and FPR <=5% on
+  both development sources.
+- B4's Phish360 development FPR is 26.60% despite strong PhreshPhish results
+  (96.86/87.01/1.81). The Phish360 model is the mirror image.
+- Source-balanced combined training improves worst-source FPR to 6.86% but still
+  misses precision and FPR on PhreshPhish.
+- Length capping (500-4000 chars) leaves PhreshPhish FPR at 6.1-7.6%;
+  missing-HTML fallback remains weak (n=28; P 52.9%/R 64.3%/FPR 57.1%).
+- B4 is retained unchanged for continuity, not declared robust. Fresh
+  independent acceptance is mandatory.
+- PWD2016 cohort sealed (2,200: 800 phishing / 1,400 legitimate); 0 predictions;
+  visual deferred. PEEP-05 not started.
+
 ## PEEP-04R-D - selected URL+HTML model fails independent acceptance
 
 - Phish360 publisher test, domain-qualified primary: selected precision 89.70%,

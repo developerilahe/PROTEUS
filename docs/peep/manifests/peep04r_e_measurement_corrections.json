@@ -1,0 +1,450 @@
+{
+  "checkpoint": "PEEP-04R-E",
+  "baseline_sha": "b3766b9d99c8e1dd656bbf432255661abd7199e1",
+  "historical_results_altered": false,
+  "sources": {
+    "acceptance_results": "docs\\peep\\manifests\\peep04r_d_acceptance_results.json",
+    "bc_model_freeze": "docs\\peep\\manifests\\peep04r_bc_model_freeze.json",
+    "b4_model_freeze": "docs\\peep\\manifests\\peep04_model_freeze.json"
+  },
+  "artifact_checksums": {
+    "B4": {
+      "bundle_sha256": "70bf19647d87c6e887b4565df166d15d9c072eae052c05988ddd8ec1468839da",
+      "D1_sha256": "013a9b23dc3e144cc0dc6036c86304c7a512a9a4b14ff1e9baaa847116c10d00",
+      "D2_sha256": "6ac9fcd8322420ad099ab3b29e6261bb97870975e467712b733bddcaab8757c1",
+      "fusion_sha256": "7dfd15a011f123d878ce8c1110ba4a105fd1d3b8b8e269a625c5161f9a02f11a",
+      "membership_sha256": "0b717653a21fe91a38043c478aa62fc61f5a163b76084b43ab497215241e611a",
+      "matches_freeze": true
+    },
+    "Phish360_v1": {
+      "bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+      "D1_sha256": "fce641b19fa77fdc3f02730c5b07d501490d799a43b6e90f26be2795e619bebb",
+      "D2_sha256": "a2c57860b019f10010f5b66b2c8ea9cfaf0c340b21deb15fac45eca8d183d4e2",
+      "D3_sha256": "8219d9855db0630d51717bd884a1673f1773e81e4576bba5e414b791bf23e30d",
+      "matches_freeze": true
+    }
+  },
+  "reconciled_primary_populations": {
+    "phish360_test": {
+      "stages": {
+        "original": {
+          "n": 2771,
+          "positive": 1272,
+          "negative": 1499
+        },
+        "paired_html": {
+          "n": 2766,
+          "positive": 1270,
+          "negative": 1496
+        },
+        "exact_qualified": {
+          "n": 2735,
+          "positive": 1254,
+          "negative": 1481
+        },
+        "domain_qualified": {
+          "n": 2237,
+          "positive": 956,
+          "negative": 1281
+        }
+      },
+      "leakage_counts": {
+        "exact_url": 14,
+        "exact_html": 13,
+        "near_duplicate_html": 13,
+        "domain_overlap": 515,
+        "invalid_or_missing_url": 0,
+        "missing_html": 5
+      },
+      "selected_url_html": {
+        "tp": 932,
+        "fp": 107,
+        "tn": 1174,
+        "fn": 24,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "population": 2237,
+        "positive_denominator": 956,
+        "negative_denominator": 1281,
+        "positive_decided_denominator": 956,
+        "negative_decided_denominator": 1281,
+        "partition_check": true,
+        "precision_exact": 0.8970163618864293,
+        "recall_full_exact": 0.9748953974895398,
+        "recall_decided_exact": 0.9748953974895398,
+        "fpr_exact": 0.08352849336455893,
+        "specificity_exact": 0.9164715066354411,
+        "coverage_exact": 1.0,
+        "f1_exact": 0.9343358395989975,
+        "reported": {
+          "precision": 0.8970163618864293,
+          "recall_full": 0.9748953974895398,
+          "recall_decided": 0.9748953974895398,
+          "fpr": 0.08352849336455893,
+          "specificity": 0.9164715066354411,
+          "coverage": 1.0,
+          "f1": 0.9343358395989976
+        },
+        "stages": {
+          "original": {
+            "n": 2771,
+            "positive": 1272,
+            "negative": 1499
+          },
+          "paired_html": {
+            "n": 2766,
+            "positive": 1270,
+            "negative": 1496
+          },
+          "exact_qualified": {
+            "n": 2735,
+            "positive": 1254,
+            "negative": 1481
+          },
+          "domain_qualified": {
+            "n": 2237,
+            "positive": 956,
+            "negative": 1281
+          }
+        }
+      },
+      "B4_fixed_0_575": {
+        "tp": 738,
+        "fp": 64,
+        "tn": 1217,
+        "fn": 218,
+        "positive_abstentions": 173,
+        "negative_abstentions": 142,
+        "population": 2237,
+        "positive_denominator": 956,
+        "negative_denominator": 1281,
+        "positive_decided_denominator": 783,
+        "negative_decided_denominator": 1139,
+        "partition_check": true,
+        "precision_exact": 0.9201995012468828,
+        "recall_full_exact": 0.7719665271966527,
+        "recall_decided_exact": 0.9425287356321839,
+        "fpr_exact": 0.04996096799375488,
+        "specificity_exact": 0.9500390320062451,
+        "coverage_exact": 0.8591864103710326,
+        "f1_exact": 0.8395904436860068,
+        "reported": {
+          "precision": 0.9201995012468828,
+          "recall_full": 0.7719665271966527,
+          "recall_decided": 0.9425287356321839,
+          "fpr": 0.04996096799375488,
+          "specificity": 0.9500390320062451,
+          "coverage": 0.8591864103710326,
+          "f1": 0.8395904436860069
+        },
+        "stages": {
+          "original": {
+            "n": 2771,
+            "positive": 1272,
+            "negative": 1499
+          },
+          "paired_html": {
+            "n": 2766,
+            "positive": 1270,
+            "negative": 1496
+          },
+          "exact_qualified": {
+            "n": 2735,
+            "positive": 1254,
+            "negative": 1481
+          },
+          "domain_qualified": {
+            "n": 2237,
+            "positive": 956,
+            "negative": 1281
+          }
+        }
+      }
+    },
+    "phreshphish_final": {
+      "stages": {
+        "original": {
+          "n": 10884,
+          "positive": 4978,
+          "negative": 5906
+        },
+        "paired_html": {
+          "n": 10302,
+          "positive": 4620,
+          "negative": 5682
+        },
+        "exact_qualified": {
+          "n": 10296,
+          "positive": 4614,
+          "negative": 5682
+        },
+        "domain_qualified": {
+          "n": 6889,
+          "positive": 3260,
+          "negative": 3629
+        }
+      },
+      "leakage_counts": {
+        "exact_url": 0,
+        "exact_html": 0,
+        "near_duplicate_html": 6,
+        "domain_overlap": 3407,
+        "invalid_or_missing_url": 111,
+        "missing_html": 582
+      },
+      "selected_url_html": {
+        "tp": 2098,
+        "fp": 687,
+        "tn": 2942,
+        "fn": 1162,
+        "positive_abstentions": 0,
+        "negative_abstentions": 0,
+        "population": 6889,
+        "positive_denominator": 3260,
+        "negative_denominator": 3629,
+        "positive_decided_denominator": 3260,
+        "negative_decided_denominator": 3629,
+        "partition_check": true,
+        "precision_exact": 0.7533213644524237,
+        "recall_full_exact": 0.6435582822085889,
+        "recall_decided_exact": 0.6435582822085889,
+        "fpr_exact": 0.18930834940755029,
+        "specificity_exact": 0.8106916505924497,
+        "coverage_exact": 1.0,
+        "f1_exact": 0.6941273779983458,
+        "reported": {
+          "precision": 0.7533213644524237,
+          "recall_full": 0.6435582822085889,
+          "recall_decided": 0.6435582822085889,
+          "fpr": 0.18930834940755029,
+          "specificity": 0.8106916505924497,
+          "coverage": 1.0,
+          "f1": 0.6941273779983458
+        },
+        "stages": {
+          "original": {
+            "n": 10884,
+            "positive": 4978,
+            "negative": 5906
+          },
+          "paired_html": {
+            "n": 10302,
+            "positive": 4620,
+            "negative": 5682
+          },
+          "exact_qualified": {
+            "n": 10296,
+            "positive": 4614,
+            "negative": 5682
+          },
+          "domain_qualified": {
+            "n": 6889,
+            "positive": 3260,
+            "negative": 3629
+          }
+        }
+      },
+      "B4_fixed_0_575": {
+        "tp": 2492,
+        "fp": 174,
+        "tn": 3455,
+        "fn": 768,
+        "positive_abstentions": 499,
+        "negative_abstentions": 355,
+        "population": 6889,
+        "positive_denominator": 3260,
+        "negative_denominator": 3629,
+        "positive_decided_denominator": 2761,
+        "negative_decided_denominator": 3274,
+        "partition_check": true,
+        "precision_exact": 0.9347336834208552,
+        "recall_full_exact": 0.7644171779141105,
+        "recall_decided_exact": 0.9025715320536037,
+        "fpr_exact": 0.04794709286304767,
+        "specificity_exact": 0.9520529071369523,
+        "coverage_exact": 0.8760342575119756,
+        "f1_exact": 0.8410394870064124,
+        "reported": {
+          "precision": 0.9347336834208552,
+          "recall_full": 0.7644171779141105,
+          "recall_decided": 0.9025715320536037,
+          "fpr": 0.04794709286304767,
+          "specificity": 0.9520529071369523,
+          "coverage": 0.8760342575119756,
+          "f1": 0.8410394870064125
+        },
+        "stages": {
+          "original": {
+            "n": 10884,
+            "positive": 4978,
+            "negative": 5906
+          },
+          "paired_html": {
+            "n": 10302,
+            "positive": 4620,
+            "negative": 5682
+          },
+          "exact_qualified": {
+            "n": 10296,
+            "positive": 4614,
+            "negative": 5682
+          },
+          "domain_qualified": {
+            "n": 6889,
+            "positive": 3260,
+            "negative": 3629
+          }
+        }
+      }
+    }
+  },
+  "corrections": [
+    {
+      "id": "C1",
+      "claim": "Phish360 primary false positives were 107; diagnostic false positives were 81.",
+      "correction": "107 is the selected model's false-positive count on the domain-qualified primary population. 81 is not a false-positive count: it is the number of legitimate pages with password inputs in that population. 14 of those 81 were selected-model false positives.",
+      "evidence": {
+        "selected_fp": 107,
+        "legitimate_password_pages": 81,
+        "legitimate_password_false_positives": 14
+      }
+    },
+    {
+      "id": "C2",
+      "claim": "PhreshPhish primary false positives were 687; diagnostic false positives were 488.",
+      "correction": "687 is the selected model's false-positive count on the domain-qualified primary population. 488 is the number of legitimate pages with password inputs; 279 of those 488 were selected-model false positives.",
+      "evidence": {
+        "selected_fp": 687,
+        "legitimate_password_pages": 488,
+        "legitimate_password_false_positives": 279
+      }
+    },
+    {
+      "id": "C3",
+      "claim": "B4 Phish360 FPR was exactly 5.00%.",
+      "correction": "B4 Phish360 FPR is 64/1281 = 0.0499609680 (4.9961%), which rounds to 5.00% at two decimals but is below the 5% ceiling before rounding.",
+      "evidence": {
+        "fp": 64,
+        "negatives": 1281,
+        "fpr_exact": 0.04996096799375488
+      }
+    },
+    {
+      "id": "C4",
+      "claim": "B4 PhreshPhish FPR was 4.79%.",
+      "correction": "B4 PhreshPhish FPR is 174/3629 = 0.0479470929 (4.7947%), confirming the reported value.",
+      "evidence": {
+        "fp": 174,
+        "negatives": 3629,
+        "fpr_exact": 0.04794709286304767
+      }
+    },
+    {
+      "id": "C5",
+      "claim": "Exclusion categories can be summed to derive the qualified population.",
+      "correction": "The published categories overlap and must not be summed. Phish360 loses 5 missing-HTML records to reach the paired population, then 31 unique records across exact-URL, exact-HTML and near-duplicate-text exclusions, then 498 unique domain-overlap records. PhreshPhish loses 582 missing-HTML records, then 6 near-duplicate records, then 3,407 unique domain-overlap records.",
+      "evidence": {
+        "phish360_test": {
+          "exact_url": 14,
+          "exact_html": 13,
+          "near_duplicate_html": 13,
+          "domain_overlap": 515,
+          "invalid_or_missing_url": 0,
+          "missing_html": 5
+        },
+        "phreshphish_final": {
+          "exact_url": 0,
+          "exact_html": 0,
+          "near_duplicate_html": 6,
+          "domain_overlap": 3407,
+          "invalid_or_missing_url": 111,
+          "missing_html": 582
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "claim": "Recall and FPR denominators are interchangeable.",
+      "correction": "The 2x2 is a complete partition of the population: TP+FP+TN+FN equals the population. Positive abstentions are counted inside FN and negative abstentions inside TN, so full-population recall TP/(TP+FN) already treats positive abstentions as misses. Decided-sample recall TP/(TP+FN-positive_abstentions) removes them. FPR FP/(FP+TN) treats negative abstentions as non-alerts. Coverage removes both abstention classes from the numerator.",
+      "evidence": {
+        "B4_phish360": {
+          "positive_abstentions": 173,
+          "negative_abstentions": 142,
+          "recall_full_exact": 0.7719665271966527,
+          "recall_decided_exact": 0.9425287356321839,
+          "fpr_exact": 0.04996096799375488,
+          "coverage_exact": 0.8591864103710326
+        },
+        "B4_phreshphish": {
+          "positive_abstentions": 499,
+          "negative_abstentions": 355,
+          "recall_full_exact": 0.7644171779141105,
+          "recall_decided_exact": 0.9025715320536037,
+          "fpr_exact": 0.04794709286304767,
+          "coverage_exact": 0.8760342575119756
+        }
+      }
+    },
+    {
+      "id": "C7",
+      "claim": "B4 and the Phish360 model use the same threshold semantics.",
+      "correction": "Both scores are sigmoid-calibrated fusion outputs. B4's stored bundle threshold is 0.3258769362, but the frozen acceptance comparator applies the PEEP-04-FINAL operating point 0.575 via detection_refinement.refine, so B4 acceptance decisions use 0.575. The Phish360 model applies its stored fusion threshold 0.0387643309 directly and has no refinement override. Scores are research estimates, not production probabilities.",
+      "evidence": {
+        "B4_bundle_threshold": 0.3258769361896405,
+        "B4_acceptance_operating_point": 0.575,
+        "Phish360_threshold": 0.03876433093579745,
+        "B4_D1_threshold": 0.5362588712058959,
+        "B4_D2_threshold": 0.5310880452888813,
+        "Phish360_D1_threshold": 0.5821455617983463,
+        "Phish360_D2_threshold": 0.1634412074499455
+      }
+    },
+    {
+      "id": "C8",
+      "claim": "The Phish360 test and PhreshPhish final remain untouched acceptance data.",
+      "correction": "Both are acceptance-exposed as of PEEP-04R-D and must not be used for further model selection. PEEP-04R-E experiments use only the trainval/development partitions. The 1,121 CGO3 acceptance records remain sealed.",
+      "evidence": {
+        "exposed": [
+          "Phish360 publisher test",
+          "PhreshPhish final"
+        ],
+        "sealed_records": 1121,
+        "acceptance_predictions_in_peep04r_e": 0
+      }
+    }
+  ],
+  "denominator_definitions": {
+    "partition": "TP + FP + TN + FN = population; FN contains positive abstentions and TN contains negative abstentions",
+    "full_population_recall": "TP / (TP + FN)",
+    "decided_sample_recall": "TP / (TP + FN - positive_abstentions)",
+    "false_positive_rate": "FP / (FP + TN)",
+    "coverage": "(TP + FP + TN + FN - positive_abstentions - negative_abstentions) / population",
+    "precision": "TP / (TP + FP)"
+  },
+  "summary": {
+    "selected_url_html": {
+      "phish360_test": {
+        "precision": 0.8970163618864293,
+        "recall_full": 0.9748953974895398,
+        "fpr": 0.08352849336455893
+      },
+      "phreshphish_final": {
+        "precision": 0.7533213644524237,
+        "recall_full": 0.6435582822085889,
+        "fpr": 0.18930834940755029
+      }
+    },
+    "B4_fixed_0_575": {
+      "phish360_test": {
+        "precision": 0.9201995012468828,
+        "recall_full": 0.7719665271966527,
+        "fpr": 0.04996096799375488
+      },
+      "phreshphish_final": {
+        "precision": 0.9347336834208552,
+        "recall_full": 0.7644171779141105,
+        "fpr": 0.04794709286304767
+      }
+    }
+  }
+}
