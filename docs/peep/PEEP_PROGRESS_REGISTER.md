@@ -1,5 +1,31 @@
 # PEEP Progress Register
 
+## PEEP-04R-B/C — URL/HTML remediation delivered; visual branch blocked
+
+Phish360 trainval qualified through the official Parquet repair: 7,977 records
+(3,060 phishing / 4,917 legitimate), 7,966 usable HTML, 0 screenshots. The
+publisher zip is AES-encrypted and the extracted tree is empty; no password was
+available. Trainval was isolated using only opaque folder prefixes from the zip
+central directory. The publisher test partition was not read, extracted,
+predicted or used for features.
+
+Group-aware 60/20/10/10 partitions: 4,787 / 1,594 / 798 / 798 with zero
+cross-partition group/domain overlap and zero overlap with the available 5,730-row
+PhreshPhish development manifest. Selected URL+HTML fusion on the single internal
+holdout: precision 94.72%, full-population recall 99.67%, FPR 3.46%, F1 0.971,
+coverage 100%; all three objectives met. The frozen 0.575 detector transferred
+poorly (precision 66.93%, recall 83.33%, FPR 25.61%, F1 0.742). False positives:
+6 legitimate login/password pages, 1 payment page, 10 other legitimate pages;
+one phishing false negative. HTML-length-only AUC 0.795 and password-form AUC
+0.749 are documented shortcut floors, so the internal result is not independent
+acceptance.
+
+Visual/OCR/CLIP and joined visual fusion are NOT_COMPUTABLE because the encrypted
+image archive yielded zero screenshots. The qualified visual population is 0;
+no visual metric was fabricated. Model artifacts remain external; manifests and
+checksums are committed. Final SHA and exact-SHA Backend/Frontend/Evaluation CI
+are recorded in the delivery message. Stop before PEEP-04R-D and PEEP-05.
+
 ## PEEP-04-CLOSURE — engineering delivery PARTIAL; empirical acceptance FAIL
 
 Public reference acquisition: 4/5 succeeded. HCD5 candidates: 0/4. Controlled

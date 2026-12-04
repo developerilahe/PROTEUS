@@ -1,0 +1,58 @@
+{
+  "checkpoint": "PEEP-04R-B/C",
+  "dataset": "Phish360 trainval",
+  "trainval_records": 7977,
+  "exact_url_duplicate_records": 69,
+  "exact_html_duplicate_records": 129,
+  "near_duplicate_connected_groups": 665,
+  "cross_partition_group_overlap": 0,
+  "cross_partition_domain_overlap": 0,
+  "domain_overlap_records": 559,
+  "previous_development_manifest": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\peep03-integration\\docs\\peep\\manifests\\peep04_benchmark_partitions.json",
+  "previous_development_sample_id_overlap": 0,
+  "previous_development_group_overlap": 0,
+  "excluded_sample_ids": [],
+  "excluded_groups": [],
+  "cgo3_development_overlap": "NOT_AVAILABLE_HASHES",
+  "visual_dataset_overlap": "NOT_AVAILABLE_SCREENSHOTS",
+  "partitions": {
+    "training": {
+      "n": 4787,
+      "positive": 1836,
+      "negative": 2951,
+      "groups": 3892
+    },
+    "validation": {
+      "n": 1594,
+      "positive": 612,
+      "negative": 982,
+      "groups": 1305
+    },
+    "calibration": {
+      "n": 798,
+      "positive": 306,
+      "negative": 492,
+      "groups": 656
+    },
+    "holdout": {
+      "n": 798,
+      "positive": 306,
+      "negative": 492,
+      "groups": 655
+    }
+  },
+  "previous_manifest_sha256": "afca9c6e2fa7b26f7eff56657a01805324d9d4154d6d5e4ffe46da658d346968",
+  "previous_manifest_records": 5730,
+  "excluded_for_previous_overlap": 0,
+  "test_partition_access": "NOT_USED",
+  "test_partition_predictions": 0,
+  "test_partition_features": 0,
+  "limitations": [
+    "Previous development overlap uses the available 5,730-row PhreshPhish development manifest.",
+    "CGO3 development sample hashes are not available in the repository; no CGO3 content was accessed.",
+    "Screenshot perceptual leakage cannot be audited because the encrypted publisher image archive is unavailable.",
+    "Simhash distance<=3 is a bounded heuristic, not proof of absence of all near-duplicate leakage."
+  ],
+  "dataset_inventory_sha256": "b397d159d3c7ff6327636eb11f23661c8d702556a5164c1c919bd3c2e2533097",
+  "partition_manifest_sha256": "e72460bf7ee52296f128da0ceb30b703a0d78c7b7545b577f5ff82e5abb7246a"
+}

@@ -1,0 +1,135 @@
+{
+  "checkpoint": "PEEP-04R-B/C",
+  "selected_configuration": "D1+D2",
+  "threshold": 0.03876433093579745,
+  "calibration": {
+    "fusion": [
+      1.346441228358265,
+      -0.39427615796411664
+    ]
+  },
+  "hyperparameters": {
+    "D1": {
+      "analyzer": "char",
+      "ngram_range": [
+        3,
+        5
+      ],
+      "C": 2.0,
+      "balanced": true
+    },
+    "D2": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "C": 2.0,
+      "balanced": true
+    },
+    "D3": {
+      "model": "standardized_logistic",
+      "C": 1.0,
+      "balanced": true
+    },
+    "fusion": "oof_logistic_3fold_grouped"
+  },
+  "feature_names": [
+    "brand_domain_conflict",
+    "brand_domain_consistent",
+    "brand_mentioned",
+    "brand_mentioned_count",
+    "html_available",
+    "html_blocked",
+    "html_cross_origin_forms",
+    "html_encoded_indicators",
+    "html_forms",
+    "html_hidden_inputs",
+    "html_iframes",
+    "html_inputs",
+    "html_missing",
+    "html_oversize",
+    "html_password_inputs",
+    "html_sensitive_inputs",
+    "html_static_redirects",
+    "html_term_account",
+    "html_term_card",
+    "html_term_confirm",
+    "html_term_login",
+    "html_term_password",
+    "html_term_payment",
+    "html_term_security",
+    "html_term_signin",
+    "html_term_suspended",
+    "html_term_urgent",
+    "html_term_verify",
+    "html_term_wallet",
+    "html_text_length",
+    "official_domain_match",
+    "url_at_signs",
+    "url_digit_fraction",
+    "url_host_depth",
+    "url_host_entropy",
+    "url_host_length",
+    "url_https",
+    "url_hyphens",
+    "url_length",
+    "url_path_length",
+    "url_percent_encoding",
+    "url_punycode",
+    "url_query_length",
+    "url_query_pairs",
+    "url_term_account",
+    "url_term_card",
+    "url_term_confirm",
+    "url_term_login",
+    "url_term_password",
+    "url_term_payment",
+    "url_term_security",
+    "url_term_signin",
+    "url_term_suspended",
+    "url_term_urgent",
+    "url_term_verify",
+    "url_term_wallet"
+  ],
+  "partition_manifest_sha256": "86de3aa7e668f170cf1c25b1e1444d6577dd978cddcefc82fabaf0021677df8b",
+  "leakage_excluded_samples": 0,
+  "limitations": [
+    "Internal holdout is not the sealed publisher test partition and is not independent acceptance.",
+    "Calibration thresholds are optimistic for calibration; holdout is the single final internal evaluation.",
+    "Visual and multimodal visual results are NOT_COMPUTABLE because screenshots are unavailable.",
+    "PEEP-03 rules baseline is not computable from URL/HTML alone."
+  ],
+  "entry_readiness": "RECOMMEND_PEEP_04R_D_FOR_URL_HTML; VISUAL_BRANCH_BLOCKED_BY_ENCRYPTED_IMAGE_ARCHIVE",
+  "dataset_inventory_sha256": "b397d159d3c7ff6327636eb11f23661c8d702556a5164c1c919bd3c2e2533097",
+  "partition_manifest_sha256_file": "e72460bf7ee52296f128da0ceb30b703a0d78c7b7545b577f5ff82e5abb7246a",
+  "baseline_sha": "2f8ecd0c0e761de785bd016cd995baad2e2f6920",
+  "model_artifacts": {
+    "directory": "C:\\Users\\hm\\AppData\\Local\\Temp\\opencode\\phish360_work\\dev\\models",
+    "bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+    "D1_sha256": "fce641b19fa77fdc3f02730c5b07d501490d799a43b6e90f26be2795e619bebb",
+    "D2_sha256": "a2c57860b019f10010f5b66b2c8ea9cfaf0c340b21deb15fac45eca8d183d4e2",
+    "D3_sha256": "8219d9855db0630d51717bd884a1673f1773e81e4576bba5e414b791bf23e30d"
+  },
+  "artifact_sizes": {
+    "D1.json": 1939470,
+    "D2.json": 1599625,
+    "D3.json": 4707,
+    "bundle.json": 1588
+  },
+  "artifact_commit_policy": "Model JSON artifacts remain outside Git because redistribution rights for Phish360-derived weights are not established; checksums and reproducible generation instructions are committed.",
+  "reproduction": {
+    "prepare_trainval": "python -m experiments.peep04r_bc.prepare_trainval --zip <archive> --phish-parquet <phish> --legit-parquet <legit> --output <trainval.parquet> --ids-output <ids.json>",
+    "cache": "python -m experiments.peep04r_bc.build_cache_cli --parquet <trainval.parquet> --ids <ids.json> --output <features.parquet> --bundle <peep04-bundle> --bundle-sha256 <sha> --workers 8",
+    "training": "python -m experiments.peep04r_bc.run_development --cache <features.parquet> --output <external-dir>",
+    "loader_guard": "experiments/peep04r_bc/guards.py",
+    "instructions": "docs/peep/PEEP_04R_BC_REPRODUCTION.md"
+  },
+  "test_partition_access": "NOT_USED",
+  "production_scoring_changed": false,
+  "production_monitoring_changed": false,
+  "leakage_audit_sha256": "b174715e061a426e30ebb9387268f62868b3ad74143ce3ea1d81816f43fb0377",
+  "classifier_results_sha256": "a7e334a0ca725430cf0c37489cecf3cb393763b70fa229dd25ca090b43e9771c",
+  "visual_results_sha256": "05a21f825337a4f85ec017fb529f0e61a50df2346c23aae6d6c5f8684655e96d",
+  "multimodal_results_sha256": "617f012962b60cf841ae098688e077318e1a78871131b89060b44327fa17a8c4"
+}

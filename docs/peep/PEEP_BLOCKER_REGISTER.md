@@ -1,6 +1,25 @@
 # PEEP Blocker Register
 
-## PEEP-04-FINAL — acceptance remains blocked
+## PEEP-04R-B/C - URL/HTML objectives met internally; visual branch blocked
+
+- Phish360 trainval: 7,977 records (3,060 phish / 4,917 legit), 7,966 usable HTML.
+- Selected URL+HTML internal holdout: precision 94.72%, full recall 99.67%,
+  FPR 3.46%, F1 0.971. These are internal holdout results, not publisher-test or
+  independent acceptance.
+- The frozen 0.575 detector transferred poorly: precision 66.93%, recall 83.33%,
+  FPR 25.61%. The prior 5.70% FPR does not reproduce on Phish360.
+- Visual/OCR/CLIP and joined visual fusion are NOT_COMPUTABLE: the publisher zip
+  is AES-encrypted, the extracted tree has no screenshot files, and no password
+  was available. Qualified visual population is 0.
+- HTML-length-only AUC 0.795 and password-form AUC 0.749 are shortcut floors;
+  the dataset’s separability may inflate internal URL/HTML results.
+- The publisher test partition was not inspected, featurized, predicted or used;
+  the combined official Parquet was filtered by opaque trainval prefix.
+- Empirical PEEP-04 acceptance remains blocked pending an authorised visual copy,
+  independent acceptance data, and the sealed evaluator. PEEP-04R-D/PEEP-05 are
+  not started.
+
+## PEEP-04-FINAL - acceptance remains blocked
 
 - Calibration-selected policy reduces development FPR to5.70%, still above5%.
 - Real-image diagnostic OCR/combined75% is below80%; five assistant-reviewed

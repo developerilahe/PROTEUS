@@ -1,10 +1,13 @@
 """Experimental bounded URL/HTML features; no scripts or remote assets execute."""
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections import Counter
+from functools import lru_cache
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 VERSION = "peep04-static-v2"
@@ -71,6 +74,88 @@ class StaticPage(HTMLParser):
     def handle_data(self, data):
         if not self.hidden_depth:
             self._text(data)
+
+
+_PROFILES_PATH = Path(__file__).resolve().parents[2] / "docs/peep/manifests/peep02_cgo3_brand_profiles.json"
+
+
+@lru_cache(maxsize=1)
+def _brand_profiles() -> tuple[dict, ...]:
+    try:
+        data = json.loads(_PROFILES_PATH.read_text(encoding="utf-8"))
+        return tuple(data.get("profiles") or ())
+    except (OSError, ValueError):
+        return ()
+
+
+def _host(value: str) -> str:
+    return (urlsplit(value).hostname or "").lower().rstrip(".")
+
+
+def _host_matches(host: str, domain: str) -> bool:
+    domain = domain.lower().rstrip(".")
+    return bool(host and domain and (host == domain or host.endswith("." + domain)))
+
+
+def _mentioned_brands(text: str) -> set[str]:
+    lowered = text.lower()
+    mentioned: set[str] = set()
+    for profile in _brand_profiles():
+        names = [profile.get("official_name") or ""]
+        names.extend(profile.get("alternate_representations") or [])
+        for name in names:
+            normalized = str(name).strip().lower()
+            if len(normalized) < 3 or normalized in {"meta", "office"}:
+                continue
+            if re.search(r"(?<!\w)" + re.escape(normalized) + r"(?!\w)", lowered):
+                mentioned.add(str(profile.get("id") or normalized))
+                break
+    return mentioned
+
+
+def context_features(url: str, text: str) -> dict[str, float]:
+    """Label-independent official-brand/domain consistency features."""
+    host = _host(url)
+    mentioned = _mentioned_brands(text)
+    official_match = 0.0
+    consistent = 0.0
+    conflict = 0.0
+    for profile in _brand_profiles():
+        domains = [profile.get("official_primary_domain") or ""]
+        domains.extend(profile.get("official_regional_domains") or [])
+        domains = [str(item).lower() for item in domains if item]
+        matched = any(_host_matches(host, domain) for domain in domains)
+        if matched:
+            official_match = 1.0
+        if str(profile.get("id")) in mentioned:
+            if matched:
+                consistent = 1.0
+            else:
+                conflict = 1.0
+    return {
+        "official_domain_match": official_match,
+        "brand_mentioned": float(bool(mentioned)),
+        "brand_mentioned_count": float(len(mentioned)),
+        "brand_domain_consistent": consistent,
+        "brand_domain_conflict": conflict,
+    }
+
+
+def numeric_features(evidence: dict) -> dict[str, float]:
+    """Stable named numeric features shared by training and inference."""
+    features = {f"url_{key}": float(value) for key, value in evidence["url_features"].items()}
+    features.update({
+        f"html_{key}": float(value)
+        for key, value in (evidence.get("html_features") or {}).items()
+    })
+    features.update(context_features(evidence["url"], str(evidence.get("text") or "")))
+    features.update({
+        "html_available": float(evidence.get("html_status") == "AVAILABLE" and bool(evidence.get("text"))),
+        "html_oversize": float(evidence.get("html_status") == "OVERSIZE"),
+        "html_blocked": float(evidence.get("html_status") == "BLOCKED"),
+        "html_missing": float(evidence.get("html_status") == "MISSING"),
+    })
+    return features
 
 
 def extract(url: str, html: str | None) -> dict:

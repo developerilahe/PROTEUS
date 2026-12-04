@@ -1,5 +1,20 @@
 # PEEP Dataset Registry
 
+## PEEP-04R-B/C Phish360 acquisition repair
+
+The owner extracted `Phish360` to `C:\Users\hm\Downloads\phish360\Phish360`, but
+the trainval sample subdirectories were empty and the 5.3 GB publisher zip is
+AES-encrypted; no password was available. The official public Parquet files
+`Phish360_phish.parquet` (137,932,113 bytes) and `Phish360_legit.parquet`
+(500,062,998 bytes) were downloaded from the authors' linked folder (608 MB,
+within the 1 GB allowance). Trainval was isolated using only opaque folder
+prefixes from the zip central directory; the publisher test partition was not
+read, extracted, predicted or featurized. Trainval: 7,977 records (3,060 phish /
+4,917 legit), 7,966 usable HTML, 0 screenshots, 46 target brands. Raw data,
+filtered Parquet, cache and model weights remain outside Git. Academic research
+use only; no commercial deployment or raw-data redistribution is claimed.
+Checksums and the full inventory are in `manifests/phish360_dataset_inventory.json`.
+
 ## PEEP-04-FINAL reuse and reference acquisition
 
 Frozen internal-v2 PhreshPhish models and partitions are reused unchanged.
@@ -90,6 +105,7 @@ non-acquired-source blockers and previous acquisition deviations are retained.
 | DS-003 | WhoisDS NRD (2026-11-28) | snapshot | 70,000 domains | Commercial reuse (domain-only) | F81C61C6F000D523858C74C2A736FFA1643D5B340E839389C9F314AA65ADAC14 | 7 days | Local (outside Git) | NO |
 | DS-004 | DNSniffer responses | 26 responses | 577 domains / 1,148 FQDNs | Internal research only | (per-file) | source-dependent | Local (outside Git) | NO |
 | DS-005 | PhreshPhish train-000 | v1.0.1 | ~168k rows (not acquired) | CC BY 4.0 | — | — | — | NOT ACQUIRED (budget) |
+| DS-006 | Phish360 trainval (official Parquet repair) | official 2024-02-09 Parquet | 7,977 (3,060 phish / 4,917 legit) | Academic research; no redistribution | 023ffee0a2a5314074a9d61b9455a3f1bd96cee3964f75bf7b14f61a31b3cd4b | local research | Local (outside Git) | NO |
 
 ## Permissions matrix
 
@@ -99,6 +115,7 @@ non-acquired-source blockers and previous acquisition deviations are retained.
 | CT logs | YES (RFC 6962) | YES (local) | YES | YES (aggregate) | UNVERIFIED | NO (no redistribution) | NO |
 | WhoisDS | YES (free) | YES (7 days) | YES | YES (aggregate) | PARTIAL (domain-only) | NO | NO |
 | DNSniffer | YES (existing) | YES | YES | YES (aggregate) | UNVERIFIED | NO | NO |
+| Phish360 | YES (academic research) | YES (local) | YES | YES (aggregate) | NO | NO | NO |
 
 ## Retention
 

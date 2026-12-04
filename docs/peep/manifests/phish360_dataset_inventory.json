@@ -1,0 +1,173 @@
+{
+  "checkpoint": "PEEP-04R-B/C",
+  "dataset": "Phish360",
+  "source": {
+    "publisher": "Almakhamreh & Bozkir, Applied Sciences 16(2):751, 2026",
+    "publisher_site": "https://web.cs.hacettepe.edu.tr/~selman/phish360-dataset/",
+    "official_parquet_folder": "https://drive.google.com/drive/folders/1ulQYtb63pZlhgcKMuTeiDze1onsY1yKT",
+    "archive": "C:/Users/hm/Downloads/phish360.zip",
+    "archive_encrypted": true,
+    "archive_password": "Not available in the environment; the official public Parquet repair was used.",
+    "publisher_checksums": "None provided; local SHA-256 values are recorded under checksums.",
+    "archive_bytes": 5315934869,
+    "extracted_tree": "C:/Users/hm/Downloads/phish360/Phish360",
+    "extracted_tree_state": "7,977 trainval and test sample directories exist but trainval subdirectories are empty; no label/URL/HTML/screenshot files were present.",
+    "official_parquet_repair": {
+      "reason": "The extracted tree was empty and the archive is AES-encrypted.",
+      "files": [
+        "Phish360_phish.parquet",
+        "Phish360_legit.parquet"
+      ],
+      "downloaded_bytes": 637995111,
+      "within_download_budget": true,
+      "isolation": "Trainval rows were isolated using only opaque folder prefixes from the zip central directory. The official combined Parquet was filtered before feature extraction; no test content was inspected, featurized, predicted, retained or used."
+    }
+  },
+  "format": {
+    "official_parquet_columns": [
+      "dataset_name",
+      "folder_name",
+      "Class",
+      "brand",
+      "URL",
+      "TLD",
+      "Domain",
+      "FLD",
+      "Subdomain",
+      "SSL",
+      "image_path",
+      "translated_tf_text",
+      "trafilatura_text",
+      "trafilatura_text_language",
+      "translated_bs_text",
+      "BeautifulSoup_text",
+      "BeautifulSoup_text_language",
+      "html2text_text",
+      "lxml_text",
+      "html_extract_text",
+      "full_html",
+      "html_text_language"
+    ],
+    "screenshots_per_publisher": "1280x960 for 100% of samples",
+    "trainval_structure": "Phish360/trainval/<ID>_<class>/{Label,URL,RAW-HTML,SCREEN-SHOT}"
+  },
+  "counts": {
+    "eligible_trainval_records": 7977,
+    "phishing_samples": 3060,
+    "legitimate_samples": 4917,
+    "url_records": 7977,
+    "archived_html_documents": 7977,
+    "usable_html_documents": 7966,
+    "screenshots": 0,
+    "fully_joined_samples": 0,
+    "brand_labelled_samples": 3060,
+    "represented_brands": 46,
+    "unique_urls": 7908,
+    "duplicate_url_records": 69,
+    "unique_registrable_domains": 6778,
+    "legitimate_password_pages": 474,
+    "legitimate_login_pages": 474,
+    "duplicate_exclusions": {
+      "exact_url_duplicate_records": 69,
+      "exact_html_duplicate_records": 129,
+      "near_duplicate_connected_groups": 665
+    }
+  },
+  "brand_annotations": {
+    "phishing": "Target brand present in the publisher folder/name and brand column.",
+    "legitimate": "All 4,917 legitimate samples are labelled 'unknown'; no independent legitimate brand annotation is available.",
+    "provenance": "Publisher-provided target labels, not re-annotated by this checkpoint.",
+    "represented_brands": 46,
+    "brand_counts": {
+      "unknown": 4917,
+      "facebook": 219,
+      "paypal": 211,
+      "chase": 182,
+      "office": 179,
+      "boa": 130,
+      "orange": 129,
+      "wellsfargo": 125,
+      "dhl": 115,
+      "apple": 108,
+      "alibaba": 107,
+      "itau": 102,
+      "yahoo": 101,
+      "outlook": 93,
+      "att": 90,
+      "google": 89,
+      "adobe": 82,
+      "dropbox": 82,
+      "microsoft": 82,
+      "amazon": 77,
+      "santander": 57,
+      "netflix": 53,
+      "amex": 46,
+      "bradesco": 40,
+      "sparkasse": 39,
+      "sfr": 39,
+      "nab": 38,
+      "usaa": 37,
+      "xfinity": 35,
+      "cibc": 34,
+      "linkedin": 34,
+      "bmo": 33,
+      "aol": 26,
+      "natwest": 26,
+      "irs": 24,
+      "ebay": 23,
+      "match": 22,
+      "tmobile": 22,
+      "caixa": 21,
+      "mic": 19,
+      "cox": 19,
+      "bt": 16,
+      "impots": 15,
+      "hsbc": 14,
+      "navy": 13,
+      "capitalone": 10,
+      "alllegro": 2
+    }
+  },
+  "artifacts": {
+    "html_states": {
+      "AVAILABLE": 7966,
+      "BLOCKED": 6,
+      "OVERSIZE": 5
+    },
+    "missing_or_corrupted": {
+      "screenshots": "All 7,977 trainval screenshot files are unavailable because the encrypted archive could not be opened.",
+      "image_paths_present": 7977,
+      "image_files_available": 0,
+      "html": "6 BLOCKED and 5 OVERSIZE documents were excluded from usable HTML features; all 7,977 archived HTML strings were present."
+    },
+    "local_sizes": {
+      "publisher_archive_bytes": 5315934869,
+      "official_parquet_bytes": 637995111,
+      "filtered_trainval_parquet_bytes": 258854180,
+      "feature_cache_bytes": 15129885
+    },
+    "collection_timestamps": "Dataset-level 2020-2023; per-sample collection timestamps are not present in the official Parquet.",
+    "dataset_version": "Official Phish360 Parquet files (folder modified 2024-02-09); 10,748 total, 7,977 trainval, 2,771 publisher test."
+  },
+  "usage_restrictions": "Academic research use only. No commercial deployment, redistribution of raw data, or claim of production performance is made. Raw Phish360 HTML, URLs, screenshots and derived caches remain outside Git.",
+  "checksums": {
+    "publisher_archive_sha256": "64f573e6e52a9deb486f9d07d87c56e245065545fa161e8db6f080732d5ddd5f",
+    "phish_parquet_sha256": "a51994803125dd560ec27b0541f969c22ee2477dfa3f8f12262e3d68cdbca788",
+    "legit_parquet_sha256": "03be48554be83838c0117a2cc1a168a55726a4194bf13eafae9315b302fcf442",
+    "trainval_parquet_sha256": "023ffee0a2a5314074a9d61b9455a3f1bd96cee3964f75bf7b14f61a31b3cd4b",
+    "feature_cache_sha256": "c1d28d1e19572388b76e4a3feb969d528f97a604be20f5b54fb8b13bbd05b237",
+    "bundle_sha256": "b33b6a62402c158e7ec234cee871707b75a52f0bd806bf0109037df63396a4fb",
+    "D1_sha256": "fce641b19fa77fdc3f02730c5b07d501490d799a43b6e90f26be2795e619bebb",
+    "D2_sha256": "a2c57860b019f10010f5b66b2c8ea9cfaf0c340b21deb15fac45eca8d183d4e2",
+    "D3_sha256": "8219d9855db0630d51717bd884a1673f1773e81e4576bba5e414b791bf23e30d",
+    "previous_development_manifest_sha256": "afca9c6e2fa7b26f7eff56657a01805324d9d4154d6d5e4ffe46da658d346968"
+  },
+  "limitations": [
+    "Screenshots are unavailable: the publisher zip is encrypted and the extracted tree is empty.",
+    "Brand labels exist only on phishing samples; legitimate samples are labelled 'unknown'.",
+    "The publisher test partition was never read, extracted, predicted or used for features.",
+    "The publisher test partition was not inspected, featurized, predicted, retained or used for reference selection. Because the official combined Parquet is not split-partitioned, it was filtered by opaque trainval prefix before any feature or label use.",
+    "The archive password was not present in the environment; the official Parquet repair was used instead."
+  ],
+  "generated_at": "2026-12-04T05:04:14.144496+00:00"
+}

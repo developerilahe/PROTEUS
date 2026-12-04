@@ -1,0 +1,154 @@
+{
+  "checkpoint": "PEEP-04R-B/C",
+  "status": "PARTIAL",
+  "url_only": {
+    "n": 798,
+    "positive": 306,
+    "negative": 492,
+    "tp": 266,
+    "fp": 18,
+    "tn": 474,
+    "fn": 40,
+    "positive_abstentions": 26,
+    "negative_abstentions": 55,
+    "precision": 0.9366197183098591,
+    "recall_full": 0.869281045751634,
+    "recall_decided": 0.95,
+    "f1": 0.9016949152542374,
+    "fpr": 0.036585365853658534,
+    "specificity": 0.9634146341463414,
+    "balanced_accuracy": 0.9163478399489877,
+    "coverage": 0.8984962406015038,
+    "roc_auc": 0.976493171794463,
+    "pr_auc": 0.9674430672904862
+  },
+  "html_only": {
+    "n": 798,
+    "positive": 306,
+    "negative": 492,
+    "tp": 296,
+    "fp": 20,
+    "tn": 472,
+    "fn": 10,
+    "positive_abstentions": 0,
+    "negative_abstentions": 0,
+    "precision": 0.9367088607594937,
+    "recall_full": 0.9673202614379085,
+    "recall_decided": 0.9673202614379085,
+    "f1": 0.9517684887459807,
+    "fpr": 0.04065040650406504,
+    "specificity": 0.959349593495935,
+    "balanced_accuracy": 0.9633349274669217,
+    "coverage": 1.0,
+    "roc_auc": 0.9925042510229024,
+    "pr_auc": 0.9877396413663113
+  },
+  "url_html": {
+    "n": 798,
+    "positive": 306,
+    "negative": 492,
+    "tp": 305,
+    "fp": 17,
+    "tn": 475,
+    "fn": 1,
+    "positive_abstentions": 0,
+    "negative_abstentions": 0,
+    "precision": 0.9472049689440993,
+    "recall_full": 0.9967320261437909,
+    "recall_decided": 0.9967320261437909,
+    "f1": 0.9713375796178344,
+    "fpr": 0.034552845528455285,
+    "specificity": 0.9654471544715447,
+    "balanced_accuracy": 0.9810895903076677,
+    "coverage": 1.0,
+    "roc_auc": 0.9969711461820501,
+    "pr_auc": 0.9948607219812291
+  },
+  "selected_fusion": {
+    "n": 798,
+    "positive": 306,
+    "negative": 492,
+    "tp": 305,
+    "fp": 17,
+    "tn": 475,
+    "fn": 1,
+    "positive_abstentions": 0,
+    "negative_abstentions": 0,
+    "precision": 0.9472049689440993,
+    "recall_full": 0.9967320261437909,
+    "recall_decided": 0.9967320261437909,
+    "f1": 0.9713375796178344,
+    "fpr": 0.034552845528455285,
+    "specificity": 0.9654471544715447,
+    "balanced_accuracy": 0.9810895903076677,
+    "coverage": 1.0,
+    "roc_auc": 0.9969711461820501,
+    "pr_auc": 0.9948607219812291
+  },
+  "visual": {
+    "status": "NOT_COMPUTABLE",
+    "screenshots_available": 0,
+    "reason": "The publisher zip is AES-encrypted and the extracted tree contains no screenshot files. No image was read, decoded, embedded, OCR'd or used as a reference.",
+    "methods": {
+      "pHash": {
+        "status": "NOT_COMPUTABLE",
+        "eligible_images": 0
+      },
+      "OCR": {
+        "status": "NOT_COMPUTABLE",
+        "eligible_images": 0
+      },
+      "CLIP": {
+        "status": "NOT_COMPUTABLE",
+        "eligible_images": 0
+      },
+      "Combined": {
+        "status": "NOT_COMPUTABLE",
+        "eligible_images": 0
+      }
+    }
+  },
+  "visual_incremental_value": "NOT_COMPUTABLE",
+  "contextual_incremental_value": {
+    "url_html_f1": 0.9713375796178344,
+    "selected_f1": 0.9713375796178344,
+    "delta_f1": 0.0
+  },
+  "missing_modality": {
+    "html_missing_fallback": "D1 URL-only calibrated threshold",
+    "visual_missing": "NOT_COMPUTABLE"
+  },
+  "missing_modality_metrics": {
+    "html_missing_url_fallback": {
+      "n": 798,
+      "positive": 306,
+      "negative": 492,
+      "tp": 266,
+      "fp": 18,
+      "tn": 474,
+      "fn": 40,
+      "positive_abstentions": 26,
+      "negative_abstentions": 55,
+      "precision": 0.9366197183098591,
+      "recall_full": 0.869281045751634,
+      "recall_decided": 0.95,
+      "f1": 0.9016949152542374,
+      "fpr": 0.036585365853658534,
+      "specificity": 0.9634146341463414,
+      "balanced_accuracy": 0.9163478399489877,
+      "coverage": 0.8984962406015038,
+      "roc_auc": 0.976493171794463,
+      "pr_auc": 0.9674430672904862
+    },
+    "screenshot_missing": "NOT_COMPUTABLE",
+    "ocr_or_clip_unavailable": "NOT_COMPUTABLE"
+  },
+  "visual_configurations": {
+    "M3_visual_only": "NOT_COMPUTABLE",
+    "M5_url_visual": "NOT_COMPUTABLE",
+    "M6_html_visual": "NOT_COMPUTABLE",
+    "M7_url_html_visual": "NOT_COMPUTABLE",
+    "M8_full_modality_aware": "NOT_COMPUTABLE",
+    "reason": "Screenshots are unavailable."
+  }
+}

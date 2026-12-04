@@ -1,0 +1,26 @@
+{
+  "checkpoint": "PEEP-04R-B/C",
+  "dataset": "Phish360 trainval",
+  "status": "NOT_COMPUTABLE",
+  "screenshots_available": 0,
+  "reason": "The publisher zip is AES-encrypted and the extracted tree contains no screenshot files. No image was read, decoded, embedded, OCR'd or used as a reference.",
+  "methods": {
+    "pHash": {
+      "status": "NOT_COMPUTABLE",
+      "eligible_images": 0
+    },
+    "OCR": {
+      "status": "NOT_COMPUTABLE",
+      "eligible_images": 0
+    },
+    "CLIP": {
+      "status": "NOT_COMPUTABLE",
+      "eligible_images": 0
+    },
+    "Combined": {
+      "status": "NOT_COMPUTABLE",
+      "eligible_images": 0
+    }
+  },
+  "next_step": "Supply the publisher archive password or an authorised trainval screenshot copy; the executable pHash/OCR/CLIP path is in experiments/peep04r_bc/visual.py."
+}

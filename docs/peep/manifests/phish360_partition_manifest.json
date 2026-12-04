@@ -1,0 +1,53 @@
+{
+  "checkpoint": "PEEP-04R-B/C",
+  "dataset": "Phish360 trainval",
+  "seed": 42,
+  "method": "connected domain + exact URL + exact HTML + exact text + 64-bit simhash distance<=3",
+  "group_aware": true,
+  "ratios": {
+    "training": 0.6,
+    "validation": 0.2,
+    "calibration": 0.1,
+    "holdout": 0.1
+  },
+  "partitions": {
+    "training": {
+      "n": 4787,
+      "positive": 1836,
+      "negative": 2951,
+      "groups": 3892
+    },
+    "validation": {
+      "n": 1594,
+      "positive": 612,
+      "negative": 982,
+      "groups": 1305
+    },
+    "calibration": {
+      "n": 798,
+      "positive": 306,
+      "negative": 492,
+      "groups": 656
+    },
+    "holdout": {
+      "n": 798,
+      "positive": 306,
+      "negative": 492,
+      "groups": 655
+    }
+  },
+  "membership_sha256": {
+    "training": "dd60ac9cd2c8cd3ac2c41bce49b3978d7686fbf3068c05c233c7bb3ee95d9f62",
+    "validation": "0a88827da7b643bea58717467523e5a3e6c0236eb5332b07000621d55cbe6c4a",
+    "calibration": "d7a4512af956d4e3a4ba21bc9c7f563634a486acadaf0e704120ac84a081aba2",
+    "holdout": "0c8ae2dc2fd40bee5ddfe066874f267db20b72874e22de0a92840a7b93f6ed3e"
+  },
+  "cross_partition_group_overlap": 0,
+  "cross_partition_domain_overlap": 0,
+  "membership_file": "external: phish360_work/dev/membership.json (not committed; contains opaque hashes only)",
+  "freeze_status": "FROZEN_BEFORE_MODEL_DEVELOPMENT",
+  "limitations": [
+    "Internal holdout is a single-use internal evaluation, not the sealed publisher test partition.",
+    "Partition ratios are exact 60/20/10/10 at the row level; class balance is preserved by stratified group folds."
+  ]
+}
