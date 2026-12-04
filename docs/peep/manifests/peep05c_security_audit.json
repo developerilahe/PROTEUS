@@ -1,0 +1,83 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "security_audit",
+    "audited_commit": "67032e08",
+    "summary": "Security controls are correctly designed in code but largely untestable via API because report persistence tables and creation endpoint do not exist. Cross-tenant isolation design is sound; prompt injection resistance is fixture-tested only."
+  },
+  "endpoints": {
+    "/api/ai/report-summary": {
+      "method": "POST",
+      "implemented": true,
+      "authentication": "get_header_tenant_context",
+      "rate_limiting": "AI_OPERATIONS_LIMITER + UsageLedger.admit()",
+      "organization_authorization": "OrgAiResolver fail-closed",
+      "uses_report_logic": false,
+      "uses_investigation_logic": true,
+      "functional": true
+    },
+    "/api/reports": {
+      "method": "GET",
+      "implemented": true,
+      "tenant_scoped": true,
+      "functional": false,
+      "reason": "ai_reports table does not exist (no migration)"
+    },
+    "/api/reports": {
+      "method": "POST",
+      "implemented": false,
+      "functional": false,
+      "reason": "Endpoint not implemented"
+    },
+    "/api/reports/{report_id}": {
+      "method": "GET",
+      "implemented": true,
+      "tenant_scoped": true,
+      "cross_tenant_returns_404": true,
+      "functional": false,
+      "reason": "ai_reports table does not exist (no migration)"
+    },
+    "/api/reports/{report_id}": {
+      "method": "PATCH",
+      "implemented": true,
+      "tenant_scoped": true,
+      "draft_only": true,
+      "functional": false,
+      "reason": "ai_reports table does not exist (no migration)"
+    },
+    "/api/reports/{report_id}/pdf": {
+      "method": "GET",
+      "implemented": true,
+      "tenant_scoped": true,
+      "functional": false,
+      "reason": "ai_reports table does not exist (no migration)"
+    }
+  },
+  "security_controls": {
+    "authentication_enforced": true,
+    "organization_membership_checked": true,
+    "tenant_scoped_queries": true,
+    "cross_tenant_report_retrieval_prevention": "404 on org mismatch (avoids info leakage)",
+    "direct_object_reference_protection": "UUID-based IDs",
+    "report_version_access_control": "PATCH rejects non-draft status (409)",
+    "pdf_export_authorization": "Same org check as GET",
+    "nonexistent_resource_handling": "404 Report not found",
+    "sensitive_info_leakage_prevention": "404 instead of 403 for cross-tenant",
+    "prompt_injection_detection": "_INJECTION_RE pattern matching",
+    "injection_tested_with_malicious_provider": false,
+    "injection_tested_with_fixture_only": true
+  },
+  "untestable_properties": [
+    "Cross-tenant citation rejection via API (no report creation endpoint)",
+    "Report version immutability via API (no ai_report_versions table)",
+    "Two-tenant adversarial testing (no client fixture, no database tables)",
+    "PDF export through actual API (no reports to export)",
+    "Report edit/save workflow through actual API (no reports to edit)"
+  ],
+  "residual_risks": [
+    "Injection content in evidence could appear in AI output; validation only removes known keywords",
+    "No re-scan for injection in downstream formatting (to_report_view, PDF export)",
+    "Citation existence is not verified as factual entailment",
+    "No production code path exercises report-specific validation (validate_report_narrative, repair_report_narrative)"
+  ]
+}

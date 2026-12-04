@@ -1,0 +1,47 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "report_usefulness",
+    "audited_commit": "67032e08",
+    "source_traces": [
+      "docs/peep/manifests/peep05b_resume_development_results.json",
+      "docs/peep/manifests/peep05b_resume_heldout_results.json"
+    ],
+    "summary": "No substantively useful, fully citation-complete reports were delivered. All 48 evaluation cases have missing citations for every evidence item. A safe empty or partially-filled response is not a useful investigation report."
+  },
+  "usefulness_metrics": {
+    "development": {
+      "total_cases": 30,
+      "cases_with_at_least_one_citation": 0,
+      "cases_with_all_evidence_cited": 0,
+      "cases_missing_all_citations": 30,
+      "fully_useful_reports": 0,
+      "useful_report_delivery_rate": 0.0
+    },
+    "heldout": {
+      "total_cases": 18,
+      "cases_with_at_least_one_citation": 0,
+      "cases_with_all_evidence_cited": 0,
+      "cases_missing_all_citations": 18,
+      "fully_useful_reports": 0,
+      "useful_report_delivery_rate": 0.0
+    },
+    "combined": {
+      "total_cases": 48,
+      "cases_with_at_least_one_citation": 0,
+      "cases_with_all_evidence_cited": 0,
+      "cases_missing_all_citations": 48,
+      "fully_useful_reports": 0,
+      "useful_report_delivery_rate": 0.0
+    }
+  },
+  "calculated_rates": {
+    "raw_model_validity_rate": "Cannot be computed - no content-based raw failures exist (fixture always returns well-formed JSON)",
+    "post_validation_safety_rate": "Cannot be computed - no per-case validation results in PEEP-05C manifests",
+    "repair_success_rate": "Cannot be computed - no per-case repair data",
+    "full_withholding_rate": "Cannot be computed - no per-case disposition data",
+    "useful_report_delivery_rate": "0/48 = 0.0%",
+    "citation_correctness_rate": "0/48 = 0.0% - every case missing all evidence citations"
+  },
+  "finding": "The system achieves reported validity through suppression (pre-validated fixture replies) rather than through genuine model output validation and repair. A withheld or empty report is not a successful investigation report."
+}

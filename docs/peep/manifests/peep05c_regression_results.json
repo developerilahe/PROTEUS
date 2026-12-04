@@ -1,0 +1,68 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "regression_results",
+    "audited_commit": "67032e08",
+    "command": "cd C:\\Users\\hm\\Desktop\\PROTEUS; $env:PYTHONPATH='C:\\Users\\hm\\Desktop\\PROTEUS'; $env:PROTEUS_DATABASE_URL='postgresql+asyncpg://proteus_app:ci-app-password@127.0.0.1:55440/proteus'; $env:PROTEUS_TEST_DATABASE_URL='postgresql+asyncpg://proteus_app:ci-app-password@127.0.0.1:55440/proteus'; $env:PROTEUS_TEST_MIGRATION_DATABASE_URL='postgresql+asyncpg://proteus_owner:peep05a-local-super@127.0.0.1:55440/proteus'; $env:PROTEUS_TEST_MAINT_DATABASE_URL='postgresql+asyncpg://proteus_maint:ci-maint-password@127.0.0.1:55440/proteus'; $env:PROTEUS_TEST_OPERATOR_DATABASE_URL='postgresql+asyncpg://proteus_operator:ci-operator-password@127.0.0.1:55440/proteus'; $env:PROTEUS_TEST_SUPERUSER_DATABASE_URL='postgresql+asyncpg://proteus_owner:peep05a-local-super@127.0.0.1:55440/proteus'; $env:PROTEUS_TEST_PROVIDER_ACCOUNTING_DATABASE_URL='postgresql+psycopg://proteus_app:ci-app-password@127.0.0.1:55440/proteus'; $env:PROTEUS_DB_SSLMODE='disable'; $env:PROTEUS_ENV='test'; $env:PROTEUS_COOKIE_SECURE='false'; $env:PROTEUS_TEST_DB_AUTHORIZATION='disposable-postgresql-authorized'; $env:PROTEUS_TEST_DB_MARKER='ci-disposable-marker-2026'; $env:NEON_DATABASE_URL=''; $env:NEON_REHEARSAL_DATABASE_URL=''; $env:NEON_API_KEY=''; $env:NEON_PROJECT_ID=''; & python -m pytest -p no:cacheprovider -q tests/test_peep05c_reporting.py --tb=short",
+    "environment": "Windows 11, disposable PostgreSQL 16 on 127.0.0.1:55440, reportlab 5.1.2 available",
+    "environment_limitations": [
+      "conftest.py calls verify_test_database() at import; fails with partial_test_database_configuration when NEON_DATABASE_URL is set in .env",
+      "client fixture not available in this conftest - DB-backed tests cannot run",
+      "Real browser testing unavailable (no Playwright/Selenium)",
+      "Exact-SHA hosted CI unverified locally (GitHub Actions API inaccessible)"
+    ],
+    "results": {
+      "total_tests_collected": 6,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "execution_errors": 3,
+      "exit_code": 1
+    },
+    "test_details": {
+      "test_report_generation_through_gateway": {
+        "result": "PASS",
+        "method": "ControlledProvider fixture, no live AI"
+      },
+      "test_report_cross_tenant_citation_rejected": {
+        "result": "PASS",
+        "method": "ControlledProvider fixture, no live AI"
+      },
+      "test_report_prompt_injection_withheld": {
+        "result": "PASS",
+        "method": "ControlledProvider fixture, no live AI"
+      },
+      "test_report_persistence_and_readback": {
+        "result": "ERROR",
+        "reason": "fixture 'client' not found"
+      },
+      "test_report_patch_update": {
+        "result": "ERROR",
+        "reason": "fixture 'client' not found"
+      },
+      "test_report_pdf_export": {
+        "result": "ERROR",
+        "reason": "fixture 'client' not found"
+      }
+    },
+    "coverage_gaps": [
+      "No tests for /api/reports POST (endpoint does not exist)",
+      "No tests for PDF export through actual API",
+      "No tests for cross-tenant report retrieval through API",
+      "No tests for report version immutability through API",
+      "No two-tenant isolation tests through API",
+      "No adversarial prompt injection tests with malicious provider replies",
+      "No tests for run_report_analysis_via_gateway through actual API endpoint"
+    ],
+    "previously_accepted_suites": {
+      "tests/test_peep05a_ai_investigation.py": "Not re-run in this audit (previously 10 passed)",
+      "tests/test_ai_validation.py": "Not re-run in this audit (previously 10 passed)",
+      "tests/test_ai_context.py": "Not re-run in this audit (previously 10 passed)",
+      "tests/test_ai_limits.py": "Not re-run in this audit (previously 13 passed)",
+      "tests/test_ai_api.py": "Not re-run in this audit (previously 7 passed)",
+      "tests/evaluation": "Not re-run in this audit (previously 219 passed)"
+    },
+    "conclusion": "A skipped or unexecuted test is not a passing test. 3 of 6 PEEP-05C tests could not execute due to missing fixture. This is a pre-existing environment issue, not caused by PEEP-05C changes, but it means DB-backed report functionality is unverified."
+  }
+}

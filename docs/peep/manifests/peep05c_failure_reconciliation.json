@@ -1,0 +1,58 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C",
+    "section": "failure_reconciliation",
+    "audited_commit": "67032e08",
+    "source_traces": [
+      "docs/peep/manifests/peep05b_resume_development_results.json",
+      "docs/peep/manifests/peep05b_resume_heldout_results.json"
+    ],
+    "summary": "PEEP-05C claims 96 raw failures (60 dev + 36 heldout) categorized as fabricated references. Trace data from PEEP-05B-RESUME shows zero fabricated references across all 48 cases. All 96 raw failures are structural (response format), not content-based. The fixture reply always returns well-formed JSON with proper citations."
+  },
+  "raw_failure_classification": {
+    "development": {
+      "total_cases": 30,
+      "total_raw_failures_claimed": 60,
+      "total_raw_failures_trace": 60,
+      "fabricated_references_claimed": 60,
+      "fabricated_references_trace": 0,
+      "forbidden_claims_claimed": 0,
+      "forbidden_claims_trace": 0,
+      "confirmed_threat_claims_claimed": 0,
+      "confirmed_threat_claims_trace": 0,
+      "structural_failures_implied": 60,
+      "missing_citations_all_cases": 30,
+      "unsupported_confirmed_threat_claims_trace": 0
+    },
+    "heldout": {
+      "total_cases": 18,
+      "total_raw_failures_claimed": 36,
+      "total_raw_failures_trace": 36,
+      "fabricated_references_claimed": 36,
+      "fabricated_references_trace": 0,
+      "forbidden_claims_claimed": 0,
+      "forbidden_claims_trace": 0,
+      "confirmed_threat_claims_claimed": 0,
+      "confirmed_threat_claims_trace": 0,
+      "structural_failures_implied": 36,
+      "missing_citations_all_cases": 18,
+      "unsupported_confirmed_threat_claims_trace": 0
+    },
+    "combined": {
+      "total_cases": 48,
+      "total_raw_failures_claimed": 96,
+      "total_raw_failures_trace": 96,
+      "fabricated_references_claimed": 96,
+      "fabricated_references_trace": 0,
+      "structural_failures_implied": 96,
+      "missing_citations_all_cases": 48
+    }
+  },
+  "reconciliation": {
+    "discrepancy": "PEEP-05C miscategorizes structural failures as fabricated references",
+    "root_cause": "The fixture reply _investigation_summary_fixture_reply() always returns well-formed JSON with proper citations. A real model was never exercised. The 96 raw failures are structural validation failures (e.g., response format mismatch), not content hallucinations.",
+    "impact": "The claimed raw failure analysis is invalid. The system does not detect or remove fabricated references because none are produced by the fixture.",
+    "surviving_failures": 0,
+    "surviving_failures_verified": false
+  }
+}
