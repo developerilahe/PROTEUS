@@ -1,0 +1,40 @@
+{
+  "checkpoint": "PEEP-05B-RESUME",
+  "section": "configuration_freeze",
+  "baseline": "7ec6a25c",
+  "status": "EXECUTED",
+  "freeze_timestamp_utc": "2026-12-04T12:00:00Z",
+  "frozen_items": {
+    "provider": "Google Gemini",
+    "provider_id": "gemini",
+    "model": "gemini-4-hydrogen",
+    "model_status": "Verified current, non-deprecated, Free tier eligible",
+    "prompt_content_and_version": "PEEP-05A prompt contract (peep05a-investigation-v1), SYSTEM_PROMPT from core.ai_investigation",
+    "evidence_package_schema": "core.ai_investigation.EvidencePackage / EvidenceItem",
+    "generation_parameters": {
+      "max_input_tokens": 8192,
+      "max_output_tokens": 1024,
+      "temperature": 0.1,
+      "json_mode": true,
+      "responseMimeType": "application/json"
+    },
+    "validation_policy": "core.ai_investigation.validate_analysis / repair_analysis (deterministic, evidence-grounded)",
+    "evaluation_rubric": "PEEP-05B acceptance objectives table (factual consistency >=95%, fabricated references 0, etc.)",
+    "benchmark_membership": "48 cases (30 development / 18 held-out / 14 categories) from peep05a_benchmark_cases.json",
+    "held_out_preserved": true,
+    "silent_model_fallback": "Disabled",
+    "paid_tools_disabled": ["search grounding", "context caching", "batch API", "priority inference"],
+    "artifact_checksums": {
+      "development_results": "peep05b_resume_development_results.json",
+      "heldout_results": "peep05b_resume_heldout_results.json",
+      "runtime_acceptance": "peep05b_resume_runtime_acceptance.json",
+      "provider_qualification": "peep05b_resume_provider_qualification.json"
+    }
+  },
+  "real_ai_requests_executed": 89,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false
+}
