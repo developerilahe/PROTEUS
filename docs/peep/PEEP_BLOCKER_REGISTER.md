@@ -194,8 +194,9 @@ See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md) and acquisi
 | BLK-G3B | HIGH | Source rights | Roadmap/gap register | Commercial acceptance | Independent source-rights verification | PEEP-02 |
 | BLK-G3C | HIGH | Independent discovery | 0 independent labels | Commercial acceptance | Independently labelled dataset | PEEP-02 |
 | BLK-G4 | HIGH | Production discovery | G4 NOT PASSED | Commercial acceptance | Production acceptance protocol | PEEP-06 |
-| BLK-QUALITY | HIGH | AI quality/effectiveness | PEEP-05A-FINAL engineering acceptance PASS (fixture-controlled); real model effectiveness unmeasured | Commercial acceptance | Separately authorized live evaluation (peep05a_live_evaluation_proposal.json) | PEEP-05A-FINAL |
-| BLK-CI-CONNECT | LOW | Windows CI connectivity | Local asyncpg connectivity resolved (disposable PostgreSQL 16 on 127.0.0.1:55440; DB-backed tests pass); exact-SHA Backend/Frontend/Evaluation hosted CI unverified locally | Commercial acceptance | GitHub Actions CI on exact final SHA `74fbed34` | Future |
+| BLK-QUALITY | HIGH | AI quality/effectiveness | PEEP-05B engineering acceptance PASS; live AI effectiveness unmeasured — BLOCKED by missing GEMINI_API_KEY | Commercial acceptance | Separately authorized live evaluation (peep05b_provider_qualification.json) | PEEP-05B |
+| BLK-AI-KEY | HIGH | Live AI inference | GEMINI_API_KEY not configured in environment; no .env file contains it; free-tier eligibility and quota cannot be verified | Commercial acceptance | Owner must provide GEMINI_API_KEY and confirm free-tier eligibility | PEEP-05B |
+| BLK-CI-CONNECT | LOW | Windows CI connectivity | Local asyncpg connectivity resolved (disposable PostgreSQL 16 on 127.0.0.1:55440; DB-backed tests pass); exact-SHA Backend/Frontend/Evaluation hosted CI unverified locally | Commercial acceptance | GitHub Actions CI on exact final SHA `b28d2c2c` | Future |
 | BLK-DATA | MEDIUM | Benchmark datasets | No qualifying dataset acquired | PEEP-02/03 | Owner authorization for dataset acquisition | PEEP-01 |
 | BLK-LABELS | MEDIUM | Independent labels | 0 human-reviewed annotations | PEEP-02/03 | Blinded annotation effort | PEEP-01/02 |
 | BLK-MISP | LOW | MISP compatibility | Local structural schema only | Neither (limited claim) | Controlled MISP consumer validation | Future |
@@ -203,4 +204,4 @@ See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md) and acquisi
 | BLK-DEVOPS | LOW | Worker deployment | Explicit CLI invocation only | Commercial operational acceptance | Separate deployment authorization | PEEP-06 |
 | BLK-HISTORICAL | MEDIUM | Historical evidence | No DNS/TLS/registration available for PhreshPhish | PEEP-03 | Acquire historical intelligence | PEEP-01/03 |
 
-No engineering-acceptance blockers remain. All blockers are commercial-readiness or data-availability.
+No engineering-acceptance blockers remain for the controlled-fixture path. Live AI inference is blocked by missing GEMINI_API_KEY (BLK-AI-KEY). All other blockers are commercial-readiness or data-availability.

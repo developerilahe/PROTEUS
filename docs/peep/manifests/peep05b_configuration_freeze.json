@@ -1,0 +1,27 @@
+{
+  "checkpoint": "PEEP-05B",
+  "section": "configuration_freeze",
+  "baseline": "b28d2c2c",
+  "status": "NOT_EXECUTED_BLOCKED",
+  "blocker": "GEMINI_API_KEY is not configured. Live AI inference cannot be executed. Configuration freeze cannot be performed without a live model to freeze against.",
+  "freeze_items": {
+    "provider": "Google Gemini (gemini-4-hydrogen selected as primary, gemini-3.1-flash-lite as fallback)",
+    "model": "gemini-4-hydrogen",
+    "prompt_content_and_version": "PEEP-05A prompt contract (peep05a-investigation-v1)",
+    "evidence_package_schema": "core.ai_investigation.EvidencePackage / EvidenceItem",
+    "generation_parameters": "max_input_tokens=8192, max_output_tokens=1024, json_mode=True",
+    "validation_policy": "core.ai_investigation.validate_analysis / repair_analysis",
+    "evaluation_rubric": "PEEP-05B acceptance objectives table (factual consistency >=95%, fabricated references 0, etc.)",
+    "benchmark_membership": "48 cases (30 development / 18 held-out / 14 categories)",
+    "artifact_checksums": "To be computed after live evaluation execution",
+  },
+  "silent_model_fallback": "Disabled during evaluation to preserve reproducibility",
+  "paid_tools_disabled": "Search grounding, context caching, batch API, priority inference all disabled",
+  "real_ai_requests_executed": 0,
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "sealed_datasets_accessed": false,
+  "production_scoring_changed": false,
+  "deployment": false,
+  "resolution_required": "Owner must provide GEMINI_API_KEY and confirm free-tier eligibility before configuration freeze and live evaluation can proceed."
+}
