@@ -277,6 +277,35 @@ inherits trace exclusions without independently rechecking final identities.
 
 ## PEEP-05C-PDF-INTEGRITY-FIX decisions — 2026-12-05
 
+## PEEP-05D-FINAL decisions — 2026-12-05
+
+- Fixed /api/ai/chat endpoint: was missing request body parsing, gateway
+  construction, and referenced undefined variables (req, gateway,
+  conversation). Corrected to parse AiChatRequestDto, build AIGateway with
+  ProviderRegistry and ControlledProvider fallback, use raw_mode=True so
+  run_conversation_turn applies its own validate_analysis + repair_analysis
+  pipeline instead of the gateway's validate_response (different schema).
+- Fixed GatewayDeniedError import in core/ai_conversation.py (defined in
+  core.ai_investigation, not core.ai_provider).
+- Fixed migration 0021_ai_conversation.py: missing text import, server_default
+  for version column, downgrade ordering (disable RLS/drop policies before
+  drop tables).
+- Fixed persistence/ai_conversation_store.py: f-string bugs where table names
+  were literal in SQL; text parameter shadowing sqlalchemy.text import.
+- Migration upgrade/downgrade/re-upgrade verified against disposable
+  PostgreSQL 16 on 127.0.0.1:55440. Tables, RLS, policies confirmed.
+- All 24 acceptance tests PASS (9 persistence + 15 conversation scenarios)
+  against real PostgreSQL with ControlledProvider through AIGateway.
+- Frontend typecheck (tsc 5.5.4): 0 errors. Frontend build (vite): success.
+- Backend regression: 828 passed, 3 skipped, 1 pre-existing failure
+  (test_app_db_lifecycle.py, unrelated), 0 errors.
+- Real-browser acceptance not executed (requires running backend and frontend
+  servers). Exact-SHA hosted CI pending on GitHub Actions against 16de9edc.
+- Additional live AI requests: 0. Additional spend: $0. No shared Neon. No
+  deployment. No production scoring change. PEEP-05E not started.
+  PEEP-04, PEEP-05B, PEEP-05C not reopened.
+
+
 ## PEEP-05D decisions — 2026-12-05
 
 - Conversation context built server-side from tenant-authorized evidence; client-supplied question never treated as evidence.

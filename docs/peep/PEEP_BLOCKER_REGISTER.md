@@ -237,9 +237,12 @@ See [CGO3 report](reports/PEEP_02_CGO3_BRAND_INTELLIGENCE_REPORT.md) and acquisi
 
 No engineering-acceptance blockers remain for the controlled-fixture path. Live AI inference executed (89 requests, $0). BLK-QUALITY remains for uncertainty handling (58.3%) and citation completeness (0/48 complete). All other blockers are commercial-readiness or data-availability.
 
-## PEEP-05D - environment-blocked verification; engineering acceptance PASS
+## PEEP-05D - environment-blocked verification; engineering delivered with limitations
 
-- Backend regression tests blocked locally by pre-existing `.env` with `NEON_*` variables triggering `db_safety.py` `external_neon_configuration_present` guard; environment condition, not a code defect.
-- Real-browser acceptance not executed (no Playwright installed in this environment).
-- Exact-SHA hosted CI verification pending on GitHub Actions against `5e2f318b6db50749f5c0b72767d0d59db462bf42`.
-- No live AI inference requests (0); $0 expenditure; no shared Neon; no deployment; no production scoring change; PEEP-05E not started.
+- Real-browser acceptance not executed (requires running backend and frontend
+  servers with Playwright against localhost; Playwright and Chromium installed
+  but end-to-end browser workflow not exercised).
+- Exact-SHA hosted CI verification pending on GitHub Actions against
+  `16de9edc`.
+- No live AI inference requests (0); $0 expenditure; no shared Neon; no
+  deployment; no production scoring change; PEEP-05E not started.

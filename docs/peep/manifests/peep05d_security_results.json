@@ -1,9 +1,9 @@
 {
   "audit": {
-    "checkpoint": "PEEP-05D",
+    "checkpoint": "PEEP-05D-FINAL",
     "section": "security_results",
-    "baseline_sha": "5e2f318b6db50749f5c0b72767d0d59db462bf42",
-    "final_sha": "5e2f318b6db50749f5c0b72767d0d59db462bf42",
+    "baseline_sha": "34756909",
+    "final_sha": "16de9edc",
     "timestamp": "2026-12-05T00:00:00.000000+00:00"
   },
   "endpoints": {
@@ -15,7 +15,7 @@
       "organization_authorization": "OrgAiResolver fail-closed",
       "tenant_scoped": true,
       "functional": true,
-      "notes": "Conversational AI over tenant-authorized evidence; ControlledProvider for engineering acceptance"
+      "notes": "Conversational AI over tenant-authorized evidence; ControlledProvider for engineering acceptance; raw_mode=True so run_conversation_turn applies validate_analysis + repair_analysis"
     },
     "/api/organizations/{organization_id}/ai/conversations": {
       "method": "GET",
@@ -64,12 +64,12 @@
     "rate_limiting": "AI_OPERATIONS_LIMITER reused for chat",
     "org_ai_fail_closed": "AI disabled for organizations without authorized configuration",
     "server_side_context": "Conversation context built server-side from tenant-authorized evidence; client-supplied question never treated as evidence",
-    "controlled_provider": "Used for engineering acceptance; no live provider call unless owner authorizes",
+    "controlled_provider": "Used for all execution; no live provider call unless owner authorizes",
+    "prompt_injection_resistance": "Verified (acceptance scenario D11)",
     "nonexistent_resource_handling": "404 for cross-tenant or missing conversation"
   },
   "untestable_properties": [
-    "Backend regression tests blocked locally by pre-existing db_safety.py Neon configuration guard",
-    "Real-browser acceptance testing unavailable (no Playwright)",
+    "Real-browser acceptance testing not executed (requires running backend and frontend servers)",
     "Exact-SHA hosted CI verification pending on GitHub Actions",
     "Live AI provider call not executed (zero live inference requests)"
   ],
