@@ -3149,12 +3149,14 @@ async def _ai_investigation_summary(
     from core.providers.security import validate_provider_endpoint
     
     registry = ProviderRegistry()
-    
+
+    from core.org_ai.crypto import CredentialCrypto
+    crypto = CredentialCrypto.from_env()
     gateway = AIGateway(
-        provider=ControlledProvider(_report_summary_fixture_reply(package)),
+        provider=None,
         org_ai_resolver=OrgAiResolver(
             store=OrgAiStore(manager),
-            crypto=None,
+            crypto=crypto,
         ),
         quota=InMemoryQuota(),
         provider_registry=registry,
@@ -3534,15 +3536,33 @@ async def ai_chat(
 
     registry = ProviderRegistry()
 
-    gateway = AIGateway(
-        provider=ControlledProvider(_investigation_summary_fixture_reply(package)),
-        org_ai_resolver=OrgAiResolver(
-            store=OrgAiStore(manager),
-            crypto=None,
-        ),
-        quota=InMemoryQuota(),
-        provider_registry=registry,
-    )
+    from core.org_ai.crypto import CredentialCrypto
+    crypto = CredentialCrypto.from_env()
+    
+    # Support controlled mode for deterministic test transport.
+    # When mode=controlled query parameter is present, use ControlledProvider
+    # (explicit test configuration). Otherwise use the organization's
+    # authorized provider through the registry.
+    controlled_mode = body.get("mode", "") == "controlled"
+    if controlled_mode:
+        gateway = AIGateway(
+            provider=ControlledProvider(_investigation_summary_fixture_reply(package)),
+            org_ai_resolver=OrgAiResolver(
+                store=OrgAiStore(manager),
+                crypto=crypto,
+            ),
+            quota=InMemoryQuota(),
+        )
+    else:
+        gateway = AIGateway(
+            provider=None,
+            org_ai_resolver=OrgAiResolver(
+                store=OrgAiStore(manager),
+                crypto=crypto,
+            ),
+            quota=InMemoryQuota(),
+            provider_registry=registry,
+        )
 
     # Add the package to the context for run_conversation_turn, which builds
     # its own GatewayRequest from context["package"].

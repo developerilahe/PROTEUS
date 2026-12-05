@@ -1457,6 +1457,7 @@ class AiOperationRequest(BaseModel):
     cluster_id: str | None = Field(default=None, max_length=128)
     alert_id: str | None = Field(default=None, max_length=128)
     case_id: str | None = Field(default=None, max_length=128)
+    conversation_id: str | None = Field(default=None, max_length=128)
     question: str | None = Field(default=None, max_length=600)
     report_format: Literal["technical", "executive"] | None = None
 
@@ -1492,6 +1493,7 @@ class AiOperationResponse(BaseModel):
     unsupported_references: list[str] = Field(default_factory=list, max_length=16)
     assessment_policy_context: dict[str, Any] = Field(default_factory=dict)
     evidence_context: dict[str, Any] = Field(default_factory=dict)
+    conversation_id: str | None = None
 
 
 # ============================================================================

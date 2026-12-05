@@ -47,9 +47,10 @@ class AiSettings:
 
 # DIE-14B server allow-lists. These are the only provider/model identifiers the
 # organization configuration backend may approve; they are not tenant-writable.
-ORG_AI_PROVIDERS: frozenset[str] = frozenset({"gemini"})
+ORG_AI_PROVIDERS: frozenset[str] = frozenset({"gemini", "kilo"})
 ORG_AI_APPROVED_MODELS: frozenset[str] = frozenset({
     "gemini-4-hydrogen", "gemini-3.1-flash-lite",
+    "nvidia/nemotron-3.5-super-vl:free",
 })
 ORG_AI_MODES: frozenset[str] = frozenset({"DISABLED", "MANAGED", "BYOK"})
 
