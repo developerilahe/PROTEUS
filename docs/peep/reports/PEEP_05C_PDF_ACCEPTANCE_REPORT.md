@@ -1,6 +1,6 @@
 # PEEP-05C-PDF acceptance checkpoint
 
-Latest execution: [PEEP-05C-PDF-FINAL report](PEEP_05C_PDF_FINAL_REPORT.md).
+Latest execution: [PEEP-05C-PDF-CLOSURE report](PEEP_05C_PDF_CLOSURE_REPORT.md).
 The original checkpoint below is retained as historical evidence.
 
 **Status: NOT ACCEPTED — implementation and acceptance work remain.**

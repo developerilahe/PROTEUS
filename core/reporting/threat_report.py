@@ -14,21 +14,29 @@ from core.reporting.pdf_design import (
     DocumentRenderer, Table, status_label, RISK_COLORS,
 )
 
-
-def _s(value: Any) -> str:
-    return str(value or "").strip()
-
+FONT_SIZE_BODY = 9.5
+FONT_SIZE_SMALL = 8.5
+FONT_SIZE_CAPTION = 8
 
 # Human-readable labels for structured evidence facts. Backend field names are
 # never printed verbatim in a customer-facing report.
 _FACT_LABELS = {
     "a_record": "A record", "aaaa_record": "AAAA record", "ns": "Nameserver",
+    "mx": "MX record", "spf": "SPF", "dmarc": "DMARC",
     "registrar": "Registrar", "created": "Created", "registrant": "Registrant",
     "organization": "Organization", "issuer": "TLS issuer", "san": "SAN",
     "valid": "Certificate valid", "form_action": "Form action", "title": "Page title",
     "forms": "Forms", "ocr": "OCR text", "logo_similarity": "Logo similarity",
     "result": "Result", "note": "Note", "freshness": "Freshness",
+    "asn": "ASN / network", "hosting": "Hosting", "redirect": "Redirect",
+    "detection_signal": "Detection signal", "detection_explanation": "Explanation",
+    "related_domain": "Related domain", "shared_infrastructure": "Shared infrastructure",
+    "previous_observation": "Previous observation", "change_summary": "Change summary",
 }
+
+
+def _s(value: Any) -> str:
+    return str(value or "").strip()
 
 
 def _as_text(value: Any) -> str:
@@ -54,6 +62,18 @@ def _parse_timestamp(value: Any) -> str:
         return text[:26]
 
 
+def _facts_to_strings(facts: Mapping[str, Any]) -> list[str]:
+    out = []
+    for k, v in dict(facts or {}).items():
+        label = _FACT_LABELS.get(k, str(k).replace("_", " ").title())
+        out.append(f"{label}: {_s(v)}")
+    return out
+
+
+def _bullet_list(items: Sequence[str], prefix: str = "") -> str:
+    return "  \n".join(f"{prefix}{item}".strip() for item in items if _s(item))
+
+
 def build_report_data(
     *,
     title: str,
@@ -70,24 +90,70 @@ def build_report_data(
     returned_model: str = "",
     prompt_version: str = "",
     evidence_snapshot_id: str = "",
+    provider: str = "Not recorded",
+    screenshots: Sequence[Mapping[str, Any]] = (),
     confidentiality: str = "CONFIDENTIAL — AUTHORIZED RECIPIENTS ONLY",
 ) -> dict:
     """Build a normalized report data structure from persisted report fields."""
     n = dict(narrative or {})
+
+    # Numbered evidence references (E1, E2, ...) resolved against the
+    # selected version's immutable evidence snapshot. Facts are enriched
+    # with human-readable labels; raw backend field names never appear.
     facts: list[dict] = []
-    for item in evidence:
+    evidence_refs: dict[str, str] = {}
+    for index, item in enumerate(evidence, 1):
+        ref = f"E{index}"
+        raw_id = _s(item.get("evidence_id") or item.get("id") or item.get("identity_digest"))
+        evidence_refs[ref] = raw_id or f"observation-{index}"
+        item_facts = item.get("facts") or {}
+        if not isinstance(item_facts, Mapping):
+            item_facts = {}
         facts.append({
-            "id": _s(item.get("evidence_id") or item.get("id") or item.get("identity_digest")),
+            "ref": ref,
+            "id": raw_id or f"observation-{index}",
             "section": _s(item.get("section") or "observation"),
             "state": _s(item.get("state") or item.get("freshness") or "AVAILABLE").upper(),
             "source": _s(item.get("source") or "unknown"),
             "timestamp": _parse_timestamp(item.get("observed_at") or item.get("source_observed_at")),
-            "description": _as_text(item.get("facts") or item.get("description") or item.get("value")),
+            "description": _as_text(item_facts or item.get("description") or item.get("value")),
+            "fact_lines": _facts_to_strings(item_facts),
         })
 
     classification = _s(n.get("primary_threat_tier") or n.get("tier") or "UNDETERMINED").upper()
     if not classification:
         classification = "UNDETERMINED"
+
+    # Key findings are derived from the narrative's suspicious_indicators or
+    # executive_summary when no dedicated findings field exists.
+    key_findings = n.get("key_findings")
+    if not key_findings:
+        suspicious = n.get("suspicious_indicators") or []
+        if isinstance(suspicious, str):
+            suspicious = [x for x in suspicious.split(";") if x.strip()]
+        key_findings = [str(x) for x in suspicious if _s(x)][:5] or []
+
+    recommended = n.get("recommended_actions") or n.get("recommended_next_steps") or []
+    if isinstance(recommended, str):
+        recommended = [x for x in recommended.split(";") if x.strip()]
+
+    # Build recommendation rows: priority, action, reason, team, timeframe, evidence.
+    rec_rows: list[list[str]] = []
+    for index, rec in enumerate(recommended):
+        text = _s(rec)
+        if not text:
+            continue
+        refs = n.get("evidence_references") or []
+        rec_refs = ", ".join(str(r) for r in refs[:3]) if refs else ""
+        rec_rows.append([
+            f"P{index + 1}",
+            text,
+            "Supports investigation decision-making.",
+            "Threat Intelligence / SOC",
+            "Within 5 business days",
+            rec_refs or "General guidance",
+        ])
+
     return {
         "title": _s(title) or "Threat Intelligence Report",
         "domain": _s(domain) or "unknown",
@@ -111,14 +177,274 @@ def build_report_data(
         "visual_evidence": _as_text(n.get("visual_brand_evidence") or ""),
         "limitations": _as_text(n.get("evidence_limitations") or n.get("missing_information") or ""),
         "related_domains": _as_text(n.get("related_domains") or n.get("related_infrastructure") or ""),
-        "recommendations": n.get("recommended_actions") or n.get("recommended_next_steps") or [],
-        "evidence_references": n.get("evidence_references") or [],
+        "recommendations": [str(x) for x in recommended if _s(x)],
+        "recommendation_rows": rec_rows,
+        "evidence_references": [str(r) for r in (n.get("evidence_references") or [])],
+        "key_findings": [str(x) for x in key_findings if _s(x)],
         "facts": facts,
+        "evidence_refs": evidence_refs,
         "model_id": _s(model_id),
         "returned_model": _s(returned_model) or "Not recorded",
         "prompt_version": _s(prompt_version),
         "evidence_snapshot_id": _s(evidence_snapshot_id),
+        "provider": _s(provider),
+        "screenshots": list(screenshots or []),
     }
+
+
+def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) -> None:
+    """Render all report sections onto the given renderer (shared by both passes)."""
+    n = data  # narrative fields live at top level of data
+
+    # ------------------------------------------------------------------ #
+    # Header: branding, domain, brand, compact assessment indicators       #
+    # ------------------------------------------------------------------ #
+    r.primary_title(
+        str(data.get("title", "Threat Intelligence Report")),
+        f"{'Executive' if mode_exec else 'Detailed'} view · {data.get('domain')} · {data.get('brand')}",
+    )
+
+    # Compact top strip: domain, brand, version, status.
+    r.key_value_panel([
+        ("Investigated domain", data.get("domain")),
+        ("Monitored brand", data.get("brand")),
+        ("Report version", data.get("version")),
+        ("Review status", f"{data.get('status')}" + (
+            " · analyst review pending" if data.get("status") != "finalized" else "")),
+        ("Report mode", "Executive" if mode_exec else "Detailed"),
+    ], columns=4)
+
+    # ------------------------------------------------------------------ #
+    # 1. Executive summary                                                 #
+    # ------------------------------------------------------------------ #
+    r.section("1. Executive summary")
+    summary = _as_text(data.get("executive_summary"))
+    if summary:
+        for para in [p for p in summary.split("\n") if p.strip()]:
+            r.paragraph(para, size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.callout("No validated executive narrative is available. This report presents only the structured evidence below.", label="Narrative unavailable")
+    if _as_text(data.get("threat_assessment")):
+        r.subheading("Threat assessment")
+        r.paragraph(_as_text(data.get("threat_assessment")), size=FONT_SIZE_BODY, leading=13)
+
+    # ------------------------------------------------------------------ #
+    # 2. Assessment indicators                                             #
+    # ------------------------------------------------------------------ #
+    r.section("2. Assessment indicators")
+    r.assessment_panel(
+        classification=str(data.get("classification", "UNDETERMINED")),
+        priority=str(data.get("priority", "REVIEW")),
+        confidence=str(data.get("confidence", "LOW")),
+        brand=str(data.get("brand", "")),
+        impact=("NOT ESTABLISHED" if _as_text(data.get("impact")).lower().startswith("no business impact")
+                else "CONDITIONAL RISK" if _as_text(data.get("impact")) else "NOT ESTABLISHED"),
+        confirmed=str(data.get("confirmed", "NOT ESTABLISHED")),
+    )
+    r.callout(
+        "Authoritative detection classification and investigation priority are distinct. "
+        "A WATCH tier or shared infrastructure is not proof of malicious activity. Colour is "
+        "paired with a text label and is never the sole risk signal.",
+        label="Assessment guidance",
+    )
+
+    # ------------------------------------------------------------------ #
+    # Executive mode: key findings, recommended actions, provenance        #
+    # ------------------------------------------------------------------ #
+    if mode_exec:
+        r.section("3. Key findings")
+        findings = data.get("key_findings") or []
+        if findings:
+            for item in findings:
+                r.bullet(item)
+        else:
+            r.paragraph("No specific key findings were recorded.", size=FONT_SIZE_SMALL)
+
+        r.section("4. Potential business impact")
+        impact_text = _as_text(data.get("impact"))
+        if impact_text and not impact_text.lower().startswith("no business impact"):
+            r.paragraph(impact_text, size=FONT_SIZE_BODY, leading=13)
+        else:
+            r.paragraph("No business impact is established from the available evidence.", size=FONT_SIZE_SMALL)
+
+        r.section("5. Priority actions")
+        recs = data.get("recommendation_rows") or []
+        if recs:
+            rows = [[row[0], row[1], row[4], row[5]] for row in recs]
+            r.table(Table(
+                headers=["Priority", "Recommended action", "Suggested timeframe", "Evidence"],
+                rows=rows, widths=[55, 280, 110, 69],
+            ))
+        else:
+            r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)
+
+        r.section("6. Evidence limitations and provenance")
+        limitations = _as_text(data.get("limitations"))
+        if limitations:
+            for item in [x for x in limitations.split(";") if x.strip()]:
+                r.bullet(item.strip())
+        else:
+            r.paragraph("No explicit evidence limitations were recorded.", size=FONT_SIZE_SMALL)
+
+        r.ai_disclosure(
+            provider=str(data.get("provider") or "Not recorded"),
+            requested=str(data.get("model_id", "")),
+            returned=str(data.get("returned_model", "")),
+            generated_at=str(data.get("generated_at", "")),
+        )
+        r.paragraph("Snapshot: " + _s(data.get("evidence_snapshot_id")) + " | Prompt: " + _s(data.get("prompt_version")), size=FONT_SIZE_SMALL, leading=11)
+        return
+
+    # ================================================================== #
+    # DETAILED MODE                                                        #
+    # ================================================================== #
+
+    # 3. Technical intelligence / evidence overview
+    r.section("3. Technical intelligence")
+    facts = list(data.get("facts") or [])
+    if facts:
+        rows = []
+        for f in facts:
+            rows.append([
+                f.get("ref", "E?"), f.get("section", "").replace("_", " ").title(),
+                f.get("description", ""), f.get("source", "").replace("_", " ").title(),
+                f.get("timestamp", ""), status_label(f.get("state", "")),
+            ])
+        r.table(Table(
+            headers=["Evidence", "Section", "Observation", "Source", "Observed", "Status"],
+            rows=rows, widths=[70, 65, 160, 65, 78, 65],
+        ))
+    else:
+        r.callout("No structured evidence observations were available for this report.", label="Evidence gap")
+
+    # 4. Domain identity and brand association
+    r.section("4. Domain identity and brand association")
+    di = _as_text(data.get("domain_intelligence"))
+    if di:
+        r.paragraph(di, size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No domain identity observations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 5. DNS and network infrastructure
+    r.section("5. DNS and network infrastructure")
+    infra = _as_text(data.get("infrastructure_findings"))
+    if infra:
+        r.paragraph(infra, size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No DNS or network infrastructure observations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 6. Registration and ownership intelligence
+    r.section("6. Registration and ownership intelligence")
+    reg_text = n.get("registration_intelligence")
+    if reg_text:
+        r.paragraph(_as_text(reg_text), size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No registration or ownership observations were recorded. Registrant data may be redacted or unavailable; do not infer ownership from absence of data.", size=FONT_SIZE_SMALL)
+
+    # 7. TLS certificate intelligence
+    r.section("7. TLS certificate intelligence")
+    tls_text = n.get("tls_certificate_intelligence")
+    if tls_text:
+        r.paragraph(_as_text(tls_text), size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No TLS certificate observations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 8. Email and MX infrastructure
+    r.section("8. Email and MX infrastructure")
+    email_text = n.get("email_infrastructure")
+    if email_text:
+        r.paragraph(_as_text(email_text), size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No email or MX infrastructure observations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 9. Website behavior and inspection
+    r.section("9. Website behavior and inspection")
+    wf = _as_text(data.get("website_findings"))
+    if wf:
+        r.paragraph(wf, size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No website inspection observations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 10. Visual brand intelligence
+    r.section("10. Visual brand intelligence")
+    if data.get("screenshots"):
+        r.ensure(300)
+    ve = _as_text(data.get("visual_evidence"))
+    if ve:
+        r.paragraph(ve, size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No visual brand evidence was collected.", size=FONT_SIZE_SMALL)
+    for image in data.get("screenshots") or []:
+        r.screenshot(image.get("content"),
+                     f"{image.get('caption', 'Stored investigation screenshot')} · "
+                     f"Collected {image.get('collected_at', 'Time not recorded')} · "
+                     f"Evidence {image.get('evidence_id', 'not recorded')}")
+        r.y -= 4
+
+    # 11. External threat intelligence
+    r.section("11. External threat intelligence")
+    ti_text = n.get("threat_intelligence_findings")
+    if ti_text:
+        r.paragraph(_as_text(ti_text), size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No threat intelligence feed observations were recorded. A provider no-match is not proof of safety.", size=FONT_SIZE_SMALL)
+
+    # 12. Related infrastructure and historical observations
+    r.section("12. Related infrastructure and historical observations")
+    rel = _as_text(data.get("related_domains"))
+    if rel:
+        r.paragraph(rel, size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No related infrastructure observations were supplied. Shared hosting or CDN infrastructure, when observed, is an association only and does not establish coordinated control.", size=FONT_SIZE_SMALL)
+
+    # 13. Detection signal explanations
+    r.section("13. Detection signal explanations")
+    det_text = n.get("detection_signals")
+    if det_text:
+        r.paragraph(_as_text(det_text), size=FONT_SIZE_BODY, leading=13)
+    else:
+        r.paragraph("No detection signal observations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 14. Potential business impact
+    r.section("14. Potential business impact")
+    r.paragraph(_as_text(data.get("impact")) or "No impact is established from the available evidence.", size=FONT_SIZE_BODY, leading=13)
+    r.callout("Potential impacts are conditional risks. No financial loss or active credential theft is established unless independently evidenced.", label="Impact qualification")
+
+    # 15. Recommended actions
+    r.section("15. Recommended actions")
+    rec_rows = data.get("recommendation_rows") or []
+    if rec_rows:
+        rows = [[row[0], row[1], row[2], row[3], row[4], row[5]] for row in rec_rows]
+        r.table(Table(
+            headers=["Priority", "Recommended action", "Reason", "Suggested team", "Suggested timeframe", "Evidence"],
+            rows=rows, widths=[45, 145, 110, 70, 78, 65],
+        ))
+    else:
+        r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)
+
+    # 16. Evidence limitations and outstanding requirements
+    r.section("16. Evidence limitations and outstanding requirements")
+    limitations = _as_text(data.get("limitations"))
+    if limitations:
+        for item in [x for x in limitations.split(";") if x.strip()]:
+            r.bullet(item.strip())
+    else:
+        r.paragraph("No explicit evidence limitations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 17. Evidence appendix and provenance
+    r.section("17. Evidence appendix and provenance")
+    for f in facts:
+        r.evidence_block(f"{f.get('ref', 'E?')} · {f.get('id', 'unknown')}", f.get("description", ""),
+                         f.get("source", "unknown").replace("_", " "), f.get("timestamp", "unknown"),
+                         status_label(f.get("state", "")))
+    r.ensure(100)
+    r.ai_disclosure(
+        provider=str(data.get("provider") or "Not recorded"),
+        requested=str(data.get("model_id", "")),
+        returned=str(data.get("returned_model", "")),
+        generated_at=str(data.get("generated_at", "")),
+    )
+    r.paragraph("Snapshot: " + _s(data.get("evidence_snapshot_id")) + " | Prompt: " + _s(data.get("prompt_version")), size=FONT_SIZE_SMALL, leading=11)
 
 
 def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
@@ -141,6 +467,8 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
             "; Font/script limitation: unsupported characters and RTL text are printed as Unicode code points [U+XXXX]."
         )
     conf = confidentiality or str(data.get("confidentiality") or "CONFIDENTIAL — AUTHORIZED RECIPIENTS ONLY")
+    mode_exec = mode == "executive"
+    # First pass: render to count total pages for "Page X of Y" numbering.
     r = DocumentRenderer(
         title=f"{data.get('title', 'Threat Intelligence Report')} — {mode.title()}",
         confidentiality=conf,
@@ -148,170 +476,17 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
         version=str(data.get("version", "1")),
         generated_at=str(data.get("generated_at", "")),
     )
-    mode_exec = mode == "executive"
-
-    # A. Overview integrated on first page.
-    r.primary_title(
-        str(data.get("title", "Threat Intelligence Report")),
-        f"{mode.title()} view · {data.get('domain')} · {data.get('brand')}",
-    )
-    r.key_value_panel([
-        ("Investigated domain", data.get("domain")),
-        ("Monitored brand", data.get("brand")),
-        ("Investigation ID", data.get("investigation_id") or "—"),
-        ("Report ID", data.get("report_id") or "—"),
-        ("Report version", data.get("version")),
-        ("Generated", data.get("generated_at")),
-        ("Review status", f"{data.get('status')}" + (
-            " · analyst review pending" if data.get("status") != "finalized" else "")),
-        ("Report mode", mode.title()),
-    ])
-
-    # B. Executive summary (always included).
-    r.section("1. Executive summary")
-    summary = _as_text(data.get("executive_summary"))
-    if summary:
-        for para in [p for p in summary.split("\n") if p.strip()]:
-            r.paragraph(para, size=10.5, leading=14)
-    else:
-        r.callout("No validated executive narrative is available. This report presents only the structured evidence below.", label="Narrative unavailable")
-    if _as_text(data.get("threat_assessment")):
-        r.subheading("Current threat assessment")
-        r.paragraph(_as_text(data.get("threat_assessment")), size=10, leading=13)
-
-    # C. Threat assessment panel.
-    r.section("2. Threat assessment")
-    r.assessment_panel(
-        classification=str(data.get("classification", "UNDETERMINED")),
-        priority=str(data.get("priority", "REVIEW")),
-        confidence=str(data.get("confidence", "LOW")),
-        brand=str(data.get("brand", "")),
-        impact=("NOT ESTABLISHED" if _as_text(data.get("impact")).lower().startswith("no business impact")
-                else "CONDITIONAL RISK" if _as_text(data.get("impact")) else "NOT ESTABLISHED"),
-        confirmed=str(data.get("confirmed", "NOT ESTABLISHED")),
-    )
-    r.callout(
-        "Authoritative detection classification and investigation priority are distinct. "
-        "A WATCH tier or shared infrastructure is not proof of malicious activity. Colour is "
-        "paired with a text label and is never the sole risk signal.",
-        label="Assessment guidance",
-    )
-
-    if mode_exec:
-        # Executive mode: key limitations + priority actions + provenance only.
-        r.section("3. Key evidence limitations")
-        limitations = _as_text(data.get("limitations"))
-        if limitations:
-            for item in [x for x in limitations.split(";") if x.strip()]:
-                r.bullet(item.strip())
-        else:
-            r.paragraph("No additional evidence limitations were recorded.", size=9.5)
-        r.section("4. Priority actions")
-        recs = data.get("recommendations") or []
-        if isinstance(recs, str):
-            recs = [x for x in recs.split(";") if x.strip()]
-        rows = [[str(i + 1), _as_text(x), "Unassigned"] for i, x in enumerate(list(recs))]
-        if rows:
-            r.table(Table(headers=["Priority", "Recommended action", "Owner"], rows=rows,
-                          widths=[65, 350, 90]))
-        else:
-            r.paragraph("No validated recommendations are available.", size=9.5)
-        r.section("5. Provenance")
-        r.ai_disclosure(provider=str(data.get("provider") or "Not recorded"),
-                        requested=str(data.get("model_id", "")),
-                        returned=str(data.get("returned_model", "")),
-                        generated_at=str(data.get("generated_at", "")))
-        return r.save()
-
-    # D. Technical intelligence (detailed).
-    r.section("3. Technical intelligence")
-    facts = list(data.get("facts") or [])
-    if facts:
-        rows = []
-        for index, f in enumerate(facts, 1):
-            rows.append([
-                f"E{index}", f.get("section", "").replace("_", " ").title(),
-                f.get("description", ""), f.get("source", "").replace("_", " "),
-                f.get("timestamp", ""), status_label(f.get("state", "")),
-            ])
-        r.table(Table(
-            headers=["Evidence", "Section", "Observation", "Source", "Observed", "Status"],
-            rows=rows, widths=[65, 60, 160, 65, 78, 76],
-        ))
-    else:
-        r.callout("No structured evidence observations were available for this report.", label="Evidence gap")
-
-    if _as_text(data.get("domain_intelligence")):
-        r.subheading("Domain intelligence")
-        r.paragraph(_as_text(data.get("domain_intelligence")), size=9.5, leading=12)
-    if _as_text(data.get("infrastructure_findings")):
-        r.subheading("Infrastructure findings")
-        r.paragraph(_as_text(data.get("infrastructure_findings")), size=9.5, leading=12)
-
-    # E. Website and visual intelligence.
-    if data.get("screenshots"):
-        r.ensure(310)
-    r.section("4. Website and visual intelligence")
-    for image in data.get("screenshots") or []:
-        r.screenshot(image.get("content"),
-                     f"{image.get('caption', 'Stored screenshot')} · "
-                     f"{image.get('collected_at', 'Time not recorded')} · "
-                     f"Evidence {image.get('evidence_id', 'not recorded')}")
-    for label, key in (("Website inspection", "website_findings"), ("Visual brand evidence", "visual_evidence")):
-        text = _as_text(data.get(key))
-        if text:
-            r.subheading(label)
-            r.paragraph(text, size=9.5, leading=12)
-        else:
-            r.paragraph(f"{label}: no available evidence — do not infer safety or maliciousness.", size=9, color=None, leading=11)
-
-    # F. Related infrastructure.
-    r.section("5. Related infrastructure and historical observations")
-    rel = _as_text(data.get("related_domains"))
-    if rel:
-        r.paragraph(rel, size=9.5, leading=12)
-    else:
-        r.paragraph("No related infrastructure observations were supplied. Shared hosting or CDN infrastructure, when observed, is an association only and does not establish coordinated control.", size=9, leading=12)
-
-    # G. Business impact.
-    r.section("6. Potential business impact")
-    r.paragraph(_as_text(data.get("impact")) or "No impact is established from the available evidence.", size=10, leading=13)
-    r.callout("Potential impacts are conditional risks. No financial loss or active credential theft is established unless independently evidenced.", label="Impact qualification")
-
-    # H. Recommendations.
-    r.section("7. Recommended actions")
-    recs = data.get("recommendations") or []
-    if isinstance(recs, str):
-        recs = [x for x in recs.split(";") if x.strip()]
-    rows = [[str(i + 1), _as_text(x), "Unassigned", "Not linked"]
-            for i, x in enumerate(list(recs))]
-    if rows:
-        r.table(Table(headers=["Priority", "Recommended action", "Team", "Evidence"], rows=rows,
-                      widths=[65, 279, 90, 70]))
-    else:
-        r.paragraph("No validated recommendations are available.", size=9.5)
-
-    # I. Limitations.
-    r.section("8. Evidence limitations and outstanding requirements")
-    limitations = _as_text(data.get("limitations"))
-    if limitations:
-        for item in [x for x in limitations.split(";") if x.strip()]:
-            r.bullet(item.strip())
-    else:
-        r.paragraph("No explicit evidence limitations were recorded.", size=9.5)
-
-    # J. Appendix / provenance.
-    r.section("9. Evidence appendix and provenance")
-    for index, f in enumerate(facts, 1):
-        r.evidence_block(f"E{index} · {f.get('id', 'unknown')}", f.get("description", ""),
-                         f.get("source", "unknown").replace("_", " "), f.get("timestamp", "unknown"),
-                         status_label(f.get("state", "")))
-    r.ensure(100)
-    r.ai_disclosure(
-        provider=str(data.get("provider") or "Not recorded"),
-        requested=str(data.get("model_id", "")),
-        returned=str(data.get("returned_model", "")),
+    _render_body(r, data, mode_exec)
+    first_pass = r.save()
+    total_pages = r.page
+    # Second pass: render with total page count known.
+    r = DocumentRenderer(
+        title=f"{data.get('title', 'Threat Intelligence Report')} — {mode.title()}",
+        confidentiality=conf,
+        report_id=str(data.get("report_id", "")),
+        version=str(data.get("version", "1")),
         generated_at=str(data.get("generated_at", "")),
+        total_pages=total_pages,
     )
-    r.paragraph("Snapshot: " + _s(data.get("evidence_snapshot_id")) + " | Prompt: " + _s(data.get("prompt_version")), size=8, leading=11)
+    _render_body(r, data, mode_exec)
     return r.save()

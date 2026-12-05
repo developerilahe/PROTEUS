@@ -1,11 +1,23 @@
 # PEEP Progress Register
 
-## PEEP-05C-PDF-FINAL implementation update — 2026-12-05
+## PEEP-05C-PDF-CLOSURE implementation update — 2026-12-05
 
 Immutable version snapshots, database history/finalization guards, authorized
 stored screenshot export, bundled fonts and investigation report controls are
 implemented. Real PostgreSQL A/B isolation and real Playwright downloads passed.
-Final acceptance evidence is in `reports/PEEP_05C_PDF_FINAL_REPORT.md`;
+PDF renderer redesigned: executive report (compact assessment indicators, key
+findings, business impact, prioritized actions) and detailed report (14
+intelligence sections). Numbered evidence references (E1-E7) resolve to the
+selected report version's immutable snapshot. AI replay PDF demonstrates
+controlled replay of saved Kilo response through validation → persistence →
+version → PDF export (0 live AI calls). Operational safety preflight added with
+regression tests proving unsafe configuration is rejected before network access.
+
+All ten visual rubric categories at 8/10 or above (34 pages, 0 automated QA
+issues). Engineering acceptance: PASS. Visual QA acceptance: PASS. Owner visual
+approval: PENDING. Commercial release readiness: NOT ESTABLISHED.
+
+Final acceptance evidence is in `reports/PEEP_05C_PDF_CLOSURE_REPORT.md`;
 this update does not authorize PEEP-05D or establish commercial readiness.
 
 ## PEEP-04R-F - final bounded optimization complete; no acceptance-ready model

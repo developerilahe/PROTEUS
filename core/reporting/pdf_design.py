@@ -126,7 +126,7 @@ class DocumentRenderer:
     def __init__(self, *, title: str = "Threat Intelligence Report",
                  confidentiality: str = "CONFIDENTIAL — AUTHORIZED RECIPIENTS ONLY",
                  report_id: str = "", version: str = "",
-                 generated_at: str = "") -> None:
+                 generated_at: str = "", total_pages: int | None = None) -> None:
         self.buffer = io.BytesIO()
         self.canvas = Canvas(self.buffer, pagesize=A4, invariant=1, pageCompression=1)
         self.canvas.setTitle(title)
@@ -135,6 +135,7 @@ class DocumentRenderer:
         self.report_id = _clean(report_id)
         self.version = _clean(version)
         self.generated_at = _clean(generated_at)
+        self.total_pages = total_pages
         self.y = BODY_TOP
         self.page = 0
         self.pages: list[int] = []
@@ -179,10 +180,20 @@ class DocumentRenderer:
         c.drawString(MARGIN_X, MARGIN_BOTTOM - 22, "PROTEUS Threat Intelligence — Advisory")
         if self.generated_at:
             c.drawCentredString(PAGE_W / 2, MARGIN_BOTTOM - 22, _clean(self.generated_at)[:24])
-        c.drawRightString(PAGE_W - MARGIN_X, MARGIN_BOTTOM - 22, f"Page {self.page}")
+        total = f" of {self.total_pages}" if self.total_pages else ""
+        c.drawRightString(PAGE_W - MARGIN_X, MARGIN_BOTTOM - 22, f"Page {self.page}{total}")
 
     def ensure(self, height: float) -> None:
         if self.y - height < BODY_BOTTOM:
+            self._new_page()
+
+    def ensure_section(self, heading_height: float, min_content: float = 28) -> None:
+        """Ensure a section heading plus at least min_content of body fits.
+
+        Prevents orphaned headings at the bottom of a page.
+        """
+        needed = heading_height + min_content
+        if self.y - needed < BODY_BOTTOM:
             self._new_page()
 
     # -- components -------------------------------------------------------
@@ -208,7 +219,8 @@ class DocumentRenderer:
         self.y -= 16
 
     def section(self, heading: str) -> None:
-        self.ensure(100)
+        # Heading ~34 px; ensure at least two body lines fit below it.
+        self.ensure_section(34, min_content=28)
         self.y -= 8
         c = self.canvas
         c.setFillColor(NAVY)
@@ -276,42 +288,47 @@ class DocumentRenderer:
     def assessment_panel(self, *, classification: str, priority: str,
                          confidence: str, brand: str, impact: str,
                          confirmed: str) -> None:
+        """Compact 2-column x 3-row assessment indicator strip."""
         color = RISK_COLORS.get(str(classification).upper(), UNKNOWN)
-        row_h = 26
-        self.ensure(6 * row_h + 16)
+        row_h = 22
+        cols = 2
+        rows = 3
+        h = rows * row_h
+        self.ensure(h + 14)
         c = self.canvas
-        h = 6 * row_h
         ytop = self.y + 4
         c.setFillColor(HexColor("#F8FAFC"))
         c.rect(MARGIN_X, ytop - h, CONTENT_W, h, stroke=0, fill=1)
-        # Accent bar
         c.setFillColor(color)
         c.rect(MARGIN_X, ytop - h, 4, h, stroke=0, fill=1)
         c.setStrokeColor(BORDER)
         c.setLineWidth(0.5)
         c.rect(MARGIN_X, ytop - h, CONTENT_W, h, stroke=1, fill=0)
+        col_w = CONTENT_W / cols
         entries = [
-            ("Reported classification", classification),
-            ("Investigation priority", priority),
-            ("Evidence confidence", confidence),
-            ("Brand association", brand),
-            ("Potential business impact", impact),
-            ("Confirmed malicious activity", confirmed),
+            ("Reported classification", classification, color),
+            ("Investigation priority", priority, None),
+            ("Evidence confidence", confidence, None),
+            ("Brand association", brand, None),
+            ("Potential business impact", impact, None),
+            ("Confirmed malicious activity", confirmed, None),
         ]
-        value_x = MARGIN_X + 220
-        max_value_chars = max(20, int((PAGE_W - MARGIN_X - value_x - 12) / 5.0))
-        for i, (k, v) in enumerate(entries):
-            yy = ytop - 14 - i * row_h
+        for i, (k, v, entry_color) in enumerate(entries):
+            row = i // cols
+            col = i % cols
+            x = MARGIN_X + 10 + col * col_w
+            yy = ytop - 12 - row * row_h
             c.setFillColor(MUTED)
-            c.setFont(_FONT_REG, 8)
-            c.drawString(MARGIN_X + 14, yy, k.upper())
-            c.setFillColor(NAVY)
-            c.setFont(_FONT_BOLD, 9.5)
+            c.setFont(_FONT_REG, 7.5)
+            c.drawString(x, yy, k.upper())
             val = _clean(v)
-            if len(val) > max_value_chars:
-                val = val[:max_value_chars - 1] + "…"
-            c.drawString(value_x, yy, val)
-        self.y = ytop - h - 14
+            max_chars = int((col_w - 24) / 4.7)
+            if len(val) > max_chars:
+                val = val[:max_chars - 1] + "…"
+            c.setFillColor(entry_color or NAVY)
+            c.setFont(_FONT_BOLD, 8.5)
+            c.drawString(x, yy - 11, val)
+        self.y = ytop - h - 12
 
     def table(self, table: Table, *, font_size: float = 10, row_h: float = 20) -> None:
         raw_widths = table.col_widths()

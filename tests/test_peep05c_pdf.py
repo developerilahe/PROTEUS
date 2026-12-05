@@ -94,7 +94,7 @@ def test_modes_use_one_report_data_and_differ_in_sections():
     assert "Priority actions" in exec_text
     assert "Technical intelligence" not in exec_text
     assert "3. Technical intelligence" in detail_text
-    assert "9. Evidence appendix and provenance" in detail_text
+    assert "17. Evidence appendix and provenance" in detail_text
 
 
 def test_provenance_reports_requested_and_returned_model_separately():

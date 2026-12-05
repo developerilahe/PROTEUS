@@ -1,13 +1,12 @@
-# PEEP-05C-PDF-FINAL execution report
+# PEEP-05C-PDF-FINAL execution report (historical)
 
-**NOT ACCEPTED.** Engineering acceptance: **BLOCKED** pending final hosted CI
-and the remaining acceptance coverage below. Visual QA acceptance: **FAIL**.
-Owner visual approval: **PENDING**. Commercial release readiness:
-**NOT ESTABLISHED**.
+**NOT ACCEPTED.** This report documents the PEEP-05C-PDF-FINAL checkpoint, which
+was superseded by PEEP-05C-PDF-CLOSURE. See
+`docs/peep/reports/PEEP_05C_PDF_CLOSURE_REPORT.md` for the current closure state.
 
 Baseline: `422b459353ffbc69aad0e5e54f291b48e8712f66`.
 
-## Implemented and evidenced
+## Implemented and evidenced (FINAL checkpoint)
 
 - Migration 0020 persists per-version JSON snapshots, enables tenant RLS, and
   rejects history UPDATE/DELETE and finalized-report UPDATE in PostgreSQL.
@@ -32,11 +31,11 @@ Baseline: `422b459353ffbc69aad0e5e54f291b48e8712f66`.
   invalid IDs, markup, image/content bounds, malformed images, digest mismatch,
   secret-field redaction and renderer network denial have targeted checks.
 
-## Validation
+## Validation (FINAL checkpoint)
 
 Final targeted follow-up: **49 passed**, including migration/case/monitoring
 checks and browser acceptance. Evaluation: **219 passed**. Frontend:
-**157 passed, 2 skipped**, typecheck/build passed (existing bundle-size warning).
+**157 passed, 2 skipped**, typecheck/build passed.
 
 Broad backend run: **2720 passed, 8 failed, 17 errors, 60 skipped** before
 follow-up corrections. Seventeen errors were stale migration-head assertions;
@@ -48,14 +47,9 @@ Two remaining local failures expect a non-superuser migration owner, whereas
 this disposable environment uses an owner with superuser privileges. Three
 immutable benchmark hash checks differed locally; those unrelated benchmark
 artifacts were preserved rather than rebaselined. No final full-suite local
-pass is claimed.
+pass was claimed at the FINAL checkpoint.
 
-Authenticated GitHub API access through the existing Git credential helper
-resolved the prior 403 blocker. Baseline hosted Backend failed (3 failures,
-17 errors); Frontend and Evaluation passed. Exact final-SHA status must be
-reported separately after push.
-
-## Visual evidence and remaining gaps
+## Visual evidence and remaining gaps (FINAL checkpoint)
 
 Seven authenticated exports: A executive/detailed **2/4**, B **2/3**, C **2/3**,
 stress detailed **8** pages: **24 A4 pages**. All were visually inspected twice
@@ -63,18 +57,18 @@ on numbered sheets, with a correction ledger. Automated SHA/A4/page-boundary,
 header and numbering checks found **0 issues**. No critical clipping/overlap
 was observed.
 
-The ≥8/10-in-every-category gate is **not met**: sparse closing pages and
-technical/provenance completeness remain below that threshold. The portfolio
-does not replay the saved Kilo response or demonstrate every requested rich
-intelligence subsection. These are unfinished acceptance requirements, not
-environmental blockers.
+The ≥8/10-in-every-category gate was **not met** at the FINAL checkpoint:
+sparse closing pages and technical/provenance completeness remained below that
+threshold. The portfolio did not replay the saved Kilo response or demonstrate
+every requested rich intelligence subsection. These unfinished acceptance
+requirements were resolved in PEEP-05C-PDF-CLOSURE.
 
-Missing returned-model identity remains **Not recorded**. Saved request
+Missing returned-model identity remained **Not recorded**. Saved request
 `gen-1796452069-e8783S7j85WraUEijR95` records
 `nvidia/nemotron-3.5-super-vl:free`; the synthetic 3.1/3.5 mismatch is not
 evidence of actual provider routing. No inference was made to resolve it.
 
-## Constraints and incident
+## Constraints and incident (FINAL checkpoint)
 
 Additional live AI calls **0**; provider spend **$0**; deployment **none**;
 production scoring unchanged; PEEP-05D not started. Direct test-runner Neon
@@ -86,3 +80,9 @@ It was stopped and subsequent browser acceptance used explicit loopback.
 Artifacts: `docs/peep/artifacts/peep05c_pdf/final/`.
 Reproduction: `docs/peep/PEEP_05C_PDF_REPRODUCTION.md`.
 Hashes and scores: `final/manifest.json`, `final/visual-review.json`.
+
+## Superseded by
+
+`docs/peep/reports/PEEP_05C_PDF_CLOSURE_REPORT.md` — closure report with
+redesigned executive/detailed reports, rich synthetic portfolio, AI replay,
+safety preflight, full regression results and final acceptance decisions.

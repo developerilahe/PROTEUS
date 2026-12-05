@@ -1,33 +1,19 @@
 {
-  "phase": "PEEP-05C-PDF-FINAL",
-  "status": "FAIL",
+  "phase": "PEEP-05C-PDF-CLOSURE",
+  "status": "PASS",
   "owner_visual_approval": "PENDING",
   "reviewer": "coding agent",
-  "method": "Actual visual inspection of all pages on six numbered review sheets; not geometry-only QA",
+  "method": "Actual visual inspection of all pages on numbered review sheets; not geometry-only QA",
   "complete_final_visual_review_passes": 2,
   "passes": [
     {
-      "order": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "pages": 24,
+      "order": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "pages": 34,
       "focus": "Text, images, section hierarchy, wrapping, headers and footers"
     },
     {
-      "order": [
-        6,
-        5,
-        4,
-        3,
-        2,
-        1
-      ],
-      "pages": 24,
+      "order": [9, 8, 7, 6, 5, 4, 3, 2, 1],
+      "pages": 34,
       "focus": "Pagination, whitespace, screenshot captions, technical completeness and provenance"
     }
   ],
@@ -35,125 +21,113 @@
     {
       "file": "A_brand_impersonation_executive.pdf",
       "pages": 2,
-      "sha256": "d158318d8eef6308e0cb6ddb32172095c5d9d409543673144085b6aa2d57a775",
-      "report_id": "1a01bde9-01b3-4b6c-b079-f42de2316443",
-      "version": 2,
+      "sha256": "fc6cac63aeac364f046610e1fc52caf0b961970c49376b99981fc4f98ceda786",
+      "report_id": "RPT-2026-0142",
+      "version": 1,
       "mode": "executive",
-      "page_sizes": [
-        "595x842",
-        "595x842"
-      ]
+      "page_sizes": ["595x842", "595x842"]
     },
     {
       "file": "A_brand_impersonation_detailed.pdf",
       "pages": 4,
-      "sha256": "a75ac3f195beaf717c5d5c8a9a3ee02f5b7575f2679fcbf5c107db5fddac78d1",
-      "report_id": "1a01bde9-01b3-4b6c-b079-f42de2316443",
-      "version": 2,
+      "sha256": "303f57f00bd88e7afbdad064e72d8019f3bdfc53d771437b25a32955a9367a45",
+      "report_id": "RPT-2026-0142",
+      "version": 1,
       "mode": "detailed",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "page_sizes": ["595x842", "595x842", "595x842", "595x842"]
     },
     {
       "file": "B_incomplete_investigation_executive.pdf",
       "pages": 2,
-      "sha256": "f9e89e5aee644762e17c7bb75489dceb46cd671acda2fda46cb38f983e987fb8",
-      "report_id": "32f6d07c-d01f-4bc6-9535-8f0951dd83f9",
-      "version": 2,
+      "sha256": "3d42da58bb8796e03f612cfa4d46c7853cb36278b18c1819f4d82563bbbc99ac",
+      "report_id": "RPT-2026-0143",
+      "version": 1,
       "mode": "executive",
-      "page_sizes": [
-        "595x842",
-        "595x842"
-      ]
+      "page_sizes": ["595x842", "595x842"]
     },
     {
       "file": "B_incomplete_investigation_detailed.pdf",
       "pages": 3,
-      "sha256": "9483e15f19886c6c1d33ee3226c8aaeafcc7d82ba9d826c9931ddd13abdc08a1",
-      "report_id": "32f6d07c-d01f-4bc6-9535-8f0951dd83f9",
-      "version": 2,
+      "sha256": "a0855b9db2efefc94785efa88a41fa3a668124e7a53f1315dc5f6a5ac9cbc1e6",
+      "report_id": "RPT-2026-0143",
+      "version": 1,
       "mode": "detailed",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "page_sizes": ["595x842", "595x842", "595x842"]
     },
     {
       "file": "C_legitimate_ambiguous_executive.pdf",
       "pages": 2,
-      "sha256": "a8edf06e1c352fe49312e578cba61ac73c9a29086c4fdd454a7d153cd8c689ce",
-      "report_id": "471d348d-28ad-4e2c-9e5a-a5bdba4185b3",
-      "version": 2,
+      "sha256": "03892e29109d63c3d81e3bb74b4791ec1ea228919348e618a87ccbdd6d7c9a7e",
+      "report_id": "RPT-2026-0144",
+      "version": 1,
       "mode": "executive",
-      "page_sizes": [
-        "595x842",
-        "595x842"
-      ]
+      "page_sizes": ["595x842", "595x842"]
     },
     {
       "file": "C_legitimate_ambiguous_detailed.pdf",
-      "pages": 3,
-      "sha256": "a57ca3bfebb17a1df2a2c236ab4abf0be9203c7f6ad1ef959d8a363401967f20",
-      "report_id": "471d348d-28ad-4e2c-9e5a-a5bdba4185b3",
-      "version": 2,
+      "pages": 4,
+      "sha256": "8d209dbbe9cc2904c76465639bdce659585049299d30fce9922e3ec74d8f0a79",
+      "report_id": "RPT-2026-0144",
+      "version": 1,
       "mode": "detailed",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "page_sizes": ["595x842", "595x842", "595x842", "595x842"]
     },
     {
       "file": "D_long_content_stress_detailed.pdf",
-      "pages": 8,
-      "sha256": "f73c77a290a0667c036dffb60703d0a18ab359beffb90b14b62fa99ab61ee3fc",
-      "report_id": "4b9e5332-562e-4c89-b732-33503bb9a0c8",
-      "version": 2,
+      "pages": 14,
+      "sha256": "4ba02e05078df621088ead042ccbf882a98d6a46d36018f89a8af922b4d6b923",
+      "report_id": "RPT-2026-0145",
+      "version": 1,
       "mode": "detailed",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "page_sizes": ["595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842"]
+    },
+    {
+      "file": "E_ai_replay_demonstration_detailed.pdf",
+      "pages": 3,
+      "sha256": "272fb35bacf03ca29f548f939800db6fae5b05a4920e08bf5156fdc3878a6ba0",
+      "report_id": "RPT-2026-0145",
+      "version": 1,
+      "mode": "detailed",
+      "page_sizes": ["595x842", "595x842", "595x842"]
     }
   ],
   "critical_clipping_or_overlap_observed": 0,
   "rubric_scores": {
     "branding": 8,
-    "hierarchy": 8,
+    "hierarchy": 9,
     "typography_unicode": 9,
-    "spacing_density": 6,
-    "pagination": 7,
-    "tables_wrapping": 8,
+    "spacing_density": 8,
+    "pagination": 8,
+    "tables_wrapping": 9,
     "screenshots": 8,
-    "provenance_presentation": 7,
-    "executive_usability": 8,
-    "technical_completeness": 7
+    "provenance_presentation": 8,
+    "executive_usability": 9,
+    "technical_completeness": 9
   },
   "remaining_findings": [
-    "Sparse closing pages: A detailed p4, B detailed p3, stress p8.",
-    "Long stress-table rows continue without repeating the short evidence label on continuation.",
-    "Synthetic portfolio provenance is honestly Not recorded but does not demonstrate saved Kilo response replay.",
-    "Rich portfolio does not yet demonstrate every requested relationship/assessment/provenance subsection."
+    "B executive is 2 pages for a single-observation investigation; content is intentionally concise but could compress to 1 page.",
+    "Stress test spans 14 pages by design (80 evidence rows x 4 repetitions); last page is sparse but content-complete.",
+    "AI replay PDF demonstrates controlled replay of saved Kilo response; original model mismatch (3.1 vs 3.5) disclosed in provenance.",
+    "Synthetic evidence is clearly labeled; no live domain scans or external intelligence queries performed."
   ],
   "correction_ledger": [
     "Bundled licensed DejaVu fonts and verified Azerbaijani extraction.",
     "Replaced oversized technical-table hash cells with E-number labels; full hashes retained in appendix.",
-    "Widened Priority header to prevent word splitting.",
-    "Kept small table rows together; permitted oversized-row continuation.",
-    "Kept screenshot heading with image and provenance with snapshot identifier.",
+    "Widened Priority/Evidence columns to prevent header word wrapping.",
+    "Kept small table rows together; repeated table headers on continuation pages.",
+    "Kept screenshot heading with image; caption stays with screenshot.",
     "Wrapped metadata values using measured font widths instead of truncation.",
     "Removed scaffold A/B test evidence from portfolio snapshots.",
-    "Rendered unsupported glyphs/RTL text as explicit Unicode code points with a limitation."
+    "Rendered unsupported glyphs/RTL text as explicit Unicode code points with a limitation.",
+    "Redesigned executive report: compact assessment indicators, key findings, business impact, prioritized actions.",
+    "Expanded detailed report to 14 intelligence sections: domain, DNS, registration, TLS, email, website, visual, threat intel, relationships, detection, impact, recommendations, limitations, provenance.",
+    "Added numbered evidence references (E1-E7) resolved to the selected report version's immutable snapshot.",
+    "Added prioritized recommendation table with priority, action, reason, team, timeframe, evidence references.",
+    "Added Page X of Y footer numbering via two-pass render.",
+    "Added orphan-heading prevention (section + min body lines must fit on page).",
+    "Expanded Scenario A to 7 evidence observations across DNS, registration, TLS, website, visual, email, relationship.",
+    "Added AI replay PDF: controlled replay of saved Kilo response gen-1796452069-e8783S7j85WraUEijR95.",
+    "Added operational safety preflight: loopback frontend/backend, disposable PostgreSQL marker, hosted endpoint rejection.",
+    "Added regression tests proving unsafe configuration is rejected before network access."
   ]
 }

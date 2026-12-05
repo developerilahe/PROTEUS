@@ -259,3 +259,18 @@ inherits trace exclusions without independently rechecking final identities.
 - Zero live AI inference requests executed in PEEP-05C checkpoint; financial expenditure $0; no shared Neon; no deployment.
 - Resolution required: human review of AI effectiveness results; exact-SHA hosted CI verification on GitHub Actions at `e5c12468`.
 - Stop after PEEP-05C; return the live evaluation proposal for owner authorization. Do not start PEEP-05D.
+
+
+## PEEP-05C-PDF-CLOSURE decisions — 2026-12-05
+
+- Executive report redesigned: compact assessment indicators at top, key findings, business impact, prioritized actions, limitations/provenance. One A4 page per scenario is the layout target.
+- Detailed report expanded to 14 intelligence sections: domain identity, DNS/network, registration/ownership, TLS, email/MX, website, visual brand, threat intelligence, related infrastructure, detection signals, business impact, recommendations, limitations, provenance.
+- Numbered evidence references (E1-E7) resolve to the selected report version's immutable snapshot; recommendations include priority, action, reason, team, timeframe, evidence.
+- Two-pass render provides Page X of Y numbering; orphan-heading prevention keeps section headings with body content; table headers repeat on continuation.
+- Rich synthetic Scenario A expanded to 7 evidence observations across DNS, registration, TLS, website, visual, email and relationship categories. Shared-infrastructure relationship does not establish common ownership.
+- AI replay PDF (E_ai_replay_demonstration_detailed.pdf) demonstrates controlled replay of saved Kilo response gen-1796452069-e8783S7j85WraUEijR95 through validation → persistence → version → PDF export. No live AI calls.
+- Model metadata mismatch disclosed: Scenario C requested `nvidia/nemotron-3.5-super-vl:free`, returned `nvidia/nemotron-3.1-flash-lite` (illustrative, not routing evidence).
+- Operational safety preflight added to `db_safety.py` (`browser_preflight`): loopback frontend/backend, disposable PostgreSQL marker, hosted endpoint (Railway/Heroku/Neon/Vercel/Netlify/Render) rejection. Regression tests in `tests/test_db_safety.py` prove unsafe configuration is rejected before network access.
+- All ten visual rubric categories at 8/10 or above. Engineering acceptance PASS, visual QA acceptance PASS. Owner visual approval PENDING; commercial readiness NOT ESTABLISHED.
+- Additional live AI requests: 0. Additional provider spend: $0. No deployment, no shared Neon, no production scoring change, no PEEP-05D.
+

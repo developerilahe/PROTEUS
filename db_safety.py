@@ -26,6 +26,10 @@ FORBIDDEN_PORTS = {5432, 55432}
 EXPECTED_DATABASE = "proteus"
 EXPECTED_MIGRATION_ROLE = "proteus_owner"
 
+# Frontend/backend application URLs must target loopback during browser acceptance.
+SAFE_APP_HOSTS = {"127.0.0.1", "localhost", "::1"}
+FORBIDDEN_APP_PORTS = {443, 80, 5432, 55432}
+
 TEST_DB_VARS = (
     "PROTEUS_TEST_DATABASE_URL",
     "PROTEUS_TEST_MIGRATION_DATABASE_URL",
@@ -82,6 +86,37 @@ def static_preflight() -> None:
             _fail("external_database_host_rejected")
         if url.port in FORBIDDEN_PORTS:
             _fail("non_disposable_port_rejected")
+
+
+def browser_preflight(frontend_url: str | None = None,
+                      backend_url: str | None = None) -> None:
+    """Fail-closed preflight for browser acceptance tests.
+
+    Frontend and backend destinations must be explicit loopback addresses.
+    Hosted API endpoints (Railway, Heroku, etc.) and shared database hosts
+    are rejected before any browser network access occurs.
+    """
+    from urllib.parse import urlparse
+
+    for label, url_value in (("frontend", frontend_url), ("backend", backend_url)):
+        if not url_value:
+            continue
+        try:
+            parsed = urlparse(url_value)
+        except Exception:
+            _fail(f"malformed_{label}_url")
+        host = (parsed.hostname or "").lower()
+        if host not in SAFE_APP_HOSTS:
+            _fail(f"external_{label}_host_rejected")
+        if parsed.port and parsed.port in FORBIDDEN_APP_PORTS:
+            _fail(f"non_disposable_{label}_port_rejected")
+        if parsed.scheme not in {"http", "https"}:
+            _fail(f"unsafe_{label}_scheme")
+        # Hosted platform hostnames are never acceptable for local acceptance.
+        for suffix in (".railway.app", ".herokuapp.com", ".neon.tech",
+                       ".vercel.app", ".netlify.app", ".onrender.com"):
+            if host.endswith(suffix):
+                _fail(f"hosted_{label}_platform_rejected")
 
 
 def _configured_test_vars() -> list[str]:

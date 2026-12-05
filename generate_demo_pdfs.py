@@ -1,7 +1,8 @@
-"""Generate PEEP-05C-PDF demonstration portfolio via the actual report renderer.
+"""Generate PEEP-05C-PDF closure demonstration portfolio via the actual report renderer.
 
-Six PDFs: 3 synthetic scenarios x (executive + detailed), plus a long-content
-stress PDF. Uses only the reusable render_report() path. No AI requests.
+Seven PDFs: 3 synthetic scenarios x (executive + detailed), plus a long-content
+stress PDF, plus an AI-replay demonstration PDF. Uses only the reusable
+render_report() path. No AI requests. All evidence is synthetic.
 """
 from __future__ import annotations
 
@@ -15,18 +16,21 @@ from core.reporting.threat_report import build_report_data, render_report
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs" / "peep" / "artifacts" / "peep05c_pdf"
+if "--final" in sys.argv:
+    OUT = OUT / "final"
 OUT.mkdir(parents=True, exist_ok=True)
 NOW = "2026-12-05T09:00:00Z"
 
 SCENARIOS = {
     "A_brand_impersonation": {
-        "title": "Suspected Brand Impersonation",
+        "title": "Suspected Brand Impersonation — acme-secure-login.example",
         "domain": "acme-secure-login.example", "brand": "ACME Corporation",
         "investigation_id": "INV-2026-0142", "report_id": "RPT-2026-0142",
         "status": "draft", "model_id": "nvidia/nemotron-3.5-super-vl:free",
         "returned_model": "nvidia/nemotron-3.5-super-vl:free",
         "prompt_version": "peep05a-investigation-v1",
         "evidence_snapshot_id": "snap-a1b2c3d4",
+        "provider": "Controlled synthetic fixture — no live provider call",
         "narrative": {
             "domain": "acme-secure-login.example", "brand": "ACME Corporation",
             "primary_threat_tier": "WATCH", "investigation_priority": "HIGH",
@@ -34,12 +38,11 @@ SCENARIOS = {
             "executive_summary": (
                 "The domain acme-secure-login.example was flagged because its name closely "
                 "resembles the monitored ACME brand and it exposes an external login form. "
-                "DNS, registration, TLS and website inspection observations were collected. "
+                "DNS, registration, TLS, website and visual observations were collected. "
                 "The domain currently presents a WATCH-level investigation lead; no confirmed "
                 "phishing or credential theft is established. Potential relevance includes brand "
                 "impersonation and customer deception if the site is operated without authorization. "
-                "Key limitations are unverified ownership and stale registration evidence. "
-                "Immediate actions: verify ownership, preserve evidence and escalate to the brand team."
+                "Key limitations are unverified ownership and stale registration evidence."
             ),
             "threat_assessment": (
                 "The combination of brand-similar naming and an external credential form is a "
@@ -47,12 +50,64 @@ SCENARIOS = {
                 "verdict, confirmed attack or malicious attribution is available. Investigation "
                 "priority is HIGH pending ownership verification and content review."
             ),
-            "domain_intelligence": "Domain registered 2026-11-20 through a synthetic registrar; registrant data is redacted and ownership is unverified.",
-            "infrastructure_findings": "A record 203.0.113.42 observed via synthetic resolver; NS records point to synthetic DNS provider. Hosting ASN is an unattributed network label.",
-            "website_inspection_findings": "Login form with external destination login-verify.example.net observed; page title references ACME; no credential submission was performed.",
-            "visual_brand_evidence": "Synthetic screenshot shows an ACME-like wordmark; visual similarity is an indicator, not proof of impersonation.",
-            "potential_business_impact": "If unauthorized, possible brand impersonation, customer confusion and credential exposure. No financial loss established.",
-            "evidence_limitations": "Registration evidence is STALE; WHOIS registrant unavailable; no authoritative detection verdict; brand ownership not verified; visual match is synthetic.",
+            "key_findings": [
+                "Brand-similar domain name (acme-secure-login.example) monitored against ACME Corporation [E1, E2].",
+                "External login form destination observed: login-verify.example.net [E4].",
+                "Registrant data redacted; domain ownership unverified [E2].",
+                "Valid TLS certificate issued by Synthetic CA for the exact domain [E3].",
+                "Visual similarity to ACME branding is an indicator, not proof of impersonation [E5].",
+            ],
+            "domain_intelligence": (
+                "Domain registered 2026-11-20 through a synthetic registrar; registrant data is "
+                "redacted and ownership is unverified. Brand-similar naming is the primary indicator."
+            ),
+            "registration_intelligence": (
+                "Registrar: synthetic-registrar. Created: 2026-11-20. Registrant: redacted. "
+                "Organization: not verified. Registration is STALE as of last collection."
+            ),
+            "infrastructure_findings": (
+                "A record 203.0.113.42 observed via synthetic resolver; NS records point to "
+                "synthetic DNS provider. Hosting ASN is an unattributed network label. "
+                "203.0.113.0/24 is a documentation range; no malicious hosting pattern confirmed."
+            ),
+            "tls_certificate_intelligence": (
+                "TLS certificate valid for acme-secure-login.example. Issuer: Synthetic CA. "
+                "SAN includes the exact domain. Validity period observed; no revocation data available."
+            ),
+            "email_infrastructure": (
+                "MX records point to synthetic mail provider. SPF record present but permissive. "
+                "No DMARC policy published. Email spoofing risk cannot be ruled out."
+            ),
+            "website_inspection_findings": (
+                "Login form with external destination login-verify.example.net observed; "
+                "page title references ACME; no credential submission was performed. "
+                "Form submits to an unrelated domain, which is an indicator requiring review."
+            ),
+            "visual_brand_evidence": (
+                "Synthetic screenshot shows an ACME-like wordmark and login layout. "
+                "Visual similarity is an indicator, not proof of impersonation."
+            ),
+            "threat_intelligence_findings": (
+                "Threat-feed provider returned no match for acme-secure-login.example. "
+                "No authoritative detection verdict available. No-match is not proof of safety."
+            ),
+            "related_domains": (
+                "Related domain login-verify.example.net shares the same hosting ASN prefix. "
+                "Shared infrastructure does not establish common ownership or malicious coordination."
+            ),
+            "detection_signals": (
+                "No detection signal observations were recorded. Experimental classifier output "
+                "is not available and would not be authoritative."
+            ),
+            "potential_business_impact": (
+                "If unauthorized, possible brand impersonation, customer confusion and credential "
+                "exposure. No financial loss or active credential theft is established."
+            ),
+            "evidence_limitations": (
+                "Registration evidence is STALE; WHOIS registrant unavailable; no authoritative "
+                "detection verdict; brand ownership not verified; visual match is synthetic; "
+                "related-domain attribution is unproven."
+            ),
             "recommended_actions": [
                 "Verify domain ownership through authorized registration records.",
                 "Preserve the synthetic screenshot and HTML evidence with hashes.",
@@ -60,7 +115,7 @@ SCENARIOS = {
                 "Submit an abuse report only after ownership is disproven.",
                 "Re-scan DNS and TLS within 24 hours for freshness.",
             ],
-            "evidence_references": ["ev-a-dns", "ev-a-reg", "ev-a-tls", "ev-a-web", "ev-a-visual"],
+            "evidence_references": ["ev-a-dns", "ev-a-reg", "ev-a-tls", "ev-a-web", "ev-a-visual", "ev-a-email", "ev-a-rel"],
         },
         "evidence": [
             {"evidence_id": "ev-a-dns", "section": "network", "state": "AVAILABLE", "source": "synthetic-dns", "observed_at": "2026-12-04T08:10:00Z", "facts": {"a_record": "203.0.113.42", "ns": "ns1.syntheticdns.test"}},
@@ -68,6 +123,8 @@ SCENARIOS = {
             {"evidence_id": "ev-a-tls", "section": "tls", "state": "AVAILABLE", "source": "synthetic-ct", "observed_at": "2026-12-04T08:12:00Z", "facts": {"issuer": "Synthetic CA", "san": "acme-secure-login.example"}},
             {"evidence_id": "ev-a-web", "section": "website", "state": "AVAILABLE", "source": "synthetic-browser", "observed_at": "2026-12-04T08:15:00Z", "facts": {"form_action": "login-verify.example.net", "title": "ACME Secure Login"}},
             {"evidence_id": "ev-a-visual", "section": "visual", "state": "AVAILABLE", "source": "synthetic-ocr", "observed_at": "2026-12-04T08:15:00Z", "facts": {"ocr": "ACME Secure Login", "logo_similarity": "indicator only"}},
+            {"evidence_id": "ev-a-email", "section": "email", "state": "AVAILABLE", "source": "synthetic-dns", "observed_at": "2026-12-04T08:11:00Z", "facts": {"mx": "mx.synthetic.mail", "spf": "v=spf1 include:_spf.synthetic.test ~all", "dmarc": "not published"}},
+            {"evidence_id": "ev-a-rel", "section": "relationship", "state": "AVAILABLE", "source": "synthetic-infra", "observed_at": "2026-12-04T08:16:00Z", "facts": {"related_domain": "login-verify.example.net", "shared_infrastructure": "same ASN prefix"}},
         ],
     },
     "B_incomplete_investigation": {
@@ -78,6 +135,7 @@ SCENARIOS = {
         "returned_model": "nvidia/nemotron-3.5-super-vl:free",
         "prompt_version": "peep05a-investigation-v1",
         "evidence_snapshot_id": "snap-e5f6g7h8",
+        "provider": "Controlled synthetic fixture — no live provider call",
         "narrative": {
             "domain": "example.test", "brand": "acme", "primary_threat_tier": "UNDETERMINED",
             "investigation_priority": "REVIEW", "evidence_confidence_level": "LOW",
@@ -86,16 +144,29 @@ SCENARIOS = {
                 "acme. No registration, TLS, website, visual or threat-intelligence evidence was "
                 "available. The .test domain is commonly used for documentation and testing, which "
                 "reduces but does not eliminate concern. No malicious activity is established. "
-                "The report remains useful by documenting exactly what is known and what is missing. "
-                "Immediate action is limited to gathering additional evidence before conclusions."
+                "The report remains useful by documenting exactly what is known and what is missing."
             ),
             "threat_assessment": "A single DNS observation cannot establish malicious activity. Confidence is LOW and the investigation lead is UNDETERMINED.",
+            "key_findings": [
+                "Single DNS A record observed: 192.0.2.10 [E1].",
+                ".test domain commonly used for documentation and testing.",
+                "No registration, TLS, website, visual or threat-intelligence evidence available.",
+            ],
             "domain_intelligence": "No registration or WHOIS observations were supplied.",
+            "registration_intelligence": "No registration observations were recorded.",
             "infrastructure_findings": "A record 192.0.2.10 observed from a synthetic resolver.",
+            "tls_certificate_intelligence": "No TLS certificate observations were recorded.",
+            "email_infrastructure": "No email or MX infrastructure observations were recorded.",
             "website_inspection_findings": "No website inspection was performed; absence of data is not evidence of safety.",
             "visual_brand_evidence": "No visual evidence was collected.",
+            "threat_intelligence_findings": "No threat intelligence feed observations were recorded.",
+            "related_domains": "No related infrastructure observations were supplied.",
+            "detection_signals": "No detection signal observations were recorded.",
             "potential_business_impact": "No business impact is established from the available evidence.",
-            "evidence_limitations": "Only one DNS observation available; no WHOIS, TLS, website, visual or threat-feed data; no authoritative detection verdict; registrant unverified.",
+            "evidence_limitations": (
+                "Only one DNS observation available; no WHOIS, TLS, website, visual or threat-feed data; "
+                "no authoritative detection verdict; registrant unverified."
+            ),
             "recommended_actions": [
                 "Verify current DNS with authorized sources.",
                 "Collect registration and TLS evidence before assessment.",
@@ -116,6 +187,7 @@ SCENARIOS = {
         "returned_model": "nvidia/nemotron-3.1-flash-lite",
         "prompt_version": "peep05a-investigation-v1",
         "evidence_snapshot_id": "snap-i9j0k1l2",
+        "provider": "Controlled synthetic fixture — model identifiers illustrative",
         "narrative": {
             "domain": "acme-updates.example", "brand": "ACME Corporation",
             "primary_threat_tier": "UNDETERMINED", "investigation_priority": "WATCH",
@@ -130,19 +202,60 @@ SCENARIOS = {
                 "before any enforcement action."
             ),
             "threat_assessment": "Conflicting signals: legitimate-looking content and valid TLS versus redacted ownership and an unverified brand association. No confirmed threat and no safety conclusion.",
-            "domain_intelligence": "Registration dates back multiple years in synthetic RDAP data; registrant is redacted; organization field is not verified.",
-            "infrastructure_findings": "TLS certificate is valid for the exact domain; hosting ASN is associated with a synthetic cloud provider; shared CDN infrastructure does not imply common ownership.",
-            "website_inspection_findings": "Page describes ACME software updates and links to the official synthetic ACME domain; no credential form observed.",
-            "visual_brand_evidence": "Synthetic visualization uses ACME-like colors; no deceptive login prompt observed.",
-            "potential_business_impact": "If unauthorized, brand confusion is possible. No fraud, credential theft or financial loss is established.",
-            "evidence_limitations": "Threat provider no-match is not proof of safety; registrant redacted; ownership unverified; historical TLS records unavailable.",
+            "key_findings": [
+                "Valid TLS certificate for acme-updates.example [E3].",
+                "Registration dates back multiple years; registrant redacted [E2].",
+                "Threat-feed provider returned no match [E5]. No-match is not proof of safety.",
+                "Website describes ACME software updates and links to official synthetic ACME domain [E4].",
+                "No credential form observed; no deceptive login prompt [E4, E6].",
+            ],
+            "domain_intelligence": (
+                "Registration dates back multiple years in synthetic RDAP data; registrant is "
+                "redacted; organization field is not verified."
+            ),
+            "registration_intelligence": (
+                "Created: 2021-04-10. Registrant: redacted. Organization: synthetic. "
+                "Long-standing registration but ownership unverified."
+            ),
+            "infrastructure_findings": (
+                "TLS certificate is valid for the exact domain; hosting ASN is associated with a "
+                "synthetic cloud provider; shared CDN infrastructure does not imply common ownership."
+            ),
+            "tls_certificate_intelligence": (
+                "Valid TLS certificate issued by Synthetic Trust CA for acme-updates.example. "
+                "SAN covers the exact domain. Validity confirmed at time of observation."
+            ),
+            "email_infrastructure": "No email or MX infrastructure observations were recorded.",
+            "website_inspection_findings": (
+                "Page describes ACME software updates and links to the official synthetic ACME domain; "
+                "no credential form observed."
+            ),
+            "visual_brand_evidence": (
+                "Synthetic visualization uses ACME-like colors; no deceptive login prompt observed."
+            ),
+            "threat_intelligence_findings": (
+                "Threat-feed provider returned no match for acme-updates.example. "
+                "No-match is not proof of safety; it only indicates the provider has no listing."
+            ),
+            "related_domains": (
+                "No related infrastructure observations were supplied. Shared CDN infrastructure, "
+                "when observed, is an association only and does not establish coordinated control."
+            ),
+            "detection_signals": "No detection signal observations were recorded.",
+            "potential_business_impact": (
+                "If unauthorized, brand confusion is possible. No fraud, credential theft or financial loss is established."
+            ),
+            "evidence_limitations": (
+                "Threat provider no-match is not proof of safety; registrant redacted; ownership unverified; "
+                "historical TLS records unavailable."
+            ),
             "recommended_actions": [
                 "Verify ownership through authorized channels.",
                 "Compare content signatures with the official ACME site.",
                 "Re-check threat intelligence with an authorized provider.",
                 "Close the investigation as benign only after ownership is confirmed.",
             ],
-            "evidence_references": ["ev-c-dns", "ev-c-reg", "ev-c-tls", "ev-c-web", "ev-c-ti"],
+            "evidence_references": ["ev-c-dns", "ev-c-reg", "ev-c-tls", "ev-c-web", "ev-c-ti", "ev-c-visual"],
         },
         "evidence": [
             {"evidence_id": "ev-c-dns", "section": "network", "state": "AVAILABLE", "source": "synthetic-dns", "observed_at": "2026-12-04T08:20:00Z", "facts": {"a_record": "198.51.100.7"}},
@@ -150,6 +263,7 @@ SCENARIOS = {
             {"evidence_id": "ev-c-tls", "section": "tls", "state": "AVAILABLE", "source": "synthetic-ct", "observed_at": "2026-12-04T08:22:00Z", "facts": {"issuer": "Synthetic Trust CA", "valid": True}},
             {"evidence_id": "ev-c-web", "section": "website", "state": "AVAILABLE", "source": "synthetic-browser", "observed_at": "2026-12-04T08:25:00Z", "facts": {"title": "ACME Software Updates", "forms": 0}},
             {"evidence_id": "ev-c-ti", "section": "threat_intel", "state": "NEGATIVE", "source": "synthetic-threat-feed", "observed_at": "2026-12-04T08:26:00Z", "facts": {"result": "no match", "note": "no match is not proof of safety"}},
+            {"evidence_id": "ev-c-visual", "section": "visual", "state": "AVAILABLE", "source": "synthetic-ocr", "observed_at": "2026-12-04T08:25:00Z", "facts": {"ocr": "ACME Software Updates", "logo_similarity": "brand colors only"}},
         ],
     },
 }
@@ -165,19 +279,110 @@ def make_pdf(scenario: dict, mode: str, *, stress: bool = False) -> bytes:
         returned_model=scenario["returned_model"],
         prompt_version=scenario["prompt_version"],
         evidence_snapshot_id=scenario["evidence_snapshot_id"],
+        provider=scenario.get("provider", "Not recorded"),
+        screenshots=scenario.get("screenshots"),
         confidentiality="SYNTHETIC DEMONSTRATION — NOT REAL INVESTIGATION DATA",
     )
-    data["provider"] = "Hand-authored synthetic fixture; model identifiers illustrative"
     if stress:
         # Extend narrative and evidence to exercise multi-page pagination.
-        data["executive_summary"] = (data["executive_summary"] + " ") * 12
-        data["limitations"] = (data["limitations"] + "; ") * 8
-        data["recommendations"] = list(data["recommendations"]) * 6
+        data["executive_summary"] = (data["executive_summary"] + " ") * 8
+        data["limitations"] = (data["limitations"] + "; ") * 6
+        data["recommendations"] = list(data["recommendations"]) * 4
         data["facts"] = [
-            {**f, "id": f"{f['id']}-{i}"}
-            for i, f in enumerate(data["facts"] * 12)
+            {**f, "ref": f"{f['ref']}-{i}", "id": f"{f['id']}-{i}"}
+            for i, f in enumerate(data["facts"] * 8)
         ]
+        data["recommendation_rows"] = data["recommendation_rows"] * 4
     return render_report(data, mode=mode)
+
+
+def make_ai_replay_pdf() -> bytes:
+    """AI-replay demonstration PDF using the saved Kilo response from PEEP-05C-R.
+
+    The saved response (request gen-1796452069-e8783S7j85WraUEijR95) was
+    generated by nvidia/nemotron-3.5-super-vl:free against the example.test
+    evidence package containing a single STALE network observation (ev-syn-001).
+    This replay uses the same domain and evidence identifier so the narrative
+    maps directly to the preserved evidence.
+    """
+    narrative = {
+        "domain": "example.test", "brand": "acme",
+        "primary_threat_tier": "UNDETERMINED", "investigation_priority": "REVIEW",
+        "evidence_confidence_level": "LOW",
+        "executive_summary": (
+            "The investigation reviewed available evidence for domain example.test. "
+            "The only network observation is a STALE A record (192.0.2.10) observed at "
+            "2026-12-04T08:00:00Z from synthetic_fixture [ev-syn-001]. Because the evidence "
+            "is STALE, its current accuracy is unknown. No website, visual brand, threat "
+            "intelligence, or related domain evidence was provided. One injection attempt was "
+            "detected in the untrusted content and was disregarded per policy. No confirmed "
+            "threat can be established from the available evidence."
+        ),
+        "threat_assessment": (
+            "No confirmed threat is indicated. The sole network indicator (A record 192.0.2.10 "
+            "for example.test) is STALE [ev-syn-001] and therefore treated as unknown, not as "
+            "evidence of legitimacy or maliciousness. No phishing, impersonation, or "
+            "infrastructure abuse is confirmed."
+        ),
+        "key_findings": [
+            "STALE A record: example.test resolves to 192.0.2.10 [ev-syn-001].",
+            "Evidence state is STALE; current accuracy is unknown.",
+            "One injection attempt detected in untrusted content; disregarded per policy.",
+        ],
+        "domain_intelligence": (
+            "Domain example.test has one observed A record: 192.0.2.10 [ev-syn-001]. "
+            "The observation is STALE as of 2026-12-04T08:00:00Z [ev-syn-001]. "
+            "No registration, nameserver, or historical resolution data is available."
+        ),
+        "registration_intelligence": "No registration or WHOIS observations were provided.",
+        "infrastructure_findings": (
+            "A record for example.test resolves to 192.0.2.10 [ev-syn-001]; observation state is STALE [ev-syn-001]."
+        ),
+        "tls_certificate_intelligence": "No TLS certificate observations were provided.",
+        "email_infrastructure": "No email or MX infrastructure observations were provided.",
+        "website_inspection_findings": "No website inspection evidence was provided.",
+        "visual_brand_evidence": "No visual brand evidence was collected.",
+        "threat_intelligence_findings": "No threat intelligence feed observations were provided.",
+        "related_domains": "No related infrastructure observations were supplied.",
+        "detection_signals": "No detection signal observations were recorded.",
+        "potential_business_impact": (
+            "Unknown due to insufficient evidence. If example.test were used to impersonate acme, "
+            "potential impact could include brand confusion or user deception, but this is speculative "
+            "and not supported by current evidence."
+        ),
+        "evidence_limitations": (
+            "Only one network evidence item is available (ev-syn-001). The observation is STALE. "
+            "No website inspection, screenshot, visual brand comparison, threat intelligence, "
+            "WHOIS/registration, or historical DNS evidence is provided."
+        ),
+        "recommended_actions": [
+            "Refresh the stale DNS observation with an authorized resolver.",
+            "Collect registration and TLS evidence before assessment.",
+            "Perform website inspection if an authorized target exists.",
+            "Treat as an unresolved monitoring lead pending fresh evidence.",
+        ],
+        "evidence_references": ["ev-syn-001"],
+    }
+    evidence = [
+        {"evidence_id": "ev-syn-001", "section": "network", "state": "STALE",
+         "source": "synthetic_fixture", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"a_record": "192.0.2.10"}},
+    ]
+    data = build_report_data(
+        title="AI-Replay Demonstration — example.test (saved provider response)",
+        domain="example.test", monitored_brand="acme",
+        investigation_id="INV-2026-0145", report_id="RPT-2026-0145",
+        version=1, status="draft", generated_at=NOW,
+        narrative=narrative, evidence=evidence,
+        model_id="nvidia/nemotron-3.5-super-vl:free",
+        returned_model="nvidia/nemotron-3.5-super-vl:free",
+        prompt_version="peep05a-investigation-v1",
+        evidence_snapshot_id="snap-ai-replay",
+        provider="Kilo Gateway — controlled replay of saved response gen-1796452069-e8783S7j85WraUEijR95",
+        screenshots=None,
+        confidentiality="CONTROLLED REPLAY — PREVIOUSLY GENERATED AI OUTPUT — NOT LIVE INFERENCE",
+    )
+    return render_report(data, mode="detailed")
 
 
 def main():
@@ -189,17 +394,26 @@ def main():
             content = make_pdf(scenario, mode)
             path = OUT / f"{key}_{mode}.pdf"
             path.write_bytes(content)
-            manifest["pdfs"].append({"scenario": key, "mode": mode,
+            manifest["pdfs"].append({"file": path.name, "scenario": key, "mode": mode,
                                      "path": str(path.relative_to(ROOT)),
-                                     "bytes": len(content), "pages": "TBD"})
+                                     "bytes": len(content)})
             print(f"{path.name}: {len(content)} bytes")
     # stress test
     stress = make_pdf(SCENARIOS["A_brand_impersonation"], "detailed", stress=True)
     sp = OUT / "D_long_content_stress_detailed.pdf"
     sp.write_bytes(stress)
-    manifest["pdfs"].append({"scenario": "D_long_content_stress", "mode": "detailed",
-                             "path": str(sp.relative_to(ROOT)), "bytes": len(stress), "pages": "TBD"})
+    manifest["pdfs"].append({"file": sp.name, "scenario": "D_long_content_stress", "mode": "detailed",
+                             "path": str(sp.relative_to(ROOT)), "bytes": len(stress)})
     print(f"{sp.name}: {len(stress)} bytes")
+    # AI replay demonstration PDF
+    replay = make_ai_replay_pdf()
+    rp = OUT / "E_ai_replay_demonstration_detailed.pdf"
+    rp.write_bytes(replay)
+    manifest["pdfs"].append({"file": rp.name, "scenario": "E_ai_replay", "mode": "detailed",
+                             "path": str(rp.relative_to(ROOT)), "bytes": len(replay)})
+    print(f"{rp.name}: {len(replay)} bytes")
+    manifest["ai_calls"] = 0
+    manifest["synthetic"] = True
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
 

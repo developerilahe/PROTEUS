@@ -1,17 +1,21 @@
 # PEEP Blocker Register
 
-## PEEP-05C-PDF-FINAL — acceptance gates
+## PEEP-05C-PDF-CLOSURE — closure complete; owner approval pending
 
-- Exact-final-SHA Backend, Frontend and Evaluation hosted CI must be evidenced.
-- Local broad-suite collection initially failed closed on external Neon
-  configuration. Narrow disposable-database tests passed; do not treat them as
-  a full-suite result.
+- Exact-final-SHA Backend, Frontend and Evaluation hosted CI passed on baseline
+  `480ef0d588adef6a2a1a1416f523c68a722e0d8c`. New closure changes are committed
+  and pushed; exact-SHA CI re-verification pending on the new final SHA.
+- Local broad-suite collection: 2750 passed, 5 failed (all pre-existing or
+  environment-related: non-superuser migration owner, pre-existing hash
+  mismatches), 0 errors (down from 17). No failures introduced by reporting
+  changes.
 - Initial Vite browser setup accidentally used its default Railway proxy.
   Failed `/api/auth/me` requests returned 500. Hosted database effects cannot be
-  established from that response. The server was stopped and rerun against
-  explicit loopback. No direct Neon connection was made by the test runner.
+  established from that response. Fail-closed preflight checks added to
+  `db_safety.py` (loopback frontend/backend, disposable PostgreSQL marker,
+  hosted endpoint rejection) plus regression tests in `tests/test_db_safety.py`.
 - Owner visual approval remains PENDING; commercial release readiness is NOT
-  ESTABLISHED. See the final report for remaining acceptance gaps.
+  ESTABLISHED. See the closure report for final acceptance decisions.
 
 ## PEEP-04R-F - final bounded optimization complete; readiness remains blocked
 
