@@ -1,0 +1,26 @@
+{
+  "phase": "PEEP-05C-PDF",
+  "status": "not_accepted",
+  "baseline": "7cba2a049d7394c21bb0741c099484249b8be3c5",
+  "tests": {
+    "command": "python -m pytest tests/test_peep05c_pdf.py -q --tb=line",
+    "passed": 10,
+    "failed": 0,
+    "duration_seconds": 4.42,
+    "database": "disposable PostgreSQL on 127.0.0.1:55440"
+  },
+  "additional_live_ai_requests": 0,
+  "additional_provider_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "deployed": false,
+  "peep05d_started": false,
+  "historical_narrative_selection_tested": true,
+  "cross_tenant_pdf_rejection_tested": true,
+  "original_snapshot_integrity_proven": false,
+  "authorized_screenshot_export_proven": false,
+  "historical_model_mismatch_resolved": false,
+  "missing_returned_model_handling": "Not recorded; no requested-model fallback",
+  "frontend_mode_selection_complete": false,
+  "exact_sha_hosted_ci": "unverified",
+  "report": "docs/peep/reports/PEEP_05C_PDF_ACCEPTANCE_REPORT.md"
+}

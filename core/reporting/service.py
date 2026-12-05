@@ -1,6 +1,7 @@
 """Load reports from persisted tenant evidence, never from request payloads."""
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import asdict
 
@@ -39,6 +40,76 @@ async def evidence_by_refs(db, org, refs, *, lock=False):
             if artifact["retention_until"] and artifact["retention_until"] <= datetime.now(timezone.utc):
                 raise DeliveryPolicyError("artifact_expired")
     return records
+
+
+# Keys whose values must never be reproduced in a customer-facing PDF.
+_SENSITIVE_PDF_KEY = re.compile(
+    r"pass|secret|token|credential|authoriz|cookie|api[_-]?key|private|session", re.I
+)
+
+
+def _pdf_fact(value) -> str:
+    """Serialize one evidence field for print without unbounded payloads."""
+    if isinstance(value, dict):
+        return "; ".join(
+            f"{str(k).replace('_', ' ').title()}: {_pdf_fact(v)}"
+            for k, v in value.items() if not _SENSITIVE_PDF_KEY.search(str(k))
+        )
+    if isinstance(value, list):
+        return "; ".join(_pdf_fact(v) for v in value)
+    return str(value)[:120]
+
+
+async def ai_report_evidence(db, org, investigation_id, refs, *, max_items=MAX_RECORDS):
+    """Tenant-scoped, export-policy-checked evidence for an AI report PDF.
+
+    Snapshot IDs are digests, not stored documents, so the appendix is rebuilt
+    from the durable observations cited by the persisted narrative. Every row
+    passes the same ``eligible()`` export gate used by other report formats;
+    ineligible rows are omitted rather than weakening the gate.
+    """
+    refs = [str(r) for r in (refs or []) if isinstance(r, str) and r.strip()][:max_items]
+    if not refs:
+        return []
+    rows = (await db.execute(text(
+        "SELECT * FROM evidence_observations WHERE organization_id=:org "
+        "AND investigation_id=:investigation AND identity_digest=ANY(CAST(:refs AS text[])) "
+        "ORDER BY source_observed_at DESC, identity_digest LIMIT :lim"),
+        {"org": str(org), "investigation": str(investigation_id),
+         "refs": refs, "lim": max_items},
+    )).mappings().all()
+    out = []
+    for row in rows:
+        record = dict(row)
+        try:
+            # Reuse the established export gate including artifact lifecycle.
+            await evidence_by_refs(db, org, [record["identity_digest"]])
+        except DeliveryPolicyError:
+            continue
+        outcome = record.get("outcome") or {}
+        freshness = record.get("freshness") or {}
+        if not isinstance(outcome, dict):
+            outcome = {}
+        if not isinstance(freshness, dict):
+            freshness = {}
+        state = outcome.get("state") or freshness.get("state") or "UNAVAILABLE"
+        payload = record.get("payload") or {}
+        facts = {}
+        if isinstance(payload, dict):
+            for key, value in list(payload.items())[:10]:
+                name = str(key)[:48]
+                if not name or _SENSITIVE_PDF_KEY.search(name):
+                    continue
+                facts[name] = _pdf_fact(value)
+        out.append({
+            "evidence_id": record["identity_digest"],
+            "section": str(record.get("observation_type") or record.get("scope") or "observation"),
+            "state": str(state).upper(),
+            "source": str(record.get("source") or "unknown"),
+            "observed_at": record.get("source_observed_at"),
+            "facts": facts or {"note": "No printable observation fields were available."},
+        })
+    return out
 
 
 async def load_report(db, org, actor, kind, source_id):

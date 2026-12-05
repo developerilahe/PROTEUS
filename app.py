@@ -3484,46 +3484,86 @@ async def update_ai_report(
 
 @app.get("/api/reports/{report_id}/pdf")
 async def export_ai_report_pdf(
-    report_id: uuid.UUID,
+    report_id: UUID,
     request: Request,
+    mode: str = "detailed",
+    version: int | None = None,
     tenant: Any = Depends(get_header_tenant_context),
 ):
-    """Export an AI investigation report as PDF."""
+    """Export an AI investigation report as a professional PDF.
+
+    PEEP-05C-PDF: ``mode`` selects executive or detailed presentation.
+    ``version`` optionally selects a historical AiReportVersion snapshot.
+    Both modes use the same persisted report and evidence snapshot; no AI
+    inference is performed during export.
+    """
     manager = getattr(request.app.state, "db", None)
     if manager is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
+    if mode not in ("executive", "detailed"):
+        raise HTTPException(status_code=422, detail="mode must be 'executive' or 'detailed'")
+    from tenancy.db_context import set_user_context, set_organization_context
     async with manager.session() as db:
         await set_user_context(db, tenant.user.id)
         await set_organization_context(db, tenant.organization.id)
         report = await db.get(AiReport, report_id)
         if not report or report.organization_id != tenant.organization.id:
             raise HTTPException(status_code=404, detail="Report not found")
-        from reportlab.pdfgen.canvas import Canvas
-        import io
-        buffer = io.BytesIO()
-        pdf = Canvas(buffer, pagesize=(595, 842), invariant=1)
-        pdf.drawString(50, 800, f"PROTEUS AI Investigation Report")
-        pdf.drawString(50, 785, f"Report ID: {report.id}")
-        pdf.drawString(50, 770, f"Investigation ID: {report.investigation_id}")
-        pdf.drawString(50, 755, f"Title: {report.title}")
-        y = 730
         narrative = report.narrative or {}
-        for key, value in narrative.items():
-            if isinstance(value, str):
-                pdf.drawString(60, y, f"{key}: {value[:95]}")
-                y -= 15
-            elif isinstance(value, list):
-                pdf.drawString(60, y, f"{key}: {", ".join(str(v) for v in value[:5])}")
-                y -= 15
-        pdf.drawString(50, y - 20, "This is an AI-generated advisory draft. Not an authoritative detection verdict.")
-        pdf.save()
-        buffer.seek(0)
-        from fastapi.responses import Response
-        return Response(
-            content=buffer.getvalue(),
-            media_type="application/pdf",
-            headers={"Content-Disposition": f"attachment; filename=proteus_ai_report_{report_id}.pdf"},
+        export_version = report.version
+        export_model_id = report.model_id or ""
+        export_model_label = ""
+        export_prompt = report.prompt_version or ""
+        export_snapshot = report.evidence_snapshot_id or ""
+        export_generated_at = report.generated_at
+        if version is not None:
+            from sqlalchemy import select
+            vr = (await db.execute(
+                select(AiReportVersion).where(
+                    AiReportVersion.report_id == report.id,
+                    AiReportVersion.organization_id == tenant.organization.id,
+                    AiReportVersion.version == version,
+                )
+            )).scalars().first()
+            if vr is None:
+                raise HTTPException(status_code=404, detail="Report version not found")
+            # A historical export uses the version's own narrative and
+            # provenance; nothing is taken from newer report state.
+            narrative = vr.narrative or {}
+            export_version = vr.version
+            export_model_id = vr.model_id or ""
+            export_model_label = ""
+            export_prompt = vr.prompt_version or ""
+            export_snapshot = vr.evidence_snapshot_id or ""
+            export_generated_at = vr.generated_at
+        from core.reporting.service import ai_report_evidence
+        refs = narrative.get("evidence_references") or []
+        referenced = [r for r in refs if isinstance(r, str)][:100]
+        evidence = await ai_report_evidence(
+            db, tenant.organization.id, report.investigation_id, referenced
         )
+    from core.reporting.threat_report import build_report_data, render_report
+    from fastapi.responses import Response
+    data = build_report_data(
+        title=report.title, domain=str(narrative.get("domain") or ""),
+        monitored_brand=str(narrative.get("brand") or ""),
+        investigation_id=str(report.investigation_id), report_id=str(report.id),
+        version=export_version, status=report.status, generated_at=export_generated_at,
+        narrative=narrative, evidence=evidence,
+        model_id=export_model_id, returned_model=export_model_label,
+        prompt_version=export_prompt, evidence_snapshot_id=export_snapshot,
+    )
+    data["limitations"] = (
+        data["limitations"] + "; Original evidence snapshot contents were not persisted. "
+        "Any appendix observations are currently export-permitted cited durable records, "
+        "not a reconstruction of the original snapshot. Missing or restricted references "
+        "are omitted. Provider-returned model identity was not separately persisted."
+    )
+    content = render_report(data, mode=mode)
+    return Response(
+        content=content, media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=proteus_ai_report_{report_id}_{mode}_v{export_version}.pdf"},
+    )
 
 
 @app.get("/api/reports")

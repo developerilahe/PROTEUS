@@ -1,0 +1,35 @@
+{
+  "phase": "PEEP-05C-PDF",
+  "status": "not_accepted",
+  "pdf_count": 7,
+  "final_rendered_page_count": 29,
+  "render_scale": 2,
+  "render_dpi": 144,
+  "renderer": "PyMuPDF",
+  "automated_page_edge_header_number_issues": 0,
+  "automated_report": "docs/peep/artifacts/peep05c_pdf/automated_qa.json",
+  "artifact_hash_manifest": "docs/peep/artifacts/peep05c_pdf/manifest.json",
+  "earlier_iterations": {
+    "page_count": 22,
+    "findings": [
+      "Footer timestamp overlap",
+      "Assessment value clipping",
+      "Table widths exceeding content area",
+      "Appendix identifier and source overlap",
+      "Truncated evidence and recommendations",
+      "Aliased stress-fixture records caused repeated mutated identifiers"
+    ],
+    "changes": [
+      "Separated footer fields",
+      "Adjusted assessment display",
+      "Normalized column widths",
+      "Metric-based table wrapping",
+      "Preserved full appendix references and metadata",
+      "Copied stress records independently"
+    ]
+  },
+  "complete_final_visual_review_passes": 0,
+  "rubric_scores": null,
+  "zero_critical_layout_defects_verified": false,
+  "note": "Prior visual observations do not certify the regenerated 29-page portfolio."
+}

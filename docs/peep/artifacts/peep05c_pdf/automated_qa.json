@@ -1,0 +1,10 @@
+{
+  "pages_checked": 29,
+  "issues": [],
+  "checks": [
+    "page-edge text bounds",
+    "PROTEUS header",
+    "page number"
+  ],
+  "limitations": "Does not detect cell overlap, truncation, evidence integrity or visual quality."
+}
