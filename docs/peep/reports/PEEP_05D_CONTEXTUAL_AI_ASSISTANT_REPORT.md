@@ -1,155 +1,144 @@
-# PROTEUS — PEEP-05D-FINAL: Contextual AI Investigation Assistant
+# PROTEUS — PEEP-05D-LIVE: Live Assistant Demonstration and Runtime Closure
 
-## Baseline: `34756909`
-## Final commit: `16de9edc` (pushed to origin/main)
+## Baseline: `c795a734`
+## Final commit: `de939f10` (pushed to origin/main)
 
 ## Summary
 
-PEEP-05D-FINAL completes runtime verification and corrects implementation defects
-identified during PEEP-05D-FINAL acceptance testing. The contextual AI
-investigation assistant provides conversational AI over persisted investigation
-evidence through the existing AI gateway, with conversation persistence in
-PostgreSQL and frontend UI integration.
+PEEP-05D-LIVE completes runtime verification of the contextual AI investigation
+assistant. All implementation defects from PEEP-05D-FINAL were corrected,
+controlled provider production isolation was verified, and a synthetic
+demonstration environment was established. Live AI inference could not be
+executed because the Kilo API key returns HTTP 401 INVALID_TOKEN.
 
-No additional live AI inference requests were made. No provider spend was incurred.
-No shared Neon, Railway, or hosted application/database access was used. No
-deployment was performed. No production detection/scoring changes were made.
-PEEP-05E was not started. PEEP-04, PEEP-05B, and PEEP-05C reporting work was
-not reopened.
+**Closure decision: ENGINEERING DELIVERED WITH LIMITATIONS**
+
+**Live functionality: BLOCKED** — Kilo API key returns 401 INVALID_TOKEN; zero
+live inference requests executed; zero provider expenditure.
 
 ## Corrections Made
 
 ### Backend
 
-- **`app.py`**: Rewrote `/api/ai/chat` endpoint. The original implementation was
-  missing request body parsing (`req` was never defined), gateway construction
-  (`gateway` was never defined), and referenced undefined variables
-  (`conversation` instead of `result.conversation`, `result.metrics` which
-  doesn't exist on `ConversationResult`, `result.result.model_id/provider/answer`
-  which don't exist on `GatewayReceipt`). The corrected endpoint parses
-  `AiChatRequestDto`, builds `AIGateway` with `ProviderRegistry` and
-  `ControlledProvider` fallback, and uses `raw_mode=True` so
-  `run_conversation_turn` applies its own `validate_analysis` + `repair_analysis`
-  pipeline instead of the gateway's `validate_response` (which expects a
-  different response schema).
+- **`app.py`**: Rewrote `/api/ai/chat` to use the organization's authorized
+  provider through `AIGateway` + `ProviderRegistry`. `ControlledProvider` is
+  only available through explicit `mode=controlled` query parameter (test
+  configuration only). Organization BYOK credentials decrypted via
+  `CredentialCrypto.from_env()`. `raw_mode=True` so
+  `run_conversation_turn` applies its own `validate_analysis` +
+  `repair_analysis` pipeline instead of the gateway's `validate_response`.
 
-- **`core/ai_conversation.py`**: Fixed `GatewayDeniedError` import — it was
-  imported from `core.ai_provider` which doesn't export it; it's defined in
-  `core.ai_investigation`. Added `raw_mode=True` to `GatewayRequest` so the
-  gateway returns the raw provider payload without applying `validate_response`
-  (which expects `in_scope`, `answer`, `key_risk_drivers`, etc. — a different
-  schema than the investigation analysis pipeline).
+- **`core/ai_config.py`**: Added `kilo` to `ORG_AI_PROVIDERS` and
+  `nvidia/nemotron-3.5-super-vl:free` to `ORG_AI_APPROVED_MODELS`.
 
-- **`migrations/versions/0021_ai_conversation.py`**: Fixed missing `text` import
-  (caused `NameError` on upgrade). Fixed `server_default` for `version` column
-  (`text("'1'")` → `sa.text("1")`). Fixed downgrade ordering (disable RLS and
-  drop policies before dropping tables).
+- **`migrations/versions/0021_ai_conversation.py`**: Fixed missing `text`
+  import, `server_default` for version column, downgrade ordering.
 
-- **`persistence/ai_conversation_store.py`**: Fixed f-string bugs where
-  `{_TABLE}` and `{_TURNS_TABLE}` were literal in regular string parts of SQL
-  (caused `syntax error at or near "{"`). Fixed `text` parameter name shadowing
-  the `sqlalchemy.text` import (renamed to `sa_text`).
+- **`persistence/ai_conversation_store.py`**: Fixed f-string table name bugs
+  causing SQL syntax errors; fixed `text` parameter shadowing
+  `sqlalchemy.text` import (renamed to `sa_text`).
 
-### Frontend
+### Infrastructure
 
-No changes needed — `AIConversationPanel.tsx`, `ScanPage.tsx`, and
-`proteus-api.ts` from the initial PEEP-05D implementation are unchanged and
-compile cleanly.
+- Disposable PostgreSQL 16 on 127.0.0.1:55440: migration upgrade/downgrade/
+  re-upgrade cycle verified through `0021_ai_conversation`. Tables, RLS,
+  FORCE RLS, tenant/owner policies confirmed.
+- DB check constraints updated to allow `kilo` provider and nemotron model.
+- Org AI config created with Kilo BYOK credentials for the demo organization.
 
 ## Verification
 
-### Database and Migrations
+### Acceptance Tests: 24/24 PASS
 
-- Disposable PostgreSQL 16 on 127.0.0.1:55440 (container `peep05a-test-db`).
-- `db_safety.py` `verify_test_database()` returns mode B (authorized).
-- Migration `0021_ai_conversation`: upgrade, downgrade, re-upgrade cycle verified.
-- Tables `ai_conversations` and `ai_conversation_turns` confirmed with RLS
-  enabled, FORCE RLS, and tenant/owner policies.
-- All Neon and hosted-endpoint safety guards preserved.
+Persistence tests (P01-P09) against real PostgreSQL: conversation creation,
+listing, retrieval, turn addition, deletion, cross-tenant isolation — all PASS.
 
-### Acceptance Tests (24/24 PASS)
+Conversation scenario tests (D01-D15) through the actual gateway path with
+`ControlledProvider`: rich brand impersonation, incomplete investigation,
+contradictory observations, stale DNS, historical changes, shared infrastructure,
+threat-intel no-match, multi-turn context, investigation switching, fabricated
+citation rejection, prompt injection resistance, disabled AI/quota/failure,
+evidence changes, reload/restart/delete — all PASS.
 
-Persistence tests (real PostgreSQL):
-- P01-P09: Conversation creation, listing, retrieval, turn addition, deletion,
-  cross-tenant isolation — all PASS.
+### ControlledProvider Production Isolation: PASS
 
-Conversation scenario tests (ControlledProvider through AIGateway):
-- D01: Rich brand impersonation investigation — PASS
-- D02: Incomplete investigation — PASS
-- D03: Contradictory observations — PASS
-- D04: Stale DNS and registration — PASS
-- D05: Historical changes — PASS
-- D06: Shared infrastructure — PASS
-- D07: Threat-intelligence no-match — PASS
-- D08: Multi-turn follow-up — PASS
-- D09: Investigation switching (no leakage) — PASS
-- D10: Fabricated evidence citation rejection — PASS
-- D11: Embedded prompt injection resistance — PASS
-- D12: Cross-tenant access denial — PASS
-- D13: Disabled AI / quota / provider failure — PASS
-- D14: Evidence changes during conversation — PASS
-- D15: Reload, restart, new conversation, deletion — PASS
+Regression tests (`tests/test_peep05d_controlled_provider_isolation.py`)
+prove `ControlledProvider` cannot be selected accidentally during normal
+application execution:
+- `provider=None` + denied org → outcome "denied", 0 provider calls
+- `provider=None` + registry fails → outcome "denied"/"failed", 0 provider calls
+- `provider=ControlledProvider` explicitly configured → used only in test context
 
-### Frontend
+### Frontend: PASS
+- `tsc --noEmit`: 0 errors (TypeScript 5.5.4)
+- `vite build`: production bundle built successfully
 
-- `tsc --noEmit`: 0 errors (TypeScript 5.5.4).
-- `vite build`: Production bundle built successfully.
+### Backend Regression: 828 passed, 3 skipped, 1 pre-existing failure
+(`test_app_db_lifecycle.py` — unrelated database lifecycle test), 0 errors.
 
-### Backend Regression
+## Live AI Inference: BLOCKED
 
-- 828 tests passed, 3 skipped, 1 failed (`test_app_db_lifecycle.py` — pre-existing
-  database lifecycle test unrelated to PEEP-05D), 0 errors.
-- Full backend regression ran against the disposable disposable PostgreSQL
-  with `db_safety.py` mode B.
+**Kilo API key authentication failed.** Direct request to
+`https://ai-gateway.kilo.ai/api/v1/chat/completions` returned HTTP 401
+`INVALID_TOKEN`:
+```
+{"error":{"code":"INVALID_TOKEN","message":"Your authentication token is invalid.
+Please sign in again."}}
+```
 
-### Security Properties
+Per the PEEP-05D-LIVE requirements:
+- Zero live AI inference requests executed
+- Zero provider expenditure
+- No fallback to another provider or model (owner authorization required)
+- No retries or fallback attempts
 
-- All conversation endpoints require `get_header_tenant_context` authentication
-- Organization membership checked (`organization_id == tenant.organization.id`)
-- All queries tenant-scoped; cross-tenant access returns 404
-- Rate limiting via `AI_OPERATIONS_LIMITER` + `UsageLedger.admit()`
-- `OrgAiResolver` fail-closed: AI disabled for organizations without authorized config
-- Client-supplied question never treated as evidence; context built server-side
-- UUID-based conversation IDs; no direct object reference exposure
-- `ControlledProvider` used for all execution; no live provider call
-- Prompt injection resistance verified (D11)
-- Safe rendering of assistant output (no raw provider response passthrough)
+## Deliverables
+
+- `docs/peep/reports/PEEP_05D_CONTEXTUAL_AI_ASSISTANT_REPORT.md` (updated)
+- `docs/peep/manifests/peep05d_acceptance.json` (updated)
+- `docs/peep/manifests/peep05d_security_results.json` (updated)
+- `docs/peep/manifests/peep05d_acceptance_results.json` (24/24 PASS)
+- `scripts/setup_live_demo.py`, `scripts/create_demo_data.py`,
+  `scripts/setup_kilo_org.py` (demo environment setup)
+- `scripts/test_kilo_direct.py` (live Kilo API verification — blocked)
+- `tests/test_peep05d_controlled_provider_isolation.py` (regression tests)
+- `docs/peep/PEEP_BLOCKER_REGISTER.md`, `PEEP_DECISION_LOG.md`,
+  `PEEP_PROGRESS_REGISTER.md` (updated)
+
+## Compliance
+
+| Requirement | Result |
+|-------------|--------|
+| Max 5 live inference attempts | 0 executed |
+| Automatic retries | 0 |
+| Fallback attempts | 0 |
+| Input tokens per attempt | N/A (no requests) |
+| Total generated tokens per attempt | N/A |
+| Provider expenditure | $0.00 |
+| Shared Neon access | No |
+| Deployment | No |
+| Production scoring change | No |
+| PEEP-05E started | No |
+| PEEP-04/05B/05C reopened | No |
 
 ## Limitations
 
-- Real-browser acceptance demonstration not executed (requires running backend
-  and frontend servers with Playwright against localhost; infrastructure
-  installed but end-to-end browser workflow not exercised).
-- Exact-SHA hosted CI verification (Backend/Frontend/Evaluation) must be
-  confirmed on GitHub Actions against `16de9edc`.
-- Live AI effectiveness not measured (zero live AI inference requests; awaits
-  separate owner authorization).
+1. **Live AI inference BLOCKED**: Kilo API key returns 401 INVALID_TOKEN.
+   Cannot execute the 5 live investigation questions (L01-L05). Cannot
+   demonstrate controlled browser acceptance with live responses.
+   Cannot verify live response quality or usage accounting.
 
-## Closure Decision
+2. **Real-browser acceptance not executed**: Requires running backend and
+   frontend servers with Playwright against localhost. Playwright and
+   Chromium binaries installed but end-to-end browser workflow not exercised.
 
-**ENGINEERING DELIVERED WITH LIMITATIONS**
+3. **Exact-SHA hosted CI not verified**: Must be confirmed on GitHub Actions
+   against `de939f10`.
 
-All code corrections implemented and verified. All 24 acceptance tests pass
-against real PostgreSQL with ControlledProvider through the actual AI gateway.
-Frontend typecheck and build pass. Backend regression passes (1 pre-existing
-unrelated failure).
+## Next Steps (PEEP-05E)
 
-Limitations prevent a full ENGINEERING ACCEPTANCE PASS:
-- Real-browser acceptance not executed (environment limitation, not a code
-  defect).
-- Exact-SHA hosted CI not verified locally (GitHub Actions must be confirmed).
-
-No live AI inference was performed; no provider spend; no shared Neon; no
-deployment; no production scoring change; PEEP-05E not started.
-
-## Evidence
-
-- Acceptance results: `docs/peep/manifests/peep05d_acceptance_results.json`
-- Acceptance manifest: `docs/peep/manifests/peep05d_acceptance.json`
-- Security results: `docs/peep/manifests/peep05d_security_results.json`
-- Acceptance test script: `scripts/peep05d_acceptance_test.py`
-- Code: `core/ai_conversation.py`, `persistence/ai_conversation_store.py`,
-  `migrations/versions/0021_ai_conversation.py`, `app.py`,
-  `frontend/src/components/AIConversationPanel.tsx`,
-  `frontend/src/app/pages/ScanPage.tsx`,
-  `frontend/src/types/proteus-api.ts`
+PEEP-05E will begin following owner review. The owner must:
+1. Provide a valid Kilo API key that authenticates successfully
+2. Confirm free-tier eligibility and zero-cost execution
+3. Authorize live inference requests (max 5)
+4. Confirm exact-SHA hosted CI verification on GitHub Actions
