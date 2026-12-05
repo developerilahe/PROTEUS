@@ -12,6 +12,7 @@ from typing import Any, Mapping, Sequence
 
 from core.reporting.pdf_design import (
     DocumentRenderer, Table, status_label, RISK_COLORS,
+    BODY_BOTTOM,
 )
 
 FONT_SIZE_BODY = 9.5
@@ -94,24 +95,41 @@ def build_report_data(
     screenshots: Sequence[Mapping[str, Any]] = (),
     confidentiality: str = "CONFIDENTIAL — AUTHORIZED RECIPIENTS ONLY",
 ) -> dict:
-    """Build a normalized report data structure from persisted report fields."""
+    """Build a normalized report data structure from persisted report fields.
+
+    Evidence references use a single canonical mapping derived from the
+    selected immutable report snapshot. Internal citations use stable
+    evidence observation identifiers; human-readable E1, E2, E3 labels are
+    presentation aliases only. Evidence is sorted deterministically by
+    evidence_id so that E-labels are stable across executive and detailed
+    exports of the same report version.
+    """
     n = dict(narrative or {})
 
-    # Numbered evidence references (E1, E2, ...) resolved against the
-    # selected version's immutable evidence snapshot. Facts are enriched
-    # with human-readable labels; raw backend field names never appear.
+    # Deterministic ordering by evidence_id ensures stable E-label assignment.
+    sorted_evidence = sorted(
+        evidence or (),
+        key=lambda item: _s(item.get("evidence_id") or item.get("id") or ""),
+    )
+
+    # Canonical mapping: E-label -> raw evidence_id (presentation alias -> identity).
+    # Reverse mapping: raw evidence_id -> E-label (for resolving narrative references).
     facts: list[dict] = []
     evidence_refs: dict[str, str] = {}
-    for index, item in enumerate(evidence, 1):
+    id_to_ref: dict[str, str] = {}
+    for index, item in enumerate(sorted_evidence, 1):
         ref = f"E{index}"
         raw_id = _s(item.get("evidence_id") or item.get("id") or item.get("identity_digest"))
-        evidence_refs[ref] = raw_id or f"observation-{index}"
+        if not raw_id:
+            raw_id = f"observation-{index}"
+        evidence_refs[ref] = raw_id
+        id_to_ref[raw_id] = ref
         item_facts = item.get("facts") or {}
         if not isinstance(item_facts, Mapping):
             item_facts = {}
         facts.append({
             "ref": ref,
-            "id": raw_id or f"observation-{index}",
+            "id": raw_id,
             "section": _s(item.get("section") or "observation"),
             "state": _s(item.get("state") or item.get("freshness") or "AVAILABLE").upper(),
             "source": _s(item.get("source") or "unknown"),
@@ -120,39 +138,52 @@ def build_report_data(
             "fact_lines": _facts_to_strings(item_facts),
         })
 
+    # Resolve narrative evidence_references (raw IDs) to E-labels using the
+    # canonical mapping. Unknown references are preserved as-is but flagged.
+    raw_refs = [str(r) for r in (n.get("evidence_references") or []) if _s(r)]
+    resolved_refs: list[str] = []
+    for raw in raw_refs:
+        resolved_refs.append(id_to_ref.get(raw, raw))
+
     classification = _s(n.get("primary_threat_tier") or n.get("tier") or "UNDETERMINED").upper()
     if not classification:
         classification = "UNDETERMINED"
 
-    # Key findings are derived from the narrative's suspicious_indicators or
-    # executive_summary when no dedicated findings field exists.
-    key_findings = n.get("key_findings")
-    if not key_findings:
+    # Key findings derived from narrative, with E-label citations resolved.
+    key_findings_raw = n.get("key_findings")
+    if not key_findings_raw:
         suspicious = n.get("suspicious_indicators") or []
         if isinstance(suspicious, str):
             suspicious = [x for x in suspicious.split(";") if x.strip()]
-        key_findings = [str(x) for x in suspicious if _s(x)][:5] or []
+        key_findings_raw = [str(x) for x in suspicious if _s(x)][:5] or []
 
     recommended = n.get("recommended_actions") or n.get("recommended_next_steps") or []
     if isinstance(recommended, str):
         recommended = [x for x in recommended.split(";") if x.strip()]
 
-    # Build recommendation rows: priority, action, reason, team, timeframe, evidence.
+    # Build recommendation rows with evidence-dependent, specific content.
     rec_rows: list[list[str]] = []
     for index, rec in enumerate(recommended):
         text = _s(rec)
         if not text:
             continue
-        refs = n.get("evidence_references") or []
-        rec_refs = ", ".join(str(r) for r in refs[:3]) if refs else ""
+        refs = resolved_refs[:3] if resolved_refs else []
+        rec_refs = ", ".join(refs) if refs else "General guidance"
         rec_rows.append([
             f"P{index + 1}",
             text,
-            "Supports investigation decision-making.",
+            "Supports investigation decision-making based on the cited evidence.",
             "Threat Intelligence / SOC",
             "Within 5 business days",
-            rec_refs or "General guidance",
+            rec_refs,
         ])
+
+    # Build category-specific evidence availability from actual observations.
+    # This prevents contradictions between the evidence table and narrative
+    # sections that claim a category has no observations.
+    category_evidence: dict[str, list[dict]] = {}
+    for f in facts:
+        category_evidence.setdefault(f["section"].lower(), []).append(f)
 
     return {
         "title": _s(title) or "Threat Intelligence Report",
@@ -179,16 +210,22 @@ def build_report_data(
         "related_domains": _as_text(n.get("related_domains") or n.get("related_infrastructure") or ""),
         "recommendations": [str(x) for x in recommended if _s(x)],
         "recommendation_rows": rec_rows,
-        "evidence_references": [str(r) for r in (n.get("evidence_references") or [])],
-        "key_findings": [str(x) for x in key_findings if _s(x)],
+        "evidence_references": resolved_refs,
+        "raw_evidence_references": raw_refs,
+        "key_findings": [str(x) for x in key_findings_raw if _s(x)],
         "facts": facts,
         "evidence_refs": evidence_refs,
+        "id_to_ref": id_to_ref,
         "model_id": _s(model_id),
         "returned_model": _s(returned_model) or "Not recorded",
         "prompt_version": _s(prompt_version),
         "evidence_snapshot_id": _s(evidence_snapshot_id),
         "provider": _s(provider),
         "screenshots": list(screenshots or []),
+        # Category availability derived from actual evidence observations.
+        "category_evidence": {
+            section: [f["ref"] for f in items] for section, items in category_evidence.items()
+        },
     }
 
 
@@ -273,7 +310,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
             rows = [[row[0], row[1], row[4], row[5]] for row in recs]
             r.table(Table(
                 headers=["Priority", "Recommended action", "Suggested timeframe", "Evidence"],
-                rows=rows, widths=[55, 280, 110, 69],
+                rows=rows, widths=[65, 270, 110, 69],
             ))
         else:
             r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)
@@ -292,7 +329,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
             returned=str(data.get("returned_model", "")),
             generated_at=str(data.get("generated_at", "")),
         )
-        r.paragraph("Snapshot: " + _s(data.get("evidence_snapshot_id")) + " | Prompt: " + _s(data.get("prompt_version")), size=FONT_SIZE_SMALL, leading=11)
+        r.paragraph("Snapshot: " + _s(data.get("evidence_snapshot_id")) + (" | Prompt: " + _s(data.get("prompt_version")) if _s(data.get("prompt_version")) else ""), size=FONT_SIZE_SMALL, leading=11)
         return
 
     # ================================================================== #
@@ -319,60 +356,109 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
 
     # 4. Domain identity and brand association
     r.section("4. Domain identity and brand association")
+    category_refs = data.get("category_evidence", {}).get("identity", [])
     di = _as_text(data.get("domain_intelligence"))
     if di:
         r.paragraph(di, size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not di:
         r.paragraph("No domain identity observations were recorded.", size=FONT_SIZE_SMALL)
 
     # 5. DNS and network infrastructure
     r.section("5. DNS and network infrastructure")
+    category_refs = data.get("category_evidence", {}).get("network", [])
     infra = _as_text(data.get("infrastructure_findings"))
     if infra:
         r.paragraph(infra, size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not infra:
         r.paragraph("No DNS or network infrastructure observations were recorded.", size=FONT_SIZE_SMALL)
 
     # 6. Registration and ownership intelligence
     r.section("6. Registration and ownership intelligence")
+    category_refs = data.get("category_evidence", {}).get("identity", [])
     reg_text = n.get("registration_intelligence")
     if reg_text:
         r.paragraph(_as_text(reg_text), size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not reg_text and not category_refs:
         r.paragraph("No registration or ownership observations were recorded. Registrant data may be redacted or unavailable; do not infer ownership from absence of data.", size=FONT_SIZE_SMALL)
 
     # 7. TLS certificate intelligence
     r.section("7. TLS certificate intelligence")
+    category_refs = data.get("category_evidence", {}).get("tls", [])
     tls_text = n.get("tls_certificate_intelligence")
     if tls_text:
         r.paragraph(_as_text(tls_text), size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not tls_text and not category_refs:
         r.paragraph("No TLS certificate observations were recorded.", size=FONT_SIZE_SMALL)
 
     # 8. Email and MX infrastructure
     r.section("8. Email and MX infrastructure")
+    category_refs = data.get("category_evidence", {}).get("email", [])
     email_text = n.get("email_infrastructure")
     if email_text:
         r.paragraph(_as_text(email_text), size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not email_text and not category_refs:
         r.paragraph("No email or MX infrastructure observations were recorded.", size=FONT_SIZE_SMALL)
 
     # 9. Website behavior and inspection
     r.section("9. Website behavior and inspection")
+    category_refs = data.get("category_evidence", {}).get("website", [])
     wf = _as_text(data.get("website_findings"))
     if wf:
         r.paragraph(wf, size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not wf and not category_refs:
         r.paragraph("No website inspection observations were recorded.", size=FONT_SIZE_SMALL)
 
     # 10. Visual brand intelligence
     r.section("10. Visual brand intelligence")
     if data.get("screenshots"):
         r.ensure(300)
+    category_refs = data.get("category_evidence", {}).get("visual", [])
     ve = _as_text(data.get("visual_evidence"))
     if ve:
         r.paragraph(ve, size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not ve and not category_refs:
         r.paragraph("No visual brand evidence was collected.", size=FONT_SIZE_SMALL)
     for image in data.get("screenshots") or []:
         r.screenshot(image.get("content"),
@@ -383,26 +469,47 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
 
     # 11. External threat intelligence
     r.section("11. External threat intelligence")
+    category_refs = data.get("category_evidence", {}).get("threat_intel", [])
     ti_text = n.get("threat_intelligence_findings")
     if ti_text:
         r.paragraph(_as_text(ti_text), size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not ti_text and not category_refs:
         r.paragraph("No threat intelligence feed observations were recorded. A provider no-match is not proof of safety.", size=FONT_SIZE_SMALL)
 
     # 12. Related infrastructure and historical observations
     r.section("12. Related infrastructure and historical observations")
+    category_refs = data.get("category_evidence", {}).get("relationship", [])
     rel = _as_text(data.get("related_domains"))
     if rel:
         r.paragraph(rel, size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not rel and not category_refs:
         r.paragraph("No related infrastructure observations were supplied. Shared hosting or CDN infrastructure, when observed, is an association only and does not establish coordinated control.", size=FONT_SIZE_SMALL)
 
     # 13. Detection signal explanations
     r.section("13. Detection signal explanations")
+    category_refs = data.get("category_evidence", {}).get("detection", [])
     det_text = n.get("detection_signals")
     if det_text:
         r.paragraph(_as_text(det_text), size=FONT_SIZE_BODY, leading=13)
-    else:
+    if category_refs:
+        r.subheading("Evidence observations")
+        for ref in category_refs:
+            f = next((x for x in facts if x.get("ref") == ref), None)
+            if f:
+                r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
+    elif not det_text and not category_refs:
         r.paragraph("No detection signal observations were recorded.", size=FONT_SIZE_SMALL)
 
     # 14. Potential business impact
@@ -417,7 +524,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         rows = [[row[0], row[1], row[2], row[3], row[4], row[5]] for row in rec_rows]
         r.table(Table(
             headers=["Priority", "Recommended action", "Reason", "Suggested team", "Suggested timeframe", "Evidence"],
-            rows=rows, widths=[45, 145, 110, 70, 78, 65],
+            rows=rows, widths=[60, 130, 105, 75, 75, 69],
         ))
     else:
         r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)
@@ -432,6 +539,11 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         r.paragraph("No explicit evidence limitations were recorded.", size=FONT_SIZE_SMALL)
 
     # 17. Evidence appendix and provenance
+    # Ensure enough room for the appendix section plus AI disclosure to avoid
+    # a sparse closing page with only a tail evidence block.
+    appendix_height = 34 + len(facts) * 56 + 70 + 11
+    if r.y - appendix_height < BODY_BOTTOM and len(facts) > 1:
+        r._new_page()
     r.section("17. Evidence appendix and provenance")
     for f in facts:
         r.evidence_block(f"{f.get('ref', 'E?')} · {f.get('id', 'unknown')}", f.get("description", ""),
@@ -444,7 +556,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         returned=str(data.get("returned_model", "")),
         generated_at=str(data.get("generated_at", "")),
     )
-    r.paragraph("Snapshot: " + _s(data.get("evidence_snapshot_id")) + " | Prompt: " + _s(data.get("prompt_version")), size=FONT_SIZE_SMALL, leading=11)
+    r.paragraph("Snapshot: " + _s(data.get("evidence_snapshot_id")) + (" | Prompt: " + _s(data.get("prompt_version")) if _s(data.get("prompt_version")) else ""), size=FONT_SIZE_SMALL, leading=11)
 
 
 def render_report(data: Mapping[str, Any], *, mode: str = "detailed",

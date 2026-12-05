@@ -1,23 +1,20 @@
 # PEEP Progress Register
 
-## PEEP-05C-PDF-CLOSURE implementation update — 2026-12-05
+## PEEP-05C-PDF-INTEGRITY-FIX implementation update — 2026-12-05
 
-Immutable version snapshots, database history/finalization guards, authorized
-stored screenshot export, bundled fonts and investigation report controls are
-implemented. Real PostgreSQL A/B isolation and real Playwright downloads passed.
-PDF renderer redesigned: executive report (compact assessment indicators, key
-findings, business impact, prioritized actions) and detailed report (14
-intelligence sections). Numbered evidence references (E1-E7) resolve to the
-selected report version's immutable snapshot. AI replay PDF demonstrates
-controlled replay of saved Kilo response through validation → persistence →
-version → PDF export (0 live AI calls). Operational safety preflight added with
-regression tests proving unsafe configuration is rejected before network access.
+Artifact integrity reconciled: manifest.json and visual-review.json now describe the
+exact same 8 PDFs (37 pages). Evidence-reference mapping fixed (deterministic E-label
+assignment by sorted evidence_id). Contradictory technical sections resolved (renderer
+checks actual category evidence). Rich intelligence coverage completed (Scenario A
+demonstrates all 12 supported categories). Kilo replay provenance reconciled (smoke
+trace is source of truth). PDF defects corrected (sparse pages, broken table words,
+empty Prompt field). Automated artifact consistency check added and passes.
 
-All ten visual rubric categories at 8/10 or above (34 pages, 0 automated QA
-issues). Engineering acceptance: PASS. Visual QA acceptance: PASS. Owner visual
-approval: PENDING. Commercial release readiness: NOT ESTABLISHED.
+All ten visual rubric categories at 8/10 or above (37 pages, 0 automated QA issues).
+Engineering acceptance: PASS. Visual QA acceptance: PASS. Owner visual approval:
+PENDING. Commercial release readiness: NOT ESTABLISHED.
 
-Final acceptance evidence is in `reports/PEEP_05C_PDF_CLOSURE_REPORT.md`;
+Final acceptance evidence is in `reports/PEEP_05C_INTEGRITY_FIX_REPORT.md`;
 this update does not authorize PEEP-05D or establish commercial readiness.
 
 ## PEEP-04R-F - final bounded optimization complete; no acceptance-ready model

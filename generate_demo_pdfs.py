@@ -6,10 +6,13 @@ render_report() path. No AI requests. All evidence is synthetic.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+import pymupdf
 
 sys.path.insert(0, str(Path(__file__).parent))
 from core.reporting.threat_report import build_report_data, render_report
@@ -52,10 +55,10 @@ SCENARIOS = {
             ),
             "key_findings": [
                 "Brand-similar domain name (acme-secure-login.example) monitored against ACME Corporation [E1, E2].",
-                "External login form destination observed: login-verify.example.net [E4].",
-                "Registrant data redacted; domain ownership unverified [E2].",
-                "Valid TLS certificate issued by Synthetic CA for the exact domain [E3].",
-                "Visual similarity to ACME branding is an indicator, not proof of impersonation [E5].",
+                "External login form destination observed: login-verify.example.net [E5].",
+                "Registrant data redacted; domain ownership unverified [E3].",
+                "Valid TLS certificate issued by Synthetic CA for the exact domain [E7].",
+                "Visual similarity to ACME branding is an indicator, not proof of impersonation [E1].",
             ],
             "domain_intelligence": (
                 "Domain registered 2026-11-20 through a synthetic registrar; registrant data is "
@@ -184,7 +187,7 @@ SCENARIOS = {
         "domain": "acme-updates.example", "brand": "ACME Corporation",
         "investigation_id": "INV-2026-0144", "report_id": "RPT-2026-0144",
         "status": "draft", "model_id": "nvidia/nemotron-3.5-super-vl:free",
-        "returned_model": "nvidia/nemotron-3.1-flash-lite",
+        "returned_model": "nvidia/nemotron-3.5-super-vl:free",
         "prompt_version": "peep05a-investigation-v1",
         "evidence_snapshot_id": "snap-i9j0k1l2",
         "provider": "Controlled synthetic fixture — model identifiers illustrative",
@@ -304,6 +307,11 @@ def make_ai_replay_pdf() -> bytes:
     evidence package containing a single STALE network observation (ev-syn-001).
     This replay uses the same domain and evidence identifier so the narrative
     maps directly to the preserved evidence.
+
+    Source of truth: docs/peep/manifests/peep05c_r_smoke_trace.json records a
+    single model field (nvidia/nemotron-3.5-super-vl:free) without separate
+    requested/returned distinction. The acceptance record confirms
+    actual_returned_model as nvidia/nemotron-3.5-super-vl:free.
     """
     narrative = {
         "domain": "example.test", "brand": "acme",
@@ -394,7 +402,16 @@ def main():
             content = make_pdf(scenario, mode)
             path = OUT / f"{key}_{mode}.pdf"
             path.write_bytes(content)
+            import pymupdf
+            doc = pymupdf.open(path)
+            page_count = len(doc)
+            page_sizes = [f"{p.rect.width:.0f}x{p.rect.height:.0f}" for p in doc]
+            doc.close()
+            file_sha = hashlib.sha256(content).hexdigest()
             manifest["pdfs"].append({"file": path.name, "scenario": key, "mode": mode,
+                                     "report_id": scenario["report_id"], "version": 1,
+                                     "pages": page_count, "page_sizes": page_sizes,
+                                     "sha256": file_sha,
                                      "path": str(path.relative_to(ROOT)),
                                      "bytes": len(content)})
             print(f"{path.name}: {len(content)} bytes")
@@ -402,14 +419,32 @@ def main():
     stress = make_pdf(SCENARIOS["A_brand_impersonation"], "detailed", stress=True)
     sp = OUT / "D_long_content_stress_detailed.pdf"
     sp.write_bytes(stress)
+    import pymupdf
+    doc = pymupdf.open(sp)
+    stress_pages = len(doc)
+    stress_sizes = [f"{p.rect.width:.0f}x{p.rect.height:.0f}" for p in doc]
+    doc.close()
+    stress_sha = hashlib.sha256(stress).hexdigest()
     manifest["pdfs"].append({"file": sp.name, "scenario": "D_long_content_stress", "mode": "detailed",
+                             "report_id": "RPT-2026-0142", "version": 1,
+                             "pages": stress_pages, "page_sizes": stress_sizes,
+                             "sha256": stress_sha,
                              "path": str(sp.relative_to(ROOT)), "bytes": len(stress)})
     print(f"{sp.name}: {len(stress)} bytes")
     # AI replay demonstration PDF
     replay = make_ai_replay_pdf()
     rp = OUT / "E_ai_replay_demonstration_detailed.pdf"
     rp.write_bytes(replay)
+    import pymupdf
+    doc = pymupdf.open(rp)
+    replay_pages = len(doc)
+    replay_sizes = [f"{p.rect.width:.0f}x{p.rect.height:.0f}" for p in doc]
+    doc.close()
+    replay_sha = hashlib.sha256(replay).hexdigest()
     manifest["pdfs"].append({"file": rp.name, "scenario": "E_ai_replay", "mode": "detailed",
+                             "report_id": "RPT-2026-0145", "version": 1,
+                             "pages": replay_pages, "page_sizes": replay_sizes,
+                             "sha256": replay_sha,
                              "path": str(rp.relative_to(ROOT)), "bytes": len(replay)})
     print(f"{rp.name}: {len(replay)} bytes")
     manifest["ai_calls"] = 0

@@ -1,61 +1,147 @@
 {
-  "export_path": "authenticated application API",
+  "generated_at": "2026-12-05T09:18:18.665966+00:00",
+  "renderer": "core.reporting.threat_report.render_report",
   "pdfs": [
     {
       "file": "A_brand_impersonation_executive.pdf",
+      "scenario": "A_brand_impersonation",
+      "mode": "executive",
+      "report_id": "RPT-2026-0142",
+      "version": 1,
       "pages": 2,
-      "sha256": "1e97dd18e5e1fe43fdcd937f3ca4a11528e2155e8425f6135be32a948fb8420e",
-      "report_id": "acb6dda0-1716-4c45-b564-da0a0e4c535a",
-      "version": 2,
-      "mode": "executive"
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "b4b0020bf585fa51a296c963b16bf2930cf5c1b709678d7e4ac1f0129c638ba5",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\A_brand_impersonation_executive.pdf",
+      "bytes": 48587
     },
     {
       "file": "A_brand_impersonation_detailed.pdf",
+      "scenario": "A_brand_impersonation",
+      "mode": "detailed",
+      "report_id": "RPT-2026-0142",
+      "version": 1,
       "pages": 5,
-      "sha256": "09ce80fdb08f54700ec89de0da2b625fb2890b055ab07e50f1815434b3d8627f",
-      "report_id": "acb6dda0-1716-4c45-b564-da0a0e4c535a",
-      "version": 2,
-      "mode": "detailed"
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "7a1a0ced59cde285670d0be112a932f092e072f1c57d938bbde68cc655e399e3",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\A_brand_impersonation_detailed.pdf",
+      "bytes": 55758
     },
     {
       "file": "B_incomplete_investigation_executive.pdf",
+      "scenario": "B_incomplete_investigation",
+      "mode": "executive",
+      "report_id": "RPT-2026-0143",
+      "version": 1,
       "pages": 2,
-      "sha256": "3dca45851ce37daf5afc7dd39c5956ed9e4def4566b1baf2680e499b452aed3c",
-      "report_id": "d163b1c8-a61e-4555-8f59-30084b0d1283",
-      "version": 2,
-      "mode": "executive"
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "08d29d34f834b4b2bab3c190da29c3b39ad60c4228f59ac9c8b6f30fd4d08736",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\B_incomplete_investigation_executive.pdf",
+      "bytes": 48037
     },
     {
       "file": "B_incomplete_investigation_detailed.pdf",
+      "scenario": "B_incomplete_investigation",
+      "mode": "detailed",
+      "report_id": "RPT-2026-0143",
+      "version": 1,
       "pages": 3,
-      "sha256": "b34674f9b016517219089b735985bfdcb98a086749597e854b6e3ffc3c515907",
-      "report_id": "d163b1c8-a61e-4555-8f59-30084b0d1283",
-      "version": 2,
-      "mode": "detailed"
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "0cf091913eab94f60b3fa75fcd4ca7c8f79157bbf19f5c98c164ce153b81384d",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\B_incomplete_investigation_detailed.pdf",
+      "bytes": 50765
     },
     {
       "file": "C_legitimate_ambiguous_executive.pdf",
+      "scenario": "C_legitimate_ambiguous",
+      "mode": "executive",
+      "report_id": "RPT-2026-0144",
+      "version": 1,
       "pages": 2,
-      "sha256": "67722c056850f0dade8461f1cbfb99fc82fb05fc914e9029c211d2878435c77d",
-      "report_id": "0eb311a3-28ce-4061-a461-29c8cf4d6556",
-      "version": 2,
-      "mode": "executive"
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "d337cfd81101164567a90b7ef822af71c6e9ff4ab0f7877071de04971f14441a",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\C_legitimate_ambiguous_executive.pdf",
+      "bytes": 48321
     },
     {
       "file": "C_legitimate_ambiguous_detailed.pdf",
+      "scenario": "C_legitimate_ambiguous",
+      "mode": "detailed",
+      "report_id": "RPT-2026-0144",
+      "version": 1,
       "pages": 4,
-      "sha256": "7dba58b6a358781e3c782f1978837f8dc6c4589bd4294d583228ae087929a597",
-      "report_id": "0eb311a3-28ce-4061-a461-29c8cf4d6556",
-      "version": 2,
-      "mode": "detailed"
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "2bef68120adc049eeadd1014bcab96fadaabcf13b74dd93ba10d0d58c3f55511",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\C_legitimate_ambiguous_detailed.pdf",
+      "bytes": 53508
     },
     {
       "file": "D_long_content_stress_detailed.pdf",
-      "pages": 10,
-      "sha256": "f01cba25e6d7d905fd72274419ebc197f7196906854f140f77482532fad8e4a2",
-      "report_id": "0aa5dc3d-5863-4cff-8f1f-f152856aaf94",
-      "version": 2,
-      "mode": "detailed"
+      "scenario": "D_long_content_stress",
+      "mode": "detailed",
+      "report_id": "RPT-2026-0142",
+      "version": 1,
+      "pages": 16,
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "6a7f5301743f3610edfdc30232f2cf5722e92bb012319a363eff9cff539c5c55",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\D_long_content_stress_detailed.pdf",
+      "bytes": 78388
+    },
+    {
+      "file": "E_ai_replay_demonstration_detailed.pdf",
+      "scenario": "E_ai_replay",
+      "mode": "detailed",
+      "report_id": "RPT-2026-0145",
+      "version": 1,
+      "pages": 3,
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842"
+      ],
+      "sha256": "070a9571049aa0751517eec27c657e25c54753816a5ce1398b3988f1eb92dea0",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\E_ai_replay_demonstration_detailed.pdf",
+      "bytes": 51239
     }
   ],
   "ai_calls": 0,

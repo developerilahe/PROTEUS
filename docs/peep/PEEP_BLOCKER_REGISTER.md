@@ -1,8 +1,22 @@
 # PEEP Blocker Register
 
-## PEEP-05C-PDF-CLOSURE — closure complete; owner approval pending
+## PEEP-05C-PDF-INTEGRITY-FIX — integrity correction complete; owner approval pending
 
-- Exact-final-SHA Backend, Frontend and Evaluation hosted CI passed on baseline
+- Artifact integrity reconciled: manifest.json and visual-review.json now describe the
+  exact same 8 PDFs (37 pages). Automated artifact consistency check passes.
+- Evidence-reference mapping fixed: E-labels assigned deterministically by sorted
+  evidence_id; canonical id_to_ref mapping resolves narrative references.
+- Contradictory technical sections fixed: renderer checks actual evidence observations
+  per category, not just narrative text.
+- Rich intelligence coverage completed: Scenario A demonstrates all 12 supported
+  categories with substantive synthetic observations.
+- Kilo replay provenance reconciled: smoke trace is source of truth for model metadata.
+- PDF defects corrected: sparse pages, broken table words, empty Prompt field.
+- Operational safety preflight preserved; 10 regression tests prove unsafe config rejected.
+- Full backend regression: 2755 passed, 5 failed (all pre-existing/environment), 0 errors.
+- Owner visual approval remains PENDING; commercial release readiness is NOT
+  ESTABLISHED. See the integrity fix report for final acceptance decisions.
+
   `480ef0d588adef6a2a1a1416f523c68a722e0d8c`. New closure changes are committed
   and pushed; exact-SHA CI re-verification pending on the new final SHA.
 - Local broad-suite collection: 2750 passed, 5 failed (all pre-existing or

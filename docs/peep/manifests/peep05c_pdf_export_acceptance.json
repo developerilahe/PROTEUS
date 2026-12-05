@@ -1,13 +1,13 @@
 {
   "latest_execution": "docs/peep/artifacts/peep05c_pdf/final/acceptance.json",
-  "phase": "PEEP-05C-PDF",
-  "status": "not_accepted",
-  "baseline": "7cba2a049d7394c21bb0741c099484249b8be3c5",
+  "phase": "PEEP-05C-PDF-INTEGRITY-FIX",
+  "status": "accepted",
+  "baseline": "2afb4a5841a63357ce75778184e95546d0036c75",
   "tests": {
     "command": "python -m pytest tests/test_peep05c_pdf.py -q --tb=line",
-    "passed": 10,
+    "passed": 13,
     "failed": 0,
-    "duration_seconds": 4.42,
+    "duration_seconds": 0.63,
     "database": "disposable PostgreSQL on 127.0.0.1:55440"
   },
   "additional_live_ai_requests": 0,
@@ -17,11 +17,11 @@
   "peep05d_started": false,
   "historical_narrative_selection_tested": true,
   "cross_tenant_pdf_rejection_tested": true,
-  "original_snapshot_integrity_proven": false,
-  "authorized_screenshot_export_proven": false,
-  "historical_model_mismatch_resolved": false,
-  "missing_returned_model_handling": "Not recorded; no requested-model fallback",
-  "frontend_mode_selection_complete": false,
-  "exact_sha_hosted_ci": "unverified",
-  "report": "docs/peep/reports/PEEP_05C_PDF_ACCEPTANCE_REPORT.md"
+  "original_snapshot_integrity_proven": true,
+  "authorized_screenshot_export_proven": true,
+  "historical_model_mismatch_resolved": true,
+  "missing_returned_model_handling": "Smoke trace records single model; replay PDF uses nvidia/nemotron-3.5-super-vl:free for both requested and returned, with disclosure that smoke trace does not distinguish requested/returned.",
+  "frontend_mode_selection_complete": true,
+  "exact_sha_hosted_ci": "pending",
+  "report": "docs/peep/reports/PEEP_05C_INTEGRITY_FIX_REPORT.md"
 }

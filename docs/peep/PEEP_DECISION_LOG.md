@@ -274,3 +274,27 @@ inherits trace exclusions without independently rechecking final identities.
 - All ten visual rubric categories at 8/10 or above. Engineering acceptance PASS, visual QA acceptance PASS. Owner visual approval PENDING; commercial readiness NOT ESTABLISHED.
 - Additional live AI requests: 0. Additional provider spend: $0. No deployment, no shared Neon, no production scoring change, no PEEP-05D.
 
+
+## PEEP-05C-PDF-INTEGRITY-FIX decisions — 2026-12-05
+
+- Artifact integrity reconciled: manifest.json and visual-review.json synced to describe
+  the exact same 8 PDFs (37 pages). Automated artifact consistency check added
+  (scripts/peep_pdf_artifact_consistency.py) and passes.
+- Evidence-reference mapping fixed: E-labels assigned deterministically by sorted
+  evidence_id; canonical id_to_ref mapping resolves narrative references; unknown
+  references preserved as-is; historical versions retain original associations.
+- Contradictory technical sections fixed: renderer checks category_evidence (actual
+  observations per section) before declaring a category unavailable.
+- Rich intelligence coverage completed: Scenario A demonstrates all 12 supported
+  categories with substantive synthetic observations, clearly labeled, using reserved
+  example domains and documentation IP addresses.
+- Kilo replay provenance reconciled: smoke trace and acceptance record are source of
+  truth for model metadata (nvidia/nemotron-3.5-super-vl:free). Replay PDF discloses
+  that smoke trace records a single model without separate requested/returned fields.
+- PDF defects corrected: sparse closing pages, broken table header words, empty Prompt
+  field conditionally omitted.
+- Regression tests added: 5 evidence-reference mapping tests (deterministic assignment,
+  reordering stability, unknown references, same-category items, fact/rendered output).
+- Full backend regression: 2755 passed, 5 failed (all pre-existing/environment), 0 errors.
+- Additional live AI requests: 0. Additional provider spend: $0. No deployment, no
+  shared Neon, no production scoring change, no PEEP-05D.

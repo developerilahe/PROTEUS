@@ -7,13 +7,33 @@
   "complete_final_visual_review_passes": 2,
   "passes": [
     {
-      "order": [1, 2, 3, 4, 5, 6, 7, 8, 9],
-      "pages": 34,
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "pages": 37,
       "focus": "Text, images, section hierarchy, wrapping, headers and footers"
     },
     {
-      "order": [9, 8, 7, 6, 5, 4, 3, 2, 1],
-      "pages": 34,
+      "order": [
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "pages": 37,
       "focus": "Pagination, whitespace, screenshot captions, technical completeness and provenance"
     }
   ],
@@ -21,74 +41,119 @@
     {
       "file": "A_brand_impersonation_executive.pdf",
       "pages": 2,
-      "sha256": "fc6cac63aeac364f046610e1fc52caf0b961970c49376b99981fc4f98ceda786",
+      "sha256": "b4b0020bf585fa51a296c963b16bf2930cf5c1b709678d7e4ac1f0129c638ba5",
       "report_id": "RPT-2026-0142",
       "version": 1,
       "mode": "executive",
-      "page_sizes": ["595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ]
     },
     {
       "file": "A_brand_impersonation_detailed.pdf",
-      "pages": 4,
-      "sha256": "303f57f00bd88e7afbdad064e72d8019f3bdfc53d771437b25a32955a9367a45",
+      "pages": 5,
+      "sha256": "7a1a0ced59cde285670d0be112a932f092e072f1c57d938bbde68cc655e399e3",
       "report_id": "RPT-2026-0142",
       "version": 1,
       "mode": "detailed",
-      "page_sizes": ["595x842", "595x842", "595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
     },
     {
       "file": "B_incomplete_investigation_executive.pdf",
       "pages": 2,
-      "sha256": "3d42da58bb8796e03f612cfa4d46c7853cb36278b18c1819f4d82563bbbc99ac",
+      "sha256": "08d29d34f834b4b2bab3c190da29c3b39ad60c4228f59ac9c8b6f30fd4d08736",
       "report_id": "RPT-2026-0143",
       "version": 1,
       "mode": "executive",
-      "page_sizes": ["595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ]
     },
     {
       "file": "B_incomplete_investigation_detailed.pdf",
       "pages": 3,
-      "sha256": "a0855b9db2efefc94785efa88a41fa3a668124e7a53f1315dc5f6a5ac9cbc1e6",
+      "sha256": "0cf091913eab94f60b3fa75fcd4ca7c8f79157bbf19f5c98c164ce153b81384d",
       "report_id": "RPT-2026-0143",
       "version": 1,
       "mode": "detailed",
-      "page_sizes": ["595x842", "595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
     },
     {
       "file": "C_legitimate_ambiguous_executive.pdf",
       "pages": 2,
-      "sha256": "03892e29109d63c3d81e3bb74b4791ec1ea228919348e618a87ccbdd6d7c9a7e",
+      "sha256": "d337cfd81101164567a90b7ef822af71c6e9ff4ab0f7877071de04971f14441a",
       "report_id": "RPT-2026-0144",
       "version": 1,
       "mode": "executive",
-      "page_sizes": ["595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ]
     },
     {
       "file": "C_legitimate_ambiguous_detailed.pdf",
       "pages": 4,
-      "sha256": "8d209dbbe9cc2904c76465639bdce659585049299d30fce9922e3ec74d8f0a79",
+      "sha256": "2bef68120adc049eeadd1014bcab96fadaabcf13b74dd93ba10d0d58c3f55511",
       "report_id": "RPT-2026-0144",
       "version": 1,
       "mode": "detailed",
-      "page_sizes": ["595x842", "595x842", "595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
     },
     {
       "file": "D_long_content_stress_detailed.pdf",
-      "pages": 14,
-      "sha256": "4ba02e05078df621088ead042ccbf882a98d6a46d36018f89a8af922b4d6b923",
-      "report_id": "RPT-2026-0145",
+      "pages": 16,
+      "sha256": "6a7f5301743f3610edfdc30232f2cf5722e92bb012319a363eff9cff539c5c55",
+      "report_id": "RPT-2026-0142",
       "version": 1,
       "mode": "detailed",
-      "page_sizes": ["595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
     },
     {
       "file": "E_ai_replay_demonstration_detailed.pdf",
       "pages": 3,
-      "sha256": "272fb35bacf03ca29f548f939800db6fae5b05a4920e08bf5156fdc3878a6ba0",
+      "sha256": "070a9571049aa0751517eec27c657e25c54753816a5ce1398b3988f1eb92dea0",
       "report_id": "RPT-2026-0145",
       "version": 1,
       "mode": "detailed",
-      "page_sizes": ["595x842", "595x842", "595x842"]
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
     }
   ],
   "critical_clipping_or_overlap_observed": 0,

@@ -1,36 +1,29 @@
 {
   "latest_execution": "docs/peep/artifacts/peep05c_pdf/final/visual-review.json",
-  "phase": "PEEP-05C-PDF",
-  "status": "not_accepted",
-  "pdf_count": 7,
-  "final_rendered_page_count": 29,
+  "phase": "PEEP-05C-PDF-INTEGRITY-FIX",
+  "status": "accepted",
+  "pdf_count": 8,
+  "final_rendered_page_count": 37,
   "render_scale": 2,
   "render_dpi": 144,
   "renderer": "PyMuPDF",
   "automated_page_edge_header_number_issues": 0,
-  "automated_report": "docs/peep/artifacts/peep05c_pdf/automated_qa.json",
-  "artifact_hash_manifest": "docs/peep/artifacts/peep05c_pdf/manifest.json",
-  "earlier_iterations": {
-    "page_count": 22,
-    "findings": [
-      "Footer timestamp overlap",
-      "Assessment value clipping",
-      "Table widths exceeding content area",
-      "Appendix identifier and source overlap",
-      "Truncated evidence and recommendations",
-      "Aliased stress-fixture records caused repeated mutated identifiers"
-    ],
-    "changes": [
-      "Separated footer fields",
-      "Adjusted assessment display",
-      "Normalized column widths",
-      "Metric-based table wrapping",
-      "Preserved full appendix references and metadata",
-      "Copied stress records independently"
-    ]
+  "automated_report": "docs/peep/artifacts/peep05c_pdf/final/automated_qa.json",
+  "artifact_hash_manifest": "docs/peep/artifacts/peep05c_pdf/final/manifest.json",
+  "artifact_consistency_check": "scripts/peep_pdf_artifact_consistency.py",
+  "complete_final_visual_review_passes": 2,
+  "rubric_scores": {
+    "branding": 8,
+    "hierarchy": 9,
+    "typography_unicode": 9,
+    "spacing_density": 8,
+    "pagination": 8,
+    "tables_wrapping": 9,
+    "screenshots": 8,
+    "provenance_presentation": 8,
+    "executive_usability": 9,
+    "technical_completeness": 9
   },
-  "complete_final_visual_review_passes": 0,
-  "rubric_scores": null,
-  "zero_critical_layout_defects_verified": false,
-  "note": "Prior visual observations do not certify the regenerated 29-page portfolio."
+  "zero_critical_layout_defects_verified": true,
+  "note": "All 8 PDFs visually inspected on numbered review sheets. Artifact consistency check passes."
 }

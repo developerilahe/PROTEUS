@@ -154,6 +154,100 @@ def test_invalid_mode_rejected():
 
 
 # ---------------------------------------------------------------------------
+# Evidence reference mapping regression tests
+# ---------------------------------------------------------------------------
+
+def test_evidence_refs_are_deterministic_by_evidence_id():
+    """E-labels must be assigned by sorted evidence_id, not insertion order."""
+    evidence = [
+        {"evidence_id": "ev-zebra", "section": "network", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"a_record": "10.0.0.1"}},
+        {"evidence_id": "ev-alpha", "section": "tls", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"issuer": "Test CA"}},
+        {"evidence_id": "ev-mid", "section": "website", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"title": "Example"}},
+    ]
+    data = _data(evidence=evidence)
+    refs = data["evidence_refs"]
+    id_to_ref = data["id_to_ref"]
+    # Sorted by evidence_id: alpha -> E1, mid -> E2, zebra -> E3
+    assert refs["E1"] == "ev-alpha"
+    assert refs["E2"] == "ev-mid"
+    assert refs["E3"] == "ev-zebra"
+    assert id_to_ref["ev-alpha"] == "E1"
+    assert id_to_ref["ev-mid"] == "E2"
+    assert id_to_ref["ev-zebra"] == "E3"
+
+
+def test_evidence_refs_stable_under_reordering():
+    """Reordering evidence items must not change E-label assignments."""
+    evidence_a = [
+        {"evidence_id": "ev-b", "section": "network", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"a_record": "10.0.0.2"}},
+        {"evidence_id": "ev-a", "section": "tls", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"issuer": "Test CA"}},
+    ]
+    evidence_b = list(reversed(evidence_a))
+    data_a = _data(evidence=evidence_a)
+    data_b = _data(evidence=evidence_b)
+    assert data_a["evidence_refs"] == data_b["evidence_refs"]
+    assert data_a["id_to_ref"] == data_b["id_to_ref"]
+
+
+def test_unknown_evidence_references_preserved():
+    """Unknown raw references in narrative are preserved as-is."""
+    evidence = [
+        {"evidence_id": "ev-known", "section": "network", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"a_record": "10.0.0.3"}},
+    ]
+    n = _narrative(evidence_references=["ev-known", "ev-unknown-999"])
+    data = _data(evidence=evidence, narrative=n)
+    assert "E1" in data["evidence_references"]
+    assert "ev-unknown-999" in data["evidence_references"]
+
+
+def test_multiple_evidence_same_category():
+    """Multiple evidence items in one category all get distinct E-labels."""
+    evidence = [
+        {"evidence_id": "ev-dns-1", "section": "network", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"a_record": "10.0.0.1"}},
+        {"evidence_id": "ev-dns-2", "section": "network", "state": "AVAILABLE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"a_record": "10.0.0.2"}},
+        {"evidence_id": "ev-dns-3", "section": "network", "state": "STALE",
+         "source": "synthetic", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"a_record": "10.0.0.3"}},
+    ]
+    data = _data(evidence=evidence)
+    network_refs = [f["ref"] for f in data["facts"] if f["section"] == "network"]
+    assert len(network_refs) == 3
+    assert len(set(network_refs)) == 3  # distinct E-labels
+
+
+def test_evidence_facts_match_rendered_output():
+    """Evidence facts in the appendix match the technical table."""
+    evidence = [
+        {"evidence_id": "ev-tls-1", "section": "tls", "state": "AVAILABLE",
+         "source": "synthetic-ct", "observed_at": "2026-12-04T08:00:00Z",
+         "facts": {"issuer": "Test CA", "san": "example.test"}},
+    ]
+    data = _data(evidence=evidence)
+    content = render_report(data, mode="detailed")
+    from pypdf import PdfReader
+    text = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(content)).pages)
+    assert "E1" in text
+    assert "Test CA" in text
+    assert "example.test" in text
+
+
+# ---------------------------------------------------------------------------
 # Real export endpoint (disposable PostgreSQL)
 # ---------------------------------------------------------------------------
 
