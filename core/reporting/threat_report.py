@@ -329,6 +329,19 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         else:
             r.paragraph("No explicit evidence limitations were recorded.", size=FONT_SIZE_SMALL)
 
+        # Compact evidence reference index for executive usability.
+        refs = data.get("evidence_references") or []
+        ref_labels = data.get("evidence_refs") or {}
+        if refs:
+            r.section("7. Evidence reference index")
+            lines = []
+            for raw in refs:
+                label = ref_labels.get(raw, raw)
+                lines.append(f"{label} ({raw})")
+            r.paragraph("; ".join(lines), size=FONT_SIZE_SMALL, leading=12)
+        else:
+            r.paragraph("No evidence references recorded.", size=FONT_SIZE_SMALL)
+
         r.ai_disclosure(
             provider=str(data.get("provider") or "Not recorded"),
             requested=str(data.get("model_id", "")),
@@ -557,11 +570,10 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         r.paragraph("No explicit evidence limitations were recorded.", size=FONT_SIZE_SMALL)
 
     # 17. Evidence appendix and provenance
-    # Ensure enough room for the appendix section heading plus at least 3
-    # evidence blocks and the AI disclosure to avoid a sparse closing page.
+    # Ensure enough room for ALL evidence blocks plus AI disclosure to avoid
+    # a sparse closing page with only the provenance tail.
     evidence_block_h = 56
-    min_blocks = min(3, len(facts))
-    appendix_h = 34 + min_blocks * evidence_block_h + 70 + 11
+    appendix_h = 34 + len(facts) * evidence_block_h + 70 + 11
     if r.y - appendix_h < BODY_BOTTOM and len(facts) > 0:
         r._new_page()
     r.section("17. Evidence appendix and provenance")

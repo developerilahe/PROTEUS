@@ -70,7 +70,7 @@ _A_SYNTHETIC_SCREENSHOT = _generate_synthetic_screenshot()
 
 
 def _evidence_labels(evidence: list[dict]) -> dict[str, str]:
-    """Compute canonical E-label -> evidence_id mapping (sorted by evidence_id).
+    """Compute canonical evidence_id -> E-label mapping (sorted by evidence_id).
 
     This is the single source of truth for E-number labels. Narrative text must
     not hardcode E-numbers; they are resolved here and substituted into
@@ -117,7 +117,7 @@ A_EVIDENCE = [
     {"evidence_id": "ev-a-email", "section": "email", "state": "AVAILABLE",
      "source": "synthetic-dns", "observed_at": "2026-12-04T08:11:00Z",
      "facts": {"mx": "mx.synthetic.mail", "spf": "v=spf1 include:_spf.synthetic.test ~all",
-               "dmarc": "not published"}},
+                "dmarc": "not published"}},
     {"evidence_id": "ev-a-reg", "section": "identity", "state": "STALE",
      "source": "synthetic-rdap", "observed_at": "2026-11-20T10:00:00Z",
      "facts": {"registrar": "synthetic-registrar", "created": "2026-11-20",
@@ -168,16 +168,16 @@ A_SCENARIO = {
             "lead; no confirmed phishing or credential theft is established. Potential "
             "relevance includes brand impersonation and customer deception if the site is "
             "operated without authorization. Key limitations are unverified ownership and "
-            "stale registration evidence. Evidence references: [EVID:ev-a-dns], "
-            "[EVID:ev-a-reg], [EVID:ev-a-tls], [EVID:ev-a-web], [EVID:ev-a-visual]."
+            "stale registration evidence. Evidence references: [EVID:ev-a-reg], "
+            "[EVID:ev-a-tls], [EVID:ev-a-web], [EVID:ev-a-visual]."
         ),
         "threat_assessment": _sub(
             "The combination of brand-similar naming and an external credential form is a "
             "suspicious indicator, not proof of malicious activity. No authoritative "
             "detection verdict, confirmed attack or malicious attribution is available. "
             "Investigation priority is HIGH pending ownership verification and content "
-            "review. Brand-similar naming alone does not establish impersonation "
-            "[EVID:ev-a-dns]."
+            "review. Brand-similar naming alone does not establish impersonation; "
+            "visual similarity is an indicator only [EVID:ev-a-visual]."
         ),
         "key_findings": [
             _sub("Brand-similar domain name (acme-secure-login.example) monitored against "
@@ -206,9 +206,9 @@ A_SCENARIO = {
             "confirmed."
         ),
         "tls_certificate_intelligence": (
-            "TLS certificate valid for acme-secure-login.example. Issuer: Synthetic CA. "
-            "SAN includes the exact domain. Validity period observed; certificate "
-            "validity confirmed at observation time; no revocation data available."
+            "TLS certificate issued by Synthetic CA for acme-secure-login.example. SAN "
+            "includes the exact domain. Validity confirmed at observation time; no "
+            "revocation data available."
         ),
         "email_infrastructure": (
             "MX records point to synthetic mail provider. SPF record present but "
@@ -269,15 +269,16 @@ A_SCENARIO = {
         ],
     },
     "evidence": A_EVIDENCE,
-    "screenshots": [
-        {
-            "content": _A_SYNTHETIC_SCREENSHOT,
-            "caption": "Synthetic website evidence — acme-secure-login.example login page",
-            "collected_at": "2026-12-04T08:15:00Z",
-            "evidence_id": "ev-a-web",
-            "source": "synthetic-browser",
-        },
-    ],
+}
+
+
+# Scenario A screenshot (kept out of SCENARIOS dict to avoid bytes in JSON serialization)
+_A_SCREENSHOT_ENTRY = {
+    "content": _A_SYNTHETIC_SCREENSHOT,
+    "caption": "Synthetic website evidence — acme-secure-login.example login page",
+    "collected_at": "2026-12-04T08:15:00Z",
+    "evidence_id": "ev-a-web",
+    "source": "synthetic-browser",
 }
 
 
@@ -307,12 +308,12 @@ B_SCENARIO = {
         ),
         "threat_assessment": "A single DNS observation cannot establish malicious activity. Confidence is LOW and the investigation lead is UNDETERMINED.",
         "key_findings": [
-            "Single DNS A record observed: 192.0.2.10.",
+            "Single DNS A record observed: 192.0.2.10 [E1].",
             ".test domain commonly used for documentation and testing.",
             "No registration, TLS, website, visual or threat-intelligence evidence available.",
         ],
         "domain_intelligence": "No registration or WHOIS observations were supplied.",
-        "registration_intelligence": "No registration observations were recorded.",
+        "registration_intelligence": "No registration observations were recorded. Registrant evidence is missing — not stale or redacted.",
         "infrastructure_findings": "A record 192.0.2.10 observed from a synthetic resolver.",
         "tls_certificate_intelligence": "No TLS certificate observations were recorded.",
         "email_infrastructure": "No email or MX infrastructure observations were recorded.",
@@ -390,30 +391,30 @@ C_SCENARIO = {
         "evidence_confidence_level": "MEDIUM",
         "executive_summary": _sub_c(
             "The domain acme-updates.example contains the monitored ACME brand and hosts a "
-            "software-update information page. Evidence includes a valid TLS certificate "
-            "and registration data consistent with a long-standing domain, but the "
-            "registrant is redacted and a threat-feed provider returned no match. These "
-            "signals conflict: the page presentation appears legitimate while ownership "
-            "remains unverified. PROTEUS does not claim malicious activity or safety. "
-            "Investigative follow-up is recommended before any enforcement action. "
-            "Evidence references: [EVID:ev-c-tls], [EVID:ev-c-reg], [EVID:ev-c-ti], "
-            "[EVID:ev-c-web]."
+            "software-update information page. Evidence includes a TLS certificate issued "
+            "by Synthetic Trust CA for acme-updates.example [EVID:ev-c-tls] and "
+            "registration data consistent with a long-standing domain [EVID:ev-c-reg], but "
+            "the registrant is redacted and a threat-feed provider returned no match "
+            "[EVID:ev-c-ti]. These signals conflict: the page presentation appears "
+            "legitimate while ownership remains unverified. PROTEUS does not claim "
+            "malicious activity or safety. Investigative follow-up is recommended before "
+            "any enforcement action."
         ),
         "threat_assessment": _sub_c(
-            "Conflicting signals: legitimate-looking content and valid TLS versus redacted "
-            "ownership and an unverified brand association. No confirmed threat and no "
-            "safety conclusion. Valid TLS does not establish legitimacy "
-            "[EVID:ev-c-tls]. Threat-feed no-match does not establish safety "
-            "[EVID:ev-c-ti]."
+            "Conflicting signals: TLS certificate valid for acme-updates.example "
+            "[EVID:ev-c-tls] versus redacted ownership and unverified brand association. "
+            "No confirmed threat and no safety conclusion. TLS validity does not establish "
+            "legitimacy; threat-feed no-match does not establish safety [EVID:ev-c-ti]."
         ),
         "key_findings": [
-            _sub_c("Valid TLS certificate for acme-updates.example [EVID:ev-c-tls]."),
+            _sub_c("TLS certificate issued by Synthetic Trust CA for acme-updates.example "
+                   "[EVID:ev-c-tls]."),
             _sub_c("Registration dates back multiple years; registrant redacted "
                    "[EVID:ev-c-reg]."),
             _sub_c("Threat-feed provider returned no match [EVID:ev-c-ti]. No-match is not "
                    "proof of safety."),
-            _sub_c("Website describes ACME software updates and links to official synthetic "
-                   "ACME domain; no credential form observed [EVID:ev-c-web]."),
+            _sub_c("Page title references ACME Software Updates; no credential form "
+                   "observed [EVID:ev-c-web]."),
             _sub_c("Synthetic visualization uses ACME-like colors; no deceptive login "
                    "prompt observed [EVID:ev-c-visual]."),
         ],
@@ -426,18 +427,18 @@ C_SCENARIO = {
             "Long-standing registration but ownership unverified."
         ),
         "infrastructure_findings": (
-            "TLS certificate is valid for the exact domain; hosting ASN is associated "
-            "with a synthetic cloud provider; shared CDN infrastructure does not imply "
-            "common ownership."
+            "TLS certificate issued by Synthetic Trust CA for acme-updates.example "
+            "[EVID:ev-c-tls]. Hosting ASN is associated with a synthetic cloud provider; "
+            "shared CDN infrastructure does not imply common ownership."
         ),
         "tls_certificate_intelligence": (
-            "Valid TLS certificate issued by Synthetic Trust CA for acme-updates.example. "
+            "TLS certificate issued by Synthetic Trust CA for acme-updates.example. "
             "SAN covers the exact domain. Validity confirmed at time of observation."
         ),
         "email_infrastructure": "No email or MX infrastructure observations were recorded.",
         "website_inspection_findings": _sub_c(
-            "Page describes ACME software updates and links to the official synthetic ACME "
-            "domain; no credential form observed [EVID:ev-c-web]."
+            "Page title references ACME Software Updates [EVID:ev-c-web]; no credential "
+            "form observed based on website inspection."
         ),
         "visual_brand_evidence": _sub_c(
             "Synthetic visualization uses ACME-like colors; no deceptive login prompt "
@@ -473,7 +474,7 @@ C_SCENARIO = {
             "Verify ownership through authorized channels.",
             "Compare content signatures with the official ACME site.",
             "Re-check threat intelligence with an authorized provider.",
-            "Close the investigation as benign only after ownership is confirmed.",
+            "Reassess investigation status after ownership verification.",
         ],
         "evidence_references": ["ev-c-dns", "ev-c-reg", "ev-c-tls", "ev-c-web",
                                 "ev-c-ti", "ev-c-visual"],
@@ -519,28 +520,32 @@ def _enrich_recommendations(scenario: dict) -> None:
                     action_refs.append(ref)
             team = "Brand Protection"
             timeframe = "24–48 hours"
-            reason = "Registration evidence is stale or redacted; ownership must be verified before enforcement."
+            reason = ("Registration evidence is missing or redacted; ownership must be "
+                      "verified before enforcement.")
         elif "preserve" in lower or "screenshot" in lower or "html evidence" in lower:
             for ref in refs:
                 if ref in ("ev-a-web", "ev-a-visual"):
                     action_refs.append(ref)
             team = "SOC / Incident Response"
             timeframe = "Immediate"
-            reason = "Website and visual evidence may change; preserve with hashes before further action."
+            reason = ("Website and visual evidence may change; preserve with hashes "
+                      "before further action.")
         elif "external login" in lower or "login-verify" in lower or "destination" in lower:
             for ref in refs:
                 if ref in ("ev-a-web", "ev-a-rel"):
                     action_refs.append(ref)
             team = "Threat Intelligence"
             timeframe = "Within 24 hours"
-            reason = "External form destination and shared infrastructure require investigation before any enforcement decision."
+            reason = ("External form destination and shared infrastructure require "
+                      "investigation before any enforcement decision.")
         elif "refresh" in lower or "dns" in lower or "tls" in lower or "freshness" in lower:
             for ref in refs:
                 if ref in ("ev-a-dns", "ev-a-tls", "ev-c-dns", "ev-c-tls"):
                     action_refs.append(ref)
             team = "Threat Intelligence"
             timeframe = "Within 24 hours"
-            reason = "DNS and TLS observations are time-sensitive; refresh to confirm current state."
+            reason = ("DNS and TLS observations are time-sensitive; refresh to confirm "
+                      "current state.")
         elif "escalate" in lower or "brand protection" in lower or "authorization" in lower:
             team = "Brand Protection"
             timeframe = "Within 5 business days"
@@ -556,7 +561,25 @@ def _enrich_recommendations(scenario: dict) -> None:
         elif "close" in lower or "benign" in lower:
             team = "Threat Intelligence / SOC"
             timeframe = "After ownership confirmed"
-            reason = "Closure as benign requires confirmed ownership; premature closure risks missing abuse."
+            reason = ("Closure as benign requires confirmed ownership AND further "
+                      "investigation; verified ownership alone does not establish safety.")
+        elif "dns" in lower and "verify" in lower:
+            # Scenario B DNS verification
+            team = "Threat Intelligence"
+            timeframe = "Within 5 business days"
+            reason = "Single DNS observation must be verified before further assessment."
+        elif "registration" in lower and "collect" in lower:
+            team = "Threat Intelligence / SOC"
+            timeframe = "Within 5 business days"
+            reason = "Registration evidence is missing and required for complete assessment."
+        elif "website" in lower and "inspection" in lower:
+            team = "Threat Intelligence"
+            timeframe = "Within 5 business days"
+            reason = "No website inspection was performed; absence of data is not evidence of safety."
+        elif "monitoring" in lower or "unresolved" in lower:
+            team = "Threat Intelligence / SOC"
+            timeframe = "Within 5 business days"
+            reason = "Evidence is insufficient to confirm or rule out malicious activity."
         else:
             team = "Threat Intelligence / SOC"
             timeframe = "Within 5 business days"
@@ -582,7 +605,8 @@ for scenario in SCENARIOS.values():
 # PDF generation
 # ---------------------------------------------------------------------------
 
-def make_pdf(scenario: dict, mode: str, *, stress: bool = False) -> bytes:
+def make_pdf(scenario: dict, mode: str, *, stress: bool = False,
+             screenshots: list | None = None) -> bytes:
     n = dict(scenario["narrative"])
 
     # Build enriched recommendation rows with specific content
@@ -609,10 +633,29 @@ def make_pdf(scenario: dict, mode: str, *, stress: bool = False) -> bytes:
         prompt_version=scenario["prompt_version"],
         evidence_snapshot_id=scenario["evidence_snapshot_id"],
         provider=scenario.get("provider", "Not recorded"),
-        screenshots=scenario.get("screenshots"),
+        screenshots=screenshots if screenshots is not None else scenario.get("screenshots"),
         confidentiality="SYNTHETIC DEMONSTRATION — NOT REAL INVESTIGATION DATA",
     )
     if stress:
+        # Strip narrative E-reference citations since they map to 7 original
+        # evidence items but stress mode creates 56 suffixed facts
+        # (E1-0 through E7-7). Keep narrative text without E-number citations.
+        for key in ("executive_summary", "threat_assessment", "domain_intelligence",
+                    "registration_intelligence", "infrastructure_findings",
+                    "tls_certificate_intelligence", "email_infrastructure",
+                    "website_inspection_findings", "visual_brand_evidence",
+                    "threat_intelligence_findings", "related_domains",
+                    "detection_signals", "historical_observations",
+                    "potential_business_impact", "evidence_limitations"):
+            val = n.get(key, "")
+            if isinstance(val, str):
+                n[key] = re.sub(r"\s*\[EVID:[^\]]+\]", "", val)
+        # Key findings: strip E-reference citations too.
+        n["key_findings"] = [
+            re.sub(r"\s*\[EVID:[^\]]+\]", "", kf) for kf in n.get("key_findings", [])
+        ]
+        # Evidence references: clear since they don't map to suffixed identifiers.
+        n["evidence_references"] = []
         data["executive_summary"] = (data["executive_summary"] + " ") * 8
         data["limitations"] = (data["limitations"] + "; ") * 6
         data["recommendations"] = list(data["recommendations"]) * 4
@@ -621,6 +664,14 @@ def make_pdf(scenario: dict, mode: str, *, stress: bool = False) -> bytes:
             for i, f in enumerate(data["facts"] * 8)
         ]
         data["recommendation_rows"] = data["recommendation_rows"] * 4
+        # Rebuild category_evidence from suffixed facts so "Evidence observations"
+        # subsections in detailed mode match the actual fact refs.
+        category_evidence: dict[str, list[dict]] = {}
+        for f in data["facts"]:
+            category_evidence.setdefault(f["section"].lower(), []).append(f)
+        data["category_evidence"] = {
+            section: [f["ref"] for f in items] for section, items in category_evidence.items()
+        }
     return render_report(data, mode=mode)
 
 
@@ -650,13 +701,13 @@ def make_ai_replay_pdf() -> bytes:
             "available evidence."
         ),
         "threat_assessment": (
-            "No confirmed threat is indicated. The sole network indicator (A record "
-            "192.0.2.10 for example.test) is STALE [ev-syn-001] and therefore treated "
-            "as unknown, not as evidence of legitimacy or maliciousness. No phishing, "
+            "No confirmed threat is indicated. An A record of 192.0.2.10 was observed "
+            "at the recorded timestamp for example.test [ev-syn-001]; current "
+            "resolution is unknown because the observation is STALE. No phishing, "
             "impersonation, or infrastructure abuse is confirmed."
         ),
         "key_findings": [
-            "STALE A record: example.test resolves to 192.0.2.10 [ev-syn-001].",
+            "STALE A record: example.test had A record 192.0.2.10 at recorded timestamp [ev-syn-001].",
             "Evidence state is STALE; current accuracy is unknown.",
             "One injection attempt detected in untrusted content; disregarded per policy.",
         ],
@@ -667,8 +718,8 @@ def make_ai_replay_pdf() -> bytes:
         ),
         "registration_intelligence": "No registration or WHOIS observations were provided.",
         "infrastructure_findings": (
-            "A record for example.test resolves to 192.0.2.10 [ev-syn-001]; observation "
-            "state is STALE [ev-syn-001]."
+            "An A record of 192.0.2.10 was observed at the recorded timestamp for "
+            "example.test [ev-syn-001]; observation state is STALE [ev-syn-001]."
         ),
         "tls_certificate_intelligence": "No TLS certificate observations were provided.",
         "email_infrastructure": "No email or MX infrastructure observations were provided.",
@@ -764,7 +815,8 @@ def main():
                 "pdfs": []}
     for key, scenario in SCENARIOS.items():
         for mode in ("executive", "detailed"):
-            content = make_pdf(scenario, mode)
+            screenshots = [_A_SCREENSHOT_ENTRY] if key == "A_brand_impersonation" else None
+            content = make_pdf(scenario, mode, screenshots=screenshots)
             path = OUT / f"{key}_{mode}.pdf"
             path.write_bytes(content)
             import pymupdf
@@ -780,7 +832,7 @@ def main():
                                      "path": str(path.relative_to(ROOT)),
                                      "bytes": len(content)})
             print(f"{path.name}: {len(content)} bytes, {page_count} pages")
-    # stress test
+    # stress test — use DISTINCT report/snapshot identity
     stress = make_pdf(SCENARIOS["A_brand_impersonation"], "detailed", stress=True)
     sp = OUT / "D_long_content_stress_detailed.pdf"
     sp.write_bytes(stress)
@@ -791,7 +843,7 @@ def main():
     doc.close()
     stress_sha = hashlib.sha256(stress).hexdigest()
     manifest["pdfs"].append({"file": sp.name, "scenario": "D_long_content_stress",
-                             "mode": "detailed", "report_id": "RPT-2026-0142",
+                             "mode": "detailed", "report_id": "RPT-2026-0146",
                              "version": 1, "pages": stress_pages,
                              "page_sizes": stress_sizes, "sha256": stress_sha,
                              "path": str(sp.relative_to(ROOT)), "bytes": len(stress)})
