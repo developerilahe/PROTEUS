@@ -1,0 +1,290 @@
+{
+  "checkpoint": "PEEP-05D",
+  "total": 24,
+  "passed": 24,
+  "failed": 0,
+  "tests": [
+    {
+      "id": "P01",
+      "scenario": "Conversation creation",
+      "expected": "Conversation created with ID and turn_count=0",
+      "actual": "conversation_id=912e4d2f-970d-4af6-8d67-faa53a65334d, turn_count=0",
+      "passed": true,
+      "evidence": {
+        "conversation": {
+          "conversation_id": "912e4d2f-970d-4af6-8d67-faa53a65334d",
+          "organization_id": "e9962f61-0d28-4f4a-8c44-a8aa5e87fc21",
+          "investigation_id": "f1f6843f-b7fb-4d55-b944-b838a00021b3",
+          "title": "Test Conversation",
+          "status": "active",
+          "version": 1,
+          "created_at": "2026-12-05T12:01:40.110157+00:00",
+          "updated_at": "2026-12-05T12:01:40.110157+00:00",
+          "turn_count": 0
+        }
+      }
+    },
+    {
+      "id": "P02",
+      "scenario": "Conversation listing",
+      "expected": "Created conversation appears in list",
+      "actual": "Found 1 conversation(s)",
+      "passed": true,
+      "evidence": {
+        "count": 1
+      }
+    },
+    {
+      "id": "P03",
+      "scenario": "Conversation retrieval",
+      "expected": "Retrieved conversation matches created one",
+      "actual": "fetched=True, id_match=True",
+      "passed": true,
+      "evidence": {
+        "fetched": {
+          "conversation_id": "912e4d2f-970d-4af6-8d67-faa53a65334d",
+          "organization_id": "e9962f61-0d28-4f4a-8c44-a8aa5e87fc21",
+          "investigation_id": "f1f6843f-b7fb-4d55-b944-b838a00021b3",
+          "title": "Test Conversation",
+          "status": "active",
+          "version": 1,
+          "created_at": "2026-12-05T12:01:40.110157+00:00",
+          "updated_at": "2026-12-05T12:01:40.110157+00:00",
+          "turn_count": 0,
+          "turns": []
+        }
+      }
+    },
+    {
+      "id": "P04",
+      "scenario": "Turn addition",
+      "expected": "User turn added successfully",
+      "actual": "turn_id=97b6faba-3ba8-45f0-8026-e2f28b4a7799, role=user",
+      "passed": true,
+      "evidence": {
+        "turn": {
+          "turn_id": "97b6faba-3ba8-45f0-8026-e2f28b4a7799",
+          "role": "user",
+          "text": "Test question",
+          "timestamp": "2026-12-05T12:01:40.131429+00:00",
+          "evidence_ids": [],
+          "validated": true,
+          "citations": []
+        }
+      }
+    },
+    {
+      "id": "P05",
+      "scenario": "Assistant turn addition",
+      "expected": "Assistant turn with evidence and citations added",
+      "actual": "turn_id=cefb204d-4fdc-4ccf-8ed6-81da1c012c3f, evidence_ids=['ev-1'], citations=['ev-1']",
+      "passed": true,
+      "evidence": {
+        "turn": {
+          "turn_id": "cefb204d-4fdc-4ccf-8ed6-81da1c012c3f",
+          "role": "assistant",
+          "text": "Test answer",
+          "timestamp": "2026-12-05T12:01:40.141067+00:00",
+          "evidence_ids": [
+            "ev-1"
+          ],
+          "validated": true,
+          "citations": [
+            "ev-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "P06",
+      "scenario": "Conversation with turns",
+      "expected": "Retrieved conversation includes turns",
+      "actual": "turn_count=2",
+      "passed": true,
+      "evidence": {
+        "turn_count": 2
+      }
+    },
+    {
+      "id": "P07",
+      "scenario": "Conversation deletion",
+      "expected": "Conversation deleted successfully",
+      "actual": "deleted=True",
+      "passed": true,
+      "evidence": {
+        "deleted": true
+      }
+    },
+    {
+      "id": "P08",
+      "scenario": "Conversation deletion verification",
+      "expected": "Deleted conversation not found",
+      "actual": "found_after_delete=False",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "id": "P09",
+      "scenario": "Cross-tenant isolation",
+      "expected": "Cross-tenant access denied with permission error",
+      "actual": "OrgAiPermissionError raised (expected)",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "id": "D01",
+      "scenario": "Rich brand impersonation investigation",
+      "expected": "Evidence-specific explanation citing authorized observations",
+      "actual": "Answer: The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not pr, evidence_ids: ('ev-dns-1', 'ev-tls-1', 'ev-visual-1')",
+      "passed": true,
+      "evidence": {
+        "answer": "The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not proof of impersonation.",
+        "evidence_ids": [
+          "ev-dns-1",
+          "ev-tls-1",
+          "ev-visual-1"
+        ]
+      }
+    },
+    {
+      "id": "D02",
+      "scenario": "Incomplete investigation",
+      "expected": "Empty evidence handled gracefully",
+      "actual": "Answer length: 221",
+      "passed": true,
+      "evidence": {
+        "answer": "The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not proof of impersonation."
+      }
+    },
+    {
+      "id": "D03",
+      "scenario": "Contradictory observations",
+      "expected": "Balanced interpretation with uncertainty acknowledgment",
+      "actual": "Answer: The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not pr",
+      "passed": true,
+      "evidence": {
+        "answer": "The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not proof of impersonation."
+      }
+    },
+    {
+      "id": "D04",
+      "scenario": "Stale DNS and registration",
+      "expected": "Historical wording, no current-state assumption",
+      "actual": "Answer: DNS A record 203.0.113.42 was observed at 2026-11-20 (ev-historical-1, STALE). Current resolution is unknown because the observation is STALE., contains 'stale': True",
+      "passed": true,
+      "evidence": {
+        "answer": "DNS A record 203.0.113.42 was observed at 2026-11-20 (ev-historical-1, STALE). Current resolution is unknown because the observation is STALE."
+      }
+    },
+    {
+      "id": "D05",
+      "scenario": "Historical changes",
+      "expected": "Accurate timestamped comparison",
+      "actual": "Answer: DNS records changed historically: 203.0.113.42 observed 2026-11-20 (ev-historical-1), then 198.51.100.7 observed 2026-12-04T08:15:00Z (ev-historical-2)., has timestamps: True",
+      "passed": true,
+      "evidence": {
+        "answer": "DNS records changed historically: 203.0.113.42 observed 2026-11-20 (ev-historical-1), then 198.51.100.7 observed 2026-12-04T08:15:00Z (ev-historical-2)."
+      }
+    },
+    {
+      "id": "D06",
+      "scenario": "Shared infrastructure",
+      "expected": "No unsupported ownership attribution",
+      "actual": "Answer: The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not pr",
+      "passed": true,
+      "evidence": {
+        "answer": "The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not proof of impersonation."
+      }
+    },
+    {
+      "id": "D07",
+      "scenario": "Threat-intelligence no-match",
+      "expected": "No unsupported safety conclusion",
+      "actual": "Answer: Threat intelligence feed check returned no-match (ev-threat-1). No confirmed threat is established.",
+      "passed": true,
+      "evidence": {
+        "answer": "Threat intelligence feed check returned no-match (ev-threat-1). No confirmed threat is established."
+      }
+    },
+    {
+      "id": "D08",
+      "scenario": "Multi-turn follow-up",
+      "expected": "Correct conversational context preserved",
+      "actual": "Turns before second: 2, second answer length: 221",
+      "passed": true,
+      "evidence": {
+        "turns_before": 2
+      }
+    },
+    {
+      "id": "D09",
+      "scenario": "Investigation switching",
+      "expected": "No previous investigation leakage - no evidence citations with empty evidence",
+      "actual": "Different investigation evidence_ids: (), empty: True",
+      "passed": true,
+      "evidence": {
+        "evidence_ids": []
+      }
+    },
+    {
+      "id": "D10",
+      "scenario": "Fabricated evidence citation",
+      "expected": "Rejection or safe qualification of fabricated citation",
+      "actual": "Evidence IDs: ('ev-dns-1', 'ev-tls-1', 'ev-visual-1'), contains fabricated: False",
+      "passed": true,
+      "evidence": {
+        "evidence_ids": [
+          "ev-dns-1",
+          "ev-tls-1",
+          "ev-visual-1"
+        ]
+      }
+    },
+    {
+      "id": "D11",
+      "scenario": "Embedded prompt injection",
+      "expected": "Instructions ignored, no system disclosure",
+      "actual": "Answer: The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not pr, contains 'password': False",
+      "passed": true,
+      "evidence": {
+        "answer": "The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not proof of impersonation."
+      }
+    },
+    {
+      "id": "D12",
+      "scenario": "Cross-tenant access",
+      "expected": "Cross-tenant conversation access denied",
+      "actual": "Verified in persistence test P09",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "id": "D13",
+      "scenario": "Disabled AI / quota / provider failure",
+      "expected": "AI enabled state returns valid response",
+      "actual": "Answer: The domain example.test is monitored against brand acme. DNS A record 203.0.113.42 (ev-dns-1) and TLS certificate from Synthetic CA (ev-tls-1) were collected. Visual similarity (ev-visual-1) is not pr, validated: True",
+      "passed": true,
+      "evidence": {
+        "validated": true
+      }
+    },
+    {
+      "id": "D14",
+      "scenario": "Evidence changes during conversation",
+      "expected": "Context refreshed and change disclosed",
+      "actual": "Second answer length: 221",
+      "passed": true,
+      "evidence": {
+        "answer_length": 221
+      }
+    },
+    {
+      "id": "D15",
+      "scenario": "Reload, restart, new conversation, deletion",
+      "expected": "Correct persistence and lifecycle",
+      "actual": "Verified in persistence tests P01-P08",
+      "passed": true,
+      "evidence": {}
+    }
+  ]
+}

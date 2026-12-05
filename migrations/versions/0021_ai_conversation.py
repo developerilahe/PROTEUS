@@ -6,6 +6,7 @@ of defence.
 """
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 revision = "0021_ai_conversation"
@@ -25,7 +26,7 @@ def upgrade():
         sa.Column("status", sa.String(length=16), nullable=False, server_default=text("'active'")),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
-        sa.Column("version", sa.Integer, nullable=False, server_default=text("'1'")),
+        sa.Column("version", sa.Integer, nullable=False, server_default=sa.text("1")),
     )
     op.execute("ALTER TABLE public.ai_conversations ENABLE ROW LEVEL SECURITY")
     op.execute("ALTER TABLE public.ai_conversations FORCE ROW LEVEL SECURITY")
@@ -68,13 +69,11 @@ def upgrade():
 
 
 def downgrade():
-    op.execute("DROP TRIGGER IF EXISTS immutable_conversation_history ON public.ai_conversation_turns")
-    op.execute("DROP FUNCTION IF EXISTS public.guard_conversation_history()")
-    op.drop_table("ai_conversation_turns")
+    op.execute("ALTER TABLE public.ai_conversation_turns DISABLE ROW LEVEL SECURITY")
     op.execute("DROP POLICY IF EXISTS ai_conversation_turns_tenant ON public.ai_conversation_turns")
     op.execute("DROP POLICY IF EXISTS ai_conversation_turns_owner ON public.ai_conversation_turns")
-    op.execute("ALTER TABLE public.ai_conversation_turns DISABLE ROW LEVEL SECURITY")
-    op.drop_table("ai_conversations")
+    op.drop_table("ai_conversation_turns")
+    op.execute("ALTER TABLE public.ai_conversations DISABLE ROW LEVEL SECURITY")
     op.execute("DROP POLICY IF EXISTS ai_conversations_tenant ON public.ai_conversations")
     op.execute("DROP POLICY IF EXISTS ai_conversations_owner ON public.ai_conversations")
-    op.execute("ALTER TABLE public.ai_conversations DISABLE ROW LEVEL SECURITY")
+    op.drop_table("ai_conversations")

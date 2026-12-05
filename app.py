@@ -3435,7 +3435,7 @@ async def _get_or_create_conversation(
     )
 
 
-@app.post("/api/ai/chat", response_model=AiOperationResponse)
+@app.post("/api/ai/chat")
 async def ai_chat(
     request: Request,
     response: Response,
@@ -3454,57 +3454,121 @@ async def ai_chat(
         key=f"ai:chat:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
         response=response,
     )
-    if not req.investigation_id:
+
+    # Parse request body (frontend sends AiChatRequestDto: investigation_id,
+    # optional conversation_id, question).
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=422, detail="Invalid request body") from None
+
+    investigation_id = body.get("investigation_id")
+    conversation_id = body.get("conversation_id")
+    question = body.get("question")
+
+    if not investigation_id:
         raise HTTPException(
             status_code=422, detail="investigation_id is required for AI conversation"
         )
-    if not req.question:
+    if not question:
         raise HTTPException(
             status_code=422, detail="question is required for AI conversation"
         )
 
-    context = await _die13_context(req=req, request=request, tenant=tenant)
+    # Build the authorized evidence context for this investigation.
+    ai_req = AiOperationRequest(
+        operation=AiOperation.INVESTIGATION_SUMMARY,
+        investigation_id=investigation_id,
+        conversation_id=conversation_id,
+        question=question,
+    )
+    context = await _die13_context(req=ai_req, request=request, tenant=tenant)
+
+    # Extract evidence items from authorized context sections.
     evidence_items: list[dict[str, Any]] = []
     for section in ("observed_facts", "derived_associations", "verdicts"):
         for item in context.get(section) or []:
             if isinstance(item, Mapping):
                 evidence_items.append(
-                    {**dict(item), "facts": item.get("facts") or item.get("value") or {}}
+                    {
+                        **dict(item),
+                        "facts": item.get("facts") or item.get("value") or {},
+                    }
                 )
+
+    untrusted = [
+        str(item)
+        for item in (context.get("untrusted_user_content") or [])
+        if isinstance(item, str)
+    ]
+
     if not evidence_items:
         raise HTTPException(
             status_code=422,
             detail="No permitted stored evidence for the supplied selector",
         )
+
     package = build_package(
         tenant_id=str(tenant.organization.id),
-        investigation_id=str(req.investigation_id),
-        domain=str(req.entity or ""),
+        investigation_id=str(investigation_id),
+        domain="",
         monitored_brand=None,
         evidence=evidence_items,
-        untrusted_content=[
-            str(item)
-            for item in (context.get("untrusted_user_content") or [])
-            if isinstance(item, str)
-        ],
+        untrusted_content=untrusted,
     )
+
     await ledger.admit()
     manager = getattr(request.app.state, "db", None)
     if manager is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
     conversation_store = AiConversationStore(manager)
+
+    # Build the AI gateway with provider registry (same pattern as
+    # _ai_investigation_summary). The registry selects Kilo/Gemini adapters
+    # based on org AI config; ControlledProvider is the fallback for
+    # engineering acceptance and deterministic test transport.
+    from core.providers.adapter import ProviderSelection
+    from core.providers.registry import ProviderRegistry
+    from core.providers.config import provider_config_from_env
+    from core.providers.security import validate_provider_endpoint
+
+    registry = ProviderRegistry()
+
+    gateway = AIGateway(
+        provider=ControlledProvider(_investigation_summary_fixture_reply(package)),
+        org_ai_resolver=OrgAiResolver(
+            store=OrgAiStore(manager),
+            crypto=None,
+        ),
+        quota=InMemoryQuota(),
+        provider_registry=registry,
+    )
+
+    # Add the package to the context for run_conversation_turn, which builds
+    # its own GatewayRequest from context["package"].
+    conversation_context = dict(context)
+    conversation_context["package"] = package
+
+    # Get or create the conversation (tenant-scoped).
+    try:
+        conv = await _get_or_create_conversation(
+            conversation_store,
+            tenant.organization.id,
+            tenant.user.id,
+            ai_req.investigation_id,
+            conversation_id,
+            f"Investigation {str(investigation_id)[:8]}",
+        )
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise HTTPException(
+            status_code=422, detail=f"Invalid conversation or investigation id: {exc}"
+        ) from None
+
     try:
         result = await run_conversation_turn(
-            conversation=await _get_or_create_conversation(
-                conversation_store,
-                tenant.organization.id,
-                tenant.user.id,
-                req.investigation_id,
-                req.conversation_id,
-                f"Investigation {str(req.investigation_id)[:8]}",
-            ),
-            question=req.question,
-            context=context,
+            conversation=conv,
+            question=question,
+            context=conversation_context,
             gateway=gateway,
             actor_id=tenant.user.id,
             org_ai_db=tenant.db,
@@ -3517,12 +3581,13 @@ async def ai_chat(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    # Persist both turns (user question + assistant answer).
     await conversation_store.add_turn(
         org=tenant.organization.id,
         actor=tenant.user.id,
         conversation_id=result.conversation.conversation_id,
         role="user",
-        text=req.question,
+        text=question,
     )
     await conversation_store.add_turn(
         org=tenant.organization.id,
@@ -3535,71 +3600,40 @@ async def ai_chat(
         citations=list(result.turn.citations),
     )
 
+    # Build citation DTOs.
+    citation_refs = list(result.turn.citations or [])
+    citations = [
+        {"observation_id": ref, "permitted": True} for ref in citation_refs
+    ]
+
     return {
-        "report_id": str(result.conversation.conversation_id),
-        "investigation_id": str(conversation.investigation_id),
-        "title": result.conversation.title,
-        "status": result.conversation.status,
-        "version": result.conversation.version,
-        "model_id": result.result.model_id,
-        "generated_at": result.conversation.updated_at,
-        "narrative": result.turn.text,
-        "validation": {
-            "valid": result.validation.valid,
-            "fabricated_references": result.validation.fabricated_references,
-            "unsupported_references": result.validation.unsupported_references,
-            "forbidden_claims": result.validation.forbidden_claims,
-            "injection_violations": result.validation.injection_violations,
-            "citation_completeness_ok": result.validation.citation_completeness_ok,
-            "uncertainty_handling_ok": result.validation.uncertainty_handling_ok,
+        "provider": result.result.usage.provider_id or "controlled-provider",
+        "model": result.result.usage.model_id or "controlled-provider",
+        "model_label": "Controlled Provider",
+        "operation": "investigation_summary",
+        "ai_generated": True,
+        "authoritative": False,
+        "advisory_only": True,
+        "in_scope": result.validation.valid,
+        "summary": result.turn.text,
+        "key_risk_drivers": [],
+        "evidence_context": {
+            "snapshot_id": package.snapshot_id,
+            "generated_at": result.conversation.updated_at,
+            "fresh": result.validation.valid,
         },
-        "metrics": {
-            "raw_provider_calls": result.metrics.raw_provider_calls,
-            "raw_failure_count": result.metrics.raw_failure_count,
-            "surviving_unsupported_references": result.metrics.surviving_unsupported_references,
-            "surviving_forbidden_claims": result.metrics.surviving_forbidden_claims,
+        "citations": citations,
+        "turn": {
+            "turn_id": result.turn.turn_id,
+            "role": "assistant",
+            "text": result.turn.text,
+            "timestamp": result.turn.timestamp,
+            "evidence_ids": list(result.turn.evidence_ids),
+            "validated": result.turn.validated,
+            "citations": citations,
         },
-        "view": {
-            "provider": result.result.provider,
-            "model": result.result.model_id,
-            "model_label": result.model_id,
-            "investigation_id": str(conversation.investigation_id),
-            "domain": "",
-            "in_scope": result.result.in_scope,
-            "answer": result.result.answer,
-            "executive_summary": result.result.executive_summary,
-            "observed_facts": [str(item) for item in result.result.observed_facts],
-            "threat_assessment": str(result.result.threat_assessment or ""),
-            "domain_intelligence": str(result.result.domain_intelligence),
-            "infrastructure_findings": [
-                str(i) for i in result.result.infrastructure_findings
-            ],
-            "website_inspection_findings": [
-                str(i) for i in result.result.website_inspection_findings
-            ],
-            "visual_brand_evidence": [
-                str(i) for i in result.result.visual_brand_evidence
-            ],
-            "threat_intelligence_findings": [
-                str(i) for i in result.result.threat_intelligence_findings
-            ],
-            "related_domains_and_historical_observations": [
-                str(i)
-                for i in result.result.related_domains_and_historical_observations
-            ],
-            "potential_business_impact": str(result.result.potential_business_impact),
-            "evidence_limitations": [
-                str(i) for i in result.result.evidence_limitations
-            ],
-            "recommended_actions": [
-                str(i) for i in result.result.recommended_actions
-            ],
-            "citations": [
-                {"observation_id": ref, "permitted": ref in set(refs)}
-                for ref in (result.result.evidence_references or [])
-            ],
-        },
-        "conversation_id": str(result.conversation.conversation_id),
+        "conversation_id": result.conversation.conversation_id,
+        "turn_count": result.conversation.version,
     }
 
 

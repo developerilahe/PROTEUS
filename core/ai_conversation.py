@@ -27,6 +27,7 @@ from core.ai_investigation import (
     repair_analysis,
     REPORT_REQUIRED_FIELDS,
     REPORT_LIST_FIELDS,
+    GatewayDeniedError,
 )
 from core.ai_provider import GatewayRequest, GatewayReceipt
 
@@ -255,12 +256,16 @@ async def run_conversation_turn(
             "tenant_id": str(package.tenant_id),
             "investigation_id": str(package.investigation_id),
         },
+        # raw_mode=True so the gateway returns the provider payload unchanged;
+        # run_conversation_turn applies its own validate_analysis + repair_analysis
+        # pipeline instead of the gateway's validate_response (which expects a
+        # different response schema).
+        raw_mode=True,
     )
     receipt = await gateway.execute(gw_request)
 
     if receipt.outcome == "denied":
         reason = receipt.redacted_errors[0] if receipt.redacted_errors else "organization_ai_denied"
-        from core.ai_provider import GatewayDeniedError
         raise GatewayDeniedError(reason)
     if receipt.outcome == "rejected":
         reason = receipt.redacted_errors[0] if receipt.redacted_errors else "request_rejected"

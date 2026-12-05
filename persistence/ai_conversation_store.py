@@ -12,7 +12,7 @@ import uuid
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator, Mapping
 
-from sqlalchemy import text
+from sqlalchemy import text as sa_text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from core.org_ai.config import OrgAiPermissionError
@@ -52,11 +52,11 @@ class AiConversationStore:
     @staticmethod
     async def _bind(session: AsyncSession, org: uuid.UUID, user: uuid.UUID | None) -> None:
         await session.execute(
-            text("SELECT set_config('app.current_organization_id', :org, true)"),
+            sa_text("SELECT set_config('app.current_organization_id', :org, true)"),
             {"org": str(org)},
         )
         await session.execute(
-            text("SELECT set_config('app.current_user_id', :user, true)"),
+            sa_text("SELECT set_config('app.current_user_id', :user, true)"),
             {"user": str(user) if user is not None else ""},
         )
 
@@ -65,7 +65,7 @@ class AiConversationStore:
             raise OrgAiPermissionError("active_membership")
         row = (
             await session.execute(
-                text(
+                sa_text(
                     "SELECT role FROM public.organization_memberships "
                     "WHERE organization_id = :org AND user_id = :user "
                     "AND status = 'active' LIMIT 1"
@@ -91,7 +91,7 @@ class AiConversationStore:
                 raise OrgAiPermissionError("conversation_creation_permission")
 
             result = await session.execute(
-                text(
+                sa_text(
                     f"INSERT INTO {_TABLE} "
                     "(organization_id, actor_id, investigation_id, title, status, version) "
                     "VALUES (:org, :actor, :inv, :title, 'active', 1) "
@@ -130,20 +130,20 @@ class AiConversationStore:
 
             if investigation_id is not None:
                 result = await session.execute(
-                    text(
+                    sa_text(
                         f"SELECT conversation_id, investigation_id, title, status, version, "
-                        "created_at, updated_at FROM {_TABLE} "
-                        "WHERE organization_id = :org AND investigation_id = :inv "
-                        "ORDER BY updated_at DESC"
+                        f"created_at, updated_at FROM {_TABLE} "
+                        f"WHERE organization_id = :org AND investigation_id = :inv "
+                        f"ORDER BY updated_at DESC"
                     ),
                     {"org": str(org), "inv": str(investigation_id)},
                 )
             else:
                 result = await session.execute(
-                    text(
+                    sa_text(
                         f"SELECT conversation_id, investigation_id, title, status, version, "
-                        "created_at, updated_at FROM {_TABLE} "
-                        "WHERE organization_id = :org ORDER BY updated_at DESC"
+                        f"created_at, updated_at FROM {_TABLE} "
+                        f"WHERE organization_id = :org ORDER BY updated_at DESC"
                     ),
                     {"org": str(org)},
                 )
@@ -175,10 +175,10 @@ class AiConversationStore:
             await self._require_member(session, org, actor)
 
             result = await session.execute(
-                text(
+                sa_text(
                     f"SELECT conversation_id, investigation_id, title, status, version, "
-                    "created_at, updated_at FROM {_TABLE} "
-                    "WHERE organization_id = :org AND conversation_id = :cid"
+                    f"created_at, updated_at FROM {_TABLE} "
+                    f"WHERE organization_id = :org AND conversation_id = :cid"
                 ),
                 {"org": str(org), "cid": str(conversation_id)},
             )
@@ -188,10 +188,10 @@ class AiConversationStore:
 
             # Load turns
             turns_result = await session.execute(
-                text(
+                sa_text(
                     f"SELECT turn_id, role, text, evidence_ids, validated, citations, "
-                    "created_at FROM {_TURNS_TABLE} "
-                    "WHERE conversation_id = :cid ORDER BY created_at ASC"
+                    f"created_at FROM {_TURNS_TABLE} "
+                    f"WHERE conversation_id = :cid ORDER BY created_at ASC"
                 ),
                 {"cid": str(conversation_id)},
             )
@@ -237,9 +237,8 @@ class AiConversationStore:
 
             # Verify conversation exists and belongs to this org
             result = await session.execute(
-                text(
-                    f"SELECT conversation_id FROM {_TABLE} "
-                    "WHERE conversation_id = :cid AND organization_id = :org"
+                sa_text(
+                    f"SELECT conversation_id FROM {_TABLE} WHERE conversation_id = :cid AND organization_id = :org"
                 ),
                 {"cid": str(conversation_id), "org": str(org)},
             )
@@ -247,11 +246,11 @@ class AiConversationStore:
                 raise AiConversationStoreError("conversation_not_found")
 
             result = await session.execute(
-                text(
+                sa_text(
                     f"INSERT INTO {_TURNS_TABLE} "
-                    "(conversation_id, organization_id, role, text, evidence_ids, validated, citations) "
-                    "VALUES (:cid, :org, :role, :text, :evidence_ids, :validated, :citations) "
-                    "RETURNING turn_id, created_at"
+                    f"(conversation_id, organization_id, role, text, evidence_ids, validated, citations) "
+                    f"VALUES (:cid, :org, :role, :text, :evidence_ids, :validated, :citations) "
+                    f"RETURNING turn_id, created_at"
                 ),
                 {
                     "cid": str(conversation_id),
@@ -286,10 +285,10 @@ class AiConversationStore:
             await self._require_member(session, org, actor)
 
             result = await session.execute(
-                text(
+                sa_text(
                     f"DELETE FROM {_TABLE} "
-                    "WHERE conversation_id = :cid AND organization_id = :org "
-                    "RETURNING conversation_id"
+                    f"WHERE conversation_id = :cid AND organization_id = :org "
+                    f"RETURNING conversation_id"
                 ),
                 {"cid": str(conversation_id), "org": str(org)},
             )
