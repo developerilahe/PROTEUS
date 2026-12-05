@@ -1,0 +1,64 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05C-R",
+    "baseline_sha": "7f5a674f",
+    "timestamp": "2026-12-05T06:29:59.661273+00:00",
+    "decision": "CONDITIONAL_PASS"
+  },
+  "provider": {
+    "provider_id": "kilo",
+    "api_kind": "openai_compatible",
+    "base_url": "https://ai-gateway.kilo.ai/api/v1",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "model_verified_free": true,
+    "model_catalog_pricing": {
+      "prompt": "0",
+      "completion": "0",
+      "isFree": true
+    },
+    "credential_available": true,
+    "credential_exposed": false,
+    "actual_returned_model": "nvidia/nemotron-3.5-super-vl:free"
+  },
+  "ki_integration": "INTEGRATED - KiloProviderAdapter registered, credentials from KILO_API_KEY",
+  "gemini_requests": 0,
+  "kilo_attempts": {
+    "used": 5,
+    "maximum": 5,
+    "breakdown": "4 smoke + 1 direct verification"
+  },
+  "root_cause": {
+    "empty_reports": "Two confirmed defects: (1) schema mismatch - gateway validate_response() requires an 'answer' field and replaced report-format responses with the application fallback; fixed with raw_mode on report pipeline. (2) insufficient max_output_tokens (1024) for reasoning model - model used 1535 reasoning tokens and hit finish_reason=length, producing truncated JSON. Fixed by adding max_reasoning_tokens=4096 ceiling and using 2048 output tokens."
+  },
+  "useful_report": {
+    "generated": true,
+    "evidence_id": "ev-syn-001",
+    "executive_summary": "The domain example.test was observed with an A record of 192.0.2.10 on 2026-12-04T08:00:00Z (evidence ev-syn-001). The domain is monitored against the brand acme. No website content, visual branding, or threat feed data was provided. It cannot be confirmed that this domain is engaged in phishing or brand abuse; uncertainty remains high.",
+    "threat_assessment": "Threat level is uncertain. A single DNS A record does not establish malicious activity. The .test TLD is typically reserved for testing, which may indicate benign use, but brand monitoring flags it for review. No confirmed phishing.",
+    "citation": "ev-syn-001",
+    "uncertainty_preserved": true,
+    "recommended_actions": 3
+  },
+  "smoke": {
+    "cases_executed": 4,
+    "all_success": true,
+    "trace_path": "docs/peep/manifests/peep05c_r_smoke_trace.json"
+  },
+  "live_attempt_5": {
+    "endpoint": "chat/completions",
+    "request_id": "gen-1796452069-e8783S7j85WraUEijR95",
+    "finish_reason": "length",
+    "prompt_tokens": 252,
+    "completion_tokens": 2048,
+    "reasoning_tokens": 1535,
+    "total_tokens": 2300,
+    "cost": 0,
+    "text_length": 2030,
+    "valid_json": true,
+    "citation": "ev-syn-001"
+  },
+  "financial_expenditure_usd": 0,
+  "shared_neon_accessed": false,
+  "deployment": false,
+  "peep05d_started": false
+}

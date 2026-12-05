@@ -88,6 +88,8 @@ def provider_config_from_env() -> ProviderConfig:
         provider_kind = ProviderKind.OPENAI_COMPATIBLE
     elif provider_id == "ollama":
         provider_kind = ProviderKind.OLLAMA
+    elif provider_id == "kilo":
+        provider_kind = ProviderKind.OPENAI_COMPATIBLE
 
     funding = ProviderFunding.UNKNOWN
     funding_env = os.environ.get("AI_FUNDING", "").strip().lower()
@@ -113,6 +115,7 @@ def provider_config_from_env() -> ProviderConfig:
             "anthropic": "claude-3-haiku-20240307",
             "openai_compatible": "gpt-3.5-turbo",
             "ollama": "llama3",
+            "kilo": "nvidia/nemotron-3.5-super-vl:free",
         }
         model_id = defaults.get(provider_id, "gpt-3.5-turbo")
 

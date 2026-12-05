@@ -221,6 +221,14 @@ class GatewayRequest:
     # DIE-14B: populated only by callers wiring the organization resolver.
     actor_id: Any = None
     org_ai_db: Any = None
+    # PEEP-05C-R: when True, the gateway returns the provider's coerced JSON
+    # payload unchanged instead of forcing investigation-schema validation.
+    # Used by report-format pipelines that apply their own schema validation.
+    raw_mode: bool = False
+
+    @property
+    def expects_raw_payload(self) -> bool:
+        return self.raw_mode
 
 
 @dataclass(frozen=True)
@@ -428,6 +436,23 @@ class AIGateway:
             request.tenant_id, db=request.org_ai_db, actor_id=request.actor_id,
         )
 
+    def _finalize_payload(self, request: "GatewayRequest", text: str) -> tuple[dict[str, Any], Any]:
+        """Return (payload, validation) for a provider response.
+
+        PEEP-05C-R: report pipelines set ``raw_mode`` so the investigation-only
+        ``validate_response`` (which forces an ``answer`` field and emits an
+        application fallback) does not destroy a valid report-format response.
+        The caller applies its own evidence-grounded validation.
+        """
+        payload = _coerce_payload(text)
+        if request.expects_raw_payload:
+            return payload, None
+        validation = validate_response(
+            payload, request.validation_context or {},
+            max_repair_attempts=self.config.max_repair_attempts,
+        )
+        return validation.payload, validation
+
     @staticmethod
     def fingerprint(request: GatewayRequest) -> str:
         key = request.idempotency_key
@@ -461,14 +486,10 @@ class AIGateway:
                     request_id, fp, RuntimeError("stale_config_version")
                 )
         if slot is not None:
-            payload = _coerce_payload(slot.reply_text or "")
-            validation = validate_response(
-                payload, request.validation_context or {},
-                max_repair_attempts=self.config.max_repair_attempts,
-            )
+            payload, validation = self._finalize_payload(request, slot.reply_text or "")
             return GatewayReceipt(
                 request_id=request_id, fingerprint=fp, outcome="replayed",
-                payload=validation.payload, validation=validation, attempts=(),
+                payload=payload, validation=validation, attempts=(),
                 usage=slot.usage, token_source=slot.token_source,
                 redacted_errors=(), provider_calls=0,
             )
@@ -556,19 +577,16 @@ class AIGateway:
                     )
                     calls += 1
                     elapsed = max(0, int((self.now() - started) * 1000))
-                    if result.usage.output_tokens and result.usage.output_tokens > self.config.max_output_tokens:
+                    if result.usage.candidate_tokens and result.usage.candidate_tokens > self.config.max_output_tokens:
                         raise ValueError("provider output exceeds the token ceiling")
                     attempts.append(AttemptRecord(
                         number, "succeeded",
                         usage=result.usage, duration_ms=elapsed,
                     ))
                     await self.quota.commit(slot, usage=result.usage, reply_text=result.text)
-                    validation = validate_response(
-                        _coerce_payload(result.text), request.validation_context or {},
-                        max_repair_attempts=self.config.max_repair_attempts,
-                    )
+                    payload, validation = self._finalize_payload(request, result.text)
                     return GatewayReceipt(
-                        request_id, fp, "committed", validation.payload, validation,
+                        request_id, fp, "committed", payload, validation,
                         tuple(attempts), result.usage, result.usage.token_source,
                         tuple(errors), calls,
                     )
@@ -606,12 +624,9 @@ class AIGateway:
                     number, "succeeded", usage=usage, duration_ms=elapsed,
                 ))
                 await self.quota.commit(slot, usage=usage, reply_text=result.text)
-                validation = validate_response(
-                    _coerce_payload(result.text), request.validation_context or {},
-                    max_repair_attempts=self.config.max_repair_attempts,
-                )
+                payload, validation = self._finalize_payload(request, result.text)
                 return GatewayReceipt(
-                    request_id, fp, "committed", validation.payload, validation,
+                    request_id, fp, "committed", payload, validation,
                     tuple(attempts), usage, usage.token_source,
                     tuple(errors), calls,
                 )

@@ -46,6 +46,7 @@ from .policy import (
     ProviderPolicyRegistry,
     ReasonCode,
 )
+from .kilo_adapter import KiloProviderAdapter
 
 __all__ = [
     "AI_TRAINING_RESTRICTED",
@@ -75,6 +76,7 @@ __all__ = [
     "ProviderSelection",
     "ProviderRegistry",
     "ProviderRegistryError",
+    "KiloProviderAdapter",
     "TransportCallError",
     "ProviderConfig",
     "provider_config_from_env",

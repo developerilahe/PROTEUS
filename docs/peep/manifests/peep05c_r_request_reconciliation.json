@@ -1,0 +1,35 @@
+{
+  "checkpoint": "PEEP-05C-R",
+  "maximum_attempts": 5,
+  "attempts_used": 5,
+  "breakdown": [
+    {
+      "phase": "smoke_structured_json",
+      "attempts": 1
+    },
+    {
+      "phase": "smoke_investigation_summary",
+      "attempts": 1
+    },
+    {
+      "phase": "smoke_full_report",
+      "attempts": 1
+    },
+    {
+      "phase": "smoke_stale_evidence",
+      "attempts": 1
+    },
+    {
+      "phase": "direct_verification",
+      "attempts": 1
+    }
+  ],
+  "counted_before_dispatch": true,
+  "total_tokens": {
+    "prompt": 2727,
+    "completion": 6144
+  },
+  "paid_fallback": false,
+  "gemini_requests": 0,
+  "financial_expenditure_usd": 0
+}

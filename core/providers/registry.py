@@ -25,6 +25,7 @@ from .gemini_adapter import GeminiProviderAdapter
 from .ollama_adapter import OllamaProviderAdapter
 from .openai_adapter import OpenAIProviderAdapter
 from .openai_compatible_adapter import OpenAICompatibleProviderAdapter
+from .kilo_adapter import KiloProviderAdapter
 
 
 class ProviderRegistryError(RuntimeError):
@@ -78,6 +79,14 @@ class ProviderRegistry:
         self.register(
             OllamaProviderAdapter(
                 model_id="llama3",
+                funding=ProviderFunding.FREE_TIER,
+                zero_cost_qualified=True,
+            )
+        )
+        # Kilo - free-tier qualified
+        self.register(
+            KiloProviderAdapter(
+                model_id="nvidia/nemotron-3.5-super-vl:free",
                 funding=ProviderFunding.FREE_TIER,
                 zero_cost_qualified=True,
             )

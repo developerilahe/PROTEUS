@@ -959,6 +959,9 @@ async def run_report_analysis_via_gateway(
         tenant_id=package.tenant_id,
         actor_id=actor_id,
         org_ai_db=org_ai_db,
+        raw_mode=True,  # PEEP-05C-R: preserve report-format response; the
+        # investigation-only validate_response() would replace a report-format
+        # payload (which has no ``answer``) with the application fallback.
         validation_context={
             "tenant_id": str(package.tenant_id),
             "investigation_id": str(package.investigation_id),
@@ -973,14 +976,15 @@ async def run_report_analysis_via_gateway(
         raise GatewayDeniedError(reason)
 
     raw = receipt.payload if isinstance(receipt.payload, dict) else {"answer": str(receipt.payload)}
-    # The AI gateway normalizes provider responses to investigation format.
-    # Convert to report format before report-specific validation.
-    raw_converted = _investigation_to_report_format(raw)
-    # Merge: original provider fields take precedence over converted fields,
-    # so that report-format fields supplied by the provider are not clobbered
-    # by empty conversions from investigation-format fields.
-    merged_raw = dict(raw_converted)
-    merged_raw.update(raw)
+    # PEEP-05C-R: raw_mode returned the provider's report-format JSON unchanged.
+    # If a legacy investigation-format payload was returned (e.g. replayed from
+    # an older receipt), convert it to report format; otherwise use it as-is.
+    if "answer" in raw and "executive_summary" not in raw:
+        raw_converted = _investigation_to_report_format(raw)
+        merged_raw = dict(raw_converted)
+        merged_raw.update(raw)
+    else:
+        merged_raw = dict(raw)
     raw_report = validate_report_narrative(merged_raw, package)
     raw_confirmed_threat = _count_raw_confirmed_threat_claims(merged_raw)
     structural_failures: list[str] = []

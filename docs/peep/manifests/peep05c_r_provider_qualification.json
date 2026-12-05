@@ -1,0 +1,25 @@
+{
+  "checkpoint": "PEEP-05C-R",
+  "provider": "kilo",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "source": "https://ai-gateway.kilo.ai/api/v1/models (no auth)",
+  "verified": {
+    "id": "nvidia/nemotron-3.5-super-vl:free",
+    "isFree": true,
+    "pricing": {
+      "prompt": "0",
+      "completion": "0"
+    },
+    "context_length": 1000000,
+    "max_completion_tokens": 131072,
+    "may_train_on_prompts": true,
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ]
+  },
+  "data_handling": "NVIDIA free endpoints are trial-only; synthetic evidence used exclusively",
+  "authentication": "Bearer token from KILO_API_KEY (never printed or logged)",
+  "billing": "upstream_inference_cost=0 from live response usage"
+}
