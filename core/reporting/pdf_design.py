@@ -219,8 +219,8 @@ class DocumentRenderer:
         self.y -= 16
 
     def section(self, heading: str) -> None:
-        # Heading ~34 px; ensure at least two body lines fit below it.
-        self.ensure_section(34, min_content=28)
+        # Heading ~34 px; ensure at least three body lines fit below it.
+        self.ensure_section(34, min_content=42)
         self.y -= 8
         c = self.canvas
         c.setFillColor(NAVY)

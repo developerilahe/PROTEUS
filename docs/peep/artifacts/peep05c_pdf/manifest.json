@@ -1,106 +1,64 @@
 {
-  "generated_at": "2026-12-05T07:20:26.513455+00:00",
+  "generated_at": "2026-12-05T08:44:47.275419+00:00",
   "renderer": "core.reporting.threat_report.render_report",
   "pdfs": [
     {
+      "file": "A_brand_impersonation_executive.pdf",
       "scenario": "A_brand_impersonation",
       "mode": "executive",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\A_brand_impersonation_executive.pdf",
-      "bytes": 78971,
-      "pages": 2,
-      "sha256": "356e803a0e8abec794a287313f13b21da6fd8e921a9871955fa678c35c850a36",
-      "page_sizes": [
-        "595x842",
-        "595x842"
-      ]
+      "bytes": 48639
     },
     {
+      "file": "A_brand_impersonation_detailed.pdf",
       "scenario": "A_brand_impersonation",
       "mode": "detailed",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\A_brand_impersonation_detailed.pdf",
-      "bytes": 82470,
-      "pages": 3,
-      "sha256": "89bcf5d605acddf2f321296585b6da7c9ff9cb9b46d3b3b3334496c826a2c955",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "bytes": 54247
     },
     {
+      "file": "B_incomplete_investigation_executive.pdf",
       "scenario": "B_incomplete_investigation",
       "mode": "executive",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\B_incomplete_investigation_executive.pdf",
-      "bytes": 78677,
-      "pages": 2,
-      "sha256": "7a3e7fa1554b6194833345e2ef0174aa84348105d167f858625a66fdd6138cfd",
-      "page_sizes": [
-        "595x842",
-        "595x842"
-      ]
+      "bytes": 48051
     },
     {
+      "file": "B_incomplete_investigation_detailed.pdf",
       "scenario": "B_incomplete_investigation",
       "mode": "detailed",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\B_incomplete_investigation_detailed.pdf",
-      "bytes": 80801,
-      "pages": 3,
-      "sha256": "43b4686343cebd5a965223e59430f5e6c0ffa39eee62bdac4265aa427b0238d4",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "bytes": 50667
     },
     {
+      "file": "C_legitimate_ambiguous_executive.pdf",
       "scenario": "C_legitimate_ambiguous",
       "mode": "executive",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\C_legitimate_ambiguous_executive.pdf",
-      "bytes": 78874,
-      "pages": 2,
-      "sha256": "c8698b8da1496f09d0862a25f8cee608277629751bd127f4fcdfabac7240fedc",
-      "page_sizes": [
-        "595x842",
-        "595x842"
-      ]
+      "bytes": 48449
     },
     {
+      "file": "C_legitimate_ambiguous_detailed.pdf",
       "scenario": "C_legitimate_ambiguous",
       "mode": "detailed",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\C_legitimate_ambiguous_detailed.pdf",
-      "bytes": 82287,
-      "pages": 3,
-      "sha256": "aa8a1896d0fb60f6ff4a9b00235d4f05a8881e3321905c9a5b05c8afc92b391c",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "bytes": 53386
     },
     {
+      "file": "D_long_content_stress_detailed.pdf",
       "scenario": "D_long_content_stress",
       "mode": "detailed",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\D_long_content_stress_detailed.pdf",
-      "bytes": 103402,
-      "pages": 14,
-      "sha256": "fe3092c6748d65d8f2a0978d2dccb73c1f6a7765b4649c757f793bcea42a8846",
-      "page_sizes": [
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842",
-        "595x842"
-      ]
+      "bytes": 77066
+    },
+    {
+      "file": "E_ai_replay_demonstration_detailed.pdf",
+      "scenario": "E_ai_replay",
+      "mode": "detailed",
+      "path": "docs\\peep\\artifacts\\peep05c_pdf\\E_ai_replay_demonstration_detailed.pdf",
+      "bytes": 51319
     }
   ],
-  "previews_dir": "docs\\peep\\artifacts\\peep05c_pdf\\previews"
+  "ai_calls": 0,
+  "synthetic": true
 }

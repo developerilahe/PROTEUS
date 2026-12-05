@@ -162,21 +162,27 @@ def build_report_data(
         recommended = [x for x in recommended.split(";") if x.strip()]
 
     # Build recommendation rows with evidence-dependent, specific content.
-    rec_rows: list[list[str]] = []
-    for index, rec in enumerate(recommended):
-        text = _s(rec)
-        if not text:
-            continue
-        refs = resolved_refs[:3] if resolved_refs else []
-        rec_refs = ", ".join(refs) if refs else "General guidance"
-        rec_rows.append([
-            f"P{index + 1}",
-            text,
-            "Supports investigation decision-making based on the cited evidence.",
-            "Threat Intelligence / SOC",
-            "Within 5 business days",
-            rec_refs,
-        ])
+    # Use pre-computed enriched rows if available (from the fixture generator);
+    # otherwise fall back to generic rows built from recommended_actions.
+    precomputed_rows = n.get("recommendation_rows")
+    if precomputed_rows and isinstance(precomputed_rows, list) and len(precomputed_rows) > 0:
+        rec_rows = precomputed_rows
+    else:
+        rec_rows: list[list[str]] = []
+        for index, rec in enumerate(recommended):
+            text = _s(rec)
+            if not text:
+                continue
+            refs = resolved_refs[:3] if resolved_refs else []
+            rec_refs = ", ".join(refs) if refs else "General guidance"
+            rec_rows.append([
+                f"P{index + 1}",
+                text,
+                "Supports investigation decision-making based on the cited evidence.",
+                "Threat Intelligence / SOC",
+                "Within 5 business days",
+                rec_refs,
+            ])
 
     # Build category-specific evidence availability from actual observations.
     # This prevents contradictions between the evidence table and narrative
@@ -310,7 +316,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
             rows = [[row[0], row[1], row[4], row[5]] for row in recs]
             r.table(Table(
                 headers=["Priority", "Recommended action", "Suggested timeframe", "Evidence"],
-                rows=rows, widths=[65, 270, 110, 69],
+                rows=rows, widths=[60, 270, 110, 74],
             ))
         else:
             r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)
@@ -343,13 +349,13 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         rows = []
         for f in facts:
             rows.append([
-                f.get("ref", "E?"), f.get("section", "").replace("_", " ").title(),
-                f.get("description", ""), f.get("source", "").replace("_", " ").title(),
+                f.get("ref", "E?"), f.get("section", "").replace("_", " ").replace("-", " ").title(),
+                f.get("description", ""), f.get("source", "").replace("_", " ").replace("-", " ").title(),
                 f.get("timestamp", ""), status_label(f.get("state", "")),
             ])
         r.table(Table(
             headers=["Evidence", "Section", "Observation", "Source", "Observed", "Status"],
-            rows=rows, widths=[70, 65, 160, 65, 78, 65],
+            rows=rows, widths=[65, 90, 135, 70, 70, 72],
         ))
     else:
         r.callout("No structured evidence observations were available for this report.", label="Evidence gap")
@@ -368,6 +374,14 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
                 r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
     elif not di:
         r.paragraph("No domain identity observations were recorded.", size=FONT_SIZE_SMALL)
+
+    # 4b. Historical observations
+    hist_text = _as_text(n.get("historical_observations"))
+    if hist_text:
+        r.subheading("Historical observations")
+        r.paragraph(hist_text, size=FONT_SIZE_BODY, leading=13)
+    elif not category_refs and not di:
+        r.paragraph("No historical observations were recorded.", size=FONT_SIZE_SMALL)
 
     # 5. DNS and network infrastructure
     r.section("5. DNS and network infrastructure")
@@ -482,8 +496,8 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
     elif not ti_text and not category_refs:
         r.paragraph("No threat intelligence feed observations were recorded. A provider no-match is not proof of safety.", size=FONT_SIZE_SMALL)
 
-    # 12. Related infrastructure and historical observations
-    r.section("12. Related infrastructure and historical observations")
+    # 12. Related infrastructure observations
+    r.section("12. Related infrastructure observations")
     category_refs = data.get("category_evidence", {}).get("relationship", [])
     rel = _as_text(data.get("related_domains"))
     if rel:
@@ -524,25 +538,31 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         rows = [[row[0], row[1], row[2], row[3], row[4], row[5]] for row in rec_rows]
         r.table(Table(
             headers=["Priority", "Recommended action", "Reason", "Suggested team", "Suggested timeframe", "Evidence"],
-            rows=rows, widths=[60, 130, 105, 75, 75, 69],
+            rows=rows, widths=[55, 125, 100, 80, 78, 76],
         ))
     else:
         r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)
 
     # 16. Evidence limitations and outstanding requirements
+    lim_bullets = [x for x in _as_text(data.get("limitations")).split(";") if x.strip()]
+    lim_h = 34 + len(lim_bullets) * 13 + 20 if lim_bullets else 34
+    if r.y - lim_h < BODY_BOTTOM:
+        r._new_page()
     r.section("16. Evidence limitations and outstanding requirements")
     limitations = _as_text(data.get("limitations"))
     if limitations:
-        for item in [x for x in limitations.split(";") if x.strip()]:
+        for item in lim_bullets:
             r.bullet(item.strip())
     else:
         r.paragraph("No explicit evidence limitations were recorded.", size=FONT_SIZE_SMALL)
 
     # 17. Evidence appendix and provenance
-    # Ensure enough room for the appendix section plus AI disclosure to avoid
-    # a sparse closing page with only a tail evidence block.
-    appendix_height = 34 + len(facts) * 56 + 70 + 11
-    if r.y - appendix_height < BODY_BOTTOM and len(facts) > 1:
+    # Ensure enough room for the appendix section heading plus at least 3
+    # evidence blocks and the AI disclosure to avoid a sparse closing page.
+    evidence_block_h = 56
+    min_blocks = min(3, len(facts))
+    appendix_h = 34 + min_blocks * evidence_block_h + 70 + 11
+    if r.y - appendix_h < BODY_BOTTOM and len(facts) > 0:
         r._new_page()
     r.section("17. Evidence appendix and provenance")
     for f in facts:

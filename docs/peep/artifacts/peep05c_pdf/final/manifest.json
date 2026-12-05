@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T09:18:18.665966+00:00",
+  "generated_at": "2026-12-05T09:46:24.275817+00:00",
   "renderer": "core.reporting.threat_report.render_report",
   "pdfs": [
     {
@@ -13,9 +13,9 @@
         "595x842",
         "595x842"
       ],
-      "sha256": "b4b0020bf585fa51a296c963b16bf2930cf5c1b709678d7e4ac1f0129c638ba5",
+      "sha256": "675215582ac5dedd0695da3822c03711116c337912ab4729e3dd524fdfb399b9",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\A_brand_impersonation_executive.pdf",
-      "bytes": 48587
+      "bytes": 48745
     },
     {
       "file": "A_brand_impersonation_detailed.pdf",
@@ -23,17 +23,18 @@
       "mode": "detailed",
       "report_id": "RPT-2026-0142",
       "version": 1,
-      "pages": 5,
+      "pages": 6,
       "page_sizes": [
+        "595x842",
         "595x842",
         "595x842",
         "595x842",
         "595x842",
         "595x842"
       ],
-      "sha256": "7a1a0ced59cde285670d0be112a932f092e072f1c57d938bbde68cc655e399e3",
+      "sha256": "6d5467984f753e136b9eb00c2201eefeedf4af7eba4362592f20aef14f69d4ea",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\A_brand_impersonation_detailed.pdf",
-      "bytes": 55758
+      "bytes": 94819
     },
     {
       "file": "B_incomplete_investigation_executive.pdf",
@@ -46,9 +47,9 @@
         "595x842",
         "595x842"
       ],
-      "sha256": "08d29d34f834b4b2bab3c190da29c3b39ad60c4228f59ac9c8b6f30fd4d08736",
+      "sha256": "05d48d105701778d764f49bc33e5dcb0ed62a3e3e94c22f75916ba775e685d37",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\B_incomplete_investigation_executive.pdf",
-      "bytes": 48037
+      "bytes": 48095
     },
     {
       "file": "B_incomplete_investigation_detailed.pdf",
@@ -62,9 +63,9 @@
         "595x842",
         "595x842"
       ],
-      "sha256": "0cf091913eab94f60b3fa75fcd4ca7c8f79157bbf19f5c98c164ce153b81384d",
+      "sha256": "25e3072d94b9d203b03f0b97c3a22814303dd4bb767990f9bae47e8da6fb70a0",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\B_incomplete_investigation_detailed.pdf",
-      "bytes": 50765
+      "bytes": 50865
     },
     {
       "file": "C_legitimate_ambiguous_executive.pdf",
@@ -77,9 +78,9 @@
         "595x842",
         "595x842"
       ],
-      "sha256": "d337cfd81101164567a90b7ef822af71c6e9ff4ab0f7877071de04971f14441a",
+      "sha256": "beda959b8240ac5299e92cbebe79877b8fc69991dc4f9ca1e397d29ea492fd42",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\C_legitimate_ambiguous_executive.pdf",
-      "bytes": 48321
+      "bytes": 48468
     },
     {
       "file": "C_legitimate_ambiguous_detailed.pdf",
@@ -94,9 +95,9 @@
         "595x842",
         "595x842"
       ],
-      "sha256": "2bef68120adc049eeadd1014bcab96fadaabcf13b74dd93ba10d0d58c3f55511",
+      "sha256": "c486422e3338e4835698810750199b1fd75ceaa9b7e60574ea6139defaab658f",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\C_legitimate_ambiguous_detailed.pdf",
-      "bytes": 53508
+      "bytes": 53734
     },
     {
       "file": "D_long_content_stress_detailed.pdf",
@@ -104,8 +105,10 @@
       "mode": "detailed",
       "report_id": "RPT-2026-0142",
       "version": 1,
-      "pages": 16,
+      "pages": 18,
       "page_sizes": [
+        "595x842",
+        "595x842",
         "595x842",
         "595x842",
         "595x842",
@@ -123,9 +126,9 @@
         "595x842",
         "595x842"
       ],
-      "sha256": "6a7f5301743f3610edfdc30232f2cf5722e92bb012319a363eff9cff539c5c55",
+      "sha256": "5ba6e37eb977858b7103ac6019e93b87e44bc3a5ceea6aadd5b32a3777cc3958",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\D_long_content_stress_detailed.pdf",
-      "bytes": 78388
+      "bytes": 120003
     },
     {
       "file": "E_ai_replay_demonstration_detailed.pdf",
@@ -139,11 +142,12 @@
         "595x842",
         "595x842"
       ],
-      "sha256": "070a9571049aa0751517eec27c657e25c54753816a5ce1398b3988f1eb92dea0",
+      "sha256": "69a5e275fb427e46d28703a5581253d59e33ac74dfd38c4a3cdd397989dad0e9",
       "path": "docs\\peep\\artifacts\\peep05c_pdf\\final\\E_ai_replay_demonstration_detailed.pdf",
-      "bytes": 51239
+      "bytes": 51521
     }
   ],
   "ai_calls": 0,
-  "synthetic": true
+  "synthetic": true,
+  "previews_dir": "docs\\peep\\artifacts\\peep05c_pdf\\final\\previews"
 }
