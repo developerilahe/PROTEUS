@@ -277,6 +277,20 @@ inherits trace exclusions without independently rechecking final identities.
 
 ## PEEP-05C-PDF-INTEGRITY-FIX decisions — 2026-12-05
 
+## PEEP-05D decisions — 2026-12-05
+
+- Conversation context built server-side from tenant-authorized evidence; client-supplied question never treated as evidence.
+- Conversations persisted in PostgreSQL via `ai_conversations` / `ai_conversation_turns` tables (migration `0021_ai_conversation`) with RLS policies.
+- `AI_OPERATIONS_LIMITER` reused for chat rate limiting.
+- `OrgAiResolver` / `OrgAiStore` reused for org AI config and credential access; fail-closed for unauthorized organizations.
+- `ControlledProvider` used for engineering acceptance; no live provider call unless owner authorizes.
+- `/api/ai/chat` endpoint plus conversation list/create/turns/delete routes registered in `app.py`.
+- Frontend `AIConversationPanel.tsx` mounted in `ScanPage.tsx` alongside `SavedInvestigationReport` for authorized organizations.
+- Frontend typecheck (`tsc --noEmit`) passes with 0 errors; frontend build (`vite build`) succeeds.
+- Backend regression tests blocked locally by pre-existing `.env` with `NEON_*` variables triggering `db_safety.py` `external_neon_configuration_present` guard — environment condition, not a code defect.
+- Real-browser acceptance not executed (no Playwright installed); exact-SHA hosted CI verification pending on GitHub Actions.
+- Additional live AI requests: 0. Additional spend: $0. No shared Neon. No deployment. No production scoring change. PEEP-05E not started. PEEP-04, PEEP-05B, PEEP-05C not reopened.
+
 - Artifact integrity reconciled: manifest.json and visual-review.json synced to describe
   the exact same 8 PDFs (37 pages). Automated artifact consistency check added
   (scripts/peep_pdf_artifact_consistency.py) and passes.

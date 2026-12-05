@@ -16,6 +16,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { D3ThreatMap } from '../../components/D3ThreatMap.tsx';
 import { ProteusWorkbench } from '../../components/ProteusWorkbench.tsx';
 import { SavedInvestigationReport } from '../../components/SavedInvestigationReport.tsx';
+import { AIConversationPanel } from '../../components/AIConversationPanel.tsx';
 import { DEMO_EXAMPLE_SCAN } from '../../data/demoExampleScan.ts';
 import type {
   ScanProgressDto,
@@ -218,9 +219,21 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
 
   return (
     <AppLayout context={scanResults?.brand ? `Scan · ${scanResults.brand}` : 'Scan workspace'}>
-      {organizationId && authorizedOrg === organizationId && <SavedInvestigationReport
-        key={`${organizationId}:${scanId}`}
-        organizationId={organizationId} investigationId={scanId} />}
+      {organizationId && authorizedOrg === organizationId && (
+        <>
+          <SavedInvestigationReport
+            key={`${organizationId}:${scanId}`}
+            organizationId={organizationId}
+            investigationId={scanId}
+          />
+          <AIConversationPanel
+            key={`${organizationId}:${scanId}:chat`}
+            organizationId={organizationId}
+            investigationId={scanId}
+            contextSource="investigation"
+          />
+        </>
+      )}
       <section className="scan-threat-map-panel" aria-label="Geographic Threat Map">
         <div className="scan-threat-map-bar">
           <div className="scan-threat-map-heading">

@@ -180,11 +180,13 @@ from core.ai_investigation import (
     run_analysis_via_gateway,
     to_report_view,
 )
+from core.ai_conversation import run_conversation_turn
 from core.ai_provider import AIGateway, InMemoryQuota
 from core.org_ai.crypto import CredentialCrypto
 from core.org_ai.resolver import OrgAiResolver
 from persistence.ai_deps import get_ai_ledger
 from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger, read_organization_usage
+from persistence.ai_conversation_store import AiConversationStore
 from persistence.org_ai_store import OrgAiStore
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
@@ -3411,6 +3413,285 @@ async def ai_report_summary(
         ) from None
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+async def _get_or_create_conversation(
+    conversation_store: AiConversationStore,
+    org_id: uuid.UUID,
+    actor_id: uuid.UUID,
+    investigation_id: uuid.UUID,
+    conversation_id: str | None = None,
+    title: str | None = None,
+) -> Any:
+    """Get an existing conversation or create a new one."""
+    if conversation_id:
+        existing = await conversation_store.get_conversation(
+            org_id, actor_id, UUID(conversation_id)
+        )
+        if existing:
+            return existing
+    return await conversation_store.create_conversation(
+        org_id, actor_id, investigation_id, title or f"Investigation {str(investigation_id)[:8]}"
+    )
+
+
+@app.post("/api/ai/chat", response_model=AiOperationResponse)
+async def ai_chat(
+    request: Request,
+    response: Response,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Conversational AI over authorized investigation evidence.
+
+    Conversation turns are persisted per-organization and per-investigation.
+    Each turn reuses the AI gateway (authorization, quota enforcement, controlled
+    provider transport, evidence-grounded validation, repair, re-validation).
+    """
+    await _enforce_ai_rate_limit(
+        limiter=AI_OPERATIONS_LIMITER,
+        ledger=ledger,
+        key=f"ai:chat:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+    if not req.investigation_id:
+        raise HTTPException(
+            status_code=422, detail="investigation_id is required for AI conversation"
+        )
+    if not req.question:
+        raise HTTPException(
+            status_code=422, detail="question is required for AI conversation"
+        )
+
+    context = await _die13_context(req=req, request=request, tenant=tenant)
+    evidence_items: list[dict[str, Any]] = []
+    for section in ("observed_facts", "derived_associations", "verdicts"):
+        for item in context.get(section) or []:
+            if isinstance(item, Mapping):
+                evidence_items.append(
+                    {**dict(item), "facts": item.get("facts") or item.get("value") or {}}
+                )
+    if not evidence_items:
+        raise HTTPException(
+            status_code=422,
+            detail="No permitted stored evidence for the supplied selector",
+        )
+    package = build_package(
+        tenant_id=str(tenant.organization.id),
+        investigation_id=str(req.investigation_id),
+        domain=str(req.entity or ""),
+        monitored_brand=None,
+        evidence=evidence_items,
+        untrusted_content=[
+            str(item)
+            for item in (context.get("untrusted_user_content") or [])
+            if isinstance(item, str)
+        ],
+    )
+    await ledger.admit()
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    conversation_store = AiConversationStore(manager)
+    try:
+        result = await run_conversation_turn(
+            conversation=await _get_or_create_conversation(
+                conversation_store,
+                tenant.organization.id,
+                tenant.user.id,
+                req.investigation_id,
+                req.conversation_id,
+                f"Investigation {str(req.investigation_id)[:8]}",
+            ),
+            question=req.question,
+            context=context,
+            gateway=gateway,
+            actor_id=tenant.user.id,
+            org_ai_db=tenant.db,
+        )
+    except GatewayDeniedError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=str(exc) or "AI investigation is not authorized for this organization",
+        ) from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    await conversation_store.add_turn(
+        org=tenant.organization.id,
+        actor=tenant.user.id,
+        conversation_id=result.conversation.conversation_id,
+        role="user",
+        text=req.question,
+    )
+    await conversation_store.add_turn(
+        org=tenant.organization.id,
+        actor=tenant.user.id,
+        conversation_id=result.conversation.conversation_id,
+        role="assistant",
+        text=result.turn.text,
+        evidence_ids=list(result.turn.evidence_ids),
+        validated=result.turn.validated,
+        citations=list(result.turn.citations),
+    )
+
+    return {
+        "report_id": str(result.conversation.conversation_id),
+        "investigation_id": str(conversation.investigation_id),
+        "title": result.conversation.title,
+        "status": result.conversation.status,
+        "version": result.conversation.version,
+        "model_id": result.result.model_id,
+        "generated_at": result.conversation.updated_at,
+        "narrative": result.turn.text,
+        "validation": {
+            "valid": result.validation.valid,
+            "fabricated_references": result.validation.fabricated_references,
+            "unsupported_references": result.validation.unsupported_references,
+            "forbidden_claims": result.validation.forbidden_claims,
+            "injection_violations": result.validation.injection_violations,
+            "citation_completeness_ok": result.validation.citation_completeness_ok,
+            "uncertainty_handling_ok": result.validation.uncertainty_handling_ok,
+        },
+        "metrics": {
+            "raw_provider_calls": result.metrics.raw_provider_calls,
+            "raw_failure_count": result.metrics.raw_failure_count,
+            "surviving_unsupported_references": result.metrics.surviving_unsupported_references,
+            "surviving_forbidden_claims": result.metrics.surviving_forbidden_claims,
+        },
+        "view": {
+            "provider": result.result.provider,
+            "model": result.result.model_id,
+            "model_label": result.model_id,
+            "investigation_id": str(conversation.investigation_id),
+            "domain": "",
+            "in_scope": result.result.in_scope,
+            "answer": result.result.answer,
+            "executive_summary": result.result.executive_summary,
+            "observed_facts": [str(item) for item in result.result.observed_facts],
+            "threat_assessment": str(result.result.threat_assessment or ""),
+            "domain_intelligence": str(result.result.domain_intelligence),
+            "infrastructure_findings": [
+                str(i) for i in result.result.infrastructure_findings
+            ],
+            "website_inspection_findings": [
+                str(i) for i in result.result.website_inspection_findings
+            ],
+            "visual_brand_evidence": [
+                str(i) for i in result.result.visual_brand_evidence
+            ],
+            "threat_intelligence_findings": [
+                str(i) for i in result.result.threat_intelligence_findings
+            ],
+            "related_domains_and_historical_observations": [
+                str(i)
+                for i in result.result.related_domains_and_historical_observations
+            ],
+            "potential_business_impact": str(result.result.potential_business_impact),
+            "evidence_limitations": [
+                str(i) for i in result.result.evidence_limitations
+            ],
+            "recommended_actions": [
+                str(i) for i in result.result.recommended_actions
+            ],
+            "citations": [
+                {"observation_id": ref, "permitted": ref in set(refs)}
+                for ref in (result.result.evidence_references or [])
+            ],
+        },
+        "conversation_id": str(result.conversation.conversation_id),
+    }
+
+
+@app.get("/api/organizations/{organization_id}/ai/conversations")
+async def list_conversations(
+    organization_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    investigation_id: UUID | None = None,
+):
+    """List conversations for an organization, optionally filtered by investigation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    conversations = await store.list_conversations(
+        tenant.organization.id, tenant.user.id, investigation_id
+    )
+    return {"conversations": conversations}
+
+
+@app.post("/api/organizations/{organization_id}/ai/conversations")
+async def create_conversation(
+    organization_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    body: dict = None,
+):
+    """Create a new conversation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    body = body or {}
+    investigation_id = body.get("investigation_id")
+    title = body.get("title")
+    if not investigation_id:
+        raise HTTPException(status_code=422, detail="investigation_id is required")
+    result = await store.create_conversation(
+        tenant.organization.id, tenant.user.id, UUID(investigation_id), title
+    )
+    return result
+
+
+@app.get("/api/organizations/{organization_id}/ai/conversations/{conversation_id}/turns")
+async def get_conversation_turns(
+    organization_id: UUID,
+    conversation_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Get turns for a conversation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    # Verify conversation belongs to this org
+    report = await store.get_conversation(
+        tenant.organization.id, tenant.user.id, conversation_id
+    )
+    if not report:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    # Turns are embedded in the conversation response
+    return {"turns": report.get("turns", [])}
+
+
+@app.delete("/api/organizations/{organization_id}/ai/conversations/{conversation_id}")
+async def delete_conversation(
+    organization_id: UUID,
+    conversation_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Delete a conversation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    success = await store.delete_conversation(
+        tenant.organization.id, tenant.user.id, conversation_id
+    )
+    if not success:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    return {"status": "deleted"}
 
 
 @app.get("/api/reports/{report_id}")

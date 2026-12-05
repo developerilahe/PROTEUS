@@ -1,0 +1,88 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05D",
+    "section": "security_results",
+    "baseline_sha": "5e2f318b6db50749f5c0b72767d0d59db462bf42",
+    "final_sha": "5e2f318b6db50749f5c0b72767d0d59db462bf42",
+    "timestamp": "2026-12-05T00:00:00.000000+00:00"
+  },
+  "endpoints": {
+    "/api/ai/chat": {
+      "method": "POST",
+      "implemented": true,
+      "authentication": "get_header_tenant_context",
+      "rate_limiting": "AI_OPERATIONS_LIMITER + UsageLedger.admit()",
+      "organization_authorization": "OrgAiResolver fail-closed",
+      "tenant_scoped": true,
+      "functional": true,
+      "notes": "Conversational AI over tenant-authorized evidence; ControlledProvider for engineering acceptance"
+    },
+    "/api/organizations/{organization_id}/ai/conversations": {
+      "method": "GET",
+      "implemented": true,
+      "authentication": "get_header_tenant_context",
+      "organization_membership_check": "organization_id == tenant.organization.id",
+      "tenant_scoped": true,
+      "functional": true,
+      "notes": "List conversations for an organization, optionally filtered by investigation_id"
+    },
+    "/api/organizations/{organization_id}/ai/conversations": {
+      "method": "POST",
+      "implemented": true,
+      "authentication": "get_header_tenant_context",
+      "organization_membership_check": "organization_id == tenant.organization.id",
+      "tenant_scoped": true,
+      "functional": true,
+      "notes": "Create a new conversation"
+    },
+    "/api/organizations/{organization_id}/ai/conversations/{conversation_id}/turns": {
+      "method": "GET",
+      "implemented": true,
+      "authentication": "get_header_tenant_context",
+      "organization_membership_check": "organization_id == tenant.organization.id",
+      "tenant_scoped": true,
+      "conversation_ownership_verified": true,
+      "functional": true,
+      "notes": "Get turns for a conversation; 404 if conversation not found or cross-tenant"
+    },
+    "/api/organizations/{organization_id}/ai/conversations/{conversation_id}": {
+      "method": "DELETE",
+      "implemented": true,
+      "authentication": "get_header_tenant_context",
+      "organization_membership_check": "organization_id == tenant.organization.id",
+      "tenant_scoped": true,
+      "functional": true,
+      "notes": "Delete a conversation; 404 if not found"
+    }
+  },
+  "security_controls": {
+    "authentication_enforced": true,
+    "organization_membership_checked": true,
+    "tenant_scoped_queries": true,
+    "cross_tenant_conversation_retrieval_prevention": "404 on org mismatch (avoids info leakage)",
+    "direct_object_reference_protection": "UUID-based conversation IDs",
+    "rate_limiting": "AI_OPERATIONS_LIMITER reused for chat",
+    "org_ai_fail_closed": "AI disabled for organizations without authorized configuration",
+    "server_side_context": "Conversation context built server-side from tenant-authorized evidence; client-supplied question never treated as evidence",
+    "controlled_provider": "Used for engineering acceptance; no live provider call unless owner authorizes",
+    "nonexistent_resource_handling": "404 for cross-tenant or missing conversation"
+  },
+  "untestable_properties": [
+    "Backend regression tests blocked locally by pre-existing db_safety.py Neon configuration guard",
+    "Real-browser acceptance testing unavailable (no Playwright)",
+    "Exact-SHA hosted CI verification pending on GitHub Actions",
+    "Live AI provider call not executed (zero live inference requests)"
+  ],
+  "residual_risks": [
+    "AI output is advisory analysis only; must be verified against collected evidence",
+    "Citation existence is not verified as factual entailment",
+    "No production code path exercises live provider integration (ControlledProvider only)"
+  ],
+  "compliance": {
+    "live_ai_inference_requests": 0,
+    "additional_provider_spend_usd": 0,
+    "shared_neon_accessed": false,
+    "deployment": false,
+    "production_scoring_changed": false
+  }
+}

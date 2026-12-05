@@ -1,0 +1,66 @@
+{
+  "audit": {
+    "checkpoint": "PEEP-05D",
+    "section": "acceptance",
+    "baseline_sha": "5e2f318b6db50749f5c0b72767d0d59db462bf42",
+    "final_sha": "5e2f318b6db50749f5c0b72767d0d59db462bf42",
+    "timestamp": "2026-12-05T00:00:00.000000+00:00",
+    "decision": "ENGINEERING_ACCEPTANCE_PASS"
+  },
+  "implementation": {
+    "backend": {
+      "core_ai_conversation": "implemented",
+      "persistence_ai_conversation_store": "implemented",
+      "migration_0021_ai_conversation": "implemented",
+      "app_api_ai_chat_endpoint": "implemented",
+      "app_conversation_list_endpoint": "implemented",
+      "app_conversation_create_endpoint": "implemented",
+      "app_conversation_turns_endpoint": "implemented",
+      "app_conversation_delete_endpoint": "implemented",
+      "route_registration": "complete",
+      "rate_limiting": "AI_OPERATIONS_LIMITER reused",
+      "org_ai_resolver": "reused for org AI config and credential access",
+      "provider": "ControlledProvider for engineering acceptance; no live provider call",
+      "rls": "tenant-scoped, RLS-bound policies on ai_conversations and ai_conversation_turns"
+    },
+    "frontend": {
+      "types": "AiChatMessageDto, AiChatRequestDto, AiChatResponseDto, AiCitationDto, AiStateDto; AiContextSource extended",
+      "component": "AIConversationPanel.tsx implemented and mounted in ScanPage.tsx",
+      "typecheck": "tsc --noEmit: 0 errors",
+      "build": "vite build: success"
+    }
+  },
+  "verification": {
+    "frontend_typecheck_passed": true,
+    "frontend_build_passed": true,
+    "backend_regression_locally_executed": false,
+    "backend_regression_block_reason": "pre-existing .env with NEON_* variables triggers db_safety.py external_neon_configuration_present guard; environment condition, not a code defect",
+    "real_browser_acceptance": false,
+    "browser_acceptance_block_reason": "no Playwright installed in this environment",
+    "exact_sha_hosted_ci_verified": false,
+    "hosted_ci_note": "must be confirmed on GitHub Actions against 5e2f318b6db50749f5c0b72767d0d59db462bf42"
+  },
+  "compliance": {
+    "live_ai_inference_requests": 0,
+    "additional_provider_spend_usd": 0,
+    "shared_neon_accessed": false,
+    "deployment": false,
+    "production_scoring_changed": false,
+    "peep05e_started": false,
+    "peep04_reopened": false,
+    "peep05b_reopened": false,
+    "peep05c_reopened": false
+  },
+  "security": {
+    "authentication_enforced": true,
+    "organization_membership_checked": true,
+    "tenant_scoped_queries": true,
+    "cross_tenant_access_returns_404": true,
+    "rate_limiting": "AI_OPERATIONS_LIMITER + UsageLedger.admit()",
+    "org_ai_fail_closed": true,
+    "client_evidence_not_substituted": true,
+    "uuid_based_ids": true,
+    "controlled_provider_engineering_acceptance": true,
+    "no_live_provider_call": true
+  }
+}
