@@ -1,0 +1,9 @@
+{
+  "real_frontend_backend_postgresql": true,
+  "downloaded_pdfs": 8,
+  "historical_isolation": true,
+  "staleness": true,
+  "finalization": true,
+  "export_error_display": true,
+  "ai_requests": 0
+}

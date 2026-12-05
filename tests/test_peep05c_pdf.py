@@ -175,6 +175,9 @@ def _insert_report(client, user_id, org_id, narrative):
 
     async def _run():
         async with manager.session() as db:
+            from tenancy.db_context import set_user_context, set_organization_context
+            await set_user_context(db, uuid.UUID(user_id))
+            await set_organization_context(db, uuid.UUID(org_id))
             row = (await db.execute(text(
                 "INSERT INTO ai_reports "
                 "(organization_id, investigation_id, created_by_user_id, title, status, "
@@ -198,6 +201,9 @@ def _insert_version(client, report_id, org_id, user_id, narrative):
 
     async def _run():
         async with manager.session() as db:
+            from tenancy.db_context import set_user_context, set_organization_context
+            await set_user_context(db, uuid.UUID(user_id))
+            await set_organization_context(db, uuid.UUID(org_id))
             await db.execute(text(
                 "INSERT INTO ai_report_versions "
                 "(report_id, organization_id, version, narrative, created_by_user_id, "

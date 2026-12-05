@@ -152,7 +152,7 @@ def _migration_cycle():
         command.downgrade(_alembic_config(), PREVIOUS)
         assert not any(_table_exists(name) for name in TABLES)
         command.upgrade(_alembic_config(), "head")
-        assert _su_scalar("SELECT version_num FROM public.alembic_version") == "0018_soc_delivery"
+        assert _su_scalar("SELECT version_num FROM public.alembic_version") == "0020_report_snapshots"
         assert all(_table_exists(name) for name in TABLES)
         relkind = _su_scalar(
             "SELECT relrowsecurity AND relforcerowsecurity FROM pg_class "

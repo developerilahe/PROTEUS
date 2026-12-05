@@ -358,6 +358,8 @@ def test_gate_b_negative_malformed_provider_response():
 
     # Should produce a safe advisory result, not crash or fabricate
     assert result.validation.valid
-    assert result.validation.structured_validity
+    # Malformed output may be safe to display, but is not a grounded answer.
+    assert not result.validation.structured_validity
+    assert not result.validation.citation_completeness_ok
     assert result.analysis.get("evidence_references") == []
     assert result.receipt.outcome == "committed"

@@ -1,0 +1,12 @@
+{
+  "pages_checked": 24,
+  "issues": [],
+  "checks": [
+    "SHA-256",
+    "A4",
+    "page-edge text bounds",
+    "PROTEUS header",
+    "page number"
+  ],
+  "limitations": "Does not detect cell overlap, truncation, evidence integrity or visual quality."
+}

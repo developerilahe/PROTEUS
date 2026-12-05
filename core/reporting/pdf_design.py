@@ -9,6 +9,8 @@ import io
 import os
 import re
 import textwrap
+import unicodedata
+from pathlib import Path
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Iterable, Sequence
@@ -49,43 +51,32 @@ RISK_COLORS = {
     "LOW": LOW, "INFO": ACCENT,
 }
 
-_FONT_REG = "Arial"
-_FONT_BOLD = "Arial-Bold"
-_FONT_MONO = "Consolas"
+_FONT_REG = "ProteusSans"
+_FONT_BOLD = "ProteusSans-Bold"
+_FONT_MONO = "ProteusSans"
 
 
 def _register_fonts() -> None:
-    """Register locally available TrueType fonts; fall back to core fonts."""
-    global _FONT_REG, _FONT_BOLD, _FONT_MONO
-    registered = set(pdfmetrics.getRegisteredFontNames())
-    for name, paths in (
-        ("Arial", ["C:/Windows/Fonts/arial.ttf"]),
-        ("Arial-Bold", ["C:/Windows/Fonts/arialbd.ttf"]),
-        ("Consolas", ["C:/Windows/Fonts/consola.ttf"]),
-    ):
-        for p in paths:
-            if os.path.exists(p):
-                try:
-                    pdfmetrics.registerFont(TTFont(name, p))
-                    registered.add(name)
-                    break
-                except Exception:
-                    continue
-    if "Arial" not in registered:
-        _FONT_REG = "Helvetica"
-    if "Arial-Bold" not in registered:
-        _FONT_BOLD = "Helvetica-Bold"
-    if "Consolas" not in registered:
-        _FONT_MONO = "Courier"
+    """Bundle and embed licensed DejaVu fonts identically on Windows and CI."""
+    assets = Path(__file__).with_name("assets")
+    pdfmetrics.registerFont(TTFont(_FONT_REG, str(assets / "DejaVuSans.ttf")))
+    pdfmetrics.registerFont(TTFont(_FONT_BOLD, str(assets / "DejaVuSans-Bold.ttf")))
 
 
 _register_fonts()
+_GLYPHS = set(pdfmetrics.getFont(_FONT_REG).face.charToGlyph)
+
+
+def supported_character(char: str) -> bool:
+    # This canvas renderer does not implement RTL shaping.
+    return (ord(char) in _GLYPHS or char.isspace()) and unicodedata.bidirectional(char) not in {"R", "AL"}
 
 
 def _clean(text: Any) -> str:
     """Escape/normalize untrusted text for safe PDF rendering."""
     s = str(text or "")
     s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", s)
+    s = "".join(c if supported_character(c) else f"[U+{ord(c):04X}]" for c in s)
     return s.strip()
 
 
@@ -200,7 +191,7 @@ class DocumentRenderer:
         c = self.canvas
         c.setFillColor(NAVY)
         c.setFont(_FONT_BOLD, 26)
-        for line in _wrap(_clean(title), 46):
+        for line in _fit_lines(title, CONTENT_W, _FONT_BOLD, 26):
             self.ensure(34)
             c.drawString(MARGIN_X, self.y, line)
             self.y -= 32
@@ -217,7 +208,7 @@ class DocumentRenderer:
         self.y -= 16
 
     def section(self, heading: str) -> None:
-        self.ensure(46)
+        self.ensure(100)
         self.y -= 8
         c = self.canvas
         c.setFillColor(NAVY)
@@ -255,29 +246,31 @@ class DocumentRenderer:
 
     def key_value_panel(self, pairs: Sequence[tuple[str, Any]], *, columns: int = 2) -> None:
         rows = (len(pairs) + columns - 1) // columns
-        row_h = 30
-        self.ensure(rows * row_h + 10)
+        colw = CONTENT_W / columns
+        lines = [_fit_lines(v, colw - 20, _FONT_BOLD, 9.5) for _, v in pairs]
+        heights = [max(30, 18 + 12 * max(len(v) for v in lines[i:i + columns]))
+                   for i in range(0, len(lines), columns)]
+        self.ensure(sum(heights) + 10)
         c = self.canvas
-        panel_h = rows * row_h
+        panel_h = sum(heights)
         c.setFillColor(LIGHT)
         c.setFillColor(HexColor("#F8FAFC"))
         c.rect(MARGIN_X, self.y - panel_h + 8, CONTENT_W, panel_h, stroke=0, fill=1)
         c.setStrokeColor(BORDER)
         c.setLineWidth(0.5)
         c.rect(MARGIN_X, self.y - panel_h + 8, CONTENT_W, panel_h, stroke=1, fill=0)
-        colw = CONTENT_W / columns
         for i, (k, v) in enumerate(pairs):
             col = i % columns
             row = i // columns
             x = MARGIN_X + 10 + col * colw
-            yy = self.y - 8 - row * row_h
+            yy = self.y - 8 - sum(heights[:row])
             c.setFillColor(MUTED)
             c.setFont(_FONT_REG, 7.5)
             c.drawString(x, yy, _clean(k).upper())
             c.setFillColor(NAVY)
             c.setFont(_FONT_BOLD, 9.5)
-            val = _clean(v)
-            c.drawString(x, yy - 13, val[:46])
+            for line_number, line in enumerate(lines[i]):
+                c.drawString(x, yy - 13 - line_number * 12, line)
         self.y -= panel_h + 12
 
     def assessment_panel(self, *, classification: str, priority: str,
@@ -345,6 +338,10 @@ class DocumentRenderer:
             cells = [_fit_lines(v, w - 10, _FONT_REG, font_size)
                      for v, w in zip(row, widths)]
             offset, count = 0, max(map(len, cells))
+            full_capacity = int((BODY_TOP - BODY_BOTTOM - header_h - 10) // leading)
+            if count <= min(8, full_capacity) and count * leading + 10 > self.y - BODY_BOTTOM:
+                self._new_page()
+                draw_header()
             while offset < count:
                 capacity = int((self.y - BODY_BOTTOM - 10) // leading)
                 if capacity < 1:
@@ -372,7 +369,7 @@ class DocumentRenderer:
 
     def callout(self, text: Any, *, label: str = "NOTE", color=None) -> None:
         color = color or ACCENT
-        lines = _wrap(_clean(text), 88)
+        lines = _fit_lines(text, CONTENT_W - 20, _FONT_REG, 9.5)
         h = len(lines) * 13 + 18
         self.ensure(h + 8)
         c = self.canvas
@@ -415,20 +412,24 @@ class DocumentRenderer:
                            size=10, bold=True)
         self.y -= 8
 
-    def screenshot(self, path: str, caption: str, *, max_w: float = 300,
-                   max_h: float = 180) -> None:
-        """Place a stored screenshot with preserved aspect ratio, if available."""
-        if not path or not os.path.exists(path):
+    def screenshot(self, content: bytes | None, caption: str, *, max_w: float = CONTENT_W,
+                   max_h: float = 240) -> None:
+        """Only authorized bytes, never paths or URLs."""
+        if not isinstance(content, bytes) or len(content) > 8_000_000:
             self.callout(f"Screenshot unavailable: {caption}", label="Evidence gap")
             return
         try:
             from PIL import Image
-            img = Image.open(path)
+            from reportlab.lib.utils import ImageReader
+            img = Image.open(io.BytesIO(content))
             iw, ih = img.size
+            if iw <= 0 or ih <= 0 or iw * ih > 20_000_000 or img.format not in ("PNG", "JPEG"):
+                raise ValueError("Unsupported image")
+            img.load()
             scale = min(max_w / iw, max_h / ih, 1.0)
             w, h = iw * scale, ih * scale
             self.ensure(h + 28)
-            self.canvas.drawImage(path, MARGIN_X, self.y - h, width=w, height=h)
+            self.canvas.drawImage(ImageReader(img), MARGIN_X, self.y - h, width=w, height=h)
             self.y -= h + 4
         except Exception:
             self.callout(f"Screenshot could not be rendered: {caption}", label="Evidence gap")

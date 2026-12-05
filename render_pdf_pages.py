@@ -1,17 +1,20 @@
 """Render every page of every PEEP-05C-PDF PDF to PNG for visual QA."""
 import json
 import hashlib
+import sys
 from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs" / "peep" / "artifacts" / "peep05c_pdf"
+if "--final" in sys.argv:
+    OUT = OUT / "final"
 PREV = OUT / "previews"
 PREV.mkdir(exist_ok=True)
 
 manifest = json.loads((OUT / "manifest.json").read_text())
 for entry in manifest["pdfs"]:
-    path = ROOT / entry["path"]
+    path = ROOT / entry["path"] if "path" in entry else OUT / entry["file"]
     doc = pymupdf.open(path)
     entry["pages"] = len(doc)
     entry["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()

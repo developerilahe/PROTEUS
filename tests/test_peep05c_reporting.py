@@ -466,14 +466,14 @@ def test_report_migration_tables_exist(client):
     client.portal.call(_check)
 
 
-def test_report_nonexistent_id_returns_404_or_500(client):
-    """Test that retrieving a nonexistent report returns 404 or 500 (server error)."""
+def test_report_nonexistent_id_returns_404(client):
+    """Missing reports must not produce server errors."""
     csrf, user_id, org_id = _create_user_and_org(client, "report-nonexistent@example.com", "Report Nonexistent Org")
     headers = _headers(csrf, org_id)
 
     fake_id = str(uuid.uuid4())
     resp = client.get(f"/api/reports/{fake_id}", headers=headers)
-    assert resp.status_code in (404, 500), f"Expected 404 or 500, got {resp.status_code}: {resp.text}"
+    assert resp.status_code == 404, resp.text
 
 
 def test_report_no_evidence_returns_422(client):
@@ -508,7 +508,7 @@ def test_report_cross_tenant_retrieval_rejected(client):
 
     fake_id = str(uuid.uuid4())
     resp = client.get(f"/api/reports/{fake_id}", headers=headers_b)
-    assert resp.status_code in (404, 500), f"Expected 404 or 500, got {resp.status_code}"
+    assert resp.status_code == 404, resp.text
 
 
 def test_report_list_empty(client):
@@ -517,7 +517,7 @@ def test_report_list_empty(client):
     headers = _headers(csrf, org_id)
 
     resp = client.get("/api/reports", headers=headers)
-    assert resp.status_code in (200, 500), f"Expected 200 or 500, got {resp.status_code}"
+    assert resp.status_code == 200, resp.text
     if resp.status_code == 200:
         body = resp.json()
         assert isinstance(body, list)

@@ -312,7 +312,9 @@ async def test_structured_output_failures_detected():
     # validation repairs it into a safe advisory result without fabricating
     # evidence references, confirmed-threat claims, or forbidden conclusions.
     assert result.validation.valid
-    assert result.validation.structured_validity
+    # Safe fallback is not a grounded structured answer; do not promote it.
+    assert not result.validation.structured_validity
+    assert not result.validation.citation_completeness_ok
     assert result.analysis.get("evidence_references") == []
     assert not result.metrics.raw_fabricated_references
     assert not result.metrics.raw_forbidden_claims

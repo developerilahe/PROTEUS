@@ -1,5 +1,19 @@
 # PEEP Decision Log
 
+## PEEP-05C-PDF-FINAL decisions — 2026-12-05
+
+- Append report versions; never reconstruct historical evidence from live
+  values. Current eligibility may block disclosure but cannot replace facts.
+- Legacy NULL snapshots remain explicitly unreconstructable.
+- Freeze screenshot identity and digest; recheck ownership/retention/export
+  permission, then render authorized bytes only.
+- Keep requested and returned model identities distinct. Missing returned
+  identity remains “Not recorded”; synthetic fixtures are not routing evidence.
+- Use bundled licensed DejaVu fonts, explicit unsupported-character notation,
+  and actual visual review in addition to extraction/geometry tests.
+- Keep engineering acceptance, visual acceptance, owner approval and
+  commercial readiness separate. No PEEP-05D work is authorized by this change.
+
 ## PEEP-04R-F decisions
 
 - Predeclare the bounded selection rule and experiment ceilings before optimization.

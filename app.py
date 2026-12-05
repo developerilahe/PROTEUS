@@ -189,6 +189,7 @@ from persistence.org_ai_store import OrgAiStore
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
 from db.models import AiReport, AiReportVersion
+from tenancy.db_context import set_user_context, set_organization_context
 from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
 from tenancy.routes import router as tenancy_router
@@ -3116,7 +3117,7 @@ async def _ai_investigation_summary(
     for section in ("observed_facts", "derived_associations", "verdicts"):
         for item in context.get(section) or []:
             if isinstance(item, Mapping):
-                evidence_items.append(dict(item))
+                evidence_items.append({**dict(item), "facts": item.get("facts") or item.get("value") or {}})
     untrusted = [
         str(item) for item in (context.get("untrusted_user_content") or [])
         if isinstance(item, str)
@@ -3202,26 +3203,13 @@ async def _ai_investigation_summary(
             raw_tokens_in=None,
             raw_tokens_out=None,
             raw_cost_micros=0,
-            cost_source="free-tier-controlled-provider",
+            cost_source="unavailable",
         )
         db.add(report)
         await db.flush()
-        # Create initial version record.
-        version = AiReportVersion(
-            report_id=report.id,
-            organization_id=tenant.organization.id,
-            version=1,
-            narrative=result.analysis,
-            validated_claims=report.validated_claims,
-            rejected_claims=report.rejected_claims,
-            model_id=result.model_id,
-            model_label="Controlled Provider",
-            prompt_version=result.prompt_version,
-            evidence_snapshot_id=result.evidence_snapshot_id,
-            generated_at=report.generated_at,
-            created_by_user_id=tenant.user.id,
-        )
-        db.add(version)
+        from core.reporting.snapshots import capture, append_version
+        await capture(db, report, package=package, provider=result.receipt.usage.provider_id)
+        append_version(db, report, tenant.user.id)
         await db.commit()
         await db.refresh(report)
 
@@ -3427,8 +3415,9 @@ async def ai_report_summary(
 
 @app.get("/api/reports/{report_id}")
 async def get_ai_report(
-    report_id: uuid.UUID,
+    report_id: UUID,
     request: Request,
+    version: int | None = None,
     tenant: Any = Depends(get_header_tenant_context),
 ):
     """Get an AI investigation report by ID."""
@@ -3441,43 +3430,86 @@ async def get_ai_report(
         report = await db.get(AiReport, report_id)
         if not report or report.organization_id != tenant.organization.id:
             raise HTTPException(status_code=404, detail="Report not found")
+        from core.reporting.snapshots import selected, revision
+        if version is not None and version < 1:
+            raise HTTPException(422, "Version must be positive")
+        chosen = await selected(db, report, version if version is not None else report.version)
+        snapshot = chosen.snapshot or {}
+        from sqlalchemy import select
+        history = (await db.execute(select(AiReportVersion).where(
+            AiReportVersion.report_id == report.id,
+            AiReportVersion.organization_id == tenant.organization.id,
+        ).order_by(AiReportVersion.version.desc()))).scalars().all()
         return {
             "report_id": str(report.id),
             "investigation_id": str(report.investigation_id),
-            "title": report.title,
-            "status": report.status,
-            "version": report.version,
-            "model_id": report.model_id,
-            "generated_at": report.generated_at.isoformat() if report.generated_at else None,
-            "narrative": report.narrative,
+            "title": snapshot.get("title", "Legacy investigation report"),
+            "status": snapshot.get("status", "legacy"),
+            "version": chosen.version,
+            "latest_version": report.version,
+            "editable": report.status == "draft" and chosen.version == report.version
+                        and tenant.role in ("owner", "admin", "analyst"),
+            "stale": snapshot.get("source_revision") != await revision(
+                db, report.organization_id, report.investigation_id),
+            "limitations": [] if snapshot else ["Original snapshot unavailable; legacy export is limited."],
+            "history": [{"version": v.version, "created_at": v.created_at.isoformat(),
+                         "status": (v.snapshot or {}).get("status", "legacy")} for v in history],
+            "model_id": chosen.model_id,
+            "generated_at": chosen.generated_at.isoformat() if chosen.generated_at else None,
+            "narrative": chosen.narrative,
         }
 
 
 @app.patch("/api/reports/{report_id}")
 async def update_ai_report(
-    report_id: uuid.UUID,
+    report_id: UUID,
     body: dict,
     request: Request,
     tenant: Any = Depends(get_header_tenant_context),
 ):
     """Update an AI investigation report (e.g., edit narrative)."""
+    if tenant.role not in ("owner", "admin", "analyst"):
+        raise HTTPException(403, "Report editing requires analyst permission")
+    if body.get("finalize") and tenant.role not in ("owner", "admin"):
+        raise HTTPException(403, "Finalization requires owner or administrator permission")
     manager = getattr(request.app.state, "db", None)
     if manager is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
     async with manager.session() as db:
         await set_user_context(db, tenant.user.id)
         await set_organization_context(db, tenant.organization.id)
-        report = await db.get(AiReport, report_id)
+        report = await db.get(AiReport, report_id, with_for_update=True)
         if not report or report.organization_id != tenant.organization.id:
             raise HTTPException(status_code=404, detail="Report not found")
         if report.status != "draft":
             raise HTTPException(status_code=409, detail="Cannot modify a finalized report")
+        if body.get("expected_version") != report.version:
+            raise HTTPException(409, "Report changed; reload before saving")
+        from core.reporting.snapshots import bounded, capture, append_version
+        # Preserve a legacy version without inventing its original evidence.
+        from sqlalchemy import select
+        existing = await db.scalar(select(AiReportVersion.id).where(
+            AiReportVersion.report_id == report.id, AiReportVersion.version == report.version,
+            AiReportVersion.organization_id == tenant.organization.id))
+        if existing is None:
+            append_version(db, report, tenant.user.id)
         if "narrative" in body:
-            report.narrative = body["narrative"]
+            if not isinstance(body["narrative"], dict):
+                raise HTTPException(422, "Narrative must be an object")
+            report.narrative = bounded(body["narrative"])
         if "title" in body:
+            if not isinstance(body["title"], str) or not 1 <= len(body["title"]) <= 255:
+                raise HTTPException(422, "Title must contain 1–255 characters")
             report.title = body["title"]
+        if body.get("refresh_snapshot"):
+            await capture(db, report)
+        if body.get("finalize"):
+            if not report.snapshot:
+                raise HTTPException(409, "Capture evidence before finalizing a legacy report")
+            report.status = "finalized"
         report.version += 1
         report.updated_at = datetime.now(timezone.utc)
+        append_version(db, report, tenant.user.id)
         await db.commit()
         return {"report_id": str(report.id), "version": report.version, "status": report.status}
 
@@ -3516,6 +3548,9 @@ async def export_ai_report_pdf(
         export_prompt = report.prompt_version or ""
         export_snapshot = report.evidence_snapshot_id or ""
         export_generated_at = report.generated_at
+        snapshot = report.snapshot
+        if snapshot and version is None:
+            version = report.version
         if version is not None:
             from sqlalchemy import select
             vr = (await db.execute(
@@ -3536,29 +3571,45 @@ async def export_ai_report_pdf(
             export_prompt = vr.prompt_version or ""
             export_snapshot = vr.evidence_snapshot_id or ""
             export_generated_at = vr.generated_at
-        from core.reporting.service import ai_report_evidence
-        refs = narrative.get("evidence_references") or []
-        referenced = [r for r in refs if isinstance(r, str)][:100]
-        evidence = await ai_report_evidence(
-            db, tenant.organization.id, report.investigation_id, referenced
-        )
+            snapshot = vr.snapshot
+        from core.reporting.snapshots import bounded, screenshot_bytes, verify_snapshot
+        verify_snapshot(snapshot, export_snapshot, narrative)
+        from core.reporting.snapshots import check_export
+        from core.integrations.protocol import DeliveryPolicyError
+        narrative = bounded(narrative)
+        evidence = (snapshot or {}).get("evidence", [])
+        # Revalidation gates disclosure; never replace frozen values with live values.
+        if evidence:
+            try:
+                await check_export(db, tenant.organization.id, report.investigation_id, evidence)
+            except DeliveryPolicyError:
+                raise HTTPException(409, "Snapshot evidence is no longer export-permitted")
+        images = []
+        for ref in (snapshot or {}).get("screenshots", []):
+            images.append({**ref, "content": await screenshot_bytes(
+                manager, db, tenant.organization.id, report.investigation_id, ref)})
     from core.reporting.threat_report import build_report_data, render_report
     from fastapi.responses import Response
     data = build_report_data(
-        title=report.title, domain=str(narrative.get("domain") or ""),
-        monitored_brand=str(narrative.get("brand") or ""),
+        title=(snapshot or {}).get("title", "Legacy investigation report"),
+        domain=str((snapshot or {}).get("domain") or narrative.get("domain") or ""),
+        monitored_brand=str((snapshot or {}).get("brand") or narrative.get("brand") or ""),
         investigation_id=str(report.investigation_id), report_id=str(report.id),
-        version=export_version, status=report.status, generated_at=export_generated_at,
+        version=export_version, status=(snapshot or {}).get("status", "legacy"), generated_at=export_generated_at,
         narrative=narrative, evidence=evidence,
-        model_id=export_model_id, returned_model=export_model_label,
+        model_id=(snapshot or {}).get("requested_model") or export_model_id,
+        returned_model=(snapshot or {}).get("returned_model") or "",
         prompt_version=export_prompt, evidence_snapshot_id=export_snapshot,
     )
-    data["limitations"] = (
-        data["limitations"] + "; Original evidence snapshot contents were not persisted. "
-        "Any appendix observations are currently export-permitted cited durable records, "
-        "not a reconstruction of the original snapshot. Missing or restricted references "
-        "are omitted. Provider-returned model identity was not separately persisted."
-    )
+    data["provider"] = (snapshot or {}).get("provider") or "Not recorded"
+    data["screenshots"] = images
+    if (snapshot or {}).get("synthetic"):
+        data["confidentiality"] = "SYNTHETIC DEMONSTRATION — NOT REAL INVESTIGATION DATA"
+    if not snapshot:
+        data["limitations"] += (
+            "; LEGACY REPORT: Original evidence snapshot unavailable. "
+            "No current evidence or screenshots substituted. Historical conclusions cannot be reverified."
+        )
     content = render_report(data, mode=mode)
     return Response(
         content=content, media_type="application/pdf",

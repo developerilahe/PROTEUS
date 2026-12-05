@@ -126,6 +126,20 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
     """Render a report in executive or detailed presentation mode."""
     if mode not in ("executive", "detailed"):
         raise ValueError("mode must be 'executive' or 'detailed'")
+    data = dict(data)
+    from core.reporting.pdf_design import supported_character
+    def unsupported(value):
+        if isinstance(value, str):
+            return any(not supported_character(c) for c in value)
+        if isinstance(value, Mapping):
+            return any(unsupported(v) for v in value.values())
+        if isinstance(value, (list, tuple)):
+            return any(unsupported(v) for v in value)
+        return False
+    if unsupported(data):
+        data["limitations"] = str(data.get("limitations") or "") + (
+            "; Font/script limitation: unsupported characters and RTL text are printed as Unicode code points [U+XXXX]."
+        )
     conf = confidentiality or str(data.get("confidentiality") or "CONFIDENTIAL — AUTHORIZED RECIPIENTS ONLY")
     r = DocumentRenderer(
         title=f"{data.get('title', 'Threat Intelligence Report')} — {mode.title()}",
@@ -148,7 +162,8 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
         ("Report ID", data.get("report_id") or "—"),
         ("Report version", data.get("version")),
         ("Generated", data.get("generated_at")),
-        ("Review status", f"{data.get('status')} · analyst review pending"),
+        ("Review status", f"{data.get('status')}" + (
+            " · analyst review pending" if data.get("status") != "finalized" else "")),
         ("Report mode", mode.title()),
     ])
 
@@ -156,7 +171,7 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
     r.section("1. Executive summary")
     summary = _as_text(data.get("executive_summary"))
     if summary:
-        for para in [p for p in summary.split("\n") if p.strip()][:6]:
+        for para in [p for p in summary.split("\n") if p.strip()]:
             r.paragraph(para, size=10.5, leading=14)
     else:
         r.callout("No validated executive narrative is available. This report presents only the structured evidence below.", label="Narrative unavailable")
@@ -187,7 +202,7 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
         r.section("3. Key evidence limitations")
         limitations = _as_text(data.get("limitations"))
         if limitations:
-            for item in [x for x in limitations.split(";") if x.strip()][:6]:
+            for item in [x for x in limitations.split(";") if x.strip()]:
                 r.bullet(item.strip())
         else:
             r.paragraph("No additional evidence limitations were recorded.", size=9.5)
@@ -195,10 +210,10 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
         recs = data.get("recommendations") or []
         if isinstance(recs, str):
             recs = [x for x in recs.split(";") if x.strip()]
-        rows = [[str(i + 1), _as_text(x), "Unassigned"] for i, x in enumerate(list(recs)[:6])]
+        rows = [[str(i + 1), _as_text(x), "Unassigned"] for i, x in enumerate(list(recs))]
         if rows:
             r.table(Table(headers=["Priority", "Recommended action", "Owner"], rows=rows,
-                          widths=[50, 365, 90]))
+                          widths=[65, 350, 90]))
         else:
             r.paragraph("No validated recommendations are available.", size=9.5)
         r.section("5. Provenance")
@@ -213,15 +228,15 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
     facts = list(data.get("facts") or [])
     if facts:
         rows = []
-        for f in facts:
+        for index, f in enumerate(facts, 1):
             rows.append([
-                f.get("id", ""), f.get("section", "").replace("_", " ").title(),
-                f.get("description", ""), f.get("source", ""),
+                f"E{index}", f.get("section", "").replace("_", " ").title(),
+                f.get("description", ""), f.get("source", "").replace("_", " "),
                 f.get("timestamp", ""), status_label(f.get("state", "")),
             ])
         r.table(Table(
             headers=["Evidence", "Section", "Observation", "Source", "Observed", "Status"],
-            rows=rows, widths=[70, 55, 170, 55, 72, 82],
+            rows=rows, widths=[65, 60, 160, 65, 78, 76],
         ))
     else:
         r.callout("No structured evidence observations were available for this report.", label="Evidence gap")
@@ -234,7 +249,14 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
         r.paragraph(_as_text(data.get("infrastructure_findings")), size=9.5, leading=12)
 
     # E. Website and visual intelligence.
+    if data.get("screenshots"):
+        r.ensure(310)
     r.section("4. Website and visual intelligence")
+    for image in data.get("screenshots") or []:
+        r.screenshot(image.get("content"),
+                     f"{image.get('caption', 'Stored screenshot')} · "
+                     f"{image.get('collected_at', 'Time not recorded')} · "
+                     f"Evidence {image.get('evidence_id', 'not recorded')}")
     for label, key in (("Website inspection", "website_findings"), ("Visual brand evidence", "visual_evidence")):
         text = _as_text(data.get(key))
         if text:
@@ -265,7 +287,7 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
             for i, x in enumerate(list(recs))]
     if rows:
         r.table(Table(headers=["Priority", "Recommended action", "Team", "Evidence"], rows=rows,
-                      widths=[44, 300, 90, 70]))
+                      widths=[65, 279, 90, 70]))
     else:
         r.paragraph("No validated recommendations are available.", size=9.5)
 
@@ -280,10 +302,11 @@ def render_report(data: Mapping[str, Any], *, mode: str = "detailed",
 
     # J. Appendix / provenance.
     r.section("9. Evidence appendix and provenance")
-    for f in facts:
-        r.evidence_block(f.get("id", "unknown"), f.get("description", ""),
-                         f.get("source", "unknown"), f.get("timestamp", "unknown"),
+    for index, f in enumerate(facts, 1):
+        r.evidence_block(f"E{index} · {f.get('id', 'unknown')}", f.get("description", ""),
+                         f.get("source", "unknown").replace("_", " "), f.get("timestamp", "unknown"),
                          status_label(f.get("state", "")))
+    r.ensure(100)
     r.ai_disclosure(
         provider=str(data.get("provider") or "Not recorded"),
         requested=str(data.get("model_id", "")),

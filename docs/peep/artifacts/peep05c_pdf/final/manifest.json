@@ -1,0 +1,102 @@
+{
+  "export_path": "authenticated application API",
+  "pdfs": [
+    {
+      "file": "A_brand_impersonation_executive.pdf",
+      "pages": 2,
+      "sha256": "d158318d8eef6308e0cb6ddb32172095c5d9d409543673144085b6aa2d57a775",
+      "report_id": "1a01bde9-01b3-4b6c-b079-f42de2316443",
+      "version": 2,
+      "mode": "executive",
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ]
+    },
+    {
+      "file": "A_brand_impersonation_detailed.pdf",
+      "pages": 4,
+      "sha256": "a75ac3f195beaf717c5d5c8a9a3ee02f5b7575f2679fcbf5c107db5fddac78d1",
+      "report_id": "1a01bde9-01b3-4b6c-b079-f42de2316443",
+      "version": 2,
+      "mode": "detailed",
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
+    },
+    {
+      "file": "B_incomplete_investigation_executive.pdf",
+      "pages": 2,
+      "sha256": "f9e89e5aee644762e17c7bb75489dceb46cd671acda2fda46cb38f983e987fb8",
+      "report_id": "32f6d07c-d01f-4bc6-9535-8f0951dd83f9",
+      "version": 2,
+      "mode": "executive",
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ]
+    },
+    {
+      "file": "B_incomplete_investigation_detailed.pdf",
+      "pages": 3,
+      "sha256": "9483e15f19886c6c1d33ee3226c8aaeafcc7d82ba9d826c9931ddd13abdc08a1",
+      "report_id": "32f6d07c-d01f-4bc6-9535-8f0951dd83f9",
+      "version": 2,
+      "mode": "detailed",
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
+    },
+    {
+      "file": "C_legitimate_ambiguous_executive.pdf",
+      "pages": 2,
+      "sha256": "a8edf06e1c352fe49312e578cba61ac73c9a29086c4fdd454a7d153cd8c689ce",
+      "report_id": "471d348d-28ad-4e2c-9e5a-a5bdba4185b3",
+      "version": 2,
+      "mode": "executive",
+      "page_sizes": [
+        "595x842",
+        "595x842"
+      ]
+    },
+    {
+      "file": "C_legitimate_ambiguous_detailed.pdf",
+      "pages": 3,
+      "sha256": "a57ca3bfebb17a1df2a2c236ab4abf0be9203c7f6ad1ef959d8a363401967f20",
+      "report_id": "471d348d-28ad-4e2c-9e5a-a5bdba4185b3",
+      "version": 2,
+      "mode": "detailed",
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
+    },
+    {
+      "file": "D_long_content_stress_detailed.pdf",
+      "pages": 8,
+      "sha256": "f73c77a290a0667c036dffb60703d0a18ab359beffb90b14b62fa99ab61ee3fc",
+      "report_id": "4b9e5332-562e-4c89-b732-33503bb9a0c8",
+      "version": 2,
+      "mode": "detailed",
+      "page_sizes": [
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842",
+        "595x842"
+      ]
+    }
+  ],
+  "ai_calls": 0,
+  "synthetic": true,
+  "previews_dir": "docs\\peep\\artifacts\\peep05c_pdf\\final\\previews"
+}

@@ -1,5 +1,8 @@
 # PEEP-05C-PDF acceptance checkpoint
 
+Latest execution: [PEEP-05C-PDF-FINAL report](PEEP_05C_PDF_FINAL_REPORT.md).
+The original checkpoint below is retained as historical evidence.
+
 **Status: NOT ACCEPTED — implementation and acceptance work remain.**
 
 Baseline: `7cba2a049d7394c21bb0741c099484249b8be3c5`.

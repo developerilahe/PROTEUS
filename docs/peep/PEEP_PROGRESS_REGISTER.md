@@ -1,5 +1,13 @@
 # PEEP Progress Register
 
+## PEEP-05C-PDF-FINAL implementation update — 2026-12-05
+
+Immutable version snapshots, database history/finalization guards, authorized
+stored screenshot export, bundled fonts and investigation report controls are
+implemented. Real PostgreSQL A/B isolation and real Playwright downloads passed.
+Final acceptance evidence is in `reports/PEEP_05C_PDF_FINAL_REPORT.md`;
+this update does not authorize PEEP-05D or establish commercial readiness.
+
 ## PEEP-04R-F - final bounded optimization complete; no acceptance-ready model
 
 Predeclared protocol bounded the iteration to 6 visual, 6 URL/HTML and 4

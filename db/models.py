@@ -1177,6 +1177,7 @@ class AiReport(Base):
     """
 
     __tablename__ = "ai_reports"
+    snapshot: Mapped[dict | None] = mapped_column(JSONB)
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, server_default=text("gen_random_uuid()")
@@ -1228,6 +1229,7 @@ class AiReportVersion(Base):
     """Immutable version history for AI report narratives (PEEP-05C)."""
 
     __tablename__ = "ai_report_versions"
+    snapshot: Mapped[dict | None] = mapped_column(JSONB)
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid, primary_key=True, server_default=text("gen_random_uuid()")

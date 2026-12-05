@@ -1,5 +1,18 @@
 # PEEP Blocker Register
 
+## PEEP-05C-PDF-FINAL — acceptance gates
+
+- Exact-final-SHA Backend, Frontend and Evaluation hosted CI must be evidenced.
+- Local broad-suite collection initially failed closed on external Neon
+  configuration. Narrow disposable-database tests passed; do not treat them as
+  a full-suite result.
+- Initial Vite browser setup accidentally used its default Railway proxy.
+  Failed `/api/auth/me` requests returned 500. Hosted database effects cannot be
+  established from that response. The server was stopped and rerun against
+  explicit loopback. No direct Neon connection was made by the test runner.
+- Owner visual approval remains PENDING; commercial release readiness is NOT
+  ESTABLISHED. See the final report for remaining acceptance gaps.
+
 ## PEEP-04R-F - final bounded optimization complete; readiness remains blocked
 
 - Visual top-1 remains 66.99%, below the 80% objective; unknown rejection is
