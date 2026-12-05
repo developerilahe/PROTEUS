@@ -338,8 +338,9 @@ class DocumentRenderer:
         header_lines = [_fit_lines(h, w - 10, _FONT_BOLD, font_size)
                         for h, w in zip(table.headers, widths)]
         header_h = max(map(len, header_lines)) * leading + 10
+        row_h_min = leading + 10  # minimum height for one row
         def draw_header():
-            self.ensure(header_h + row_h)
+            self.ensure(header_h + row_h_min)
             c.setFillColor(NAVY)
             c.rect(MARGIN_X, self.y - header_h + 4, CONTENT_W, header_h, stroke=0, fill=1)
             x = MARGIN_X + 5
@@ -350,14 +351,17 @@ class DocumentRenderer:
                     c.drawString(x, self.y - 9 - j * leading, line)
                 x += w
             self.y -= header_h
-        draw_header()
         for ridx, row in enumerate(table.rows):
             cells = [_fit_lines(v, w - 10, _FONT_REG, font_size)
                      for v, w in zip(row, widths)]
             offset, count = 0, max(map(len, cells))
-            full_capacity = int((BODY_TOP - BODY_BOTTOM - header_h - 10) // leading)
-            if count <= min(8, full_capacity) and count * leading + 10 > self.y - BODY_BOTTOM:
-                self._new_page()
+            # Draw header before the first row of this table entry, ensuring
+            # at least one row can follow it on the same page.
+            if offset == 0:
+                # Need room for header + at least one row line
+                needed = header_h + row_h_min
+                if self.y - needed < BODY_BOTTOM:
+                    self._new_page()
                 draw_header()
             while offset < count:
                 capacity = int((self.y - BODY_BOTTOM - 10) // leading)

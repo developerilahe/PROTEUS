@@ -424,7 +424,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
             if f:
                 r.bullet(f"{ref} ({f.get('id', 'unknown')}): {f.get('description', '')}",)
     elif not reg_text and not category_refs:
-        r.paragraph("No registration or ownership observations were recorded. Registrant data may be redacted or unavailable; do not infer ownership from absence of data.", size=FONT_SIZE_SMALL)
+        r.paragraph("No registration or ownership observations were recorded. Registrant data is missing; do not infer ownership from absence of data.", size=FONT_SIZE_SMALL)
 
     # 7. TLS certificate intelligence
     r.section("7. TLS certificate intelligence")
