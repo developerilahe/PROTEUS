@@ -56,6 +56,19 @@ def _clear_demo_env(monkeypatch):
     yield
 
 
+async def _admin_execute(sql: str, params: dict | None = None):
+    """Run fixture setup as the superuser.
+
+    CI provisions ``proteus_owner`` as a non-superuser role and FORCE RLS
+    applies to it. A bare owner UPDATE would silently affect zero rows. The
+    disposable CI harness provides a superuser URL for setup; local disposable
+    containers may not, where the owner role is the bootstrap superuser.
+    """
+    if foundation.SU_URL:
+        return await foundation._su_execute(sql, params)
+    return await foundation._owner_execute(sql, params)
+
+
 def _package(*, synthetic: bool = True, tenant: str = "tenant-a"):
     provenance = {"data_provenance": "synthetic_fixture"} if synthetic else {}
     return build_package(
@@ -310,7 +323,7 @@ def test_demo_quota_is_bounded_and_exhausts_durably(client, monkeypatch):
         user = await foundation._su_scalar(
             "SELECT owner_user_id FROM organizations WHERE id=:org", {"org": org}
         )
-        await foundation._owner_execute(
+        await _admin_execute(
             "UPDATE public.organization_ai_quotas SET daily_requests=2, "
             "monthly_requests=10, user_daily_requests=1 WHERE organization_id=:org",
             {"org": org},
@@ -341,7 +354,7 @@ def test_demo_quota_rejects_an_unbounded_provisioned_row(client):
         user = await foundation._su_scalar(
             "SELECT owner_user_id FROM organizations WHERE id=:org", {"org": org}
         )
-        await foundation._owner_execute(
+        await _admin_execute(
             "UPDATE public.organization_ai_quotas SET daily_requests=5000 "
             "WHERE organization_id=:org", {"org": org},
         )
@@ -363,13 +376,13 @@ def test_concurrent_demo_requests_cannot_overspend_the_final_quota(client, monke
             "SELECT owner_user_id FROM organizations WHERE id=:org", {"org": org}
         )
         other = await foundation._create_user(f"{uuid.uuid4()}@example.com")
-        await foundation._owner_execute(
+        await _admin_execute(
             "INSERT INTO public.organization_memberships "
             "(id, organization_id, user_id, role, status, created_at) "
             "VALUES (gen_random_uuid(), :org, :user, 'member', 'active', now())",
             {"org": org, "user": other},
         )
-        await foundation._owner_execute(
+        await _admin_execute(
             "UPDATE public.organization_ai_quotas SET daily_requests=100, "
             "monthly_requests=1000, user_daily_requests=25 WHERE organization_id=:org",
             {"org": org},
