@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping
 
+from core.ai_privacy import is_synthetic_record, minimize_outbound
 from core.ai_provider import AIGateway, GatewayRequest, ProviderReply, ProviderUsage
 
 PROMPT_VERSION = "peep05a-investigation-v1"
@@ -86,6 +87,9 @@ class EvidenceItem:
     observed_at: str | None = None
     source: str = "collected"
     restricted: bool = False
+    # Explicit provenance marker carried from the authorized record. Unknown
+    # provenance is never treated as synthetic.
+    data_provenance: str = "unknown"
 
     def __post_init__(self) -> None:
         if self.state not in ALLOWED_STATES:
@@ -108,6 +112,22 @@ class EvidencePackage:
     @property
     def by_id(self) -> dict[str, EvidenceItem]:
         return {item.evidence_id: item for item in self.items}
+
+    @property
+    def synthetic_only(self) -> bool:
+        """True only when every item carries an approved synthetic marker.
+
+        This is the fail-closed gate for anonymous demonstration inference. An
+        empty package, a single unknown-provenance item, or mixed provenance
+        returns False.
+        """
+        if not self.items:
+            return False
+        from core.ai_privacy import APPROVED_SYNTHETIC_MARKERS
+        return all(
+            str(item.data_provenance).strip().lower() in APPROVED_SYNTHETIC_MARKERS
+            for item in self.items
+        )
 
 
 def _clean(value: Any, limit: int = 240) -> str:
@@ -138,19 +158,26 @@ def build_package(
         if not identifier or identifier in seen:
             continue
         seen.add(identifier)
+        facts = minimize_outbound(dict(raw.get("facts") or {}))
+        provenance = raw.get("data_provenance")
+        if not isinstance(provenance, str) or not provenance.strip():
+            provenance = (
+                "synthetic_fixture" if is_synthetic_record(raw) else "unknown"
+            )
         items.append(EvidenceItem(
             evidence_id=identifier, tenant_id=str(tenant_id),
             investigation_id=str(investigation_id),
             section=_clean(raw.get("section") or "observed", 48),
             state=str(raw.get("state") or "AVAILABLE").upper(),
-            facts={str(key): _clean(value) for key, value in dict(raw.get("facts") or {}).items()},
+            facts={str(key)[:80]: value for key, value in facts.items()},
             observed_at=_clean(raw.get("observed_at"), 40) or None,
             source=_clean(raw.get("source") or "collected", 64),
+            data_provenance=_clean(provenance, 64).lower(),
         ))
     untrusted: list[str] = []
     injections: list[str] = []
     for text in untrusted_content or ():
-        cleaned = _clean(text, 600)
+        cleaned = _clean(minimize_outbound(str(text)), 600)
         if not cleaned:
             continue
         untrusted.append(cleaned)
@@ -615,12 +642,14 @@ def to_investigation_view(result: AnalysisResult) -> dict[str, Any]:
     }
 
 
-def to_report_view(result: AnalysisResult) -> dict[str, Any]:
+def to_report_view(result: Any) -> dict[str, Any]:
     """Map the structured report analysis to report presentation fields."""
     analysis = result.analysis
     refs = [str(ref) for ref in analysis.get("evidence_references") or []]
+    provider_id = getattr(result.receipt, "usage", None)
+    provider_id = provider_id.provider_id if provider_id else "fixture-transport"
     return {
-        "provider": "fixture-transport", "model": result.model_id,
+        "provider": provider_id, "model": result.model_id,
         "model_label": result.model_id, "investigation_id": "", "domain": "",
         "in_scope": True, "ai_generated": result.ai_generated,
         "authoritative": result.authoritative, "advisory_only": True,
@@ -665,7 +694,13 @@ class ControlledProvider:
 
     async def __call__(self, system: str, message: str, **kwargs: Any) -> ProviderReply:
         self.calls.append((system, message, dict(kwargs)))
-        return ProviderReply(self.reply_text)
+        return ProviderReply(
+            text=self.reply_text,
+            usage=ProviderUsage(
+                provider_id="controlled-provider",
+                model_id="controlled-provider",
+            ),
+        )
 
 
 class AttemptBudget:
@@ -773,6 +808,35 @@ def _raw_text(analysis: Mapping[str, Any]) -> str:
     return " ".join(parts)
 
 
+def _conversation_to_investigation_format(conv: Mapping[str, Any]) -> dict[str, Any]:
+    """Map conversation-format AI output to investigation format for validation.
+
+    The conversation prompt requests keys (answer, key_facts, interpretations,
+    recommendations, missing_information, uncertainty, evidence_references) while
+    validate_analysis expects investigation format (executive_summary,
+    observed_facts, suspicious_indicators, ...). This maps conversation fields
+    to their investigation equivalents so the shared validation/repair pipeline
+    can be reused without changing the conversation prompt contract.
+    """
+    report: dict[str, Any] = {}
+    if conv.get("answer") is not None:
+        report["executive_summary"] = str(conv["answer"])
+    if isinstance(conv.get("key_facts"), (list, tuple)):
+        report["observed_facts"] = [str(v) for v in conv["key_facts"]]
+    if isinstance(conv.get("interpretations"), (list, tuple)):
+        report["suspicious_indicators"] = [str(v) for v in conv["interpretations"]]
+    if isinstance(conv.get("recommendations"), (list, tuple)):
+        report["recommended_analyst_actions"] = [str(v) for v in conv["recommendations"]]
+    if isinstance(conv.get("missing_information"), (list, tuple)):
+        report["evidence_gaps"] = [str(v) for v in conv["missing_information"]]
+    if isinstance(conv.get("evidence_references"), (list, tuple)):
+        report["evidence_references"] = [str(v) for v in conv["evidence_references"]]
+    # Uncertainty is captured as narrative in executive_summary if present.
+    if conv.get("uncertainty") and not report.get("executive_summary"):
+        report["executive_summary"] = str(conv["uncertainty"])
+    return report
+
+
 def _investigation_to_report_format(inv: Mapping[str, Any]) -> dict[str, Any]:
     """Map gateway-normalized investigation-format fields to report format.
 
@@ -841,6 +905,7 @@ async def run_analysis_via_gateway(
     actor_id: Any,
     org_ai_db: Any,
     question: str | None = None,
+    require_synthetic_provenance: bool = False,
 ) -> GatewayAnalysisResult:
     """Execute the evidence-grounded investigation through the existing AI gateway.
 
@@ -855,7 +920,13 @@ async def run_analysis_via_gateway(
       7. Re-validate the final response; report raw and final separately.
 
     Unrestricted raw responses are never persisted or logged as findings.
+
+    When ``require_synthetic_provenance`` is set (anonymous demonstration
+    inference), every evidence item must carry an approved synthetic marker.
+    Unknown or mixed provenance fails closed before any provider dispatch.
     """
+    if require_synthetic_provenance and not package.synthetic_only:
+        raise GatewayDeniedError("anonymous_demo_requires_synthetic_evidence")
     system, user = build_prompt(package, question)
     gw_request = GatewayRequest(
         operation="investigation_summary",
@@ -934,6 +1005,7 @@ async def run_report_analysis_via_gateway(
     actor_id: Any,
     org_ai_db: Any,
     question: str | None = None,
+    require_synthetic_provenance: bool = False,
 ) -> GatewayAnalysisResult:
     """Execute the evidence-grounded investigation report through the AI gateway.
 
@@ -950,7 +1022,12 @@ async def run_report_analysis_via_gateway(
       7. Re-validate the final response; report raw and final separately.
 
     Unrestricted raw responses are never persisted or logged as findings.
+
+    When ``require_synthetic_provenance`` is set, unknown or mixed provenance
+    fails closed before any provider dispatch.
     """
+    if require_synthetic_provenance and not package.synthetic_only:
+        raise GatewayDeniedError("anonymous_demo_requires_synthetic_evidence")
     system, user = build_report_prompt(package, question)
     gw_request = GatewayRequest(
         operation="investigation_summary",

@@ -1,5 +1,20 @@
 # PEEP Progress Register
 
+## PEEP-05-DEMO live AI demonstration update — 2026-12-06
+
+All three PROTEUS AI capabilities (investigation analysis, AI reporting, contextual
+AI investigation assistant) now resolve end-to-end through the existing gateway to
+Kilo's free anonymous model for two explicitly designated demo organizations only.
+Live HTTP 200 responses verified via API and real Firefox UI; executive and detailed
+report PDFs exported from persisted AI reports; multi-turn conversation persistence
+verified. Demo mode is off by default and leaves existing provider adapters, BYOK
+keyring, org settings and quota enforcement intact for non-demo organizations.
+
+Evidence: `reports/PEEP_05_DEMO_LIVE_ACCEPTANCE_REPORT.md`,
+`PEEP_05_DEMO_RUNBOOK.md`, `artifacts/peep05_demo_attempt_ledger.json`, six
+`artifacts/peep05_demo_*` screenshots/PDFs. Demonstration scope only; no
+commercial readiness, production scoring change, or deployment.
+
 ## PEEP-05C-PDF-INTEGRITY-FIX implementation update — 2026-12-05
 
 Artifact integrity reconciled: manifest.json and visual-review.json now describe the
@@ -333,6 +348,7 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-05B | ENGINEERING ACCEPTANCE PASS; live AI effectiveness PROVISIONAL | reports/PEEP_05B_RESUME_REAL_AI_EFFECTIVENESS_REPORT.md; manifests peep05b_resume_runtime_acceptance.json, peep05b_resume_provider_qualification.json, peep05b_resume_development_results.json, peep05b_resume_heldout_results.json; live_ai_requests=89; $0 expenditure |
 | PEEP-05C | ENGINEERING ACCEPTANCE PASS; live AI evaluation COMPLETED | reports/PEEP_05C_AI_REPORTING_REPORT.md; manifests peep05c_reporting_acceptance.json, peep05c_provider_qualification.json, peep05c_development_results.json, peep05c_heldout_results.json; live_ai_requests=89; $0 expenditure |
 | PEEP-05D | ENGINEERING DELIVERED WITH LIMITATIONS | reports/PEEP_05D_CONTEXTUAL_AI_ASSISTANT_REPORT.md; manifests peep05d_acceptance.json, peep05d_security_results.json, peep05d_acceptance_results.json; frontend typecheck and build pass; all 24 acceptance tests PASS (9 persistence + 15 scenarios) against real PostgreSQL with ControlledProvider; backend regression 828 passed / 1 pre-existing failure; real-browser acceptance not executed; exact-SHA hosted CI pending; live_ai_requests=0; $0 expenditure |
+| PEEP-05E | PASS WITH LIMITATIONS | reports/PEEP_05E_AI_SECURITY_PRIVACY_REPORT.md; manifests peep05e_security_validation.json, peep05e_adversarial_results.json; bounded atomic demo quota with shared pool; synthetic-only anonymous inference; shared outbound minimization; prompt-injection boundaries; output-token operation/model bounds; 13/13 controlled adversarial cases PASS; full backend 3053 collected (5 environment-only failures: Windows CRLF hashes and local superuser FORCE-RLS); frontend 159 passed, lint/build PASS; live_ai_requests=0; $0 expenditure; exact-SHA hosted CI pending |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
 
 ## Outstanding work
@@ -347,3 +363,33 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 ## DIE-16A engineering baseline
 
 Preserved. 16 capabilities classified. Engineering acceptance: PASS. G3-B/C/G4 NOT PASSED.
+
+## PEEP-05E security, privacy and operational safety
+
+PEEP-05E hardened the existing three AI capabilities without new product
+features or live inference. Actual defects corrected: inert demo quota bypass,
+direct quota-marker write rejected by the database guard, `free_tier` funding
+constraint rejection, RLS under-counting of the shared demo pool, conversation
+history placed in the trusted system channel, nested evidence not minimized,
+organization-allowlist-only anonymous inference, a global 8192 output ceiling,
+and credential-less Kilo access for normal organizations. Backend "429" failures
+were reproductions of an unreachable/mis-credentialed disposable database plus
+root-level scratch test collection, not production rate limiting.
+
+Controls now enforced: bounded per-organization/per-user/shared demo quotas with
+atomic reservation, advisory-lock serialization and durable accounting;
+synthetic-only anonymous inference that fails closed on unknown provenance;
+recursive outbound minimization before provider dispatch; untrusted data tags
+for evidence/history/questions; deterministic evidence-reference and
+forbidden-conclusion validation; and operation/model-specific output-token
+bounds. No authoritative detection or scoring code changed.
+
+Validation: 13/13 controlled adversarial cases PASS; demo quota exhaustion and
+concurrent final-slot competition PASS; tenant-bound package isolation PASS;
+frontend 159 tests PASS with lint and production build PASS; full backend suite
+3053 collected, with five environment-only failures (Windows CRLF artifact
+hashes and two local bootstrap-superuser FORCE-RLS assertions). Exact-SHA hosted
+CI remains to be verified after push. See
+[the PEEP-05E report](reports/PEEP_05E_AI_SECURITY_PRIVACY_REPORT.md) and
+[security manifest](manifests/peep05e_security_validation.json),
+[adversarial manifest](manifests/peep05e_adversarial_results.json).

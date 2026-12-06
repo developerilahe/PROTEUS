@@ -116,7 +116,16 @@ class BodySizeLimitMiddleware:
 # returned, always take precedence over the deterministic estimates below.
 
 AI_MAX_CONTEXT_TOKENS = 8192
-AI_MAX_OUTPUT_TOKENS = 1024
+# Absolute approved output ceiling. Per-operation/model ceilings below are
+# always <= this value; raising the global constant does not raise them.
+AI_MAX_OUTPUT_TOKENS = 8192
+# Bounded defaults. A global 8192 ceiling is retained only for reasoning
+# models, whose thinking tokens are emitted before the final answer. Normal
+# narrative operations stay far smaller so a single response cannot consume
+# the whole context/processing budget.
+AI_DEFAULT_OUTPUT_TOKENS = 2048
+AI_REPORT_OUTPUT_TOKENS = 4096
+AI_REASONING_OUTPUT_TOKENS = 8192
 AI_MAX_HISTORY_TURNS = 8
 AI_MAX_REPAIR_ATTEMPTS = 2
 AI_CHARS_PER_TOKEN_ESTIMATE = 4
@@ -139,6 +148,28 @@ class TokenBudget:
     @property
     def total_tokens(self) -> int:
         return self.prompt_tokens + self.output_tokens
+
+
+_REASONING_MODEL_MARKERS = (
+    "nemotron", "reasoning", "deepseek-r1", "o1", "o3", "o4-mini", "qwq",
+)
+_REPORT_OPERATIONS = frozenset({"investigation_summary", "report_summary", "report"})
+
+
+def output_token_ceiling(operation: Any = None, model_id: Any = None) -> int:
+    """Return the approved output-token ceiling for one operation/model.
+
+    Reasoning models keep the full approved ceiling because they spend tokens
+    on hidden thinking before the answer. Other operations are bounded well
+    below the global maximum. The result is never above
+    ``AI_MAX_OUTPUT_TOKENS``.
+    """
+    model = str(model_id or "").strip().lower()
+    if any(marker in model for marker in _REASONING_MODEL_MARKERS):
+        return AI_REASONING_OUTPUT_TOKENS
+    if str(operation or "").strip().lower() in _REPORT_OPERATIONS:
+        return AI_REPORT_OUTPUT_TOKENS
+    return min(AI_DEFAULT_OUTPUT_TOKENS, AI_MAX_OUTPUT_TOKENS)
 
 
 def estimate_tokens(*parts: Any) -> int:

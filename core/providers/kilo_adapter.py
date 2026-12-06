@@ -46,6 +46,7 @@ class KiloProviderAdapter(ProviderAdapter):
         zero_cost_qualified: bool = True,
         transport: Callable[..., Any] | None = None,
         api_base: str | None = None,
+        allow_anonymous: bool = False,
     ) -> None:
         super().__init__(
             provider_id="kilo",
@@ -56,6 +57,11 @@ class KiloProviderAdapter(ProviderAdapter):
             transport=transport,
         )
         self.api_base = api_base or self.DEFAULT_BASE_URL
+        # Anonymous (credential-less) access is only ever valid for the
+        # explicitly provisioned demonstration path. Every normal organization
+        # must present a credential; a missing/invalid credential fails closed
+        # and never silently falls back to anonymous free-tier inference.
+        self.allow_anonymous = bool(allow_anonymous)
 
     def _declare_capabilities(self) -> None:
         from .adapter import ProviderCapabilityDeclared
@@ -85,11 +91,10 @@ class KiloProviderAdapter(ProviderAdapter):
         json_mode: bool = False,
         timeout_seconds: float = 30.0,
     ) -> ProviderReply:
-        if not credential:
+        if not credential and not self.allow_anonymous:
             raise TransportCallError(
                 "Kilo credential is required", auth_failure=True
             )
-
         messages: list[dict[str, str]] = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})

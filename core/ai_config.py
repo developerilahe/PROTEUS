@@ -69,6 +69,60 @@ PROTEUS_AI_DEMO_ORGANIZATIONS: frozenset[str] = frozenset(
 )
 
 
+class DemoQuotaSettings:
+    """Bounded demo quota caps.
+
+    Demo organizations keep their own database quota row. These caps are an
+    upper bound on that row; a row above any cap fails closed rather than
+    granting unrestricted free inference. ``shared_daily`` bounds the pooled
+    anonymous demo provider across every demo organization.
+    """
+
+    def __init__(
+        self, *, org_daily: int = 100, org_monthly: int = 1000,
+        user_daily: int = 25, shared_daily: int = 100,
+    ) -> None:
+        self.org_daily = org_daily
+        self.org_monthly = org_monthly
+        self.user_daily = user_daily
+        self.shared_daily = shared_daily
+
+    @classmethod
+    def from_env(cls) -> "DemoQuotaSettings":
+        def _int(name: str, default: int, minimum: int, maximum: int) -> int:
+            raw = os.environ.get("PROTEUS_AI_DEMO_" + name, str(default)).strip()
+            try:
+                value = int(raw)
+            except ValueError as exc:
+                raise ValueError(f"Invalid demo quota setting {name}") from exc
+            if not minimum <= value <= maximum:
+                raise ValueError(f"Demo quota setting {name} is out of bounds")
+            return value
+
+        return cls(
+            org_daily=_int("ORG_DAILY_REQUESTS", 100, 1, 10000),
+            org_monthly=_int("ORG_MONTHLY_REQUESTS", 1000, 1, 100000),
+            user_daily=_int("USER_DAILY_REQUESTS", 25, 1, 1000),
+            shared_daily=_int("SHARED_DAILY_REQUESTS", 100, 1, 10000),
+        )
+
+    def permits(self, quota) -> bool:
+        """True only when the stored demo quota row is within every demo cap."""
+        return all(
+            isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= cap
+            for value, cap in (
+                (quota.daily_requests, self.org_daily),
+                (quota.monthly_requests, self.org_monthly),
+                (quota.user_daily_requests, self.user_daily),
+            )
+        )
+
+
+def demo_quota_settings() -> DemoQuotaSettings:
+    """Read the effective demo quota caps from the current environment."""
+    return DemoQuotaSettings.from_env()
+
+
 def is_demo_mode_enabled() -> bool:
     """Return True if demo mode is explicitly enabled via environment."""
     return PROTEUS_AI_DEMO_MODE

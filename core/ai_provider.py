@@ -21,7 +21,8 @@ import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping
 
-from core.ai_limits import bound_history, estimate_tokens
+from core.ai_limits import bound_history, estimate_tokens, output_token_ceiling
+from core.ai_privacy import redact_text, redact_url
 from core.ai_quota_config import GatewayQuotaConfig
 from core.ai_validation import ValidationResult, validate_response
 
@@ -124,7 +125,10 @@ def _scrub(value: Any, *, depth: int = 0, max_depth: int = 6) -> Any:
     if depth > max_depth:
         return "[BOUNDED]"
     if isinstance(value, str):
-        return redact(_CONTROL_CHARS_RE.sub(" ", value).strip()[:2000])
+        cleaned = value.strip()
+        if cleaned.startswith(("http://", "https://")):
+            return redact_url(cleaned)[:2000]
+        return redact_text(cleaned, limit=2000)
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, (int, float)):
@@ -544,6 +548,12 @@ class AIGateway:
                     return self._org_denied(request_id, fp, exc)
                 errors.append("organization_ai_denied")
                 break
+            effective_output_tokens = min(
+                self.config.max_output_tokens,
+                output_token_ceiling(
+                    request.operation, getattr(resolved, "model_id", None)
+                ),
+            )
             try:
                 # Select provider adapter if a registry is configured;
                 # otherwise fall back to the legacy callable transport.
@@ -571,13 +581,13 @@ class AIGateway:
                         user_prompt=message,
                         credential=getattr(resolved, "credential", None),
                         temperature=self.config.temperature,
-                        max_output_tokens=self.config.max_output_tokens,
+                        max_output_tokens=effective_output_tokens,
                         json_mode=self.config.json_mode,
                         timeout_seconds=self.config.attempt_timeout_seconds,
                     )
                     calls += 1
                     elapsed = max(0, int((self.now() - started) * 1000))
-                    if result.usage.candidate_tokens and result.usage.candidate_tokens > self.config.max_output_tokens:
+                    if result.usage.candidate_tokens and result.usage.candidate_tokens > effective_output_tokens:
                         raise ValueError("provider output exceeds the token ceiling")
                     attempts.append(AttemptRecord(
                         number, "succeeded",
@@ -594,7 +604,7 @@ class AIGateway:
                     provider_kwargs = _provider_kwargs(
                         self.provider,
                         {"attempt_number": number,
-                         "max_output_tokens": self.config.max_output_tokens},
+                         "max_output_tokens": effective_output_tokens},
                         resolved,
                     )
             except Exception as exc:
@@ -617,7 +627,7 @@ class AIGateway:
                     raise ValueError("provider returned an unsupported reply")
                 elapsed = max(0, int((self.now() - started) * 1000))
                 output_tokens = estimate_tokens(result.text)
-                if output_tokens > self.config.max_output_tokens:
+                if output_tokens > effective_output_tokens:
                     raise ValueError("provider output exceeds the token ceiling")
                 usage = _org_usage(result.usage, resolved)
                 attempts.append(AttemptRecord(

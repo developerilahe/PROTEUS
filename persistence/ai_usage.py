@@ -19,6 +19,7 @@ from sqlalchemy import and_, func, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.ai_config import demo_quota_settings
 from core.ai_provider import ProviderUsage
 from core.ai_quota_config import QuotaSettings
 from db.engine import DatabaseManager, DatabaseUnavailableError
@@ -29,6 +30,8 @@ logger = logging.getLogger(__name__)
 DATABASE_ERRORS = (SQLAlchemyError, DatabaseUnavailableError)
 IDEMPOTENCY_KEY_RE = re.compile(r"^[\x21-\x7e]{8,128}$")
 IDEMPOTENCY_TTL_HOURS_DEFAULT = 24
+# Constant transaction-scoped advisory lock serializing the shared demo pool.
+DEMO_POOL_LOCK_KEY = 0x5EED0001
 
 
 class AccountingError(RuntimeError):
@@ -117,31 +120,93 @@ class UsageLedger:
             await db.commit()
 
     async def admit(self) -> None:
-        # Demo mode bypasses quota checks for anonymous Kilo access
+        # Demo mode uses the same bounded ledger as every other request. It does
+        # NOT bypass quota: demo organizations are capped per organization and
+        # per user, and the pooled anonymous provider has a shared daily ceiling.
         if self.demo_mode:
-            async with self.transaction(admission=True) as db:
-                if self.idempotency_key_hash:
-                    reserved = (await db.execute(text("""
-                        SELECT reserved, outcome, previous_request_id
-                        FROM public.reserve_ai_idempotency_key(:o, :u, :h, :r, CAST(:ttl AS interval))
-                    """), {
-                        "o": self.organization_id, "u": self.user_id,
-                        "h": self.idempotency_key_hash, "r": self.request_id, "ttl": _idempotency_ttl(),
-                    })).mappings().one()
-                    if not reserved["reserved"]:
-                        raise IdempotencyConflict(str(reserved["outcome"]))
-                db.add(AiUsageEvent(
-                    id=self.event_id, request_id=self.request_id,
-                    organization_id=self.organization_id, user_id=self.user_id,
-                    operation=self.operation, started_at=func.clock_timestamp(),
-                    outcome="pending", provider_outcome="not_called", accounting_state="admitted",
-                    # Mark the reservation so start_attempt() can record provider
-                    # attempts for the live-inference ledger even though demo
-                    # mode bypasses quota counter reservation.
-                    quota_reserved_at=func.clock_timestamp(),
-                ))
-                await db.flush()
-            return
+            settings = demo_quota_settings()
+            ttl = _idempotency_ttl() if self.idempotency_key_hash else None
+            for retry in range(3):
+                try:
+                    # Demo admission uses READ COMMITTED + the advisory lock so a
+                    # waiter observes committed pool usage (REPEATABLE READ would
+                    # keep a stale snapshot across the lock wait).
+                    async with self.transaction() as db:
+                        if self.idempotency_key_hash:
+                            reserved = (await db.execute(text("""
+                                SELECT reserved, outcome, previous_request_id
+                                FROM public.reserve_ai_idempotency_key(:o, :u, :h, :r, CAST(:ttl AS interval))
+                            """), {
+                                "o": self.organization_id, "u": self.user_id,
+                                "h": self.idempotency_key_hash, "r": self.request_id, "ttl": ttl,
+                            })).mappings().one()
+                            if not reserved["reserved"]:
+                                raise IdempotencyConflict(str(reserved["outcome"]))
+                        # Serialize the shared demo-provider pool across processes
+                        # and count only durable, committed demo events. The lock
+                        # is acquired before the counting statement so concurrent
+                        # requests observe each other's committed usage.
+                        await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {
+                            "k": DEMO_POOL_LOCK_KEY,
+                        })
+                        day = (await db.execute(text("""
+                            SELECT date_trunc('day', clock_timestamp() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+                        """))).scalar_one()
+                        now = (await db.execute(select(func.clock_timestamp()))).scalar_one()
+                        # Aggregate-only definer: RLS would otherwise hide other
+                        # users' demo events from non-owner members.
+                        used = (await db.execute(
+                            text("SELECT public.count_demo_provider_usage(:day)"),
+                            {"day": day},
+                        )).scalar_one()
+                        if used >= settings.shared_daily:
+                            raise QuotaExceeded(
+                                "demo_provider_daily_exhausted", "shared_demo_provider",
+                                day + timedelta(days=1), now,
+                            )
+                        db.add(AiUsageEvent(
+                            id=self.event_id, request_id=self.request_id,
+                            organization_id=self.organization_id, user_id=self.user_id,
+                            operation=self.operation, started_at=func.clock_timestamp(),
+                            outcome="pending", provider_outcome="not_called",
+                            accounting_state="admitted",
+                        ))
+                        await db.flush()
+                        quota = await db.get(OrganizationAiQuota, self.organization_id)
+                        if quota is None or not settings.permits(quota):
+                            raise AccountingError("demo_quota_configuration_invalid")
+                        result = (await db.execute(text("""
+                            SELECT * FROM public.reserve_ai_request_quota(:o,:u,:op,:r)
+                        """), {"o": self.organization_id, "u": self.user_id,
+                               "op": self.operation, "r": self.request_id})).mappings().one()
+                        if result["status"] in (
+                            "organization_daily_exhausted", "organization_monthly_exhausted",
+                            "user_daily_exhausted",
+                        ):
+                            raise QuotaExceeded(
+                                result["status"], result["scope"], result["reset_at"], now,
+                            )
+                        if result["status"] != "admitted":
+                            raise AccountingError("AI quota admission is unavailable")
+                        # Mark durable pool membership after reservation. The
+                        # marker is a plain (non quota) column the app role owns.
+                        await db.execute(text("""
+                            UPDATE public.ai_usage_events SET ai_funding = 'free_tier'
+                            WHERE id = :event AND organization_id = :org
+                        """), {"event": self.event_id, "org": self.organization_id})
+                    return
+                except IdempotencyConflict:
+                    logger.info("ai_idempotency_conflict operation=%s", self.operation)
+                    raise
+                except QuotaExceeded:
+                    logger.info("ai_demo_quota_denied operation=%s", self.operation)
+                    await self._record_quota_denied()
+                    raise
+                except DATABASE_ERRORS as exc:
+                    if getattr(getattr(exc, "orig", None), "sqlstate", None) in ("40001", "40P01") and retry < 2:
+                        await asyncio.sleep(random.uniform(0.01, 0.05))
+                        continue
+                    raise AccountingError("AI accounting is unavailable") from None
 
         settings = QuotaSettings.from_env()
         ttl = _idempotency_ttl() if self.idempotency_key_hash else None

@@ -1,0 +1,117 @@
+{
+  "checkpoint": "PEEP-05E",
+  "title": "AI Security, Privacy and Operational Safety",
+  "baseline": "66676089",
+  "validation_date": "2026-12-06",
+  "live_inference_requests_used": 0,
+  "provider_expenditure_usd": 0.0,
+  "validation_database": {
+    "engine": "PostgreSQL 16",
+    "host": "127.0.0.1:55440",
+    "kind": "disposable local container",
+    "authorization_marker": "verified"
+  },
+  "defects": [
+    {"id": "D1", "area": "demo quota", "before": "demo admission bypassed quota reservation", "correction": "atomic reserve_ai_request_quota plus bounded demo caps and shared pool", "status": "fixed"},
+    {"id": "D2", "area": "demo quota", "before": "demo set quota_reserved_at directly and violated the marker trigger", "correction": "marker set only by SECURITY DEFINER quota function", "status": "fixed"},
+    {"id": "D3", "area": "accounting", "before": "free_tier funding rejected by check constraint", "correction": "migration 0022 allows free_tier and indexes the pool", "status": "fixed"},
+    {"id": "D4", "area": "demo quota", "before": "RLS hid other users' pool usage from members", "correction": "aggregate-only SECURITY DEFINER count function", "status": "fixed"},
+    {"id": "D5", "area": "prompt injection", "before": "conversation history was placed in the trusted system prompt", "correction": "static system prompt; history/evidence/question are untrusted tags", "status": "fixed"},
+    {"id": "D6", "area": "privacy", "before": "nested evidence secrets and sensitive URL parameters were not minimized", "correction": "shared core.ai_privacy.minimize_outbound applied before dispatch", "status": "fixed"},
+    {"id": "D7", "area": "anonymous inference", "before": "organization allowlist alone permitted anonymous inference", "correction": "synthetic-only provenance gate fails closed", "status": "fixed"},
+    {"id": "D8", "area": "token limits", "before": "global 8192 output ceiling applied to every operation", "correction": "operation/model ceilings 2048/4096/8192", "status": "fixed"},
+    {"id": "D9", "area": "provider safety", "before": "missing Kilo credential silently permitted anonymous access", "correction": "allow_anonymous defaults false; demo-only opt-in", "status": "fixed"},
+    {"id": "D10", "area": "backend regression", "before": "reported login 429s from a selected subset", "correction": "root cause was unreachable/mis-credentialed disposable DB, root scratch test collection and missing deps", "status": "resolved"},
+    {"id": "D11", "area": "tests", "before": "two suites hard-coded Alembic head 0020", "correction": "updated to 0022_demo_free_tier_funding", "status": "fixed"},
+    {"id": "D12", "area": "tests/provider", "before": "ControlledProvider constructed an invalid ProviderReply and retried", "correction": "metadata moved into ProviderUsage", "status": "fixed"},
+    {"id": "D13", "area": "isolation", "before": "conversation helper dropped tenant id", "correction": "explicit tenant_id carried into the evidence package", "status": "fixed"}
+  ],
+  "outbound_minimization": {
+    "module": "core/ai_privacy.py",
+    "applied_before_dispatch": true,
+    "original_evidence_mutated": false,
+    "redacted_categories": [
+      "API keys and key literals",
+      "passwords and passphrases",
+      "authorization/bearer headers",
+      "cookies and session identifiers",
+      "private keys",
+      "CSRF/access/refresh/id tokens",
+      "provider credential slots and licence references",
+      "sensitive URL query parameters",
+      "raw HTML and screenshots (context builder)",
+      "restricted configuration keys"
+    ]
+  },
+  "synthetic_anonymous_inference": {
+    "approved_markers": ["synthetic", "synthetic_fixture", "fixture", "controlled_fixture", "offline_fixture", "demo_synthetic"],
+    "unknown_or_mixed_provenance": "denied before provider dispatch",
+    "organization_allowlist_alone_sufficient": false
+  },
+  "token_limits": {
+    "default_output_tokens": 2048,
+    "report_output_tokens": 4096,
+    "reasoning_output_tokens": 8192,
+    "global_approved_maximum": 8192,
+    "provider_parameter_is_bounded": true
+  },
+  "demo_quota": {
+    "per_organization_daily": 100,
+    "per_organization_monthly": 1000,
+    "per_user_daily": 25,
+    "shared_provider_daily": 100,
+    "atomic_reservation": true,
+    "advisory_lock_serialized_pool": true,
+    "durable_across_restart": true,
+    "failed_timeout_cancelled_requests_accounted": true,
+    "rejects_after_exhaustion": true,
+    "rejects_over_provisioned_demo_row": true,
+    "evidence": "tests/test_peep05e_security.py"
+  },
+  "adversarial_validation": {
+    "cases": 13,
+    "passed": 13,
+    "live_payloads_sent": 0,
+    "manifest": "docs/peep/manifests/peep05e_adversarial_results.json"
+  },
+  "isolation": {
+    "application_tenant_filter": "pass",
+    "evidence_reference_validation": "pass",
+    "cross_tenant_package_exclusion": "pass",
+    "rls_force_local_caveat": "local owner is container bootstrap superuser; CI provisions non-superuser owner"
+  },
+  "regressions": {
+    "backend_command": "python -m pytest -p no:cacheprovider -q",
+    "backend_collected": 3053,
+    "backend_passed": 2995,
+    "backend_subtests_passed": 20,
+    "backend_skipped": 57,
+    "backend_failed": 6,
+    "backend_failed_environment_only": 5,
+    "backend_failed_flaky_browser": 1,
+    "backend_errors": 0,
+    "frontend_lint": "pass",
+    "frontend_tests_passed": 159,
+    "frontend_tests_failed": 0,
+    "frontend_build": "pass",
+    "evaluation_regression": "included in backend suite"
+  },
+  "environment_only_failures": [
+    "tests/test_db_postgres.py::test_tenant_context_function_and_forced_rls_probe (local owner superuser bypasses FORCE RLS)",
+    "tests/test_tenancy_rls.py::test_rls_flags_and_application_privileges (local owner superuser bypasses FORCE RLS)",
+    "tests/test_die09c_temporal.py::test_committed_artifact_is_immutable_and_matches_fresh_execution (Windows CRLF hash)",
+    "tests/test_die12_die11_followup.py::test_artifact_contract (Windows CRLF hash)",
+    "tests/test_peep04r_d_acceptance.py::test_protocol_was_frozen_and_results_reference_it (Windows CRLF hash)"
+  ],
+  "flaky_browser_failure": {
+    "test": "tests/test_die08_browser_e2e.py::test_die08_browser_e2e",
+    "reason": "Playwright force-click on #online-toggle reported no state change during the loaded full-suite run",
+    "standalone_rerun": "1 passed in 22.41s"
+  },
+  "hosted_ci": {
+    "status": "pending exact-SHA push verification",
+    "expected_suites": ["Backend CI", "Frontend CI", "Evaluation CI"]
+  },
+  "decision": "PASS WITH LIMITATIONS",
+  "final_commit_sha": null
+}

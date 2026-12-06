@@ -1666,6 +1666,10 @@ def _history_item(record: Mapping[str, Any]) -> dict[str, Any]:
         "registration_created_at": view["registration_created_at"],
         "certificate_issuance_at": view["certificate_issuance_at"],
         "provenance": record.get("provenance"),
+        # Non-secret provenance metadata is preserved so downstream AI policy
+        # can distinguish synthetic/fixture observations from collected ones.
+        "provider_id": record.get("provider_id"),
+        "upstream_source": record.get("upstream_source"),
         "license_ref": record.get("license_ref"),
         "attribution": record.get("attribution"),
         "data_use_restrictions": [

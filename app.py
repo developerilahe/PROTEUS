@@ -2759,6 +2759,27 @@ def _die13_section(items: Any, section: str) -> list[dict[str, Any]]:
     return out
 
 
+def _finding_is_synthetic(finding: Any) -> bool:
+    """True only for an explicit synthetic/fixture finding provenance marker."""
+    from core.ai_privacy import APPROVED_SYNTHETIC_MARKERS
+
+    candidate = getattr(finding, "candidate", None)
+    provenance = getattr(candidate, "provenance", None) if candidate is not None else None
+    values: list[str] = []
+    if isinstance(provenance, dict):
+        values.extend(str(value) for value in provenance.values())
+    elif provenance is not None:
+        values.append(str(provenance))
+    for attribute in ("synthetic", "is_synthetic", "provenance"):
+        value = getattr(finding, attribute, None)
+        if value is not None:
+            values.append(str(value))
+    return any(
+        value.strip().lower() in APPROVED_SYNTHETIC_MARKERS
+        for value in values
+    )
+
+
 def _case_service(request: Request) -> CaseService:
     """Build the tenant-bound DIE-14 case service for a request."""
     manager = getattr(request.app.state, "db", None)
@@ -2841,7 +2862,7 @@ async def _die13_load_evidence(
                     )
                 except Exception:  # noqa: BLE001 - optional status, not identity
                     logger.debug("DIE-13 durable status unavailable", exc_info=True)
-                sections["identity"].append({
+                identity_record = {
                     "evidence_id": f"investigation:{investigation_id}",
                     "source": "persisted_investigation",
                     "scope": str(investigation_id),
@@ -2851,9 +2872,13 @@ async def _die13_load_evidence(
                     "observation_ids": status.get("observation_ids") or [],
                     "restrictions": status.get("denied") or [],
                     "provenance": "DIRECT_OBSERVATION",
-                })
+                    "data_provenance": "unknown",
+                }
+                sections["identity"].append(identity_record)
                 results = await persistence_service.load_results(tenant.db, scan)
+                synthetic_scan = False
                 for finding in results.findings:
+                    synthetic_scan = synthetic_scan or _finding_is_synthetic(finding)
                     candidate = getattr(finding, "candidate", None)
                     domain = str(getattr(candidate, "domain", "") or "")
                     if entity and domain.lower() != entity.lower():
@@ -2882,6 +2907,16 @@ async def _die13_load_evidence(
                             "value": payload,
                             "restrictions": ["SHADOW_EXPERIMENTAL", "not_an_authority"],
                         })
+                if synthetic_scan:
+                    # Demo/fixture investigations are explicitly synthetic. Only
+                    # these may ever be used for anonymous demonstration
+                    # inference; collected investigations stay "unknown" here
+                    # and are rejected by that gate.
+                    identity_record["data_provenance"] = "synthetic_fixture"
+                    for record in (
+                        sections["legacy_assessment"] + sections["unified_assessment"]
+                    ):
+                        record["data_provenance"] = "synthetic_fixture"
         except Exception:  # noqa: BLE001 - missing investigation is unavailable evidence
             logger.exception("DIE-13 investigation evidence read failed")
 
@@ -3166,6 +3201,13 @@ async def _ai_investigation_summary(
         and is_demo_organization(tenant.organization.id)
     )
     
+    if demo_mode and not package.synthetic_only:
+        # An organization allowlist is not proof that its data is synthetic.
+        # Unknown or mixed provenance must fail closed before any provider call.
+        raise HTTPException(
+            status_code=403,
+            detail="Anonymous demo inference requires approved synthetic evidence",
+        )
     if demo_mode:
         # Wire a real anonymous HTTP transport to the Kilo adapter so demo
         # organizations can reach Kilo's free tier without API keys.
@@ -3203,6 +3245,7 @@ async def _ai_investigation_summary(
         kilo_adapter = KiloProviderAdapter(
             model_id=PROTEUS_AI_DEMO_MODEL,
             transport=_kilo_transport,
+            allow_anonymous=True,
         )
         demo_registry = PR()
         demo_registry.register(kilo_adapter)
@@ -3228,6 +3271,7 @@ async def _ai_investigation_summary(
         package=package, gateway=gateway,
         actor_id=tenant.user.id, org_ai_db=tenant.db,
         question=req.question,
+        require_synthetic_provenance=demo_mode,
     )
     # Persist the admitted request outcome as an AiReport.
     try:
@@ -3645,6 +3689,13 @@ async def ai_chat(
         and is_demo_organization(tenant.organization.id)
     )
 
+    if demo_mode and not package.synthetic_only:
+        # The organization allowlist alone does not establish synthetic data.
+        raise HTTPException(
+            status_code=403,
+            detail="Anonymous demo inference requires approved synthetic evidence",
+        )
+
     if demo_mode:
         # Wire a real anonymous HTTP transport to the Kilo adapter so demo
         # organizations can reach Kilo's free tier without API keys.
@@ -3682,6 +3733,7 @@ async def ai_chat(
         kilo_adapter = KiloProviderAdapter(
             model_id=PROTEUS_AI_DEMO_MODEL,
             transport=_kilo_transport,
+            allow_anonymous=True,
         )
         demo_registry = PR()
         demo_registry.register(kilo_adapter)
@@ -3733,6 +3785,7 @@ async def ai_chat(
         gateway=gateway,
         actor_id=tenant.user.id,
         org_ai_db=tenant.db,
+        require_synthetic_provenance=demo_mode,
     )
 
     # Account for the live inference attempt (matches _ai_investigation_summary).
