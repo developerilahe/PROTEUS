@@ -109,9 +109,14 @@
     "standalone_rerun": "1 passed in 22.41s"
   },
   "hosted_ci": {
-    "status": "pending exact-SHA push verification",
-    "expected_suites": ["Backend CI", "Frontend CI", "Evaluation CI"]
+    "status": "pass",
+    "validated_commit_sha": "f7a1fd0b2ff6066f01249a6435076388728cfd38",
+    "suites": {
+      "Backend CI": "success",
+      "Frontend CI": "success",
+      "Evaluation CI (DIE-02 offline)": "success"
+    }
   },
   "decision": "PASS WITH LIMITATIONS",
-  "final_commit_sha": null
+  "final_commit_sha": "f7a1fd0b2ff6066f01249a6435076388728cfd38"
 }

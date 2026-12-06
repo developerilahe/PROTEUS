@@ -284,9 +284,8 @@ Artifact-hash checks that fail locally are the Windows CRLF cases noted above.
   anonymous provider ceiling and is documented as a narrow exception.
 - Security depends on the database roles being provisioned as designed. A
   superuser application/owner role would defeat FORCE RLS.
-- Hosted CI on the exact final SHA must be observed after push; local Windows
-  line endings and the bootstrap-superuser container cannot reproduce two RLS
-  assertions.
+- Hosted CI is green on validated commit `f7a1fd0b`; local Windows line endings
+  and the bootstrap-superuser container cannot reproduce two RLS assertions.
 
 ---
 
@@ -310,7 +309,7 @@ Artifact-hash checks that fail locally are the Windows CRLF cases noted above.
 | PDF export safety | PASS (unchanged pipeline, regression tests pass) |
 | Backend regression | Final run: 2995 passed / 57 skipped / 6 failed / 0 errors (5 environment-only, 1 flaky browser test that passes standalone) |
 | Frontend regression | 159 passed / 0 failed; lint and build PASS |
-| Hosted CI | Pending exact-SHA push verification |
+| Hosted CI | PASS on `f7a1fd0b` — Backend CI, Frontend CI and Evaluation CI all success |
 | Additional live inference attempts | 0 |
 | Provider expenditure | $0.00 |
 
