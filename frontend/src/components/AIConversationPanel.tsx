@@ -16,9 +16,11 @@ import { ArrowLeft, Plus, Send, Trash2 } from 'lucide-react';
 import { apiFetch } from '../api/client.ts';
 import { readCsrfToken } from '../api/auth.ts';
 import {
-  orgAiStatusNotice,
   isAiRequestAllowed,
-  OrgAiStatus,
+  normalizeOrgAiSettings,
+  orgAiStateSummary,
+  orgAiStatusNotice,
+  type OrgAiStateSummary,
 } from '../lib/orgAi.ts';
 import type {
   AiChatMessageDto,
@@ -26,7 +28,6 @@ import type {
   AiChatResponseDto,
   AiContextSource,
   AiCitationDto,
-  AiStateDto,
 } from '../types/proteus-api.ts';
 
 interface AIConversationPanelProps {
@@ -56,16 +57,23 @@ export function AIConversationPanel({
   const [questionInput, setQuestionInput] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [orgAiState, setOrgAiState] = useState<AiStateDto | null>(null);
+  const [orgAiState, setOrgAiState] = useState<OrgAiStateSummary | null>(null);
 
   const messageEndRef = useRef<HTMLDivElement>(null);
+
+  // All organization-scoped endpoints require the tenant header.
+  const orgFetch = useCallback((path: string, init: RequestInit = {}) => {
+    const headers = new Headers(init.headers);
+    headers.set('X-Organization-Id', organizationId);
+    return apiFetch(path, { ...init, headers });
+  }, [organizationId]);
 
   // Load conversations for this investigation
   useEffect(() => {
     let active = true;
     async function loadConversations() {
       try {
-        const response = await apiFetch(
+        const response = await orgFetch(
           `/api/organizations/${organizationId}/ai/conversations?investigation_id=${encodeURIComponent(investigationId)}`,
           { credentials: 'include' },
         );
@@ -90,13 +98,13 @@ export function AIConversationPanel({
     let active = true;
     async function loadOrgAiState() {
       try {
-        const response = await apiFetch(
+        const response = await orgFetch(
           `/api/organizations/${organizationId}/ai/settings`,
           { credentials: 'include' },
         );
         if (!response.ok) return;
         const data = await response.json();
-        if (active) setOrgAiState(data);
+        if (active) setOrgAiState(orgAiStateSummary(normalizeOrgAiSettings(data)));
       } catch {
         // Silent failure - org AI state is optional
       }
@@ -107,7 +115,7 @@ export function AIConversationPanel({
     };
   }, [organizationId]);
 
-  const orgAiBlocked = orgAiState ? !isAiRequestAllowed(orgAiState.status as OrgAiStatus) : true;
+  const orgAiBlocked = orgAiState ? !isAiRequestAllowed(orgAiState.status) : true;
 
   const openConversation = (conversationId: string) => {
     const conv = conversations.find((c) => c.conversation_id === conversationId);
@@ -120,7 +128,7 @@ export function AIConversationPanel({
 
   const loadConversationTurns = async (conversationId: string) => {
     try {
-      const response = await apiFetch(
+      const response = await orgFetch(
         `/api/organizations/${organizationId}/ai/conversations/${conversationId}/turns`,
         { credentials: 'include' },
       );
@@ -137,7 +145,7 @@ export function AIConversationPanel({
 
   const createConversation = async () => {
     try {
-      const response = await apiFetch(
+      const response = await orgFetch(
         `/api/organizations/${organizationId}/ai/conversations`,
         {
           method: 'POST',
@@ -154,13 +162,15 @@ export function AIConversationPanel({
         return;
       }
       const data = await response.json();
+      // Backend returns the conversation DTO directly (not wrapped).
+      const conv = data.conversation ?? data;
       setConversations((prev) => [
-        data.conversation,
-        ...prev.filter((c) => c.conversation_id !== data.conversation.conversation_id),
+        conv,
+        ...prev.filter((c) => c.conversation_id !== conv.conversation_id),
       ]);
-      setCurrentConversationId(data.conversation.conversation_id);
+      setCurrentConversationId(conv.conversation_id);
       setCurrentTurns([]);
-      loadConversationTurns(data.conversation.conversation_id);
+      loadConversationTurns(conv.conversation_id);
     } catch (err) {
       setError('Failed to create conversation');
     }
@@ -168,7 +178,7 @@ export function AIConversationPanel({
 
   const deleteConversation = async (conversationId: string) => {
     try {
-      const response = await apiFetch(
+      const response = await orgFetch(
         `/api/organizations/${organizationId}/ai/conversations/${conversationId}`,
         { method: 'DELETE', credentials: 'include' },
       );
@@ -201,10 +211,14 @@ export function AIConversationPanel({
       question,
     };
 
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const csrf = readCsrfToken();
+    if (csrf) headers['X-CSRF-Token'] = csrf;
+
     try {
-      const response = await apiFetch('/api/ai/chat', {
+      const response = await orgFetch('/api/ai/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         credentials: 'include',
         body: JSON.stringify(request),
       });
@@ -235,7 +249,7 @@ export function AIConversationPanel({
     }
   };
 
-  const statusNotice = orgAiState ? orgAiStatusNotice(orgAiState.status as OrgAiStatus) : null;
+  const statusNotice = orgAiState ? orgAiStatusNotice(orgAiState.status) : null;
 
   return (
     <div className="ai-conversation-panel">

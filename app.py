@@ -164,7 +164,14 @@ from core.cases import models as case_models
 from core.cases.service import CaseService
 from core.ratelimit import SharedRateLimiter, SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
-from core.ai_config import AiSettings
+from core.ai_config import (
+    AiSettings,
+    DemoOrgAiResolver,
+    is_demo_mode_enabled,
+    is_demo_organization,
+    PROTEUS_AI_DEMO_MODEL,
+    PROTEUS_AI_DEMO_PROVIDER,
+)
 from core.org_ai.routes import router as organization_ai_router
 from core.integrations.routes import router as integration_router
 from core.ai_quota_config import QuotaSettings
@@ -180,7 +187,7 @@ from core.ai_investigation import (
     run_analysis_via_gateway,
     to_report_view,
 )
-from core.ai_conversation import run_conversation_turn
+from core.ai_conversation import Conversation, ConversationTurn, run_conversation_turn
 from core.ai_provider import AIGateway, InMemoryQuota
 from core.org_ai.crypto import CredentialCrypto
 from core.org_ai.resolver import OrgAiResolver
@@ -3150,17 +3157,73 @@ async def _ai_investigation_summary(
     
     registry = ProviderRegistry()
 
-    from core.org_ai.crypto import CredentialCrypto
-    crypto = CredentialCrypto.from_env()
-    gateway = AIGateway(
-        provider=None,
-        org_ai_resolver=OrgAiResolver(
-            store=OrgAiStore(manager),
-            crypto=crypto,
-        ),
-        quota=InMemoryQuota(),
-        provider_registry=registry,
+    # PEEP-05-DEMO: Demo mode uses Kilo's free model with anonymous access.
+    # Only applies to explicitly designated demo organizations when
+    # PROTEUS_AI_DEMO_MODE=true. The organization's own credentials and
+    # provider settings remain unchanged in the database.
+    demo_mode = (
+        is_demo_mode_enabled()
+        and is_demo_organization(tenant.organization.id)
     )
+    
+    if demo_mode:
+        # Wire a real anonymous HTTP transport to the Kilo adapter so demo
+        # organizations can reach Kilo's free tier without API keys.
+        from core.providers.kilo_adapter import KiloProviderAdapter
+        import httpx
+        from core.providers.registry import ProviderRegistry as PR
+
+        async def _kilo_transport(method, url, *, headers=None, json_body=None, timeout_seconds=30.0):
+            import sys
+            import httpx
+            import asyncio
+            # Kilo's free tier with reasoning models can be slow; use a longer
+            # transport timeout than the gateway's attempt ceiling.
+            transport_timeout = 120.0
+            last_error = None
+            for attempt in range(3):
+                try:
+                    async with httpx.AsyncClient(timeout=transport_timeout) as client:
+                        resp = await client.request(
+                            method=method, url=url,
+                            headers=headers or {},
+                            json=json_body,
+                        )
+                        return resp.status_code, dict(resp.headers), resp.text
+                except httpx.HTTPStatusError as e:
+                    return e.response.status_code, dict(e.response.headers), e.response.text
+                except Exception as e:
+                    last_error = e
+                    if attempt < 2:
+                        await asyncio.sleep(1)
+                    else:
+                        raise
+            raise last_error
+
+        kilo_adapter = KiloProviderAdapter(
+            model_id=PROTEUS_AI_DEMO_MODEL,
+            transport=_kilo_transport,
+        )
+        demo_registry = PR()
+        demo_registry.register(kilo_adapter)
+        gateway = AIGateway(
+            provider=None,
+            org_ai_resolver=DemoOrgAiResolver(),
+            quota=InMemoryQuota(),
+            provider_registry=demo_registry,
+        )
+    else:
+        from core.org_ai.crypto import CredentialCrypto
+        crypto = CredentialCrypto.from_env()
+        gateway = AIGateway(
+            provider=None,
+            org_ai_resolver=OrgAiResolver(
+                store=OrgAiStore(manager),
+                crypto=crypto,
+            ),
+            quota=InMemoryQuota(),
+            provider_registry=registry,
+        )
     result = await run_report_analysis_via_gateway(
         package=package, gateway=gateway,
         actor_id=tenant.user.id, org_ai_db=tenant.db,
@@ -3217,31 +3280,35 @@ async def _ai_investigation_summary(
         await db.commit()
         await db.refresh(report)
 
+    report_view = to_report_view(result)
+
     return {
+        "provider": result.receipt.usage.provider_id or "kilo",
+        "model": result.model_id,
+        "model_label": result.model_id,
+        "operation": "investigation_summary",
         "report_id": str(report.id),
         "investigation_id": str(report.investigation_id),
         "title": report.title,
         "status": report.status,
         "version": report.version,
-        "model_id": report.model_id,
-        "generated_at": report.generated_at.isoformat() if report.generated_at else None,
+        "ai_generated": result.ai_generated,
+        "authoritative": result.authoritative,
+        "advisory_only": True,
+        "in_scope": result.validation.valid,
+        "summary": report_view.get("executive_summary", ""),
+        "claims": [],
+        "unsupported_claims": result.validation.unsupported_references,
+        "inferences": [],
+        "contradictions": [],
+        "missing_information": report_view.get("evidence_limitations", []),
+        "limitations": report_view.get("evidence_limitations", []),
+        "next_steps": report_view.get("recommended_actions", []),
+        "unsupported_references": result.validation.unsupported_references,
+        "assessment_policy_context": {},
+        "evidence_context": report_view.get("evidence_context", {}),
+        "conversation_id": None,
         "narrative": report.narrative,
-        "validation": {
-            "valid": result.validation.valid,
-            "fabricated_references": result.validation.fabricated_references,
-            "unsupported_references": result.validation.unsupported_references,
-            "forbidden_claims": result.validation.forbidden_claims,
-            "injection_violations": result.validation.injection_violations,
-            "citation_completeness_ok": result.validation.citation_completeness_ok,
-            "uncertainty_handling_ok": result.validation.uncertainty_handling_ok,
-        },
-        "metrics": {
-            "raw_provider_calls": result.metrics.raw_provider_calls,
-            "raw_failure_count": result.metrics.raw_failure_count,
-            "surviving_unsupported_references": result.metrics.surviving_unsupported_references,
-            "surviving_forbidden_claims": result.metrics.surviving_forbidden_claims,
-        },
-        "view": to_report_view(result),
     }
 
 
@@ -3425,16 +3492,45 @@ async def _get_or_create_conversation(
     conversation_id: str | None = None,
     title: str | None = None,
 ) -> Any:
-    """Get an existing conversation or create a new one."""
+    """Get an existing conversation or create a new one.
+
+    The persistence store returns dict DTOs; convert them to the immutable
+    ``Conversation`` object ``run_conversation_turn`` expects.
+    """
+    def _to_conversation(data: dict[str, Any], actor: uuid.UUID) -> Any:
+        turns = tuple(
+            ConversationTurn(
+                turn_id=str(t.get("turn_id", "")),
+                role=t.get("role", "assistant"),
+                text=str(t.get("text", "")),
+                timestamp=str(t.get("timestamp") or t.get("created_at") or ""),
+                evidence_ids=tuple(str(e) for e in (t.get("evidence_ids") or [])),
+                validated=bool(t.get("validated", True)),
+                citations=tuple(str(c) for c in (t.get("citations") or [])),
+            )
+            for t in (data.get("turns") or [])
+        )
+        return Conversation(
+            conversation_id=str(data["conversation_id"]),
+            investigation_id=str(data["investigation_id"]),
+            tenant_id=str(data.get("organization_id") or data.get("tenant_id") or ""),
+            actor_id=str(actor),
+            created_at=str(data.get("created_at") or ""),
+            updated_at=str(data.get("updated_at") or data.get("created_at") or ""),
+            version=int(data.get("version", 1)),
+            turns=turns,
+        )
+
     if conversation_id:
         existing = await conversation_store.get_conversation(
             org_id, actor_id, UUID(conversation_id)
         )
         if existing:
-            return existing
-    return await conversation_store.create_conversation(
+            return _to_conversation(existing, actor_id)
+    created = await conversation_store.create_conversation(
         org_id, actor_id, investigation_id, title or f"Investigation {str(investigation_id)[:8]}"
     )
+    return _to_conversation(created, actor_id)
 
 
 @app.post("/api/ai/chat")
@@ -3484,6 +3580,8 @@ async def ai_chat(
         conversation_id=conversation_id,
         question=question,
     )
+    # Conversation turn logic refers to this request as `req`.
+    req = ai_req
     context = await _die13_context(req=ai_req, request=request, tenant=tenant)
 
     # Extract evidence items from authorized context sections.
@@ -3519,7 +3617,13 @@ async def ai_chat(
         untrusted_content=untrusted,
     )
 
-    await ledger.admit()
+    try:
+        await ledger.admit()
+    except QuotaExceeded as exc:
+        raise HTTPException(
+            status_code=429,
+            detail=f"AI quota exceeded: {exc}",
+        ) from exc
     manager = getattr(request.app.state, "db", None)
     if manager is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
@@ -3529,31 +3633,67 @@ async def ai_chat(
     # _ai_investigation_summary). The registry selects Kilo/Gemini adapters
     # based on org AI config; ControlledProvider is the fallback for
     # engineering acceptance and deterministic test transport.
-    from core.providers.adapter import ProviderSelection
     from core.providers.registry import ProviderRegistry
-    from core.providers.config import provider_config_from_env
-    from core.providers.security import validate_provider_endpoint
 
     registry = ProviderRegistry()
 
-    from core.org_ai.crypto import CredentialCrypto
-    crypto = CredentialCrypto.from_env()
-    
-    # Support controlled mode for deterministic test transport.
-    # When mode=controlled query parameter is present, use ControlledProvider
-    # (explicit test configuration). Otherwise use the organization's
-    # authorized provider through the registry.
-    controlled_mode = body.get("mode", "") == "controlled"
-    if controlled_mode:
+    # PEEP-05-DEMO: Demo mode uses Kilo's free model with anonymous access.
+    # Only applies to explicitly designated demo organizations. Non-demo
+    # organizations use their own configured provider through the registry.
+    demo_mode = (
+        is_demo_mode_enabled()
+        and is_demo_organization(tenant.organization.id)
+    )
+
+    if demo_mode:
+        # Wire a real anonymous HTTP transport to the Kilo adapter so demo
+        # organizations can reach Kilo's free tier without API keys.
+        from core.providers.kilo_adapter import KiloProviderAdapter
+        import httpx
+        from core.providers.registry import ProviderRegistry as PR
+
+        async def _kilo_transport(method, url, *, headers=None, json_body=None, timeout_seconds=30.0):
+            import sys
+            import httpx
+            import asyncio
+            # Kilo's free tier with reasoning models can be slow; use a longer
+            # transport timeout than the gateway's attempt ceiling.
+            transport_timeout = 120.0
+            last_error = None
+            for attempt in range(3):
+                try:
+                    async with httpx.AsyncClient(timeout=transport_timeout) as client:
+                        resp = await client.request(
+                            method=method, url=url,
+                            headers=headers or {},
+                            json=json_body,
+                        )
+                        return resp.status_code, dict(resp.headers), resp.text
+                except httpx.HTTPStatusError as e:
+                    return e.response.status_code, dict(e.response.headers), e.response.text
+                except Exception as e:
+                    last_error = e
+                    if attempt < 2:
+                        await asyncio.sleep(1)
+                    else:
+                        raise
+            raise last_error
+
+        kilo_adapter = KiloProviderAdapter(
+            model_id=PROTEUS_AI_DEMO_MODEL,
+            transport=_kilo_transport,
+        )
+        demo_registry = PR()
+        demo_registry.register(kilo_adapter)
         gateway = AIGateway(
-            provider=ControlledProvider(_investigation_summary_fixture_reply(package)),
-            org_ai_resolver=OrgAiResolver(
-                store=OrgAiStore(manager),
-                crypto=crypto,
-            ),
+            provider=None,
+            org_ai_resolver=DemoOrgAiResolver(),
             quota=InMemoryQuota(),
+            provider_registry=demo_registry,
         )
     else:
+        from core.org_ai.crypto import CredentialCrypto
+        crypto = CredentialCrypto.from_env()
         gateway = AIGateway(
             provider=None,
             org_ai_resolver=OrgAiResolver(
@@ -3575,31 +3715,40 @@ async def ai_chat(
             conversation_store,
             tenant.organization.id,
             tenant.user.id,
-            ai_req.investigation_id,
-            conversation_id,
-            f"Investigation {str(investigation_id)[:8]}",
+            req.investigation_id,
+            req.conversation_id,
+            f"Investigation {str(req.investigation_id)[:8]}",
         )
     except (ValueError, AttributeError, TypeError) as exc:
         raise HTTPException(
-            status_code=422, detail=f"Invalid conversation or investigation id: {exc}"
+            status_code=422,
+            detail=f"Invalid conversation or investigation id: {exc}"
         ) from None
 
+    # Call the conversation turn through the gateway.
+    result = await run_conversation_turn(
+        conversation=conv,
+        question=req.question,
+        context=conversation_context,
+        gateway=gateway,
+        actor_id=tenant.user.id,
+        org_ai_db=tenant.db,
+    )
+
+    # Account for the live inference attempt (matches _ai_investigation_summary).
     try:
-        result = await run_conversation_turn(
-            conversation=conv,
-            question=question,
-            context=conversation_context,
-            gateway=gateway,
-            actor_id=tenant.user.id,
-            org_ai_db=tenant.db,
+        attempt = await ledger.start_attempt(
+            result.result.usage.provider_id or "kilo",
+            result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
         )
-    except GatewayDeniedError as exc:
-        raise HTTPException(
-            status_code=403,
-            detail=str(exc) or "AI investigation is not authorized for this organization",
-        ) from None
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        attempt.status = "succeeded"
+        attempt.completed_at = datetime.now(timezone.utc)
+        await ledger.finalize(succeeded=True)
+    except Exception:  # noqa: BLE001 - accounting must not block a delivered result
+        try:
+            await ledger.finalize(succeeded=False, failure_category="persistence_error")
+        except Exception:  # noqa: BLE001
+            pass
 
     # Persist both turns (user question + assistant answer).
     await conversation_store.add_turn(
@@ -3607,7 +3756,7 @@ async def ai_chat(
         actor=tenant.user.id,
         conversation_id=result.conversation.conversation_id,
         role="user",
-        text=question,
+        text=req.question,
     )
     await conversation_store.add_turn(
         org=tenant.organization.id,
@@ -3627,22 +3776,30 @@ async def ai_chat(
     ]
 
     return {
-        "provider": result.result.usage.provider_id or "controlled-provider",
-        "model": result.result.usage.model_id or "controlled-provider",
-        "model_label": "Controlled Provider",
+        "provider": result.result.usage.provider_id or "kilo",
+        "model": result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
+        "model_label": result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
         "operation": "investigation_summary",
         "ai_generated": True,
         "authoritative": False,
         "advisory_only": True,
         "in_scope": result.validation.valid,
         "summary": result.turn.text,
-        "key_risk_drivers": [],
+        "claims": [],
+        "unsupported_claims": [],
+        "inferences": [],
+        "contradictions": [],
+        "missing_information": [],
+        "limitations": [],
+        "next_steps": [],
+        "unsupported_references": [],
+        "assessment_policy_context": {},
         "evidence_context": {
             "snapshot_id": package.snapshot_id,
             "generated_at": result.conversation.updated_at,
             "fresh": result.validation.valid,
         },
-        "citations": citations,
+        "conversation_id": result.conversation.conversation_id,
         "turn": {
             "turn_id": result.turn.turn_id,
             "role": "assistant",
@@ -3652,10 +3809,7 @@ async def ai_chat(
             "validated": result.turn.validated,
             "citations": citations,
         },
-        "conversation_id": result.conversation.conversation_id,
-        "turn_count": result.conversation.version,
     }
-
 
 @app.get("/api/organizations/{organization_id}/ai/conversations")
 async def list_conversations(

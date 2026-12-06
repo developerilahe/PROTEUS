@@ -93,12 +93,14 @@ class UsageLedger:
         self, manager: DatabaseManager, organization_id: uuid.UUID,
         user_id: uuid.UUID, operation: str, *,
         idempotency_key_hash: str | None = None,
+        demo_mode: bool = False,
     ) -> None:
         self.manager = manager
         self.organization_id = organization_id
         self.user_id = user_id
         self.operation = operation
         self.idempotency_key_hash = idempotency_key_hash
+        self.demo_mode = demo_mode
         self.event_id = uuid.uuid4()
         self.request_id = uuid.uuid4()
         self.attempts: list[Attempt] = []
@@ -115,6 +117,32 @@ class UsageLedger:
             await db.commit()
 
     async def admit(self) -> None:
+        # Demo mode bypasses quota checks for anonymous Kilo access
+        if self.demo_mode:
+            async with self.transaction(admission=True) as db:
+                if self.idempotency_key_hash:
+                    reserved = (await db.execute(text("""
+                        SELECT reserved, outcome, previous_request_id
+                        FROM public.reserve_ai_idempotency_key(:o, :u, :h, :r, CAST(:ttl AS interval))
+                    """), {
+                        "o": self.organization_id, "u": self.user_id,
+                        "h": self.idempotency_key_hash, "r": self.request_id, "ttl": _idempotency_ttl(),
+                    })).mappings().one()
+                    if not reserved["reserved"]:
+                        raise IdempotencyConflict(str(reserved["outcome"]))
+                db.add(AiUsageEvent(
+                    id=self.event_id, request_id=self.request_id,
+                    organization_id=self.organization_id, user_id=self.user_id,
+                    operation=self.operation, started_at=func.clock_timestamp(),
+                    outcome="pending", provider_outcome="not_called", accounting_state="admitted",
+                    # Mark the reservation so start_attempt() can record provider
+                    # attempts for the live-inference ledger even though demo
+                    # mode bypasses quota counter reservation.
+                    quota_reserved_at=func.clock_timestamp(),
+                ))
+                await db.flush()
+            return
+
         settings = QuotaSettings.from_env()
         ttl = _idempotency_ttl() if self.idempotency_key_hash else None
         for retry in range(3):

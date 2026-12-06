@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,70 @@ ORG_AI_APPROVED_MODELS: frozenset[str] = frozenset({
     "nvidia/nemotron-3.5-super-vl:free",
 })
 ORG_AI_MODES: frozenset[str] = frozenset({"DISABLED", "MANAGED", "BYOK"})
+
+
+# PEEP-05-DEMO: Demo mode configuration for capstone demonstration.
+# Demo mode uses Kilo's free model with anonymous access - no API key required.
+# Disabled by default. Only applies to explicitly designated demo organizations.
+PROTEUS_AI_DEMO_MODE = os.environ.get("PROTEUS_AI_DEMO_MODE", "").lower() == "true"
+PROTEUS_AI_DEMO_PROVIDER = os.environ.get("PROTEUS_AI_DEMO_PROVIDER", "kilo")
+PROTEUS_AI_DEMO_MODEL = os.environ.get("PROTEUS_AI_DEMO_MODEL", "nvidia/nemotron-3.5-super-vl:free")
+PROTEUS_AI_DEMO_ANONYMOUS = os.environ.get("PROTEUS_AI_DEMO_ANONYMOUS", "").lower() == "true"
+PROTEUS_AI_DEMO_ORGANIZATIONS: frozenset[str] = frozenset(
+    s.strip() for s in os.environ.get("PROTEUS_AI_DEMO_ORGANIZATIONS", "").split(",")
+    if s.strip()
+)
+
+
+def is_demo_mode_enabled() -> bool:
+    """Return True if demo mode is explicitly enabled via environment."""
+    return PROTEUS_AI_DEMO_MODE
+
+
+def is_demo_organization(org_id: object) -> bool:
+    """Return True if the organization is explicitly designated as a demo organization."""
+    if org_id is None:
+        return False
+    return str(org_id) in PROTEUS_AI_DEMO_ORGANIZATIONS
+
+
+class DemoOrgAiResolver:
+    """Resolve Kilo anonymous access for designated demo organizations.
+
+    Demo mode bypasses the organization's stored BYOK credentials and uses
+    Kilo's free tier anonymously (credential=None). The organization's own
+    provider settings and credentials remain unchanged in the database.
+    """
+
+    def __init__(
+        self,
+        provider_id: str = PROTEUS_AI_DEMO_PROVIDER,
+        model_id: str = PROTEUS_AI_DEMO_MODEL,
+    ) -> None:
+        self.provider_id = provider_id
+        self.model_id = model_id
+
+    async def resolve(
+        self,
+        org_id: object,
+        *,
+        db: Any,
+        actor_id: object,
+    ) -> "ResolvedAi":
+        from core.org_ai.config import OrgAiDenied, OrgAiMode
+        from core.org_ai.resolver import ResolvedAi
+
+        if not is_demo_organization(org_id):
+            raise OrgAiDenied("not_a_demo_organization")
+        return ResolvedAi(
+            mode=OrgAiMode.BYOK.value,
+            provider_id=self.provider_id,
+            model_id=self.model_id,
+            config_version=1,
+            credential_ref=None,
+            funding="free_tier",
+            credential=None,  # Anonymous access - no API key required
+        )
 
 
 def is_supported_provider(provider_id: object) -> bool:

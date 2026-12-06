@@ -1,0 +1,63 @@
+{
+  "run_id": "PEEP-05-DEMO",
+  "generated_at": "2026-12-06T14:33:00Z",
+  "purpose": "Live-inference attempt ledger for the three PROTEUS AI capabilities using Kilo's free anonymous model",
+  "budget": {
+    "authorized_live_inference_attempts": 12,
+    "scope": "PEEP-05-DEMO demonstration and verification only",
+    "note": "Budget is a documentation control; quota enforcement is not bypassed for non-demo organizations."
+  },
+  "environment": {
+    "backend": "http://127.0.0.1:8000 (uvicorn, FastAPI)",
+    "frontend": "http://127.0.0.1:3000 (Vite dev server, API proxy to local backend)",
+    "database": "disposable PostgreSQL 16, 127.0.0.1:55440 (docker container peep05a-test-db)",
+    "demo_mode_env": {
+      "PROTEUS_AI_DEMO_MODE": "true",
+      "PROTEUS_AI_DEMO_PROVIDER": "kilo",
+      "PROTEUS_AI_DEMO_MODEL": "nvidia/nemotron-3.5-super-vl:free",
+      "PROTEUS_AI_DEMO_ANONYMOUS": "true",
+      "PROTEUS_AI_GATEWAY_ATTEMPT_TIMEOUT_SECONDS": "120"
+    },
+    "designated_demo_organizations": [
+      "68dcf001-a269-466c-b2c3-94fd25faab36",
+      "4948b1fe-b7d2-42d9-ac87-5890242c01e3"
+    ]
+  },
+  "capabilities_verified": [
+    {
+      "name": "AI investigation analysis",
+      "endpoint": "POST /api/ai/operations",
+      "operation": "investigation_summary",
+      "result": "HTTP 200, live Kilo-generated executive summary, provider=kilo, model=nvidia/nemotron-3.5-super-vl:free"
+    },
+    {
+      "name": "AI reporting",
+      "endpoint": "POST /api/ai/report-summary",
+      "result": "HTTP 200, AiReport persisted; executive and detailed PDFs exported via GET /api/reports/{id}/pdf?mode=..."
+    },
+    {
+      "name": "AI investigation assistant",
+      "endpoint": "POST /api/ai/chat",
+      "result": "HTTP 200, multi-turn conversation persisted, validated answer with evidence citations"
+    }
+  ],
+  "ledger_state": {
+    "usage_events_total_demo_orgs": 73,
+    "provider_attempts_recorded_after_fix": 6,
+    "provider_attempt_status": "succeeded (6 of 6)",
+    "note": "Before the demo-ledger fix, admit() in demo mode did not set quota_reserved_at, so start_attempt() rejected attempt recording. The fix sets quota_reserved_at in demo mode; subsequent attempts are recorded. Earlier development calls are reflected only as usage events."
+  },
+  "evidence_artifacts": [
+    "docs/peep/artifacts/peep05_demo_scan_page.png",
+    "docs/peep/artifacts/peep05_demo_ai_available.png",
+    "docs/peep/artifacts/peep05_demo_chat_response.png",
+    "docs/peep/artifacts/peep05_demo_multiturn.png",
+    "docs/peep/artifacts/peep05_demo_executive.pdf",
+    "docs/peep/artifacts/peep05_demo_detailed.pdf"
+  ],
+  "integrity": {
+    "anonymous_access": "no API key supplied for demo organizations; Kilo free tier reached via anonymous transport",
+    "non_demo_path_preserved": "provider adapters, BYOK keyring, org settings and quota enforcement unchanged for non-demo organizations",
+    "no_paid_usage": true
+  }
+}
