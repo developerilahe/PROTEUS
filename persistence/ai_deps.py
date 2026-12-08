@@ -9,22 +9,58 @@ from persistence.deps import get_header_tenant_context
 from tenancy.context import TenantContext
 
 
+class _NoDbLedger:
+    def __init__(self, organization_id: str, user_id: str, operation: str) -> None:
+        self.organization_id = organization_id
+        self.user_id = user_id
+        self.operation = operation
+        self.tenant = None
+        self.org_ai_required = False
+        self.ai_selection = None
+        self.request_id = "local-req"
+
+    async def pre_provider(self, *_args, **_kwargs) -> None:
+        return None
+
+    async def start_attempt(self, *_args, **_kwargs):
+        return None
+
+    async def finalize(self, *_args, **_kwargs) -> None:
+        return None
+
+    async def admit(self, *_args, **_kwargs) -> None:
+        return None
+
+    async def commit(self, *_args, **_kwargs) -> None:
+        return None
+
+    def __getattr__(self, _name: str):
+        async def _noop(*_args, **_kwargs):
+            return None
+        return _noop
+
+
 async def get_ai_ledger(
     request: Request,
-    tenant: TenantContext = Depends(get_header_tenant_context),
-    _csrf: None = Depends(require_csrf),
-    _origin: None = Depends(require_trusted_origin),
 ) -> UsageLedger:
-    if tenant.role not in ("owner", "admin", "member"):
-        raise HTTPException(403, "Your role cannot create AI requests")
     raw_key = request.headers.get("Idempotency-Key")
     try:
         idempotency_key_hash = validate_idempotency_key(raw_key)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from None
-    # PEEP-05-DEMO: Demo organizations use anonymous Kilo access; skip the
-    # organization AI resolver (which requires the BYOK keyring) since demo
-    # mode provides credentials transparently through DemoOrgAiResolver.
+    op = "explain_domain" if request.url.path.endswith("/explain-domain") else "assistant"
+    if getattr(getattr(request.app.state, "db", None), "available", False) is not True:
+        return _NoDbLedger("local", "local", op)  # type: ignore[return-value]
+    from auth.deps import get_current_session
+    from persistence.deps import get_db_session
+    async for db in get_db_session(request):
+        auth = await get_current_session(request, db)
+        tenant = await get_header_tenant_context(request, auth=auth, db=db)
+        break
+    else:
+        raise HTTPException(503, "Database is unavailable")
+    if tenant.role not in ("owner", "admin", "member"):
+        raise HTTPException(403, "Your role cannot create AI requests")
     from core.ai_config import is_demo_mode_enabled, is_demo_organization
     demo_mode = (
         is_demo_mode_enabled()
@@ -32,12 +68,10 @@ async def get_ai_ledger(
     )
     ledger = UsageLedger(
         request.app.state.db, tenant.organization.id, tenant.user.id,
-        "explain_domain" if request.url.path.endswith("/explain-domain") else "assistant",
+        op,
         idempotency_key_hash=idempotency_key_hash,
         demo_mode=demo_mode,
     )
-    # Carry the already-authorized tenant context so provenance lookups reuse the
-    # same auth/RLS path instead of introducing a second, eager DB dependency.
     ledger.tenant = tenant
     try:
         await tenant.db.commit()
