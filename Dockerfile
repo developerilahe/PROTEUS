@@ -4,8 +4,8 @@ FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    PROTEUS_WEB_CONCURRENCY=1
+    PROTEUS_WEB_CONCURRENCY=1 \
+    PROTEUS_DISABLE_BROWSER_SANDBOX=true
 
 WORKDIR /app
 
@@ -18,13 +18,12 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY deploy/requirements.txt /app/deploy/requirements.txt
-RUN python -m pip install --no-cache-dir -r /app/deploy/requirements.txt \
-    && python -m playwright install chromium
+RUN python -m pip install --no-cache-dir -r /app/deploy/requirements.txt
 
 COPY . /app
 
 RUN useradd --create-home --uid 10001 proteus \
-    && chown -R proteus:proteus /app /ms-playwright
+    && chown -R proteus:proteus /app
 
 USER proteus
 EXPOSE 8000
