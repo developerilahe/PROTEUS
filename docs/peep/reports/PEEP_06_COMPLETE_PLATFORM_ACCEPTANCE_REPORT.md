@@ -2,7 +2,7 @@
 
 **Validated baseline:** `7489c54bb8e71f1507ee7edb398445c09438420d`  
 **Documentation follow-up:** `49b09326`  
-**PEEP-06 code SHA and CI:** recorded in the documentation follow-up after the CI run on the final code SHA.  
+**PEEP-06 code SHA:** `92d28dec07744305d74b1d511fd46239da304ddf` — Backend, Frontend and Evaluation CI **PASS**. A documentation-only follow-up records this text; the validated code SHA is unchanged.  
 **Runtime:** disposable PostgreSQL 16, restricted roles, current migration head, real FastAPI, real Vite/React, headless Chromium. Controlled provider fixture; **zero live inference requests**.
 
 ## 1. Overall decisions
@@ -118,7 +118,7 @@ See [peep06_provider_status.json](../manifests/peep06_provider_status.json).
 | Frontend lint/typecheck | PASS |
 | Frontend production build | PASS (chunk-size warning only) |
 | Browser E2E | DIE-13 26/26 applicable; DIE-14 20/20 applicable; DIE-08 PASS |
-| Hosted CI | Recorded after the final code SHA run |
+| Hosted CI | **PASS on `92d28dec07744305d74b1d511fd46239da304ddf`** — Backend, Frontend, Evaluation |
 
 The 2 frontend skips are the live dev-proxy tests, skipped because Vite/FastAPI were not running in that invocation; they are environmental, not presentation-critical. The 21 backend skips break down as: 5 absent optional ML dependencies, 2 absent approved benchmark snapshots, 1 opt-in 1M streaming test, 9 DIE-07C tests pinned to historical revision `0012` (current provider-accounting tests at head `0023` pass), 2 live DNS/enrichment opt-ins, 1 absent pinned PEEP-04 model bundle, and 1 Playwright/Vite PDF test not enabled. None covers a presentation-critical workflow; the browser PDF path is covered by DIE-13. No previously passing assertion was removed or weakened.
 
@@ -142,4 +142,12 @@ Primary synthetic brand-impersonation rehearsal, benign contrast, offline saved-
 
 ## 12. Final commit and hosted CI
 
-The final code SHA, exact workflow run IDs and conclusions are recorded in the documentation follow-up after CI completes. The validated code commit is the one containing the frontend report control and the PEEP-06 test changes; the follow-up is documentation-only.
+**Code SHA:** `92d28dec07744305d74b1d511fd46239da304ddf` (pushed to `main`).
+
+| Workflow | Result | Run |
+|---|---|---|
+| Backend CI | **success** | 48031192186 |
+| Frontend CI | **success** | 48031192423 |
+| Evaluation CI (DIE-02 offline) | **success** | 48031192201 |
+
+All three workflows were queried by `head_sha=92d28dec07744305d74b1d511fd46239da304ddf` and completed successfully. This is the exact validated code SHA; the subsequent commit is documentation-only and does not alter application or test code.
