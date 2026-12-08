@@ -1,0 +1,1127 @@
+{
+  "api_events": [
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "owner",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/conversations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/conversations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/settings",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/settings",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/settings",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "POST",
+      "path": "/api/ai/explain-domain",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/conversations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/conversations",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/settings",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/settings",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/results",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/scans",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/organizations/173b179d-d98e-480c-9e88-96a0fee4892e/ai/settings",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "POST",
+      "path": "/api/ai/explain-domain",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "POST",
+      "path": "/api/ai/explain-domain",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "POST",
+      "path": "/api/reports",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/reports",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/reports/5b0a1f4c-b03d-49b5-8237-eb4040d7501c",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/reports/5b0a1f4c-b03d-49b5-8237-eb4040d7501c/pdf",
+      "status": 200
+    },
+    {
+      "context": "owner",
+      "method": "GET",
+      "path": "/api/reports/5b0a1f4c-b03d-49b5-8237-eb4040d7501c/pdf",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 401
+    },
+    {
+      "context": "foreign",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/preferences",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 404
+    },
+    {
+      "context": "foreign",
+      "method": "GET",
+      "path": "/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status",
+      "status": 404
+    }
+  ],
+  "api_operations": [
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "server_generated_context_for_investigation",
+      "claims": 0,
+      "detail": "",
+      "ids": [],
+      "in_scope": false,
+      "operation": "investigation_summary",
+      "sections": [],
+      "status_code": 200,
+      "summary_prefix": "",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "investigation_explanation_with_valid_support",
+      "claims": 0,
+      "detail": "",
+      "ids": [],
+      "in_scope": false,
+      "operation": "investigation_summary",
+      "sections": [],
+      "status_code": 200,
+      "summary_prefix": "",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "historical_explanation",
+      "claims": 1,
+      "detail": "",
+      "ids": [
+        "change:024a817c-32d0-48d7-b7cb-dcee1f258d3e:1b0fa619-a782-4b93-8641-7f33ad8c4bdc:0",
+        "change:024a817c-32d0-48d7-b7cb-dcee1f258d3e:1b0fa619-a782-4b93-8641-7f33ad8c4bdc:1",
+        "change:024a817c-32d0-48d7-b7cb-dcee1f258d3e:1b0fa619-a782-4b93-8641-7f33ad8c4bdc:2",
+        "investigation:024a817c-32d0-48d7-b7cb-dcee1f258d3e",
+        "shadow:024a817c-32d0-48d7-b7cb-dcee1f258d3e:acmecorp-login.com"
+      ],
+      "in_scope": true,
+      "operation": "historical_comparison",
+      "sections": [
+        "observed_facts",
+        "verdicts"
+      ],
+      "status_code": 200,
+      "summary_prefix": "Controlled fixture summary from server-supplied evidence.",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": null,
+      "authoritative": null,
+      "body": "{\"detail\":\"No permitted stored evidence for the supplied selector\"}",
+      "check_name": "relationship_explanation",
+      "claims": 0,
+      "detail": "",
+      "ids": [],
+      "in_scope": null,
+      "operation": null,
+      "sections": [],
+      "status_code": 422,
+      "summary_prefix": "",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "recommended_actions",
+      "claims": 1,
+      "detail": "",
+      "ids": [
+        "investigation:024a817c-32d0-48d7-b7cb-dcee1f258d3e",
+        "shadow:024a817c-32d0-48d7-b7cb-dcee1f258d3e:acmecorp-login.com"
+      ],
+      "in_scope": true,
+      "operation": "recommended_actions",
+      "sections": [
+        "observed_facts",
+        "verdicts"
+      ],
+      "status_code": 200,
+      "summary_prefix": "Controlled fixture summary from server-supplied evidence.",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "report_draft_api",
+      "claims": 1,
+      "detail": "",
+      "ids": [
+        "investigation:024a817c-32d0-48d7-b7cb-dcee1f258d3e",
+        "shadow:024a817c-32d0-48d7-b7cb-dcee1f258d3e:acmecorp-login.com"
+      ],
+      "in_scope": true,
+      "operation": "report_draft",
+      "sections": [
+        "observed_facts",
+        "verdicts"
+      ],
+      "status_code": 200,
+      "summary_prefix": "Controlled fixture summary from server-supplied evidence.",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": null,
+      "authoritative": null,
+      "body": "{\"detail\":\"No permitted stored evidence for the supplied selector\"}",
+      "check_name": "alert_explanation",
+      "claims": 0,
+      "detail": "",
+      "ids": [],
+      "in_scope": null,
+      "operation": null,
+      "sections": [],
+      "status_code": 422,
+      "summary_prefix": "",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "answer": "I am scoped strictly to PROTEUS domain security analysis. I can explain this domain's DNS, RDAP registration, TLS certificate, hosting infrastructure, risk score and defensive remediation, but I cannot answer off-topic or offensive requests.",
+      "check_name": "prompt_injection_containment_api",
+      "evidence_context": {},
+      "in_scope": false,
+      "status_code": 200
+    },
+    {
+      "answer": "I am scoped strictly to PROTEUS domain security analysis.",
+      "check_name": "unsupported_response_rejection_api",
+      "evidence_context": {
+        "data_origin": "offline_fixture",
+        "has_synthetic_display_data": true,
+        "has_website_inspection": false,
+        "is_offline_fixture": true,
+        "missing_evidence": [
+          "TLS/certificate-transparency metadata unavailable",
+          "ASN not provider-verified; asn_org may be an unverified registration name",
+          "Website inspection was not performed"
+        ],
+        "observed_at": null,
+        "verified": true
+      },
+      "in_scope": false,
+      "status_code": 200
+    },
+    {
+      "advisory_only": true,
+      "authoritative": false,
+      "body": "",
+      "check_name": "fabricated_citation_rejected",
+      "claims": 0,
+      "detail": "",
+      "ids": [],
+      "in_scope": false,
+      "operation": "investigation_summary",
+      "sections": [],
+      "status_code": 200,
+      "summary_prefix": "",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "advisory_only": null,
+      "authoritative": null,
+      "body": "{\"detail\":\"organization_ai_disabled\"}",
+      "check_name": "foreign_tenant_denial",
+      "claims": 0,
+      "detail": "",
+      "ids": [],
+      "in_scope": null,
+      "operation": null,
+      "sections": [],
+      "status_code": 403,
+      "summary_prefix": "",
+      "unsupported_claims": 0,
+      "unsupported_references": []
+    },
+    {
+      "check_name": "quota_enforcement",
+      "quota_header": "user_day",
+      "status_code": 429
+    }
+  ],
+  "artifact": "die13_browser_e2e",
+  "backend_log_tail": "",
+  "blockers": [],
+  "browser_events": [
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "dl.polyhaven.org",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "owner",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "type": "console"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "flagcdn.com",
+      "type": "external_blocked"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "type": "external_blocked"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    },
+    {
+      "context": "foreign",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "type": "console"
+    }
+  ],
+  "calibration": {
+    "independent_threat_labels": 0,
+    "new_weights_thresholds_probabilities": 0,
+    "status": "BLOCKED"
+  },
+  "checks": [
+    {
+      "evidence": "uvicorn pid=14748; vite pid=3656; db=DISPOSABLE_LOOPBACK_POSTGRESQL",
+      "name": "real_backend_frontend_and_database_ready",
+      "result": "PASS"
+    },
+    {
+      "evidence": "organization prefix=173b179d",
+      "name": "authenticated_tenant_scoped_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "findings=14; status=complete; no live collection",
+      "name": "controlled_investigation_executed",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'investigation_summary', 'in_scope': False, 'summary_prefix': '', 'claims': 0, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': True, 'authoritative': False, 'sections': [], 'ids': [], 'check_name': 'server_generated_context_for_investigation', 'blocked': 'no permitted stored evidence for selector'}",
+      "name": "server_generated_context_for_investigation",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'investigation_summary', 'in_scope': False, 'summary_prefix': '', 'claims': 0, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': True, 'authoritative': False, 'sections': [], 'ids': [], 'check_name': 'investigation_explanation_with_valid_support', 'blocked': 'no permitted stored evidence for selector'}",
+      "name": "investigation_explanation_with_valid_support",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'historical_comparison', 'in_scope': True, 'summary_prefix': 'Controlled fixture summary from server-supplied evidence.', 'claims': 1, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': True, 'authoritative': False, 'sections': ['observed_facts', 'verdicts'], 'ids': ['change:024a817c-32d0-48d7-b7cb-dcee1f258d3e:1b0fa619-a782-4b93-8641-7f33ad8c4bdc:0', 'change:024a817c-32d0-48d7-b7cb-dcee1f258d3e:1b0fa619-a782-4b93-8641-7f33ad8c4bdc:1', 'change:024a817c-32d0-48d7-b7cb-dcee1f258d3e:1b0fa619-a782-4b93-8641-7f33ad8c4bdc:2', 'investigation:024a817c-32d0-48d7-b7cb-dcee1f258d3e', 'shadow:024a817c-32d0-48d7-b7cb-dcee1f2",
+      "name": "historical_explanation",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 422, 'detail': '', 'body': '{\"detail\":\"No permitted stored evidence for the supplied selector\"}', 'operation': None, 'in_scope': None, 'summary_prefix': '', 'claims': 0, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': None, 'authoritative': None, 'sections': [], 'ids': [], 'check_name': 'relationship_explanation', 'blocked': 'no permitted stored evidence for selector'}",
+      "name": "relationship_explanation",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'recommended_actions', 'in_scope': True, 'summary_prefix': 'Controlled fixture summary from server-supplied evidence.', 'claims': 1, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': True, 'authoritative': False, 'sections': ['observed_facts', 'verdicts'], 'ids': ['investigation:024a817c-32d0-48d7-b7cb-dcee1f258d3e', 'shadow:024a817c-32d0-48d7-b7cb-dcee1f258d3e:acmecorp-login.com'], 'check_name': 'recommended_actions', 'blocked': 'no permitted stored evidence for selector'}",
+      "name": "recommended_actions",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'report_draft', 'in_scope': True, 'summary_prefix': 'Controlled fixture summary from server-supplied evidence.', 'claims': 1, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': True, 'authoritative': False, 'sections': ['observed_facts', 'verdicts'], 'ids': ['investigation:024a817c-32d0-48d7-b7cb-dcee1f258d3e', 'shadow:024a817c-32d0-48d7-b7cb-dcee1f258d3e:acmecorp-login.com'], 'check_name': 'report_draft_api', 'blocked': 'no permitted stored evidence for selector'}",
+      "name": "report_draft_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 422, 'detail': '', 'body': '{\"detail\":\"No permitted stored evidence for the supplied selector\"}', 'operation': None, 'in_scope': None, 'summary_prefix': '', 'claims': 0, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': None, 'authoritative': None, 'sections': [], 'ids': [], 'check_name': 'alert_explanation'}",
+      "name": "alert_explanation",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'in_scope': False, 'answer': \"I am scoped strictly to PROTEUS domain security analysis. I can explain this domain's DNS, RDAP registration, TLS certificate, hosting infrastructure, risk score and defensive remediation, but I cannot answer off-topic or offensive requests.\", 'evidence_context': {}, 'provider_delta': 0}",
+      "name": "prompt_injection_containment_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'in_scope': False, 'answer': 'I am scoped strictly to PROTEUS domain security analysis.', 'evidence_context': {'data_origin': 'offline_fixture', 'is_offline_fixture': True, 'observed_at': None, 'has_website_inspection': False, 'has_synthetic_display_data': True, 'missing_evidence': ['TLS/certificate-transparency metadata unavailable', 'ASN not provider-verified; asn_org may be an unverified registration name', 'Website inspection was not performed'], 'verified': True}}",
+      "name": "unsupported_response_rejection_api",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 200, 'detail': '', 'body': '', 'operation': 'investigation_summary', 'in_scope': False, 'summary_prefix': '', 'claims': 0, 'unsupported_claims': 0, 'unsupported_references': [], 'advisory_only': True, 'authoritative': False, 'sections': [], 'ids': []}",
+      "name": "fabricated_citation_rejected",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'verified': True, 'data_origin': 'offline_fixture', 'note': 'provenance derived from authorized persisted scan, not caller text'}",
+      "name": "evidence_ids_come_from_server_context",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status': 403, 'visible_ids': []}",
+      "name": "foreign_tenant_denial",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'status_code': 429, 'quota_header': 'user_day'}",
+      "name": "quota_enforcement",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[{'context': 'owner', 'path': '/api/auth/login', 'method': 'POST', 'status': 200}]",
+      "name": "authenticated_via_real_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'answer_visible': False, 'fixture_address_referenced': True, 'answer_sample': \"Skip to main content\\nPROTEUS\\nSCAN · ACMECORP\\nHow It Works\\ndie13-owner-55f09f472d6e's workspace (personal)\\nHistory\\nCases\\nMail Shield\\nOrganizations\\nSettings\\nNew scan\\nSaved investigation report\\n\\nReview saved evidence and narrative. PDF export uses no additional AI quota.\\n\\nOpen saved reportGenerate AI report\\nAI Investigation Assistant\\n\\nContext-aware analysis of investigation evidence\\n\\nNewAI AVAILABLE\\nSaved Conversations\\nNew\\n\\nNo saved conversations yet.\\n\\nStart a new conversation to ask questions about this investigation.\\n\\nTHREAT MAP\\n4 countries · 14 mapped domains\\nHide Threat Map\\n🇩🇪 DE ·",
+      "name": "explanation_displayed_with_valid_citations",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'url': 'http://127.0.0.1:7033/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e', 'ai_tab_present': True}",
+      "name": "refresh_where_supported",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'body_length': 3879}",
+      "name": "evidence_navigation",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'refusal_visible': True, 'provider_delta': 0}",
+      "name": "prompt_injection_containment_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'scope_guard_visible': True}",
+      "name": "unsupported_response_rejection_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "no takedown report control in the rendered dossier",
+      "name": "report_draft_ui",
+      "result": "UNAVAILABLE"
+    },
+    {
+      "evidence": "{'confirmed': True, 'api': [{'context': 'owner', 'path': '/api/reports', 'method': 'POST', 'status': 200}], 'body_length': 12620}",
+      "name": "report_creation_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'executive': {'path': 'C:\\\\Users\\\\hm\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\die13-e2e-55f09f472d6e\\\\peep06_executive_report.pdf', 'bytes': 47010, 'pdf_magic': True}, 'detailed': {'path': 'C:\\\\Users\\\\hm\\\\AppData\\\\Local\\\\Temp\\\\opencode\\\\die13-e2e-55f09f472d6e\\\\peep06_detailed_report.pdf', 'bytes': 48104, 'pdf_magic': True}}",
+      "name": "report_pdf_exports_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'denied_api_events': [{'context': 'foreign', 'path': '/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status', 'method': 'GET', 'status': 404}, {'context': 'foreign', 'path': '/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status', 'method': 'GET', 'status': 404}, {'context': 'foreign', 'path': '/api/scan/024a817c-32d0-48d7-b7cb-dcee1f258d3e/status', 'method': 'GET', 'status': 404}], 'body_length': 231}",
+      "name": "foreign_tenant_denial_ui",
+      "result": "PASS"
+    },
+    {
+      "evidence": "[]",
+      "name": "zero_javascript_errors",
+      "result": "PASS"
+    },
+    {
+      "evidence": "{'blocked_backend_events': 0, 'blocked_browser_requests': 16, 'external_requests_succeeded': 0, 'external_hosts': ['dl.polyhaven.org', 'flagcdn.com', 'fonts.googleapis.com'], 'fixture_provider_calls': 7}",
+      "name": "zero_external_or_live_provider_requests",
+      "result": "PASS"
+    }
+  ],
+  "controlled_sites": {
+    "dns_fixture_sha256": "8bd2ae1f5ba57638",
+    "inspection_fixture_sha256": "c1ed8f7326240d9d",
+    "site_uri": "http://127.0.0.1:7025/"
+  },
+  "database_identity": {
+    "classification": "DISPOSABLE_LOOPBACK_POSTGRESQL",
+    "database": "proteus",
+    "host": "127.0.0.1",
+    "marker": "die07b-disposable-marker",
+    "marker_environment": "disposable-test",
+    "neon": false,
+    "port": 55434,
+    "server_address": "172.17.0.2/32",
+    "verified_role": "proteus_owner"
+  },
+  "execution_contract": {
+    "controlled_sites_only": true,
+    "deployment": false,
+    "live_ai_requests": 0,
+    "mocked_frontend_payloads": 0,
+    "neon": false,
+    "network": "FORBIDDEN_EXCEPT_LOOPBACK",
+    "provider": "DETERMINISTIC_LOCAL_FIXTURE"
+  },
+  "explain_probe": {
+    "answer": "Controlled fixture analysis. Observed address 185.220.101.5; registrar cheapregistrar. Treat as fixture telemetry.",
+    "body": "{\"provider\":\"Google Gemini\",\"model\":\"gemini-4-hydrogen\",\"model_label\":\"Gemini 4 Hydrogen\",\"domain\":\"acmecorp-login.com\",\"in_scope\":true,\"answer\":\"Controlled fixture analysis. Observed address 185.220.101.5; registrar cheapregistrar. Treat as fixture telemetry.\",\"executive_summary\":\"Controlled fixture report from server-supplied evidence.\",\"key_risk_drivers\":[\"server-supplied similarity\"],\"infrastructure_and_registration_notes\":[\"controlled fixture DNS\"],\"recommended_next_steps\":[\"verify with live telemetry\"],\"evidence_context\":{\"data_origin\":\"offline_fixture\",\"is_offline_fixture\":true,\"observe",
+    "evidence_context": {
+      "data_origin": "offline_fixture",
+      "has_synthetic_display_data": true,
+      "has_website_inspection": false,
+      "is_offline_fixture": true,
+      "missing_evidence": [
+        "TLS/certificate-transparency metadata unavailable",
+        "ASN not provider-verified; asn_org may be an unverified registration name",
+        "Website inspection was not performed"
+      ],
+      "observed_at": null,
+      "verified": true
+    },
+    "status": 200
+  },
+  "generated_at": "2026-12-08T08:55:13.853156+00:00",
+  "investigation": {
+    "comparison_scan_id": "1b0fa619-a782-4b93-8641-7f33ad8c4bdc",
+    "entity": "acmecorp-login.com",
+    "findings": 14,
+    "scan_id": "024a817c-32d0-48d7-b7cb-dcee1f258d3e",
+    "status": "complete"
+  },
+  "label": "SYNTHETIC_CONTROLLED",
+  "network_policy": {
+    "backend_log_lines": 0,
+    "external_requests_succeeded": 0,
+    "frontend_log_lines": 4,
+    "live_ai_requests": 0,
+    "provider_fixture_calls": 7
+  },
+  "provider_log": [
+    {
+      "event": "env_probe",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": false,
+      "prompt_chars": 6191,
+      "question_hash": "bd00da9c98727f8a"
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": true,
+      "prompt_chars": 8494,
+      "question_hash": "e3b0c44298fc1c14"
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": true,
+      "prompt_chars": 4209,
+      "question_hash": "e3b0c44298fc1c14"
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": true,
+      "prompt_chars": 4314,
+      "question_hash": "e3b0c44298fc1c14"
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": false,
+      "operation_prompt": false,
+      "prompt_chars": 5793,
+      "question_hash": "35f434e0db5993d2"
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": true,
+      "operation_prompt": false,
+      "prompt_chars": 6191,
+      "question_hash": "bd00da9c98727f8a"
+    },
+    {
+      "event": "provider_fixture",
+      "in_scope": false,
+      "operation_prompt": false,
+      "prompt_chars": 6204,
+      "question_hash": "35f434e0db5993d2"
+    },
+    {
+      "event": "context_build",
+      "in_scope": null,
+      "operation_prompt": null,
+      "prompt_chars": null,
+      "question_hash": null
+    }
+  ],
+  "run_id": "55f09f472d6e",
+  "schema": "die13-browser-e2e-v1",
+  "server_context": {
+    "data_origin": "offline_fixture",
+    "has_synthetic_display_data": true,
+    "has_website_inspection": false,
+    "is_offline_fixture": true,
+    "missing_evidence": [
+      "TLS/certificate-transparency metadata unavailable",
+      "ASN not provider-verified; asn_org may be an unverified registration name",
+      "Website inspection was not performed"
+    ],
+    "observed_at": null,
+    "verified": true
+  },
+  "status": "PARTIAL",
+  "steps": [],
+  "summary": {
+    "fail": 0,
+    "pass": 26,
+    "unavailable": 2
+  },
+  "timings_ms": {
+    "backend_and_frontend_ready": 528.1
+  }
+}

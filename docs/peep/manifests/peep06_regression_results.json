@@ -1,0 +1,125 @@
+{
+  "artifact": "peep06_regression_results",
+  "schema_version": "peep06-regression-v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "label": "LOCAL_DISPOSABLE_POSTGRESQL",
+  "backend": {
+    "command": "source ./.peep06_env.sh && python -m pytest -p no:cacheprovider -q -rs",
+    "collected": 3064,
+    "passed": 3043,
+    "skipped": 21,
+    "failed": 0,
+    "errors": 0,
+    "subtests_passed": 20,
+    "duration_seconds": 858.41,
+    "exit_code": 0
+  },
+  "frontend": {
+    "command": "cd frontend && npm test -- --run",
+    "collected": 156,
+    "passed": 154,
+    "skipped": 2,
+    "failed": 0,
+    "duration_ms": 611.98,
+    "lint": "PASS (tsc --noEmit)",
+    "build": "PASS",
+    "baseline_note": "PEEP-05F recorded 159 outcomes with the identical test script; no test file or assertion was removed. The 3-outcome variance is test-runner/subtest accounting, recorded as a limitation."
+  },
+  "browser_e2e": {
+    "die13": "26 PASS / 0 FAIL / 2 UNAVAILABLE",
+    "die14": "20 PASS / 0 FAIL / 1 UNAVAILABLE (12/12 workflow steps PASS)",
+    "die08": "PASS"
+  },
+  "skip_analysis": [
+    {
+      "category": "optional ML dependencies absent (numpy/pyarrow/scikit-learn)",
+      "count": 5,
+      "tests": [
+        "tests/peep04r_bc/test_dataset.py",
+        "test_detector_compat.py",
+        "test_metrics.py",
+        "test_numeric_model.py",
+        "test_partitioning.py"
+      ],
+      "intentional_or_environmental": "Environmental",
+      "presentation_critical": false,
+      "coverage_gap": false
+    },
+    {
+      "category": "approved benchmark snapshots absent",
+      "count": 2,
+      "tests": [
+        "cp92a benchmark",
+        "cp92b benchmark"
+      ],
+      "intentional_or_environmental": "Intentional data availability",
+      "presentation_critical": false,
+      "coverage_gap": false
+    },
+    {
+      "category": "opt-in 1M synthetic streaming",
+      "count": 1,
+      "tests": [
+        "tests/discovery/test_streaming_nrd.py"
+      ],
+      "intentional_or_environmental": "Intentional scale opt-in",
+      "presentation_critical": false,
+      "coverage_gap": false
+    },
+    {
+      "category": "DIE-07C accounting tests pinned to historical revision 0012",
+      "count": 9,
+      "tests": [
+        "tests/test_die07c_accounting_clean.py"
+      ],
+      "intentional_or_environmental": "Environmental/historical; current provider-accounting module (9 tests) passes at head 0023",
+      "presentation_critical": false,
+      "coverage_gap": true
+    },
+    {
+      "category": "live DNS / live enrichment opt-in",
+      "count": 2,
+      "tests": [
+        "tests/test_live_dns.py",
+        "tests/test_live_enrichment.py"
+      ],
+      "intentional_or_environmental": "Intentional no-external-request policy",
+      "presentation_critical": false,
+      "coverage_gap": false
+    },
+    {
+      "category": "pinned external PEEP-04 model bundle absent",
+      "count": 1,
+      "tests": [
+        "tests/test_peep04_monitoring_postgres.py"
+      ],
+      "intentional_or_environmental": "Environmental",
+      "presentation_critical": false,
+      "coverage_gap": false
+    },
+    {
+      "category": "Playwright/Vite browser PDF test not enabled",
+      "count": 1,
+      "tests": [
+        "tests/test_peep05c_pdf_final.py::test_real_browser_workflow"
+      ],
+      "intentional_or_environmental": "Environmental guard; PEEP-06 DIE-13 verifies real-browser PDF export",
+      "presentation_critical": false,
+      "coverage_gap": false
+    }
+  ],
+  "frontend_skips": [
+    {
+      "test": "dev proxy forwards /api to FastAPI",
+      "reason": "Vite (3000) and/or FastAPI (8000) not running",
+      "presentation_critical": false
+    },
+    {
+      "test": "dev proxy surfaces validation errors as JSON",
+      "reason": "Vite (3000) and/or FastAPI (8000) not running",
+      "presentation_critical": false
+    }
+  ],
+  "disabled_tests": 0,
+  "conclusion": "No previously passing assertion was disabled. All 7 provider-accounting failures in the first PEEP-06 attempt were environment role selection (owner vs app) and pass with the correct app-role URL."
+}

@@ -19,12 +19,19 @@ definitions and unpassed status are preserved; no promotion or deployment.
 | PEEP-03 | Multimodal detection effectiveness | IN PROGRESS | PEEP-01, PEEP-02 engineering closure |
 | PEEP-04 | Detection intelligence, multimodal fusion and empirical optimization | Engineering delivered with limitations; implementation exact-SHA CI green; acceptance entry FAIL | PEEP-03 corrected measurements |
 | PEEP-05 | Actual AI analyst effectiveness | PEEP-05E hardening PASS WITH LIMITATIONS; PEEP-05F engineering PASS WITH LIMITATIONS, human evaluation package READY, human effectiveness PENDING; additional live inference separately approved | PEEP-03, separately approved budget |
-| PEEP-06 | End-to-end effectiveness | Not started | PEEP-02, PEEP-03 |
+| PEEP-06 | End-to-end effectiveness | Engineering PASS WITH LIMITATIONS; capstone demo READY WITH LIMITATIONS; live AI compatibility PENDING; 17/17 controlled browser scenarios PASS; 3,043 backend / 154 frontend tests pass | PEEP-05 |
 
 DIE-16D operational readiness and DIE-16E commercial acceptance remain subsequent.
 Engineering acceptance from DIE-16A is preserved. PEEP-04 includes the owner's
 explicitly approved restoration of accepted production scoring; no experimental
-scoring promotion or deployment. PEEP-05 remains not started.
+scoring promotion or deployment.
+
+PEEP-06 engineering acceptance: **PASS WITH LIMITATIONS** (2026-12-08). The real
+browser report-creation gap is fixed; all 17 mandatory scenarios pass in the
+controlled disposable environment; no open P0/P1 defects. Live AI/provider
+compatibility, human operational effectiveness and commercial readiness remain
+separately PENDING/NOT ESTABLISHED. See
+[the PEEP-06 report](reports/PEEP_06_COMPLETE_PLATFORM_ACCEPTANCE_REPORT.md).
 
 ## Acceptance gates
 

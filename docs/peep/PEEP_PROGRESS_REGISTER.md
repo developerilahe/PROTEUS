@@ -1,5 +1,44 @@
 # PEEP Progress Register
 
+## PEEP-06 complete platform acceptance and demonstration readiness — 2026-12-08
+
+PEEP-06 performed complete product acceptance on a disposable PostgreSQL 16
+instance with restricted roles, migration head `0023_demo_pool_function_owner`,
+the real FastAPI backend, real Vite/React frontend and headless Chromium. The
+controlled provider fixture was used throughout; **no live inference was made**
+and provider spend remained **$0.00**.
+
+The real P1 integration defect was that the scan workspace could open, edit and
+export an existing AI report but had **no control to create one**. PEEP-06 added
+“Generate AI report” to the saved-report card (tenant + CSRF authenticated),
+with loading/error states and automatic reload of the persisted report. Browser
+report creation now returns 200, the report is rendered, and both executive and
+detailed PDFs download with `%PDF` magic. The report-persistence RLS refresh fix
+was revalidated under the restricted application role.
+
+Validation: 17/17 mandatory controlled browser scenarios PASS; DIE-13
+26 PASS / 0 FAIL / 2 UNAVAILABLE; DIE-14 20 PASS / 0 FAIL / 1 UNAVAILABLE with
+12/12 workflow steps PASS; DIE-08 scan browser suite PASS. Full backend suite:
+**3,064 collected, 3,043 passed, 21 skipped, 0 failed, 0 errors, 20 subtests**.
+Frontend: **156 tests, 154 passed, 2 skipped, 0 failed**; lint/typecheck and
+production build PASS. The 21 backend skips are optional-dependency, historical
+revision, or explicit live/scale opt-ins; the 2 frontend skips are dev-proxy
+tests that require running servers. No previously passing assertion was disabled.
+
+Decisions: Engineering **PASS WITH LIMITATIONS**; capstone demonstration
+**READY WITH LIMITATIONS**; human operational effectiveness **PENDING HUMAN
+PARTICIPATION**; commercial readiness **NOT ESTABLISHED**. Post-hardening live AI
+compatibility is **PENDING** because no owner approval was given for the bounded
+four-attempt smoke. Open P0: 0; open P1: 0.
+
+Evidence: [acceptance report](reports/PEEP_06_COMPLETE_PLATFORM_ACCEPTANCE_REPORT.md),
+[capability matrix](reports/PEEP_06_PRODUCT_CAPABILITY_MATRIX.md),
+[defect register](reports/PEEP_06_DEFECT_REGISTER.md),
+[performance/reliability report](reports/PEEP_06_PERFORMANCE_RELIABILITY_REPORT.md),
+[demonstration runbook](reports/PEEP_06_DEMONSTRATION_RUNBOOK.md),
+E2E/provider/regression/performance manifests, screenshot and both PDFs under
+`artifacts/peep06_*`.
+
 ## PEEP-05-DEMO live AI demonstration update — 2026-12-06
 
 All three PROTEUS AI capabilities (investigation analysis, AI reporting, contextual

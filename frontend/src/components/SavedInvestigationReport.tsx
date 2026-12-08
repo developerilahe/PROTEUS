@@ -26,6 +26,7 @@ export function SavedInvestigationReport({ organizationId, investigationId }: {
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [mode, setMode] = useState('executive');
   const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const sequence = useRef(0);
@@ -71,6 +72,35 @@ export function SavedInvestigationReport({ organizationId, investigationId }: {
       if (identity === sequence.current) display(value);
     }
   }
+  async function createReport() {
+    setCreating(true); setError(''); setMessage('');
+    const identity = sequence.current;
+    try {
+      const created = await (await request('/api/reports', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': readCsrfToken() || '',
+        },
+        body: JSON.stringify({ investigation_id: investigationId }),
+      })).json() as { report_id: string };
+      if (identity !== sequence.current) return;
+      setOpen(true);
+      const values = await (await request('/api/reports')).json() as Report[];
+      if (identity !== sequence.current) return;
+      const filtered = values.filter(item => item.investigation_id === investigationId);
+      setReports(filtered);
+      const value = await load(created.report_id);
+      if (identity === sequence.current) {
+        display(value);
+        setMessage('AI report generated and saved. Review the evidence references before finalizing.');
+      }
+    } catch (err) {
+      if (identity === sequence.current) setError(err instanceof Error ? err.message : 'Report generation failed');
+    } finally {
+      if (identity === sequence.current) setCreating(false);
+    }
+  }
   async function save(finalize = false, refresh = false) {
     if (!report) return;
     const identity = sequence.current;
@@ -100,8 +130,11 @@ export function SavedInvestigationReport({ organizationId, investigationId }: {
   return <section className="ai-report-card" aria-label="Saved investigation report">
     <h3 className="ai-block-title">Saved investigation report</h3>
     <p className="ai-disclaimer">Review saved evidence and narrative. PDF export uses no additional AI quota.</p>
-    <button className="btn-inline-action" disabled={busy} onClick={() => void run(openReport)}>Open saved report</button>
-    {busy && <p role="status">Loading report…</p>}
+    <button className="btn-inline-action" disabled={busy || creating} onClick={() => void run(openReport)}>Open saved report</button>
+    <button className="btn-inline-action" disabled={busy || creating} onClick={() => void createReport()}>
+      {creating ? 'Generating AI report…' : 'Generate AI report'}
+    </button>
+    {(busy || creating) && <p role="status">{creating ? 'Generating AI report…' : 'Loading report…'}</p>}
     {error && <p role="alert">{error}</p>}
     {message && <p role="status">{message}</p>}
     {open && !busy && reports.length === 0 && <p>No saved report exists for this investigation.</p>}

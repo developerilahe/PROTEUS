@@ -1,0 +1,32 @@
+{
+  "artifact": "peep06_performance_results",
+  "schema_version": "peep06-performance-v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "methodology": "Local disposable Docker PostgreSQL 16 on loopback, real FastAPI backend, real Vite/React frontend, headless Chromium, deterministic provider fixture. Timings are wall-clock observations from the browser harness, not enterprise capacity measurements.",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 16,
+    "python": "3.15.2",
+    "database": "PostgreSQL 16 Docker, restricted roles",
+    "browser": "Playwright Chromium headless"
+  },
+  "measurements": {
+    "backend_and_frontend_ready_ms": 538.8,
+    "restart_recovery_ms": 1858.6,
+    "executive_pdf_bytes": 47015,
+    "detailed_pdf_bytes": 48104,
+    "backend_regression": "3,064 collected; 3,043 passed / 21 skipped / 0 failed / 0 errors; 858.41 s",
+    "frontend_regression": "156 tests; 154 passed / 2 skipped / 0 failed"
+  },
+  "not_measured": [
+    "Enterprise-scale throughput",
+    "multi-node concurrency beyond the local quota tests",
+    "live provider latency",
+    "long-run resource leak soak"
+  ],
+  "concurrency_validation": "Atomic demo quota, shared-pool and foreign-tenant tests passed in the backend suite; no claim of ten-user enterprise capacity.",
+  "limitations": [
+    "Single local workstation; results vary with hardware and Docker.",
+    "No Redis/Kubernetes/queue infrastructure was introduced."
+  ]
+}

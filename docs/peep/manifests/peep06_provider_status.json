@@ -1,0 +1,142 @@
+{
+  "artifact": "peep06_provider_status",
+  "schema_version": "peep06-providers-v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "label": "CONTROLLED_AND_STATIC_ONLY",
+  "live_requests_authorized": 0,
+  "provider_spend_usd": 0.0,
+  "summary": {
+    "controlled_contracts": "PASS",
+    "live_external_verification": "NOT_EXECUTED",
+    "paid_services": 0
+  },
+  "ai_providers": [
+    {
+      "id": "gemini",
+      "kind": "managed AI",
+      "adapter": "core/providers/gemini_adapter.py",
+      "required_config": [
+        "GEMINI_API_KEY or organization BYOK credential"
+      ],
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "credentials_available": "not inspected/exposed",
+      "notes": "Controlled fixture used for browser and gateway tests."
+    },
+    {
+      "id": "kilo",
+      "kind": "anonymous demo AI",
+      "adapter": "core/providers/kilo_adapter.py",
+      "required_config": [
+        "PROTEUS_AI_DEMO_MODE",
+        "demo organization allowlist",
+        "synthetic evidence",
+        "network access"
+      ],
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "credentials_available": "anonymous free tier; no key",
+      "notes": "PEEP-05-F hardening preserved; live smoke requires separate approval."
+    },
+    {
+      "id": "openai",
+      "kind": "BYOK AI",
+      "adapter": "core/providers/openai_adapter.py",
+      "required_config": [
+        "organization BYOK credential"
+      ],
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "notes": "Adapter contract tests only."
+    },
+    {
+      "id": "anthropic",
+      "kind": "BYOK AI",
+      "adapter": "core/providers/anthropic_adapter.py",
+      "required_config": [
+        "organization BYOK credential"
+      ],
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "notes": "Adapter contract tests only."
+    },
+    {
+      "id": "openai_compatible",
+      "kind": "BYOK AI",
+      "adapter": "core/providers/openai_compatible_adapter.py",
+      "required_config": [
+        "endpoint + organization BYOK credential"
+      ],
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "notes": "Endpoint validation and contract tests only."
+    },
+    {
+      "id": "ollama",
+      "kind": "local AI",
+      "adapter": "core/providers/ollama_adapter.py",
+      "required_config": [
+        "local endpoint"
+      ],
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "notes": "No external dependency for tests."
+    }
+  ],
+  "intelligence_sources": [
+    {
+      "id": "dns",
+      "module": "core/enrichment/dns.py",
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "failure_handling": "unavailable observations, never confirmed negative",
+      "optional": false
+    },
+    {
+      "id": "rdap_whois",
+      "module": "core/enrichment/rdap.py",
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "failure_handling": "unavailable/stale observations preserved",
+      "optional": false
+    },
+    {
+      "id": "tls",
+      "module": "core/temporal/tls.py",
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "failure_handling": "certificate unavailable, not benign",
+      "optional": false
+    },
+    {
+      "id": "whoisjson",
+      "module": "core/providers/whoisjson.py",
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "failure_handling": "blocked/provider errors fail closed",
+      "optional": true
+    },
+    {
+      "id": "ipinfo",
+      "module": "core/providers/ipinfo.py",
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "failure_handling": "enrichment unavailable",
+      "optional": true
+    },
+    {
+      "id": "website_inspection",
+      "module": "core/experimental/inspection_evidence.py",
+      "controlled_status": "PASS",
+      "live_status": "NOT_EXECUTED",
+      "failure_handling": "unavailable evidence, no invented content",
+      "optional": false
+    }
+  ],
+  "limitations": [
+    "Controlled fixtures prove contracts and degradation, not live provider availability or data quality.",
+    "No credentials were printed or transmitted.",
+    "No provider subscription, credit or paid fallback was activated.",
+    "A bounded live plan requires owner approval of provider, endpoint, test target, request ceiling, data policy and spend ceiling."
+  ]
+}

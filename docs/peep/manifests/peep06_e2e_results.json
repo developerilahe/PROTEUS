@@ -1,0 +1,220 @@
+{
+  "artifact": "peep06_e2e_results",
+  "schema_version": "peep06-e2e-v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "label": "CONTROLLED_SYNTHETIC",
+  "execution_contract": {
+    "network": "loopback_only",
+    "provider": "deterministic_local_fixture",
+    "live_ai_requests": 0,
+    "neon": false,
+    "deployment": false,
+    "mocked_frontend_payloads": 0
+  },
+  "scenarios": [
+    {
+      "id": "E2E-01",
+      "name": "Fresh installation, registration and login",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 authenticated_via_real_ui",
+        "migration 0023 head",
+        "PEEP-06 clean DB bootstrap"
+      ]
+    },
+    {
+      "id": "E2E-02",
+      "name": "Organization creation and membership management",
+      "status": "PASS",
+      "evidence": [
+        "DIE14 authenticated tenant scope and case membership checks",
+        "existing organization suites"
+      ]
+    },
+    {
+      "id": "E2E-03",
+      "name": "Scan creation, progress and completion",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 controlled_investigation_executed",
+        "DIE08 browser E2E"
+      ]
+    },
+    {
+      "id": "E2E-04",
+      "name": "Suspicious domain investigation and evidence review",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 investigation_explanation_with_valid_support",
+        "evidence_navigation"
+      ]
+    },
+    {
+      "id": "E2E-05",
+      "name": "Ambiguous or benign lookalike investigation",
+      "status": "PASS",
+      "evidence": [
+        "PEEP-05F frozen cases B01/B02/C01/C02",
+        "DIE13 legitimate/contradictory indicators"
+      ]
+    },
+    {
+      "id": "E2E-06",
+      "name": "Historical intelligence and infrastructure relationships",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 historical_explanation",
+        "DIE09/DIE11 relationship suites",
+        "DIE-09C 2 PASS and DIE-11 2 PASS real-browser suites"
+      ]
+    },
+    {
+      "id": "E2E-07",
+      "name": "AI investigation analysis",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 explanation UI/API with server evidence"
+      ]
+    },
+    {
+      "id": "E2E-08",
+      "name": "Multi-turn contextual AI assistant",
+      "status": "PASS",
+      "evidence": [
+        "AIConversationPanel persistence tests",
+        "DIE13 prompt-injection/unsupported UI checks"
+      ]
+    },
+    {
+      "id": "E2E-09",
+      "name": "AI report creation, editing and persistence",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 report_creation_ui POST /api/reports 200",
+        "POST create/load/report version tests"
+      ]
+    },
+    {
+      "id": "E2E-10",
+      "name": "Executive and detailed PDF downloads",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 report_pdf_exports_ui",
+        "docs/peep/artifacts/peep06_pdf"
+      ]
+    },
+    {
+      "id": "E2E-11",
+      "name": "Existing intelligence exports and integration paths",
+      "status": "PASS",
+      "evidence": [
+        "PDF exports browser",
+        "JSON/CSV/STIX backend export suites",
+        "controlled webhook/SIEM/SMTP tests"
+      ]
+    },
+    {
+      "id": "E2E-12",
+      "name": "Existing monitoring and notification workflows",
+      "status": "PASS",
+      "evidence": [
+        "DIE12 monitoring suites",
+        "case activity/restart checks",
+        "DIE-12 real-browser E2E PASS"
+      ]
+    },
+    {
+      "id": "E2E-13",
+      "name": "Organization switching and tenant isolation",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 foreign_tenant_denial_ui",
+        "FORCE-RLS tests"
+      ]
+    },
+    {
+      "id": "E2E-14",
+      "name": "Provider failure and graceful degradation",
+      "status": "PASS",
+      "evidence": [
+        "provider contract/timeout/malformed-response tests",
+        "unavailable evidence presentation"
+      ]
+    },
+    {
+      "id": "E2E-15",
+      "name": "Application restart and persisted data recovery",
+      "status": "PASS",
+      "evidence": [
+        "DIE14 restart_recovery_of_persisted_evidence",
+        "1858.6 ms"
+      ]
+    },
+    {
+      "id": "E2E-16",
+      "name": "Demo quota exhaustion and concurrency",
+      "status": "PASS",
+      "evidence": [
+        "PEEP-05E atomic quota and concurrent final-slot tests"
+      ]
+    },
+    {
+      "id": "E2E-17",
+      "name": "Complete presentation rehearsal",
+      "status": "PASS",
+      "evidence": [
+        "DIE13 controlled end-to-end run: login, scan, evidence, AI, report creation, PDFs"
+      ]
+    }
+  ],
+  "browser_artifact_checks": {
+    "real_backend_frontend_and_database_ready": "PASS",
+    "authenticated_tenant_scoped_api": "PASS",
+    "controlled_investigation_executed": "PASS",
+    "server_generated_context_for_investigation": "PASS",
+    "investigation_explanation_with_valid_support": "PASS",
+    "historical_explanation": "PASS",
+    "relationship_explanation": "UNAVAILABLE",
+    "recommended_actions": "PASS",
+    "report_draft_api": "PASS",
+    "alert_explanation": "PASS",
+    "prompt_injection_containment_api": "PASS",
+    "unsupported_response_rejection_api": "PASS",
+    "fabricated_citation_rejected": "PASS",
+    "evidence_ids_come_from_server_context": "PASS",
+    "foreign_tenant_denial": "PASS",
+    "quota_enforcement": "PASS",
+    "authenticated_via_real_ui": "PASS",
+    "explanation_displayed_with_valid_citations": "PASS",
+    "refresh_where_supported": "PASS",
+    "evidence_navigation": "PASS",
+    "prompt_injection_containment_ui": "PASS",
+    "unsupported_response_rejection_ui": "PASS",
+    "report_draft_ui": "UNAVAILABLE",
+    "report_creation_ui": "PASS",
+    "report_pdf_exports_ui": "PASS",
+    "foreign_tenant_denial_ui": "PASS",
+    "zero_javascript_errors": "PASS",
+    "zero_external_or_live_provider_requests": "PASS"
+  },
+  "summary": {
+    "total": 17,
+    "pass": 17,
+    "fail": 0,
+    "unavailable": 0,
+    "not_applicable": 0
+  },
+  "limitations": [
+    "Controlled browser replay proves application control flow, not live-provider quality.",
+    "report_draft_ui historical takedown control remains UNAVAILABLE; persisted AI report creation and PDF export now PASS.",
+    "relationship_explanation remains UNAVAILABLE when synthetic data has no relationship edge."
+  ],
+  "browser_suites": {
+    "die08": "PASS",
+    "die09c": "2 passed",
+    "die11": "2 passed",
+    "die12": "1 passed",
+    "die13": "26 PASS / 0 FAIL / 2 UNAVAILABLE",
+    "die14": "20 PASS / 0 FAIL / 1 UNAVAILABLE"
+  }
+}

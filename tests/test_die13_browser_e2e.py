@@ -257,7 +257,18 @@ def _reply(request, *args, **kwargs):
                     "Controlled fixture analysis. Observed address " + (ip or "unavailable")
                     + "; registrar " + (registrar or "unavailable") + ". Treat as fixture telemetry."
                 ),
-                "executive_summary": "Controlled fixture summary.",
+                "executive_summary": "Controlled fixture report from server-supplied evidence.",
+                "threat_assessment": "Advisory only; no confirmed verdict.",
+                "domain_intelligence": "Controlled fixture domain observation.",
+                "infrastructure_findings": ["controlled fixture DNS"],
+                "website_inspection_findings": ["controlled fixture page"],
+                "visual_brand_evidence": [],
+                "threat_intelligence_findings": [],
+                "related_domains_and_historical_observations": [],
+                "potential_business_impact": "Not established.",
+                "evidence_limitations": ["controlled fixture limitation"],
+                "recommended_actions": ["verify with live telemetry"],
+                "evidence_references": [evidence_id] if evidence_id else [],
                 "key_risk_drivers": ["server-supplied similarity"],
                 "infrastructure_and_registration_notes": ["controlled fixture DNS"],
                 "recommended_next_steps": ["verify with live telemetry"],
@@ -754,6 +765,7 @@ def test_die13_real_browser_application_e2e() -> None:
                 path = urlsplit(response.url).path
                 if path.startswith("/api/"):
                     state["api_events"].append({"context": label, "path": path,
+                                                "method": response.request.method,
                                                 "status": response.status})
             def on_console(message: Any) -> None:
                 if message.type in ("error", "warning"):
@@ -852,6 +864,52 @@ def test_die13_real_browser_application_e2e() -> None:
         else:
             _check(state, "report_draft_ui", "UNAVAILABLE",
                    "no takedown report control in the rendered dossier")
+
+        generate = owner_page.get_by_role("button", name="Generate AI report")
+        if generate.count() > 0:
+            generate.first.click()
+            owner_page.wait_for_timeout(9000)
+            generated_text = owner_page.locator("body").inner_text()
+            report_events = [item for item in state["api_events"]
+                             if item["context"] == "owner" and item["path"] == "/api/reports"
+                             and item["method"] == "POST"]
+            _check(
+                state, "report_creation_ui",
+                "PASS" if ("AI report generated and saved" in generated_text
+                           or "Version " in generated_text)
+                and any(item["status"] == 200 for item in report_events)
+                else "FAIL",
+                {"confirmed": "AI report generated and saved" in generated_text,
+                 "api": report_events[-3:],
+                 "body_length": len(generated_text)},
+            )
+        else:
+            _check(state, "report_creation_ui", "FAIL",
+                   "no Generate AI report control in the scan workspace")
+
+        exports = {}
+        try:
+            presentation = owner_page.get_by_label("Report presentation")
+            download_button = owner_page.get_by_role("button", name="Download selected PDF")
+            for mode in ("executive", "detailed"):
+                presentation.select_option(mode)
+                with owner_page.expect_download(timeout=30000) as download_info:
+                    download_button.click()
+                download = download_info.value
+                target = ARTIFACT_ROOT / f"peep06_{mode}_report.pdf"
+                download.save_as(target)
+                data = target.read_bytes()
+                exports[mode] = {"path": str(target), "bytes": len(data),
+                                 "pdf_magic": data[:5] == b"%PDF-"}
+            owner_page.screenshot(path=str(ARTIFACT_ROOT / "peep06_report_created.png"),
+                                  full_page=True)
+            _check(state, "report_pdf_exports_ui",
+                   "PASS" if all(item["pdf_magic"] and item["bytes"] > 1000
+                                 for item in exports.values()) else "FAIL",
+                   exports)
+        except Exception as exc:  # noqa: BLE001
+            _check(state, "report_pdf_exports_ui", "FAIL",
+                   f"{type(exc).__name__}: {str(exc)[:200]} exports={exports}")
 
         foreign_page = foreign_ctx.new_page()
         attach(foreign_page, "foreign")
