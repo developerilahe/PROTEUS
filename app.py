@@ -586,7 +586,11 @@ async def app_lifespan(app: FastAPI):
             from core.inspection.models import InspectionConfig
 
             browser_service = BrowserService(config=InspectionConfig())
-            await browser_service.start()
+            try:
+                await browser_service.start()
+            except Exception:
+                logger.exception("BrowserService failed to start; continuing without it")
+                browser_service = None
             inspection_orchestrator = create_inspection_orchestrator(
                 config=InspectionConfig(),
                 max_inspections=20,

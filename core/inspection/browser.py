@@ -672,14 +672,18 @@ class BrowserService:
         """
         if self._started:
             return
+        disable_sandbox = os.environ.get('PROTEUS_DISABLE_BROWSER_SANDBOX', '').strip().lower() in ('1', 'true', 'yes', 'on')
+        launch_args = list(_CHROMIUM_LAUNCH_ARGS) + list(self._config.extra_launch_args)
+        if disable_sandbox:
+            launch_args = ['--no-sandbox'] + launch_args
         try:
             self._playwright = await async_playwright().start()
             self._browser = await self._playwright.chromium.launch(
-                args=list(_CHROMIUM_LAUNCH_ARGS) + list(self._config.extra_launch_args),
+                args=launch_args,
                 headless=True,
                 # Playwright adds --no-sandbox by default; enable the renderer
                 # sandbox explicitly so hostile pages stay contained.
-                chromium_sandbox=True,
+                chromium_sandbox=not disable_sandbox,
             )
             self._browser_pids = _chrome_descendants(os.getpid())
             self._started = True
