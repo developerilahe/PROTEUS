@@ -106,8 +106,8 @@ class GatewayQuotaConfig:
             raise ValueError("Gateway output token ceiling exceeds the approved bound")
         if not 0 <= settings.max_reasoning_tokens <= 8192:
             raise ValueError("Gateway reasoning token ceiling must be 0..8192")
-        if not 1 <= settings.attempt_timeout_seconds <= 30:
-            raise ValueError("Gateway attempt timeout must be 1..30 seconds")
+        if not 1 <= settings.attempt_timeout_seconds <= 120:
+            raise ValueError("Gateway attempt timeout must be 1..120 seconds")
         if not 60 <= settings.idempotency_ttl_seconds <= 86400:
             raise ValueError("Gateway idempotency TTL must be 60..86400 seconds")
         if not 0.0 <= settings.temperature <= 2.0:

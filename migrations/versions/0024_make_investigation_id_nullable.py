@@ -12,7 +12,7 @@ only the NOT NULL constraint is removed.
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0024_make_investigation_id_nullable"
+revision = "0024_nullable_investigation"
 down_revision = "0023_demo_pool_function_owner"
 branch_labels = None
 depends_on = None
