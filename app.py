@@ -583,27 +583,28 @@ async def app_lifespan(app: FastAPI):
         await db_manager.startup()
         browser_service = None
         try:
-            from core.inspection.browser import BrowserService
-            from core.inspection.models import InspectionConfig
-
-            browser_service = BrowserService(config=InspectionConfig())
             try:
-                await browser_service.start()
+                from core.inspection.browser import BrowserService
+                from core.inspection.models import InspectionConfig
+
+                browser_service = BrowserService(config=InspectionConfig())
+                try:
+                    await browser_service.start()
+                except Exception:
+                    logger.exception("BrowserService failed to start; continuing without it")
+                    browser_service = None
+                inspection_orchestrator = create_inspection_orchestrator(
+                    config=InspectionConfig(),
+                    max_inspections=20,
+                    browser_service=browser_service,
+                )
             except Exception:
-                logger.exception("BrowserService failed to start; continuing without it")
-                browser_service = None
-            inspection_orchestrator = create_inspection_orchestrator(
-                config=InspectionConfig(),
-                max_inspections=20,
-                browser_service=browser_service,
-            )
-        except Exception:
-            inspection_orchestrator = create_inspection_orchestrator(
-                config=InspectionConfig(),
-                max_inspections=20,
-                browser_service=None,
-            )
-        if db_manager.available:
+                inspection_orchestrator = create_inspection_orchestrator(
+                    config=InspectionConfig(),
+                    max_inspections=20,
+                    browser_service=None,
+                )
+            if db_manager.available:
                 try:
                     queued = await persistence_service.recover_on_startup(
                         db_manager, worker_id=WORKER_ID, limit=100
