@@ -32,7 +32,7 @@ import {
   useScrollRestoration,
   type RouteMatch,
 } from './app/router.tsx';
-import { FloatingAiAssistant } from './components/FloatingAiAssistant.tsx';
+
 
 /**
  * Route table. Unknown paths render the 404 page â€” they never fall back to
@@ -148,8 +148,7 @@ export default function App() {
       <AuthProvider>
         <OrganizationProvider>
           {renderRoute(match)}
-          <FloatingAiAssistant route={pathname} />
-          <ProteusBottomRightChat />
+          <ProteusBottomRightChat route={pathname} />
         </OrganizationProvider>
       </AuthProvider>
     </ErrorBoundary>

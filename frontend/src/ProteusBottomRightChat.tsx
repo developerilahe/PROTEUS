@@ -1,24 +1,32 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { AIConversationPanel } from "./components/AIConversationPanel";
+import { useOrganizations } from "./app/organizations/OrganizationProvider";
 
-type ChatMessage = {
-  id: number;
-  role: "user" | "assistant";
-  text: string;
-};
+interface ProteusBottomRightChatProps {
+  route: string;
+}
 
-export function ProteusBottomRightChat() {
+function investigationIdFromRoute(route: string): string | null {
+  // The investigation workspace route is /scan/{uuid}; only there does the
+  // contextual assistant have a tenant-scoped evidence package to chat over.
+  const match = route.match(/^\/scan\/([0-9a-fA-F-]{36})(?:\/|$)/);
+  return match ? match[1] : null;
+}
+
+/**
+ * Persistent bottom-right "PROTEUS AI" square. On an investigation workspace it
+ * hosts the real, evidence-grounded conversation (same component and gateway as
+ * the workspace assistant); elsewhere it explains that no investigation is open.
+ */
+export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 1,
-      role: "assistant",
-      text: "PROTEUS AI ready. Enter a prompt below.",
-    },
-  ]);
+  const { activeOrganization } = useOrganizations();
+
+  const investigationId = investigationIdFromRoute(route);
+  const organizationId = activeOrganization?.id ?? null;
+  const ready = Boolean(organizationId && investigationId);
 
   useEffect(() => {
     setMounted(true);
@@ -30,70 +38,6 @@ export function ProteusBottomRightChat() {
       window.dispatchEvent(new CustomEvent("proteus:ai-drawer-toggle"));
     }
   }, [open]);
-
-  async function handleSend(e: FormEvent) {
-    e.preventDefault();
-    const prompt = input.trim();
-    if (!prompt || loading) return;
-
-    const historyPayload = messages.map((m) => ({
-      role: m.role,
-      text: m.text,
-    }));
-
-    setMessages((prev) => [...prev, { id: Date.now(), role: "user", text: prompt }]);
-    setInput("");
-    setLoading(true);
-
-    try {
-      const res = await fetch("/api/ai/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          message: prompt,
-          history: historyPayload,
-        }),
-      });
-
-      const ct = res.headers.get("content-type") || "";
-      let reply = `HTTP ${res.status}`;
-      if (ct.includes("application/json")) {
-        const data = await res.json();
-        reply =
-          data?.reply ??
-          data?.response ??
-          data?.answer ??
-          data?.summary ??
-          data?.detail ??
-          data?.error ??
-          data?.message ??
-          JSON.stringify(data);
-        if (!res.ok) {
-          reply = `HTTP ${res.status}: ${reply}`;
-        }
-      } else {
-        const txt = await res.text();
-        if (txt) reply = res.ok ? txt : `HTTP ${res.status}: ${txt}`;
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        { id: Date.now() + 1, role: "assistant", text: reply },
-      ]);
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          role: "assistant",
-          text: `Error: ${err instanceof Error ? err.message : String(err)}`,
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   if (!mounted || typeof document === "undefined" || !document.body) {
     return null;
@@ -118,9 +62,9 @@ export function ProteusBottomRightChat() {
       {open && (
         <div
           style={{
-            width: "430px",
+            width: "440px",
             maxWidth: "calc(100vw - 40px)",
-            maxHeight: "560px",
+            height: "min(640px, calc(100vh - 140px))",
             background: "#0f172a",
             color: "#f8fafc",
             border: "1px solid #334155",
@@ -143,6 +87,7 @@ export function ProteusBottomRightChat() {
               fontWeight: 700,
               fontSize: "13px",
               letterSpacing: "0.02em",
+              flex: "0 0 auto",
             }}
           >
             <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
@@ -156,6 +101,9 @@ export function ProteusBottomRightChat() {
                 }}
               />
               PROTEUS AI
+              <span style={{ color: "#94a3b8", fontWeight: 500, fontSize: "11px" }}>
+                {ready ? "investigation assistant" : "no investigation open"}
+              </span>
             </span>
             <button
               type="button"
@@ -176,85 +124,20 @@ export function ProteusBottomRightChat() {
             </button>
           </div>
 
-          <div
-            style={{
-              padding: "12px 14px",
-              overflowY: "auto",
-              minHeight: "270px",
-              maxHeight: "380px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "10px",
-              fontSize: "14px",
-              lineHeight: 1.45,
-            }}
-          >
-            {messages.map((m) => (
-              <div
-                key={m.id}
-                style={{
-                  alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                  background: m.role === "user" ? "#4f46e5" : "#1e293b",
-                  border: m.role === "user" ? "1px solid #6366f1" : "1px solid #334155",
-                  color: "#f8fafc",
-                  padding: "9px 12px",
-                  borderRadius: "9px",
-                  maxWidth: "88%",
-                  whiteSpace: "pre-wrap",
-                  wordBreak: "break-word",
-                }}
-              >
-                {m.text}
+          <div style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
+            {ready ? (
+              <AIConversationPanel
+                organizationId={organizationId as string}
+                investigationId={investigationId as string}
+                contextSource="investigation"
+              />
+            ) : (
+              <div style={{ padding: "18px", color: "#cbd5e1", fontSize: "13px", lineHeight: 1.5 }}>
+                Open an investigation in the Scan workspace to chat with PROTEUS AI
+                about its evidence, then reopen this panel.
               </div>
-            ))}
-            {loading && (
-              <div style={{ color: "#a5b4fc", fontSize: "13px" }}>Thinking...</div>
             )}
           </div>
-
-          <form
-            onSubmit={handleSend}
-            style={{
-              display: "flex",
-              gap: "8px",
-              padding: "10px 12px",
-              borderTop: "1px solid #1e293b",
-              background: "#090d16",
-            }}
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Chat with PROTEUS AI..."
-              style={{
-                flex: 1,
-                background: "#0f172a",
-                color: "#f8fafc",
-                border: "1px solid #334155",
-                borderRadius: "8px",
-                padding: "9px 11px",
-                fontSize: "14px",
-                outline: "none",
-              }}
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                background: "#4f46e5",
-                color: "#ffffff",
-                border: "1px solid #6366f1",
-                borderRadius: "8px",
-                padding: "9px 14px",
-                fontWeight: 700,
-                cursor: "pointer",
-                fontSize: "13px",
-              }}
-            >
-              Send
-            </button>
-          </form>
         </div>
       )}
 
@@ -268,6 +151,8 @@ export function ProteusBottomRightChat() {
             setOpen((prev) => !prev);
           }
         }}
+        aria-label={open ? "Close PROTEUS AI chat" : "Open PROTEUS AI chat"}
+        aria-expanded={open}
         style={{
           width: "76px",
           height: "76px",
