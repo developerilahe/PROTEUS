@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { isCrossOriginUrl, resolveApiUrl } from "./api/client.ts";
 
 type ChatMessage = {
   id: number;
@@ -23,7 +22,6 @@ export function ProteusBottomRightChat() {
 
   useEffect(() => {
     setMounted(true);
-    console.log("[PROTEUS] ProteusBottomRightChat mounted");
   }, []);
 
   useEffect(() => {
@@ -48,11 +46,10 @@ export function ProteusBottomRightChat() {
     setLoading(true);
 
     try {
-      const targetUrl = resolveApiUrl("/api/ai/assistant");
-      const res = await fetch(targetUrl, {
+      const res = await fetch("/api/ai/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: isCrossOriginUrl(targetUrl) ? "omit" : "same-origin",
+        credentials: "same-origin",
         body: JSON.stringify({
           message: prompt,
           history: historyPayload,
@@ -107,27 +104,28 @@ export function ProteusBottomRightChat() {
       id="proteus-bottom-right-chat"
       style={{
         position: "fixed",
-        right: "18px",
-        bottom: "18px",
+        right: "20px",
+        bottom: "20px",
         zIndex: 2147483647,
         pointerEvents: "auto",
         display: "flex",
         flexDirection: "column",
         alignItems: "flex-end",
-        gap: "10px",
+        gap: "12px",
         fontFamily: "system-ui, -apple-system, sans-serif",
       }}
     >
       {open && (
         <div
           style={{
-            width: "340px",
-            maxHeight: "420px",
-            background: "#111111",
-            color: "#ffffff",
-            border: "2px solid #ef4444",
-            borderRadius: "8px",
-            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.75)",
+            width: "430px",
+            maxWidth: "calc(100vw - 40px)",
+            maxHeight: "560px",
+            background: "#0f172a",
+            color: "#f8fafc",
+            border: "1px solid #334155",
+            borderRadius: "12px",
+            boxShadow: "0 16px 40px rgba(2, 6, 23, 0.8)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
@@ -138,24 +136,39 @@ export function ProteusBottomRightChat() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              padding: "8px 12px",
-              background: "#dc2626",
-              color: "#ffffff",
+              padding: "11px 14px",
+              background: "#1e293b",
+              borderBottom: "1px solid #334155",
+              color: "#f8fafc",
               fontWeight: 700,
-              fontSize: "12px",
+              fontSize: "13px",
+              letterSpacing: "0.02em",
             }}
           >
-            <span>PROTEUS AI</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <span
+                style={{
+                  width: "9px",
+                  height: "9px",
+                  borderRadius: "9999px",
+                  background: "#6366f1",
+                  display: "inline-block",
+                }}
+              />
+              PROTEUS AI
+            </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               style={{
                 background: "transparent",
-                color: "#ffffff",
+                color: "#cbd5e1",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "16px",
+                fontSize: "18px",
                 fontWeight: 700,
+                lineHeight: 1,
+                padding: "0 4px",
               }}
               aria-label="Close PROTEUS AI chat"
             >
@@ -165,14 +178,15 @@ export function ProteusBottomRightChat() {
 
           <div
             style={{
-              padding: "10px 12px",
+              padding: "12px 14px",
               overflowY: "auto",
-              minHeight: "170px",
-              maxHeight: "250px",
+              minHeight: "270px",
+              maxHeight: "380px",
               display: "flex",
               flexDirection: "column",
-              gap: "8px",
-              fontSize: "13px",
+              gap: "10px",
+              fontSize: "14px",
+              lineHeight: 1.45,
             }}
           >
             {messages.map((m) => (
@@ -180,10 +194,11 @@ export function ProteusBottomRightChat() {
                 key={m.id}
                 style={{
                   alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                  background: m.role === "user" ? "#dc2626" : "#262626",
-                  color: "#ffffff",
-                  padding: "7px 10px",
-                  borderRadius: "6px",
+                  background: m.role === "user" ? "#4f46e5" : "#1e293b",
+                  border: m.role === "user" ? "1px solid #6366f1" : "1px solid #334155",
+                  color: "#f8fafc",
+                  padding: "9px 12px",
+                  borderRadius: "9px",
                   maxWidth: "88%",
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
@@ -193,7 +208,7 @@ export function ProteusBottomRightChat() {
               </div>
             ))}
             {loading && (
-              <div style={{ color: "#fca5a5", fontSize: "12px" }}>Sending...</div>
+              <div style={{ color: "#a5b4fc", fontSize: "13px" }}>Thinking...</div>
             )}
           </div>
 
@@ -201,10 +216,10 @@ export function ProteusBottomRightChat() {
             onSubmit={handleSend}
             style={{
               display: "flex",
-              gap: "6px",
-              padding: "8px",
-              borderTop: "1px solid #333333",
-              background: "#18181b",
+              gap: "8px",
+              padding: "10px 12px",
+              borderTop: "1px solid #1e293b",
+              background: "#090d16",
             }}
           >
             <input
@@ -214,12 +229,12 @@ export function ProteusBottomRightChat() {
               placeholder="Chat with PROTEUS AI..."
               style={{
                 flex: 1,
-                background: "#09090b",
-                color: "#ffffff",
-                border: "1px solid #ef4444",
-                borderRadius: "6px",
-                padding: "7px 9px",
-                fontSize: "13px",
+                background: "#0f172a",
+                color: "#f8fafc",
+                border: "1px solid #334155",
+                borderRadius: "8px",
+                padding: "9px 11px",
+                fontSize: "14px",
                 outline: "none",
               }}
             />
@@ -227,14 +242,14 @@ export function ProteusBottomRightChat() {
               type="submit"
               disabled={loading}
               style={{
-                background: "#dc2626",
+                background: "#4f46e5",
                 color: "#ffffff",
-                border: "none",
-                borderRadius: "6px",
-                padding: "7px 12px",
+                border: "1px solid #6366f1",
+                borderRadius: "8px",
+                padding: "9px 14px",
                 fontWeight: 700,
                 cursor: "pointer",
-                fontSize: "12px",
+                fontSize: "13px",
               }}
             >
               Send
@@ -254,27 +269,26 @@ export function ProteusBottomRightChat() {
           }
         }}
         style={{
-          width: "68px",
-          height: "68px",
-          background: "#dc2626",
-          border: "2px solid #ffffff",
-          borderRadius: "8px",
-          color: "#ffffff",
+          width: "76px",
+          height: "76px",
+          background: "#1e293b",
+          border: "1.5px solid #6366f1",
+          borderRadius: "14px",
+          color: "#f8fafc",
           fontWeight: 800,
-          fontSize: "11px",
+          fontSize: "12px",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           cursor: "pointer",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.75)",
+          boxShadow: "0 12px 28px rgba(2, 6, 23, 0.8)",
         }}
       >
-        <span>PROTEUS</span>
+        <span style={{ color: "#a5b4fc" }}>PROTEUS</span>
         <span>AI</span>
       </div>
     </div>,
     document.body
   );
 }
-
