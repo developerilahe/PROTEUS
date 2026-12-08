@@ -4655,3 +4655,14 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 def read_index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def spa_fallback(full_path: str):
+    """Serve the SPA shell for client-side routes; keep API/health 404s JSON."""
+    if full_path.startswith(("api/", "static/", "health/", "openapi.json", "docs", "redoc")):
+        raise HTTPException(status_code=404, detail="Not Found")
+    index = STATIC_DIR / "index.html"
+    if not index.exists():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return FileResponse(index)
