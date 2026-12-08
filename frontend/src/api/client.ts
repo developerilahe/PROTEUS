@@ -8,7 +8,9 @@
  */
 import { isPublicAuthPath, reportUnauthorized } from '../app/auth/sessionEvents.ts';
 
-const DEFAULT_API_BASE_URL = 'https://proteus.up.railway.app';
+// Default to same-origin so a backend-served SPA calls its own /api. Deployments
+// that host the frontend separately must set VITE_API_BASE_URL at build time.
+const DEFAULT_API_BASE_URL = '';
 
 export function getApiBaseUrl(): string {
   if (typeof import.meta === 'undefined' || !import.meta.env) {
