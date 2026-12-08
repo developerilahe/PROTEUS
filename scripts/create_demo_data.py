@@ -210,7 +210,11 @@ async def create_scan_and_findings(session, org_id: uuid.UUID, user_id: uuid.UUI
                 "technique": mut,
                 "importance": "high",
                 "weight": 85,
-                "provenance": {"source": "synthetic", "method": "controlled-fixture"},
+                "provenance": {
+                    "source": "synthetic",
+                    "method": "controlled-fixture",
+                    "data_provenance": "synthetic_fixture",
+                },
             },
             "facts": facts,
             "signals": [],

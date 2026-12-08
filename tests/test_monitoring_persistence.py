@@ -40,7 +40,7 @@ SU_URL = os.environ.get("PROTEUS_TEST_SUPERUSER_DATABASE_URL", "").strip()
 NOW = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
 # DIE-14 advanced the Alembic head with an additive migration; this suite
 # upgrades to head and verifies the monitoring tables survive that upgrade.
-REVISION = "0022_demo_free_tier_funding"
+REVISION = "0023_demo_pool_function_owner"
 PREVIOUS = "0014_relationship_intelligence"
 TABLES = tuple(table.name for table in models.TABLES)
 ORG_A = uuid.UUID("aaaa1111-aaaa-4aaa-8aaa-aaaaaaaaaaa1")

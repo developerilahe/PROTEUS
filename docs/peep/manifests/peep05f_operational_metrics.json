@@ -1,0 +1,65 @@
+{
+  "artifact": "peep05f_operational_metrics",
+  "schema_version": "peep05f-operational-v1",
+  "label": "SYNTHETIC_CONTROLLED",
+  "generated_at": "2026-12-06T22:09:04.937153+00:00",
+  "started_at": "2026-12-06T22:09:04.933697+00:00",
+  "human_results_status": "PENDING_HUMAN_PARTICIPATION",
+  "measurement_scope": "engineering_workflow_validation_only",
+  "cases_total": 12,
+  "cases_passed": 12,
+  "cases_failed": 0,
+  "evidence_items_total": 59,
+  "unavailable_evidence_cases": 6,
+  "contradictory_evidence_cases": 6,
+  "citations_checked": 52,
+  "citation_failures": 0,
+  "authoritative_scores_modified": false,
+  "live_inference_requests": 0,
+  "provider_spend_usd": 0.0,
+  "mean_package_and_validation_latency_ms": 0.279,
+  "human_metrics": {
+    "participants": null,
+    "manual_median_investigation_seconds": null,
+    "ai_assisted_median_investigation_seconds": null,
+    "manual_median_report_seconds": null,
+    "ai_assisted_median_report_seconds": null,
+    "median_time_reduction_pct": null,
+    "usability_median": null,
+    "perceived_usefulness_median": null,
+    "note": "No human participants were available at this checkpoint; values are intentionally null."
+  },
+  "browser_replay": {
+    "status": "PASS",
+    "test": "tests/test_die13_browser_e2e.py",
+    "transport": "deterministic_local_fixture",
+    "network": "loopback_only",
+    "live_ai_requests": 0,
+    "report_draft_ui": "UNAVAILABLE_HISTORICAL_CONTROL_GAP"
+  },
+  "database_security": {
+    "restricted_roles": true,
+    "owner_superuser": false,
+    "owner_bypassrls": false,
+    "force_rls_targeted_tests": "38 passed",
+    "migration_0022": "fresh_install_and_upgrade_pass",
+    "migration_0023": "pass",
+    "cross_tenant_demo_pool": "pass"
+  },
+  "backend_regression": {
+    "passed": 3007,
+    "skipped": 57,
+    "failed": 0,
+    "errors": 0,
+    "subtests": 20,
+    "duration_seconds": 664.8
+  },
+  "frontend_regression": {
+    "tests": 159,
+    "passed": 157,
+    "skipped": 2,
+    "failed": 0,
+    "lint": "PASS",
+    "build": "PASS"
+  }
+}

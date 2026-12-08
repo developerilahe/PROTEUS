@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping
 
-from core.ai_privacy import is_synthetic_record, minimize_outbound
+from core.ai_privacy import minimize_outbound
 from core.ai_provider import AIGateway, GatewayRequest, ProviderReply, ProviderUsage
 
 PROMPT_VERSION = "peep05a-investigation-v1"
@@ -159,11 +159,12 @@ def build_package(
             continue
         seen.add(identifier)
         facts = minimize_outbound(dict(raw.get("facts") or {}))
+        # Provenance is trusted only when the caller supplies the explicit
+        # server-controlled field. Arbitrary ``source``/``provenance`` values
+        # cannot authorize anonymous demo inference.
         provenance = raw.get("data_provenance")
         if not isinstance(provenance, str) or not provenance.strip():
-            provenance = (
-                "synthetic_fixture" if is_synthetic_record(raw) else "unknown"
-            )
+            provenance = "unknown"
         items.append(EvidenceItem(
             evidence_id=identifier, tenant_id=str(tenant_id),
             investigation_id=str(investigation_id),

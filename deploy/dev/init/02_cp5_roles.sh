@@ -41,6 +41,8 @@ SELECT 'CREATE ROLE proteus_cp5_ratelimit_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUS
 WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'proteus_cp5_ratelimit_fn_owner')\gexec
 SELECT 'CREATE ROLE proteus_cp5_recovery_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB'
 WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'proteus_cp5_recovery_fn_owner')\gexec
+SELECT 'CREATE ROLE proteus_demo_pool_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB'
+WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'proteus_demo_pool_fn_owner')\gexec
 
 -- Re-assert attribute hardening on repeat runs (never grants privileges).
 ALTER ROLE proteus_maint NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB;
@@ -50,6 +52,7 @@ ALTER ROLE proteus_cp5_idempotency_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUSER NOCR
 ALTER ROLE proteus_cp5_reconcile_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB;
 ALTER ROLE proteus_cp5_ratelimit_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB;
 ALTER ROLE proteus_cp5_recovery_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB;
+ALTER ROLE proteus_demo_pool_fn_owner NOLOGIN NOBYPASSRLS NOSUPERUSER NOCREATEROLE NOCREATEDB;
 
 -- Ownership-transfer memberships: proteus_owner must be a member of each
 -- function-owner role to run ALTER FUNCTION ... OWNER TO in migration 0006.
@@ -59,6 +62,7 @@ GRANT proteus_cp5_idempotency_fn_owner TO proteus_owner;
 GRANT proteus_cp5_reconcile_fn_owner TO proteus_owner;
 GRANT proteus_cp5_ratelimit_fn_owner TO proteus_owner;
 GRANT proteus_cp5_recovery_fn_owner TO proteus_owner;
+GRANT proteus_demo_pool_fn_owner TO proteus_owner;
 
 -- Schema usage only; no CREATE for any CP5 role.
 GRANT USAGE ON SCHEMA public TO proteus_maint;
@@ -68,6 +72,7 @@ GRANT USAGE ON SCHEMA public TO proteus_cp5_idempotency_fn_owner;
 GRANT USAGE ON SCHEMA public TO proteus_cp5_reconcile_fn_owner;
 GRANT USAGE ON SCHEMA public TO proteus_cp5_ratelimit_fn_owner;
 GRANT USAGE ON SCHEMA public TO proteus_cp5_recovery_fn_owner;
+GRANT USAGE, CREATE ON SCHEMA public TO proteus_demo_pool_fn_owner;
 
 -- proteus_app and proteus_owner receive no new attributes or memberships here.
 EOSQL

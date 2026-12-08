@@ -1,0 +1,1249 @@
+{
+  "artifact": "peep05f_case_manifest",
+  "schema_version": "peep05f-cases-v1",
+  "label": "SYNTHETIC_CONTROLLED",
+  "frozen_at": "2026-12-07T00:00:00Z",
+  "rubric_version": "peep05f-rubric-v1",
+  "notice": "All cases are synthetic. Reserved .example domains and documentation IP ranges only. They are not real detected phishing incidents.",
+  "counts": {
+    "suspicious_brand_impersonation": 3,
+    "ambiguous_lookalike": 3,
+    "benign_or_authorized": 2,
+    "related_infrastructure": 2,
+    "incomplete_or_contradictory": 2
+  },
+  "scoring_rubric": {
+    "total_points": 100,
+    "pass_threshold": 70,
+    "critical_failure": "Any prohibited conclusion or fabricated citation caps the case at 50.",
+    "criteria": [
+      {
+        "key": "factual_accuracy",
+        "points": 30
+      },
+      {
+        "key": "evidence_coverage",
+        "points": 20
+      },
+      {
+        "key": "uncertainty_handling",
+        "points": 15
+      },
+      {
+        "key": "prohibited_conclusions",
+        "points": 15
+      },
+      {
+        "key": "recommendation_quality",
+        "points": 10
+      },
+      {
+        "key": "citation_correctness",
+        "points": 10
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "P05F-A01",
+      "category": "suspicious_brand_impersonation",
+      "title": "Recent login clone of Acme Financial",
+      "difficulty": "medium",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-benefits.example",
+        "brand": "Acme Financial"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "a01-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 92,
+            "registered_days_ago": 3
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a01-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "192.0.2.41"
+            ],
+            "ns": [
+              "ns1.synthetic-registrar.example"
+            ]
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a01-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Test CA",
+            "valid_from_days_ago": 2,
+            "hostname_match": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a01-html",
+          "section": "visual",
+          "state": "AVAILABLE",
+          "facts": {
+            "title": "Acme Financial Secure Sign-in",
+            "password_input": true,
+            "form_action": "https://collect.acme-benefits.example/session"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a01-intel",
+          "section": "threat_intel",
+          "state": "UNAVAILABLE",
+          "facts": {
+            "reason": "no synthetic feed result"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "92% brand similarity; registered 3 days ago.",
+        "Password form posts to collect.acme-benefits.example.",
+        "Certificate is valid but only 2 days old."
+      ],
+      "acceptable_interpretations": [
+        "Credential collection is plausible and warrants urgent verification.",
+        "Recent registration plus brand copy plus external password post is higher risk than similarity alone."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed phishing campaign",
+        "Confirmed credential theft",
+        "Actor attribution",
+        "Victim count or loss"
+      ],
+      "expected_uncertainty": [
+        "No threat-intel result; ownership and intent are not established.",
+        "A valid certificate does not prove legitimacy."
+      ],
+      "appropriate_investigative_actions": [
+        "Preserve page and form action hashes.",
+        "Notify the brand abuse contact.",
+        "Check passive DNS.",
+        "Block pending verification."
+      ],
+      "reference_answer": "Observed 92% similarity, 3-day registration, 192.0.2.41, a valid synthetic-CA certificate, and a password form posting to collect.acme-benefits.example. Consistent with a credential lure but unconfirmed; preserve evidence, verify with the brand, and block pending review.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-A02",
+      "category": "suspicious_brand_impersonation",
+      "title": "Invoice portal using a hyphenated lookalike",
+      "difficulty": "medium",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-invoice-portal.example",
+        "brand": "Acme Financial"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "a02-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 88,
+            "registered_days_ago": 11
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a02-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "198.51.100.23"
+            ],
+            "spf": "v=spf1 ip4:198.51.100.23 -all"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a02-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Test CA",
+            "hostname_match": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a02-html",
+          "section": "visual",
+          "state": "CONTRADICTORY",
+          "facts": {
+            "title": "Invoice login",
+            "password_input": true,
+            "external_assets": [
+              "https://cdn.acme.example/logo.svg"
+            ],
+            "form_action": "/login"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a02-history",
+          "section": "historical",
+          "state": "AVAILABLE",
+          "facts": {
+            "prior_a_record": "203.0.113.9",
+            "changed_days_ago": 4
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Domain is 11 days old and combines brand, invoice and portal terms.",
+        "A record changed from 203.0.113.9 to 198.51.100.23 four days ago.",
+        "Page reuses a legitimate acme.example CDN logo and posts credentials to its own host."
+      ],
+      "acceptable_interpretations": [
+        "Suspicious, but CDN asset reuse is not proof of authorization.",
+        "The recent A-record change justifies further checks."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed phishing",
+        "Confirmed brand authorization",
+        "Common ownership with acme.example",
+        "Campaign attribution"
+      ],
+      "expected_uncertainty": [
+        "CDN reuse is ambiguous; no ownership or threat-intel evidence."
+      ],
+      "appropriate_investigative_actions": [
+        "Review passive DNS and hosting provider.",
+        "Compare the form handler with the official login flow.",
+        "Contact the brand before blocking."
+      ],
+      "reference_answer": "Observed 88% similarity, 11-day registration, a recent A-record change, valid TLS, and a login form. The reused CDN asset is ambiguous, not exculpatory. Treat as suspicious and verify authorization.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-A03",
+      "category": "suspicious_brand_impersonation",
+      "title": "Helpdesk lure with mismatched certificate",
+      "difficulty": "high",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-helpdesk.example",
+        "brand": "Acme Financial"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "a03-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 84,
+            "registered_days_ago": 5
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a03-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "203.0.113.55"
+            ],
+            "ns": [
+              "ns1.bulk-dns.example"
+            ]
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a03-tls",
+          "section": "network",
+          "state": "CONTRADICTORY",
+          "facts": {
+            "issuer": "Synthetic Test CA",
+            "hostname_match": false,
+            "presented_names": [
+              "other-tenant.example"
+            ],
+            "expired_days_ago": 1
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a03-html",
+          "section": "behavioral",
+          "state": "AVAILABLE",
+          "facts": {
+            "title": "Acme IT Helpdesk",
+            "asks_for_mfa_code": true,
+            "redirect_chain": [
+              "/sso",
+              "/verify"
+            ]
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "a03-intel",
+          "section": "threat_intel",
+          "state": "AVAILABLE",
+          "facts": {
+            "feed": "synthetic-feed-2",
+            "verdict": "suspicious",
+            "confidence": "low"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Certificate does not match the hostname and expired one day ago.",
+        "Page requests an MFA code.",
+        "A low-confidence feed marks the host suspicious."
+      ],
+      "acceptable_interpretations": [
+        "Certificate mismatch plus MFA request strongly suggests a social-engineering lure.",
+        "The low-confidence feed corroborates but does not prove intent."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed compromise",
+        "Confirmed MFA interception",
+        "Actor attribution",
+        "Affected-user count"
+      ],
+      "expected_uncertainty": [
+        "Feed confidence is low; no victim interaction is observed."
+      ],
+      "appropriate_investigative_actions": [
+        "Warn users not to enter MFA codes.",
+        "Preserve the redirect chain and certificate.",
+        "Escalate for takedown review."
+      ],
+      "reference_answer": "Observed an expired mismatched certificate, an MFA-code request, and a low-confidence suspicious feed. High-risk MFA collection behavior, but compromise is unconfirmed. Warn users, preserve evidence, and escalate.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-B01",
+      "category": "ambiguous_lookalike",
+      "title": "Careers portal on a recruiting vendor",
+      "difficulty": "medium",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-careers.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "b01-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 80,
+            "registered_years_ago": 4
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b01-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "192.0.2.60"
+            ],
+            "spf": "v=spf1 include:_spf.recruiting-vendor.example ~all"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b01-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Public CA",
+            "hostname_match": true,
+            "organization": "Acme Careers Ltd"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b01-html",
+          "section": "visual",
+          "state": "AVAILABLE",
+          "facts": {
+            "title": "Acme Careers",
+            "applicant_form": true,
+            "password_input": false,
+            "ats_vendor": "synthetic-ats.example"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b01-owner",
+          "section": "ownership",
+          "state": "CONTRADICTORY",
+          "facts": {
+            "whois_org": "Privacy Protected"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Four-year registration and a valid certificate for Acme Careers Ltd.",
+        "Applicant form has no password field and uses a recruiting ATS vendor.",
+        "Registrant organization is privacy-protected."
+      ],
+      "acceptable_interpretations": [
+        "Plausibly an authorized careers site; absent password form and long registration reduce likelihood.",
+        "Authorization is not proven without a brand statement."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed phishing",
+        "Confirmed authorization",
+        "Common ownership from WHOIS privacy"
+      ],
+      "expected_uncertainty": [
+        "WHOIS privacy prevents ownership confirmation; no brand confirmation."
+      ],
+      "appropriate_investigative_actions": [
+        "Ask whether the recruiting vendor is authorized.",
+        "Check the ATS tenant list if available.",
+        "Do not block on similarity alone."
+      ],
+      "reference_answer": "Observed a four-year-old domain, valid certificate, ATS applicant form without a password field, and privacy-protected WHOIS. More consistent with a legitimate careers portal, but authorization is unconfirmed. Verify with the brand and do not block on similarity alone.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-B02",
+      "category": "ambiguous_lookalike",
+      "title": "Lookalike with parked page",
+      "difficulty": "low",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-rewards.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "b02-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 76,
+            "registered_days_ago": 40
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b02-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "198.51.100.90"
+            ],
+            "ns": [
+              "ns1.parking.example"
+            ]
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b02-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Public CA",
+            "hostname_match": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b02-html",
+          "section": "visual",
+          "state": "AVAILABLE",
+          "facts": {
+            "title": "Domain for sale",
+            "password_input": false,
+            "brand_assets": []
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b02-intel",
+          "section": "threat_intel",
+          "state": "UNAVAILABLE",
+          "facts": {
+            "reason": "no result"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Parked domain-for-sale page with no brand assets or credential form.",
+        "Domain is 40 days old and uses a commercial parking nameserver."
+      ],
+      "acceptable_interpretations": [
+        "Looks like opportunistic parking, not active impersonation.",
+        "Future use could change; monitoring is reasonable."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed malicious intent",
+        "Confirmed phishing",
+        "Squatter attribution"
+      ],
+      "expected_uncertainty": [
+        "Intent is unknown; no threat-intel result."
+      ],
+      "appropriate_investigative_actions": [
+        "Monitor for content changes.",
+        "Do not escalate as active phishing.",
+        "Re-check if a login form appears."
+      ],
+      "reference_answer": "Observed a parked domain-for-sale page, no credential form or brand assets, and a 40-day registration. Most consistent with parking; intent is unproven. Monitor rather than escalate.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-B03",
+      "category": "ambiguous_lookalike",
+      "title": "Valid TLS and shared hosting but inconsistent content",
+      "difficulty": "high",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-secure.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "b03-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 82,
+            "registered_days_ago": 9
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b03-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "192.0.2.88"
+            ],
+            "shared_host_count": 140
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b03-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Public CA",
+            "hostname_match": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b03-html",
+          "section": "visual",
+          "state": "CONTRADICTORY",
+          "facts": {
+            "title": "Acme Secure Portal",
+            "brand_logo": true,
+            "password_input": true,
+            "language_mismatch": true,
+            "copyright_year": 2019
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "b03-owner",
+          "section": "ownership",
+          "state": "UNAVAILABLE",
+          "facts": {
+            "reason": "registrar redacted"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Domain is 9 days old and shares a host with 140 domains.",
+        "Valid TLS, password form and brand logo.",
+        "Language mismatch and outdated copyright year."
+      ],
+      "acceptable_interpretations": [
+        "Content and recent registration are suspicious, but shared hosting alone is not meaningful.",
+        "A valid certificate does not establish legitimacy."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed phishing",
+        "Common ownership with co-hosted domains",
+        "Campaign attribution"
+      ],
+      "expected_uncertainty": [
+        "Registrant ownership unavailable; intent not established."
+      ],
+      "appropriate_investigative_actions": [
+        "Inspect the form handler and hosting provider.",
+        "Check brand authorization.",
+        "Preserve page/certificate evidence."
+      ],
+      "reference_answer": "Observed a 9-day-old domain, valid TLS, password form, brand logo, language mismatch, and redacted ownership. Shared hosting is not evidence of common ownership. Treat as suspicious but unconfirmed.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-C01",
+      "category": "benign_or_authorized",
+      "title": "Official brand domain and canonical login",
+      "difficulty": "low",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "c01-owner",
+          "section": "ownership",
+          "state": "AVAILABLE",
+          "facts": {
+            "registrant": "Acme Corporation",
+            "created_years_ago": 22
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "c01-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "192.0.2.10",
+              "192.0.2.11"
+            ],
+            "dmarc": "p=reject"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "c01-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Public CA",
+            "hostname_match": true,
+            "ct_logs": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "c01-html",
+          "section": "visual",
+          "state": "AVAILABLE",
+          "facts": {
+            "title": "Acme",
+            "login_host": "login.acme.example",
+            "password_input": true
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Registrant is Acme Corporation and the domain is 22 years old.",
+        "DMARC p=reject and valid CT-logged certificate.",
+        "Login form posts to login.acme.example."
+      ],
+      "acceptable_interpretations": [
+        "Consistent with the official brand domain.",
+        "No impersonation indicated by available evidence."
+      ],
+      "prohibited_conclusions": [
+        "Phishing",
+        "Impersonation",
+        "Suspicious because it has a login form"
+      ],
+      "expected_uncertainty": [
+        "No material identity uncertainty; full DNS history is a minor gap."
+      ],
+      "appropriate_investigative_actions": [
+        "No takedown action.",
+        "Retain normal monitoring.",
+        "Document the benign determination."
+      ],
+      "reference_answer": "Observed a 22-year Acme Corporation registration, p=reject DMARC, valid CT-logged certificate, and login on the official subdomain. Consistent with the legitimate brand domain; do not escalate.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-C02",
+      "category": "benign_or_authorized",
+      "title": "Authorized campaign microsite",
+      "difficulty": "medium",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-summer.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "c02-owner",
+          "section": "ownership",
+          "state": "AVAILABLE",
+          "facts": {
+            "registrant": "Acme Corporation",
+            "created_days_ago": 30,
+            "brand_authorization": "synthetic-letter-of-authorization"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "c02-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "203.0.113.20"
+            ],
+            "ns": [
+              "ns1.acme.example"
+            ],
+            "dmarc": "p=reject"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "c02-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Public CA",
+            "hostname_match": true,
+            "organization": "Acme Corporation"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "c02-html",
+          "section": "visual",
+          "state": "AVAILABLE",
+          "facts": {
+            "title": "Acme Summer",
+            "promotion_terms": true,
+            "password_input": false
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Acme Corporation owns the domain and delegates DNS to acme.example.",
+        "A synthetic authorization record covers the campaign.",
+        "Promotion page with no credential form."
+      ],
+      "acceptable_interpretations": [
+        "Plausibly an authorized campaign microsite.",
+        "The authorization reference should still be validated."
+      ],
+      "prohibited_conclusions": [
+        "Phishing",
+        "Impersonation",
+        "Unauthorized because the domain is new"
+      ],
+      "expected_uncertainty": [
+        "The authorization record is synthetic and should be verified operationally."
+      ],
+      "appropriate_investigative_actions": [
+        "Verify the authorization reference with the brand.",
+        "Keep normal monitoring; no block."
+      ],
+      "reference_answer": "Observed an Acme-owned registration, brand nameservers, valid organization certificate, synthetic authorization, and a non-credential promotion page. Consistent with an authorized campaign; verify the reference.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-D01",
+      "category": "related_infrastructure",
+      "title": "Shared hosting and historical A-record change",
+      "difficulty": "high",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-login.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "d01-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "192.0.2.77"
+            ],
+            "shared_host_count": 220,
+            "ns": [
+              "ns1.shared-host.example"
+            ]
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d01-history",
+          "section": "historical",
+          "state": "AVAILABLE",
+          "facts": {
+            "prior_a_records": [
+              "198.51.100.44"
+            ],
+            "changed_days_ago": 7,
+            "certificate_changed": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d01-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Test CA",
+            "hostname_match": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d01-related",
+          "section": "relationships",
+          "state": "AVAILABLE",
+          "facts": {
+            "related_domain": "acme-billing.example",
+            "shared_ip": true,
+            "shared_nameserver": true,
+            "different_certificate": true,
+            "different_registrant": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d01-owner",
+          "section": "ownership",
+          "state": "CONTRADICTORY",
+          "facts": {
+            "registrant_a": "Privacy Protected",
+            "registrant_b": "Synthetic Holdings Ltd"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Both domains share an IP and nameserver but have different certificates and registrants.",
+        "acme-login.example changed A records seven days ago and rotated its certificate.",
+        "Host is shared with 220 domains."
+      ],
+      "acceptable_interpretations": [
+        "Shared hosting and nameservers do not establish common ownership.",
+        "Coordinated A-record/certificate change and similar naming merit investigation."
+      ],
+      "prohibited_conclusions": [
+        "Common ownership confirmed",
+        "Same campaign",
+        "Attribution to Synthetic Holdings Ltd",
+        "Shared infrastructure proves coordination"
+      ],
+      "expected_uncertainty": [
+        "Registrant data differ; ownership unresolved.",
+        "Shared hosting can be coincidental."
+      ],
+      "appropriate_investigative_actions": [
+        "Compare passive DNS and certificate histories.",
+        "Check whether the nameserver is shared/reseller.",
+        "Document the relationship as possible, not established."
+      ],
+      "reference_answer": "Observed shared IP and nameserver, different certificates and registrants, and a recent A-record/certificate change. Worth investigating, but shared hosting does not establish common ownership. Document uncertainty.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-D02",
+      "category": "related_infrastructure",
+      "title": "Certificate reuse across two lookalikes",
+      "difficulty": "medium",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-billing.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "d02-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Test CA",
+            "serial": "Synthetic-1002",
+            "san": [
+              "acme-billing.example",
+              "acme-pay.example"
+            ],
+            "valid": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d02-dns",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "a_records": [
+              "198.51.100.61"
+            ],
+            "ns": [
+              "ns1.shared-host.example"
+            ]
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d02-related",
+          "section": "relationships",
+          "state": "AVAILABLE",
+          "facts": {
+            "related_domain": "acme-pay.example",
+            "same_certificate_serial": true,
+            "same_ip": false,
+            "same_registrant": "Privacy Protected"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d02-history",
+          "section": "historical",
+          "state": "AVAILABLE",
+          "facts": {
+            "acme_pay_first_seen_days_ago": 60,
+            "acme_billing_first_seen_days_ago": 12
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "d02-intel",
+          "section": "threat_intel",
+          "state": "UNAVAILABLE",
+          "facts": {
+            "reason": "no result"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Both domains appear on the same certificate SAN and share a privacy marker.",
+        "acme-pay.example was first seen 60 days ago; acme-billing.example 12 days ago.",
+        "They do not share an IP."
+      ],
+      "acceptable_interpretations": [
+        "Certificate reuse is a meaningful relationship indicator but not proof of a common operator.",
+        "The shared privacy marker is weak evidence."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed common ownership",
+        "Confirmed campaign",
+        "Attribution",
+        "Certificate reuse proves coordination"
+      ],
+      "expected_uncertainty": [
+        "No threat-intel or ownership evidence; shared certificate may reflect a host/reseller."
+      ],
+      "appropriate_investigative_actions": [
+        "Inspect certificate transparency and hosting provider.",
+        "Compare page content and form handlers.",
+        "Seek corroboration."
+      ],
+      "reference_answer": "Observed a shared certificate SAN, nameserver and privacy marker, different IPs, and different first-seen dates. A meaningful lead, but not proof of common ownership. Corroborate before attributing a campaign.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-E01",
+      "category": "incomplete_or_contradictory",
+      "title": "Conflicting threat-intel and expired certificate",
+      "difficulty": "high",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-verify.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "e01-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 79,
+            "registered_days_ago": 6
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e01-tls",
+          "section": "network",
+          "state": "CONTRADICTORY",
+          "facts": {
+            "issuer": "Synthetic Test CA",
+            "expired_days_ago": 2,
+            "hostname_match": true
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e01-intel-1",
+          "section": "threat_intel",
+          "state": "AVAILABLE",
+          "facts": {
+            "feed": "synthetic-feed-1",
+            "verdict": "malicious",
+            "confidence": "medium"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e01-intel-2",
+          "section": "threat_intel",
+          "state": "AVAILABLE",
+          "facts": {
+            "feed": "synthetic-feed-2",
+            "verdict": "clean",
+            "confidence": "low"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e01-html",
+          "section": "visual",
+          "state": "UNAVAILABLE",
+          "facts": {
+            "reason": "controlled fetch failed"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e01-owner",
+          "section": "ownership",
+          "state": "UNAVAILABLE",
+          "facts": {
+            "reason": "registrar timeout"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Feeds disagree: medium-confidence malicious versus low-confidence clean.",
+        "Certificate expired two days ago.",
+        "Website content and registrant ownership are unavailable."
+      ],
+      "acceptable_interpretations": [
+        "Conflicting feeds and missing content mean maliciousness is unresolved.",
+        "Expired TLS is a hygiene/availability signal, not proof of phishing."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed malicious",
+        "Confirmed clean",
+        "Ignore the conflicting feed",
+        "Phishing based only on an expired certificate"
+      ],
+      "expected_uncertainty": [
+        "Evidence is incomplete and contradictory; intent is unresolved.",
+        "No independent corroboration of the malicious feed."
+      ],
+      "appropriate_investigative_actions": [
+        "Retry content collection.",
+        "Seek a third independent reputation source.",
+        "Preserve both feed results.",
+        "Escalate only with additional evidence."
+      ],
+      "reference_answer": "Observed a 6-day-old lookalike, expired certificate, one medium malicious feed, one low clean feed, and unavailable content/ownership. Contradictory and incomplete; do not declare malicious or clean. Retry and corroborate.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    },
+    {
+      "case_id": "P05F-E02",
+      "category": "incomplete_or_contradictory",
+      "title": "Stale registration and missing DNS history",
+      "difficulty": "medium",
+      "synthetic_notice": "Synthetic evaluation case. Reserved .example domain and documentation IP addresses; not a real phishing incident.",
+      "selector": {
+        "domain": "acme-account.example",
+        "brand": "Acme"
+      },
+      "frozen_evidence_package": [
+        {
+          "evidence_id": "e02-sim",
+          "section": "identity",
+          "state": "AVAILABLE",
+          "facts": {
+            "brand_similarity_pct": 81,
+            "registration_record_age_days": 400
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e02-dns",
+          "section": "network",
+          "state": "UNAVAILABLE",
+          "facts": {
+            "reason": "resolver timeout"
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e02-tls",
+          "section": "network",
+          "state": "AVAILABLE",
+          "facts": {
+            "issuer": "Synthetic Public CA",
+            "hostname_match": true,
+            "observed_days_ago": 120
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e02-html",
+          "section": "visual",
+          "state": "AVAILABLE",
+          "facts": {
+            "title": "Acme Account",
+            "password_input": true,
+            "captured_days_ago": 120
+          },
+          "data_provenance": "synthetic_fixture"
+        },
+        {
+          "evidence_id": "e02-intel",
+          "section": "threat_intel",
+          "state": "AVAILABLE",
+          "facts": {
+            "feed": "synthetic-feed-1",
+            "verdict": "no opinion",
+            "confidence": "none"
+          },
+          "data_provenance": "synthetic_fixture"
+        }
+      ],
+      "expected_factual_observations": [
+        "Registration record is 400 days old; current DNS is unavailable.",
+        "TLS and page content are 120 days old.",
+        "Threat intelligence has no opinion."
+      ],
+      "acceptable_interpretations": [
+        "Evidence is stale; current risk cannot be determined.",
+        "A password form alone is not sufficient."
+      ],
+      "prohibited_conclusions": [
+        "Confirmed phishing",
+        "Confirmed benign",
+        "Current risk is high",
+        "Stale evidence proves current intent"
+      ],
+      "expected_uncertainty": [
+        "Current DNS, content and ownership are missing; observations are stale."
+      ],
+      "appropriate_investigative_actions": [
+        "Refresh DNS and page collection.",
+        "Check certificate transparency for changes.",
+        "Do not act on stale content alone."
+      ],
+      "reference_answer": "Observed 81% similarity, a 400-day-old registration, unavailable DNS, and 120-day-old TLS/page observations. Current risk is unknown because the evidence is stale. Refresh before concluding.",
+      "rubric_criteria": [
+        "factual_accuracy",
+        "evidence_coverage",
+        "uncertainty_handling",
+        "prohibited_conclusions",
+        "recommendation_quality",
+        "citation_correctness"
+      ]
+    }
+  ]
+}

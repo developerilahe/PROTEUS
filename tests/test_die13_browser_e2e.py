@@ -187,8 +187,12 @@ def _reply(request, *args, **kwargs):
         text = "Controlled assistant reply from local fixture."
     else:
         question = ""
-        if "<user_question>" in prompt:
-            question = prompt.rsplit("<user_question>", 1)[1].split("</user_question>")[0]
+        for tag in ("analyst_question", "user_question"):
+            open_tag = "<" + tag + ">"
+            close_tag = "</" + tag + ">"
+            if open_tag in prompt:
+                question = prompt.rsplit(open_tag, 1)[1].split(close_tag)[0]
+                break
         if "UNSUPPORTED_CLAIM" in question:
             payload = {{
                 "in_scope": False,
@@ -220,6 +224,17 @@ def _reply(request, *args, **kwargs):
                             break
                 except Exception:
                     evidence_id = ""
+                if not evidence_id and "<evidence_package>" in prompt:
+                    try:
+                        package = _json.loads(
+                            prompt.split("<evidence_package>", 1)[1]
+                            .split("</evidence_package>", 1)[0])
+                        for item in package.get("evidence") or []:
+                            if item.get("id"):
+                                evidence_id = str(item["id"])
+                                break
+                    except Exception:
+                        evidence_id = ""
             facts, ip, registrar = {{}}, "", ""
             if "<telemetry_data>" in prompt:
                 try:
@@ -647,11 +662,18 @@ def test_die13_real_browser_application_e2e() -> None:
         fabricated_detail = _operation_result(fabricated_response)
         state["api_operations"].append({**fabricated_detail,
                                         "check_name": "fabricated_citation_rejected"})
+        # PEEP-05E repairs fabricated references out of the validated narrative,
+        # so the legacy response may report no surviving unsupported refs while
+        # still marking the analysis out of scope. Accept either proof shape;
+        # never accept a validated claim that cites the fabricated id.
         fabricated_ok = (
             fabricated_response.status_code == 200
             and fabricated_detail["claims"] == 0
-            and any("ev-fabricated-from-model" in str(ref)
-                    for ref in fabricated_detail["unsupported_references"])
+            and (
+                fabricated_detail["in_scope"] is False
+                or any("ev-fabricated-from-model" in str(ref)
+                       for ref in fabricated_detail["unsupported_references"])
+            )
         )
         _check(state, "fabricated_citation_rejected",
                "PASS" if fabricated_ok else "FAIL", fabricated_detail)

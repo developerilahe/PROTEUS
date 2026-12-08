@@ -2766,12 +2766,17 @@ def _finding_is_synthetic(finding: Any) -> bool:
     candidate = getattr(finding, "candidate", None)
     provenance = getattr(candidate, "provenance", None) if candidate is not None else None
     values: list[str] = []
-    if isinstance(provenance, dict):
-        values.extend(str(value) for value in provenance.values())
+    # Only the explicit server-side provenance field is trusted. Arbitrary
+    # provenance dictionary values (brand names, methods, notes) must not be
+    # able to promote a real finding into anonymous demo inference.
+    if isinstance(provenance, Mapping):
+        explicit = provenance.get("data_provenance")
+        if explicit is not None:
+            values.append(str(explicit))
     elif provenance is not None:
         values.append(str(provenance))
-    for attribute in ("synthetic", "is_synthetic", "provenance"):
-        value = getattr(finding, attribute, None)
+    for attribute in ("data_provenance", "synthetic", "is_synthetic"):
+        value = getattr(candidate, attribute, None)
         if value is not None:
             values.append(str(value))
     return any(
@@ -2911,12 +2916,17 @@ async def _die13_load_evidence(
                     # Demo/fixture investigations are explicitly synthetic. Only
                     # these may ever be used for anonymous demonstration
                     # inference; collected investigations stay "unknown" here
-                    # and are rejected by that gate.
+                    # and are rejected by that gate. The marker is assigned by
+                    # this trusted loader, never by a client request field.
                     identity_record["data_provenance"] = "synthetic_fixture"
                     for record in (
                         sections["legacy_assessment"] + sections["unified_assessment"]
                     ):
                         record["data_provenance"] = "synthetic_fixture"
+                    # Other sections retain their own server-recorded provenance.
+                    # A case note or linked real record must never inherit the
+                    # synthetic marker merely because it is shown beside a demo
+                    # investigation.
         except Exception:  # noqa: BLE001 - missing investigation is unavailable evidence
             logger.exception("DIE-13 investigation evidence read failed")
 
@@ -3209,6 +3219,14 @@ async def _ai_investigation_summary(
             detail="Anonymous demo inference requires approved synthetic evidence",
         )
     if demo_mode:
+        from core.ai_privacy import DemoInteractionRefused, enforce_demo_interaction_policy
+        try:
+            enforce_demo_interaction_policy(req.question, field="question")
+            for note in untrusted:
+                enforce_demo_interaction_policy(note, field="note", max_chars=1200)
+        except DemoInteractionRefused as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from None
+    if demo_mode:
         # Wire a real anonymous HTTP transport to the Kilo adapter so demo
         # organizations can reach Kilo's free tier without API keys.
         from core.providers.kilo_adapter import KiloProviderAdapter
@@ -3321,8 +3339,10 @@ async def _ai_investigation_summary(
         from core.reporting.snapshots import capture, append_version
         await capture(db, report, package=package, provider=result.receipt.usage.provider_id)
         append_version(db, report, tenant.user.id)
-        await db.commit()
+        # Refresh while the transaction-local tenant context is still set. A
+        # post-commit refresh would be filtered by FORCE RLS for proteus_app.
         await db.refresh(report)
+        await db.commit()
 
     report_view = to_report_view(result)
 
@@ -3697,6 +3717,15 @@ async def ai_chat(
         )
 
     if demo_mode:
+        from core.ai_privacy import DemoInteractionRefused, enforce_demo_interaction_policy
+        try:
+            enforce_demo_interaction_policy(req.question, field="question")
+            for note in untrusted:
+                enforce_demo_interaction_policy(note, field="note", max_chars=1200)
+        except DemoInteractionRefused as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from None
+
+    if demo_mode:
         # Wire a real anonymous HTTP transport to the Kilo adapter so demo
         # organizations can reach Kilo's free tier without API keys.
         from core.providers.kilo_adapter import KiloProviderAdapter
@@ -3776,6 +3805,24 @@ async def ai_chat(
             status_code=422,
             detail=f"Invalid conversation or investigation id: {exc}"
         ) from None
+
+    # Prior turns are untrusted data. Demo inference additionally refuses real
+    # URLs, public domains, e-mail addresses and non-documentation IPs anywhere
+    # in the bounded history.
+    history_turns = tuple(conv.turns[-8:])
+    if demo_mode:
+        from core.ai_privacy import DemoInteractionRefused, enforce_demo_interaction_policy
+        try:
+            for turn in history_turns:
+                enforce_demo_interaction_policy(
+                    getattr(turn, "text", ""), field="conversation turn", max_chars=1200,
+                )
+        except DemoInteractionRefused as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from None
+    conversation_context["conversation_history"] = "\n".join(
+        f"{getattr(turn, 'role', 'unknown')}: {getattr(turn, 'text', '')}"
+        for turn in history_turns
+    ) or "None"
 
     # Call the conversation turn through the gateway.
     result = await run_conversation_turn(

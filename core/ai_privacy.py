@@ -141,6 +141,56 @@ def minimize_outbound(value: Any, *, depth: int = 0, max_depth: int = 8) -> Any:
     return redact_text(value)
 
 
+class DemoInteractionRefused(ValueError):
+    """Anonymous demo input would introduce unapproved real information."""
+
+
+_DEMO_URL_RE = re.compile(r"(?i)\b(?:https?|ftp)://")
+_DEMO_EMAIL_RE = re.compile(r"(?i)\b[^\s@]+@[^\s@]+\.[a-z]{2,}\b")
+_DEMO_IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_DEMO_DOMAIN_RE = re.compile(r"(?i)\b(?:[a-z0-9-]+\.)+(?:[a-z]{2,})\b")
+_DOCUMENTATION_NETWORKS = ("192.0.2.", "198.51.100.", "203.0.113.")
+_DEMO_ALLOWED_TLDS = (".example", ".test", ".invalid", ".localhost")
+
+
+def enforce_demo_interaction_policy(
+    text: Any, *, field: str = "question", max_chars: int = 600,
+) -> None:
+    """Bound anonymous demo free text to synthetic-safe content.
+
+    Demo inference is anonymous and may leave PROTEUS. Analyst questions, notes
+    and prior turns are therefore refused when they contain URLs, e-mail
+    addresses, non-documentation IPs, public domains, credential literals or
+    excessive length. This is a fail-closed policy, not a content filter for
+    ordinary BYOK organizations.
+    """
+    value = str(text or "").strip()
+    if not value:
+        return
+    if len(value) > max_chars:
+        raise DemoInteractionRefused(
+            f"Demo {field} exceeds the {max_chars}-character anonymous limit"
+        )
+    if SENSITIVE_VALUE_RE.search(value):
+        raise DemoInteractionRefused(
+            f"Demo {field} contains credential-like material"
+        )
+    if _DEMO_URL_RE.search(value) or _DEMO_EMAIL_RE.search(value):
+        raise DemoInteractionRefused(
+            f"Demo {field} may not contain external URLs or e-mail addresses"
+        )
+    for candidate in _DEMO_IPV4_RE.findall(value):
+        if not candidate.startswith(_DOCUMENTATION_NETWORKS):
+            raise DemoInteractionRefused(
+                f"Demo {field} may not contain non-documentation IP addresses"
+            )
+    for candidate in _DEMO_DOMAIN_RE.findall(value):
+        if not candidate.lower().endswith(_DEMO_ALLOWED_TLDS):
+            raise DemoInteractionRefused(
+                f"Demo {field} may not contain public domain names"
+            )
+
+
 def provenance_markers(raw: Mapping[str, Any]) -> set[str]:
     """Collect explicit provenance markers from one stored evidence record.
 

@@ -349,7 +349,39 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-05C | ENGINEERING ACCEPTANCE PASS; live AI evaluation COMPLETED | reports/PEEP_05C_AI_REPORTING_REPORT.md; manifests peep05c_reporting_acceptance.json, peep05c_provider_qualification.json, peep05c_development_results.json, peep05c_heldout_results.json; live_ai_requests=89; $0 expenditure |
 | PEEP-05D | ENGINEERING DELIVERED WITH LIMITATIONS | reports/PEEP_05D_CONTEXTUAL_AI_ASSISTANT_REPORT.md; manifests peep05d_acceptance.json, peep05d_security_results.json, peep05d_acceptance_results.json; frontend typecheck and build pass; all 24 acceptance tests PASS (9 persistence + 15 scenarios) against real PostgreSQL with ControlledProvider; backend regression 828 passed / 1 pre-existing failure; real-browser acceptance not executed; exact-SHA hosted CI pending; live_ai_requests=0; $0 expenditure |
 | PEEP-05E | PASS WITH LIMITATIONS | reports/PEEP_05E_AI_SECURITY_PRIVACY_REPORT.md; manifests peep05e_security_validation.json, peep05e_adversarial_results.json; bounded atomic demo quota with shared pool; synthetic-only anonymous inference; shared outbound minimization; prompt-injection boundaries; output-token operation/model bounds; 13/13 controlled adversarial cases PASS; full backend 3053 collected (5 environment-only failures: Windows CRLF hashes and local superuser FORCE-RLS); frontend 159 passed, lint/build PASS; live_ai_requests=0; $0 expenditure; exact-SHA hosted CI PASS on f7a1fd0b |
+| PEEP-05F | PASS WITH LIMITATIONS (engineering); PENDING HUMAN PARTICIPATION | reports/PEEP_05F_OPERATIONAL_EFFECTIVENESS_REPORT.md, PEEP_05F_ANALYST_WORKFLOW_EVALUATION.md, PEEP_05F_BUSINESS_VALUE_ASSESSMENT.md; frozen 12-case corpus; 12/12 automated workflow PASS; restricted-role PostgreSQL and FORCE-RLS PASS; migration 0023 cross-tenant demo-pool owner fix; synthetic provenance and bounded demo interaction PASS; real-browser controlled replay PASS; backend 3007 passed / 57 skipped / 0 failed / 0 errors; frontend 157 passed / 2 skipped, lint/build PASS; human package READY, human results PENDING; live_ai_requests=0; $0 expenditure |
 | PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
+
+## PEEP-05F operational effectiveness and analyst workflow validation
+
+PEEP-05F closed the actionable PEEP-05E validation gaps and prepared a human
+study without adding AI features or live inference. The disposable PostgreSQL
+was provisioned with the CI-like restricted roles (no superuser, no BYPASSRLS);
+the two previously blocked FORCE-RLS assertions pass. Migration `0022` was
+exercised fresh, downgraded and re-upgraded. A real cross-tenant defect was
+found in the shared demo-pool counter: `proteus_owner` remains subject to FORCE
+RLS, so migration `0023` transfers `count_demo_provider_usage` to a dedicated
+NOLOGIN/NOBYPASSRLS role with a free-tier-only policy; a regression test proves
+aggregate cross-tenant counting while other-tenant rows stay invisible.
+
+Synthetic provenance is now assigned only by the server-side loader. Client
+`source`/`provenance`, mixed/unknown provenance and empty packages fail closed.
+A bounded demo interaction policy refuses public domains, URLs, e-mail
+addresses, non-documentation IPs, credential-like text and excessive free text
+in anonymous questions, notes and prior turns. The report-persistence path was
+fixed to refresh inside the transaction-local RLS context, eliminating a
+post-hardening 500 for non-superuser application roles.
+
+Windows CRLF hash drift was resolved with repository LF attributes and a
+normalised worktree; no frozen digest or benchmark artifact content changed.
+The controlled real-browser replay passes. The 12-case corpus is frozen with
+12/12 automated workflow validation and 54/54 resolving citations. The complete
+human-evaluation package and analysis script are ready; no human participants
+were available, so measured productivity and report-preparation improvement
+remain PENDING rather than fabricated. See
+[the PEEP-05F report](reports/PEEP_05F_OPERATIONAL_EFFECTIVENESS_REPORT.md),
+[workflow evaluation](reports/PEEP_05F_ANALYST_WORKFLOW_EVALUATION.md), and
+[business value assessment](reports/PEEP_05F_BUSINESS_VALUE_ASSESSMENT.md).
 
 ## Outstanding work
 
