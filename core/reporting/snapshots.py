@@ -93,7 +93,7 @@ async def capture(db, report, *, package=None, provider=None):
     old = report.snapshot or {}
     snap = bounded({
         "schema": 1, "organization_id": str(report.organization_id),
-        "synthetic": old.get("synthetic", False),
+        "synthetic": old.get("synthetic", bool(getattr(package, "synthetic_only", False))),
         "investigation_id": str(report.investigation_id),
         "domain": package.domain if package else old.get("domain", ""),
         "brand": package.monitored_brand if package else old.get("brand", ""),

@@ -1,0 +1,62 @@
+{
+  "attempt": 4,
+  "operation": "ai_chat_followup",
+  "request": {
+    "investigation_id": "903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+    "conversation_id": "9d127630-7891-4ed7-879d-8a8338b06d66",
+    "question": "What should the analyst verify before treating this synthetic case as malicious?"
+  },
+  "provider": "kilo",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "conversation_id": "9d127630-7891-4ed7-879d-8a8338b06d66",
+  "status": 200,
+  "duration_ms": 73454,
+  "response": {
+    "provider": "kilo",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "model_label": "nvidia/nemotron-3.5-super-vl:free",
+    "operation": "investigation_summary",
+    "ai_generated": true,
+    "authoritative": false,
+    "advisory_only": true,
+    "in_scope": true,
+    "summary": "The evidence package contains two available evidence items but no substantive investigative observations. The identity investigation shows zero accepted observations and no observation IDs. The unified assessment is in SHADOW_EXPERIMENTAL status with calibration BLOCKED because the shadow engine is unavailable, and nearly all assessment fields are null or unavailable. No monitored brand is set and the domain field is empty, so there is no basis for a threat determination or legitimacy conclusion from the current evidence.",
+    "claims": [],
+    "unsupported_claims": [],
+    "inferences": [],
+    "contradictions": [],
+    "missing_information": [],
+    "limitations": [],
+    "next_steps": [],
+    "unsupported_references": [],
+    "assessment_policy_context": {},
+    "evidence_context": {
+      "snapshot_id": "7b66e17db78b591d98069b1d1a22c7049545f380589303b1f39e661eb7ff0ff9",
+      "generated_at": "2026-12-08T12:13:59.894551+00:00",
+      "fresh": true
+    },
+    "conversation_id": "9d127630-7891-4ed7-879d-8a8338b06d66",
+    "turn": {
+      "turn_id": "turn-959c610bd2af4cbd8741d38d",
+      "role": "assistant",
+      "text": "The evidence package contains two available evidence items but no substantive investigative observations. The identity investigation shows zero accepted observations and no observation IDs. The unified assessment is in SHADOW_EXPERIMENTAL status with calibration BLOCKED because the shadow engine is unavailable, and nearly all assessment fields are null or unavailable. No monitored brand is set and the domain field is empty, so there is no basis for a threat determination or legitimacy conclusion from the current evidence.",
+      "timestamp": "2026-12-08T12:13:59.894531+00:00",
+      "evidence_ids": [
+        "investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+        "shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test"
+      ],
+      "validated": true,
+      "citations": [
+        {
+          "observation_id": "investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+          "permitted": true
+        },
+        {
+          "observation_id": "shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test",
+          "permitted": true
+        }
+      ]
+    }
+  },
+  "captured_at": "2026-12-08T12:13:59Z"
+}

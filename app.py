@@ -3114,6 +3114,26 @@ def _report_summary_fixture_reply(package: EvidencePackage) -> str:
     return json.dumps(payload)
 
 
+def _text_items(value: Any, limit: int = 8) -> list[str]:
+    """Normalize a provider field to a bounded list of strings.
+
+    A provider may return a scalar string for a schema field that the response
+    contract models as a list. Iterating that string would emit one item per
+    character and fail response validation, so scalar values become one item.
+    """
+    if value is None:
+        return []
+    if isinstance(value, str):
+        values = [value]
+    elif isinstance(value, Mapping):
+        values = [value]
+    elif isinstance(value, (list, tuple)):
+        values = list(value)
+    else:
+        values = [value]
+    return [str(item) for item in values if str(item).strip()][:limit]
+
+
 def _gateway_result_to_response(
     result: GatewayAnalysisResult, operation: AiOperation,
 ) -> dict[str, Any]:
@@ -3123,7 +3143,7 @@ def _gateway_result_to_response(
     validation findings are kept out of the analyst-facing payload.
     """
     analysis = result.analysis
-    refs = [str(ref) for ref in analysis.get("evidence_references") or []]
+    refs = _text_items(analysis.get("evidence_references"))
     return {
         "provider": "controlled-provider",
         "model": result.model_id,
@@ -3134,14 +3154,14 @@ def _gateway_result_to_response(
         "advisory_only": True,
         "in_scope": result.validation.valid,
         "summary": str(analysis.get("executive_summary") or ""),
-        "claims": [{"text": str(item), "support_ids": refs[:8], "basis": "observed"}
-                   for item in (analysis.get("observed_facts") or [])[:8]],
+        "claims": [{"text": item, "support_ids": refs[:8], "basis": "observed"}
+                   for item in _text_items(analysis.get("observed_facts"))],
         "unsupported_claims": [],
-        "inferences": [str(item) for item in (analysis.get("suspicious_indicators") or [])[:8]],
+        "inferences": _text_items(analysis.get("suspicious_indicators")),
         "contradictions": [],
-        "missing_information": [str(item) for item in (analysis.get("evidence_gaps") or [])[:8]],
+        "missing_information": _text_items(analysis.get("evidence_gaps")),
         "limitations": ["Analyzer output is advisory; not an independent threat verdict."],
-        "next_steps": [str(item) for item in (analysis.get("recommended_analyst_actions") or [])[:8]],
+        "next_steps": _text_items(analysis.get("recommended_analyst_actions")),
         "unsupported_references": list(result.validation.unsupported_references),
         "assessment_policy_context": {},
         "evidence_context": {
@@ -3241,7 +3261,7 @@ async def _ai_investigation_summary(
             # transport timeout than the gateway's attempt ceiling.
             transport_timeout = 120.0
             last_error = None
-            for attempt in range(3):
+            for attempt in range(1):
                 try:
                     async with httpx.AsyncClient(timeout=transport_timeout) as client:
                         resp = await client.request(
@@ -3740,7 +3760,7 @@ async def ai_chat(
             # transport timeout than the gateway's attempt ceiling.
             transport_timeout = 120.0
             last_error = None
-            for attempt in range(3):
+            for attempt in range(1):
                 try:
                     async with httpx.AsyncClient(timeout=transport_timeout) as client:
                         resp = await client.request(
@@ -4074,7 +4094,18 @@ async def update_ai_report(
             raise HTTPException(status_code=409, detail="Cannot modify a finalized report")
         if body.get("expected_version") != report.version:
             raise HTTPException(409, "Report changed; reload before saving")
-        from core.reporting.snapshots import bounded, capture, append_version
+        from copy import deepcopy
+        from core.reporting.snapshots import bounded, capture, append_version, selected
+        # The report row does not hydrate its snapshot. Load the selected
+        # version before editing so a new version retains the frozen evidence.
+        if report.snapshot is None:
+            current = await selected(db, report, report.version)
+            if current.snapshot:
+                report.snapshot = deepcopy(current.snapshot)
+            if report.narrative is None:
+                report.narrative = deepcopy(current.narrative)
+            if report.evidence_snapshot_id is None:
+                report.evidence_snapshot_id = current.evidence_snapshot_id
         # Preserve a legacy version without inventing its original evidence.
         from sqlalchemy import select
         existing = await db.scalar(select(AiReportVersion.id).where(
@@ -4091,6 +4122,11 @@ async def update_ai_report(
                 raise HTTPException(422, "Title must contain 1–255 characters")
             report.title = body["title"]
         if body.get("refresh_snapshot"):
+            # A demo organization's evidence is synthetic by construction. Keep
+            # that marking when an existing report snapshot predates the flag.
+            if (report.snapshot and is_demo_mode_enabled()
+                    and is_demo_organization(report.organization_id)):
+                report.snapshot = {**report.snapshot, "synthetic": True}
             await capture(db, report)
         if body.get("finalize"):
             if not report.snapshot:

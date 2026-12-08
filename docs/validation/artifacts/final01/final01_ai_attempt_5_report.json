@@ -1,0 +1,18 @@
+{
+  "attempt": 5,
+  "operation": "ai_report_create",
+  "request": {
+    "investigation_id": "903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+    "entity": "acme-updates.example.test"
+  },
+  "status": 200,
+  "duration_ms": 68942,
+  "response": {
+    "report_id": "0177249a-fde4-4b52-af97-055d2a8482f3",
+    "investigation_id": "903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+    "title": "Investigation Report: acme-updates.example.test",
+    "status": "draft",
+    "version": 1
+  },
+  "captured_at": "2026-12-08T12:16:11Z"
+}

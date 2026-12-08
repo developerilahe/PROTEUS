@@ -364,6 +364,7 @@ class EvidenceContextBuilder:
             "uncertainty", "confidence", "evidence_confidence_level",
             "data_use_restrictions", "restrictions", "priority", "evidence_type",
             "case_id", "availability", "availability_state", "data_class",
+            "data_provenance",
         }
         payload: dict[str, Any] = {}
         for key, value in raw.items():
@@ -394,6 +395,9 @@ class EvidenceContextBuilder:
             "scope": _clean_text(_first(raw, "scope", "domain", "entity"), 120),
             "outcome": _clean_text(_first(raw, "outcome", "status", "disposition", "verdict"), 80),
             "provenance": _redact(_first(raw, "provenance"), limit=120),
+            # Trusted server marker used by the anonymous-demo gate. It must
+            # survive normalization; arbitrary provenance text must not.
+            "data_provenance": _clean_text(raw.get("data_provenance"), 64) or None,
             "uncertainty": _redact(
                 _first(raw, "uncertainty", "confidence", "evidence_confidence_level"),
                 limit=80,

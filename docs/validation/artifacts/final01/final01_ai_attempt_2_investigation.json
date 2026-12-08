@@ -1,0 +1,51 @@
+{
+  "attempt": 2,
+  "operation": "investigation_summary",
+  "provider": "kilo",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "status": 200,
+  "duration_ms": 48130,
+  "response": {
+    "provider": "kilo",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "model_label": "nvidia/nemotron-3.5-super-vl:free",
+    "operation": "investigation_summary",
+    "ai_generated": true,
+    "authoritative": false,
+    "advisory_only": true,
+    "in_scope": true,
+    "summary": "Observed facts: The identity investigation for acme-updates.example.test reports zero accepted observations and an empty observation_ids list (investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167). The unified assessment is in SHADOW_EXPERIMENTAL status with calibration_status BLOCKED, reason 'shadow engine unavailable', and null values for threat_assessment, entity, brand_relevance, and evidence_confidence (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test). Package-level monitored_brand is null and untrusted_content is empty. Interpretation: The available evidence is insufficient to determine whether the domain is benign or threatening.",
+    "claims": [],
+    "unsupported_claims": [],
+    "inferences": [],
+    "contradictions": [],
+    "missing_information": [
+      "Shadow engine is unavailable; calibration_status is BLOCKED and status is SHADOW_EXPERIMENTAL (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+      "Identity investigation has zero accepted observations and no observation IDs (investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167).",
+      "threat_assessment, entity, brand_relevance, evidence_confidence, and policy_version are null or unavailable (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+      "observed_at for the unified assessment is null (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+      "No DNS, registration, hosting, website screenshot, or visual brand evidence is included in the package.",
+      "monitored_brand is null, so no brand impersonation context is available (package level)."
+    ],
+    "limitations": [
+      "Shadow engine is unavailable; calibration_status is BLOCKED and status is SHADOW_EXPERIMENTAL (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+      "Identity investigation has zero accepted observations and no observation IDs (investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167).",
+      "threat_assessment, entity, brand_relevance, evidence_confidence, and policy_version are null or unavailable (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+      "observed_at for the unified assessment is null (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+      "No DNS, registration, hosting, website screenshot, or visual brand evidence is included in the package.",
+      "monitored_brand is null, so no brand impersonation context is available (package level)."
+    ],
+    "next_steps": [
+      "Do not interpret the current absence of evidence as confirmation of legitimacy.",
+      "Obtain an authoritative detection status before making enforcement decisions.",
+      "Collect DNS, WHOIS, hosting, and website content evidence for acme-updates.example.test.",
+      "Attempt to resolve the shadow engine blockage or use an alternative assessment source.",
+      "Monitor the domain for new observations and reassess when additional evidence is available."
+    ],
+    "unsupported_references": [],
+    "assessment_policy_context": {},
+    "evidence_context": {},
+    "conversation_id": null
+  },
+  "captured_at": "2026-12-08T12:08:27Z"
+}

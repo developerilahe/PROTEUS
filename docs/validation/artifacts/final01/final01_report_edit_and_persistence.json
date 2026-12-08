@@ -1,0 +1,99 @@
+{
+  "patch": {
+    "report_id": "0177249a-fde4-4b52-af97-055d2a8482f3",
+    "version": 5,
+    "status": "draft"
+  },
+  "report_latest": {
+    "report_id": "0177249a-fde4-4b52-af97-055d2a8482f3",
+    "investigation_id": "903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+    "title": "Investigation Report: acme-updates.example.test (Analyst Edited)",
+    "status": "draft",
+    "version": 5,
+    "latest_version": 5,
+    "editable": true,
+    "stale": false,
+    "limitations": [],
+    "history": [
+      {
+        "version": 5,
+        "created_at": "2026-12-08T12:27:03.702745+00:00",
+        "status": "draft"
+      },
+      {
+        "version": 4,
+        "created_at": "2026-12-08T12:24:51.896688+00:00",
+        "status": "draft"
+      },
+      {
+        "version": 3,
+        "created_at": "2026-12-08T12:22:31.961490+00:00",
+        "status": "draft"
+      },
+      {
+        "version": 2,
+        "created_at": "2026-12-08T12:18:15.730043+00:00",
+        "status": "legacy"
+      },
+      {
+        "version": 1,
+        "created_at": "2026-12-08T12:16:11.679512+00:00",
+        "status": "draft"
+      }
+    ],
+    "model_id": "nvidia/nemotron-3.5-super-vl:free",
+    "generated_at": "2026-12-08T12:16:11.653770+00:00",
+    "narrative": {
+      "executive_summary": "The evidence package for domain acme-updates.example.test contains two available evidence items. The identity item (investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167) reports zero accepted observations and an empty observation_ids list. The unified assessment item (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test) reports calibration_status BLOCKED, enforcement SHADOW_EXPERIMENTAL, reason 'shadow engine unavailable', and threat_assessment null. The package top-level fields show monitored_brand as null and injection_attempts_detected as 0. No authoritative threat determination is supported by the current evidence.",
+      "threat_assessment": "Unknown. The unified assessment evidence (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test) explicitly states status SHADOW_EXPERIMENTAL, calibration_status BLOCKED, reason 'shadow engine unavailable', and threat_assessment null. No experimental classifier prediction or authoritative detection is present in the evidence package. Absence of assessment is not evidence of legitimacy.",
+      "domain_intelligence": "The domain under investigation is acme-updates.example.test. The evidence package reports monitored_brand as null. No related domains, historical observations, DNS, registration, or provider intelligence are present in the available evidence items (investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167; shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+      "evidence_references": [
+        "investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+        "shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test"
+      ],
+      "recommended_actions": [
+        "Obtain a threat assessment from an authoritative or fully functional detection engine before drawing conclusions about acme-updates.example.test.",
+        "Collect DNS, registration, hosting, and website content evidence for the domain.",
+        "Determine whether a monitored brand is associated with the domain and gather visual brand comparison data if relevant.",
+        "Re-run the investigation once the shadow engine or equivalent assessment capability is available.",
+        "Treat the current absence of evidence as unknown, not as an indication of legitimacy or safety."
+      ],
+      "evidence_limitations": [
+        "The shadow engine is unavailable: calibration_status is BLOCKED and reason is 'shadow engine unavailable' (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+        "Zero accepted observations are recorded in the identity section (investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167).",
+        "threat_assessment, brand_relevance, evidence_confidence, assessment_id, and entity are all null in the unified assessment (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+        "monitored_brand is null in the evidence package.",
+        "No supporting evidence, eligible evidence, correlation groups, or contradictory evidence are present (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+        "observed_at is null for the unified assessment item (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test).",
+        "The package contains no infrastructure, website inspection, visual brand, or threat intelligence evidence items."
+      ],
+      "visual_brand_evidence": [],
+      "infrastructure_findings": [],
+      "potential_business_impact": "Unknown. The unified assessment evidence (shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test) lists potential_impacts as an empty array, and monitored_brand is null at the package level. No business impact can be inferred from the current evidence.",
+      "website_inspection_findings": [],
+      "threat_intelligence_findings": [],
+      "related_domains_and_historical_observations": []
+    }
+  },
+  "pdf": {
+    "executive": {
+      "status": 200,
+      "bytes": 51886,
+      "pages": 4,
+      "synthetic_notice": true,
+      "title_present": true,
+      "chars": 6293,
+      "excerpt": "PROTEUS SYNTHETIC DEMONSTRATION \u2014 NOT REAL INVESTIGATION DATA\nInvestigation Report:\nacme-updates.example.test\n(Analyst Edited)\nExecutive view \u00b7 unknown \u00b7 Not specified\nINVESTIGATED DOMAIN\nunknown\nMONITORED BRAND\nNot spec"
+    },
+    "detailed": {
+      "status": 200,
+      "bytes": 54774,
+      "pages": 5,
+      "synthetic_notice": true,
+      "title_present": true,
+      "chars": 8624,
+      "excerpt": "PROTEUS SYNTHETIC DEMONSTRATION \u2014 NOT REAL INVESTIGATION DATA\nInvestigation Report:\nacme-updates.example.test\n(Analyst Edited)\nDetailed view \u00b7 unknown \u00b7 Not specified\nINVESTIGATED DOMAIN\nunknown\nMONITORED BRAND\nNot speci"
+    }
+  },
+  "captured_at": "2026-12-08T12:27:03Z"
+}

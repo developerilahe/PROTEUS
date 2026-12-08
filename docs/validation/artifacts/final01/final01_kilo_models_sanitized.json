@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "duration_ms": 739,
+  "target": "nvidia/nemotron-3.5-super-vl:free",
+  "target_present": true,
+  "model_count": 470,
+  "sample_model_ids": [
+    "kilo-auto/efficient",
+    "kilo-auto/free",
+    "deepseek/deepseek-v4.1-flash-1017",
+    "anthropic/claude-opus-5.5",
+    "openai/gpt-6.2-sol",
+    "google/gemini-4-neon",
+    "stealth/tinsel-alpha",
+    "qwen/qwen4-35b-a3b",
+    "qwen/qwen4-35b-a3b:tee",
+    "minimax/minimax-m4",
+    "recursive/flint-v1.1:free",
+    "z-ai/glm-5.4",
+    "amazon/ergo-1.0",
+    "scaledown/toolcall:free",
+    "~google/gemini-hydrogen-latest",
+    "~google/gemini-carbon-latest",
+    "~google/gemini-neon-latest",
+    "~moonshotai/kimi-pro-latest",
+    "stepfun/step-5",
+    "inclusionai/lingsante-3.1-air-vl"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "attempt": 3,
+  "operation": "ai_chat_initial",
+  "request": {
+    "investigation_id": "903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+    "question": "Summarize the synthetic evidence for an analyst and identify the most important evidence gaps."
+  },
+  "provider": "kilo",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "conversation_id": "9d127630-7891-4ed7-879d-8a8338b06d66",
+  "status": 200,
+  "duration_ms": 69469,
+  "response": {
+    "provider": "kilo",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "model_label": "nvidia/nemotron-3.5-super-vl:free",
+    "operation": "investigation_summary",
+    "ai_generated": true,
+    "authoritative": false,
+    "advisory_only": true,
+    "in_scope": true,
+    "summary": "The package contains two available evidence items for investigation 903633bf-5b7a-4fe5-bad2-3d41a9b82167: an identity record with zero accepted observations and no observation IDs, and a unified assessment for acme-updates.example.test in SHADOW_EXPERIMENTAL status with calibration BLOCKED because the shadow engine is unavailable. No domain or monitored brand is specified, and no injection attempts were detected.",
+    "claims": [],
+    "unsupported_claims": [],
+    "inferences": [],
+    "contradictions": [],
+    "missing_information": [],
+    "limitations": [],
+    "next_steps": [],
+    "unsupported_references": [],
+    "assessment_policy_context": {},
+    "evidence_context": {
+      "snapshot_id": "7b66e17db78b591d98069b1d1a22c7049545f380589303b1f39e661eb7ff0ff9",
+      "generated_at": "2026-12-08T12:11:45.906174+00:00",
+      "fresh": true
+    },
+    "conversation_id": "9d127630-7891-4ed7-879d-8a8338b06d66",
+    "turn": {
+      "turn_id": "turn-eb871bfabb30462cbdc6d5c2",
+      "role": "assistant",
+      "text": "The package contains two available evidence items for investigation 903633bf-5b7a-4fe5-bad2-3d41a9b82167: an identity record with zero accepted observations and no observation IDs, and a unified assessment for acme-updates.example.test in SHADOW_EXPERIMENTAL status with calibration BLOCKED because the shadow engine is unavailable. No domain or monitored brand is specified, and no injection attempts were detected.",
+      "timestamp": "2026-12-08T12:11:45.906154+00:00",
+      "evidence_ids": [
+        "investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+        "shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test"
+      ],
+      "validated": true,
+      "citations": [
+        {
+          "observation_id": "investigation:903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+          "permitted": true
+        },
+        {
+          "observation_id": "shadow:903633bf-5b7a-4fe5-bad2-3d41a9b82167:acme-updates.example.test",
+          "permitted": true
+        }
+      ]
+    }
+  },
+  "captured_at": "2026-12-08T12:11:45Z"
+}

@@ -1,0 +1,127 @@
+{
+  "artifact": "final01_external_request_ledger",
+  "schema_version": "final01-requests-v1",
+  "generated_at": "2026-12-08T11:10:00Z",
+  "status": "APPROVED_EXECUTED",
+  "baseline": {
+    "head": "7ef8b0b633833063b73a3ad8e9edf9532ff73675",
+    "validated_code_sha": "92d28dec07744305d74b1d511fd46239da304ddf",
+    "migration_head": "0023_demo_pool_function_owner",
+    "environment": "disposable PostgreSQL 16 at 127.0.0.1:55434; real FastAPI; real Vite/React; demo mode; synthetic organization"
+  },
+  "ceilings": {
+    "ai_inference_attempts": 4,
+    "ai_model_availability_queries": 1,
+    "external_provider_requests": 24,
+    "per_api_provider_requests": 2,
+    "spend_usd": 0.0,
+    "automatic_retries": 0,
+    "fallback_requests": 0
+  },
+  "plan": [
+    {
+      "id": "AI-0",
+      "kind": "model_availability",
+      "provider": "kilo",
+      "method": "GET",
+      "endpoint": "https://ai-gateway.kilo.ai/api/v1/models",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "target": "model list only; no prompt or evidence",
+      "expected_requests": 1,
+      "data_transmitted": "none",
+      "free_basis": "Kilo anonymous free tier; no credential",
+      "purpose": "confirm the exact model remains listed before inference"
+    },
+    {
+      "id": "AI-1",
+      "kind": "inference",
+      "provider": "kilo",
+      "application_endpoint": "POST /api/ai/operations",
+      "operation": "investigation_summary",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "target": "synthetic investigation 903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+      "expected_requests": 1,
+      "data_transmitted": "synthetic domain acme-updates.example.test, synthetic evidence and findings",
+      "free_basis": "anonymous demo transport; no credential or paid fallback"
+    },
+    {
+      "id": "AI-2",
+      "kind": "inference",
+      "provider": "kilo",
+      "application_endpoint": "POST /api/ai/chat",
+      "operation": "contextual assistant initial turn",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "target": "synthetic investigation 903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+      "expected_requests": 1,
+      "data_transmitted": "synthetic evidence plus approved synthetic question",
+      "free_basis": "anonymous demo transport; no credential or paid fallback"
+    },
+    {
+      "id": "AI-3",
+      "kind": "inference",
+      "provider": "kilo",
+      "application_endpoint": "POST /api/ai/chat",
+      "operation": "contextual assistant follow-up turn",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "target": "same synthetic conversation",
+      "expected_requests": 1,
+      "data_transmitted": "synthetic evidence, prior synthetic turns and follow-up question",
+      "free_basis": "anonymous demo transport; no credential or paid fallback"
+    },
+    {
+      "id": "AI-4",
+      "kind": "inference",
+      "provider": "kilo",
+      "application_endpoint": "POST /api/ai/report-summary",
+      "operation": "AI-assisted report creation",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "target": "synthetic investigation 903633bf-5b7a-4fe5-bad2-3d41a9b82167",
+      "expected_requests": 1,
+      "data_transmitted": "synthetic evidence and findings",
+      "free_basis": "anonymous demo transport; no credential or paid fallback"
+    },
+    {
+      "id": "INT-1",
+      "kind": "application_live_inspection",
+      "provider": "native_dns+native_rdap+native_tls+website",
+      "application_endpoint": "POST /api/inspect-url",
+      "target": "https://example.com",
+      "brand": "Example",
+      "expected_requests": {
+        "dns": 6,
+        "rdap": 2,
+        "tls": 1,
+        "website": 1,
+        "total_max": 10
+      },
+      "data_transmitted": "public example.com URL and DNS/RDAP/TLS metadata only; no forms submitted, no downloads",
+      "free_basis": "public IANA-reserved example domain and public registry/DNS infrastructure; no paid account"
+    }
+  ],
+  "providers_not_in_plan": [],
+  "historical_usage": {
+    "peep05_demo_usage_events_total_demo_orgs": 73,
+    "peep05_demo_provider_attempts_recorded": 6,
+    "peep05_demo_provider_attempt_status": "succeeded (6 of 6)",
+    "peep06_live_ai_requests": 0,
+    "peep06_provider_spend_usd": 0.0,
+    "proposed_inference_attempts": 5,
+    "proposed_cumulative_recorded_attempts": 10
+  },
+  "expenditure": {
+    "currency": "USD",
+    "maximum": 0.0,
+    "verification_basis": "anonymous/free endpoints only; no paid credential, subscription, trial conversion or fallback",
+    "spend_usd": 0.0
+  },
+  "approval": {
+    "required": true,
+    "approved": true,
+    "approved_at": "2026-12-08T14:00:00Z",
+    "approved_by": "Hikmat Mammadli",
+    "dispatched_requests": 0,
+    "note": "No external AI inference or intelligence-provider request may be dispatched until the owner explicitly approves this plan."
+  },
+  "dispatched_requests": 15,
+  "note": "Owner approved; five AI attempts dispatched; four delivered; one application URL inspection; no provider subscriptions; $0.00"
+}

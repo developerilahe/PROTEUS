@@ -45,7 +45,7 @@ def make_evidence_observation(evidence_id: str, domain: str, section: str, state
         # Explicit synthetic/fixture provenance. Anonymous demo inference
         # fails closed unless every evidence item carries an approved marker.
         "data_provenance": "synthetic_fixture",
-        "provenance": {"source": "synthetic", "method": "controlled-fixture"},
+        "provenance": "synthetic:controlled-fixture",
     }
 
 
