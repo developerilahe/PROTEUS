@@ -4056,3 +4056,34 @@
 #proteus-workbench .risk-trend-footnote {
   font-size: 12px;
 }
+
+/* Narrow screens: the dossier identity and score columns cannot share one
+   row without squeezing the domain mid-word, so stack them. */
+@media (max-width: 640px) {
+  #proteus-workbench .dossier-header {
+    padding: 14px 16px 12px;
+  }
+  #proteus-workbench .dossier-top-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  #proteus-workbench .dossier-score-col {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    text-align: left;
+  }
+  #proteus-workbench .dossier-score {
+    font-size: 22px;
+  }
+  #proteus-workbench .dossier-domain {
+    font-size: 15px;
+  }
+  #proteus-workbench .dossier-tabs {
+    padding: 0 12px;
+  }
+  #proteus-workbench .dossier-context-row {
+    align-items: flex-start;
+  }
+}

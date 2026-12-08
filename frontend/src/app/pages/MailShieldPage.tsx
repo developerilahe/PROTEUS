@@ -74,8 +74,12 @@ export function MailShieldPage() {
 
   return (
     <AppLayout context="Mail Shield">
-      <section className="mail-shield" aria-labelledby="mail-shield-title">
-        <h1 id="mail-shield-title">Mail Shield</h1>
+      <div className="app-page app-page--narrow">
+      <section className="auth-card mail-shield" aria-labelledby="mail-shield-title">
+        <h1 id="mail-shield-title" className="auth-title">Mail Shield</h1>
+        <p className="auth-lede">
+          Check the SPF, DKIM, DMARC, MTA-STS and TLS-RPT records published for a domain.
+        </p>
         <form onSubmit={submit} className="mail-shield__form">
           <label htmlFor="mail-shield-domain">Domain</label>
           <input id="mail-shield-domain" value={domain} onChange={(event) => setDomain(event.target.value)}
@@ -84,7 +88,7 @@ export function MailShieldPage() {
           <input id="mail-shield-selectors" value={selectors} onChange={(event) => setSelectors(event.target.value)}
             aria-describedby="mail-shield-selector-help" spellCheck={false} autoCapitalize="none" maxLength={2031} />
           <small id="mail-shield-selector-help">Separate up to eight selectors with commas or spaces.</small>
-          <button type="submit" className="app-bar-btn" disabled={pending || !domain.trim()}>Run audit</button>
+          <button type="submit" className="btn-inline-action" disabled={pending || !domain.trim()}>Run audit</button>
         </form>
         {pending && <p role="status">Checking email security configuration…</p>}
         {error && <p role="alert">{error}</p>}
@@ -102,6 +106,7 @@ export function MailShieldPage() {
           </section>
         )}
       </section>
+      </div>
     </AppLayout>
   );
 }

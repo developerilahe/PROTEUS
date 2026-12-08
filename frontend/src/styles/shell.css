@@ -200,6 +200,8 @@
    Application bar (workspace routes)
    ============================================================ */
 .app-bar {
+  position: relative;
+  z-index: 100;
   height: var(--shell-bar-h);
   background: var(--bg);
   border-bottom: 1px solid var(--border);
@@ -233,6 +235,33 @@
   gap: var(--sp-2);
 }
 
+.app-bar-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-left: auto;
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.app-bar-menu-toggle:hover {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+.app-bar-menu-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.78);
+}
+
 .app-bar-btn {
   padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-sm);
@@ -250,6 +279,49 @@
   color: var(--text);
   background: var(--surface-2);
   border-color: var(--border-2);
+}
+
+@media (max-width: 1024px) {
+  .app-bar-menu-toggle {
+    display: inline-flex;
+  }
+
+  .app-bar-actions {
+    position: fixed;
+    top: var(--shell-bar-h);
+    right: 0;
+    left: 0;
+    z-index: 120;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin: 0;
+    padding: 10px 16px 16px;
+    max-height: calc(100dvh - var(--shell-bar-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  }
+
+  .app-bar-actions.is-open {
+    display: flex;
+  }
+
+  .app-bar-actions .org-switcher {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 6px;
+  }
+
+  .app-bar-btn {
+    padding: 11px 12px;
+    font-size: var(--fs-base);
+    border-color: transparent;
+    border-radius: 8px;
+  }
 }
 
 @media (max-width: 720px) {

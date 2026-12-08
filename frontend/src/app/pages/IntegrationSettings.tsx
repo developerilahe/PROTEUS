@@ -44,11 +44,13 @@ export function ReportDownloads({ organizationId, kind, sourceId }: {
       setError(caught instanceof Error ? caught.message : 'Report failed');
     } finally { setBusy(false); }
   }
-  return <div aria-label="Evidence-backed report downloads">
-    <p>Frozen permitted evidence. AI narrative is advisory; downloads do not send notifications.</p>
-    {['json', 'csv', 'pdf', 'stix'].map(format =>
-      <button type="button" key={format} disabled={busy || !sourceId}
-        onClick={() => void download(format)}>Download {format.toUpperCase()} report</button>)}
+  return <div className="report-downloads" aria-label="Evidence-backed report downloads">
+    <p className="quiet-note">Frozen permitted evidence. AI narrative is advisory; downloads do not send notifications.</p>
+    <div className="report-downloads-actions">
+      {['json', 'csv', 'pdf', 'stix'].map(format =>
+        <button type="button" key={format} className="btn-inline-action" disabled={busy || !sourceId}
+          onClick={() => void download(format)}>Download {format.toUpperCase()} report</button>)}
+    </div>
     {error && <p role="alert">{error}</p>}
   </div>;
 }

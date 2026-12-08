@@ -1,0 +1,480 @@
+/*
+ * Shared workspace page surfaces (scan history, cases, monitoring, settings).
+ *
+ * These routes reuse the `.auth-card` shell but are not authentication forms:
+ * they need a wider page container, readable dense data tables and the
+ * inline controls the workbench defines only inside `#proteus-workbench`.
+ */
+
+.app-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 20px 96px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.app-page > * {
+  min-width: 0;
+}
+
+.app-page--narrow {
+  max-width: 880px;
+}
+
+.app-page .auth-card {
+  width: 100%;
+  max-width: none;
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.app-page h1.auth-title {
+  font-size: var(--fs-2xl);
+}
+
+.app-page h2.auth-title {
+  font-size: var(--fs-lg);
+  letter-spacing: 0.05em;
+}
+
+.quiet-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-mute);
+}
+
+.section-title {
+  margin: 16px 0 8px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+/* ---- Read-only key/value blocks ------------------------------------ */
+.data-block {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.data-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+}
+
+.data-row:first-child {
+  border-top: 0;
+}
+
+.data-label {
+  flex: 0 0 38%;
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+/* ---- Inline controls ----------------------------------------------- */
+.app-page .btn-inline-action,
+.app-page .wb-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.app-page .btn-inline-action:hover:not(:disabled),
+.app-page .wb-btn-sm:hover:not(:disabled) {
+  background: #182232;
+  border-color: var(--accent);
+}
+
+.app-page .btn-inline-action:disabled,
+.app-page .wb-btn-sm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.app-page .ai-ask-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 140ms ease;
+}
+
+.app-page .ai-ask-input:focus {
+  border-color: var(--cyan);
+}
+
+.app-page .ai-ask-input::placeholder {
+  color: var(--text-mute);
+}
+
+.app-page textarea.ai-ask-input {
+  resize: vertical;
+}
+
+.app-page select,
+.auth-field select {
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+}
+
+.app-page select:focus-visible,
+.auth-field select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* ---- Dense data tables --------------------------------------------- */
+.table-scroll {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.app-table caption {
+  padding: 10px 14px 8px;
+  text-align: left;
+}
+
+.app-table thead th {
+  padding: 10px 14px;
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  white-space: normal;
+}
+
+.app-table tbody td {
+  padding: 10px 14px;
+  color: var(--text-dim);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--border);
+}
+
+.app-table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.app-table tbody tr:hover td {
+  background: rgba(56, 189, 248, 0.04);
+  color: var(--text);
+}
+
+.app-table td .auth-field {
+  min-width: 150px;
+}
+
+/* ---- Scan history list --------------------------------------------- */
+.app-page .history-list {
+  margin-top: 20px;
+  gap: 10px;
+}
+
+.app-page .history-link {
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.app-page .history-link:hover {
+  background: #151d2a;
+  border-color: var(--accent);
+}
+
+.app-page .history-brand {
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.app-page .history-meta {
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+/* ---- Shared report download block ---------------------------------- */
+.report-downloads {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.report-downloads-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-downloads .quiet-note {
+  margin: 0;
+}
+
+/* ---- Reporting / SOC integration block (organizations page) -------- */
+section[aria-label='Reporting and SOC integrations'] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+section[aria-label='Reporting and SOC integrations'] h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+}
+
+section[aria-label='Reporting and SOC integrations'] h3 {
+  margin: 8px 0 0;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+section[aria-label='Reporting and SOC integrations'] p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-mute);
+}
+
+section[aria-label='Reporting and SOC integrations'] form,
+section[aria-label='Reporting and SOC integrations'] article {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+section[aria-label='Reporting and SOC integrations'] label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+section[aria-label='Reporting and SOC integrations'] label:has(> input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+section[aria-label='Reporting and SOC integrations'] input:not([type='checkbox']),
+section[aria-label='Reporting and SOC integrations'] select {
+  width: 100%;
+  max-width: 420px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+}
+
+section[aria-label='Reporting and SOC integrations'] input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+section[aria-label='Reporting and SOC integrations'] button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+section[aria-label='Reporting and SOC integrations'] button:hover:not(:disabled) {
+  background: #182232;
+  border-color: var(--accent);
+}
+
+section[aria-label='Reporting and SOC integrations'] button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Saved investigation report (rendered above the workbench) ----- */
+.ai-report-card {
+  width: min(1180px, calc(100% - 32px));
+  margin: 16px auto 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.ai-report-card .ai-block-title {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.ai-report-card .ai-disclaimer,
+.ai-report-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.ai-report-card h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+.ai-report-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+.ai-report-card .btn-inline-action,
+.ai-report-card button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ai-report-card .btn-inline-action:hover:not(:disabled),
+.ai-report-card button:hover:not(:disabled) {
+  background: #182232;
+  border-color: var(--accent);
+}
+
+.ai-report-card .btn-inline-action:disabled,
+.ai-report-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Responsive ----------------------------------------------------- */
+@media (max-width: 640px) {
+  .app-page {
+    padding: 20px 14px 88px;
+    gap: 16px;
+  }
+
+  .app-page h1.auth-title {
+    font-size: var(--fs-xl);
+  }
+
+  .data-row {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .data-label {
+    flex: none;
+  }
+
+  .app-table {
+    min-width: 560px;
+  }
+
+  .app-table thead th,
+  .app-table tbody td {
+    padding: 9px 11px;
+  }
+}

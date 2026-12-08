@@ -2528,6 +2528,13 @@ body:has(.proteus-home-canvas),
   .voxel-desktop-account {
     display: none;
   }
+  .voxel-topbar-actions > .org-switcher {
+    display: none;
+  }
+  .voxel-mobile-org .org-switcher {
+    width: 100%;
+    max-width: none;
+  }
   .voxel-menu-toggle {
     display: inline-flex;
   }

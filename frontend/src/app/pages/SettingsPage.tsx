@@ -88,6 +88,7 @@ export function SettingsPage(): ReactNode {
 
   return (
     <AppLayout context="Settings">
+      <div className="app-page app-page--narrow">
       <section className="auth-card settings-card" aria-labelledby="settings-title">
         <h1 id="settings-title" className="auth-title">Settings</h1>
         <p className="auth-lede">Account information and personal scan preferences.</p>
@@ -174,6 +175,7 @@ export function SettingsPage(): ReactNode {
           </form>
         )}
       </section>
+      </div>
     </AppLayout>
   );
 }

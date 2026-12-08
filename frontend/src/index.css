@@ -17,6 +17,7 @@
 @import './styles/landing.css';
 @import './styles/ai.css';
 @import './styles/shell.css';
+@import './styles/app-pages.css';
 @import './styles/auth.css';
 @import './styles/organizations.css';
 @import './styles/d3-threat-map.css';

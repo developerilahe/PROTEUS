@@ -913,3 +913,35 @@
     padding: 20px;
   }
 }
+
+/* Narrow screens: stack the walkthrough bar into two rows so the scenario
+   tabs and About link stay reachable instead of clipping at the viewport. */
+@media (max-width: 640px) {
+  #proteus-briefing .pb-topbar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 14px 14px 0;
+  }
+
+  #proteus-briefing .pb-topbar-right {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  #proteus-briefing .pb-topbar-right > .pb-nav-divider,
+  #proteus-briefing .pb-topbar-right > [data-focus-id="topbar-about"] {
+    display: none;
+  }
+
+  #proteus-briefing .pb-scenario-tabs {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  #proteus-briefing .pb-hero-copy {
+    top: 96px;
+    left: 14px;
+    right: 14px;
+  }
+}

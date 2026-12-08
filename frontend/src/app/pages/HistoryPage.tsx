@@ -79,6 +79,7 @@ export function HistoryPage(): ReactNode {
 
   return (
     <AppLayout context="Scan history">
+      <div className="app-page app-page--narrow">
       <section className="auth-card history-card" aria-labelledby="history-title">
         <h1 id="history-title" className="auth-title">Scan history</h1>
         <p className="auth-lede">
@@ -126,6 +127,7 @@ export function HistoryPage(): ReactNode {
           </button>
         )}
       </section>
+      </div>
     </AppLayout>
   );
 }

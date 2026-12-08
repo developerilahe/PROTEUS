@@ -36,8 +36,6 @@ import { AppLayout } from '../layouts/AppLayout.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
 import { Link } from '../router.tsx';
 
-const TABLE_STYLE = { width: '100%', borderCollapse: 'collapse', fontSize: 12 } as const;
-const CELL_STYLE = { padding: '6px 0', verticalAlign: 'top' } as const;
 const INTERVAL_OPTIONS = [60, 180, 360, 720, 1440];
 
 function isOpaqueId(value: string): boolean {
@@ -71,7 +69,7 @@ function AlertTable({
         {title}
       </div>
       <p className="quiet-note">{description}</p>
-      <table style={TABLE_STYLE}>
+      <div className="table-scroll"><table className="app-table">
         <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
           {title} — accessible list view of the deduplicated alert inbox
         </caption>
@@ -93,26 +91,26 @@ function AlertTable({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={11} style={CELL_STYLE}>
+              <td colSpan={11}>
                 No {title.toLowerCase()} recorded. This is not proof of complete coverage.
               </td>
             </tr>
           ) : (
             rows.map((row) => (
               <tr key={row.key} style={{ borderTop: '1px solid var(--border)' }}>
-                <td style={CELL_STYLE}>
+                <td>
                   {row.state === 'new' ? 'New' : row.state === 'resolved' ? 'Resolved' : 'Acknowledged'}
                 </td>
-                <td style={CELL_STYLE}>{row.eventType}</td>
-                <td style={CELL_STYLE}>{row.entity}</td>
-                <td style={CELL_STYLE}>{formatAlertOccurrences(row)}</td>
-                <td style={CELL_STYLE}>{row.firstSeen ? formatTimestamp(row.firstSeen) : 'NOT COLLECTED'}</td>
-                <td style={CELL_STYLE}>{row.lastSeen ? formatTimestamp(row.lastSeen) : 'NOT COLLECTED'}</td>
-                <td style={CELL_STYLE}>{row.evidence}</td>
-                <td style={CELL_STYLE}>{row.uncertainty}</td>
-                <td style={CELL_STYLE}>{row.investigationId}</td>
-                <td style={CELL_STYLE}>{caseLinks[row.id] ?? 'No case recorded'}</td>
-                <td style={CELL_STYLE}>
+                <td>{row.eventType}</td>
+                <td>{row.entity}</td>
+                <td>{formatAlertOccurrences(row)}</td>
+                <td>{row.firstSeen ? formatTimestamp(row.firstSeen) : 'NOT COLLECTED'}</td>
+                <td>{row.lastSeen ? formatTimestamp(row.lastSeen) : 'NOT COLLECTED'}</td>
+                <td>{row.evidence}</td>
+                <td>{row.uncertainty}</td>
+                <td>{row.investigationId}</td>
+                <td>{caseLinks[row.id] ?? 'No case recorded'}</td>
+                <td>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {row.state === 'new' && isOpaqueId(row.id) ? (
                       <button
@@ -141,7 +139,7 @@ function AlertTable({
             ))
           )}
         </tbody>
-      </table>
+      </table></div>
       {activation === 'DISABLED' && (
         <p className="quiet-note">Monitoring is globally disabled; acknowledgement remains an inbox action only.</p>
       )}
@@ -335,6 +333,7 @@ export function MonitoringPage(): ReactNode {
 
   return (
     <AppLayout context="Monitoring">
+      <div className="app-page">
       <section className="auth-card" aria-labelledby="monitoring-title">
         <h1 id="monitoring-title" className="auth-title">Monitoring</h1>
         <p className="auth-lede">
@@ -365,7 +364,7 @@ export function MonitoringPage(): ReactNode {
           </div>
         </div>
 
-        <table style={TABLE_STYLE}>
+        <div className="table-scroll"><table className="app-table">
           <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
             Watched brands and entities; global disablement overrides every per-watch flag
           </caption>
@@ -386,7 +385,7 @@ export function MonitoringPage(): ReactNode {
           <tbody>
             {entityRows.length === 0 ? (
               <tr>
-                <td colSpan={10} style={CELL_STYLE}>
+                <td colSpan={10}>
                   No watched entities recorded. Discovery is not internet-wide and remains gated.
                 </td>
               </tr>
@@ -402,16 +401,16 @@ export function MonitoringPage(): ReactNode {
                 const canWatch = canMutateMonitoring(watchContext);
                 return (
                   <tr key={row.id} style={{ borderTop: '1px solid var(--border)' }}>
-                    <td style={CELL_STYLE}>{row.entity}</td>
-                    <td style={CELL_STYLE}>{row.state}</td>
-                    <td style={CELL_STYLE}>{row.interval}</td>
-                    <td style={CELL_STYLE}>{row.nextInvestigation}</td>
-                    <td style={CELL_STYLE}>{row.lastInvestigation}</td>
-                    <td style={CELL_STYLE}>{row.scope}</td>
-                    <td style={CELL_STYLE}>{row.profile}</td>
-                    <td style={CELL_STYLE}>{row.collection}</td>
-                    <td style={CELL_STYLE}>{row.limits}</td>
-                    <td style={CELL_STYLE}>
+                    <td>{row.entity}</td>
+                    <td>{row.state}</td>
+                    <td>{row.interval}</td>
+                    <td>{row.nextInvestigation}</td>
+                    <td>{row.lastInvestigation}</td>
+                    <td>{row.scope}</td>
+                    <td>{row.profile}</td>
+                    <td>{row.collection}</td>
+                    <td>{row.limits}</td>
+                    <td>
                       {canWatch && isOpaqueId(row.id) ? (
                         <>
                           <label className="auth-field">
@@ -478,12 +477,12 @@ export function MonitoringPage(): ReactNode {
               })
             )}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section className="auth-card" aria-labelledby="monitoring-queue-title">
         <h2 id="monitoring-queue-title" className="auth-title">Overdue and failed investigations</h2>
-        <table style={TABLE_STYLE}>
+        <div className="table-scroll"><table className="app-table">
           <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
             Operational work queue; a failed collection is never a clean security result
           </caption>
@@ -500,29 +499,29 @@ export function MonitoringPage(): ReactNode {
           <tbody>
             {workQueue.length === 0 ? (
               <tr>
-                <td colSpan={6} style={CELL_STYLE}>
+                <td colSpan={6}>
                   No overdue or failed jobs reported. This is not proof of complete coverage.
                 </td>
               </tr>
             ) : (
               workQueue.map((job) => (
                 <tr key={job.id} style={{ borderTop: '1px solid var(--border)' }}>
-                  <td style={CELL_STYLE}>{job.id}</td>
-                  <td style={CELL_STYLE}>{job.entity}</td>
-                  <td style={CELL_STYLE}>{job.kind}</td>
-                  <td style={CELL_STYLE}>{job.status}</td>
-                  <td style={CELL_STYLE}>{job.due}</td>
-                  <td style={CELL_STYLE}>{job.error}</td>
+                  <td>{job.id}</td>
+                  <td>{job.entity}</td>
+                  <td>{job.kind}</td>
+                  <td>{job.status}</td>
+                  <td>{job.due}</td>
+                  <td>{job.error}</td>
                 </tr>
               ))
             )}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section className="auth-card" aria-labelledby="monitoring-capacity-title">
         <h2 id="monitoring-capacity-title" className="auth-title">Quota and remaining capacity</h2>
-        <table style={TABLE_STYLE}>
+        <div className="table-scroll"><table className="app-table">
           <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
             Backend-reported usage only; no quota value is treated as a detection signal
           </caption>
@@ -535,18 +534,18 @@ export function MonitoringPage(): ReactNode {
           <tbody>
             {(overview?.quotas ?? []).length === 0 ? (
               <tr>
-                <td colSpan={2} style={CELL_STYLE}>No quota supplied by the backend.</td>
+                <td colSpan={2}>No quota supplied by the backend.</td>
               </tr>
             ) : (
               (overview?.quotas ?? []).map((quota: MonitoringQuotaDto, index: number) => (
                 <tr key={quota.period ?? `quota-${index + 1}`} style={{ borderTop: '1px solid var(--border)' }}>
-                  <td style={CELL_STYLE}>{presentMonitoringText(quota.period)}</td>
-                  <td style={CELL_STYLE}>{describeMonitoringQuota(quota)}</td>
+                  <td>{presentMonitoringText(quota.period)}</td>
+                  <td>{describeMonitoringQuota(quota)}</td>
                 </tr>
               ))
             )}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section className="auth-card" aria-labelledby="monitoring-history-title">
@@ -621,6 +620,7 @@ export function MonitoringPage(): ReactNode {
           caseLinks={caseLinks}
         />
       </section>
+      </div>
     </AppLayout>
   );
 }

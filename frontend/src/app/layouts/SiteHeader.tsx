@@ -8,7 +8,8 @@
  * `AppLayout` and is filled in Stage 2 once authentication exists.
  */
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Menu, X } from 'lucide-react';
 import { Link, useRoute } from '../router.tsx';
 import { OrganizationSwitcher } from '../organizations/OrganizationSwitcher.tsx';
 
@@ -21,6 +22,23 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): ReactNode {
   const route = useRoute();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [route.name]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   return (
     <header className={variant === 'app' ? 'app-bar' : 'site-header'}>
@@ -36,7 +54,12 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
         )}
 
         <nav
-          className={variant === 'app' ? 'app-bar-actions' : 'site-nav'}
+          id={variant === 'app' ? 'proteus-app-nav' : undefined}
+          className={
+            variant === 'app'
+              ? `app-bar-actions${menuOpen ? ' is-open' : ''}`
+              : 'site-nav'
+          }
           aria-label={variant === 'app' ? 'Workspace' : 'Primary'}
         >
           <Link
@@ -93,6 +116,19 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
             </>
           )}
         </nav>
+
+        {variant === 'app' && (
+          <button
+            type="button"
+            className="app-bar-menu-toggle"
+            aria-label={menuOpen ? 'Close workspace menu' : 'Open workspace menu'}
+            aria-expanded={menuOpen}
+            aria-controls="proteus-app-nav"
+            onClick={() => setMenuOpen((previous) => !previous)}
+          >
+            {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+        )}
       </div>
     </header>
   );

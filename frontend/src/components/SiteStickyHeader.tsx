@@ -356,6 +356,9 @@ export function SiteStickyHeader({
           <nav className="voxel-mobile-nav" aria-label="Mobile navigation">
             {renderLinks(true)}
           </nav>
+          <div className="voxel-mobile-org">
+            <OrganizationSwitcher />
+          </div>
           <div className="voxel-mobile-account">
             <AccountControls onAction={closeMenu} />
           </div>

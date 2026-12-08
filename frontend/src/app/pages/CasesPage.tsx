@@ -41,8 +41,6 @@ import { AppLayout } from '../layouts/AppLayout.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
 import { useQueryParam } from '../router.tsx';
 
-const TABLE_STYLE = { width: '100%', borderCollapse: 'collapse', fontSize: 12 } as const;
-const CELL_STYLE = { padding: '6px 0', verticalAlign: 'top' } as const;
 const GRID_STYLE = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
@@ -67,7 +65,7 @@ function LinkTable({ title, rows }: { title: string; rows: Array<[string, string
   return (
     <section>
       <div className="section-title">{title}</div>
-      <table style={TABLE_STYLE}>
+      <div className="table-scroll"><table className="app-table">
         <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
           {title} — {rows.length ? `${rows.length} linked item(s)` : CASE_NONE_RECORDED}
         </caption>
@@ -80,16 +78,16 @@ function LinkTable({ title, rows }: { title: string; rows: Array<[string, string
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td colSpan={3} style={CELL_STYLE}>{CASE_NONE_RECORDED}</td></tr>
+            <tr><td colSpan={3}>{CASE_NONE_RECORDED}</td></tr>
           ) : rows.map(([kind, reference, detail], index) => (
             <tr key={`${kind}-${reference}-${index}`} style={{ borderTop: '1px solid var(--border)' }}>
-              <td style={CELL_STYLE}>{presentCaseText(kind)}</td>
-              <td style={CELL_STYLE}>{presentCaseText(reference)}</td>
-              <td style={CELL_STYLE}>{detail}</td>
+              <td>{presentCaseText(kind)}</td>
+              <td>{presentCaseText(reference)}</td>
+              <td>{detail}</td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </section>
   );
 }
@@ -293,6 +291,7 @@ export function CasesPage(): ReactNode {
 
   return (
     <AppLayout context="Cases">
+      <div className="app-page">
       <section className="auth-card" aria-labelledby="cases-title">
         <h1 id="cases-title" className="auth-title">Case workspace</h1>
         <p className="auth-lede">Analyst-controlled case queue, evidence, tasks and disposition history.</p>
@@ -334,7 +333,7 @@ export function CasesPage(): ReactNode {
           </label>
         </div>
         <p className="quiet-note">Stable order: priority, then most recently updated, then opaque case reference.</p>
-        <table style={TABLE_STYLE}>
+        <div className="table-scroll"><table className="app-table">
           <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
             {visibleCases.length} case(s) in view
           </caption>
@@ -350,15 +349,15 @@ export function CasesPage(): ReactNode {
           </thead>
           <tbody>
             {visibleCases.length === 0 ? (
-              <tr><td colSpan={6} style={CELL_STYLE}>{CASE_NONE_RECORDED}</td></tr>
+              <tr><td colSpan={6}>{CASE_NONE_RECORDED}</td></tr>
             ) : visibleCases.map((item) => (
               <tr key={caseId(item)} style={{ borderTop: '1px solid var(--border)' }}>
-                <td style={CELL_STYLE}>{presentCaseText(item.title ?? caseId(item))}</td>
-                <td style={CELL_STYLE}>{caseStatus(item)}</td>
-                <td style={CELL_STYLE}>{casePriority(item)}</td>
-                <td style={CELL_STYLE}>{caseAssignee(item)}</td>
-                <td style={CELL_STYLE}>{presentCaseText(item.updated_at ?? item.created_at)}</td>
-                <td style={CELL_STYLE}>
+                <td>{presentCaseText(item.title ?? caseId(item))}</td>
+                <td>{caseStatus(item)}</td>
+                <td>{casePriority(item)}</td>
+                <td>{caseAssignee(item)}</td>
+                <td>{presentCaseText(item.updated_at ?? item.created_at)}</td>
+                <td>
                   <button type="button" className="btn-inline-action" onClick={() => selectCase(caseId(item))}>
                     Open case
                   </button>
@@ -366,7 +365,7 @@ export function CasesPage(): ReactNode {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       {selectedId && selectedId !== CASE_UNAVAILABLE && (
@@ -402,7 +401,7 @@ export function CasesPage(): ReactNode {
             <>
               <section className="auth-card" aria-labelledby="case-evidence-title">
                 <h2 id="case-evidence-title" className="auth-title">Evidence and historical timeline</h2>
-                <table style={TABLE_STYLE}>
+                <div className="table-scroll"><table className="app-table">
                   <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
                     Observation-ordered references; unavailable times are never presented as current evidence
                   </caption>
@@ -417,18 +416,18 @@ export function CasesPage(): ReactNode {
                   </thead>
                   <tbody>
                     {evidenceRows.length === 0 ? (
-                      <tr><td colSpan={5} style={CELL_STYLE}>{CASE_NONE_RECORDED}</td></tr>
+                      <tr><td colSpan={5}>{CASE_NONE_RECORDED}</td></tr>
                     ) : evidenceRows.map((row, index) => (
                       <tr key={`${row.reference}-${index}`} style={{ borderTop: '1px solid var(--border)' }}>
-                        <td style={CELL_STYLE}>{presentCaseText(row.observed)}</td>
-                        <td style={CELL_STYLE}>{presentCaseText(row.reference)}</td>
-                        <td style={CELL_STYLE}>{presentCaseText(row.label ?? row.summary ?? row.evidence_kind ?? row.unavailable_reason)}</td>
-                        <td style={CELL_STYLE}>{presentCaseText(row.provenance ?? row.source)}</td>
-                        <td style={CELL_STYLE}>{presentCaseText(row.status)}</td>
+                        <td>{presentCaseText(row.observed)}</td>
+                        <td>{presentCaseText(row.reference)}</td>
+                        <td>{presentCaseText(row.label ?? row.summary ?? row.evidence_kind ?? row.unavailable_reason)}</td>
+                        <td>{presentCaseText(row.provenance ?? row.source)}</td>
+                        <td>{presentCaseText(row.status)}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </section>
 
               <section className="auth-card" aria-labelledby="case-work-title">
@@ -584,7 +583,7 @@ export function CasesPage(): ReactNode {
                     {([...(detail.activity ?? []), ...(detail.audit_history ?? [])]).length === 0 ? (
                       <p className="quiet-note">{CASE_NONE_RECORDED}</p>
                     ) : (
-                      <table style={TABLE_STYLE}>
+                      <div className="table-scroll"><table className="app-table">
                         <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>Backend-supplied case history</caption>
                         <thead>
                           <tr>
@@ -597,14 +596,14 @@ export function CasesPage(): ReactNode {
                         <tbody>
                           {[...(detail.activity ?? []), ...(detail.audit_history ?? [])].map((event, index) => (
                             <tr key={`${event.activity_id ?? event.id ?? index}`} style={{ borderTop: '1px solid var(--border)' }}>
-                              <td style={CELL_STYLE}>{presentCaseText(event.created_at)}</td>
-                              <td style={CELL_STYLE}>{presentCaseText(event.actor ?? event.actor_user_id)}</td>
-                              <td style={CELL_STYLE}>{presentCaseText(event.event ?? event.event_type ?? event.action)}</td>
-                              <td style={CELL_STYLE}>{presentCaseText(event.detail ?? event.new_state)}</td>
+                              <td>{presentCaseText(event.created_at)}</td>
+                              <td>{presentCaseText(event.actor ?? event.actor_user_id)}</td>
+                              <td>{presentCaseText(event.event ?? event.event_type ?? event.action)}</td>
+                              <td>{presentCaseText(event.detail ?? event.new_state)}</td>
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </table></div>
                     )}
                   </div>
                 </div>
@@ -658,6 +657,7 @@ export function CasesPage(): ReactNode {
           </button>
         </div>
       </section>
+      </div>
     </AppLayout>
   );
 }
