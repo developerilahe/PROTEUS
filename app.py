@@ -581,6 +581,7 @@ async def app_lifespan(app: FastAPI):
     app.state.visual_config, app.state.reference_registry = _visual_settings()
     try:
         await db_manager.startup()
+        browser_service = None
         try:
             from core.inspection.browser import BrowserService
             from core.inspection.models import InspectionConfig
@@ -596,7 +597,13 @@ async def app_lifespan(app: FastAPI):
                 max_inspections=20,
                 browser_service=browser_service,
             )
-            if db_manager.available:
+        except Exception:
+            inspection_orchestrator = create_inspection_orchestrator(
+                config=InspectionConfig(),
+                max_inspections=20,
+                browser_service=None,
+            )
+        if db_manager.available:
                 try:
                     queued = await persistence_service.recover_on_startup(
                         db_manager, worker_id=WORKER_ID, limit=100
