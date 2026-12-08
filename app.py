@@ -3312,16 +3312,22 @@ async def _ai_investigation_summary(
         require_synthetic_provenance=demo_mode,
     )
     # Persist the admitted request outcome as an AiReport.
+    attempt_finalized = False
     try:
         attempt = await ledger.start_attempt(result.model_id or "controlled-provider", result.model_id or "controlled-provider")
         attempt.status = "succeeded"
         attempt.completed_at = datetime.now(timezone.utc)
         await ledger.finalize(succeeded=True)
+        attempt_finalized = True
     except Exception:  # noqa: BLE001 - accounting must not fabricate or block a result
-        try:
-            await ledger.finalize(succeeded=False, failure_category="persistence_error")
-        except Exception:  # noqa: BLE001
+        if not attempt_finalized:
+            # start_attempt internally finalized via _best_effort; don't double-finalize.
             pass
+        else:
+            try:
+                await ledger.finalize(succeeded=False, failure_category="persistence_error")
+            except Exception:  # noqa: BLE001
+                pass
 
     # Persist report in the database.
     async with manager.session() as db:
@@ -3856,6 +3862,7 @@ async def ai_chat(
     )
 
     # Account for the live inference attempt (matches _ai_investigation_summary).
+    attempt_finalized = False
     try:
         attempt = await ledger.start_attempt(
             result.result.usage.provider_id or "kilo",
@@ -3864,11 +3871,16 @@ async def ai_chat(
         attempt.status = "succeeded"
         attempt.completed_at = datetime.now(timezone.utc)
         await ledger.finalize(succeeded=True)
+        attempt_finalized = True
     except Exception:  # noqa: BLE001 - accounting must not block a delivered result
-        try:
-            await ledger.finalize(succeeded=False, failure_category="persistence_error")
-        except Exception:  # noqa: BLE001
+        if not attempt_finalized:
+            # start_attempt internally finalized via _best_effort; don't double-finalize.
             pass
+        else:
+            try:
+                await ledger.finalize(succeeded=False, failure_category="persistence_error")
+            except Exception:  # noqa: BLE001
+                pass
 
     # Persist both turns (user question + assistant answer).
     await conversation_store.add_turn(

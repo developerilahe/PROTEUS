@@ -1118,9 +1118,6 @@ const EA_STAGES: readonly EvidenceStageDescriptor[] = [
   },
 ];
 
-const MARBLE_BUST_CDN_URL =
-  'https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/marble_bust_01/marble_bust_01_1k.gltf';
-
 function createEaContactShadowTexture(): THREE.CanvasTexture | null {
   const size = 128;
   const canvas = document.createElement('canvas');
@@ -1128,6 +1125,12 @@ function createEaContactShadowTexture(): THREE.CanvasTexture | null {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  const background = ctx.createLinearGradient(0, 0, size, size);
+  background.addColorStop(0, '#1e293b');
+  background.addColorStop(1, '#0f172a');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, size, size);
+  return canvas;
 
   const grad = ctx.createRadialGradient(
     size * 0.5,
@@ -1915,19 +1918,6 @@ function createEvidenceArchitectureScene(
 
     renderer.render(scene, camera);
   };
-
-  // Load marble_bust_01 directly from Poly Haven's public CC0 CDN
-  const gltfLoader = new GLTFLoader();
-  gltfLoader.setCrossOrigin('anonymous');
-  gltfLoader.load(
-    MARBLE_BUST_CDN_URL,
-    (gltf) => {
-      if (disposed) {
-        gltf.scene.traverse((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (!mesh.isMesh) return;
-          mesh.geometry?.dispose();
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const mat of mats) {
             if (!mat) continue;
             disposeObjectTextures(mat);
