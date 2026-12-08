@@ -4147,6 +4147,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
   width: 100%;
+  align-items: start;
   transform: none !important;
 }
 
@@ -4157,6 +4158,10 @@
 }
 
 #proteus-workbench .cp-card {
+  min-height: 0;
+}
+
+#proteus-workbench .cp-card-inner {
   min-height: 0;
 }
 
