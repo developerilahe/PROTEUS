@@ -1255,3 +1255,51 @@ export interface OrgAiSettingsDto {
   usage?: OrgAiUsageDto | null;
   updated_at?: string | null;
 }
+
+/* ------------------------------------------------------------------ */
+/* DIE-14D: Contextual AI investigation assistant                      */
+/* ------------------------------------------------------------------ */
+
+export interface AiChatMessageDto {
+  turn_id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  timestamp: string | null;
+  evidence_ids?: string[];
+  validated?: boolean;
+  citations?: AiCitationDto[] | null;
+}
+
+export interface AiChatRequestDto {
+  /** Opaque investigation identifier. */
+  investigation_id: string;
+  /** Optional conversation identifier; when omitted a new conversation is created. */
+  conversation_id?: string | null;
+  /** Free-text analyst question; never treated as evidence. */
+  question: string;
+}
+
+export interface AiChatResponseDto {
+  provider: string;
+  model: string;
+  model_label: string;
+  operation: string;
+  ai_generated: boolean;
+  authoritative: boolean;
+  advisory_only: boolean;
+  in_scope: boolean;
+  summary: string | null;
+  key_risk_drivers: string[];
+  evidence_context: Record<string, unknown> | null;
+  citations: AiCitationDto[] | null;
+  /** Turn-level payload for conversation history. */
+  turn: AiChatMessageDto;
+  /** Opaque conversation identifier; echoes request value when supplied. */
+  conversation_id: string | null;
+  /** Current conversation turn count. */
+  turn_count: number;
+}
+
+/* ------------------------------------------------------------------ */
+/* End of PEEP-05D types                                              */
+/* ------------------------------------------------------------------ */

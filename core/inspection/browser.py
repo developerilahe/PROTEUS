@@ -131,8 +131,6 @@ _CHROMIUM_LAUNCH_ARGS: tuple[str, ...] = (
     "--disable-extensions",
     "--disable-features=TranslateUI,BlinkGenPropertyTrees",
     "--disable-hang-monitor",
-    "--disable-ipc-flooding-protection",
-    "--disable-popup-blocking",
     "--disable-prompt-on-repost",
     "--disable-renderer-backgrounding",
     "--disable-sync",
@@ -189,6 +187,9 @@ async def _intercept_request(
     to_url = ""
     try:
         to_url = route.request.url
+        if getattr(route.request, "method", "GET") not in {"GET", "HEAD"}:
+            await route.abort()
+            return
         if fixture_origin is None or not _same_origin(to_url, fixture_origin):
             is_redirect_destination_allowed(to_url)
     except NavigationBlocked:
@@ -1677,8 +1678,11 @@ class BrowserService:
                         "width": self._config.viewport_width,
                         "height": self._config.viewport_height,
                     },
-                    ignore_https_errors=True,
-                    java_script_enabled=True,
+                    ignore_https_errors=False,
+                    java_script_enabled=self._config.javascript_enabled,
+                    accept_downloads=False,
+                    service_workers="block",
+                    permissions=[],
                 )
 
                 # Block file downloads at the context level.
@@ -1702,7 +1706,13 @@ class BrowserService:
                 # request at the network layer (defense-in-depth alongside URL
                 # validation). Permitted requests are continued; prohibited or
                 # unclassifiable ones are aborted.
+                request_count = 0
                 async def on_request(route: Any) -> None:
+                    nonlocal request_count
+                    request_count += 1
+                    if request_count > self._config.max_requests:
+                        await route.abort()
+                        return
                     await _intercept_request(
                         route,
                         blocked_redirects=blocked_redirects,
@@ -1757,6 +1767,8 @@ class BrowserService:
                 context.on("response", on_response)
 
                 page = await context.new_page()
+                page.on("download", _cancel_download)
+                page.on("popup", lambda popup: asyncio.create_task(popup.close()))
 
                 # Passive event capture: JavaScript errors, console errors and
                 # failed resources are observations only. They never alter the

@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { apiFetch } from '../api/client.ts';
 import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
@@ -40,6 +41,23 @@ const ISO2_TO_NUMERIC: Record<string, string> = {
   RS: '688', RU: '643', SA: '682', SC: '690', SE: '752', SG: '702', SK: '703',
   TH: '764', TR: '792', TW: '158', UA: '804', US: '840', UZ: '860', VN: '704',
   ZA: '710',
+};
+
+
+const BRIEFING_COORDS: Record<string, [number, number]> = {
+  US: [0.22, 0.38],
+  GB: [0.49, 0.25],
+  DE: [0.52, 0.27],
+  NL: [0.51, 0.26],
+  FR: [0.50, 0.29],
+  RU: [0.68, 0.22],
+  CN: [0.76, 0.38],
+  AZ: [0.62, 0.33],
+  TR: [0.58, 0.34],
+  JP: [0.85, 0.37],
+  SG: [0.77, 0.57],
+  BR: [0.33, 0.66],
+  IN: [0.70, 0.46],
 };
 
 function coordsToLonLat(coords: [number, number]): [number, number] {
@@ -98,7 +116,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
 
   const activeNumericIds = useMemo(() => {
     const ids = new Set<string>();
-    for (const g of geo) {
+    for (const g of effectiveGeo) {
       const numeric = ISO2_TO_NUMERIC[g.code.toUpperCase()];
       if (numeric) ids.add(numeric);
     }
@@ -106,7 +124,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
   }, [geo]);
 
   const projectedPins = useMemo(() => {
-    const raw = geo
+    const raw = effectiveGeo
       .map((g) => {
         const pt = projection(coordsToLonLat(g.coords));
         const x = pt ? pt[0] : g.coords[0] * MAP_WIDTH;
@@ -137,7 +155,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
       placed.push({ x: pin.x, y: pin.labelY });
     }
     return raw;
-  }, [geo, projection]);
+  }, [effectiveGeo, projection]);
 
   const findingByDomain = useMemo(() => {
     const map = new Map<string, FindingDto>();
@@ -148,12 +166,12 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
   }, [findings]);
 
   const totalDomains = useMemo(
-    () => geo.reduce((sum, g) => sum + g.count, 0),
-    [geo]
+    () => effectiveGeo.reduce((sum, g) => sum + g.count, 0),
+    [effectiveGeo]
   );
   const totalThreats = useMemo(
-    () => geo.reduce((sum, g) => sum + g.threats, 0),
-    [geo]
+    () => effectiveGeo.reduce((sum, g) => sum + g.threats, 0),
+    [effectiveGeo]
   );
 
   const computeTooltipPosition = (
@@ -212,6 +230,78 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
   };
 
   const hideTooltip = () => setTooltip(null);
+
+
+  const [dailyBriefing, setDailyBriefing] = useState<{
+    cache_date?: string;
+    cached?: boolean;
+    countries?: Array<{
+      country_code?: string;
+      country?: string;
+      details?: string;
+      news_links?: Array<{ title?: string; url?: string; source?: string }>;
+    }>;
+    news_links?: Array<{ title?: string; url?: string; source?: string }>;
+  } | null>(null);
+
+  useEffect(() => {
+    const todayKey = `proteus_daily_map_${new Date().toISOString().slice(0, 10)}`;
+    try {
+      const saved = sessionStorage.getItem(todayKey);
+      if (saved) {
+        setDailyBriefing(JSON.parse(saved));
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    let cancelled = false;
+    const seed = findings[0]?.candidate?.registrable || geo[0]?.domains?.[0] || 'example.com';
+    apiFetch(`/api/threat-map/daily?seed_domain=${encodeURIComponent(seed)}&max_hops=1&max_extra_searches=2`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data || typeof data !== 'object') return;
+        setDailyBriefing(data);
+        try {
+          sessionStorage.setItem(todayKey, JSON.stringify(data));
+        } catch {
+          // ignore storage errors
+        }
+      })
+      .catch(() => {
+        // leave empty when backend is offline
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+
+  const effectiveGeo = useMemo<GeoPointDto[]>(() => {
+    if (geo && geo.length > 0) return geo;
+    const list = dailyBriefing?.countries ?? [];
+    return list
+      .filter((c) => c.country_code || c.country)
+      .slice(0, 12)
+      .map((c, idx) => {
+        const code = (c.country_code || 'XX').toUpperCase();
+        const coords = BRIEFING_COORDS[code] ?? [0.5 + ((idx % 5) - 2) * 0.08, 0.42];
+        const count = Math.max(1, Number((c as { domain_count?: number }).domain_count ?? 1));
+        const score = Number((c as { risk_score?: number }).risk_score ?? 55);
+        return {
+          code,
+          name: c.country || code,
+          coords,
+          count,
+          threats: score >= 50 ? count : 0,
+          risk_score: score,
+          asns: [],
+          domains: [],
+        } as GeoPointDto;
+      });
+  }, [geo, dailyBriefing]);
 
   const activeTier = tooltip ? getTierMeta(tooltip.country) : null;
 
@@ -358,7 +448,7 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
           <span>Low / Clean</span>
         </div>
         <div className="d3-legend-summary">
-          {geo.length} {geo.length === 1 ? 'country' : 'countries'} · {totalDomains} domains ·{' '}
+          {effectiveGeo.length} {effectiveGeo.length === 1 ? 'country' : 'countries'} · {totalDomains} domains ·{' '}
           {totalThreats} active threats
         </div>
       </div>
@@ -406,6 +496,54 @@ export function D3ThreatMap({ geo, findings = [], statusMessage = null }: D3Thre
           </div>
         </div>
       )}
+
+      {dailyBriefing && ((dailyBriefing.countries && dailyBriefing.countries.length > 0) || (dailyBriefing.news_links && dailyBriefing.news_links.length > 0)) && (
+        <div className="d3-geo-inspector" role="region" aria-label="Daily threat map briefing and news">
+          <div className="d3-geo-inspector-head">
+            <strong className="d3-geo-inspector-title">
+              Daily Threat Briefing ({dailyBriefing.cache_date || 'today'})
+            </strong>
+            <div className="d3-geo-inspector-meta">
+              <span className="d3-geo-inspector-badge">
+                {dailyBriefing.cached ? 'Cached (1x/day)' : 'Fresh'}
+              </span>
+            </div>
+          </div>
+
+          {dailyBriefing.countries && dailyBriefing.countries.length > 0 && (
+            <div className="d3-geo-inspector-domains">
+              {dailyBriefing.countries.slice(0, 6).map((c, idx) => (
+                <div key={`${c.country_code || c.country || 'c'}-${idx}`} className="d3-geo-domain-item">
+                  <span className="d3-geo-domain-host">
+                    {c.country_code && <CountryFlagBadge code={c.country_code} />}
+                    <strong>{c.country || c.country_code || 'Region'}</strong>
+                    {c.details ? ` — ${c.details}` : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {dailyBriefing.news_links && dailyBriefing.news_links.length > 0 && (
+            <div className="d3-geo-inspector-asns">
+              News:{' '}
+              {dailyBriefing.news_links.slice(0, 5).map((item, i) => (
+                <span key={`${item.url || i}-${i}`}>
+                  {i > 0 && ' · '}
+                  {item.url ? (
+                    <a href={item.url} target="_blank" rel="noreferrer">
+                      {item.title || item.source || 'Headline'}
+                    </a>
+                  ) : (
+                    item.title || 'Headline'
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
     </div>
   );
 }

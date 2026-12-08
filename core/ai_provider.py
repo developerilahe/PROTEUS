@@ -21,7 +21,8 @@ import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping
 
-from core.ai_limits import bound_history, estimate_tokens
+from core.ai_limits import bound_history, estimate_tokens, output_token_ceiling
+from core.ai_privacy import redact_text, redact_url
 from core.ai_quota_config import GatewayQuotaConfig
 from core.ai_validation import ValidationResult, validate_response
 
@@ -124,7 +125,10 @@ def _scrub(value: Any, *, depth: int = 0, max_depth: int = 6) -> Any:
     if depth > max_depth:
         return "[BOUNDED]"
     if isinstance(value, str):
-        return redact(_CONTROL_CHARS_RE.sub(" ", value).strip()[:2000])
+        cleaned = value.strip()
+        if cleaned.startswith(("http://", "https://")):
+            return redact_url(cleaned)[:2000]
+        return redact_text(cleaned, limit=2000)
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, (int, float)):
@@ -221,6 +225,14 @@ class GatewayRequest:
     # DIE-14B: populated only by callers wiring the organization resolver.
     actor_id: Any = None
     org_ai_db: Any = None
+    # PEEP-05C-R: when True, the gateway returns the provider's coerced JSON
+    # payload unchanged instead of forcing investigation-schema validation.
+    # Used by report-format pipelines that apply their own schema validation.
+    raw_mode: bool = False
+
+    @property
+    def expects_raw_payload(self) -> bool:
+        return self.raw_mode
 
 
 @dataclass(frozen=True)
@@ -384,7 +396,16 @@ def _provider_kwargs(provider: ProviderCallable, base: dict[str, Any], resolved:
 
 
 class AIGateway:
-    """Single admission/execution/validation path for AI requests."""
+    """Single admission/execution/validation path for AI requests.
+
+    Supports two execution modes:
+    1. Legacy: a single ``provider`` callable (``ControlledProvider`` for tests).
+    2. Provider-agnostic: a ``ProviderRegistry`` that selects the correct
+       provider adapter based on organization AI configuration.
+
+    Exactly one of ``provider`` or ``provider_registry`` should be supplied.
+    When both are given, ``provider_registry`` takes precedence.
+    """
 
     def __init__(
         self, provider: ProviderCallable | None = None, *,
@@ -392,12 +413,14 @@ class AIGateway:
         config: GatewayQuotaConfig | None = None,
         now: Callable[[], float] | None = None,
         org_ai_resolver: Any = None,
+        provider_registry: Any = None,
     ) -> None:
         self.provider = provider or _unconfigured_provider
         self.quota = quota or InMemoryQuota()
         self.config = config or GatewayQuotaConfig.from_env()
         self.now = now or time.monotonic
         self.org_ai_resolver = org_ai_resolver
+        self.provider_registry = provider_registry
 
     @staticmethod
     def _org_denied(request_id: str, fp: str, exc: BaseException) -> "GatewayReceipt":
@@ -416,6 +439,23 @@ class AIGateway:
         return await self.org_ai_resolver.resolve(
             request.tenant_id, db=request.org_ai_db, actor_id=request.actor_id,
         )
+
+    def _finalize_payload(self, request: "GatewayRequest", text: str) -> tuple[dict[str, Any], Any]:
+        """Return (payload, validation) for a provider response.
+
+        PEEP-05C-R: report pipelines set ``raw_mode`` so the investigation-only
+        ``validate_response`` (which forces an ``answer`` field and emits an
+        application fallback) does not destroy a valid report-format response.
+        The caller applies its own evidence-grounded validation.
+        """
+        payload = _coerce_payload(text)
+        if request.expects_raw_payload:
+            return payload, None
+        validation = validate_response(
+            payload, request.validation_context or {},
+            max_repair_attempts=self.config.max_repair_attempts,
+        )
+        return validation.payload, validation
 
     @staticmethod
     def fingerprint(request: GatewayRequest) -> str:
@@ -450,14 +490,10 @@ class AIGateway:
                     request_id, fp, RuntimeError("stale_config_version")
                 )
         if slot is not None:
-            payload = _coerce_payload(slot.reply_text or "")
-            validation = validate_response(
-                payload, request.validation_context or {},
-                max_repair_attempts=self.config.max_repair_attempts,
-            )
+            payload, validation = self._finalize_payload(request, slot.reply_text or "")
             return GatewayReceipt(
                 request_id=request_id, fingerprint=fp, outcome="replayed",
-                payload=validation.payload, validation=validation, attempts=(),
+                payload=payload, validation=validation, attempts=(),
                 usage=slot.usage, token_source=slot.token_source,
                 redacted_errors=(), provider_calls=0,
             )
@@ -512,16 +548,71 @@ class AIGateway:
                     return self._org_denied(request_id, fp, exc)
                 errors.append("organization_ai_denied")
                 break
+            effective_output_tokens = min(
+                self.config.max_output_tokens,
+                output_token_ceiling(
+                    request.operation, getattr(resolved, "model_id", None)
+                ),
+            )
             try:
-                provider_kwargs = _provider_kwargs(
-                    self.provider,
-                    {"attempt_number": number,
-                     "max_output_tokens": self.config.max_output_tokens},
-                    resolved,
-                )
+                # Select provider adapter if a registry is configured;
+                # otherwise fall back to the legacy callable transport.
+                # If registry selection fails (org not configured for AI),
+                # fall back to the legacy provider.
+                use_registry = False
+                adapter = None
+                if self.provider_registry is not None:
+                    from core.org_ai.resolver import OrgAiDenied
+                    try:
+                        selection = self.provider_registry.select(
+                            resolved=resolved,
+                            zero_cost_mode=self.config.zero_cost_mode,
+                            allow_fallback=self.config.allow_fallback,
+                        )
+                        adapter = selection.adapter
+                        use_registry = True
+                    except OrgAiDenied:
+                        # Fall through to legacy provider path
+                        use_registry = False
+                
+                if use_registry and adapter is not None:
+                    result = await adapter.generate(
+                        system_prompt=system,
+                        user_prompt=message,
+                        credential=getattr(resolved, "credential", None),
+                        temperature=self.config.temperature,
+                        max_output_tokens=effective_output_tokens,
+                        json_mode=self.config.json_mode,
+                        timeout_seconds=self.config.attempt_timeout_seconds,
+                    )
+                    calls += 1
+                    elapsed = max(0, int((self.now() - started) * 1000))
+                    if result.usage.candidate_tokens and result.usage.candidate_tokens > effective_output_tokens:
+                        raise ValueError("provider output exceeds the token ceiling")
+                    attempts.append(AttemptRecord(
+                        number, "succeeded",
+                        usage=result.usage, duration_ms=elapsed,
+                    ))
+                    await self.quota.commit(slot, usage=result.usage, reply_text=result.text)
+                    payload, validation = self._finalize_payload(request, result.text)
+                    return GatewayReceipt(
+                        request_id, fp, "committed", payload, validation,
+                        tuple(attempts), result.usage, result.usage.token_source,
+                        tuple(errors), calls,
+                    )
+                else:
+                    provider_kwargs = _provider_kwargs(
+                        self.provider,
+                        {"attempt_number": number,
+                         "max_output_tokens": effective_output_tokens},
+                        resolved,
+                    )
             except Exception as exc:
-                await self.quota.release(slot, "provider_selection_unavailable")
-                return self._org_denied(request_id, fp, exc)
+                if calls == 0:
+                    await self.quota.release(slot, "organization_ai_denied")
+                    return self._org_denied(request_id, fp, exc)
+                errors.append("organization_ai_denied")
+                break
             # Count every attempt that reaches the provider, including failed
             # and timed-out invocations, so receipts cannot under-report calls.
             calls += 1
@@ -536,19 +627,16 @@ class AIGateway:
                     raise ValueError("provider returned an unsupported reply")
                 elapsed = max(0, int((self.now() - started) * 1000))
                 output_tokens = estimate_tokens(result.text)
-                if output_tokens > self.config.max_output_tokens:
+                if output_tokens > effective_output_tokens:
                     raise ValueError("provider output exceeds the token ceiling")
                 usage = _org_usage(result.usage, resolved)
                 attempts.append(AttemptRecord(
                     number, "succeeded", usage=usage, duration_ms=elapsed,
                 ))
                 await self.quota.commit(slot, usage=usage, reply_text=result.text)
-                validation = validate_response(
-                    _coerce_payload(result.text), request.validation_context or {},
-                    max_repair_attempts=self.config.max_repair_attempts,
-                )
+                payload, validation = self._finalize_payload(request, result.text)
                 return GatewayReceipt(
-                    request_id, fp, "committed", validation.payload, validation,
+                    request_id, fp, "committed", payload, validation,
                     tuple(attempts), usage, usage.token_source,
                     tuple(errors), calls,
                 )

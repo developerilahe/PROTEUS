@@ -1,4 +1,8 @@
 import asyncio
+import sys
+
+if sys.platform == 'win32' and hasattr(asyncio, 'WindowsProactorEventLoopPolicy'):
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 import base64
 import hashlib
 import inspect
@@ -164,14 +168,41 @@ from core.cases import models as case_models
 from core.cases.service import CaseService
 from core.ratelimit import SharedRateLimiter, SlidingWindowLimiter
 from core.ai_limits import AI_BODY_LIMITS, BodySizeLimitMiddleware
-from core.ai_config import AiSettings
+from core.ai_config import (
+    AiSettings,
+    DemoOrgAiResolver,
+    is_demo_mode_enabled,
+    is_demo_organization,
+    PROTEUS_AI_DEMO_MODEL,
+    PROTEUS_AI_DEMO_PROVIDER,
+)
 from core.org_ai.routes import router as organization_ai_router
 from core.integrations.routes import router as integration_router
 from core.ai_quota_config import QuotaSettings
+from core.ai_investigation import (
+    build_package,
+    ControlledProvider,
+    GatewayDeniedError,
+    GatewayRequest,
+    GatewayAnalysisResult,
+    REPORT_SYSTEM_PROMPT,
+    build_report_prompt,
+    run_report_analysis_via_gateway,
+    run_analysis_via_gateway,
+    to_report_view,
+)
+from core.ai_conversation import Conversation, ConversationTurn, run_conversation_turn
+from core.ai_provider import AIGateway, InMemoryQuota
+from core.org_ai.crypto import CredentialCrypto
+from core.org_ai.resolver import OrgAiResolver
 from persistence.ai_deps import get_ai_ledger
-from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger
+from persistence.ai_usage import AccountingError, IdempotencyConflict, QuotaExceeded, UsageLedger, read_organization_usage
+from persistence.ai_conversation_store import AiConversationStore
+from persistence.org_ai_store import OrgAiStore
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
+from db.models import AiReport, AiReportVersion
+from tenancy.db_context import set_user_context, set_organization_context
 from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
 from tenancy.routes import router as tenancy_router
@@ -219,7 +250,10 @@ def _independent_compromise(assessment: dict[str, Any]) -> bool:
 
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="PROTEUS - Threat Intel")
-app.add_middleware(BodySizeLimitMiddleware, limits={**AI_BODY_LIMITS, MAIL_AUDIT_PATH: 16384})
+app.add_middleware(BodySizeLimitMiddleware, limits={
+    **AI_BODY_LIMITS, MAIL_AUDIT_PATH: 16384,
+    "/api/experimental/discovery/detect": 2_100_000,
+})
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -528,6 +562,13 @@ async def app_lifespan(app: FastAPI):
     QuotaSettings.from_env()
     browser_service = None
     inspection_orchestrator = None
+    experimental_retention_task = None
+    if (os.environ.get("PROTEUS_ENV") == "development"
+            and os.environ.get("PROTEUS_ENABLE_EXPERIMENTAL_INSPECTION") == "1"
+            and os.environ.get("PROTEUS_EXPERIMENTAL_INSPECTION_ROOT")):
+        from core.experimental.inspection_evidence import retention_worker
+        experimental_retention_task = asyncio.create_task(retention_worker(
+            os.environ["PROTEUS_EXPERIMENTAL_INSPECTION_ROOT"]))
 
     # Database lifecycle: create the engine during startup (never at import).
     # Missing configuration is allowed while features remain in-memory; an
@@ -583,6 +624,12 @@ async def app_lifespan(app: FastAPI):
             browser_service = None
             inspection_orchestrator = None
     finally:
+        if experimental_retention_task is not None:
+            experimental_retention_task.cancel()
+            try:
+                await experimental_retention_task
+            except asyncio.CancelledError:
+                pass
         await db_manager.shutdown()
 
 
@@ -2716,6 +2763,27 @@ def _die13_section(items: Any, section: str) -> list[dict[str, Any]]:
     return out
 
 
+def _finding_is_synthetic(finding: Any) -> bool:
+    """True only for an explicit synthetic/fixture finding provenance marker."""
+    from core.ai_privacy import APPROVED_SYNTHETIC_MARKERS
+
+    candidate = getattr(finding, "candidate", None)
+    provenance = getattr(candidate, "provenance", None) if candidate is not None else None
+    values: list[str] = []
+    if isinstance(provenance, dict):
+        values.extend(str(value) for value in provenance.values())
+    elif provenance is not None:
+        values.append(str(provenance))
+    for attribute in ("synthetic", "is_synthetic", "provenance"):
+        value = getattr(finding, attribute, None)
+        if value is not None:
+            values.append(str(value))
+    return any(
+        value.strip().lower() in APPROVED_SYNTHETIC_MARKERS
+        for value in values
+    )
+
+
 def _case_service(request: Request) -> CaseService:
     """Build the tenant-bound DIE-14 case service for a request."""
     manager = getattr(request.app.state, "db", None)
@@ -2798,7 +2866,7 @@ async def _die13_load_evidence(
                     )
                 except Exception:  # noqa: BLE001 - optional status, not identity
                     logger.debug("DIE-13 durable status unavailable", exc_info=True)
-                sections["identity"].append({
+                identity_record = {
                     "evidence_id": f"investigation:{investigation_id}",
                     "source": "persisted_investigation",
                     "scope": str(investigation_id),
@@ -2808,9 +2876,13 @@ async def _die13_load_evidence(
                     "observation_ids": status.get("observation_ids") or [],
                     "restrictions": status.get("denied") or [],
                     "provenance": "DIRECT_OBSERVATION",
-                })
+                    "data_provenance": "unknown",
+                }
+                sections["identity"].append(identity_record)
                 results = await persistence_service.load_results(tenant.db, scan)
+                synthetic_scan = False
                 for finding in results.findings:
+                    synthetic_scan = synthetic_scan or _finding_is_synthetic(finding)
                     candidate = getattr(finding, "candidate", None)
                     domain = str(getattr(candidate, "domain", "") or "")
                     if entity and domain.lower() != entity.lower():
@@ -2839,6 +2911,16 @@ async def _die13_load_evidence(
                             "value": payload,
                             "restrictions": ["SHADOW_EXPERIMENTAL", "not_an_authority"],
                         })
+                if synthetic_scan:
+                    # Demo/fixture investigations are explicitly synthetic. Only
+                    # these may ever be used for anonymous demonstration
+                    # inference; collected investigations stay "unknown" here
+                    # and are rejected by that gate.
+                    identity_record["data_provenance"] = "synthetic_fixture"
+                    for record in (
+                        sections["legacy_assessment"] + sections["unified_assessment"]
+                    ):
+                        record["data_provenance"] = "synthetic_fixture"
         except Exception:  # noqa: BLE001 - missing investigation is unavailable evidence
             logger.exception("DIE-13 investigation evidence read failed")
 
@@ -2977,6 +3059,307 @@ async def _die13_context(
     return builder.for_transmission(context)
 
 
+def _investigation_summary_fixture_reply(package: EvidencePackage) -> str:
+    """Build a valid, evidence-grounded fixture reply for the controlled provider.
+
+    Every factual assertion cites an evidence id from the package; no numerical
+    confidence or confirmed-threat conclusion is emitted.
+    """
+    refs = [item.evidence_id for item in package.items]
+    facts = [f"{item.section}: {json.dumps(dict(item.facts), sort_keys=True)}" for item in package.items]
+    payload = {
+        "executive_summary": "Collected evidence requires analyst review.",
+        "observed_facts": facts,
+        "suspicious_indicators": ["External form destination was collected."],
+        "legitimate_or_contradictory_indicators": ["Visual similarity is not proof of impersonation."],
+        "possible_threat_scenario": "A lookalike scenario remains unverified.",
+        "brand_candidates": [package.monitored_brand] if package.monitored_brand else [],
+        "potential_business_impact": "No financial loss is established.",
+        "evidence_gaps": ["Registration evidence is stale."],
+        "recommended_analyst_actions": ["Verify current DNS with authorized sources."],
+        "evidence_references": refs,
+    }
+    return json.dumps(payload)
+
+
+def _report_summary_fixture_reply(package: EvidencePackage) -> str:
+    """Build a valid, evidence-grounded report-format fixture reply for the controlled provider.
+
+    Returns report-schema JSON matching REPORT_REQUIRED_FIELDS. Every factual
+    assertion cites an evidence id from the package; no numerical confidence or
+    confirmed-threat conclusion is emitted.
+    """
+    refs = [item.evidence_id for item in package.items]
+    facts = [f"{item.section}: {json.dumps(dict(item.facts), sort_keys=True)}" for item in package.items]
+    payload = {
+        "executive_summary": "Collected evidence requires analyst review.",
+        "threat_assessment": "No confirmed threat; indicators remain unverified.",
+        "domain_intelligence": f"Domain {package.domain} observed with monitored brand {package.monitored_brand or 'none'}.",
+        "infrastructure_findings": facts,
+        "website_inspection_findings": ["External form destination was collected."],
+        "visual_brand_evidence": ["Visual similarity is not proof of impersonation."],
+        "threat_intelligence_findings": [],
+        "related_domains_and_historical_observations": [],
+        "potential_business_impact": "No financial loss is established.",
+        "evidence_limitations": ["Registration evidence is stale."],
+        "recommended_actions": ["Verify current DNS with authorized sources."],
+        "evidence_references": refs,
+    }
+    return json.dumps(payload)
+
+
+def _gateway_result_to_response(
+    result: GatewayAnalysisResult, operation: AiOperation,
+) -> dict[str, Any]:
+    """Map a gateway investigation result to the AiOperationResponse contract.
+
+    The final (validated) analysis is returned; the raw provider response and
+    validation findings are kept out of the analyst-facing payload.
+    """
+    analysis = result.analysis
+    refs = [str(ref) for ref in analysis.get("evidence_references") or []]
+    return {
+        "provider": "controlled-provider",
+        "model": result.model_id,
+        "model_label": "Controlled Provider",
+        "operation": operation,
+        "ai_generated": True,
+        "authoritative": False,
+        "advisory_only": True,
+        "in_scope": result.validation.valid,
+        "summary": str(analysis.get("executive_summary") or ""),
+        "claims": [{"text": str(item), "support_ids": refs[:8], "basis": "observed"}
+                   for item in (analysis.get("observed_facts") or [])[:8]],
+        "unsupported_claims": [],
+        "inferences": [str(item) for item in (analysis.get("suspicious_indicators") or [])[:8]],
+        "contradictions": [],
+        "missing_information": [str(item) for item in (analysis.get("evidence_gaps") or [])[:8]],
+        "limitations": ["Analyzer output is advisory; not an independent threat verdict."],
+        "next_steps": [str(item) for item in (analysis.get("recommended_analyst_actions") or [])[:8]],
+        "unsupported_references": list(result.validation.unsupported_references),
+        "assessment_policy_context": {},
+        "evidence_context": {
+            "snapshot_id": result.evidence_snapshot_id,
+            "generated_at": result.generated_at,
+            "fresh": result.validation.valid,
+        },
+    }
+
+
+async def _ai_investigation_summary(
+    *, req: AiOperationRequest, request: Request, response: Response,
+    ledger: UsageLedger, tenant: Any,
+) -> dict[str, Any]:
+    """Execute an investigation report through the AI gateway.
+
+    Path: authenticated API -> organization authorization -> quota enforcement
+    -> tenant-scoped evidence package -> AI gateway -> controlled provider ->
+    evidence-grounded validation -> persistence -> report response.
+
+    Uses the report-specific pipeline (REPORT_SYSTEM_PROMPT, build_report_prompt,
+    validate_report_narrative, repair_report_narrative) rather than the
+    investigation analysis pipeline.
+    """
+    context = await _die13_context(req=req, request=request, tenant=tenant)
+    evidence_items: list[dict[str, Any]] = []
+    for section in ("observed_facts", "derived_associations", "verdicts"):
+        for item in context.get(section) or []:
+            if isinstance(item, Mapping):
+                evidence_items.append({**dict(item), "facts": item.get("facts") or item.get("value") or {}})
+    untrusted = [
+        str(item) for item in (context.get("untrusted_user_content") or [])
+        if isinstance(item, str)
+    ]
+    if not evidence_items:
+        raise HTTPException(
+            status_code=422, detail="No permitted stored evidence for the supplied selector"
+        )
+    package = build_package(
+        tenant_id=str(tenant.organization.id),
+        investigation_id=str(req.investigation_id),
+        domain=str(req.entity or ""),
+        monitored_brand=None,
+        evidence=evidence_items,
+        untrusted_content=untrusted,
+    )
+    await ledger.admit()
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    # Build provider registry with available adapters. The gateway will use
+    # the registry when available, falling back to the controlled provider
+    # for deterministic/fixture execution.
+    from core.providers.adapter import ProviderSelection
+    from core.providers.registry import ProviderRegistry
+    from core.providers.config import provider_config_from_env
+    from core.providers.security import validate_provider_endpoint
+    
+    registry = ProviderRegistry()
+
+    # PEEP-05-DEMO: Demo mode uses Kilo's free model with anonymous access.
+    # Only applies to explicitly designated demo organizations when
+    # PROTEUS_AI_DEMO_MODE=true. The organization's own credentials and
+    # provider settings remain unchanged in the database.
+    demo_mode = (
+        is_demo_mode_enabled()
+        and is_demo_organization(tenant.organization.id)
+    )
+    
+    if demo_mode and not package.synthetic_only:
+        # An organization allowlist is not proof that its data is synthetic.
+        # Unknown or mixed provenance must fail closed before any provider call.
+        raise HTTPException(
+            status_code=403,
+            detail="Anonymous demo inference requires approved synthetic evidence",
+        )
+    if demo_mode:
+        # Wire a real anonymous HTTP transport to the Kilo adapter so demo
+        # organizations can reach Kilo's free tier without API keys.
+        from core.providers.kilo_adapter import KiloProviderAdapter
+        import httpx
+        from core.providers.registry import ProviderRegistry as PR
+
+        async def _kilo_transport(method, url, *, headers=None, json_body=None, timeout_seconds=30.0):
+            import sys
+            import httpx
+            import asyncio
+            # Kilo's free tier with reasoning models can be slow; use a longer
+            # transport timeout than the gateway's attempt ceiling.
+            transport_timeout = 120.0
+            last_error = None
+            for attempt in range(3):
+                try:
+                    async with httpx.AsyncClient(timeout=transport_timeout) as client:
+                        resp = await client.request(
+                            method=method, url=url,
+                            headers=headers or {},
+                            json=json_body,
+                        )
+                        return resp.status_code, dict(resp.headers), resp.text
+                except httpx.HTTPStatusError as e:
+                    return e.response.status_code, dict(e.response.headers), e.response.text
+                except Exception as e:
+                    last_error = e
+                    if attempt < 2:
+                        await asyncio.sleep(1)
+                    else:
+                        raise
+            raise last_error
+
+        kilo_adapter = KiloProviderAdapter(
+            model_id=PROTEUS_AI_DEMO_MODEL,
+            transport=_kilo_transport,
+            allow_anonymous=True,
+        )
+        demo_registry = PR()
+        demo_registry.register(kilo_adapter)
+        gateway = AIGateway(
+            provider=None,
+            org_ai_resolver=DemoOrgAiResolver(),
+            quota=InMemoryQuota(),
+            provider_registry=demo_registry,
+        )
+    else:
+        from core.org_ai.crypto import CredentialCrypto
+        crypto = CredentialCrypto.from_env()
+        gateway = AIGateway(
+            provider=None,
+            org_ai_resolver=OrgAiResolver(
+                store=OrgAiStore(manager),
+                crypto=crypto,
+            ),
+            quota=InMemoryQuota(),
+            provider_registry=registry,
+        )
+    result = await run_report_analysis_via_gateway(
+        package=package, gateway=gateway,
+        actor_id=tenant.user.id, org_ai_db=tenant.db,
+        question=req.question,
+        require_synthetic_provenance=demo_mode,
+    )
+    # Persist the admitted request outcome as an AiReport.
+    try:
+        attempt = await ledger.start_attempt(result.model_id or "controlled-provider", result.model_id or "controlled-provider")
+        attempt.status = "succeeded"
+        attempt.completed_at = datetime.now(timezone.utc)
+        await ledger.finalize(succeeded=True)
+    except Exception:  # noqa: BLE001 - accounting must not fabricate or block a result
+        try:
+            await ledger.finalize(succeeded=False, failure_category="persistence_error")
+        except Exception:  # noqa: BLE001
+            pass
+
+    # Persist report in the database.
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = AiReport(
+            organization_id=tenant.organization.id,
+            investigation_id=req.investigation_id,
+            created_by_user_id=tenant.user.id,
+            title=f"Investigation Report: {req.entity or req.investigation_id}",
+            status="draft",
+            version=1,
+            model_id=result.model_id,
+            model_label=result.model_id or "Controlled Provider",
+            prompt_version=result.prompt_version,
+            evidence_snapshot_id=result.evidence_snapshot_id,
+            generated_at=datetime.fromisoformat(result.generated_at) if result.generated_at else datetime.now(timezone.utc),
+            narrative=result.analysis,
+            validated_claims=[
+                {"ref": ref, "permitted": True}
+                for ref in (result.analysis.get("evidence_references") or [])
+            ],
+            rejected_claims=[
+                {"ref": ref, "reason": "fabricated_or_unsupported"}
+                for ref in (result.validation.fabricated_references
+                            + result.validation.unsupported_references)
+            ],
+            raw_tokens_in=None,
+            raw_tokens_out=None,
+            raw_cost_micros=0,
+            cost_source="unavailable",
+        )
+        db.add(report)
+        await db.flush()
+        from core.reporting.snapshots import capture, append_version
+        await capture(db, report, package=package, provider=result.receipt.usage.provider_id)
+        append_version(db, report, tenant.user.id)
+        await db.commit()
+        await db.refresh(report)
+
+    report_view = to_report_view(result)
+
+    return {
+        "provider": result.receipt.usage.provider_id or "kilo",
+        "model": result.model_id,
+        "model_label": result.model_id,
+        "operation": "investigation_summary",
+        "report_id": str(report.id),
+        "investigation_id": str(report.investigation_id),
+        "title": report.title,
+        "status": report.status,
+        "version": report.version,
+        "ai_generated": result.ai_generated,
+        "authoritative": result.authoritative,
+        "advisory_only": True,
+        "in_scope": result.validation.valid,
+        "summary": report_view.get("executive_summary", ""),
+        "claims": [],
+        "unsupported_claims": result.validation.unsupported_references,
+        "inferences": [],
+        "contradictions": [],
+        "missing_information": report_view.get("evidence_limitations", []),
+        "limitations": report_view.get("evidence_limitations", []),
+        "next_steps": report_view.get("recommended_actions", []),
+        "unsupported_references": result.validation.unsupported_references,
+        "assessment_policy_context": {},
+        "evidence_context": report_view.get("evidence_context", {}),
+        "conversation_id": None,
+        "narrative": report.narrative,
+    }
+
+
 @app.post("/api/ai/operations", response_model=AiOperationResponse)
 async def ai_operation(
     req: AiOperationRequest,
@@ -2992,6 +3375,30 @@ async def ai_operation(
         key=f"ai:operations:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
         response=response,
     )
+    # DIE-13 investigation summary flows through the consolidated AI gateway
+    # (organization authorization, quota enforcement, controlled provider
+    # transport, response validation and accounting) rather than calling a
+    # provider client directly. When no investigation is selected, fall through
+    # to the existing operation handler to preserve prior behavior.
+    if req.operation == AiOperation.INVESTIGATION_SUMMARY and req.investigation_id is not None:
+        try:
+            return await _ai_investigation_summary(
+                req=req, request=request, response=response,
+                ledger=ledger, tenant=tenant,
+            )
+        except IdempotencyConflict as exc:
+            raise HTTPException(status_code=409, detail=exc.detail) from None
+        except QuotaExceeded as exc:
+            raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
+        except AccountingError:
+            raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
+        except GatewayDeniedError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail=str(exc) or "AI investigation is not authorized for this organization",
+            ) from None
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     # The shared ledger already labels this path "assistant", the valid CP5
     # operation value for advisory assistant requests. The specific operation
     # type is carried in the response contract, not in the constrained column.
@@ -3077,6 +3484,786 @@ async def ai_operation(
             detail=_ai_http_detail(exc.status),
         ) from exc
 
+
+    return _gateway_result_to_response(result, req.operation)
+
+# ---------------------------------------------------------------------------
+# PEEP-05C: AI-Generated Investigation Report Narrative
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/ai/report-summary", response_model=AiOperationResponse)
+async def ai_report_summary(
+    req: AiOperationRequest,
+    request: Request,
+    response: Response,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Generate an AI-grounded investigation analysis report narrative."""
+
+    await _enforce_ai_rate_limit(
+        limiter=AI_OPERATIONS_LIMITER,
+        ledger=ledger,
+        key=f"ai:report-summary:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+    if not req.investigation_id:
+        raise HTTPException(
+            status_code=422, detail="investigation_id is required for investigation summary report"
+        )
+    try:
+        return await _ai_investigation_summary(
+            req=req, request=request, response=response,
+            ledger=ledger, tenant=tenant,
+        )
+    except IdempotencyConflict as exc:
+        raise HTTPException(status_code=409, detail=exc.detail) from None
+    except QuotaExceeded as exc:
+        raise HTTPException(status_code=429, detail=str(exc), headers=exc.headers) from None
+    except AccountingError:
+        raise HTTPException(status_code=503, detail="AI accounting is unavailable") from None
+    except GatewayDeniedError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=str(exc) or "AI investigation is not authorized for this organization",
+        ) from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+async def _get_or_create_conversation(
+    conversation_store: AiConversationStore,
+    org_id: uuid.UUID,
+    actor_id: uuid.UUID,
+    investigation_id: uuid.UUID,
+    conversation_id: str | None = None,
+    title: str | None = None,
+) -> Any:
+    """Get an existing conversation or create a new one.
+
+    The persistence store returns dict DTOs; convert them to the immutable
+    ``Conversation`` object ``run_conversation_turn`` expects.
+    """
+    def _to_conversation(data: dict[str, Any], actor: uuid.UUID) -> Any:
+        turns = tuple(
+            ConversationTurn(
+                turn_id=str(t.get("turn_id", "")),
+                role=t.get("role", "assistant"),
+                text=str(t.get("text", "")),
+                timestamp=str(t.get("timestamp") or t.get("created_at") or ""),
+                evidence_ids=tuple(str(e) for e in (t.get("evidence_ids") or [])),
+                validated=bool(t.get("validated", True)),
+                citations=tuple(str(c) for c in (t.get("citations") or [])),
+            )
+            for t in (data.get("turns") or [])
+        )
+        return Conversation(
+            conversation_id=str(data["conversation_id"]),
+            investigation_id=str(data["investigation_id"]),
+            tenant_id=str(data.get("organization_id") or data.get("tenant_id") or ""),
+            actor_id=str(actor),
+            created_at=str(data.get("created_at") or ""),
+            updated_at=str(data.get("updated_at") or data.get("created_at") or ""),
+            version=int(data.get("version", 1)),
+            turns=turns,
+        )
+
+    if conversation_id:
+        existing = await conversation_store.get_conversation(
+            org_id, actor_id, UUID(conversation_id)
+        )
+        if existing:
+            return _to_conversation(existing, actor_id)
+    created = await conversation_store.create_conversation(
+        org_id, actor_id, investigation_id, title or f"Investigation {str(investigation_id)[:8]}"
+    )
+    return _to_conversation(created, actor_id)
+
+
+@app.post("/api/ai/chat")
+async def ai_chat(
+    request: Request,
+    response: Response,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Conversational AI over authorized investigation evidence.
+
+    Conversation turns are persisted per-organization and per-investigation.
+    Each turn reuses the AI gateway (authorization, quota enforcement, controlled
+    provider transport, evidence-grounded validation, repair, re-validation).
+    """
+    await _enforce_ai_rate_limit(
+        limiter=AI_OPERATIONS_LIMITER,
+        ledger=ledger,
+        key=f"ai:chat:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+
+    # Parse request body (frontend sends AiChatRequestDto: investigation_id,
+    # optional conversation_id, question).
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=422, detail="Invalid request body") from None
+
+    investigation_id = body.get("investigation_id")
+    conversation_id = body.get("conversation_id")
+    question = body.get("question")
+
+    if not investigation_id:
+        raise HTTPException(
+            status_code=422, detail="investigation_id is required for AI conversation"
+        )
+    if not question:
+        raise HTTPException(
+            status_code=422, detail="question is required for AI conversation"
+        )
+
+    # Build the authorized evidence context for this investigation.
+    ai_req = AiOperationRequest(
+        operation=AiOperation.INVESTIGATION_SUMMARY,
+        investigation_id=investigation_id,
+        conversation_id=conversation_id,
+        question=question,
+    )
+    # Conversation turn logic refers to this request as `req`.
+    req = ai_req
+    context = await _die13_context(req=ai_req, request=request, tenant=tenant)
+
+    # Extract evidence items from authorized context sections.
+    evidence_items: list[dict[str, Any]] = []
+    for section in ("observed_facts", "derived_associations", "verdicts"):
+        for item in context.get(section) or []:
+            if isinstance(item, Mapping):
+                evidence_items.append(
+                    {
+                        **dict(item),
+                        "facts": item.get("facts") or item.get("value") or {},
+                    }
+                )
+
+    untrusted = [
+        str(item)
+        for item in (context.get("untrusted_user_content") or [])
+        if isinstance(item, str)
+    ]
+
+    if not evidence_items:
+        raise HTTPException(
+            status_code=422,
+            detail="No permitted stored evidence for the supplied selector",
+        )
+
+    package = build_package(
+        tenant_id=str(tenant.organization.id),
+        investigation_id=str(investigation_id),
+        domain="",
+        monitored_brand=None,
+        evidence=evidence_items,
+        untrusted_content=untrusted,
+    )
+
+    try:
+        await ledger.admit()
+    except QuotaExceeded as exc:
+        raise HTTPException(
+            status_code=429,
+            detail=f"AI quota exceeded: {exc}",
+        ) from exc
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    conversation_store = AiConversationStore(manager)
+
+    # Build the AI gateway with provider registry (same pattern as
+    # _ai_investigation_summary). The registry selects Kilo/Gemini adapters
+    # based on org AI config; ControlledProvider is the fallback for
+    # engineering acceptance and deterministic test transport.
+    from core.providers.registry import ProviderRegistry
+
+    registry = ProviderRegistry()
+
+    # PEEP-05-DEMO: Demo mode uses Kilo's free model with anonymous access.
+    # Only applies to explicitly designated demo organizations. Non-demo
+    # organizations use their own configured provider through the registry.
+    demo_mode = (
+        is_demo_mode_enabled()
+        and is_demo_organization(tenant.organization.id)
+    )
+
+    if demo_mode and not package.synthetic_only:
+        # The organization allowlist alone does not establish synthetic data.
+        raise HTTPException(
+            status_code=403,
+            detail="Anonymous demo inference requires approved synthetic evidence",
+        )
+
+    if demo_mode:
+        # Wire a real anonymous HTTP transport to the Kilo adapter so demo
+        # organizations can reach Kilo's free tier without API keys.
+        from core.providers.kilo_adapter import KiloProviderAdapter
+        import httpx
+        from core.providers.registry import ProviderRegistry as PR
+
+        async def _kilo_transport(method, url, *, headers=None, json_body=None, timeout_seconds=30.0):
+            import sys
+            import httpx
+            import asyncio
+            # Kilo's free tier with reasoning models can be slow; use a longer
+            # transport timeout than the gateway's attempt ceiling.
+            transport_timeout = 120.0
+            last_error = None
+            for attempt in range(3):
+                try:
+                    async with httpx.AsyncClient(timeout=transport_timeout) as client:
+                        resp = await client.request(
+                            method=method, url=url,
+                            headers=headers or {},
+                            json=json_body,
+                        )
+                        return resp.status_code, dict(resp.headers), resp.text
+                except httpx.HTTPStatusError as e:
+                    return e.response.status_code, dict(e.response.headers), e.response.text
+                except Exception as e:
+                    last_error = e
+                    if attempt < 2:
+                        await asyncio.sleep(1)
+                    else:
+                        raise
+            raise last_error
+
+        kilo_adapter = KiloProviderAdapter(
+            model_id=PROTEUS_AI_DEMO_MODEL,
+            transport=_kilo_transport,
+            allow_anonymous=True,
+        )
+        demo_registry = PR()
+        demo_registry.register(kilo_adapter)
+        gateway = AIGateway(
+            provider=None,
+            org_ai_resolver=DemoOrgAiResolver(),
+            quota=InMemoryQuota(),
+            provider_registry=demo_registry,
+        )
+    else:
+        from core.org_ai.crypto import CredentialCrypto
+        crypto = CredentialCrypto.from_env()
+        gateway = AIGateway(
+            provider=None,
+            org_ai_resolver=OrgAiResolver(
+                store=OrgAiStore(manager),
+                crypto=crypto,
+            ),
+            quota=InMemoryQuota(),
+            provider_registry=registry,
+        )
+
+    # Add the package to the context for run_conversation_turn, which builds
+    # its own GatewayRequest from context["package"].
+    conversation_context = dict(context)
+    conversation_context["package"] = package
+
+    # Get or create the conversation (tenant-scoped).
+    try:
+        conv = await _get_or_create_conversation(
+            conversation_store,
+            tenant.organization.id,
+            tenant.user.id,
+            req.investigation_id,
+            req.conversation_id,
+            f"Investigation {str(req.investigation_id)[:8]}",
+        )
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid conversation or investigation id: {exc}"
+        ) from None
+
+    # Call the conversation turn through the gateway.
+    result = await run_conversation_turn(
+        conversation=conv,
+        question=req.question,
+        context=conversation_context,
+        gateway=gateway,
+        actor_id=tenant.user.id,
+        org_ai_db=tenant.db,
+        require_synthetic_provenance=demo_mode,
+    )
+
+    # Account for the live inference attempt (matches _ai_investigation_summary).
+    try:
+        attempt = await ledger.start_attempt(
+            result.result.usage.provider_id or "kilo",
+            result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
+        )
+        attempt.status = "succeeded"
+        attempt.completed_at = datetime.now(timezone.utc)
+        await ledger.finalize(succeeded=True)
+    except Exception:  # noqa: BLE001 - accounting must not block a delivered result
+        try:
+            await ledger.finalize(succeeded=False, failure_category="persistence_error")
+        except Exception:  # noqa: BLE001
+            pass
+
+    # Persist both turns (user question + assistant answer).
+    await conversation_store.add_turn(
+        org=tenant.organization.id,
+        actor=tenant.user.id,
+        conversation_id=result.conversation.conversation_id,
+        role="user",
+        text=req.question,
+    )
+    await conversation_store.add_turn(
+        org=tenant.organization.id,
+        actor=tenant.user.id,
+        conversation_id=result.conversation.conversation_id,
+        role="assistant",
+        text=result.turn.text,
+        evidence_ids=list(result.turn.evidence_ids),
+        validated=result.turn.validated,
+        citations=list(result.turn.citations),
+    )
+
+    # Build citation DTOs.
+    citation_refs = list(result.turn.citations or [])
+    citations = [
+        {"observation_id": ref, "permitted": True} for ref in citation_refs
+    ]
+
+    return {
+        "provider": result.result.usage.provider_id or "kilo",
+        "model": result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
+        "model_label": result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
+        "operation": "investigation_summary",
+        "ai_generated": True,
+        "authoritative": False,
+        "advisory_only": True,
+        "in_scope": result.validation.valid,
+        "summary": result.turn.text,
+        "claims": [],
+        "unsupported_claims": [],
+        "inferences": [],
+        "contradictions": [],
+        "missing_information": [],
+        "limitations": [],
+        "next_steps": [],
+        "unsupported_references": [],
+        "assessment_policy_context": {},
+        "evidence_context": {
+            "snapshot_id": package.snapshot_id,
+            "generated_at": result.conversation.updated_at,
+            "fresh": result.validation.valid,
+        },
+        "conversation_id": result.conversation.conversation_id,
+        "turn": {
+            "turn_id": result.turn.turn_id,
+            "role": "assistant",
+            "text": result.turn.text,
+            "timestamp": result.turn.timestamp,
+            "evidence_ids": list(result.turn.evidence_ids),
+            "validated": result.turn.validated,
+            "citations": citations,
+        },
+    }
+
+@app.get("/api/organizations/{organization_id}/ai/conversations")
+async def list_conversations(
+    organization_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    investigation_id: UUID | None = None,
+):
+    """List conversations for an organization, optionally filtered by investigation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    conversations = await store.list_conversations(
+        tenant.organization.id, tenant.user.id, investigation_id
+    )
+    return {"conversations": conversations}
+
+
+@app.post("/api/organizations/{organization_id}/ai/conversations")
+async def create_conversation(
+    organization_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    body: dict = None,
+):
+    """Create a new conversation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    body = body or {}
+    investigation_id = body.get("investigation_id")
+    title = body.get("title")
+    if not investigation_id:
+        raise HTTPException(status_code=422, detail="investigation_id is required")
+    result = await store.create_conversation(
+        tenant.organization.id, tenant.user.id, UUID(investigation_id), title
+    )
+    return result
+
+
+@app.get("/api/organizations/{organization_id}/ai/conversations/{conversation_id}/turns")
+async def get_conversation_turns(
+    organization_id: UUID,
+    conversation_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Get turns for a conversation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    # Verify conversation belongs to this org
+    report = await store.get_conversation(
+        tenant.organization.id, tenant.user.id, conversation_id
+    )
+    if not report:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    # Turns are embedded in the conversation response
+    return {"turns": report.get("turns", [])}
+
+
+@app.delete("/api/organizations/{organization_id}/ai/conversations/{conversation_id}")
+async def delete_conversation(
+    organization_id: UUID,
+    conversation_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Delete a conversation."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    store = AiConversationStore(manager)
+    success = await store.delete_conversation(
+        tenant.organization.id, tenant.user.id, conversation_id
+    )
+    if not success:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    return {"status": "deleted"}
+
+
+@app.get("/api/reports/{report_id}")
+async def get_ai_report(
+    report_id: UUID,
+    request: Request,
+    version: int | None = None,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Get an AI investigation report by ID."""
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = await db.get(AiReport, report_id)
+        if not report or report.organization_id != tenant.organization.id:
+            raise HTTPException(status_code=404, detail="Report not found")
+        from core.reporting.snapshots import selected, revision
+        if version is not None and version < 1:
+            raise HTTPException(422, "Version must be positive")
+        chosen = await selected(db, report, version if version is not None else report.version)
+        snapshot = chosen.snapshot or {}
+        from sqlalchemy import select
+        history = (await db.execute(select(AiReportVersion).where(
+            AiReportVersion.report_id == report.id,
+            AiReportVersion.organization_id == tenant.organization.id,
+        ).order_by(AiReportVersion.version.desc()))).scalars().all()
+        return {
+            "report_id": str(report.id),
+            "investigation_id": str(report.investigation_id),
+            "title": snapshot.get("title", "Legacy investigation report"),
+            "status": snapshot.get("status", "legacy"),
+            "version": chosen.version,
+            "latest_version": report.version,
+            "editable": report.status == "draft" and chosen.version == report.version
+                        and tenant.role in ("owner", "admin", "analyst"),
+            "stale": snapshot.get("source_revision") != await revision(
+                db, report.organization_id, report.investigation_id),
+            "limitations": [] if snapshot else ["Original snapshot unavailable; legacy export is limited."],
+            "history": [{"version": v.version, "created_at": v.created_at.isoformat(),
+                         "status": (v.snapshot or {}).get("status", "legacy")} for v in history],
+            "model_id": chosen.model_id,
+            "generated_at": chosen.generated_at.isoformat() if chosen.generated_at else None,
+            "narrative": chosen.narrative,
+        }
+
+
+@app.patch("/api/reports/{report_id}")
+async def update_ai_report(
+    report_id: UUID,
+    body: dict,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Update an AI investigation report (e.g., edit narrative)."""
+    if tenant.role not in ("owner", "admin", "analyst"):
+        raise HTTPException(403, "Report editing requires analyst permission")
+    if body.get("finalize") and tenant.role not in ("owner", "admin"):
+        raise HTTPException(403, "Finalization requires owner or administrator permission")
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = await db.get(AiReport, report_id, with_for_update=True)
+        if not report or report.organization_id != tenant.organization.id:
+            raise HTTPException(status_code=404, detail="Report not found")
+        if report.status != "draft":
+            raise HTTPException(status_code=409, detail="Cannot modify a finalized report")
+        if body.get("expected_version") != report.version:
+            raise HTTPException(409, "Report changed; reload before saving")
+        from core.reporting.snapshots import bounded, capture, append_version
+        # Preserve a legacy version without inventing its original evidence.
+        from sqlalchemy import select
+        existing = await db.scalar(select(AiReportVersion.id).where(
+            AiReportVersion.report_id == report.id, AiReportVersion.version == report.version,
+            AiReportVersion.organization_id == tenant.organization.id))
+        if existing is None:
+            append_version(db, report, tenant.user.id)
+        if "narrative" in body:
+            if not isinstance(body["narrative"], dict):
+                raise HTTPException(422, "Narrative must be an object")
+            report.narrative = bounded(body["narrative"])
+        if "title" in body:
+            if not isinstance(body["title"], str) or not 1 <= len(body["title"]) <= 255:
+                raise HTTPException(422, "Title must contain 1–255 characters")
+            report.title = body["title"]
+        if body.get("refresh_snapshot"):
+            await capture(db, report)
+        if body.get("finalize"):
+            if not report.snapshot:
+                raise HTTPException(409, "Capture evidence before finalizing a legacy report")
+            report.status = "finalized"
+        report.version += 1
+        report.updated_at = datetime.now(timezone.utc)
+        append_version(db, report, tenant.user.id)
+        await db.commit()
+        return {"report_id": str(report.id), "version": report.version, "status": report.status}
+
+
+@app.get("/api/reports/{report_id}/pdf")
+async def export_ai_report_pdf(
+    report_id: UUID,
+    request: Request,
+    mode: str = "detailed",
+    version: int | None = None,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Export an AI investigation report as a professional PDF.
+
+    PEEP-05C-PDF: ``mode`` selects executive or detailed presentation.
+    ``version`` optionally selects a historical AiReportVersion snapshot.
+    Both modes use the same persisted report and evidence snapshot; no AI
+    inference is performed during export.
+    """
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    if mode not in ("executive", "detailed"):
+        raise HTTPException(status_code=422, detail="mode must be 'executive' or 'detailed'")
+    from tenancy.db_context import set_user_context, set_organization_context
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        report = await db.get(AiReport, report_id)
+        if not report or report.organization_id != tenant.organization.id:
+            raise HTTPException(status_code=404, detail="Report not found")
+        narrative = report.narrative or {}
+        export_version = report.version
+        export_model_id = report.model_id or ""
+        export_model_label = ""
+        export_prompt = report.prompt_version or ""
+        export_snapshot = report.evidence_snapshot_id or ""
+        export_generated_at = report.generated_at
+        snapshot = report.snapshot
+        if snapshot and version is None:
+            version = report.version
+        if version is not None:
+            from sqlalchemy import select
+            vr = (await db.execute(
+                select(AiReportVersion).where(
+                    AiReportVersion.report_id == report.id,
+                    AiReportVersion.organization_id == tenant.organization.id,
+                    AiReportVersion.version == version,
+                )
+            )).scalars().first()
+            if vr is None:
+                raise HTTPException(status_code=404, detail="Report version not found")
+            # A historical export uses the version's own narrative and
+            # provenance; nothing is taken from newer report state.
+            narrative = vr.narrative or {}
+            export_version = vr.version
+            export_model_id = vr.model_id or ""
+            export_model_label = ""
+            export_prompt = vr.prompt_version or ""
+            export_snapshot = vr.evidence_snapshot_id or ""
+            export_generated_at = vr.generated_at
+            snapshot = vr.snapshot
+        from core.reporting.snapshots import bounded, screenshot_bytes, verify_snapshot
+        verify_snapshot(snapshot, export_snapshot, narrative)
+        from core.reporting.snapshots import check_export
+        from core.integrations.protocol import DeliveryPolicyError
+        narrative = bounded(narrative)
+        evidence = (snapshot or {}).get("evidence", [])
+        # Revalidation gates disclosure; never replace frozen values with live values.
+        if evidence:
+            try:
+                await check_export(db, tenant.organization.id, report.investigation_id, evidence)
+            except DeliveryPolicyError:
+                raise HTTPException(409, "Snapshot evidence is no longer export-permitted")
+        images = []
+        for ref in (snapshot or {}).get("screenshots", []):
+            images.append({**ref, "content": await screenshot_bytes(
+                manager, db, tenant.organization.id, report.investigation_id, ref)})
+    from core.reporting.threat_report import build_report_data, render_report
+    from fastapi.responses import Response
+    data = build_report_data(
+        title=(snapshot or {}).get("title", "Legacy investigation report"),
+        domain=str((snapshot or {}).get("domain") or narrative.get("domain") or ""),
+        monitored_brand=str((snapshot or {}).get("brand") or narrative.get("brand") or ""),
+        investigation_id=str(report.investigation_id), report_id=str(report.id),
+        version=export_version, status=(snapshot or {}).get("status", "legacy"), generated_at=export_generated_at,
+        narrative=narrative, evidence=evidence,
+        model_id=(snapshot or {}).get("requested_model") or export_model_id,
+        returned_model=(snapshot or {}).get("returned_model") or "",
+        prompt_version=export_prompt, evidence_snapshot_id=export_snapshot,
+    )
+    data["provider"] = (snapshot or {}).get("provider") or "Not recorded"
+    data["screenshots"] = images
+    if (snapshot or {}).get("synthetic"):
+        data["confidentiality"] = "SYNTHETIC DEMONSTRATION — NOT REAL INVESTIGATION DATA"
+    if not snapshot:
+        data["limitations"] += (
+            "; LEGACY REPORT: Original evidence snapshot unavailable. "
+            "No current evidence or screenshots substituted. Historical conclusions cannot be reverified."
+        )
+    content = render_report(data, mode=mode)
+    return Response(
+        content=content, media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=proteus_ai_report_{report_id}_{mode}_v{export_version}.pdf"},
+    )
+
+
+@app.get("/api/reports")
+async def list_ai_reports(
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """List AI investigation reports for the organization."""
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        from sqlalchemy import select
+        reports = await db.execute(
+            select(AiReport).where(
+                AiReport.organization_id == tenant.organization.id
+            ).order_by(AiReport.created_at.desc())
+        )
+        reports_list = reports.scalars().all()
+        return [
+            {
+                "report_id": str(r.id),
+                "investigation_id": str(r.investigation_id),
+                "title": r.title,
+                "status": r.status,
+                "version": r.version,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+                "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+            }
+            for r in reports_list
+        ]
+
+
+@app.post("/api/reports")
+async def create_ai_report(
+    req: dict,
+    request: Request,
+    response: Response,
+    ledger: UsageLedger = Depends(get_ai_ledger),
+    tenant: Any = Depends(get_header_tenant_context),
+):
+    """Create an AI investigation report from an investigation.
+
+    Accepts the same parameters as /api/ai/operations (operation,
+    investigation_id, entity, question) and generates a persisted
+    evidence-grounded report through the report-specific AI pipeline.
+    """
+    await _enforce_ai_rate_limit(
+        limiter=AI_OPERATIONS_LIMITER,
+        ledger=ledger,
+        key=f"ai:reports:create:{getattr(ledger, 'organization_id', 'unknown')}:{getattr(ledger, 'user_id', 'unknown')}",
+        response=response,
+    )
+    investigation_id = req.get("investigation_id")
+    if not investigation_id:
+        raise HTTPException(
+            status_code=422, detail="investigation_id is required for report creation"
+        )
+    entity = req.get("entity")
+    question = req.get("question")
+
+    # Build an AiOperationRequest to reuse the report generation pipeline.
+    op_req = AiOperationRequest(
+        operation=AiOperation.INVESTIGATION_SUMMARY,
+        investigation_id=investigation_id,
+        entity=entity,
+        question=question,
+    )
+    try:
+        result = await _ai_investigation_summary(
+            req=op_req, request=request, response=response,
+            ledger=ledger, tenant=tenant,
+        )
+    except GatewayDeniedError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=str(exc) or "AI investigation is not authorized for this organization",
+        ) from None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return {
+        "report_id": result["report_id"],
+        "investigation_id": result["investigation_id"],
+        "title": result["title"],
+        "status": result["status"],
+        "version": result["version"],
+    }
+
+
+# ---------------------------------------------------------------------------
+# DIE-14 analyst cases. Tenant-scoped by the existing header context, ordered
+# and bounded. Writes require a trusted origin and CSRF; every operation
+# rechecks the actor's live membership and explicit permission.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# DIE-14 analyst cases. Tenant-scoped by the existing header context, ordered
+# and bounded. Writes require a trusted origin and CSRF; every operation
+# rechecks the actor's live membership and explicit permission.
+# ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
 # DIE-14 analyst cases. Tenant-scoped by the existing header context, ordered
@@ -3365,3 +4552,94 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 def read_index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.post("/api/threat-map/ai-curate")
+async def post_ai_curate_threat_map(payload: dict):
+    from core.ai_map_curator import (
+        curate_and_expand_threat_map,
+        gemini_complete,
+        probe_domain_dns,
+    )
+
+    seed_domain = str(payload.get("seed_domain") or "").strip()
+    if not seed_domain:
+        raise HTTPException(status_code=400, detail="seed_domain is required")
+
+    candidates = payload.get("candidates")
+    if not isinstance(candidates, list):
+        candidates = []
+
+    max_hops = max(1, min(3, int(payload.get("max_hops") or 2)))
+    max_extra_searches = max(0, min(10, int(payload.get("max_extra_searches") or 4)))
+
+    try:
+        return await curate_and_expand_threat_map(
+            seed_domain=seed_domain,
+            candidates=candidates,
+            ai_complete=gemini_complete,
+            probe_domain=probe_domain_dns,
+            max_hops=max_hops,
+            max_extra_searches=max_extra_searches,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/api/threat-map/ai-curate-fallback")
+async def post_ai_curate_threat_map_fallback(payload: dict):
+    from core.ai_map_curator import (
+        curate_and_expand_threat_map,
+        probe_domain_dns,
+        resilient_ai_complete,
+    )
+
+    seed_domain = str(payload.get("seed_domain") or "").strip()
+    if not seed_domain:
+        raise HTTPException(status_code=400, detail="seed_domain is required")
+
+    candidates = payload.get("candidates")
+    if not isinstance(candidates, list):
+        candidates = []
+
+    max_hops = max(1, min(3, int(payload.get("max_hops") or 2)))
+    max_extra_searches = max(0, min(10, int(payload.get("max_extra_searches") or 3)))
+
+    return await curate_and_expand_threat_map(
+        seed_domain=seed_domain,
+        candidates=candidates,
+        ai_complete=resilient_ai_complete,
+        probe_domain=probe_domain_dns,
+        max_hops=max_hops,
+        max_extra_searches=max_extra_searches,
+    )
+
+
+@app.get("/api/threat-map/daily")
+async def get_daily_threat_map(
+    seed_domain: str = "example.com",
+    max_hops: int = 2,
+    max_extra_searches: int = 3,
+    day: str | None = None,
+    force: bool = False,
+):
+    from core.ai_map_curator import get_or_build_daily_threat_map
+
+    clean_seed = str(seed_domain or "").strip() or "example.com"
+    bounded_hops = max(1, min(3, int(max_hops)))
+    bounded_searches = max(0, min(10, int(max_extra_searches)))
+
+    default_candidates = [
+        {"domain": f"www.{clean_seed}", "risk_score": 20, "reasons": ["subdomain"]},
+        {"domain": f"{clean_seed.split('.')[0]}-login.{clean_seed.split('.')[-1]}" if "." in clean_seed else f"{clean_seed}-login.com", "risk_score": 78, "reasons": ["lookalike_candidate"]},
+    ]
+
+    return await get_or_build_daily_threat_map(
+        seed_domain=clean_seed,
+        candidates=default_candidates,
+        geo_points=[],
+        max_hops=bounded_hops,
+        max_extra_searches=bounded_searches,
+        day=day,
+        force=bool(force),
+    )

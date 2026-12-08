@@ -12,6 +12,7 @@ import {
 } from './shared.tsx';
 import { createThreatGlobe, type GlobeSceneHandle } from './globeScene.ts';
 import { useThreeDisposal } from '../../hooks/useThreeDisposal.ts';
+import { apiFetch } from '../../api/client.ts';
 
 type GeoAttributionPrecision = 'normalized' | 'degree' | 'centroid' | 'unresolved';
 
@@ -264,7 +265,63 @@ export function WorldThreatMap({
   activeDomain,
   onOpenDossier,
 }: WorldThreatMapProps) {
-  const shellRef = useRef<HTMLDivElement | null>(null);
+
+  const [dailyBriefing, setDailyBriefing] = useState<{
+    cache_date?: string;
+    cached?: boolean;
+    seed_domain?: string;
+    countries?: Array<{
+      country_code?: string;
+      country?: string;
+      details?: string;
+      news_links?: Array<{ title?: string; url?: string; source?: string }>;
+    }>;
+    news_links?: Array<{ title?: string; url?: string; source?: string }>;
+  } | null>(null);
+
+  useEffect(() => {
+    const seed =
+      activeDomain ||
+      findings?.[0]?.candidate?.registrable ||
+      geo?.[0]?.domains?.[0] ||
+      "example.com";
+    const dayStr = new Date().toISOString().slice(0, 10);
+    const storageKey = `proteus_world_daily_${dayStr}_${seed}`;
+
+    try {
+      const saved = sessionStorage.getItem(storageKey);
+      if (saved) {
+        setDailyBriefing(JSON.parse(saved));
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    let cancelled = false;
+    apiFetch(
+      `/api/threat-map/daily?seed_domain=${encodeURIComponent(seed)}&max_hops=1&max_extra_searches=2`
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data || typeof data !== "object") return;
+        setDailyBriefing(data);
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify(data));
+        } catch {
+          // ignore storage errors
+        }
+      })
+      .catch(() => {
+        // leave null if offline
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDomain]);
+
+const shellRef = useRef<HTMLDivElement | null>(null);
   const globeMountRef = useRef<HTMLDivElement | null>(null);
   const globeRef = useRef<GlobeSceneHandle | null>(null);
   const initialFocusAppliedRef = useRef<boolean>(false);
@@ -889,7 +946,44 @@ export function WorldThreatMap({
           </>
         )}
       </div>
-    </div>
+    
+      {dailyBriefing && ((dailyBriefing.countries && dailyBriefing.countries.length > 0) || (dailyBriefing.news_links && dailyBriefing.news_links.length > 0)) && (
+        <div className="world-map-daily-briefing" style={{ marginTop: '12px', padding: '12px', border: '1px solid rgba(148,163,184,0.2)', borderRadius: '8px', background: 'rgba(15,23,42,0.75)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <strong>Daily Threat Intel ({dailyBriefing.cache_date || 'today'} · {dailyBriefing.seed_domain || 'target'})</strong>
+            <span>{dailyBriefing.cached ? 'Cached (1x/day)' : 'Fresh'}</span>
+          </div>
+          {dailyBriefing.countries && dailyBriefing.countries.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '8px' }}>
+              {dailyBriefing.countries.slice(0, 6).map((c, i) => (
+                <div key={`${c.country_code || c.country || 'c'}-${i}`}>
+                  <strong>{c.country || c.country_code}</strong>
+                  {c.details ? `: ${c.details}` : ''}
+                </div>
+              ))}
+            </div>
+          )}
+          {dailyBriefing.news_links && dailyBriefing.news_links.length > 0 && (
+            <div style={{ fontSize: '0.85rem' }}>
+              <strong>News: </strong>
+              {dailyBriefing.news_links.slice(0, 5).map((n, idx) => (
+                <Fragment key={`${n.url || idx}-${idx}`}>
+                  {idx > 0 && ' · '}
+                  {n.url ? (
+                    <a href={n.url} target="_blank" rel="noreferrer">
+                      {n.title || n.source || 'Headline'}
+                    </a>
+                  ) : (
+                    n.title || 'Headline'
+                  )}
+                </Fragment>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+</div>
   );
 }
 

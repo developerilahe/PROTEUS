@@ -8,7 +8,7 @@
  */
 import { isPublicAuthPath, reportUnauthorized } from '../app/auth/sessionEvents.ts';
 
-const DEFAULT_API_BASE_URL = '';
+const DEFAULT_API_BASE_URL = 'https://proteus.up.railway.app';
 
 export function getApiBaseUrl(): string {
   if (typeof import.meta === 'undefined' || !import.meta.env) {

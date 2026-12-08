@@ -54,7 +54,12 @@ def eligible(record: dict, org: str, *, now: datetime | None = None) -> None:
 
 
 def build_report(org: str, kind: str, source_id: str, records: list[dict],
-                 *, analyst: dict | None = None, missing: list[str] | None = None) -> dict:
+                 *, analyst: dict | None = None, missing: list[str] | None = None,
+                 ai_narrative: dict | None = None,
+                 model_id: str | None = None,
+                 prompt_version: str | None = None,
+                 evidence_snapshot_id: str | None = None,
+                 generated_at: datetime | None = None) -> dict:
     if kind not in KINDS or len(records) > MAX_RECORDS:
         raise DeliveryPolicyError("report_bounds")
     org, source_id = str(uuid.UUID(str(org))), str(uuid.UUID(str(source_id)))
@@ -72,13 +77,21 @@ def build_report(org: str, kind: str, source_id: str, records: list[dict],
     result = {
         "schema": "proteus.report/1", "organization_id": org,
         "kind": kind, "source_id": source_id, "facts": facts,
-        "analyst_decisions": analyst or {}, "ai_narrative": None,
+        "analyst_decisions": analyst or {}, "ai_narrative": ai_narrative,
         "missing_evidence": missing or ([] if facts else ["NO_ELIGIBLE_EVIDENCE"]),
         "assessment": {"policy_version": "DIE-15/report-v1", "mode": "SHADOW",
                        "calibration": "NOT_DEMONSTRATED",
                        "confirmed_maliciousness": "NOT_ESTABLISHED"},
         "restrictions": ["AUTHORIZED_RECIPIENTS_ONLY"],
     }
+    if model_id:
+        result["model_id"] = model_id
+    if prompt_version:
+        result["prompt_version"] = prompt_version
+    if evidence_snapshot_id:
+        result["evidence_snapshot_id"] = evidence_snapshot_id
+    if generated_at:
+        result["generated_at"] = generated_at.isoformat() if isinstance(generated_at, datetime) else str(generated_at)
     result["input_digest"] = hashlib.sha256(canonical(result)).hexdigest()
     return json.loads(canonical(result))
 

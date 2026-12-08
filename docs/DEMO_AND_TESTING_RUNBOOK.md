@@ -8,7 +8,7 @@ This runbook provides a repeatable procedure for setting up, testing, and demons
 
 | Dependency | Version / Package | Notes |
 | --- | --- | --- |
-| **Python** | `3.11+` | Virtual environment (`.venv`) with `requirements.txt` installed |
+| **Python** | `3.11+` | Virtual environment (`.venv`) with `deploy/requirements.txt` installed |
 | **Node.js** | `22.x+` | Includes `node --test` runner; verified with `npm 10+` / `bun 1.4+` |
 | **Neon PostgreSQL** | Project connection strings (TLS required) | All supported dev/test/CI environments use Neon; `docker-compose.dev.yml` is legacy diagnostics only |
 | **Playwright Chromium** | `playwright>=1.50` | Required only when **Website Inspection** (`inspect_websites: true`) is enabled |
@@ -18,7 +18,7 @@ This runbook provides a repeatable procedure for setting up, testing, and demons
 
 ```bash
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r deploy/requirements.txt
 playwright install chromium
 # On headless Linux servers/containers, also install system browser libraries:
 playwright install-deps chromium

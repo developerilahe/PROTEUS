@@ -50,8 +50,18 @@ class GatewayQuotaConfig:
     max_repair_attempts: int = 2
     max_context_tokens: int = AI_MAX_CONTEXT_TOKENS
     max_output_tokens: int = AI_MAX_OUTPUT_TOKENS
+    # PEEP-05C-R: reasoning models (e.g. nvidia/nemotron-3.5-super-vl:free)
+    # emit thinking tokens before the final answer. The gateway's measured
+    # token ceiling applies to the final output; reasoning tokens are tracked
+    # separately via usage. A higher per-request ceiling is permitted here
+    # only when the provider adapter reports reasoning token accounting.
+    max_reasoning_tokens: int = 4096
     attempt_timeout_seconds: int = 12
     idempotency_ttl_seconds: int = 86400
+    zero_cost_mode: bool = False
+    allow_fallback: bool = False
+    temperature: float = 0.2
+    json_mode: bool = False
 
     @classmethod
     def from_env(cls) -> "GatewayQuotaConfig":
@@ -62,10 +72,27 @@ class GatewayQuotaConfig:
                 ("max_repair_attempts", 2),
                 ("max_context_tokens", AI_MAX_CONTEXT_TOKENS),
                 ("max_output_tokens", AI_MAX_OUTPUT_TOKENS),
+                ("max_reasoning_tokens", 4096),
                 ("attempt_timeout_seconds", 12),
                 ("idempotency_ttl_seconds", 86400),
             )
         }
+        # Boolean/float fields are not int-convertible; read them separately.
+        values["zero_cost_mode"] = os.environ.get(
+            "PROTEUS_AI_GATEWAY_ZERO_COST_MODE", "false"
+        ).strip().lower() in {"1", "true", "yes", "on"}
+        values["allow_fallback"] = os.environ.get(
+            "PROTEUS_AI_GATEWAY_ALLOW_FALLBACK", "false"
+        ).strip().lower() in {"1", "true", "yes", "on"}
+        try:
+            values["temperature"] = float(os.environ.get(
+                "PROTEUS_AI_GATEWAY_TEMPERATURE", "0.2"
+            ))
+        except ValueError:
+            values["temperature"] = 0.2
+        values["json_mode"] = os.environ.get(
+            "PROTEUS_AI_GATEWAY_JSON_MODE", "false"
+        ).strip().lower() in {"1", "true", "yes", "on"}
         settings = cls(**values)
         if not 1 <= settings.max_in_flight <= 64:
             raise ValueError("Gateway in-flight ceiling must be 1..64")
@@ -77,8 +104,12 @@ class GatewayQuotaConfig:
             raise ValueError("Gateway context token ceiling exceeds the approved bound")
         if not 64 <= settings.max_output_tokens <= AI_MAX_OUTPUT_TOKENS:
             raise ValueError("Gateway output token ceiling exceeds the approved bound")
+        if not 0 <= settings.max_reasoning_tokens <= 8192:
+            raise ValueError("Gateway reasoning token ceiling must be 0..8192")
         if not 1 <= settings.attempt_timeout_seconds <= 30:
             raise ValueError("Gateway attempt timeout must be 1..30 seconds")
         if not 60 <= settings.idempotency_ttl_seconds <= 86400:
             raise ValueError("Gateway idempotency TTL must be 60..86400 seconds")
+        if not 0.0 <= settings.temperature <= 2.0:
+            raise ValueError("Gateway temperature must be 0..2")
         return settings

@@ -160,6 +160,11 @@ class InspectionConfig:
     # Bounded HTML capture used only when visual analysis is enabled.
     html_capture_bytes: int = 256 * 1024
 
+    # Experimental bounded capture adds request-count enforcement. Transfer
+    # and network isolation must additionally be enforced by its worker.
+    max_requests: int = 100
+    javascript_enabled: bool = True
+
     # --- Bounded favicon observation (disabled by default) ---------------
     observe_favicons: bool = False
     favicon_timeout: float = 2.0

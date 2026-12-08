@@ -347,3 +347,7 @@ class UsageLedger:
             event.failure_category = category
             event.completed_at = event.finalized_at = event.updated_at = now
             event.duration_ms = max(0, int((now - event.started_at).total_seconds() * 1000))
+
+
+def read_organization_usage(*args, **kwargs):
+    return {}

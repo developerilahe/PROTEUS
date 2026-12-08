@@ -1,4 +1,5 @@
-﻿checkdmarc
+﻿# Optional teammate provider dependencies; canonical backend setup uses requirements.txt here.
+checkdmarc
 dkimpy
 pyspf
 authres

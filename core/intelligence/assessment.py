@@ -155,27 +155,6 @@ def _evidence_id_list(observations: Sequence[Mapping[str, Any]]) -> tuple[str, .
     )[:8]
 
 
-def _extract_org_context(org_context: Mapping[str, Any] | None, candidate: Mapping[str, Any]) -> dict[str, Any]:
-    ctx = dict(org_context or {})
-    domain = str(candidate.get("domain") or "").lower().strip()
-    registrable = str(candidate.get("registrable") or domain).lower().strip()
-    owned_domains = {
-        str(d).lower().strip()
-        for d in (ctx.get("owned_domains") or ())
-        if str(d).strip()
-    }
-    is_owned_asset = bool(
-        ctx.get("is_owned_asset")
-        or (domain and domain in owned_domains)
-        or (registrable and registrable in owned_domains)
-    )
-    return {
-        "organization_id": ctx.get("organization_id"),
-        "is_owned_asset": is_owned_asset,
-        "high_value_brand": bool(ctx.get("high_value_brand", True)),
-    }
-
-
 def assess_evidence(
     *,
     verification: Mapping[str, Any] | None,
@@ -185,7 +164,6 @@ def assess_evidence(
     candidate: Mapping[str, Any] | None,
     similarity_pct: int = 0,
     threat_intel: Mapping[str, Any] | None = None,
-    org_context: Mapping[str, Any] | None = None,
     legacy_provenance: bool = False,
 ) -> EvidenceAssessment:
     """Derive deterministic threat risk, confidence and a structured explanation."""
@@ -356,17 +334,6 @@ def assess_evidence(
         risk_score, behavior_or_abuse=behavior_or_abuse,
         has_positive_evidence=has_positive_evidence,
     )
-    org_meta = _extract_org_context(org_context, candidate)
-    if org_meta["is_owned_asset"]:
-        capped = []
-        risk_score = 0
-        risk_tier = "LOW" if has_positive_evidence else "UNDETERMINED"
-    elif org_meta["high_value_brand"] and behavior_or_abuse and risk_score > 0:
-        risk_score = min(OVERALL_RISK_CAP, risk_score + 5)
-        risk_tier = _risk_tier(
-            risk_score, behavior_or_abuse=behavior_or_abuse,
-            has_positive_evidence=has_positive_evidence,
-        )
 
     # Confidence is independent of maliciousness.
     confidence = 0
