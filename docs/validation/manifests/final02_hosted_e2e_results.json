@@ -1,0 +1,28 @@
+{
+  "release_sha_deployed": "9b699b52a4d08585c54ab65852cb8c1e62bc95bf",
+  "note": "SHA recorded at hosted validation time; final repository SHA after docs commit is reported in the deployment report.",
+  "base_url": "https://proteus-vo4g.onrender.com",
+  "executed_at": "2026-12-09",
+  "scenarios": [
+    {"id": "H01", "name": "Landing page and original visual effects", "result": "PASS", "evidence": "hosted landing + evidence-architecture screenshots; 3 visible WebGL canvases; bundle contains marble_bust/polyhaven/GLTFLoader/OrbitControls/THREE"},
+    {"id": "H02", "name": "Authentication and logout", "result": "PASS", "evidence": "login 200; logout 204; /api/auth/me 401 after logout; re-login 200; /me 200"},
+    {"id": "H03", "name": "Session persistence and refresh", "result": "PASS", "evidence": "deep-link /scan/{id} reload retains authenticated nav and data"},
+    {"id": "H04", "name": "Organization selection", "result": "PASS", "evidence": "demo org selected; localStorage activeOrganizationId=8264782d...; org-scoped requests succeed"},
+    {"id": "H05", "name": "Organization membership authorization", "result": "PASS", "evidence": "cross-tenant scan results 404"},
+    {"id": "H06", "name": "Existing investigation retrieval", "result": "PASS", "evidence": "GET /api/scan/{id}/results 200, 20034 bytes, 4 findings"},
+    {"id": "H07", "name": "Domain investigation workflow", "result": "NOT EXECUTED", "reason": "would issue live DNS/CT/RDAP provider requests not authorized"},
+    {"id": "H08", "name": "Standalone URL inspection workflow", "result": "NOT EXECUTED", "reason": "requires Chromium + external fetch; not authorized"},
+    {"id": "H09", "name": "Evidence persistence and retrieval", "result": "PASS", "evidence": "evidence_observations present per finding with provenance/freshness; persists across deploys"},
+    {"id": "H10", "name": "Historical intelligence", "result": "PASS", "evidence": "historical_intelligence timeline/change_summary served; History tab renders"},
+    {"id": "H11", "name": "Related entities and relationships", "result": "PASS", "evidence": "relationship_associations present in payload; Relationships tab renders"},
+    {"id": "H12", "name": "AI investigation interface", "result": "PASS", "evidence": "AI panel present; AI AVAILABLE; no inference invoked"},
+    {"id": "H13", "name": "Contextual assistant and conversation persistence", "result": "NOT EXECUTED", "reason": "requires live inference (not authorized)"},
+    {"id": "H14", "name": "AI report creation interface", "result": "PASS", "evidence": "saved-report panel and Generate AI report control present; generation not invoked"},
+    {"id": "H15", "name": "Report editing and version persistence", "result": "NOT EXECUTED", "reason": "no hosted AI report generated (no inference)"},
+    {"id": "H16", "name": "PDF export", "result": "NOT EXECUTED", "reason": "no hosted AI report; local validated PDFs retained"},
+    {"id": "H17", "name": "Organization-specific AI provider settings", "result": "PASS", "evidence": "settings page renders mode selector/credential slot; demo org status AI AVAILABLE"},
+    {"id": "H18", "name": "Cross-tenant access denial", "result": "PASS", "evidence": "org B cannot read org A scan (404)"},
+    {"id": "H19", "name": "Quota and failure handling", "result": "NOT EXECUTED", "reason": "would require an AI request not authorized"},
+    {"id": "H20", "name": "Restart recovery and persistence", "result": "PASS", "evidence": "seed data survived multiple Render redeploys; /health/ready database=ok; scan results 200 after restarts"}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "measured_at": "2026-12-09",
+  "actual_expenditure_usd": 0.00,
+  "expected_recurring_cost_usd": 0.00,
+  "plans": {
+    "frontend": {"provider": "none (served same-origin by Render backend)", "plan": "n/a", "cost_usd": 0.00},
+    "backend": {"provider": "Render", "service": "PROTEUS", "service_id": "srv-dcc4h840916s73eg9blg", "plan": "free", "region": "frankfurt", "cost_usd": 0.00},
+    "database": {"provider": "Neon", "project": "proteus-demo-db", "project_id": "icy-recipe-41627670", "plan": "free", "pg_version": 16, "region": "aws-eu-central-1", "cost_usd": 0.00}
+  },
+  "automatic_overage_safeguards": [
+    "Render free instance sleeps after 15 idle minutes and is suspended when the 750 instance-hour/month allowance is exhausted; no paid fallback is configured.",
+    "Neon free caps storage/compute (0.5 GB/project, 100 CU-hours/month) and suspends compute over quota; no paid plan configured.",
+    "No payment method was added as part of this work and no paid plan or trial was activated."
+  ],
+  "excluded_providers": {
+    "fly.io": "no free tier for new accounts",
+    "koyeb": "free Starter closed to new signups since 2026-02-17",
+    "railway": "free tier removed",
+    "vercel_hobby": "non-commercial-only terms; not used to avoid licence risk"
+  },
+  "notes": "Cloudflare Pages was evaluated but not required because the Render deployment serves the complete SPA and API same-origin."
+}

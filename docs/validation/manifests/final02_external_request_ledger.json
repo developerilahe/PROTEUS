@@ -1,0 +1,17 @@
+{
+  "measured_at": "2026-12-09",
+  "live_ai_inference_attempts": 0,
+  "live_model_availability_lookups": 0,
+  "live_intelligence_provider_requests": 0,
+  "synthetic_seed_used": true,
+  "notes": [
+    "No Kilo/LLM inference was invoked during FINAL-02B; the AI panel was verified as AVAILABLE but no question/report was sent.",
+    "No DNS/CT/RDAP/VirusTotal/URLhaus/WHOIS/etc. live provider request was made; the demonstration investigations use synthetic fixtures seeded directly into PostgreSQL.",
+    "Rendered/Neon control-plane calls (service/env/deploy/log reads+writes, Neon connection_uri/reset_password, Neon MCP SQL/DDL) are deployment management operations, not intelligence-provider or AI requests."
+  ],
+  "management_calls_summary": {
+    "render_api": ["GET /v1/services", "GET /v1/services/{id}", "GET/PUT /v1/services/{id}/env-vars", "GET /v1/services/{id}/deploys", "GET /v1/services/{id}/deploys/{id}", "GET /v1/logs", "POST /v1/services/{id}/deploys"],
+    "neon_api": ["GET connection_uri", "POST reset_password"],
+    "neon_mcp": ["SELECT/SHOW (catalog)", "GRANT/ALTER DEFAULT PRIVILEGES", "CREATE ROLE (NOLOGIN definers)"]
+  }
+}

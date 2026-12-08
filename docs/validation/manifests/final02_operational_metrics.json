@@ -1,0 +1,37 @@
+{
+  "measured_at": "2026-12-09",
+  "base_url": "https://proteus-vo4g.onrender.com",
+  "deployed_sha": "9b699b52a4d08585c54ab65852cb8c1e62bc95bf",
+  "warm_latency_ms": {
+    "login": 281.1,
+    "organizations": 159.9,
+    "scans": 163.2,
+    "scan_results_samples": [160.9, 194.1, 243.2, 175.4],
+    "health_ready": 132.8
+  },
+  "startup": {
+    "render_plan": "free",
+    "region": "frankfurt",
+    "cold_start_documented_seconds": 60,
+    "cold_start_measured": "not measured (service kept warm during validation)",
+    "idle_sleep_after_minutes": 15
+  },
+  "resource_limits": {
+    "render_ram_mb": 512,
+    "render_cpu": "0.1 shared",
+    "render_instance_hours_per_month": 750,
+    "neon_pg_version": "16.16",
+    "neon_storage_limit_gb": 0.5,
+    "neon_compute_hours_per_month": 100,
+    "neon_scale_to_zero_minutes": 5
+  },
+  "database": {
+    "provider": "Neon",
+    "region": "aws-eu-central-1",
+    "endpoint_pooled": "ep-jolly-bonus-bgmvux02-pooler.c-9.eu-central-1.aws.neon.tech",
+    "runtime_role": "proteus_app",
+    "query_latency_note": "scan result reads via pooled Neon completed in 161-243 ms end-to-end"
+  },
+  "measured_local_startup_rss_mb": 125,
+  "notes": "Render free provides no shell/one-off jobs, so in-container RSS during Chromium use could not be measured directly; live URL inspection was not executed (not authorized)."
+}
