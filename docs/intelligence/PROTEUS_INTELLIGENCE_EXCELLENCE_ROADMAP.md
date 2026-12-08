@@ -323,3 +323,25 @@ and final-SHA CI results are tracked in
 is implied. All earlier milestones and G3-B/C/G4 meanings remain unchanged;
 DIE-06 promotion remains DEFERRED. Continue with DIE-15 → DIE-16, not beyond
 the DIE-14B implementation scope.
+
+## 3s. Roadmap closure status (2026-12-08; status-only, no gate pass)
+
+Documentation-only reconciliation against the CP/DIE/PEEP acceptance record at
+`1a6d65f9b590004df23f64b223755ee26a3fb732`. Decision: **ENGINEERING ROADMAP
+COMPLETE WITH LIMITATIONS**. No gate is passed, no promotion occurs and no
+historical status is rewritten by this record.
+
+- DIE-16A was the final planned **engineering** checkpoint and recorded
+  ENGINEERING ACCEPTANCE — PASS. DIE-16B/B1/B2 and DIE-16C/C1 were research and
+  empirical-evaluation work executed under PEEP-01; they are complete at the
+  acquisition/evaluation boundary, not additional engineering checkpoints.
+- DIE-16D (operational readiness) and DIE-16E (commercial acceptance) are
+  **NOT IMPLEMENTED** and are operational/commercial, not engineering.
+- DIE-06 promotion remains **DEFERRED** on G3-B/G3-C/G4.
+- No further broad DIE implementation checkpoint is required for engineering
+  closure. The minimum remaining DIE-scope work is bounded operational/live
+  verification, not new capability.
+
+See `docs/validation/PROTEUS_MASTER_ROADMAP_CLOSURE_REPORT.md`,
+`docs/validation/PROTEUS_MASTER_STAGE_CLOSURE_MATRIX.md` and
+`docs/validation/PROTEUS_REMAINING_REQUIREMENTS_REGISTER.md`.

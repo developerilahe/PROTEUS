@@ -39,6 +39,31 @@ Evidence: [acceptance report](reports/PEEP_06_COMPLETE_PLATFORM_ACCEPTANCE_REPOR
 E2E/provider/regression/performance manifests, screenshot and both PDFs under
 `artifacts/peep06_*`.
 
+## Roadmap closure reconciliation — 2026-12-08
+
+Documentation-only reconciliation at `1a6d65f9`. Decision: **ENGINEERING ROADMAP
+COMPLETE WITH LIMITATIONS**; no Category A engineering blocker. The CP10–CP14
+triage/report/alert proposals are superseded by DIE-14/15/12 (CP13 only
+partially), DIE-06 stays deferred by G3-B/C/G4, and DIE-16D/E are operational/
+commercial stages. PEEP-01, PEEP-03 and PEEP-04 remain PARTIALLY IMPLEMENTED;
+their unmet empirical targets are not retroactively accepted.
+
+**Correction to the PEEP-06 frontend count explanation.** PEEP-06 attributed the
+159→156 frontend test variance to runner/subtest accounting. The actual cause is
+teammate commit `d1e6c4ba` (merged in `7489c54b`), which deleted
+`frontend/tests/peep05a-evidence.test.mjs` (3 tests) and removed it from the
+`test` script. Current `npm --prefix frontend test` reproduces 156 (154 pass,
+2 skip, 0 fail) — exactly 3 fewer. The three deleted assertions were re-run on
+current code and all 3 pass; their functions remain covered by
+`frontend/tests/die13-ai.test.mjs`. This is a LOW-severity documentation/coverage
+gap (Category F), not a product defect. It should be corrected rather than
+repeated.
+
+See [master closure report](../validation/PROTEUS_MASTER_ROADMAP_CLOSURE_REPORT.md),
+[stage closure matrix](../validation/PROTEUS_MASTER_STAGE_CLOSURE_MATRIX.md),
+[remaining requirements](../validation/PROTEUS_REMAINING_REQUIREMENTS_REGISTER.md)
+and [final operational roadmap](../validation/PROTEUS_FINAL_OPERATIONAL_ROADMAP.md).
+
 ## PEEP-05-DEMO live AI demonstration update — 2026-12-06
 
 All three PROTEUS AI capabilities (investigation analysis, AI reporting, contextual
@@ -377,9 +402,9 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 
 | Checkpoint | Status | Evidence |
 |---|---|---|
-| PEEP-01 | In progress | 1 dataset acquired (PhreshPhish, 1,000 rows). Evaluation infrastructure: existing evaluation/ components. Detection evaluation: DIE-16C1 (empirical on 1,000 samples). Discovery evaluation: DIE-16B1-FINAL (descriptive, 0 independent labels). |
-| PEEP-02 | Not started | Blocked on PEEP-01 benchmark |
-| PEEP-03 | Not started | Blocked on PEEP-01 benchmark |
+| PEEP-01 | PARTIALLY IMPLEMENTED (status harmonised 2026-12-08) | 1 dataset acquired (PhreshPhish, 1,000 rows). Evaluation infrastructure: existing evaluation/ components. Detection evaluation: DIE-16C1 (empirical on 1,000 samples). Discovery evaluation: DIE-16B1-FINAL (descriptive, 0 independent labels). External sources blocked. |
+| PEEP-02 | COMPLETE — ACCEPTED WITH LIMITATIONS (engineering); empirical effectiveness PENDING | See `PEEP_02_DISCOVERY_EFFECTIVENESS_REPORT.md`; 0 independent corroboration; G3 unchanged |
+| PEEP-03 | PARTIALLY IMPLEMENTED (status harmonised 2026-12-08) | `PEEP_03_MULTIMODAL_DETECTION_REPORT.md`; empirical baseline below all PEEP-04 objectives; M5/M6 unavailable; M7/M8 NOT COMPUTABLE; no promotion |
 | PEEP-04 | ENGINEERING DELIVERED; EMPIRICAL ACCEPTANCE NOT MET; FURTHER RESEARCH DEFERRED | reports/PEEP_04_DEFERRED_RESEARCH_CLOSURE.md; no acceptance-ready model; stop before PEEP-05 without owner approval |
 | PEEP-05A | ENGINEERING COMPLETE (fixture-controlled); real AI evaluation awaiting owner authorization | reports/PEEP_05A_AI_INVESTIGATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
 | PEEP-05A-R | ENGINEERING COMPLETE (fixture-controlled); gateway integration, raw-validated separation, usage readback done; live evaluation awaiting owner authorization | reports/PEEP_05A_R_INTEGRATION_REPORT.md; manifest peep05a_live_evaluation_proposal.json; live_ai_requests=0 |
@@ -389,7 +414,7 @@ CGO2 is internal research, not production acceptance; G3-B/C/G4 remain open.
 | PEEP-05D | ENGINEERING DELIVERED WITH LIMITATIONS | reports/PEEP_05D_CONTEXTUAL_AI_ASSISTANT_REPORT.md; manifests peep05d_acceptance.json, peep05d_security_results.json, peep05d_acceptance_results.json; frontend typecheck and build pass; all 24 acceptance tests PASS (9 persistence + 15 scenarios) against real PostgreSQL with ControlledProvider; backend regression 828 passed / 1 pre-existing failure; real-browser acceptance not executed; exact-SHA hosted CI pending; live_ai_requests=0; $0 expenditure |
 | PEEP-05E | PASS WITH LIMITATIONS | reports/PEEP_05E_AI_SECURITY_PRIVACY_REPORT.md; manifests peep05e_security_validation.json, peep05e_adversarial_results.json; bounded atomic demo quota with shared pool; synthetic-only anonymous inference; shared outbound minimization; prompt-injection boundaries; output-token operation/model bounds; 13/13 controlled adversarial cases PASS; full backend 3053 collected (5 environment-only failures: Windows CRLF hashes and local superuser FORCE-RLS); frontend 159 passed, lint/build PASS; live_ai_requests=0; $0 expenditure; exact-SHA hosted CI PASS on f7a1fd0b |
 | PEEP-05F | PASS WITH LIMITATIONS (engineering); PENDING HUMAN PARTICIPATION | reports/PEEP_05F_OPERATIONAL_EFFECTIVENESS_REPORT.md, PEEP_05F_ANALYST_WORKFLOW_EVALUATION.md, PEEP_05F_BUSINESS_VALUE_ASSESSMENT.md; frozen 12-case corpus; 12/12 automated workflow PASS; restricted-role PostgreSQL and FORCE-RLS PASS; migration 0023 cross-tenant demo-pool owner fix; synthetic provenance and bounded demo interaction PASS; real-browser controlled replay PASS; backend 3007 passed / 57 skipped / 0 failed / 0 errors; frontend 157 passed / 2 skipped, lint/build PASS; human package READY, human results PENDING; live_ai_requests=0; $0 expenditure |
-| PEEP-06 | Not started | Blocked on PEEP-02, PEEP-03 |
+| PEEP-06 | COMPLETE — ACCEPTED WITH LIMITATIONS (2026-12-08) | `PEEP_06_COMPLETE_PLATFORM_ACCEPTANCE_REPORT.md`; 17/17 controlled scenarios; 3,043/21 backend; 154/2 frontend; live AI compatibility PENDING; 0 open P0/P1 |
 
 ## PEEP-05F operational effectiveness and analyst workflow validation
 

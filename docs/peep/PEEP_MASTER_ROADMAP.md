@@ -13,10 +13,10 @@ definitions and unpassed status are preserved; no promotion or deployment.
 
 | ID | Name | Status | Dependencies |
 |---|---|---|---|
-| PEEP-01 | Independent benchmark construction | In progress | DIE-16A engineering acceptance |
+| PEEP-01 | Independent benchmark construction | PARTIALLY IMPLEMENTED (2026-12-08 closure reconciliation; acquisition blocked) | DIE-16A engineering acceptance |
 | PEEP-02 | Discovery effectiveness | ENGINEERING CLOSED WITH LIMITATIONS; empirical effectiveness pending independent prospective validation | PEEP-01 |
 | PEEP-02-HCD5 | Technical-evidence verification | DELIVERED | PEEP-02 |
-| PEEP-03 | Multimodal detection effectiveness | IN PROGRESS | PEEP-01, PEEP-02 engineering closure |
+| PEEP-03 | Multimodal detection effectiveness | PARTIALLY IMPLEMENTED (2026-12-08 closure reconciliation; empirical targets unmet) | PEEP-01, PEEP-02 engineering closure |
 | PEEP-04 | Detection intelligence, multimodal fusion and empirical optimization | Engineering delivered with limitations; implementation exact-SHA CI green; acceptance entry FAIL | PEEP-03 corrected measurements |
 | PEEP-05 | Actual AI analyst effectiveness | PEEP-05E hardening PASS WITH LIMITATIONS; PEEP-05F engineering PASS WITH LIMITATIONS, human evaluation package READY, human effectiveness PENDING; additional live inference separately approved | PEEP-03, separately approved budget |
 | PEEP-06 | End-to-end effectiveness | Engineering PASS WITH LIMITATIONS; capstone demo READY WITH LIMITATIONS; live AI compatibility PENDING; 17/17 controlled browser scenarios PASS; 3,043 backend / 154 frontend tests pass | PEEP-05 |
@@ -33,6 +33,26 @@ compatibility, human operational effectiveness and commercial readiness remain
 separately PENDING/NOT ESTABLISHED. See
 [the PEEP-06 report](reports/PEEP_06_COMPLETE_PLATFORM_ACCEPTANCE_REPORT.md).
 
+## Roadmap closure reconciliation — 2026-12-08
+
+Status-only reconciliation against the CP, DIE and PEEP acceptance record at
+`1a6d65f9b590004df23f64b223755ee26a3fb732`. Decision:
+**ENGINEERING ROADMAP COMPLETE WITH LIMITATIONS**. All authorized engineering
+checkpoints are implemented and dispositioned; no Category A engineering blocker
+remains. DIE-06 remains deferred by G3-B/C/G4, and DIE-16D/E remain operational
+and commercial stages, not engineering work.
+
+This does **not** retroactively accept PEEP-01, PEEP-03 or PEEP-04; those remain
+PARTIALLY IMPLEMENTED with their empirical targets unmet. PEEP-02 engineering
+remains accepted with limitations while empirical discovery effectiveness stays
+pending. Live AI/provider compatibility, human effectiveness and commercial
+readiness remain pending/not established.
+
+See [master closure report](../validation/PROTEUS_MASTER_ROADMAP_CLOSURE_REPORT.md),
+[stage closure matrix](../validation/PROTEUS_MASTER_STAGE_CLOSURE_MATRIX.md),
+[remaining requirements](../validation/PROTEUS_REMAINING_REQUIREMENTS_REGISTER.md)
+and [final operational roadmap](../validation/PROTEUS_FINAL_OPERATIONAL_ROADMAP.md).
+
 ## Acceptance gates
 
 - PEEP-01: actual acquisition attempts, verified usable data where available, benchmark construction, working validation infrastructure, committed documentation.
@@ -44,6 +64,6 @@ separately PENDING/NOT ESTABLISHED. See
 
 ## Current status
 
-PEEP-01: In progress. 1 qualifying dataset acquired (PhreshPhish, 1,000 rows, 453 phish / 547 benign). 0 qualifying independent datasets for discovery. 0 human-reviewed annotations. Evaluation infrastructure: existing `evaluation/` components reused. New PEEP-specific tests not yet implemented.
+PEEP-01: PARTIALLY IMPLEMENTED (closure reconciliation, 2026-12-08). 1 qualifying dataset acquired (PhreshPhish, 1,000 rows, 453 phish / 547 benign). 0 qualifying independent datasets for discovery. 0 human-reviewed annotations. Evaluation infrastructure: existing `evaluation/` components reused. New PEEP-specific tests not yet implemented.
 
 PEEP-02: engineering closed with limitations; empirical discovery effectiveness pending independent prospective validation. PEEP-02-HCD5 delivered. PEEP-03: actual detectors executed on eligible offline data; empirical baseline established but below all PEEP-04 research objectives; M5/M6 unavailable and M7/M8 classification NOT COMPUTABLE. No promotion.

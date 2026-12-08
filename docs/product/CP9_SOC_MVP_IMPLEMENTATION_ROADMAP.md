@@ -149,3 +149,22 @@ Each checkpoint: focused backend tests, frontend tests/lint/build, browser flow 
 6. Approve any deployment only after CP8 owner gate.
 
 No CP9 recommendation authorizes implementation, infrastructure, or deployment.
+
+## 12. Closure reconciliation (2026-12-08)
+
+This section is status-only and does not authorize CP10–CP14.
+
+- CP10 (decision records), CP11 (watchlist/comparison), CP12 (evidence report)
+  and CP14 (minimal alerting) were subsequently satisfied by DIE-14 (analyst
+  case lifecycle), DIE-12 (monitoring/alerts) and DIE-15 (reporting/SOC
+  delivery). They are therefore **SUPERSEDED — EQUIVALENT REQUIREMENTS
+  VERIFIED**, not outstanding CP work.
+- CP13 (analyst triage UX) is **PARTIALLY IMPLEMENTED**: a case evidence
+  timeline exists, but bulk decisions, a false-positive suppression view and a
+  measured reduction in analyst steps were not delivered. It remains an
+  unauthorized proposal and an optional input to FINAL-03.
+- CP9 itself remains an audit/roadmap checkpoint; no deployment is authorized
+  and Gate B remains an owner decision.
+
+See `docs/validation/PROTEUS_MASTER_ROADMAP_CLOSURE_REPORT.md` and
+`docs/validation/PROTEUS_MASTER_STAGE_CLOSURE_MATRIX.md`.
