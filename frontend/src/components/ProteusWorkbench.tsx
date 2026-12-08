@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
-  RotateCcw,
   Search,
   SlidersHorizontal,
   X,
@@ -27,6 +26,7 @@ import {
   setLastScanId,
 } from '../app/scanContext.ts';
 import { Link } from '../app/router.tsx';
+import { SavedInvestigationReport } from './SavedInvestigationReport.tsx';
 import { FINDING_FILTERS, filterFindings, type FindingFilter } from '../lib/filter.ts';
 import { DossierPane, type DossierTab } from './workbench/DossierPane.tsx';
 import {
@@ -35,6 +35,7 @@ import {
   describeTlsFreshness,
   formatPrimaryTier,
   formatPrimaryTierShort,
+  formatStatusLabel,
   formatTechnique,
   isLegacyAssessment,
   primaryTier,
@@ -46,7 +47,7 @@ import { TakedownModal } from './workbench/TakedownModal.tsx';
 import { WorldThreatMap } from './workbench/WorldThreatMap.tsx';
 import { UrlRiskEvaluator } from './UrlRiskEvaluator.tsx';
 
-export type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history' | 'view-url-risk';
+export type MainView = 'view-triage' | 'view-constellation' | 'view-osint' | 'view-history' | 'view-url-risk' | 'view-report';
 type MapTab = 'geo' | 'clusters' | 'matrix';
 
 const FILTER_OPTIONS = FINDING_FILTERS;
@@ -58,7 +59,6 @@ export interface ExternalBrandScanRequest {
 
 interface ProteusWorkbenchProps {
   onScanStart?: (scanId: string) => void;
-  onExitDashboard?: () => void;
   onBackTo3D?: () => void;
   externalBrandRequest?: ExternalBrandScanRequest | null;
   initialScanId?: string;
@@ -73,7 +73,6 @@ interface ProteusWorkbenchProps {
 
 export function ProteusWorkbench({
   onScanStart,
-  onExitDashboard,
   onBackTo3D,
   externalBrandRequest,
   initialScanId,
@@ -518,6 +517,22 @@ export function ProteusWorkbench({
 
   const findings = currentData?.findings ?? [];
 
+  // The backend emits either modelled metric fields or a single business-impact
+  // phrase. Render only what exists: empty "h triage / Exposure –" fragments are
+  // worse than no strip at all.
+  const impact = currentData?.impact;
+  const impactMetrics: string[] = [];
+  if (typeof impact?.triage_hours === 'number' && Number.isFinite(impact.triage_hours)) {
+    impactMetrics.push(`${impact.triage_hours}h triage`);
+  }
+  if (impact?.exposure_low && impact?.exposure_high) {
+    impactMetrics.push(`Exposure ${impact.exposure_low} – ${impact.exposure_high}`);
+  }
+  if (impact?.defensive_cost) {
+    impactMetrics.push(`Defensive cost ${impact.defensive_cost}`);
+  }
+  const impactNote = impact?.business_impact ?? impact?.note ?? '';
+
   const filteredFindings = useMemo(
     () => filterFindings(findings, activeFilter, searchQuery),
     [findings, activeFilter, searchQuery]
@@ -630,20 +645,6 @@ export function ProteusWorkbench({
     }
   };
 
-  const resetToLaunch = () => {
-    clearPoll();
-    setHasStartedScan(false);
-    setScanning(false);
-    setScanError(null);
-    setProgress(null);
-    setCurrentData(null);
-    setCurrentScanId(null);
-    setSelectedDomain(null);
-    setFilterOpen(false);
-    setSearchQuery('');
-    setActiveFilter('ALL');
-    onExitDashboard?.();
-  };
 
   const hasActiveFilter = activeFilter !== 'ALL' || searchQuery.trim().length > 0;
 
@@ -778,16 +779,6 @@ export function ProteusWorkbench({
                   {scanning ? 'Scanning…' : 'Scan'}
                 </button>
               </form>
-
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={resetToLaunch}
-                title="Start a new domain scan"
-              >
-                <RotateCcw size={12} aria-hidden="true" />
-                <span>New</span>
-              </button>
             </div>
 
             <nav className="nav-links" role="tablist" aria-label="Dashboard views">
@@ -835,6 +826,15 @@ export function ProteusWorkbench({
                 onClick={() => setActiveView('view-url-risk')}
               >
                 URL Check
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeView === 'view-report'}
+                className={`nav-tab ${activeView === 'view-report' ? 'active' : ''}`}
+                onClick={() => setActiveView('view-report')}
+              >
+                Report
               </button>
             </nav>
 
@@ -922,31 +922,13 @@ export function ProteusWorkbench({
             </div>
           )}
 
-          {currentData && activeView !== 'view-url-risk' && (
-            <div
-              className="wb-scan-summary"
-              style={{
-                padding: '10px 24px',
-                borderBottom: '1px solid var(--border)',
-                color: 'var(--text-dim)',
-                fontSize: 12,
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '8px 18px',
-              }}
-            >
-              <span>
-                <strong>Scan aggregate impact (modeled):</strong>{' '}
-                {currentData.impact.triage_hours}h triage
-              </span>
-              <span>
-                Exposure {currentData.impact.exposure_low} –{' '}
-                {currentData.impact.exposure_high}
-              </span>
-              <span>Defensive cost {currentData.impact.defensive_cost}</span>
-              <span style={{ color: 'var(--text-mute)' }}>
-                {currentData.impact.note}
-              </span>
+          {currentData && activeView !== 'view-url-risk' && (impactMetrics.length > 0 || impactNote) && (
+            <div className="wb-scan-summary">
+              <span className="wb-summary-label">Scan aggregate impact (modeled):</span>
+              {impactMetrics.map((metric) => (
+                <span key={metric}>{metric}</span>
+              ))}
+              {impactNote && <span className="wb-summary-note">{impactNote}</span>}
             </div>
           )}
 
@@ -1051,17 +1033,19 @@ export function ProteusWorkbench({
                       ) : filteredFindings.length === 0 ? (
                         <div className="empty-state">No domains match your filter.</div>
                       ) : (
-                        filteredFindings.map((f) => {
+                        filteredFindings.map((f, index) => {
                           const isActive = activeFinding?.domain === f.domain;
                           // CP9.1E: primary tier drives the row; legacy score is detail.
                           const primary = primaryTier(f);
                           const scoreToneClass = primary === 'UNDETERMINED'
                             ? 'tier-LOW'
                             : `tier-${primary}`;
+                          const technique = f.candidate.technique ?? f.candidate.rule;
+                          const statusLabel = formatStatusLabel(f.status);
 
                           return (
                             <div
-                              key={f.domain + '|' + f.candidate.rule}
+                              key={`${f.domain}|${f.candidate.rule}|${technique}|${index}`}
                               role="option"
                               aria-selected={isActive}
                               className={`finding-row ${scoreToneClass} ${isActive ? 'active' : ''}`}
@@ -1070,6 +1054,10 @@ export function ProteusWorkbench({
                               <div className="f-row-left">
                                 <span className="f-domain">
                                   <DomainWithConfusables domain={f.domain} />
+                                </span>
+                                <span className="f-subrow">
+                                  {technique && <span className="sub-label">{technique}</span>}
+                                  {statusLabel && <span className="f-status-inline">{statusLabel}</span>}
                                 </span>
                               </div>
                               <span className="f-score" title={`${formatPrimaryTier(f)}${isLegacyAssessment(f)
@@ -1556,6 +1544,24 @@ export function ProteusWorkbench({
                   void executeScan(domain, scanPass, onlineEnrich, inspectWebsites);
                 }}
               />
+            )}
+
+            {/* VIEW 6: INVESTIGATION REPORT — generated after the analysis views. */}
+            {activeView === 'view-report' && (
+              <div id="view-report" className="view active">
+                <div className="view-scroll-pad">
+                  {organizationId && currentScanId ? (
+                    <SavedInvestigationReport
+                      organizationId={organizationId}
+                      investigationId={currentScanId}
+                    />
+                  ) : (
+                    <div className="empty-state">
+                      Reports are available once a saved scan is loaded in a workspace.
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
           </div>
         </div>

@@ -109,7 +109,7 @@ export function SettingsPage(): ReactNode {
                 value={form.preferred_view}
                 onChange={(event) => update('preferred_view', event.target.value)}
               >
-                {SCAN_VIEWS.map((view) => (
+                {SCAN_VIEWS.filter((view) => view !== 'view-report').map((view) => (
                   <option key={view} value={view}>{view.replace('view-', '')}</option>
                 ))}
               </select>

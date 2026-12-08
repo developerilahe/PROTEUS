@@ -12,6 +12,7 @@ export const SCAN_VIEWS = [
   'view-osint',
   'view-history',
   'view-url-risk',
+  'view-report',
 ] as const;
 
 export type ScanView = (typeof SCAN_VIEWS)[number];

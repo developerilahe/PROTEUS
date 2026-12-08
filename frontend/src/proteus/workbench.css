@@ -4087,3 +4087,94 @@
     align-items: flex-start;
   }
 }
+
+/* Scan aggregate strip: one muted row under the toolbar, rendered only when
+   the backend actually supplied an impact value. */
+#proteus-workbench .wb-scan-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 9px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#proteus-workbench .wb-summary-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+#proteus-workbench .wb-summary-note {
+  color: var(--text-mute);
+}
+
+#proteus-workbench .f-subrow .sub-label {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#proteus-workbench .f-subrow .f-status-inline::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--text-mute);
+}
+
+/* Overview view: a readable 2-up card grid instead of the scroll-driven 3D
+   stage. The decorative tablet/ribbons consumed the pane and left the cards
+   floating at arbitrary offsets; the content itself is unchanged. */
+#proteus-workbench .dossier-content.is-story-mode {
+  padding: 20px 24px 32px;
+}
+
+#proteus-workbench .cp-main {
+  display: block;
+  height: auto;
+  max-width: none;
+}
+
+#proteus-workbench .cp-world3d,
+#proteus-workbench #cp-svgPaths {
+  display: none;
+}
+
+#proteus-workbench .cp-cards {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  width: 100%;
+  transform: none !important;
+}
+
+#proteus-workbench .cp-card-wrapper {
+  margin: 0;
+  min-height: 0;
+  transform: none !important;
+}
+
+#proteus-workbench .cp-card {
+  min-height: 0;
+}
+
+@media (max-width: 1020px) {
+  /* Toolbar actions move to their own wrapped row so CSV/JSON/3D View stay
+     reachable instead of being clipped by the workbench card. */
+  #proteus-workbench .wb-dash-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  #proteus-workbench .wb-dash-search-form {
+    flex: 1 1 220px;
+  }
+
+  #proteus-workbench .wb-dash-search-form #brand-input {
+    width: auto;
+    flex: 1 1 auto;
+  }
+}

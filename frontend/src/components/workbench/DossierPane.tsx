@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Copy, FileText, FileWarning, Share2, Sparkles } from 'lucide-react';
+import { Check, Copy, Sparkles } from 'lucide-react';
 import { readCsrfToken } from '../../api/auth.ts';
 import { apiFetch, resolveApiUrl } from '../../api/client.ts';
 import { useOrganizations } from '../../app/organizations/OrganizationProvider.tsx';
@@ -49,7 +49,6 @@ import {
   isLiveFinding,
   safeExternalUrl,
   threatIntelEvidence,
-  triggerUrlDownload,
 } from './shared.tsx';
 
 export type DossierTab =
@@ -741,9 +740,6 @@ export function DossierPane({
             <div className="dossier-score" style={{ color: tierTone }}>
               {formatPrimaryTierShort(activeFinding)}
             </div>
-            <div className="dossier-tier-line" style={{ color: tierTone }}>
-              {riskLevelLabel}
-            </div>
             <div className="dossier-legacy-score">
               Legacy heuristic {activeFinding.score}/100
             </div>
@@ -755,60 +751,7 @@ export function DossierPane({
             {activeFinding?.threat_assessment?.explanation?.summary ??
               'Evidence-grounded explanation'}
           </span>
-          <div className="dossier-action-group">
-            <button
-              type="button"
-              className="btn-inline-action"
-              onClick={() => onChangeTab('tab-ai')}
-            >
-              <Sparkles size={12} aria-hidden="true" />
-              <span>Ask Gemini AI</span>
-            </button>
-            <button
-              type="button"
-              className="btn-inline-action"
-              onClick={() => {
-                setReportDraftRequestNonce((nonce) => nonce + 1);
-                onChangeTab('tab-ai');
-              }}
-            >
-              <FileText size={12} aria-hidden="true" />
-              <span>Takedown Report (local draft)</span>
-            </button>
-          </div>
         </div>
-
-        {reportOrganization && currentScanId && <ReportDownloads
-          key={`${reportOrganization.id}:${currentScanId}`}
-          organizationId={reportOrganization.id} kind="investigation" sourceId={currentScanId} />}
-        {isLiveThreat && currentScanId && (
-          <div className="dossier-context-row">
-            <div className="dossier-action-group">
-              <button
-                type="button"
-                className="wb-btn-sm"
-                onClick={() => onOpenTakedown(activeFinding.domain)}
-              >
-                <FileWarning size={12} aria-hidden="true" />
-                <span>Takedown Notice</span>
-              </button>
-              <button
-                type="button"
-                className="btn-inline-action"
-                onClick={() =>
-                  triggerUrlDownload(
-                    resolveApiUrl(
-                      `/api/export/misp/${encodeURIComponent(activeFinding.domain)}?scan_id=${currentScanId}`
-                    )
-                  )
-                }
-              >
-                <Share2 size={12} aria-hidden="true" />
-                <span>Export MISP</span>
-              </button>
-            </div>
-          </div>
-        )}
       </header>
 
       <div className="dossier-tabs" role="tablist" aria-label="Domain details">
@@ -1080,11 +1023,10 @@ export function DossierPane({
                       {isLiveThreat && currentScanId ? (
                         <button
                           type="button"
-                          className="wb-btn-sm"
-                          onClick={() => onOpenTakedown(activeFinding.domain)}
+                          className="btn-inline-action"
+                          onClick={() => onChangeTab('tab-osint')}
                         >
-                          <FileWarning size={13} aria-hidden="true" />
-                          <span>Create Takedown Notice</span>
+                          <span>Open response actions</span>
                         </button>
                       ) : (
                         <button
@@ -1647,6 +1589,16 @@ export function DossierPane({
                   >
                     Download MISP JSON
                   </a>
+                  <button
+                    type="button"
+                    className="btn-inline-action"
+                    onClick={() => {
+                      setReportDraftRequestNonce((nonce) => nonce + 1);
+                      onChangeTab('tab-ai');
+                    }}
+                  >
+                    Takedown Report (local draft)
+                  </button>
                 </div>
               ) : (
                 <div className="quiet-empty-box">
@@ -1654,6 +1606,18 @@ export function DossierPane({
                 </div>
               )}
             </section>
+
+            {reportOrganization && currentScanId && (
+              <section>
+                <div className="section-title">Evidence &amp; report exports</div>
+                <ReportDownloads
+                  key={`${reportOrganization.id}:${currentScanId}`}
+                  organizationId={reportOrganization.id}
+                  kind="investigation"
+                  sourceId={currentScanId}
+                />
+              </section>
+            )}
 
             <section>
               <div className="section-title">Threat Intelligence Evidence</div>

@@ -676,12 +676,15 @@ export interface GeoPointDto {
 }
 
 export interface ImpactDto {
-  harm_category: string;
-  triage_hours: number;
-  exposure_low: string;
-  exposure_high: string;
-  defensive_cost: string;
-  note: string;
+  /** Optional: not every scan emits modelled impact metrics. */
+  harm_category?: string;
+  triage_hours?: number;
+  exposure_low?: string;
+  exposure_high?: string;
+  defensive_cost?: string;
+  note?: string;
+  /** Emitted by the current backend instead of the legacy metric fields. */
+  business_impact?: string;
 }
 
 export interface ScanResultsDto {

@@ -396,6 +396,35 @@ section[aria-label='Reporting and SOC integrations'] button:disabled {
   color: var(--accent-text);
 }
 
+.ai-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.ai-report-copy {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ai-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#proteus-workbench .view-scroll-pad .ai-report-card {
+  width: 100%;
+  max-width: 100%;
+  margin: 12px 0 16px;
+}
+
 .ai-report-card .ai-disclaimer,
 .ai-report-card p {
   margin: 0;
@@ -449,11 +478,41 @@ section[aria-label='Reporting and SOC integrations'] button:disabled {
   cursor: not-allowed;
 }
 
+/* ---- Scan workspace frame ------------------------------------------ */
+.scan-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+.scan-page .ai-report-card {
+  width: 100%;
+  margin: 0 0 16px;
+}
+
+.scan-page #proteus-workbench {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+@media (min-width: 1021px) {
+  .scan-page .wb-dashboard-screen {
+    height: min(calc(100vh - 128px), 1080px);
+    min-height: 640px;
+  }
+}
+
 /* ---- Responsive ----------------------------------------------------- */
 @media (max-width: 640px) {
   .app-page {
     padding: 20px 14px 88px;
     gap: 16px;
+  }
+
+  .scan-page {
+    padding: 12px 10px 32px;
   }
 
   .app-page h1.auth-title {

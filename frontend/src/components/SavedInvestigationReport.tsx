@@ -128,12 +128,18 @@ export function SavedInvestigationReport({ organizationId, investigationId }: {
     setMessage('PDF downloaded. No additional AI quota used.');
   }
   return <section className="ai-report-card" aria-label="Saved investigation report">
-    <h3 className="ai-block-title">Saved investigation report</h3>
-    <p className="ai-disclaimer">Review saved evidence and narrative. PDF export uses no additional AI quota.</p>
-    <button className="btn-inline-action" disabled={busy || creating} onClick={() => void run(openReport)}>Open saved report</button>
-    <button className="btn-inline-action" disabled={busy || creating} onClick={() => void createReport()}>
-      {creating ? 'Generating AI report…' : 'Generate AI report'}
-    </button>
+    <div className="ai-report-head">
+      <div className="ai-report-copy">
+        <h3 className="ai-block-title">Saved investigation report</h3>
+        <p className="ai-disclaimer">Review saved evidence and narrative. PDF export uses no additional AI quota.</p>
+      </div>
+      <div className="ai-report-actions">
+        <button className="btn-inline-action" disabled={busy || creating} onClick={() => void run(openReport)}>Open saved report</button>
+        <button className="btn-inline-action" disabled={busy || creating} onClick={() => void createReport()}>
+          {creating ? 'Generating AI report…' : 'Generate AI report'}
+        </button>
+      </div>
+    </div>
     {(busy || creating) && <p role="status">{creating ? 'Generating AI report…' : 'Loading report…'}</p>}
     {error && <p role="alert">{error}</p>}
     {message && <p role="status">{message}</p>}
