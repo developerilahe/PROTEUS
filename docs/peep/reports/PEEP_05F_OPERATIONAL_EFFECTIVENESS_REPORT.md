@@ -68,7 +68,7 @@ The trusted marker is now assigned only by the server-side evidence loader. A fi
 | Frontend lint / tests / production build | Lint PASS; 159 tests (157 passed, 2 skipped); production build PASS |
 | Frozen artifact hashes on Windows | PASS; LF-normalised checkout matches committed digests |
 
-The earlier count discrepancy is reconciled: the authoritative CI summary is **3,058 test outcomes** (2,981 passed + 77 skipped) plus 20 subtests. A separate `--collect-only` figure counted collected items before all dynamically generated checks and is not the executed outcome count.
+The earlier count discrepancy is reconciled: the authoritative PEEP-05E CI summary was **3,058 test outcomes** (2,981 passed + 77 skipped) plus 20 subtests. A separate `--collect-only` figure counted collected items before all dynamically generated checks and is not the executed outcome count. The PEEP-05F final run is **3,064 outcomes** (3,007 passed + 57 skipped) plus 20 subtests.
 
 ### 4. Post-hardening browser workflow
 
@@ -111,6 +111,13 @@ The complete executable package is delivered:
 - reproducible analysis script.
 
 No participants were available at this checkpoint. No timings, ratings, interviews or satisfaction scores were invented. Human results are **PENDING HUMAN PARTICIPATION**.
+
+## Final commit and hosted CI
+
+Validated code/merge commit: `7489c54bb8e71f1507ee7edb398445c09438420d`.
+Hosted Backend CI, Frontend CI and Evaluation CI all completed successfully on that
+exact SHA. A documentation-only follow-up records this result; it does not change
+the validated code commit.
 
 ## Remaining limitations
 
@@ -165,5 +172,5 @@ No participants were available at this checkpoint. No timings, ratings, intervie
 | Business value assessment | COMPLETE | COMPLETE |
 | Additional live inference attempts | 0 | 0 |
 | Additional provider expenditure | $0.00 | $0.00 |
-| Hosted CI | Actual result | Pending final commit |
-| Final commit | Exact SHA | Recorded in the commit and final owner handoff |
+| Hosted CI | Actual result | PASS on `7489c54bb8e71f1507ee7edb398445c09438420d` (Backend, Frontend, Evaluation) |
+| Final commit | Exact SHA | `7489c54bb8e71f1507ee7edb398445c09438420d` |

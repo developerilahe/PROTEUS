@@ -61,5 +61,12 @@
     "failed": 0,
     "lint": "PASS",
     "build": "PASS"
+  },
+  "final_commit_sha": "7489c54bb8e71f1507ee7edb398445c09438420d",
+  "hosted_ci": {
+    "backend": "PASS",
+    "frontend": "PASS",
+    "evaluation": "PASS",
+    "sha": "7489c54bb8e71f1507ee7edb398445c09438420d"
   }
 }
