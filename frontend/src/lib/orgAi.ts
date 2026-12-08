@@ -306,6 +306,12 @@ export function orgAiStatus(settings: NormalizedOrgAiSettings | null): OrgAiStat
   if (availability === 'QUOTA_EXHAUSTED') return 'QUOTA_EXHAUSTED';
   if (availability === 'INVALID_PROVIDER_RESPONSE') return 'INVALID_PROVIDER_RESPONSE';
   if (availability === 'DISABLED') return 'DISABLED';
+  // A server-reported explicit AVAILABLE is authoritative (e.g. allowlisted
+  // anonymous demo organizations whose stored mode is DISABLED but whose
+  // request-time resolver supplies credentials).
+  if (availability === 'AVAILABLE' || availability === 'READY' || availability === 'ENABLED') {
+    return 'AVAILABLE';
+  }
   if (/configur|misconfigur|invalid configuration/.test(reason)) return 'CONFIGURATION_ERROR';
   if (/quota|rate limit|429/.test(reason)) return 'QUOTA_EXHAUSTED';
   if (/restrict|forbidden|not permitted|policy|403/.test(reason)) return 'RESTRICTED_CONTEXT';
