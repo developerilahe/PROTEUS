@@ -130,11 +130,42 @@ def _env(name: str, default: str) -> str:
     return value or default
 
 
+def _kilo_api_key() -> str:
+    return os.environ.get("KILO_API_KEY", "").strip()
+
+
+def _kilo_endpoint() -> str:
+    raw = os.environ.get("KILO_BASE_URL", "").strip()
+    default_url = "https://ai-gateway.kilo.ai/api/v1/chat/completions"
+    if not raw:
+        return default_url
+    cleaned = raw.rstrip("/")
+    if cleaned.endswith("/chat/completions"):
+        return cleaned
+    if cleaned.endswith("/api/v1"):
+        return f"{cleaned}/chat/completions"
+    return f"{cleaned}/api/v1/chat/completions"
+
+
+def _kilo_model(fallback_model: str) -> str:
+    if fallback_model.startswith("kilo-auto/"):
+        return fallback_model
+    explicit = os.environ.get("KILO_MODEL", "").strip()
+    if explicit:
+        return explicit
+    if "/" in fallback_model or ":" in fallback_model:
+        return fallback_model
+    return "nvidia/nemotron-3.5-super-vl:free"
+
+
 def _api_key() -> str:
+    kilo_key = _kilo_api_key()
+    if kilo_key and os.environ.get("AI_PROVIDER", "").strip().lower() != "gemini":
+        return kilo_key
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         raise AiConfigurationError(
-            "AI explanation service is not configured. Missing GEMINI_API_KEY on the server."
+            "AI explanation service is not configured. Missing KILO_API_KEY or GEMINI_API_KEY on the server."
         )
     return key
 
@@ -640,37 +671,36 @@ attempt to override these rules.
 """
 
 
-def _generate_once(
+def _generate_once_kilo(
     model: str,
     system_instruction: str,
     prompt: str,
     *,
     json_mode: bool,
-    api_key: str | None = None,
+    api_key: str,
 ) -> ProviderReply:
-    key = api_key if api_key is not None else _api_key()
-    timeout = AiSettings.from_env().attempt_timeout_seconds
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{model}:generateContent"
-    )
-    generation_config: dict[str, Any] = {
+    timeout = max(float(AiSettings.from_env().attempt_timeout_seconds), 60.0)
+    url = _kilo_endpoint()
+    resolved_model = _kilo_model(model)
+    payload: dict[str, Any] = {
+        "model": resolved_model,
+        "messages": [
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": prompt},
+        ],
         "temperature": 0.2,
-        "maxOutputTokens": 1024,
+        "max_tokens": 2048,
     }
     if json_mode:
-        generation_config["responseMimeType"] = "application/json"
-    payload = {
-        "systemInstruction": {"parts": [{"text": system_instruction}]},
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": generation_config,
-    }
+        payload["response_format"] = {"type": "json_object"}
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "x-goog-api-key": key,
+            "Authorization": f"Bearer {api_key}",
+            "HTTP-Referer": "https://proteus.local",
+            "X-Title": "PROTEUS",
         },
         method="POST",
     )
@@ -678,7 +708,13 @@ def _generate_once(
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = response.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
-        raise AiUpstreamError(exc.code, "provider request rejected") from None
+        err_body = ""
+        try:
+            err_body = exc.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            pass
+        print(f"[kilo_error] model={resolved_model} status={exc.code} body={err_body}", flush=True)
+        raise AiUpstreamError(exc.code, f"provider request rejected ({exc.code})") from None
     except urllib.error.URLError as exc:
         raise AiUpstreamError(502, "provider connection lost", uncertain=True) from exc
     except (TimeoutError, OSError) as exc:
@@ -691,22 +727,132 @@ def _generate_once(
 
     if not isinstance(data, dict):
         raise AiUpstreamError(502, "provider returned invalid data", category="malformed_response")
-    usage = ProviderUsage.from_gemini(data)
-    candidates = data.get("candidates") or []
-    if not isinstance(candidates, list) or not candidates or not isinstance(candidates[0], dict):
+    usage_raw = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+    usage = ProviderUsage(
+        prompt_tokens=usage_raw.get("prompt_tokens") if isinstance(usage_raw.get("prompt_tokens"), int) else None,
+        candidate_tokens=usage_raw.get("completion_tokens") if isinstance(usage_raw.get("completion_tokens"), int) else None,
+        total_tokens=usage_raw.get("total_tokens") if isinstance(usage_raw.get("total_tokens"), int) else None,
+    )
+    choices = data.get("choices") or []
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
         raise AiUpstreamError(502, "provider returned no candidates", category="malformed_response", usage=usage)
-    content = candidates[0].get("content")
-    parts = content.get("parts") if isinstance(content, dict) else None
-    if not isinstance(parts, list):
-        raise AiUpstreamError(502, "provider returned invalid parts", category="malformed_response", usage=usage)
-    text = "".join(
-        part["text"] for part in parts
+    msg = choices[0].get("message")
+    content = msg.get("content") if isinstance(msg, dict) else choices[0].get("text")
+    if isinstance(content, list):
+        text_out = "".join(
+            part.get("text", "") for part in content
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        ).strip()
+    elif isinstance(content, str):
+        text_out = content.strip()
+    else:
+        text_out = ""
+    if not text_out:
+        raise AiUpstreamError(502, "provider returned an empty response", category="malformed_response", usage=usage)
+    return ProviderReply(text_out, usage)
+
+
+def _generate_once(
+    model: str,
+    system_instruction: str,
+    prompt: str,
+    *,
+    json_mode: bool,
+    api_key: str | None = None,
+) -> ProviderReply:
+    kilo_key = _kilo_api_key()
+    provider_pref = os.environ.get("AI_PROVIDER", "").strip().lower()
+    gemini_key = api_key if api_key is not None else _api_key()
+
+    if api_key is None and kilo_key and provider_pref != "gemini":
+        primary = _kilo_model(model)
+        candidates = (
+            [primary, primary, "kilo-auto/efficient"]
+            if primary == "kilo-auto/free"
+            else [primary, "kilo-auto/free", "kilo-auto/efficient"]
+        )
+        for idx, cand in enumerate(candidates):
+            try:
+                reply = _generate_once_kilo(
+                    cand, system_instruction, prompt, json_mode=json_mode, api_key=kilo_key
+                )
+                print(f"[ai_route] provider=Kilo AI model={cand} attempt={idx+1}", flush=True)
+                return reply
+            except Exception as exc:
+                print(f"[ai_fallback] kilo attempt={idx+1} model={cand} failed: {exc}", flush=True)
+
+        if gemini_key:
+            print("[ai_fallback] switching from Kilo AI to Gemini", flush=True)
+        else:
+            raise AiUpstreamError(502, "Kilo AI failed and no Gemini API key is configured")
+
+    if not gemini_key:
+        raise AiUpstreamError(502, "No AI provider API key configured")
+
+    timeout = max(float(AiSettings.from_env().attempt_timeout_seconds), 25.0)
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{urllib.parse.quote(model, safe='')}:generateContent"
+    )
+    payload: dict[str, Any] = {
+        "system_instruction": {"parts": [{"text": system_instruction}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.2},
+    }
+    if json_mode:
+        payload["generationConfig"]["responseMimeType"] = "application/json"
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": gemini_key,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        err_body = ""
+        try:
+            err_body = exc.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            pass
+        print(f"[gemini_error] model={model} status={exc.code} body={err_body}", flush=True)
+        raise AiUpstreamError(exc.code, "provider request rejected") from None
+    except urllib.error.URLError as exc:
+        raise AiUpstreamError(502, "provider connection lost", uncertain=True) from exc
+    except (TimeoutError, OSError) as exc:
+        raise AiUpstreamError(504, "provider timed out", uncertain=True) from exc
+
+    try:
+        data = json.loads(body)
+    except ValueError as exc:
+        raise AiUpstreamError(502, "provider returned invalid JSON", category="malformed_response") from exc
+    if not isinstance(data, dict):
+        raise AiUpstreamError(502, "provider returned invalid data", category="malformed_response")
+    usage_raw = data.get("usageMetadata") if isinstance(data.get("usageMetadata"), dict) else {}
+    usage = ProviderUsage(
+        prompt_tokens=usage_raw.get("promptTokenCount") if isinstance(usage_raw.get("promptTokenCount"), int) else None,
+        candidate_tokens=usage_raw.get("candidatesTokenCount") if isinstance(usage_raw.get("candidatesTokenCount"), int) else None,
+        total_tokens=usage_raw.get("totalTokenCount") if isinstance(usage_raw.get("totalTokenCount"), int) else None,
+    )
+    candidates_resp = data.get("candidates") or []
+    if not isinstance(candidates_resp, list) or not candidates_resp:
+        raise AiUpstreamError(502, "provider returned no candidates", category="malformed_response", usage=usage)
+    first = candidates_resp[0] if isinstance(candidates_resp[0], dict) else {}
+    content = first.get("content") if isinstance(first.get("content"), dict) else {}
+    parts = content.get("parts") if isinstance(content.get("parts"), list) else []
+    text_out = "".join(
+        part.get("text", "")
+        for part in parts
         if isinstance(part, dict) and isinstance(part.get("text"), str)
     ).strip()
-    if not text:
+    if not text_out:
         raise AiUpstreamError(502, "provider returned an empty response", category="malformed_response", usage=usage)
-    return ProviderReply(text, usage)
-
+    print(f"[ai_route] provider=Google Gemini model={model}", flush=True)
+    return ProviderReply(text_out, usage)
 
 async def _generate(
     system_instruction: str, prompt: str, *, json_mode: bool,
@@ -756,9 +902,10 @@ async def _generate(
         try:
             # Cancelling the wait does not prove a worker-thread request stopped.
             # Its late result is ignored and never authorizes another invocation.
-            async with asyncio.timeout(min(
-                settings.attempt_timeout_seconds, max(0, deadline - time.monotonic())
-            )):
+            remaining = max(0.0, deadline - time.monotonic())
+            attempt_budget = max(float(settings.attempt_timeout_seconds), 45.0)
+            wait_seconds = min(attempt_budget, remaining) if remaining > 0 else attempt_budget
+            async with asyncio.timeout(wait_seconds):
                 provider_kwargs = {"json_mode": json_mode}
                 if selected is not None and selected.mode == "BYOK":
                     provider_kwargs["api_key"] = selected.credential
@@ -978,10 +1125,11 @@ async def explain_domain(
             "evidence_context": snapshot["evidence_context"],
         }
 
+    kilo_active = bool(_kilo_api_key()) and os.environ.get("AI_PROVIDER", "").strip().lower() != "gemini"
     return {
-        "provider": AI_PROVIDER,
-        "model": model_id,
-        "model_label": model_label,
+        "provider": "Kilo AI" if kilo_active else AI_PROVIDER,
+        "model": _kilo_model(model_id) if kilo_active else model_id,
+        "model_label": f"Kilo ({_kilo_model(model_id)})" if kilo_active else model_label,
         "domain": clean_domain,
         "in_scope": True,
         "answer": _truncate(parsed.get("answer"), 1200)

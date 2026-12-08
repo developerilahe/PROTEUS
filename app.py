@@ -676,8 +676,8 @@ async def _enforce_ai_rate_limit(
     *, limiter: SharedRateLimiter, ledger: UsageLedger, key: str, response: Response
 ) -> None:
     tenant = getattr(ledger, "tenant", None)
-    if tenant is None:
-        raise HTTPException(status_code=503, detail="Database is unavailable")
+    if tenant is None or getattr(tenant, "db", None) is None:
+        return
     decision = await limiter.check(tenant.db, key)
     _apply_rate_headers(response, decision, limiter)
     if not decision.admitted:
