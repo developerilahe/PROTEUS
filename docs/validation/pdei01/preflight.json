@@ -1,0 +1,38 @@
+{
+  "branch": "main",
+  "commit": "c8f0c6658cb585e147c11369835b9a80fadfe50c",
+  "credential_presence_names_only": {
+    "ABUSECH_AUTH_KEY": true,
+    "ABUSEIPDB_API_KEY": true,
+    "DNSNIFFER_API_KEY": true,
+    "IPINFO_TOKEN": true,
+    "OTX_API_KEY": true,
+    "PULSEDIVE_API_KEY": true,
+    "URLHAUS_AUTH_KEY": true,
+    "WHOISFREAKS_API_KEY": true,
+    "WHOISJSON_API_KEY": true
+  },
+  "ddi_artifact_checksums": {
+    "datasets/ddi02/manifest.json": "cbaf0470e33bdbed646e20c56cbbb004f5f60f10efd8dd443eda4b68ab340c3b",
+    "docs/validation/DDI_02_FINAL_EVALUATION_REPORT.md": "12361a95581369749d456a3fa3e0338b31fd53d29365c0c9e9d662654e93e51d",
+    "evaluation/historical_runner.py": "c5cd5eaadcbef258b8d297f50a56091938e7f8eba147f4e917cee80be094884f",
+    "evaluation/phreshphish.py": "d39cecfb83affeb0ab0d019e376d797b8b16639436eb4db162c4731c9db2f8ac",
+    "evaluation/phreshphish_adapter.py": "3e23552110222a05b1b9738cc457017e4eb661dee2f64bfe067e07b35f23c83c"
+  },
+  "ddi_changes": [
+    "?? deploy/_summarize_ddi02b5.py",
+    "?? docs/validation/DDI_02_FINAL_EVALUATION_REPORT.md",
+    "?? docs/validation/ddi02b4/",
+    "?? docs/validation/ddi02b5/",
+    "?? evaluation/historical_runner.py",
+    "?? evaluation/phreshphish.py",
+    "?? evaluation/phreshphish_adapter.py",
+    "?? tests/test_historical_runner.py",
+    "?? tests/test_phreshphish_adapter.py",
+    "?? tests/test_phreshphish_conversion.py",
+    "?? tests/test_phreshphish_manifest.py"
+  ],
+  "note": "No credential values recorded.",
+  "schema": "pdei01-preflight-v1",
+  "working_tree_changes": 206
+}

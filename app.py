@@ -169,6 +169,7 @@ from core.ai_config import (
     DemoOrgAiResolver,
     is_demo_mode_enabled,
     is_demo_organization,
+    is_demo_strict_synthetic_enabled,
     PROTEUS_AI_DEMO_MODEL,
     PROTEUS_AI_DEMO_PROVIDER,
 )
@@ -456,7 +457,12 @@ def _behavioral_evidence(
     )
 
 
-def _build_provider_enricher(config: ProgressiveConfig):
+def _build_provider_enricher(
+    config: ProgressiveConfig,
+    *,
+    organization_id: str | None = None,
+    investigation_id: str | None = None,
+):
     """Construct the optional IP provider seam only under explicit opt-in.
 
     A token alone never activates: a flag, a non-empty owner authorization and
@@ -470,11 +476,22 @@ def _build_provider_enricher(config: ProgressiveConfig):
     try:
         from core.providers.orchestration import IpinfoProviderEnricher
 
+        injected_transport = getattr(app.state, "ipinfo_transport", None)
+        live_enabled = bool(
+            injected_transport is None
+            and getattr(app.state, "ipinfo_enable_live_transport", True)
+        )
         return IpinfoProviderEnricher(
             enabled=True,
             owner_authorization=config.owner_authorization,
-            enable_live_transport=True,
+            transport=injected_transport,
+            enable_live_transport=live_enabled,
             environment=config.environment,
+            accountant=getattr(app.state, "ipinfo_accountant", None),
+            database_url=getattr(app.state, "ipinfo_database_url", None),
+            organization_id=str(organization_id) if organization_id else None,
+            investigation_id=str(investigation_id) if investigation_id else None,
+            account_request_ceiling=getattr(app.state, "ipinfo_request_ceiling", None),
         )
     except Exception:  # noqa: BLE001 - missing/blocked credential stays inert
         logger.warning("IP provider seam could not be configured; staying inert")
@@ -532,11 +549,16 @@ def _build_progressive_resolver(
     if config is None:
         config = ProgressiveConfig.from_env()
     policy = getattr(app.state, "progressive_policy", None) or ProgressivePolicy()
+    provider_enricher = getattr(app.state, "provider_enricher", None)
+    if provider_enricher is None:
+        provider_enricher = _build_provider_enricher(
+            config, organization_id=organization_id, investigation_id=investigation_id
+        )
     return DynamicResolver(
         FIXTURE,
         online=online,
         cache=cache,
-        provider_enricher=getattr(app.state, "provider_enricher", None),
+        provider_enricher=provider_enricher,
         progressive_policy=policy,
         progressive_config=config,
         budget_ledger=budget if budget is not None else BudgetLedger(),
@@ -776,6 +798,12 @@ def _to_dns_facts_schema(facts) -> DnsFactsSchema | None:
         country_basis=view.get("country_basis"),
         license_ref=lineage.get("license_ref") or view.get("license_ref"),
         attribution=lineage.get("attribution") or view.get("attribution"),
+        provider_asn_domain=view.get("provider_asn_domain"),
+        provider_country=view.get("provider_country"),
+        provider_country_code=view.get("provider_country_code"),
+        provider_continent=view.get("provider_continent"),
+        provider_observed_at=view.get("provider_observed_at"),
+        provider_collected_at=view.get("provider_collected_at"),
     )
 
 
@@ -1093,7 +1121,19 @@ def _durable_records_from_findings(findings, *, organization_id, cap=20):
     records: list[dict[str, Any]] = []
     artifacts: list[dict[str, Any]] = []
     for finding in findings:
-        for observation in finding.evidence_observations[:4]:
+        # Prioritize attributed provider and observed registration/infrastructure
+        # records over arbitrary hex fingerprint ordering so WhoisJSON/IPinfo
+        # evidence is never silently dropped by the durable cap.
+        ordered_obs = sorted(
+            finding.evidence_observations,
+            key=lambda obs: (
+                0 if getattr(obs, "license_ref", None) else 1,
+                0 if getattr(obs, "evidence_type", "") in {"RDAP_REGISTRATION", "IP_INFRASTRUCTURE"} else 1,
+                0 if getattr(obs, "status", "") in {"OBSERVED", "CACHE_HIT"} else 1,
+                getattr(obs, "fingerprint", ""),
+            ),
+        )
+        for observation in ordered_obs:
             if len(records) >= cap:
                 break
             record = observation.model_dump(mode="json")
@@ -1101,6 +1141,18 @@ def _durable_records_from_findings(findings, *, organization_id, cap=20):
             kind, fields = _durable_comparison_fields(
                 finding, record.get("evidence_type") or ""
             )
+            params = record.get("comparison_parameters") or {}
+            if isinstance(params, Mapping):
+                for extra_key in (
+                    "registrar", "registrar_id", "created", "expires", "changed",
+                    "asn", "asn_org", "asn_domain", "country", "country_code", "continent",
+                ):
+                    if params.get(extra_key) and extra_key not in fields:
+                        fields[extra_key] = params[extra_key]
+                if params.get("registration_created_at"):
+                    record["source_times"] = {
+                        "registration_created_at": params["registration_created_at"],
+                    }
             record["comparison_kind"] = kind
             record["comparison_fields"] = fields
             records.append(record)
@@ -1768,17 +1820,51 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         )
     # Project the bounded durable outcome onto each finding so the existing
     # investigation UI can show history without widening persistence contracts.
+    temporal_map = durable_outcome.temporal if isinstance(durable_outcome.temporal, Mapping) else {}
+    timeline_entries: list[dict[str, Any]] = []
+    if durable_outcome.available:
+        first_seen = temporal_map.get("proteus_first_observed_at")
+        last_seen = temporal_map.get("proteus_last_observed_at") or first_seen
+        for rec in durable_records[:10]:
+            rec_params = rec.get("comparison_parameters") if isinstance(rec.get("comparison_parameters"), Mapping) else {}
+            rec_source_reported = (
+                rec.get("observed_at")
+                or rec_params.get("registration_created_at")
+            )
+            rec_prov = str(rec.get("provenance") or "LEGACY_UNKNOWN")
+            timeline_entries.append({
+                "time": rec.get("collected_at") or first_seen,
+                "investigation_timestamp": rec.get("collected_at") or first_seen,
+                "first_seen_at": first_seen,
+                "last_seen_at": last_seen,
+                "source_reported_at": rec_source_reported,
+                "observation_type": rec.get("evidence_type") or "OBSERVATION",
+                "kind": str(rec.get("evidence_type") or "durable_observation").lower(),
+                "event": rec.get("value") or "observation persisted",
+                "availability": rec.get("collection_outcome") or rec.get("status") or "OBSERVED",
+                "status": rec.get("status"),
+                "source": rec.get("upstream_source") or rec.get("provider_id") or "PROTEUS",
+                "provenance": rec_prov,
+                "synthetic": rec_prov in {"FIXTURE", "SYNTHETIC_DISPLAY"},
+                "uncertainty": "; ".join(rec.get("uncertainty") or []) or None,
+            })
+        if not timeline_entries:
+            timeline_entries.append({
+                "time": first_seen,
+                "investigation_timestamp": first_seen,
+                "first_seen_at": first_seen,
+                "last_seen_at": last_seen,
+                "kind": "durable_observation",
+                "observation_type": "DURABLE_EVIDENCE",
+                "event": "observation persisted",
+                "availability": "AVAILABLE",
+                "source": "PROTEUS",
+                "provenance": "DIRECT_OBSERVATION",
+            })
     historical = HistoricalIntelligenceSchema(
         status="available" if durable_outcome.available else "unavailable",
         reason=durable_outcome.reason,
-        timeline=[
-            {
-                "time": getattr(durable_outcome.temporal, "proteus_first_observed_at", None),
-                "kind": "durable_observation",
-                "event": "observation persisted",
-                "source": "PROTEUS",
-            }
-        ] if durable_outcome.available else [],
+        timeline=timeline_entries,
         change_summary=[durable_outcome.comparison] if durable_outcome.comparison else [],
         reference_management=(
             {
@@ -3276,15 +3362,16 @@ async def _ai_investigation_summary(
         is_demo_mode_enabled()
         and is_demo_organization(tenant.organization.id)
     )
-    
-    if demo_mode and not package.synthetic_only:
+    demo_strict = demo_mode and is_demo_strict_synthetic_enabled()
+
+    if demo_strict and not package.synthetic_only:
         # An organization allowlist is not proof that its data is synthetic.
         # Unknown or mixed provenance must fail closed before any provider call.
         raise HTTPException(
             status_code=403,
             detail="Anonymous demo inference requires approved synthetic evidence",
         )
-    if demo_mode:
+    if demo_strict:
         from core.ai_privacy import DemoInteractionRefused, enforce_demo_interaction_policy
         try:
             enforce_demo_interaction_policy(req.question, field="question")
@@ -3355,7 +3442,7 @@ async def _ai_investigation_summary(
         package=package, gateway=gateway,
         actor_id=tenant.user.id, org_ai_db=tenant.db,
         question=req.question,
-        require_synthetic_provenance=demo_mode,
+        require_synthetic_provenance=demo_strict,
     )
     # Persist the admitted request outcome as an AiReport.
     attempt_finalized = False
@@ -3780,15 +3867,16 @@ async def ai_chat(
         is_demo_mode_enabled()
         and is_demo_organization(tenant.organization.id)
     )
+    demo_strict = demo_mode and is_demo_strict_synthetic_enabled()
 
-    if demo_mode and not package.synthetic_only:
+    if demo_strict and not package.synthetic_only:
         # The organization allowlist alone does not establish synthetic data.
         raise HTTPException(
             status_code=403,
             detail="Anonymous demo inference requires approved synthetic evidence",
         )
 
-    if demo_mode:
+    if demo_strict:
         from core.ai_privacy import DemoInteractionRefused, enforce_demo_interaction_policy
         try:
             enforce_demo_interaction_policy(req.question, field="question")
@@ -3882,7 +3970,7 @@ async def ai_chat(
     # URLs, public domains, e-mail addresses and non-documentation IPs anywhere
     # in the bounded history.
     history_turns = tuple(conv.turns[-8:])
-    if demo_mode:
+    if demo_strict:
         from core.ai_privacy import DemoInteractionRefused, enforce_demo_interaction_policy
         try:
             for turn in history_turns:
@@ -3904,7 +3992,7 @@ async def ai_chat(
         gateway=gateway,
         actor_id=tenant.user.id,
         org_ai_db=tenant.db,
-        require_synthetic_provenance=demo_mode,
+        require_synthetic_provenance=demo_strict,
     )
 
     # Account for the live inference attempt (matches _ai_investigation_summary).

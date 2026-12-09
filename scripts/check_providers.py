@@ -24,8 +24,11 @@ PROBES = [
     (
         "IPINFO_TOKEN",
         lambda k: httpx.get(
-            f"https://api.ipinfo.io/lite/8.8.8.8?token={k}",
-            headers={"User-Agent": "PROTEUS/1.0"},
+            "https://api.ipinfo.io/lite/8.8.8.8",
+            headers={
+                "User-Agent": "PROTEUS/1.0",
+                "Authorization": f"Bearer {k}",
+            },
             timeout=5.0,
         ),
     ),
@@ -61,7 +64,8 @@ def main() -> None:
         except KeyboardInterrupt:
             raise
         except Exception as exc:
-            print(f"{env_name}: FAIL ({type(exc).__name__}: {exc})")
+            # Exception text can contain request URLs or headers; never print it.
+            print(f"{env_name}: FAIL ({type(exc).__name__})")
 
 
 if __name__ == "__main__":

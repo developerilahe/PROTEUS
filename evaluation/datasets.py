@@ -128,6 +128,9 @@ def load_manifest(path: str | Path) -> DatasetManifest:
         isinstance(item, str) for item in exclusions
     ):
         raise DatasetValidationError("manifest exclusion_rules must be a list of strings")
+    dataset_type = str(data.get("dataset_type", "scenario"))
+    if dataset_type not in {"scenario", "historical_brand_conditioned"}:
+        raise DatasetValidationError(f"unsupported dataset_type: {dataset_type!r}")
 
     return DatasetManifest(
         dataset_id=str(data["dataset_id"]),
@@ -213,15 +216,19 @@ def list_datasets(root: str | Path | None = None) -> list[dict[str, Any]]:
     for path in sorted(paths, key=lambda item: item.as_posix()):
         try:
             parsed = load_manifest(path)
+            raw = json.loads(path.read_text(encoding="utf-8"))
             summaries.append({
                 "path": str(path),
                 "dataset_id": parsed.dataset_id,
+                "dataset_type": raw.get("dataset_type", "scenario"),
                 "version": parsed.version,
                 "license": parsed.license,
                 "publisher": parsed.publisher,
                 "observation_period": parsed.observation_period,
                 "source_files": [rel for rel, _ in parsed.source_files],
                 "partitions": parsed.partitions,
+                "supported_capabilities": raw.get("supported_capabilities", []),
+                "unsupported_capabilities": raw.get("unsupported_capabilities", []),
                 "ok": True,
             })
         except DatasetValidationError as exc:

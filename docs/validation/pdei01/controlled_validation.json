@@ -1,0 +1,413 @@
+{
+  "cost_usd": 0.0,
+  "credential_presence": {
+    "ABUSECH_AUTH_KEY": "PRESENT",
+    "ABUSEIPDB_API_KEY": "PRESENT",
+    "DNSNIFFER_API_KEY": "PRESENT",
+    "IPINFO_TOKEN": "PRESENT",
+    "OTX_API_KEY": "PRESENT",
+    "PULSEDIVE_API_KEY": "PRESENT",
+    "WHOISFREAKS_API_KEY": "PRESENT",
+    "WHOISJSON_API_KEY": "PRESENT"
+  },
+  "enable_flags_set": [],
+  "generated_at_utc": "2026-12-09T07:41:45.835147+00:00",
+  "ledger": {
+    "attempted": 7,
+    "blocked_until": {},
+    "bytes_transferred": 46241,
+    "credits_consumed": 3,
+    "entries": [
+      {
+        "attempted_at": "2026-12-09T07:41:46Z",
+        "bytes_transferred": 259,
+        "credits": 0,
+        "error_kind": null,
+        "error_message": null,
+        "method": "GET",
+        "operation": "ipinfo.details",
+        "provider": "IPinfo",
+        "response_headers": {},
+        "sha256": "d814908d3e102c04c76438538eff8eda0fb907cf37672611357f016918ffe4cd",
+        "status": 200,
+        "success": true,
+        "url": "https://ipinfo.io/8.8.8.8/json"
+      },
+      {
+        "attempted_at": "2026-12-09T07:41:46Z",
+        "bytes_transferred": 334,
+        "credits": 1,
+        "error_kind": null,
+        "error_message": null,
+        "method": "GET",
+        "operation": "abuseipdb.check",
+        "provider": "AbuseIPDB",
+        "response_headers": {
+          "x-ratelimit-limit": "1000",
+          "x-ratelimit-remaining": "999",
+          "x-ratelimit-reset": "1796860800"
+        },
+        "sha256": "9988f4112b42543bea8dda3e23febe4f553d3a7157c8e426af9980f1a3bab61e",
+        "status": 200,
+        "success": true,
+        "url": "https://api.abuseipdb.com/api/v2/check?ipAddress=8.8.8.8&maxAgeInDays=90"
+      },
+      {
+        "attempted_at": "2026-12-09T07:41:47Z",
+        "bytes_transferred": 5351,
+        "credits": 0,
+        "error_kind": null,
+        "error_message": null,
+        "method": "GET",
+        "operation": "otx.subscribed",
+        "provider": "OTX",
+        "response_headers": {},
+        "sha256": "98cde925e1985d7401e9b21817e0aafaeedd71d4bd786645a0e11fc67b182cfa",
+        "status": 200,
+        "success": true,
+        "url": "https://otx.alienvault.com/api/v1/pulses/subscribed?limit=1"
+      },
+      {
+        "attempted_at": "2026-12-09T07:41:47Z",
+        "bytes_transferred": 11400,
+        "credits": 1,
+        "error_kind": null,
+        "error_message": null,
+        "method": "GET",
+        "operation": "whoisjson.whois",
+        "provider": "WhoisJSON",
+        "response_headers": {
+          "remaining-requests": "843"
+        },
+        "sha256": "6b97a6aea3db2a37118eb687683bb29e16a33877474b2fb95860e84e850ed1e3",
+        "status": 200,
+        "success": true,
+        "url": "https://whoisjson.com/api/v1/whois?domain=whoisjson.com"
+      },
+      {
+        "attempted_at": "2026-12-09T07:41:48Z",
+        "bytes_transferred": 98,
+        "credits": 0,
+        "error_kind": null,
+        "error_message": null,
+        "method": "GET",
+        "operation": "whoisfreaks.usage",
+        "provider": "WhoisFreaks",
+        "response_headers": {},
+        "sha256": "35c7cde3c23151f022915f64a19288f86fe92db91950dadc7ef2f632bfa2b400",
+        "status": 200,
+        "success": true,
+        "url": "https://api.whoisfreaks.com/v1.0/whoisapi/usage?apiKey=[REDACTED]"
+      },
+      {
+        "attempted_at": "2026-12-09T07:41:49Z",
+        "bytes_transferred": 300,
+        "credits": 1,
+        "error_kind": null,
+        "error_message": null,
+        "method": "GET",
+        "operation": "pulsedive.explore",
+        "provider": "Pulsedive",
+        "response_headers": {
+          "x-requests-remaining-day": "49",
+          "x-requests-remaining-month": "495",
+          "x-requests-remaining-second": "0"
+        },
+        "sha256": "1755c47e2ef81a467fe1ba4219dc7d6a8bce9475433b98c67acb241f5ce8ac51",
+        "status": 200,
+        "success": true,
+        "url": "https://pulsedive.com/api/explore.php?q=example.com&limit=1&key=[REDACTED]"
+      },
+      {
+        "attempted_at": "2026-12-09T07:41:54Z",
+        "bytes_transferred": 28499,
+        "credits": 0,
+        "error_kind": null,
+        "error_message": null,
+        "method": "GET",
+        "operation": "dnsniffer.public",
+        "provider": "DNSniffer",
+        "response_headers": {},
+        "sha256": "6b5a8f0fedc8d1abbd93db039065cb2d35aa54bc812cb7378922fbf62085b329",
+        "status": 200,
+        "success": true,
+        "url": "https://dnsniffer.com/api/v1/domains?q=example.com"
+      }
+    ],
+    "failed": 0,
+    "provider_limits": {
+      "AbuseIPDB": 1,
+      "DNSniffer": 1,
+      "IPinfo": 1,
+      "OTX": 1,
+      "Pulsedive": 1,
+      "WhoisFreaks": 2,
+      "WhoisJSON": 1,
+      "abuse.ch": 0
+    },
+    "schema": "hcd2-authenticated-v1",
+    "successful": 7,
+    "verified_free_credits": {}
+  },
+  "note": "Credential values are never read into this report; ledger URLs and errors are redacted by the existing client.",
+  "operations": [
+    {
+      "attempted": true,
+      "auth_style": "bearer",
+      "bytes": 259,
+      "credit_cost": 0,
+      "credits": 0,
+      "eligibility": "CREDENTIAL_PRESENT",
+      "error_kind": null,
+      "http_status": 200,
+      "method": "GET",
+      "normalization": {
+        "component": "none",
+        "ok": true,
+        "reason": "no dedicated offline normalizer invoked"
+      },
+      "operation": "ipinfo.details",
+      "path": "/",
+      "provider": "IPinfo",
+      "rate_headers": {},
+      "reason": "documented IPinfo example IP; Lite/root lookup is zero-cost",
+      "response_shape": {
+        "fields": [
+          "anycast",
+          "city",
+          "country",
+          "hostname",
+          "ip",
+          "loc",
+          "org",
+          "postal",
+          "region",
+          "timezone"
+        ],
+        "type": "object"
+      },
+      "success": true
+    },
+    {
+      "attempted": true,
+      "auth_style": "key-header",
+      "bytes": 334,
+      "credit_cost": 1,
+      "credits": 1,
+      "eligibility": "CREDENTIAL_PRESENT",
+      "error_kind": null,
+      "http_status": 200,
+      "method": "GET",
+      "normalization": {
+        "component": "none",
+        "ok": true,
+        "reason": "no dedicated offline normalizer invoked"
+      },
+      "operation": "abuseipdb.check",
+      "path": "/api/v2/check",
+      "provider": "AbuseIPDB",
+      "rate_headers": {
+        "x-ratelimit-limit": "1000",
+        "x-ratelimit-remaining": "999",
+        "x-ratelimit-reset": "1796860800"
+      },
+      "reason": "documented AbuseIPDB check example; standard tier 1000/day",
+      "response_shape": {
+        "fields": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "success": true
+    },
+    {
+      "attempted": true,
+      "auth_style": "otx-header",
+      "bytes": 5351,
+      "credit_cost": 0,
+      "credits": 0,
+      "eligibility": "CREDENTIAL_PRESENT",
+      "error_kind": null,
+      "http_status": 200,
+      "method": "GET",
+      "normalization": {
+        "component": "experiments.hcd.indicators.parse_indicators",
+        "observations": 0,
+        "ok": true
+      },
+      "operation": "otx.subscribed",
+      "path": "/api/v1/pulses/subscribed",
+      "provider": "OTX",
+      "rate_headers": {},
+      "reason": "read-only authentication validation; no indicator enumeration",
+      "response_shape": {
+        "fields": [
+          "count",
+          "next",
+          "prefetch_pulse_ids",
+          "previous",
+          "results",
+          "t",
+          "t2",
+          "t3"
+        ],
+        "type": "object"
+      },
+      "success": true
+    },
+    {
+      "attempted": true,
+      "auth_style": "token-header",
+      "bytes": 11400,
+      "credit_cost": 1,
+      "credits": 1,
+      "eligibility": "CREDENTIAL_PRESENT",
+      "error_kind": null,
+      "http_status": 200,
+      "method": "GET",
+      "normalization": {
+        "component": "whoisjson.whois",
+        "error": "SchemaValidationError",
+        "ok": false
+      },
+      "operation": "whoisjson.whois",
+      "path": "/api/v1/whois",
+      "provider": "WhoisJSON",
+      "rate_headers": {
+        "remaining-requests": "843"
+      },
+      "reason": "provider-documented example domain; free tier 1000/month",
+      "response_shape": {
+        "fields": [
+          "ask_whois",
+          "changed",
+          "contacts",
+          "created",
+          "dnssec",
+          "exception",
+          "expires",
+          "idnName",
+          "ips",
+          "name",
+          "nameserver",
+          "network",
+          "parsedContacts",
+          "rawdata",
+          "registered",
+          "registrar",
+          "server",
+          "source",
+          "status",
+          "template",
+          "whoisserver"
+        ],
+        "type": "object"
+      },
+      "success": true
+    },
+    {
+      "attempted": true,
+      "auth_style": "query-key",
+      "bytes": 98,
+      "credit_cost": 0,
+      "credits": 0,
+      "eligibility": "CREDENTIAL_PRESENT",
+      "error_kind": null,
+      "http_status": 200,
+      "method": "GET",
+      "normalization": {
+        "component": "none",
+        "ok": true,
+        "reason": "no dedicated offline normalizer invoked"
+      },
+      "operation": "whoisfreaks.usage",
+      "path": "/v1.0/whoisapi/usage",
+      "provider": "WhoisFreaks",
+      "rate_headers": {},
+      "reason": "zero-credit account/plan verification before any paid lookup",
+      "response_shape": {
+        "fields": [
+          "apiCredits",
+          "apiKey"
+        ],
+        "type": "object"
+      },
+      "success": true
+    },
+    {
+      "attempted": true,
+      "auth_style": "query-key",
+      "bytes": 300,
+      "credit_cost": 1,
+      "credits": 1,
+      "eligibility": "CREDENTIAL_PRESENT",
+      "error_kind": null,
+      "http_status": 200,
+      "method": "GET",
+      "normalization": {
+        "component": "experiments.hcd.indicators.parse_indicators",
+        "observations": 1,
+        "ok": true
+      },
+      "operation": "pulsedive.explore",
+      "path": "/api/explore.php",
+      "provider": "Pulsedive",
+      "rate_headers": {
+        "x-requests-remaining-day": "49",
+        "x-requests-remaining-month": "495",
+        "x-requests-remaining-second": "0"
+      },
+      "reason": "single read-only free-tier query; free 50/day",
+      "response_shape": {
+        "fields": [
+          "query",
+          "results"
+        ],
+        "type": "object"
+      },
+      "success": true
+    },
+    {
+      "attempted": true,
+      "auth_style": "none",
+      "bytes": 28499,
+      "credit_cost": 0,
+      "credits": 0,
+      "eligibility": "PUBLIC_NO_AUTHENTICATION",
+      "error_kind": null,
+      "http_status": 200,
+      "method": "GET",
+      "normalization": {
+        "component": "none",
+        "ok": true,
+        "reason": "no dedicated offline normalizer invoked"
+      },
+      "operation": "dnsniffer.public",
+      "path": "/api/v1/domains",
+      "provider": "DNSniffer",
+      "rate_headers": {},
+      "reason": "keyless public read-only API; no metering per published docs",
+      "response_shape": {
+        "fields": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "success": true
+    }
+  ],
+  "schema": "pdei01-controlled-validation-v1",
+  "skipped": [
+    {
+      "operation": "abusech.urlhaus",
+      "provider": "abuse.ch / URLhaus",
+      "reason": "Official terms reserve free access for not-for-profit use; commercial/for-profit use may require a paid Spamhaus subscription. Commercial eligibility is unresolved, so no request was sent."
+    },
+    {
+      "operation": "whoisfreaks.whois",
+      "provider": "WhoisFreaks (live WHOIS)",
+      "reason": "Deferred until the zero-credit usage probe verifies free credits; no lookup is attempted on an unverified paid account."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "branch": "main",
+  "commit": "c8f0c6658cb585e147c11369835b9a80fadfe50c",
+  "preserved_artifact_checksums": {
+    "datasets/ddi02/manifest.json": "cbaf0470e33bdbed646e20c56cbbb004f5f60f10efd8dd443eda4b68ab340c3b",
+    "docs/validation/DDI_02_FINAL_EVALUATION_REPORT.md": "12361a95581369749d456a3fa3e0338b31fd53d29365c0c9e9d662654e93e51d",
+    "docs/validation/PDEI_01_PROVIDER_OPERATIONAL_REPORT.md": "78c068ab6a576caa7f76a42da0b1f1fd44996963d8abca38f1af292f96d4edd9",
+    "evaluation/historical_runner.py": "c5cd5eaadcbef258b8d297f50a56091938e7f8eba147f4e917cee80be094884f",
+    "evaluation/phreshphish.py": "d39cecfb83affeb0ab0d019e376d797b8b16639436eb4db162c4731c9db2f8ac",
+    "evaluation/phreshphish_adapter.py": "3e23552110222a05b1b9738cc457017e4eb661dee2f64bfe067e07b35f23c83c"
+  },
+  "schema": "pdei02-preflight-v1",
+  "uncommitted_ddi_pdei": [
+    " M scripts/check_providers.py",
+    " M tests/test_enrichment_reliability.py",
+    "?? deploy/_pdei02_ops.py",
+    "?? deploy/_pdei02_preflight.py",
+    "?? deploy/_pdei_preflight.py",
+    "?? deploy/_summarize_ddi02b5.py",
+    "?? docs/validation/DDI_02_FINAL_EVALUATION_REPORT.md",
+    "?? docs/validation/PDEI_01_PROVIDER_OPERATIONAL_REPORT.md",
+    "?? docs/validation/ddi02b4/",
+    "?? docs/validation/ddi02b5/",
+    "?? docs/validation/pdei01/",
+    "?? evaluation/historical_runner.py",
+    "?? evaluation/phreshphish.py",
+    "?? evaluation/phreshphish_adapter.py",
+    "?? scripts/audit/pdei01_controlled_validation.py",
+    "?? scripts/audit/pdei01_followup_validation.py",
+    "?? tests/test_historical_runner.py",
+    "?? tests/test_phreshphish_adapter.py",
+    "?? tests/test_phreshphish_conversion.py",
+    "?? tests/test_phreshphish_manifest.py"
+  ],
+  "working_tree_changes": 213
+}

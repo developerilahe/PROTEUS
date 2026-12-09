@@ -431,14 +431,51 @@ export interface IntelligenceCategory {
 }
 
 interface ObservationPresentationLike {
+  evidence_type?: string | null;
   provider_id?: string | null;
   upstream_source?: string | null;
   status?: string | null;
+  value?: string | null;
   observed_at?: string | null;
+  collected_at?: string | null;
+  freshness?: string | null;
+  observation_freshness?: string | null;
   provenance?: string | null;
   license_ref?: string | null;
   attribution?: string | null;
   data_use_restrictions?: string[] | null;
+  comparison_parameters?: Record<string, unknown> | null;
+  uncertainty?: string[] | null;
+}
+
+export function formatEvidenceProvenanceBadge(input: {
+  provenance?: string | null;
+  data_provenance?: string | null;
+  freshness?: string | null;
+  observation_freshness?: string | null;
+  status?: string | null;
+}): string {
+  const prov = String(input.provenance ?? input.data_provenance ?? 'UNKNOWN').toUpperCase();
+  const fresh = String(input.observation_freshness ?? input.freshness ?? 'UNKNOWN').toUpperCase();
+  const parts: string[] = [];
+  if (prov === 'FIXTURE' || prov === 'SYNTHETIC_DISPLAY' || prov === 'GENERATED_HYPOTHESIS') {
+    parts.push(`SYNTHETIC (${prov})`);
+  } else if (prov === 'PROVIDER_REPORTED') {
+    parts.push('PROVIDER_REPORTED');
+  } else if (prov === 'DIRECT_OBSERVATION') {
+    parts.push('DIRECT_OBSERVATION');
+  } else {
+    parts.push(prov);
+  }
+  if (fresh === 'HISTORICAL' || fresh === 'STALE' || fresh === 'CURRENT') {
+    parts.push(fresh);
+  } else {
+    parts.push('FRESHNESS_UNKNOWN');
+  }
+  if (input.status && COLLECTION_FAILURE_STATUSES.includes(String(input.status).toLowerCase())) {
+    parts.push(`UNAVAILABLE (${String(input.status).toUpperCase()})`);
+  }
+  return parts.join(' · ');
 }
 
 const COLLECTION_FAILURE_STATUSES = [
@@ -466,13 +503,19 @@ function observationRows(finding: FindingDto): string[] {
   if (!observations.length) {
     return ['Provider observations: No evidence observations supplied by the backend'];
   }
-  return observations.slice(0, 8).map((observation) => {
+  return observations.slice(0, 12).map((observation) => {
+    const kind = observation.evidence_type ? `[${observation.evidence_type}] ` : '';
     const provider = presentValue(observation.provider_id);
     const source = presentValue(observation.upstream_source);
     const provenance = presentValue(observation.provenance);
+    const badge = formatEvidenceProvenanceBadge(observation);
     const status = presentValue(observation.status);
+    const val = observation.value ? ` · value: ${observation.value}` : '';
     const observed = observation.observed_at
-      ? ` observed ${formatTimestamp(observation.observed_at)}`
+      ? ` · observed ${formatTimestamp(observation.observed_at)}`
+      : ' · observation time unknown';
+    const collected = observation.collected_at
+      ? ` · collected ${formatTimestamp(observation.collected_at)}`
       : '';
     const licence = observation.license_ref
       ? ` · licence: ${observation.license_ref}`
@@ -480,7 +523,7 @@ function observationRows(finding: FindingDto): string[] {
     const restrictions = observation.data_use_restrictions?.length
       ? ` · use: ${observation.data_use_restrictions.join(', ')}`
       : '';
-    return `${provider} · source: ${source} · provenance: ${provenance} · status: ${status}${observed}${licence}${restrictions}`;
+    return `${kind}${provider} · source: ${source} · provenance: ${provenance} · ${badge} · status: ${status}${val}${observed}${collected}${licence}${restrictions}`;
   });
 }
 
@@ -520,6 +563,45 @@ export function buildIntelligenceCategories(finding: FindingDto): IntelligenceCa
     ? `${presentValue(facts?.tls_not_before)} → ${presentValue(facts?.tls_not_after)}`
     : NOT_COLLECTED;
 
+  const observations = (finding.evidence_observations ?? []) as ObservationPresentationLike[];
+  const regObs = observations.find(
+    (item) => String(item.evidence_type ?? '').toUpperCase() === 'RDAP_REGISTRATION'
+  );
+  const regParams = (regObs?.comparison_parameters ?? {}) as Record<string, unknown>;
+  const regExtraRows: Array<[string, string]> = [];
+  if (regParams.created) {
+    regExtraRows.push(['Registration created', String(regParams.created)]);
+  }
+  if (regParams.expires) {
+    regExtraRows.push(['Registration expires', String(regParams.expires)]);
+  }
+  if (Array.isArray(regParams.status) && regParams.status.length) {
+    regExtraRows.push(['Registration status', regParams.status.map(String).join(', ')]);
+  }
+  if (Array.isArray(regParams.nameserver) && regParams.nameserver.length) {
+    regExtraRows.push(['Registration nameservers', regParams.nameserver.map(String).join(', ')]);
+  }
+  if (regParams.whoisserver) {
+    regExtraRows.push(['WHOIS server', String(regParams.whoisserver)]);
+  }
+
+  const infraExtraRows: Array<[string, string]> = [];
+  if (facts?.provider_asn_domain) {
+    infraExtraRows.push(['ASN domain (provider-reported)', facts.provider_asn_domain]);
+  }
+  if (facts?.provider_country || facts?.provider_country_code) {
+    const providerLoc = [facts.provider_country, facts.provider_country_code, facts.provider_continent]
+      .filter(Boolean)
+      .join(' / ');
+    infraExtraRows.push([
+      'Provider country / continent (not a hosting location)',
+      providerLoc,
+    ]);
+  }
+  if (facts?.asn_basis) {
+    infraExtraRows.push(['ASN provenance basis', facts.asn_basis]);
+  }
+
   return [
     {
       key: 'registration',
@@ -530,6 +612,7 @@ export function buildIntelligenceCategories(finding: FindingDto): IntelligenceCa
           ? NOT_COLLECTED
           : `${facts.created_days_ago} days`],
         ['Country / region (provider-reported, not a hosting location)', location],
+        ...regExtraRows,
       ]),
     },
     {
@@ -562,6 +645,7 @@ export function buildIntelligenceCategories(finding: FindingDto): IntelligenceCa
         ['Infrastructure role', presentValue(facts?.infra_role)],
         ['Abuse contact', presentValue(facts?.abuse_contact)],
         ['Historical IPs', describeHistoricalIp(facts)],
+        ...infraExtraRows,
       ]),
     },
     {

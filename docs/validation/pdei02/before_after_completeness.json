@@ -1,0 +1,212 @@
+{
+  "after": {
+    "demo_context": {
+      "brand": "pdei02demo54d1751e2c.example",
+      "demo_email": "pdei02-demo-54d1751e2c@example.com",
+      "disposable_db_port": 55434,
+      "organization_id": "8efef046-1b56-4320-9c97-75092d53d959",
+      "scan_id": "089789f1-294f-485e-88c7-73fb9535abdf",
+      "unavailable_scan_id": "d1e192ab-9b3d-474a-9056-c6b42208e86c"
+    },
+    "durable_api_schema_fields": [
+      "attribution",
+      "certificate_issuance_at",
+      "collected_at",
+      "collection_outcome",
+      "comparison_parameters",
+      "data_provenance",
+      "data_use_restrictions",
+      "domain",
+      "entity_type",
+      "evidence_type",
+      "fingerprint",
+      "freshness",
+      "investigation_id",
+      "license_ref",
+      "observation_freshness",
+      "observation_id",
+      "observed_at",
+      "polarity",
+      "provenance",
+      "provider_id",
+      "registration_created_at",
+      "source",
+      "source_reported_first_seen_at",
+      "source_reported_last_seen_at",
+      "status",
+      "uncertainty",
+      "upstream_source",
+      "value"
+    ],
+    "ipinfo": {
+      "api_finding_observations": 2,
+      "dossier_renders_normalized_evidence": true,
+      "durable_collected_at_present": true,
+      "durable_observations_persisted": 1,
+      "durable_observed_at_preserved_none": true,
+      "durable_provenance": "PROVIDER_REPORTED",
+      "durable_value_sample": "ASN=AS15169; ASN organization=Google LLC; ASN domain=google.com; country code=US; country=United States; continent code=NA; continent=North America (observation time unknown)",
+      "fields_discarded_for_policy": [
+        "city (non-Lite field discarded by validate_lite_payload)"
+      ],
+      "fields_dropped_by_defect": [],
+      "fields_normalized_with_native_infra": 13,
+      "fields_normalized_without_native_infra": 13,
+      "normalized_field_names": [
+        "ip",
+        "asn",
+        "asn_org",
+        "asn_domain",
+        "country_code",
+        "country",
+        "continent_code",
+        "continent",
+        "observed_at_unknown",
+        "collected_at",
+        "license_ref",
+        "attribution",
+        "provenance"
+      ],
+      "observations_created_without_native_infra": 1,
+      "supported_fields_supplied": 13
+    },
+    "persistence_verification": {
+      "deduplication": true,
+      "durable_accepted_observations": 20,
+      "durable_denied_count": 0,
+      "durable_rows_after_replay": 19,
+      "durable_rows_before_replay": 19,
+      "evidence_retrieval": true,
+      "foreign_inv_evidence_reason": "investigation_not_authorized",
+      "foreign_scan_http_status": 404,
+      "historical_timestamp_retention": true,
+      "investigation_association": true,
+      "observation_creation": true,
+      "organization_isolation": true,
+      "persistence_after_restart": true,
+      "unavailable_evidence_behavior": true
+    },
+    "phase": "AFTER (PDEI-02 remediated)",
+    "processing_errors": 0,
+    "whoisjson": {
+      "api_finding_observations": 1,
+      "dossier_renders_normalized_evidence": true,
+      "durable_observations_persisted": 1,
+      "durable_provenance": "PROVIDER_REPORTED",
+      "durable_registration_created_at": "1995-08-14T04:00:00Z",
+      "durable_value_sample": "registrar=IANA (ID 376); created=1995-08-14 04:00:00; expires=2026-08-13 04:00:00; status=clientTransferProhibited, serverDeleteProhibited; ns=a.iana-servers.net., b.iana-servers.net.",
+      "fields_discarded_for_policy_pii": [
+        "contacts (GDPR PII stripped; redaction_signal=True preserved)"
+      ],
+      "fields_dropped_by_defect": [],
+      "fields_normalized": 13,
+      "normalized_field_names": [
+        "registrar",
+        "registrar_id",
+        "created",
+        "changed",
+        "expires",
+        "status",
+        "nameserver",
+        "dnssec",
+        "whoisserver",
+        "registration_created_at",
+        "license_ref",
+        "attribution",
+        "provenance"
+      ],
+      "supported_fields_supplied": 13
+    }
+  },
+  "before": {
+    "durable_api_schema_fields": [
+      "attribution",
+      "certificate_issuance_at",
+      "collected_at",
+      "data_use_restrictions",
+      "domain",
+      "entity_type",
+      "evidence_type",
+      "fingerprint",
+      "investigation_id",
+      "license_ref",
+      "observation_id",
+      "observed_at",
+      "provenance",
+      "registration_created_at",
+      "source_reported_first_seen_at",
+      "source_reported_last_seen_at",
+      "status"
+    ],
+    "ipinfo": {
+      "dossier_renders_normalized_evidence": false,
+      "durable_api_value_returned": false,
+      "durable_persist_allowed": true,
+      "fields_discarded_for_policy": [
+        "city (non-Lite field discarded by validate_lite_payload)"
+      ],
+      "fields_dropped_by_defect": [
+        "continent_code (dropped in projection/observation)",
+        "ALL 13 fields dropped when native IP infrastructure is absent",
+        "app._build_progressive_resolver did not construct per-request IpinfoProviderEnricher",
+        "infrastructure_facts_view failed to unwrap IP-keyed provider_labels dict",
+        "prepare_durable_evidence fabricated observed_at from collected_at on readback"
+      ],
+      "fields_normalized_with_native_infra": 12,
+      "fields_normalized_without_native_infra": 0,
+      "normalized_field_names_with_native_infra": [
+        "ip",
+        "asn",
+        "asn_org",
+        "asn_domain",
+        "country_code",
+        "country",
+        "continent",
+        "observed_at_unknown",
+        "collected_at",
+        "license_ref",
+        "attribution",
+        "provenance"
+      ],
+      "observations_created_with_native_infra": 1,
+      "observations_created_without_native_infra": 0,
+      "supported_fields_supplied": 13
+    },
+    "phase": "BEFORE (HEAD c8f0c665)",
+    "processing_errors": 0,
+    "whoisjson": {
+      "dossier_renders_normalized_evidence": false,
+      "durable_api_value_returned": false,
+      "durable_observations_persisted": 0,
+      "durable_persist_allowed": false,
+      "durable_persist_reason": "INCOMPLETE_LINEAGE",
+      "fields_discarded_for_policy_pii": [
+        "contacts (GDPR PII stripped; redaction_signal preserved)"
+      ],
+      "fields_dropped_by_defect": [
+        "attribution",
+        "changed",
+        "created",
+        "dnssec",
+        "expires",
+        "license_ref",
+        "nameserver",
+        "registrar_id",
+        "registration_created_at",
+        "status",
+        "whoisserver"
+      ],
+      "fields_normalized": 2,
+      "normalized_field_names": [
+        "registrar",
+        "provenance"
+      ],
+      "observations_created": 1,
+      "supported_fields_supplied": 13
+    }
+  },
+  "cost_usd": 0.0,
+  "generated_at_utc": "2026-12-09T08:47:44.860316+00:00",
+  "live_provider_requests": 0,
+  "schema": "pdei02-before-after-completeness-v1"
+}

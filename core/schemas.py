@@ -174,6 +174,9 @@ class EvidenceObservationSchema(BaseModel):
     license_ref: str | None = None
     attribution: str | None = None
     data_use_restrictions: list[str] | None = None
+    # PDEI-02: preserve bounded structured evidence metadata and uncertainty.
+    comparison_parameters: dict[str, Any] = Field(default_factory=dict)
+    uncertainty: list[str] = Field(default_factory=list)
 
     @classmethod
     def from_observation(cls, observation) -> "EvidenceObservationSchema":
@@ -611,6 +614,13 @@ class DnsFactsSchema(BaseModel):
     country_basis: str | None = None
     license_ref: str | None = None
     attribution: str | None = None
+    # PDEI-02: preserve explicit IPinfo provider fields separately from native RDAP.
+    provider_asn_domain: str | None = None
+    provider_country: str | None = None
+    provider_country_code: str | None = None
+    provider_continent: str | None = None
+    provider_observed_at: str | None = None
+    provider_collected_at: str | None = None
 
     @property
     def is_live(self) -> bool:
@@ -819,6 +829,17 @@ class DurableEvidenceRecordSchema(BaseModel):
     registration_created_at: str | None = None
     certificate_issuance_at: str | None = None
     provenance: str | None = None
+    data_provenance: str | None = None
+    provider_id: str | None = None
+    upstream_source: str | None = None
+    source: str | None = None
+    value: str | None = None
+    freshness: str | None = None
+    observation_freshness: str | None = None
+    collection_outcome: str | None = None
+    polarity: str | None = None
+    comparison_parameters: dict[str, Any] = Field(default_factory=dict)
+    uncertainty: list[str] = Field(default_factory=list)
     license_ref: str | None = None
     attribution: str | None = None
     data_use_restrictions: list[str] = Field(default_factory=list)

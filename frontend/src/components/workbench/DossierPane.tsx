@@ -15,9 +15,12 @@ import {
   DIE10_ASSESSMENT_SCOPE_NOTE,
   DIE10_SHADOW_LABEL,
   HISTORICAL_INTELLIGENCE_SCOPE_NOTE,
+  INTELLIGENCE_SCOPE_NOTE,
   RELATIONSHIP_NONE_RECORDED,
   RELATIONSHIP_SCOPE_NOTE,
+  attributionNotice,
   buildHistoricalIntelligence,
+  buildIntelligenceCategories,
   buildRelationshipWorkspace,
   buildUnifiedAssessment,
   describeDnaMatch,
@@ -25,6 +28,7 @@ import {
   describeOwnershipContext,
   edgesForEntity,
   filterRelationshipGraph,
+  formatEvidenceProvenanceBadge,
   formatObservedWindow,
   formatRelationshipCategory,
   layoutRelationshipGraph,
@@ -1446,6 +1450,32 @@ export function DossierPane({
             </section>
 
             <section>
+              <div className="section-title">Normalized Intelligence Evidence &amp; Provenance</div>
+              <p className="quiet-note">{INTELLIGENCE_SCOPE_NOTE}</p>
+              {attributionNotice(activeFinding) && (
+                <p className="quiet-note" style={{ marginTop: 6 }}>
+                  Attribution: {attributionNotice(activeFinding)}
+                </p>
+              )}
+              {buildIntelligenceCategories(activeFinding).map((category) => (
+                <div className="data-block" key={category.key} style={{ marginTop: 10 }}>
+                  <div className="data-row">
+                    <span className="data-label" style={{ fontWeight: 600 }}>
+                      {category.label}
+                    </span>
+                    <span className="quiet-note">{category.rows.length} field(s)</span>
+                  </div>
+                  {category.rows.map((row, idx) => (
+                    <div className="data-row" key={`${category.key}-${row.label}-${idx}`}>
+                      <span className="data-label">{row.label}</span>
+                      <span style={{ overflowWrap: 'anywhere' }}>{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </section>
+
+            <section>
               <div className="section-title">Website Inspection</div>
               {inspection ? (
                 <>
@@ -1597,17 +1627,36 @@ export function DossierPane({
                 <p className="quiet-note">No durable observations are stored for this brand.</p>
               ) : (
                 <div className="data-block">
-                  {durableHistory.slice(0, 20).map((item, index) => (
-                    <div className="data-row" key={String(item.observation_id ?? index)}>
-                      <span className="data-label">
-                        {String(item.evidence_type ?? 'observation')} · {String(item.source ?? item.provider_id ?? 'stored')}
-                      </span>
-                      <span>
-                        {String(item.observed_at ?? item.collected_at ?? 'timestamp unavailable')}
-                        {item.data_provenance ? ` · ${String(item.data_provenance)}` : ''}
-                      </span>
-                    </div>
-                  ))}
+                  {durableHistory.slice(0, 20).map((item, index) => {
+                    const provBadge = formatEvidenceProvenanceBadge({
+                      provenance: item.provenance,
+                      data_provenance: item.data_provenance,
+                      freshness: item.freshness,
+                      observation_freshness: item.observation_freshness,
+                      status: item.status,
+                    });
+                    const sourceLabel = String(
+                      item.upstream_source ?? item.provider_id ?? item.source ?? 'stored'
+                    );
+                    const timeLabel = item.observed_at
+                      ? `observed ${String(item.observed_at)}`
+                      : `observation time unknown${item.collected_at ? ` · collected ${String(item.collected_at)}` : ''}`;
+                    return (
+                      <div className="data-row" key={String(item.observation_id ?? index)}>
+                        <span className="data-label">
+                          {String(item.evidence_type ?? 'observation')} · {sourceLabel}
+                        </span>
+                        <span style={{ overflowWrap: 'anywhere' }}>
+                          {item.value ? `${String(item.value)} · ` : ''}
+                          {provBadge} · {timeLabel}
+                          {item.registration_created_at
+                            ? ` · registered ${String(item.registration_created_at)}`
+                            : ''}
+                          {item.license_ref ? ` · licence: ${String(item.license_ref)}` : ''}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </section>

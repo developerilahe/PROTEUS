@@ -1,0 +1,94 @@
+{
+  "attempts": 4,
+  "bytes_transferred": 47852,
+  "cost_usd": 0.0,
+  "credential_presence": {
+    "ABUSECH_AUTH_KEY": "PRESENT",
+    "ABUSEIPDB_API_KEY": "PRESENT",
+    "DNSNIFFER_API_KEY": "PRESENT",
+    "IPINFO_TOKEN": "PRESENT",
+    "OTX_API_KEY": "PRESENT",
+    "PULSEDIVE_API_KEY": "PRESENT",
+    "WHOISFREAKS_API_KEY": "PRESENT",
+    "WHOISJSON_API_KEY": "PRESENT"
+  },
+  "credits_consumed": 2,
+  "enable_flags_set": [],
+  "generated_at_utc": "2026-12-09T07:43:56.208480+00:00",
+  "note": "No credential value or raw provider response value is written to this report.",
+  "operations": [
+    {
+      "credits": 1,
+      "discarded_field_count": 5,
+      "entity_matches_query": true,
+      "field_names": [
+        "changed",
+        "created",
+        "dnssec",
+        "expires",
+        "nameserver",
+        "registrar",
+        "status",
+        "whoisserver"
+      ],
+      "http_status": 200,
+      "normalization_component": "core.providers.whoisjson.validate_response",
+      "normalization_ok": true,
+      "observation_time_present": true,
+      "operation": "whoisjson.whois",
+      "result_kind": "VALUE"
+    },
+    {
+      "credit_numbers_only": [
+        500,
+        51
+      ],
+      "credits": 0,
+      "http_status": 200,
+      "operation": "whoisfreaks.usage",
+      "paid_lookup_attempted": false,
+      "reason": "No lookup until free-credit eligibility is established from numeric counts"
+    },
+    {
+      "credits": 1,
+      "http_status": 200,
+      "operation": "whoisfreaks.whois",
+      "rate_headers": {
+        "x-ratelimit-allowed-requests": "30",
+        "x-ratelimit-remaining-requests": "29",
+        "x-ratelimit-remaining-time": "60000000000"
+      },
+      "response_fields": [
+        "administrative_contact",
+        "create_date",
+        "domain_name",
+        "domain_registered",
+        "domain_registrar",
+        "domain_status",
+        "expiry_date",
+        "name_servers",
+        "query_time",
+        "registrant_contact",
+        "registry_data",
+        "reseller_contact",
+        "status",
+        "technical_contact",
+        "update_date",
+        "whois_raw_domain"
+      ],
+      "success": true,
+      "verified_free_credits_before": 51
+    },
+    {
+      "credits": 0,
+      "http_status": 200,
+      "operation": "dnsniffer.domains",
+      "response_fields": [
+        "data",
+        "meta"
+      ],
+      "success": true
+    }
+  ],
+  "schema": "pdei01-followup-validation-v1"
+}

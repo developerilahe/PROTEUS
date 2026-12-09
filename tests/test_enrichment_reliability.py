@@ -3,7 +3,11 @@
 
 from unittest.mock import patch
 
-from core.resolver import DynamicResolver
+from core.resolver import LIVE_SCAN_BUDGET, DynamicResolver
+
+# Independent expected value: the production whole-scan budget is 40 seconds.
+# The test must not derive its expectation from the constant it verifies.
+EXPECTED_SCAN_BUDGET = 40.0
 from core.enrichment.models import LookupResult, LookupStatus
 
 
@@ -385,10 +389,11 @@ def test_scan_budget_prevents_new_lookups(tmp_path):
             "example.com",
         )
 
-        assert resolver._live_deadline == 112.0
+        assert LIVE_SCAN_BUDGET == EXPECTED_SCAN_BUDGET
+        assert resolver._live_deadline == 100.0 + EXPECTED_SCAN_BUDGET
 
-        # Simulate 13 seconds passing.
-        clock.return_value = 113.0
+        # Simulate the whole live-lookup window passing: no new lookups allowed.
+        clock.return_value = 100.0 + EXPECTED_SCAN_BUDGET + 1.0
 
         second = resolver.lookup_enrichment(
             "second.example.com",

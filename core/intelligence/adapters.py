@@ -192,6 +192,99 @@ def _format_records(value: Any) -> str:
     return str(value)
 
 
+_WHOISJSON_ATTRIBUTION = "WhoisJSON — attribute where feasible"
+_WHOISJSON_DATA_USE_RESTRICTIONS: tuple[str, ...] = (
+    "ATTRIBUTION_REQUIRED",
+    "GDPR_PERSONAL_DATA",
+    "NO_OEM_RESALE",
+)
+
+
+def _registration_value_and_metadata(
+    data: Any,
+    whoisjson_evidence: Mapping[str, Any] | None = None,
+    whoisjson_merge: Mapping[str, Any] | None = None,
+) -> tuple[str, dict[str, Any], tuple[str, ...]]:
+    """Build bounded summary text + structured metadata from supported fields only."""
+    wj_fields = (
+        whoisjson_evidence.get("fields")
+        if isinstance(whoisjson_evidence, Mapping)
+        and isinstance(whoisjson_evidence.get("fields"), Mapping)
+        else {}
+    )
+    registrar = getattr(data, "registrar", None)
+    registrar_id = None
+    wj_registrar = wj_fields.get("registrar")
+    if isinstance(wj_registrar, Mapping):
+        if not registrar and wj_registrar.get("name"):
+            registrar = str(wj_registrar.get("name"))
+        if wj_registrar.get("id"):
+            registrar_id = str(wj_registrar.get("id"))
+    created = getattr(data, "registration_date", None) or wj_fields.get("created")
+    changed = wj_fields.get("changed")
+    expires = getattr(data, "expiration_date", None) or wj_fields.get("expires")
+    statuses = tuple(getattr(data, "domain_statuses", None) or wj_fields.get("status") or ())
+    nameservers = tuple(getattr(data, "nameservers", None) or wj_fields.get("nameserver") or ())
+    dnssec = wj_fields.get("dnssec")
+    whoisserver = wj_fields.get("whoisserver")
+
+    metadata: dict[str, Any] = {}
+    parts: list[str] = []
+    if registrar:
+        reg_text = f"{registrar} (ID {registrar_id})" if registrar_id else str(registrar)
+        parts.append(f"registrar={reg_text}")
+        metadata["registrar"] = str(registrar)[:128]
+        if registrar_id:
+            metadata["registrar_id"] = registrar_id[:64]
+    if created:
+        parts.append(f"created={created}")
+        metadata["created"] = str(created)[:64]
+    if isinstance(whoisjson_evidence, Mapping) and whoisjson_evidence.get("observed_at"):
+        metadata["registration_created_at"] = str(whoisjson_evidence["observed_at"])[:64]
+    elif created:
+        cleaned_created = _clean_time(str(created))
+        if cleaned_created:
+            metadata["registration_created_at"] = cleaned_created
+    if changed:
+        metadata["changed"] = str(changed)[:64]
+    if expires:
+        parts.append(f"expires={expires}")
+        metadata["expires"] = str(expires)[:64]
+    if statuses:
+        status_preview = ", ".join(str(s) for s in statuses[:3])
+        parts.append(f"status={status_preview}")
+        metadata["status"] = [str(s)[:64] for s in statuses[:8]]
+    if nameservers:
+        ns_preview = ", ".join(str(ns) for ns in nameservers[:2])
+        parts.append(f"ns={ns_preview}")
+        metadata["nameserver"] = [str(ns)[:128] for ns in nameservers[:8]]
+    if dnssec:
+        metadata["dnssec"] = str(dnssec)[:64]
+    if whoisserver:
+        metadata["whoisserver"] = str(whoisserver)[:128]
+
+    uncertainty: list[str] = []
+    if isinstance(whoisjson_evidence, Mapping):
+        obs_status = whoisjson_evidence.get("observed_at_status")
+        if obs_status:
+            metadata["observed_at_status"] = str(obs_status)[:64]
+            if str(obs_status) in {"UTC_UNVERIFIED", "UNKNOWN"}:
+                uncertainty.append(f"REGISTRATION_TIME_{obs_status}")
+        if whoisjson_evidence.get("redaction_signal") is True:
+            metadata["redaction_signal"] = True
+            uncertainty.append("REDACTION_PRESERVED")
+    if isinstance(whoisjson_merge, Mapping):
+        conflicts = whoisjson_merge.get("conflicts") or []
+        if conflicts:
+            metadata["conflicts"] = [
+                str(c.get("field"))[:64] for c in conflicts if isinstance(c, Mapping) and c.get("field")
+            ][:8]
+            uncertainty.append(f"CONFLICTS_PRESERVED:{len(conflicts)}")
+
+    summary = "; ".join(parts)[:256] if parts else "recorded"
+    return summary, metadata, tuple(dict.fromkeys(uncertainty))
+
+
 def observations_from_enrichment(
     domain: str,
     *,
@@ -223,16 +316,51 @@ def observations_from_enrichment(
             if observation:
                 out.append(observation)
 
+        wj_evidence = getattr(enrichment, "whoisjson_evidence", None)
+        wj_merge = getattr(enrichment, "whoisjson_registration_merge", None)
+        reg_summary: str | None = None
+        reg_meta: dict[str, Any] = {}
+        reg_uncertainty: tuple[str, ...] = ()
+        if enrichment.rdap.status is LookupStatus.FOUND and enrichment.rdap.data is not None:
+            reg_summary, reg_meta, reg_uncertainty = _registration_value_and_metadata(
+                enrichment.rdap.data,
+                whoisjson_evidence=wj_evidence if isinstance(wj_evidence, Mapping) else None,
+                whoisjson_merge=wj_merge if isinstance(wj_merge, Mapping) else None,
+            )
         registration = _lookup_observation(
             domain=domain, evidence_type=EvidenceType.RDAP_REGISTRATION,
             dimension=VerificationDimension.REGISTRATION,
             result=enrichment.rdap,
             provider_id=(enrichment.rdap.source or "rdap").split(":")[0],
-            collected_at=collected, from_cache=from_cache,
+            collected_at=(
+                str(wj_evidence.get("collection_time"))
+                if isinstance(wj_evidence, Mapping) and wj_evidence.get("collection_time")
+                else collected
+            ),
+            from_cache=from_cache,
             scan_started_at=scan_started_at,
-            value_formatter=lambda data: getattr(data, "registrar", None) or "recorded",
+            value_formatter=lambda data: reg_summary or getattr(data, "registrar", None) or "recorded",
         )
         if registration:
+            updates: dict[str, Any] = {}
+            if reg_meta:
+                updates["comparison_parameters"] = reg_meta
+            if reg_uncertainty:
+                updates["uncertainty"] = reg_uncertainty
+            if isinstance(wj_evidence, Mapping) and "whoisjson" in str(
+                enrichment.rdap.source or ""
+            ).lower():
+                if wj_evidence.get("license_reference"):
+                    updates["license_ref"] = str(wj_evidence["license_reference"])[:256]
+                updates["attribution"] = _WHOISJSON_ATTRIBUTION
+                updates["data_use_restrictions"] = _WHOISJSON_DATA_USE_RESTRICTIONS
+                rec_id = wj_evidence.get("request_id") or (
+                    str(wj_evidence.get("raw_sha256") or "")[:32] or None
+                )
+                if rec_id:
+                    updates["provider_record_id"] = str(rec_id)[:128]
+            if updates:
+                registration = replace(registration, **updates)
             out.append(registration)
 
         certificates = _lookup_observation(
@@ -249,8 +377,9 @@ def observations_from_enrichment(
         if certificates:
             out.append(certificates)
 
-        # IP registration/PTR evidence uses the same collected-only projection
-        # as the resolver and the URL path, with IP-scoped DIE-03 lineage.
+        # IP registration/PTR evidence + explicit IPinfo provider labels share
+        # the single collected-only projection, avoiding duplicate observations
+        # while retaining full attribution even when native IP RDAP is absent.
         projected = project_infrastructure(
             enrichment.infrastructure,
             collected_at=collected,
@@ -645,6 +774,9 @@ def observation_temporal_view(observation: Any) -> dict[str, Any]:
     source_times = _read_field(observation, "source_times")
     if not isinstance(source_times, Mapping):
         source_times = {}
+    comparison_params = _read_field(observation, "comparison_parameters")
+    if not isinstance(comparison_params, Mapping):
+        comparison_params = {}
     names = (
         "source_reported_first_seen_at", "source_reported_last_seen_at",
         "source_observed_at", "registration_created_at", "certificate_issuance_at",
@@ -664,6 +796,7 @@ def observation_temporal_view(observation: Any) -> dict[str, Any]:
         ),
         "registration_created_at": _clean_time(
             _first_time(source_times, _REGISTRATION_KEYS)
+            or _first_time(comparison_params, _REGISTRATION_KEYS)
             or _read_field(observation, "registration_created_at")
         ),
         "certificate_issuance_at": _clean_time(

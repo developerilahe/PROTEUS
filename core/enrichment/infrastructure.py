@@ -142,6 +142,7 @@ class ProviderIpLabels:
     country: str | None = None
     country_code: str | None = None
     continent: str | None = None
+    continent_code: str | None = None
     observed_at: str | None = None
     collected_at: str | None = None
     license_ref: str | None = None
@@ -162,6 +163,8 @@ def provider_labels_from(value: Any) -> ProviderIpLabels | None:
     record = _read(value, "record")
     source = (
         _read(value, "source", "provider_id", "upstream_source", "source_id")
+        or _read(provenance, "source_id")
+        or _read(record, "source_id")
         or ("ipinfo:lite" if record is not None else None)
     )
     license_ref = (
@@ -179,18 +182,23 @@ def provider_labels_from(value: Any) -> ProviderIpLabels | None:
         or _read(provenance, "data_use_restrictions")
         or _read(record, "data_use_restrictions")
     )
+    prov_label = (
+        _read(value, "provenance_label")
+        or _read(provenance, "label")
+        or (_read(provenance, "provenance") if isinstance(provenance, Mapping) else (provenance if isinstance(provenance, str) else None))
+    )
     return ProviderIpLabels(
         ip=_read(value, "ip") or _read(record, "ip"),
         source=source,
-        provenance=_read(value, "provenance_label") or _read(provenance, "label"),
+        provenance=prov_label,
         asn=_read(value, "asn", "provider_asn") or _read(record, "asn"),
         asn_org=(
             _read(value, "asn_org", "as_name", "provider_asn_org")
-            or _read(record, "as_name")
+            or _read(record, "as_name", "asn_org")
         ),
         asn_domain=(
             _read(value, "asn_domain", "as_domain", "provider_asn_domain")
-            or _read(record, "as_domain")
+            or _read(record, "as_domain", "asn_domain")
         ),
         country=(
             _read(value, "country", "provider_country") or _read(record, "country")
@@ -202,12 +210,22 @@ def provider_labels_from(value: Any) -> ProviderIpLabels | None:
         continent=(
             _read(value, "continent", "provider_continent") or _read(record, "continent")
         ),
-        observed_at=_read(value, "observed_at", "provider_observed_at"),
-        collected_at=_read(value, "collected_at", "provider_collected_at"),
+        continent_code=(
+            _read(value, "continent_code", "provider_continent_code")
+            or _read(record, "continent_code")
+        ),
+        observed_at=_read(value, "observed_at", "provider_observed_at") or _read(provenance, "observed_at"),
+        collected_at=(
+            _read(value, "collected_at", "provider_collected_at")
+            or _read(record, "collected_at")
+            or _read(provenance, "collection_time")
+        ),
         license_ref=resolved_license,
         attribution=attribution or (IPINFO_LITE_ATTRIBUTION if is_ipinfo else None),
         content_fingerprint=(
-            _read(value, "content_fingerprint") or _read(record, "content_fingerprint")
+            _read(value, "content_fingerprint")
+            or _read(record, "content_fingerprint")
+            or _read(provenance, "content_fingerprint")
         ),
         data_use_restrictions=_data_use_restrictions(resolved_license, explicit_restrictions),
     )
@@ -219,7 +237,19 @@ def infrastructure_facts_view(facts: Any) -> dict[str, Any]:
     Consumers in ``intel``, ``ai_analyst`` and ``exporters`` use this view so the
     legacy keys and the explicit new keys can never be silently conflated.
     """
-    labels = provider_labels_from(_read(facts, "provider_labels"))
+    raw_labels = _read(facts, "provider_labels")
+    if (
+        isinstance(raw_labels, Mapping)
+        and raw_labels
+        and not _IP_LABEL_KEYS.intersection({str(k) for k in raw_labels})
+        and all(_looks_like_ip(str(k)) for k in raw_labels)
+    ):
+        a_records = tuple(_read(facts, "a_records") or ())
+        primary_ip = next((ip for ip in a_records if ip in raw_labels), None)
+        if primary_ip is None:
+            primary_ip = sorted(str(k) for k in raw_labels)[0]
+        raw_labels = raw_labels[primary_ip]
+    labels = provider_labels_from(raw_labels)
     if labels is None and facts is not None:
         flat = {
             key: _read(facts, f"provider_{key}")
@@ -423,21 +453,36 @@ def _provider_label_observation(
     earns current-observation credit.
     """
     parts: list[str] = []
+    structured: dict[str, Any] = {"ip": address}
     for label, name in (
         ("ASN", "asn"),
         ("ASN organization", "asn_org"),
         ("ASN domain", "asn_domain"),
         ("country code", "country_code"),
         ("country", "country"),
+        ("continent code", "continent_code"),
         ("continent", "continent"),
     ):
         value = getattr(labels, name, None)
         if value:
             parts.append(f"{label}={value}")
+            structured[name] = str(value)[:128]
     summary = "; ".join(parts)
-    if summary:
-        summary += " (observation time unknown)"
+    uncertainty: list[str] = []
+    if labels.observed_at is None:
+        structured["observed_at_status"] = "UNKNOWN"
+        uncertainty.append("NO_OBSERVATION_TIME")
+        if summary:
+            summary += " (observation time unknown)"
+    else:
+        structured["observed_at_status"] = "PROVIDER_REPORTED"
     source = labels.source or "unknown"
+    prov_text = str(labels.provenance or "").strip().upper()
+    provenance = (
+        Provenance.FIXTURE
+        if prov_text == "FIXTURE" or _fixture_source(source)
+        else Provenance.PROVIDER_REPORTED
+    )
     return make_observation(
         domain=address,
         evidence_type=EvidenceType.IP_INFRASTRUCTURE,
@@ -450,13 +495,15 @@ def _provider_label_observation(
         value=summary[:256] or None,
         status=CollectionStatus.OBSERVED,
         observation_identity=labels.content_fingerprint,
-        provenance=Provenance.PROVIDER_REPORTED,
+        provenance=provenance,
         entity_scope=EntityScope.IP_ADDRESS,
         scope_key=address,
         current_observation_credit=False,
         license_ref=labels.license_ref,
         attribution=labels.attribution,
         data_use_restrictions=labels.data_use_restrictions,
+        comparison_parameters=structured,
+        uncertainty=tuple(uncertainty),
     )
 
 
@@ -730,15 +777,38 @@ def project_infrastructure(
             return getattr(legacy, fallback or name, None)
         return collected_value
 
+    def _is_ip_keyed_mapping(value: Any) -> bool:
+        if not isinstance(value, Mapping) or not value:
+            return False
+        keys = {str(key) for key in value}
+        return not _IP_LABEL_KEYS.intersection(keys) and all(_looks_like_ip(key) for key in keys)
+
+    def _has_provider_values(item: ProviderIpLabels | None) -> bool:
+        return item is not None and any((
+            item.asn, item.asn_org, item.asn_domain, item.country,
+            item.country_code, item.continent, item.continent_code,
+            item.license_ref, item.attribution,
+        ))
+
+    ip_keyed = _is_ip_keyed_mapping(labels_input)
+
     def labels_for(address: str | None) -> ProviderIpLabels | None:
         if labels_input is None:
+            return None
+        if ip_keyed:
+            if address and address in labels_input:
+                return provider_labels_from(labels_input[address])
+            if address is None:
+                first_ip = sorted(str(k) for k in labels_input)[0]
+                parsed = provider_labels_from(labels_input[first_ip])
+                if parsed is not None and not parsed.ip:
+                    return ProviderIpLabels(**{**parsed.__dict__, "ip": first_ip})
+                return parsed
             return None
         if isinstance(labels_input, Mapping) and labels_input:
             keys = {str(key) for key in labels_input}
             if address and address in labels_input and not _IP_LABEL_KEYS.intersection(keys):
                 return provider_labels_from(labels_input[address])
-            if all(_looks_like_ip(key) for key in keys) and address is not None:
-                return provider_labels_from(labels_input.get(address))
         return provider_labels_from(labels_input)
 
     labels = labels_for(primary.address if primary is not None else None)
@@ -798,22 +868,29 @@ def project_infrastructure(
             "semantics": "different fields; not reconciled",
         })
 
-    provider_observations: tuple[EvidenceObservation, ...] = ()
-    address = primary.address if primary is not None else (labels.ip if labels else None)
-    if (
-        labels is not None
-        and address
-        and any((
-            labels.asn, labels.asn_org, labels.asn_domain, labels.country,
-            labels.country_code, labels.continent, labels.license_ref,
-            labels.attribution,
-        ))
-    ):
-        provider_observations = (
-            _provider_label_observation(
-                address=address, labels=labels, collected_at=collected
-            ),
-        )
+    provider_obs_list: list[EvidenceObservation] = []
+    if ip_keyed and isinstance(labels_input, Mapping):
+        for ip_key in sorted(str(k) for k in labels_input):
+            item_labels = provider_labels_from(labels_input[ip_key])
+            if _has_provider_values(item_labels):
+                assert item_labels is not None
+                provider_obs_list.append(
+                    _provider_label_observation(
+                        address=item_labels.ip or ip_key,
+                        labels=item_labels,
+                        collected_at=collected,
+                    )
+                )
+    else:
+        address = primary.address if primary is not None else (labels.ip if labels else None)
+        if _has_provider_values(labels) and address:
+            assert labels is not None
+            provider_obs_list.append(
+                _provider_label_observation(
+                    address=address, labels=labels, collected_at=collected
+                )
+            )
+    provider_observations: tuple[EvidenceObservation, ...] = tuple(provider_obs_list)
 
     field_basis = (
         ("asn", asn_basis),

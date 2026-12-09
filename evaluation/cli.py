@@ -110,6 +110,25 @@ def _build_parser() -> argparse.ArgumentParser:
     report_parser.add_argument("--result", required=True, help="result JSON from run")
     _common_output(report_parser)
     report_parser.set_defaults(handler=_cmd_report)
+
+    historical_parser = sub.add_parser(
+        "historical", help="offline historical brand-conditioned evaluation"
+    )
+    historical_parser.add_argument(
+        "--manifest", required=True, help="historical dataset manifest.json"
+    )
+    historical_parser.add_argument("--partition", default="test", help="upstream partition")
+    historical_parser.add_argument("--root", help="root of the manifest's source files")
+    historical_parser.add_argument(
+        "--resolve-only", action="store_true",
+        help="verify and resolve the partition without assessing records",
+    )
+    historical_parser.add_argument(
+        "--synthetic", action="store_true",
+        help="run controlled synthetic records instead of the research shard",
+    )
+    _common_output(historical_parser)
+    historical_parser.set_defaults(handler=_cmd_historical)
     return parser
 
 
@@ -553,6 +572,29 @@ def _cmd_report(args: argparse.Namespace) -> int:
         "limitations": result.get("limitations", []),
     }
     _emit(report, args.out)
+    return 0
+
+
+def _cmd_historical(args: argparse.Namespace) -> int:
+    from .historical_runner import HistoricalRunnerError, run as run_historical
+
+    synthetic = None
+    if args.synthetic:
+        from .historical_runner import synthetic_records
+        synthetic = synthetic_records()
+    try:
+        with offline_boundary():
+            assert_no_live_collection()
+            result = run_historical(
+                args.manifest,
+                partition=args.partition,
+                root=args.root,
+                synthetic_records=synthetic,
+                resolve_only=args.resolve_only,
+            )
+    except (HistoricalRunnerError, DatasetValidationError, OfflineViolation) as exc:
+        raise CliError(f"historical evaluation failed: {exc}") from exc
+    _emit(result, args.out)
     return 0
 
 

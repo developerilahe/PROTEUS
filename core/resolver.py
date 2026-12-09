@@ -317,6 +317,10 @@ class DynamicResolver:
         # callable is the policy/quota-gated service seam supplied by the app;
         # the resolver never constructs a provider or reads a credential.
         self._whoisjson_fallback = whoisjson_fallback
+        # Scan-scoped IP provider label reuse: prevents identical IPs shared
+        # across candidates in one scan from burning duplicate provider budget
+        # and starving later-enriched (higher-ranked) findings of labels.
+        self._provider_label_cache: dict[str, dict[str, Any]] = {}
 
     def lookup(self, registrable: str) -> DnsFacts | None:
         facts, _ = self.resolve(registrable, registrable)
@@ -659,12 +663,25 @@ class DynamicResolver:
             if config.cancelled():
                 decision = _with_extra_reason(decision, "COLLECTION_CANCELLED")
             else:
-                # IP-scoped providers keep the existing bounded label path.
+                # IP-scoped providers keep the existing bounded label path,
+                # reusing labels already collected for the same IP in this scan
+                # so shared infrastructure never exhausts provider_requests on
+                # duplicate IPs and starves later candidates.
                 ip_provider_codes = provider_codes - {"PROVIDER_WHOISJSON_WHOIS"}
-                if ip_provider_codes and ledger.record("provider_requests"):
-                    provider_labels = self._provider_labels(
-                        addresses[: DynamicResolver.IP_CAP]
+                if ip_provider_codes:
+                    target_addresses = addresses[: DynamicResolver.IP_CAP]
+                    for ip in target_addresses:
+                        cached_label = self._provider_label_cache.get(ip)
+                        if cached_label is not None:
+                            provider_labels[ip] = dict(cached_label)
+                    uncached = tuple(
+                        ip for ip in target_addresses if ip not in self._provider_label_cache
                     )
+                    if uncached and ledger.record("provider_requests"):
+                        fetched = self._provider_labels(uncached)
+                        for ip, label in fetched.items():
+                            self._provider_label_cache[ip] = dict(label)
+                            provider_labels[ip] = dict(label)
                     if not provider_labels:
                         decision = _with_extra_reason(decision, "PROVIDER_NO_EVIDENCE")
                 # Registration fallback is scoped to the registrable domain and

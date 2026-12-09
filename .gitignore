@@ -9,3 +9,5 @@ data/screenshots/
 data/dev-mail/
 discovery_history.json
 node_modules
+.env.local
+.env.temp

@@ -1,0 +1,32 @@
+{
+  "base_url": "http://127.0.0.1:5179",
+  "checks": {
+    "authenticated_login": true,
+    "history_has_ipinfo_value_and_unknown_observed_at": true,
+    "history_has_provider_reported_not_unknown_provenance": true,
+    "history_has_whoisjson_value_and_registered_ts": true,
+    "history_loaded_durable_observations": true,
+    "landing_page_rendered": true,
+    "route_monitoring_intact": true,
+    "route_threat_map_intact": true,
+    "server_dns_has_cc_by_sa_attribution": true,
+    "server_dns_has_explicit_not_collected": true,
+    "server_dns_has_ipinfo_asn_org": true,
+    "server_dns_has_ipinfo_country_continent": true,
+    "server_dns_has_normalized_section": true,
+    "server_dns_has_provenance_and_unknown_time": true,
+    "server_dns_has_whoisjson_dates": true,
+    "server_dns_has_whoisjson_registrar": true,
+    "server_dns_has_whoisjson_server": true
+  },
+  "organization_id": "8efef046-1b56-4320-9c97-75092d53d959",
+  "scan_id": "089789f1-294f-485e-88c7-73fb9535abdf",
+  "schema": "pdei02-browser-dossier-validation-v1",
+  "screenshots": {
+    "dossier_history": "docs\\validation\\pdei02\\pdei02_dossier_history.png",
+    "dossier_overview": "docs\\validation\\pdei02\\pdei02_dossier_overview.png",
+    "dossier_provenance": "docs\\validation\\pdei02\\pdei02_dossier_provenance.png",
+    "dossier_server_dns": "docs\\validation\\pdei02\\pdei02_dossier_server_dns.png",
+    "landing": "docs\\validation\\pdei02\\pdei02_landing.png"
+  }
+}

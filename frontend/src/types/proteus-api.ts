@@ -61,6 +61,12 @@ export interface DnsFactsDto {
   country_basis?: string | null;
   license_ref?: string | null;
   attribution?: string | null;
+  provider_asn_domain?: string | null;
+  provider_country?: string | null;
+  provider_country_code?: string | null;
+  provider_continent?: string | null;
+  provider_observed_at?: string | null;
+  provider_collected_at?: string | null;
 }
 
 export interface OsintNewsItem {
@@ -438,10 +444,15 @@ export interface EvidenceObservationDto {
   independence?: string;
   error_class?: string | null;
   freshness?: string;
+  collection_outcome?: string | null;
+  observation_freshness?: string | null;
+  provenance?: string | null;
   /** DIE-07C: observation-level lineage; absent for legacy observations. */
   license_ref?: string | null;
   attribution?: string | null;
   data_use_restrictions?: string[] | null;
+  comparison_parameters?: Record<string, unknown>;
+  uncertainty?: string[];
 }
 
 export interface EvidenceCorrelationDto {

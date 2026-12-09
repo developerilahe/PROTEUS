@@ -1,0 +1,84 @@
+{
+  "generated_at_utc": "2026-12-09T08:20:57.134555+00:00",
+  "ipinfo_observation_types": [
+    "IP_INFRASTRUCTURE"
+  ],
+  "observations": [
+    {
+      "dimension": "DNS",
+      "evidence_type": "IP_INFRASTRUCTURE",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "polarity": "POSITIVE",
+      "provenance": "PROVIDER_REPORTED",
+      "provider_id": "ipinfo:lite",
+      "status": "OBSERVED",
+      "upstream_source": "ipinfo:lite:8.8.8.8",
+      "value": "AS15169"
+    },
+    {
+      "dimension": "DNS",
+      "evidence_type": "IP_INFRASTRUCTURE",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "polarity": "POSITIVE",
+      "provenance": "PROVIDER_REPORTED",
+      "provider_id": "ipinfo:lite",
+      "status": "OBSERVED",
+      "upstream_source": "ipinfo:lite:8.8.8.8",
+      "value": "Google LLC"
+    },
+    {
+      "dimension": "DNS",
+      "evidence_type": "IP_INFRASTRUCTURE",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "polarity": "POSITIVE",
+      "provenance": "PROVIDER_REPORTED",
+      "provider_id": "ipinfo:lite",
+      "status": "OBSERVED",
+      "upstream_source": "ipinfo:lite:8.8.8.8",
+      "value": "United States"
+    },
+    {
+      "dimension": "DNS",
+      "evidence_type": "IP_INFRASTRUCTURE",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "polarity": "POSITIVE",
+      "provenance": "PROVIDER_REPORTED",
+      "provider_id": "ipinfo:lite",
+      "status": "OBSERVED",
+      "upstream_source": "ipinfo:lite:8.8.8.8",
+      "value": "US"
+    },
+    {
+      "dimension": "DNS",
+      "evidence_type": "IP_INFRASTRUCTURE",
+      "observed_at": "2026-01-01T00:00:00Z",
+      "polarity": "POSITIVE",
+      "provenance": "PROVIDER_REPORTED",
+      "provider_id": "ipinfo:lite",
+      "status": "OBSERVED",
+      "upstream_source": "ipinfo:lite:8.8.8.8",
+      "value": "North America"
+    }
+  ],
+  "observations_created": 5,
+  "offline": true,
+  "provider_fields": [
+    "asn",
+    "asn_domain",
+    "asn_org",
+    "attribution",
+    "collected_at",
+    "content_fingerprint",
+    "continent",
+    "country",
+    "country_code",
+    "data_use_restrictions",
+    "ip",
+    "license_ref",
+    "observed_at",
+    "provenance",
+    "source"
+  ],
+  "provider_labels_supplied": 1,
+  "schema": "pdei02-ipinfo-pipeline-v1"
+}

@@ -426,6 +426,19 @@ def _capability_for(record: Any, registry: ProviderPolicyRegistry) -> Capability
     explicit = _coerce(Capability, _read(record, "capability"))
     if explicit is not None:
         return explicit
+    # Source-qualified provider endpoints (e.g. whoisjson:whois) carry their
+    # exact policy capability even when normalized into a generic evidence_type
+    # such as RDAP_REGISTRATION.
+    source_text = " ".join(
+        _text(_read(record, key))
+        for key in ("source_id", "upstream_source", "source")
+    )
+    if "whoisjson:whois" in source_text:
+        return Capability.WHOIS_LOOKUP
+    if "whoisjson:nslookup" in source_text:
+        return Capability.DNS_LOOKUP
+    if "whoisjson:ssl_cert_check" in source_text:
+        return Capability.TLS_CERTIFICATE
     for name in ("evidence_type", "dimension"):
         text = _text(_read(record, name))
         if text in _CAPABILITY_HINTS:

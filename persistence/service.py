@@ -790,6 +790,7 @@ _RECORD_KEYS = frozenset({
     "source_record_id", "content_fingerprint", "source_observed_at",
     "comparison_fields", "comparison_kind", "artifact_metadata", "permission",
     "reference", "schema_version", "lifecycle_status",
+    "source_observed_at_known", "data_provenance",
 })
 
 _HISTORY_METHODS = ("list_history", "history", "get_history")
@@ -1015,28 +1016,51 @@ def _normalize_durable_row(row: Mapping[str, Any]) -> dict[str, Any] | None:
     if not isinstance(row, Mapping) or "canonical_entity" not in row:
         return None
     payload = row.get("payload") if isinstance(row.get("payload"), Mapping) else {}
-    merged: dict[str, Any] = dict(payload)
+    normalized = (
+        payload.get("normalized")
+        if isinstance(payload.get("normalized"), Mapping)
+        else {}
+    )
+    merged: dict[str, Any] = {**normalized, **payload}
     provenance = row.get("provenance")
     lineage = provenance if isinstance(provenance, Mapping) else {}
+    observed_known = normalized.get("source_observed_at_known")
+    if observed_known is False:
+        resolved_observed_at = None
+    else:
+        resolved_observed_at = normalized.get("observed_at") or row.get("source_observed_at")
+    resolved_provenance = lineage.get("provenance") or normalized.get("provenance") or payload.get("provenance")
+    resolved_provider_id = (
+        lineage.get("provider_id")
+        or normalized.get("provider_id")
+        or payload.get("provider_id")
+        or row.get("source")
+    )
+    resolved_status = normalized.get("status") or payload.get("status") or row.get("lifecycle_status")
     merged.update({
         "observation_id": row.get("id"),
-        "domain": row.get("canonical_entity"),
+        "domain": normalized.get("domain") or row.get("canonical_entity"),
         "canonical_entity": row.get("canonical_entity"),
         "evidence_type": row.get("observation_type"),
         "investigation_id": row.get("investigation_id"),
-        "observed_at": row.get("source_observed_at"),
-        "collected_at": row.get("collected_at"),
+        "observed_at": resolved_observed_at,
+        "collected_at": normalized.get("collected_at") or row.get("collected_at"),
         "fingerprint": row.get("content_fingerprint"),
         "tenant_id": row.get("organization_id"),
         "source": row.get("source"),
+        "provider_id": resolved_provider_id,
+        "upstream_source": normalized.get("upstream_source") or payload.get("upstream_source") or row.get("source"),
         "source_record_id": row.get("source_record_id"),
-        "status": row.get("lifecycle_status"),
-        "provenance": lineage.get("provenance") or payload.get("provenance"),
-        "license_ref": lineage.get("license_ref") or payload.get("license_ref"),
-        "attribution": lineage.get("attribution") or payload.get("attribution"),
-        "data_use_restrictions": row.get("restrictions") or [],
+        "status": resolved_status,
+        "provenance": resolved_provenance,
+        "data_provenance": normalized.get("data_provenance") or resolved_provenance or "unknown",
+        "license_ref": lineage.get("license_ref") or normalized.get("license_ref") or payload.get("license_ref"),
+        "attribution": lineage.get("attribution") or normalized.get("attribution") or payload.get("attribution"),
+        "data_use_restrictions": row.get("restrictions") or normalized.get("data_use_restrictions") or [],
         "comparison_fields": payload.get("comparison_fields") or {},
         "comparison_kind": payload.get("comparison_kind"),
+        "comparison_parameters": normalized.get("comparison_parameters") or payload.get("comparison_parameters") or {},
+        "uncertainty": normalized.get("uncertainty") or payload.get("uncertainty") or [],
         "schema_version": row.get("schema_version"),
     })
     return _record_dict(merged)
@@ -1441,10 +1465,10 @@ async def prepare_durable_evidence(
     accepted = 0
     for record in safe_records:
         fingerprint = _content_fingerprint(record)
-        observed_at = (
+        explicit_observed_at = (
             record.get("source_observed_at") or record.get("observed_at")
-            or record.get("collected_at")
         )
+        observed_at = explicit_observed_at or record.get("collected_at")
         if not fingerprint or not observed_at:
             denied.append({
                 "observation_id": record.get("observation_id"),
@@ -1452,9 +1476,15 @@ async def prepare_durable_evidence(
                 "operation": "put_observation",
             })
             continue
+        stored_normalized = dict(record)
+        if not explicit_observed_at:
+            stored_normalized["source_observed_at_known"] = False
+            stored_normalized["observed_at"] = None
+        else:
+            stored_normalized["source_observed_at_known"] = True
         source = str(record.get("source") or record.get("provider_id") or "local")
         payload = {
-            "normalized": record,
+            "normalized": stored_normalized,
             "comparison_fields": record.get("comparison_fields") or {},
             "comparison_kind": record.get("comparison_kind"),
         }
@@ -1653,6 +1683,7 @@ def _comparable(record: Mapping[str, Any]) -> bool:
 
 def _history_item(record: Mapping[str, Any]) -> dict[str, Any]:
     view = observation_temporal_view(record)
+    resolved_prov = record.get("data_provenance") or record.get("provenance") or "unknown"
     return {
         "observation_id": str(record.get("observation_id") or record.get("fingerprint") or "")[:128],
         "domain": record.get("domain"),
@@ -1666,11 +1697,23 @@ def _history_item(record: Mapping[str, Any]) -> dict[str, Any]:
         "registration_created_at": view["registration_created_at"],
         "certificate_issuance_at": view["certificate_issuance_at"],
         "provenance": record.get("provenance"),
-        "data_provenance": record.get("data_provenance") or "unknown",
+        "data_provenance": resolved_prov,
         # Non-secret provenance metadata is preserved so downstream AI policy
         # can distinguish synthetic/fixture observations from collected ones.
         "provider_id": record.get("provider_id"),
         "upstream_source": record.get("upstream_source"),
+        "source": record.get("source") or record.get("provider_id"),
+        "value": record.get("value"),
+        "freshness": record.get("freshness"),
+        "observation_freshness": record.get("observation_freshness") or record.get("freshness"),
+        "collection_outcome": record.get("collection_outcome"),
+        "polarity": record.get("polarity"),
+        "comparison_parameters": dict(record.get("comparison_parameters") or {})
+        if isinstance(record.get("comparison_parameters"), Mapping)
+        else {},
+        "uncertainty": [
+            str(u)[:128] for u in (record.get("uncertainty") or ())[:8]
+        ],
         "license_ref": record.get("license_ref"),
         "attribution": record.get("attribution"),
         "data_use_restrictions": [

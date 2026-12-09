@@ -128,6 +128,11 @@ def is_demo_mode_enabled() -> bool:
     return PROTEUS_AI_DEMO_MODE
 
 
+def is_demo_strict_synthetic_enabled() -> bool:
+    """Return True only when strict synthetic-only demo gating is explicitly enabled."""
+    return os.environ.get("PROTEUS_AI_DEMO_STRICT_SYNTHETIC", "").strip().lower() == "true"
+
+
 def is_demo_organization(org_id: object) -> bool:
     """Return True if the organization is explicitly designated as a demo organization."""
     if org_id is None:

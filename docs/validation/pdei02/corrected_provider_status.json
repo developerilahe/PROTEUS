@@ -1,0 +1,58 @@
+{
+  "count": 7,
+  "distinct_providers_http_200": [
+    "AbuseIPDB",
+    "DNSniffer",
+    "IPinfo",
+    "OTX",
+    "Pulsedive",
+    "WhoisFreaks",
+    "WhoisJSON"
+  ],
+  "operations_200": [
+    [
+      "IPinfo",
+      "ipinfo.details"
+    ],
+    [
+      "AbuseIPDB",
+      "abuseipdb.check"
+    ],
+    [
+      "OTX",
+      "otx.subscribed"
+    ],
+    [
+      "WhoisJSON",
+      "whoisjson.whois"
+    ],
+    [
+      "WhoisFreaks",
+      "whoisfreaks.usage"
+    ],
+    [
+      "Pulsedive",
+      "pulsedive.explore"
+    ],
+    [
+      "DNSniffer",
+      "dnsniffer.public"
+    ],
+    [
+      "WhoisJSON",
+      "whoisjson.whois"
+    ],
+    [
+      "WhoisFreaks",
+      "whoisfreaks.usage"
+    ],
+    [
+      "WhoisFreaks",
+      "whoisfreaks.whois"
+    ],
+    [
+      "DNSniffer",
+      "dnsniffer.domains"
+    ]
+  ]
+}
