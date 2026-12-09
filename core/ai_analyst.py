@@ -24,7 +24,13 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Mapping, TYPE_CHECKING
 
-from core.ai_config import AiSettings
+from core.ai_config import (
+    AiSettings,
+    DemoOrgAiResolver,
+    is_demo_mode_enabled,
+    is_demo_organization,
+    PROTEUS_AI_DEMO_MODEL,
+)
 from core.ai_provider import ProviderReply, ProviderUsage
 from core.org_ai import OrgAiResolver
 from persistence.org_ai_store import OrgAiStore
@@ -158,10 +164,29 @@ def _kilo_model(fallback_model: str) -> str:
     return "nvidia/nemotron-3.5-super-vl:free"
 
 
+def _kilo_demo_anonymous_enabled() -> bool:
+    return (
+        os.environ.get("PROTEUS_AI_DEMO_MODE", "").strip().lower() == "true"
+        and os.environ.get("PROTEUS_AI_DEMO_ANONYMOUS", "").strip().lower() == "true"
+        and os.environ.get("PROTEUS_AI_DEMO_PROVIDER", "kilo").strip().lower() == "kilo"
+    )
+
+
+def _kilo_demo_model() -> str:
+    return (
+        os.environ.get("PROTEUS_AI_DEMO_MODEL", "").strip()
+        or PROTEUS_AI_DEMO_MODEL
+        or "nvidia/nemotron-3.5-super-vl:free"
+    )
+
+
 def _api_key() -> str:
     kilo_key = _kilo_api_key()
-    if kilo_key and os.environ.get("AI_PROVIDER", "").strip().lower() != "gemini":
+    provider_pref = os.environ.get("AI_PROVIDER", "").strip().lower()
+    if kilo_key and provider_pref != "gemini":
         return kilo_key
+    if _kilo_demo_anonymous_enabled() and provider_pref != "gemini":
+        return ""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         raise AiConfigurationError(
@@ -677,9 +702,9 @@ def _generate_once_kilo(
     prompt: str,
     *,
     json_mode: bool,
-    api_key: str,
+    api_key: str | None,
 ) -> ProviderReply:
-    timeout = max(float(AiSettings.from_env().attempt_timeout_seconds), 60.0)
+    timeout = max(float(AiSettings.from_env().attempt_timeout_seconds), 120.0)
     url = _kilo_endpoint()
     resolved_model = _kilo_model(model)
     payload: dict[str, Any] = {
@@ -691,17 +716,19 @@ def _generate_once_kilo(
         "temperature": 0.2,
         "max_tokens": 2048,
     }
-    if json_mode:
+    if json_mode and api_key and not resolved_model.endswith(":free"):
         payload["response_format"] = {"type": "json_object"}
+    headers = {
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://proteus.local",
+        "X-Title": "PROTEUS",
+    }
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-            "HTTP-Referer": "https://proteus.local",
-            "X-Title": "PROTEUS",
-        },
+        headers=headers,
         method="POST",
     )
     try:
@@ -747,6 +774,9 @@ def _generate_once_kilo(
         text_out = content.strip()
     else:
         text_out = ""
+    if not text_out and isinstance(msg, dict):
+        fallback_reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
+        text_out = str(fallback_reasoning).strip()
     if not text_out:
         raise AiUpstreamError(502, "provider returned an empty response", category="malformed_response", usage=usage)
     return ProviderReply(text_out, usage)
@@ -759,32 +789,53 @@ def _generate_once(
     *,
     json_mode: bool,
     api_key: str | None = None,
+    provider_id: str | None = None,
 ) -> ProviderReply:
     kilo_key = _kilo_api_key()
     provider_pref = os.environ.get("AI_PROVIDER", "").strip().lower()
-    gemini_key = api_key if api_key is not None else _api_key()
-
-    if api_key is None and kilo_key and provider_pref != "gemini":
-        primary = _kilo_model(model)
-        candidates = (
-            [primary, primary, "kilo-auto/efficient"]
-            if primary == "kilo-auto/free"
-            else [primary, "kilo-auto/free", "kilo-auto/efficient"]
+    use_kilo = (
+        (provider_id == "kilo")
+        or (
+            api_key is None
+            and provider_id is None
+            and (kilo_key or _kilo_demo_anonymous_enabled())
+            and provider_pref != "gemini"
         )
+    )
+    if use_kilo:
+        effective_kilo_key = api_key if provider_id == "kilo" else (kilo_key or None)
+        if effective_kilo_key:
+            primary = _kilo_model(model)
+            candidates = (
+                [primary, primary, "kilo-auto/efficient"]
+                if primary == "kilo-auto/free"
+                else [primary, "kilo-auto/free", "kilo-auto/efficient"]
+            )
+        else:
+            demo_model = model if ("/" in model or ":" in model) else _kilo_demo_model()
+            candidates = [demo_model]
+        last_err: Exception | None = None
         for idx, cand in enumerate(candidates):
             try:
                 reply = _generate_once_kilo(
-                    cand, system_instruction, prompt, json_mode=json_mode, api_key=kilo_key
+                    cand, system_instruction, prompt, json_mode=json_mode, api_key=effective_kilo_key
                 )
                 print(f"[ai_route] provider=Kilo AI model={cand} attempt={idx+1}", flush=True)
                 return reply
             except Exception as exc:
+                last_err = exc
                 print(f"[ai_fallback] kilo attempt={idx+1} model={cand} failed: {exc}", flush=True)
 
-        if gemini_key:
+        gemini_fallback = os.environ.get("GEMINI_API_KEY", "").strip()
+        if gemini_fallback:
             print("[ai_fallback] switching from Kilo AI to Gemini", flush=True)
+            gemini_key = gemini_fallback
         else:
+            if isinstance(last_err, AiUpstreamError):
+                raise last_err
             raise AiUpstreamError(502, "Kilo AI failed and no Gemini API key is configured")
+    else:
+        gemini_key = api_key if api_key is not None else _api_key()
 
     if not gemini_key:
         raise AiUpstreamError(502, "No AI provider API key configured")
@@ -862,7 +913,10 @@ async def _generate(
     resolver = None
     selected = None
     if ledger is not None and getattr(ledger, "org_ai_required", False):
-        resolver = OrgAiResolver(store=OrgAiStore(ledger.manager))
+        if is_demo_mode_enabled() and is_demo_organization(ledger.organization_id):
+            resolver = DemoOrgAiResolver()
+        else:
+            resolver = OrgAiResolver(store=OrgAiStore(ledger.manager))
         try:
             selected = await resolver.resolve(
                 ledger.organization_id, db=ledger.tenant.db,
@@ -879,12 +933,20 @@ async def _generate(
             if ledger is not None:
                 await ledger.pre_provider("not_configured")
             raise
-        primary = _env("PROTEUS_AI_MODEL", DEFAULT_MODEL)
-        fallback = _env("PROTEUS_AI_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL)
-        models = [primary]
-        if settings.max_attempts > 1 and fallback != primary:
-            models.append(fallback)
-    deadline = time.monotonic() + settings.logical_deadline_seconds
+        if _kilo_demo_anonymous_enabled() and not _kilo_api_key() and os.environ.get("AI_PROVIDER", "").strip().lower() != "gemini":
+            models = [_kilo_demo_model()]
+        else:
+            primary = _env("PROTEUS_AI_MODEL", DEFAULT_MODEL)
+            fallback = _env("PROTEUS_AI_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL)
+            models = [primary]
+            if settings.max_attempts > 1 and fallback != primary:
+                models.append(fallback)
+    is_kilo_demo_run = (
+        (selected is not None and selected.provider_id == "kilo")
+        or (_kilo_demo_anonymous_enabled() and not _kilo_api_key())
+    )
+    deadline_seconds = max(float(settings.logical_deadline_seconds), 120.0) if is_kilo_demo_run else float(settings.logical_deadline_seconds)
+    deadline = time.monotonic() + deadline_seconds
     for index, model in enumerate(models):
         if resolver is not None:
             try:
@@ -898,17 +960,25 @@ async def _generate(
                 await ledger.pre_provider("not_configured")
                 raise AiConfigurationError("Organization AI unavailable") from None
             ledger.ai_selection = selected.safe_metadata()
-        attempt = await ledger.start_attempt(AI_PROVIDER, model) if ledger is not None else None
+        attempt_provider = (
+            selected.provider_id
+            if selected is not None and getattr(selected, "provider_id", None)
+            else ("kilo" if is_kilo_demo_run else AI_PROVIDER)
+        )
+        attempt = await ledger.start_attempt(attempt_provider, model) if ledger is not None else None
         try:
             # Cancelling the wait does not prove a worker-thread request stopped.
             # Its late result is ignored and never authorizes another invocation.
             remaining = max(0.0, deadline - time.monotonic())
-            attempt_budget = max(float(settings.attempt_timeout_seconds), 45.0)
+            attempt_budget = max(float(settings.attempt_timeout_seconds), 120.0 if is_kilo_demo_run else 45.0)
             wait_seconds = min(attempt_budget, remaining) if remaining > 0 else attempt_budget
             async with asyncio.timeout(wait_seconds):
-                provider_kwargs = {"json_mode": json_mode}
-                if selected is not None and selected.mode == "BYOK":
-                    provider_kwargs["api_key"] = selected.credential
+                provider_kwargs: dict[str, Any] = {"json_mode": json_mode}
+                if selected is not None:
+                    if getattr(selected, "provider_id", None):
+                        provider_kwargs["provider_id"] = selected.provider_id
+                    if selected.mode == "BYOK" and selected.credential is not None:
+                        provider_kwargs["api_key"] = selected.credential
                 reply = await asyncio.to_thread(
                     _generate_once, model, system_instruction, prompt, **provider_kwargs
                 )
@@ -968,7 +1038,22 @@ def _strip_code_fence(text: str) -> str:
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```[a-zA-Z]*\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
-    return cleaned.strip()
+        cleaned = cleaned.strip()
+    if cleaned.startswith("{") and cleaned.endswith("}"):
+        return cleaned
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL | re.IGNORECASE)
+    if fenced:
+        return fenced.group(1).strip()
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end > start:
+        candidate = cleaned[start : end + 1].strip()
+        try:
+            json.loads(candidate)
+            return candidate
+        except ValueError:
+            pass
+    return cleaned
 
 
 def _safe_relationship_explanations(
@@ -1125,7 +1210,10 @@ async def explain_domain(
             "evidence_context": snapshot["evidence_context"],
         }
 
-    kilo_active = bool(_kilo_api_key()) and os.environ.get("AI_PROVIDER", "").strip().lower() != "gemini"
+    kilo_active = (
+        (bool(_kilo_api_key()) or _kilo_demo_anonymous_enabled())
+        and os.environ.get("AI_PROVIDER", "").strip().lower() != "gemini"
+    )
     return {
         "provider": "Kilo AI" if kilo_active else AI_PROVIDER,
         "model": _kilo_model(model_id) if kilo_active else model_id,
@@ -1205,10 +1293,14 @@ async def ask_assistant(
     cleaned = text.strip()
     if not cleaned:
         raise AiUpstreamError(502, "provider returned an empty response")
+    kilo_active = (
+        (bool(_kilo_api_key()) or _kilo_demo_anonymous_enabled())
+        and os.environ.get("AI_PROVIDER", "").strip().lower() != "gemini"
+    )
     return {
-        "provider": AI_PROVIDER,
+        "provider": "Kilo AI" if kilo_active else AI_PROVIDER,
         "model": model_id,
-        "model_label": model_label,
+        "model_label": f"Kilo ({model_id})" if kilo_active else model_label,
         "reply": cleaned,
         "in_scope": True,
     }
