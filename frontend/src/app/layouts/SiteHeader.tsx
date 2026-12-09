@@ -101,7 +101,13 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               >
                 Mail Shield
               </Link>
-
+              <Link
+                to="/monitoring"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'monitoring' ? 'page' : undefined}
+              >
+                Monitoring
+              </Link>
               <Link to="/organizations" className="app-bar-btn">
                 Organizations
               </Link>
