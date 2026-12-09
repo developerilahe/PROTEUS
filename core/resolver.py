@@ -60,7 +60,7 @@ from .progressive import (
 # an entire scan open indefinitely. The scan remains useful when a provider is
 # slow: unfinished lookups are recorded as timed out and the scan continues with
 # whatever evidence was collected.
-LIVE_SCAN_BUDGET = 12.0
+LIVE_SCAN_BUDGET = 40.0
 LIVE_DOMAIN_BUDGET = 3.0
 
 
