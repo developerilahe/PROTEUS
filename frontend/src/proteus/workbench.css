@@ -4183,3 +4183,68 @@
     flex: 1 1 auto;
   }
 }
+
+/* Detection coverage: surface the improved multi-technique engine instead of
+   only the handful of findings that survived verification. */
+#proteus-workbench .detection-coverage {
+  flex-shrink: 0;
+  padding: 8px 12px 9px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+#proteus-workbench .detection-coverage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+#proteus-workbench .detection-coverage-title {
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+#proteus-workbench .detection-coverage-meta {
+  font-size: 10.5px;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+
+#proteus-workbench .detection-coverage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 48px;
+  overflow: hidden;
+}
+
+#proteus-workbench .detection-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+#proteus-workbench .detection-chip b {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+#proteus-workbench .detection-chip-more {
+  color: var(--text-mute);
+}

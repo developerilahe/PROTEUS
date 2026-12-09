@@ -964,10 +964,10 @@ const CAPABILITIES: CapabilityItem[] = [
     stageCode: '01 · LOOKALIKE DISCOVERY',
     title: 'Early Lookalike Detection',
     summary: 'Typosquats · Homoglyphs · Subdomains',
-    scope: '17 vectors',
+    scope: '18 vectors',
     detail:
       'Generates typosquat, homoglyph, and subdomain variants around your brand domain. Keeps unverified discovery candidates separate from confirmed live infrastructure.',
-    inputVectors: 'Root domain, IDNA punycode, and 17 lexical rules',
+    inputVectors: 'Root domain, IDNA punycode, and 18 lexical rules',
     liveChecks: 'Offline fixture baseline or live candidate verification',
     guarantee: 'Discovery hypotheses isolated from evidence-backed findings',
     outputArtifact: 'Prioritized candidate ledger with character-diff view',
@@ -1023,7 +1023,7 @@ const EDITION_TIERS: EditionTier[] = [
     summary:
       'Capture external lookalike exposure for a root domain and flag active infrastructure before phishing begins.',
     deliverables: [
-      '17-vector typosquat, homoglyph, and subdomain synthesis',
+      '18-vector typosquat, homoglyph, and subdomain synthesis',
       'DNS, RDAP age, TLS leaf, and Mail Shield posture checks',
       'CSV, JSON, and TXT evidence downloads',
     ],

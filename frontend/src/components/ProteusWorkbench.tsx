@@ -533,6 +533,21 @@ export function ProteusWorkbench({
   }
   const impactNote = impact?.business_impact ?? impact?.note ?? '';
 
+  const techniqueBreakdown = useMemo(() => {
+    const counts = new Map<string, number>();
+    const add = (key: string | null | undefined) => {
+      if (!key) return;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    };
+    for (const finding of currentData?.findings ?? []) {
+      add(finding.candidate.technique ?? finding.candidate.rule);
+    }
+    for (const candidate of currentData?.discovery_candidates ?? []) {
+      add(candidate.technique ?? candidate.rule);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [currentData]);
+
   const filteredFindings = useMemo(
     () => filterFindings(findings, activeFilter, searchQuery),
     [findings, activeFilter, searchQuery]
@@ -1016,6 +1031,33 @@ export function ProteusWorkbench({
                         </div>
                       )}
                     </div>
+
+                    {currentData && techniqueBreakdown.length > 0 && (
+                      <div className="detection-coverage" aria-label="Detection coverage">
+                        <div className="detection-coverage-head">
+                          <span className="detection-coverage-title">Detection coverage</span>
+                          <span className="detection-coverage-meta">
+                            {techniqueBreakdown.length} techniques · {findings.length} verified ·{' '}
+                            {currentData.discovery_candidates_total ??
+                              currentData.discovery_candidates?.length ??
+                              0}{' '}
+                            candidates
+                          </span>
+                        </div>
+                        <div className="detection-coverage-chips">
+                          {techniqueBreakdown.slice(0, 8).map(([key, count]) => (
+                            <span className="detection-chip" key={key} title={formatTechnique(key)}>
+                              {formatTechnique(key)} <b>{count}</b>
+                            </span>
+                          ))}
+                          {techniqueBreakdown.length > 8 && (
+                            <span className="detection-chip detection-chip-more">
+                              +{techniqueBreakdown.length - 8} more
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     <div
                       id="findings-list"

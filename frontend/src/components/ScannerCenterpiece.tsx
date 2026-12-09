@@ -9,7 +9,7 @@ interface SampleDomainOption {
 const SAMPLE_DOMAINS: SampleDomainOption[] = [
   {
     domain: 'example.com',
-    scope: '17 permutation vectors · Baseline probe',
+    scope: '18 permutation vectors · Baseline probe',
   },
   {
     domain: 'pashabank.az',
