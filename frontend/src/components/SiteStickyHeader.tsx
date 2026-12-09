@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Menu, X } from 'lucide-react';
-import { Link } from '../app/router.tsx';
+import { Link, useRoute } from '../app/router.tsx';
 import { useAuth } from '../app/auth/AuthProvider.tsx';
 import { OrganizationSwitcher } from '../app/organizations/OrganizationSwitcher.tsx';
 import { useFocusTracking } from '../app/hooks/useFocusTracking.ts';
@@ -16,6 +16,7 @@ export type PublicHeaderRoute = 'home' | 'briefing' | 'other';
 
 function AccountControls({ onAction }: { onAction?: () => void }): ReactNode {
   const { user, status, signOut } = useAuth();
+  const current = useRoute();
   if (status === 'loading') return null;
 
   if (!user) {
@@ -23,6 +24,7 @@ function AccountControls({ onAction }: { onAction?: () => void }): ReactNode {
       <Link
         to="/login"
         className="voxel-how-link auth-header-link"
+        ariaCurrent={current.name === 'login' ? 'page' : undefined}
         onNavigate={onAction}
       >
         Sign in
@@ -33,11 +35,12 @@ function AccountControls({ onAction }: { onAction?: () => void }): ReactNode {
   return (
     <div className="auth-account">
       <Link
-        to="/organizations"
+        to="/dashboard"
         className="voxel-how-link auth-header-link"
+        ariaCurrent={current.name === 'dashboard' || current.name === 'scan' ? 'page' : undefined}
         onNavigate={onAction}
       >
-        Organizations
+        Dashboard
       </Link>
       <span className="auth-account-email" title={user.email}>
         {user.email}
@@ -72,6 +75,8 @@ export function SiteStickyHeader({
   onNavigateHowItWorks,
   onScrollToScanner,
 }: SiteStickyHeaderProps) {
+  const { user } = useAuth();
+  const current = useRoute();
   const isHome = route === 'home';
   const isBriefing = route === 'briefing';
   const [menuOpen, setMenuOpen] = useState(false);
@@ -179,6 +184,74 @@ export function SiteStickyHeader({
 
   const renderLinks = (isMobile: boolean) => {
     const linkClass = isMobile ? 'voxel-mobile-link' : 'voxel-how-link';
+
+    if (user) {
+      return (
+        <>
+          <Link
+            to="/history"
+            className={linkClass}
+            ariaCurrent={current.name === 'history' ? 'page' : undefined}
+            onNavigate={closeMenu}
+          >
+            History
+          </Link>
+          <Link
+            to="/cases"
+            className={linkClass}
+            ariaCurrent={current.name === 'cases' ? 'page' : undefined}
+            onNavigate={closeMenu}
+          >
+            Cases
+          </Link>
+          <Link
+            to="/mail-shield"
+            className={linkClass}
+            ariaCurrent={current.name === 'mail-shield' ? 'page' : undefined}
+            onNavigate={closeMenu}
+          >
+            Mail Shield
+          </Link>
+          <Link
+            to="/monitoring"
+            className={linkClass}
+            ariaCurrent={current.name === 'monitoring' ? 'page' : undefined}
+            onNavigate={closeMenu}
+          >
+            Monitoring
+          </Link>
+          <Link
+            to="/organizations"
+            className={linkClass}
+            ariaCurrent={current.name === 'organizations' ? 'page' : undefined}
+            onNavigate={closeMenu}
+          >
+            Organizations
+          </Link>
+          <Link
+            to="/settings"
+            className={linkClass}
+            ariaCurrent={current.name === 'settings' ? 'page' : undefined}
+            onNavigate={closeMenu}
+          >
+            Settings
+          </Link>
+          <a
+            href="/how-it-works"
+            className={linkClass}
+            aria-current={current.name === 'briefing' ? 'page' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              closeMenu();
+              onNavigateHowItWorks();
+            }}
+          >
+            How It Works
+          </a>
+        </>
+      );
+    }
+
     if (route === 'home') {
       return (
         <>
@@ -263,17 +336,30 @@ export function SiteStickyHeader({
     }
 
     return (
-      <a
-        href="/"
-        className={linkClass}
-        onClick={(e) => {
-          e.preventDefault();
-          closeMenu();
-          onNavigateHome();
-        }}
-      >
-        Home
-      </a>
+      <>
+        <a
+          href="/"
+          className={linkClass}
+          onClick={(e) => {
+            e.preventDefault();
+            closeMenu();
+            onNavigateHome();
+          }}
+        >
+          Home
+        </a>
+        <a
+          href="/how-it-works"
+          className={linkClass}
+          onClick={(e) => {
+            e.preventDefault();
+            closeMenu();
+            onNavigateHowItWorks();
+          }}
+        >
+          How It Works
+        </a>
+      </>
     );
   };
 

@@ -19,5 +19,5 @@ export function DashboardRedirect(): ReactNode {
     );
   }
   const last = getLastScanId(activeOrganization?.id ?? null);
-  return <Redirect to={last ? `/scan/${encodeURIComponent(last)}` : '/'} />;
+  return <Redirect to={last ? `/scan/${encodeURIComponent(last)}` : '/history'} />;
 }

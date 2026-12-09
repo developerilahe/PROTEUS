@@ -137,19 +137,23 @@ function saveScrollForCurrentEntry(): void {
 export function navigate(to: string, options: { replace?: boolean } = {}): void {
   const current = readLocation();
   const next = new URL(to, window.location.origin);
-  const sameDocument = next.pathname === current.pathname && next.search === current.search;
+  const sameDocument =
+    next.pathname === current.pathname &&
+    next.search === current.search &&
+    next.hash === window.location.hash;
   if (sameDocument) return;
 
   saveScrollForCurrentEntry();
 
+  const nextUrl = `${next.pathname}${next.search}${next.hash}`;
   const nextState = { __scrollY: 0 };
   if (options.replace) {
     // Preserve scroll: a query-only change should not move the viewport.
     nextState.__scrollY = window.scrollY;
-    window.history.replaceState(nextState, '', `${next.pathname}${next.search}`);
+    window.history.replaceState(nextState, '', nextUrl);
   } else {
-    window.history.pushState(nextState, '', `${next.pathname}${next.search}`);
-    pendingScroll = 'top';
+    window.history.pushState(nextState, '', nextUrl);
+    pendingScroll = next.hash ? null : 'top';
   }
   emit();
 }
