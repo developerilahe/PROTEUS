@@ -547,6 +547,27 @@ export function DossierPane({
   const [copiedDomain, setCopiedDomain] = useState(false);
   const [aiContextSource, setAiContextSource] = useState<AiContextSource>('investigation');
   const [reportDraftRequestNonce, setReportDraftRequestNonce] = useState(0);
+  const [durableHistory, setDurableHistory] = useState<Array<Record<string, any>> | null>(null);
+
+  useEffect(() => {
+    if (dossierTab !== 'tab-history' || !reportOrganization || !currentData?.brand) return;
+    let active = true;
+    setDurableHistory(null);
+    void apiFetch(
+      `/api/durable/observations?entity=${encodeURIComponent(currentData.brand)}&entity_type=domain&limit=20&offset=0`,
+      { headers: { 'X-Organization-Id': reportOrganization.id }, credentials: 'include' }
+    )
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (active) setDurableHistory(Array.isArray(payload?.items) ? payload.items : []);
+      })
+      .catch(() => {
+        if (active) setDurableHistory([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [dossierTab, reportOrganization, currentData?.brand]);
   const askAi = useCallback(
     (source: AiContextSource) => {
       setAiContextSource(source);
@@ -1568,6 +1589,28 @@ export function DossierPane({
         {dossierTab === 'tab-history' && (
           <div className="dossier-stack">
             <p className="quiet-note">{HISTORICAL_INTELLIGENCE_SCOPE_NOTE}</p>
+            <section>
+              <div className="section-title">Stored durable observations — {currentData?.brand ?? 'brand'}</div>
+              {durableHistory === null ? (
+                <p className="quiet-note">Loading stored observations…</p>
+              ) : durableHistory.length === 0 ? (
+                <p className="quiet-note">No durable observations are stored for this brand.</p>
+              ) : (
+                <div className="data-block">
+                  {durableHistory.slice(0, 20).map((item, index) => (
+                    <div className="data-row" key={String(item.observation_id ?? index)}>
+                      <span className="data-label">
+                        {String(item.evidence_type ?? 'observation')} · {String(item.source ?? item.provider_id ?? 'stored')}
+                      </span>
+                      <span>
+                        {String(item.observed_at ?? item.collected_at ?? 'timestamp unavailable')}
+                        {item.data_provenance ? ` · ${String(item.data_provenance)}` : ''}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
             <div className="dossier-action-group">
               <AiEntryButton
                 label="Ask AI about this historical timeline"
