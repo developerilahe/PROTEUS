@@ -894,6 +894,62 @@ export function DossierPane({
                           {formatTechnique(activeFinding.candidate.technique)}
                         </span>
                       </div>
+                      {activeFinding.facts?.registrar && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">Registrar</span>
+                          <span className="cp-fact-v">{activeFinding.facts.registrar}</span>
+                        </div>
+                      )}
+                      {(activeFinding.facts?.asn || activeFinding.facts?.asn_org) && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">Infrastructure</span>
+                          <span className="cp-fact-v">
+                            {[activeFinding.facts?.asn, activeFinding.facts?.asn_org, activeFinding.facts?.country]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        </div>
+                      )}
+                      {(activeFinding.facts?.a_records?.length ?? 0) > 0 && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">A records</span>
+                          <span className="cp-fact-v">{activeFinding.facts?.a_records?.join(', ')}</span>
+                        </div>
+                      )}
+                      {(activeFinding.facts?.mx_records?.length ?? 0) > 0 && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">Mail hosts</span>
+                          <span className="cp-fact-v">{activeFinding.facts?.mx_records?.join(', ')}</span>
+                        </div>
+                      )}
+                      {activeFinding.facts?.spf && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">SPF</span>
+                          <span className="cp-fact-v">{activeFinding.facts.spf}</span>
+                        </div>
+                      )}
+                      {activeFinding.facts?.dmarc && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">DMARC</span>
+                          <span className="cp-fact-v">{activeFinding.facts.dmarc}</span>
+                        </div>
+                      )}
+                      {activeFinding.facts?.tls_issuer && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">Certificate</span>
+                          <span className="cp-fact-v">
+                            {[activeFinding.facts?.tls_issuer, activeFinding.facts?.tls_not_after]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        </div>
+                      )}
+                      {activeFinding.facts?.observed_at && (
+                        <div className="cp-fact-row">
+                          <span className="cp-fact-k">Observed</span>
+                          <span className="cp-fact-v">{activeFinding.facts.observed_at}</span>
+                        </div>
+                      )}
                       <div className="cp-fact-row">
                         <span className="cp-fact-k">Legacy Heuristic Score</span>
                         <span className="cp-fact-v" style={{ color: tierTone }}>
@@ -1739,3 +1795,4 @@ export function DossierPane({
     </div>
   );
 }
+

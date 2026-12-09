@@ -4248,3 +4248,27 @@
 #proteus-workbench .detection-chip-more {
   color: var(--text-mute);
 }
+
+#proteus-workbench .detection-outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-top: 5px;
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .detection-outcome.is-live {
+  color: var(--low);
+}
+
+#proteus-workbench .detection-outcome.is-unknown {
+  color: var(--high);
+}
+
+#proteus-workbench .detection-outcome.is-deferred {
+  color: var(--text-mute);
+  opacity: 0.8;
+}

@@ -548,6 +548,28 @@ export function ProteusWorkbench({
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }, [currentData]);
 
+  const coverage = useMemo(() => {
+    const findings = currentData?.findings ?? [];
+    const discovery = currentData?.discovery_candidates ?? [];
+    const deferred = discovery.filter((candidate) =>
+      /budget/i.test(candidate.verification?.reason ?? '')
+    ).length;
+    const generated = findings.length +
+      (currentData?.discovery_candidates_total ?? discovery.length);
+    return {
+      generated,
+      evaluated: Math.max(0, generated - deferred),
+      findings: findings.length,
+      ips: findings.filter((finding) => (finding.facts?.a_records ?? []).length > 0).length,
+      registered: findings.filter((finding) => finding.verification?.registration === 'REGISTERED').length,
+      resolving: findings.filter((finding) => finding.verification?.dns === 'RESOLVING').length,
+      unresolved: findings.filter((finding) =>
+        !['RESOLVING', 'FOUND'].includes(finding.verification?.dns ?? '')
+      ).length,
+      deferred,
+    };
+  }, [currentData]);
+
   const filteredFindings = useMemo(
     () => filterFindings(findings, activeFilter, searchQuery),
     [findings, activeFilter, searchQuery]
@@ -1037,11 +1059,8 @@ export function ProteusWorkbench({
                         <div className="detection-coverage-head">
                           <span className="detection-coverage-title">Detection coverage</span>
                           <span className="detection-coverage-meta">
-                            {techniqueBreakdown.length} of 18 techniques · {findings.length} verified ·{' '}
-                            {currentData.discovery_candidates_total ??
-                              currentData.discovery_candidates?.length ??
-                              0}{' '}
-                            candidates
+                            {coverage.generated} generated · {coverage.evaluated} evaluated ·{' '}
+                            {coverage.findings} findings
                           </span>
                         </div>
                         <div className="detection-coverage-chips">
@@ -1055,6 +1074,14 @@ export function ProteusWorkbench({
                               +{techniqueBreakdown.length - 8} more
                             </span>
                           )}
+                        </div>
+                        <div className="detection-outcomes">
+                          <span className="detection-outcome is-live">{coverage.ips} IP observed</span>
+                          <span className="detection-outcome">{coverage.registered} registered</span>
+                          <span className="detection-outcome">{coverage.resolving} resolving</span>
+                          <span className="detection-outcome is-unknown">{coverage.unresolved} unresolved</span>
+                          <span className="detection-outcome is-deferred">{coverage.deferred} deferred</span>
+                          <span className="detection-outcome">{techniqueBreakdown.length} of 18 techniques</span>
                         </div>
                       </div>
                     )}
