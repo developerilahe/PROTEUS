@@ -63,7 +63,20 @@ class ReputationTests(unittest.TestCase):
             fetch.return_value = response, url
             self.assertEqual(lookup_reputation("example.com").status, expected)
 
-    @patch.dict(os.environ, {"VIRUSTOTAL_API_KEY": "", "URLHAUS_AUTH_KEY": ""})
+    @patch.dict(os.environ, {"VIRUSTOTAL_API_KEY": "", "URLHAUS_AUTH_KEY": "", "ABUSECH_AUTH_KEY": "ab-test"})
+    @patch("core.enrichment.reputation.fetch_json")
+    def test_urlhaus_uses_centralized_abusec_key(self, fetch):
+        url = "https://urlhaus-api.abuse.ch/v1/host/"
+        fetch.return_value = {"query_status": "ok", "url_count": "2"}, url
+
+        result = lookup_reputation("example.com", timeout=2)
+        fetch.assert_called_once_with(
+            url, timeout=2, auth_headers={"Auth-Key": "ab-test"}, form={"host": "example.com"}
+        )
+        self.assertEqual(result.source, "URLhaus")
+        self.assertEqual(result.data.matched_url_count, 2)
+
+    @patch.dict(os.environ, {"VIRUSTOTAL_API_KEY": "", "URLHAUS_AUTH_KEY": "", "ABUSECH_AUTH_KEY": ""})
     @patch("core.enrichment.reputation.fetch_json")
     def test_missing_credentials_skip_the_request(self, fetch):
         result = lookup_reputation("example.com")

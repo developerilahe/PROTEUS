@@ -108,7 +108,10 @@ def lookup_reputation(
             cache, _VIRUSTOTAL, "domain", domain,
             lambda: _lookup_virustotal(domain, virustotal_key, timeout),
         )
-    urlhaus_key = os.environ.get("URLHAUS_AUTH_KEY", "").strip()
+    urlhaus_key = (
+        os.environ.get("URLHAUS_AUTH_KEY", "").strip()
+        or os.environ.get("ABUSECH_AUTH_KEY", "").strip()
+    )
     if urlhaus_key:
         return cached_lookup(
             cache, _URLHAUS, "host", domain,
