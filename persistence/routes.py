@@ -6,10 +6,13 @@ import binascii
 import logging
 import uuid
 from collections.abc import Mapping
+from typing import Any
 from email import policy
 from email.parser import BytesParser
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+
+from datetime import datetime, timezone
 
 from auth.deps import require_csrf, require_trusted_origin
 from core.schemas import (
@@ -915,6 +918,43 @@ async def get_monitoring_job(
     ))
 
 
+@router.get("/monitoring/overview")
+async def monitoring_overview(
+    request: Request,
+    tenant: TenantContext = Depends(get_header_tenant_context),
+) -> dict[str, Any]:
+    """Compose the existing monitoring contracts into the envelope the UI reads.
+
+    No new monitoring state or storage: watchlists, jobs, history and health are
+    the existing services, combined here so /monitoring/overview is not a 404.
+    """
+    manager = _monitoring_manager(request)
+    health = service.monitoring_health(manager)
+    watchlists = await service.watchlist_list(
+        manager, tenant_id=tenant.organization.id, limit=100, offset=0
+    )
+    jobs = await service.job_history(
+        manager, tenant_id=tenant.organization.id, item_id=None, limit=50, offset=0
+    )
+    history = await service.monitoring_history(
+        manager, tenant_id=tenant.organization.id, limit=20, offset=0
+    )
+    entities = watchlists.get("items") or []
+    available = bool(health.get("available")) and bool(watchlists.get("available", True))
+    return {
+        **health,
+        "status": "AVAILABLE" if available else "UNAVAILABLE",
+        "available": available,
+        "reason": health.get("reason") or watchlists.get("reason"),
+        "entities": entities,
+        "watches": entities,
+        "watchlists": entities,
+        "jobs": jobs.get("items") or [],
+        "history": history.get("items") or [],
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 @router.get("/monitoring/health", response_model=MonitoringHealthResponse)
 async def monitoring_health(request: Request) -> MonitoringHealthResponse:
     payload = service.monitoring_health(_monitoring_manager(request))
@@ -983,3 +1023,4 @@ async def get_monitoring_history(
         _monitoring_manager(request), tenant_id=tenant.organization.id,
         limit=limit, offset=offset,
     ))
+
