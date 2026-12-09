@@ -1363,6 +1363,8 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
         max_candidates=2000,
         rank_by_similarity=True,
     )
+    if req.online_enrich:
+        candidates = _prioritize_live_candidates(candidates)
     allowlist = {to_ascii(name) for name in req.allowlist}
     allowlist.add(to_ascii(req.brand))
 
@@ -1851,6 +1853,38 @@ async def _run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
     # DIE-12 monitoring reuses these already-collected results for alert
     # evaluation. Returning them is additive and changes no scan behaviour.
     return results
+
+
+_LIVE_TLD_ORDER = (
+    "com", "net", "org", "io", "co", "info", "tr", "az", "biz", "shop",
+    "online", "site", "xyz", "top", "icu", "live", "pro", "app", "dev", "me",
+)
+
+
+def _prioritize_live_candidates(candidates):
+    """Spend the bounded live-verification budget on variants most likely to exist.
+
+    Lexical similarity alone put homoglyphs first; those are usually unregistered,
+    so the scan exhausted its 8-request budget without touching the TLD variants
+    that actually resolve. Keep a small homoglyph sample, then lead with the most
+    common TLD substitutions. Discovery candidates and their total are unchanged;
+    only the order presented to the verification scheduler changes.
+    """
+    tld = [c for c in candidates if getattr(c, "technique", None) == "tld_substitution"]
+
+    def tld_rank(candidate):
+        provenance = getattr(candidate, "provenance_dict", {}) or {}
+        value = str(provenance.get("to_tld", ""))
+        return _LIVE_TLD_ORDER.index(value) if value in _LIVE_TLD_ORDER else len(_LIVE_TLD_ORDER)
+
+    tld = sorted(tld, key=tld_rank)
+    homoglyph = [
+        c for c in candidates
+        if getattr(c, "technique", None) in ("homoglyph", "homoglyph_context", "idn_punycode")
+    ]
+    picked = tld[:6] + homoglyph[:2]
+    seen = {candidate.domain for candidate in picked}
+    return picked + [candidate for candidate in candidates if candidate.domain not in seen]
 
 
 async def run_scan_job(scan_id: UUID, organization_id: UUID, worker_id: str):
