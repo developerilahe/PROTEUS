@@ -1037,7 +1037,7 @@ export function ProteusWorkbench({
                         <div className="detection-coverage-head">
                           <span className="detection-coverage-title">Detection coverage</span>
                           <span className="detection-coverage-meta">
-                            {techniqueBreakdown.length} techniques · {findings.length} verified ·{' '}
+                            {techniqueBreakdown.length} of 18 techniques · {findings.length} verified ·{' '}
                             {currentData.discovery_candidates_total ??
                               currentData.discovery_candidates?.length ??
                               0}{' '}
