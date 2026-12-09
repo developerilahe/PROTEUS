@@ -6,7 +6,7 @@
  * id, so the workspace is addressable, refreshable and shareable.
  */
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ProteusVoxelHero } from '../../components/ProteusVoxelHero.tsx';
 import { DemoDashboardPreview } from '../../components/DemoDashboardPreview.tsx';
 import { ProteusLandingSections } from '../../components/ProteusLandingSections.tsx';
@@ -32,6 +32,12 @@ function scrollToScanner(): void {
 }
 
 export function HomePage(): ReactNode {
+  useEffect(() => {
+    if (window.location.hash === '#proteus-workbench') {
+      window.setTimeout(scrollToScanner, 120);
+    }
+  }, []);
+
   return (
     <div className="proteus-home-canvas">
       <ScrollDepthStage />

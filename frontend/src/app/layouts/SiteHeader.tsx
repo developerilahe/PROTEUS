@@ -11,6 +11,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link, useRoute } from '../router.tsx';
+import { useAuth } from '../auth/AuthProvider.tsx';
 import { OrganizationSwitcher } from '../organizations/OrganizationSwitcher.tsx';
 
 interface SiteHeaderProps {
@@ -22,6 +23,7 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): ReactNode {
   const route = useRoute();
+  const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -62,21 +64,30 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
           }
           aria-label={variant === 'app' ? 'Workspace' : 'Primary'}
         >
-          <Link
-            to="/how-it-works"
-            className={variant === 'app' ? 'app-bar-btn' : 'site-nav-link'}
-            ariaCurrent={route.name === 'briefing' ? 'page' : undefined}
-          >
-            How It Works
-          </Link>
-
           {variant === 'public' ? (
-            <Link to="/" className="site-nav-cta">
-              Open scanner
-            </Link>
+            <>
+              <Link
+                to="/how-it-works"
+                className="site-nav-link"
+                ariaCurrent={route.name === 'briefing' ? 'page' : undefined}
+              >
+                How It Works
+              </Link>
+              <Link to="/#proteus-workbench" className="site-nav-cta">
+                Open scanner
+              </Link>
+            </>
           ) : (
             <>
               <OrganizationSwitcher />
+
+              <Link
+                to="/dashboard"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'dashboard' || route.name === 'scan' ? 'page' : undefined}
+              >
+                Dashboard
+              </Link>
 
               <Link
                 to="/history"
@@ -101,6 +112,7 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               >
                 Mail Shield
               </Link>
+
               <Link
                 to="/monitoring"
                 className="app-bar-btn"
@@ -108,17 +120,46 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               >
                 Monitoring
               </Link>
-              <Link to="/organizations" className="app-bar-btn">
+
+              <Link
+                to="/organizations"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'organizations' ? 'page' : undefined}
+              >
                 Organizations
               </Link>
 
-              <Link to="/settings" className="app-bar-btn">
+              <Link
+                to="/settings"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'settings' ? 'page' : undefined}
+              >
                 Settings
               </Link>
 
-              <Link to="/" className="app-bar-btn">
+              <Link
+                to="/how-it-works"
+                className="app-bar-btn"
+                ariaCurrent={route.name === 'briefing' ? 'page' : undefined}
+              >
+                How It Works
+              </Link>
+
+              <Link to="/#proteus-workbench" className="app-bar-btn">
                 New scan
               </Link>
+
+              {user && (
+                <button
+                  type="button"
+                  className="app-bar-btn"
+                  onClick={() => {
+                    void signOut().catch(() => undefined);
+                  }}
+                >
+                  Sign out
+                </button>
+              )}
             </>
           )}
         </nav>
