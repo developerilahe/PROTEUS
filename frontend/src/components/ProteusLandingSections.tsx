@@ -24,9 +24,12 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { apiFetch } from '../api/client.ts';
+import { readCsrfToken } from '../api/auth.ts';
 import type { MailAudit } from '../api/mailShield.ts';
 import { buildScanRequest } from '../api/normalize.ts';
 import { navigate } from '../app/router.tsx';
+import { useAuth } from '../app/auth/AuthProvider.tsx';
+import { useOrganizations } from '../app/organizations/OrganizationProvider.tsx';
 import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
 import { useThreeDisposal } from '../hooks/useThreeDisposal.ts';
 import {
@@ -87,17 +90,6 @@ type PreviewScanState =
       results: ScanResultsDto;
       fallbackNote: string;
     };
-
-function readCookieValue(name: string): string | null {
-  if (typeof document === 'undefined') return null;
-  for (const part of document.cookie.split(';')) {
-    const trimmed = part.trim();
-    if (trimmed.startsWith(`${name}=`)) {
-      return decodeURIComponent(trimmed.slice(name.length + 1));
-    }
-  }
-  return null;
-}
 
 function normalizeTargetDomain(raw: string): string {
   const cleaned = raw
@@ -2526,6 +2518,9 @@ export function ProteusLandingSections({
   onSelectScanner,
   onOpenHowItWorks,
 }: ProteusLandingSectionsProps) {
+  const { user } = useAuth();
+  const { activeOrganization } = useOrganizations();
+  const isAuthenticated = Boolean(user);
   const [activeCapIdx, setActiveCapIdx] = useState<number>(0);
   const [portalEl, setPortalEl] = useState<HTMLDivElement | null>(null);
   const [scanState, setScanState] = useState<PreviewScanState>({ phase: 'idle' });
@@ -2550,6 +2545,7 @@ export function ProteusLandingSections({
     inspectVal: boolean;
     fallbackNote: string;
     liveScanId: string | null;
+    authenticated: boolean;
   } | null>(null);
   const graphMountRef = useRef<HTMLDivElement | null>(null);
   const constellationRef = useRef<DomainConstellationHandle | null>(null);
@@ -2595,6 +2591,13 @@ export function ProteusLandingSections({
         syncHostClasses(false);
         setScanState({ phase: 'idle' });
         navigate(`/scan/${encodeURIComponent(pending.liveScanId)}`);
+        return;
+      }
+
+      if (pending.authenticated) {
+        syncHostClasses(false);
+        setScanState({ phase: 'idle' });
+        window.alert('The scan is still starting. Open the Scan workspace to follow its progress.');
         return;
       }
 
@@ -2692,6 +2695,7 @@ export function ProteusLandingSections({
       inspectVal,
       fallbackNote: 'LOCAL SIMULATED TELEMETRY',
       liveScanId: null,
+      authenticated: isAuthenticated,
     };
 
     syncHostClasses(true);
@@ -2710,17 +2714,22 @@ export function ProteusLandingSections({
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     try {
-      const orgId = window.localStorage.getItem('proteus.activeOrganizationId');
+      const orgId =
+        activeOrganization?.id ??
+        window.localStorage.getItem('proteus.activeOrganizationId');
       if (orgId) headers['X-Organization-Id'] = orgId;
     } catch {
       // Ignore storage access restrictions in sandboxed iframes
     }
-    const csrf = readCookieValue('proteus_csrf');
+    const csrf = readCsrfToken();
     if (csrf) headers['X-CSRF-Token'] = csrf;
 
     const controller = new AbortController();
     abortRef.current = controller;
-    const timeoutId = window.setTimeout(() => controller.abort(), 1150);
+    const timeoutId = window.setTimeout(
+      () => controller.abort(),
+      isAuthenticated ? 20000 : 1150
+    );
     timersRef.current.push(timeoutId);
 
     void apiFetch('/api/scan', {
@@ -2736,9 +2745,29 @@ export function ProteusLandingSections({
         if (res.ok) {
           const data = (await res.json()) as { scan_id?: string };
           if (data && typeof data.scan_id === 'string' && data.scan_id.trim()) {
-            pendingLaunchRef.current.liveScanId = data.scan_id.trim();
+            const liveScanId = data.scan_id.trim();
+            pendingLaunchRef.current.liveScanId = liveScanId;
+            if (isAuthenticated) {
+              clearScanTimers();
+              pendingLaunchRef.current = null;
+              syncHostClasses(false);
+              setScanState({ phase: 'idle' });
+              navigate(`/scan/${encodeURIComponent(liveScanId)}`);
+            }
             return;
           }
+        }
+        if (isAuthenticated) {
+          clearScanTimers();
+          pendingLaunchRef.current = null;
+          syncHostClasses(false);
+          setScanState({ phase: 'idle' });
+          window.alert(
+            res.status === 401 || res.status === 403
+              ? 'Your session or active organization is not authorized to start a scan. Sign in again and retry.'
+              : `The scan could not be started (HTTP ${res.status}). Please retry from the Scan workspace.`
+          );
+          return;
         }
         pendingLaunchRef.current.fallbackNote =
           res.status === 401 || res.status === 403
@@ -2747,6 +2776,14 @@ export function ProteusLandingSections({
       })
       .catch(() => {
         if (scanRunIdRef.current !== myRun || !pendingLaunchRef.current) return;
+        if (isAuthenticated) {
+          clearScanTimers();
+          pendingLaunchRef.current = null;
+          syncHostClasses(false);
+          setScanState({ phase: 'idle' });
+          window.alert('The scan could not be started. Check your connection and retry from the Scan workspace.');
+          return;
+        }
         pendingLaunchRef.current.fallbackNote = 'OFFLINE PREVIEW · SIMULATED TELEMETRY';
       });
 
@@ -2779,11 +2816,19 @@ export function ProteusLandingSections({
       timersRef.current.push(tId);
     }
 
-    const doneId = window.setTimeout(() => {
-      finalizeScanToResults(myRun, false);
-    }, 1220);
-    timersRef.current.push(doneId);
-  }, [clearScanTimers, finalizeScanToResults, syncHostClasses]);
+    if (!isAuthenticated) {
+      const doneId = window.setTimeout(() => {
+        finalizeScanToResults(myRun, false);
+      }, 1220);
+      timersRef.current.push(doneId);
+    }
+  }, [
+    activeOrganization?.id,
+    clearScanTimers,
+    finalizeScanToResults,
+    isAuthenticated,
+    syncHostClasses,
+  ]);
 
   useEffect(() => {
     const slot = document.querySelector<HTMLElement>('.scanner-workbench-slot');
