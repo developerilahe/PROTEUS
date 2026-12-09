@@ -1,7 +1,8 @@
 """Authenticated AI request context; close auth transaction before provider I/O."""
 from fastapi import Depends, HTTPException, Request
 
-from auth.deps import require_csrf, require_trusted_origin
+from auth.config import AuthSettings
+from auth.deps import get_auth_settings, require_csrf, require_trusted_origin
 from core.org_ai import OrgAiDenied, OrgAiResolver
 from persistence.org_ai_store import OrgAiStore
 from persistence.ai_usage import DATABASE_ERRORS, UsageLedger, validate_idempotency_key
@@ -42,6 +43,7 @@ class _NoDbLedger:
 
 async def get_ai_ledger(
     request: Request,
+    settings: AuthSettings = Depends(get_auth_settings),
 ) -> UsageLedger:
     raw_key = request.headers.get("Idempotency-Key")
     try:
@@ -54,7 +56,7 @@ async def get_ai_ledger(
     from auth.deps import get_current_session
     from persistence.deps import get_db_session
     async for db in get_db_session(request):
-        auth = await get_current_session(request, db)
+        auth = await get_current_session(request, db, settings=settings)
         tenant = await get_header_tenant_context(request, auth=auth, db=db)
         break
     else:
