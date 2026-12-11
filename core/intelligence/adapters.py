@@ -622,6 +622,16 @@ def observations_from_visual(
             for key, value in list(params.items())[:12]
         }
         reason_text = str(getattr(method, "reason", "") or params.get("reason", ""))[:256]
+        # PIC-06: the test-only bounded fake OCR engine returns fixed text that
+        # is explicitly "not a recognition result". It must never be promoted
+        # to an OBSERVED/DERIVED (live-shaped) observation: fixture provenance,
+        # unavailable outcome, retained parameters for traceability.
+        _value_map = getattr(method, "value", None)
+        _engine_name = str(params.get("engine") or (
+            _value_map.get("engine") if isinstance(_value_map, Mapping) else "") or "")
+        _is_fake_ocr = _engine_name == "bounded-fake-ocr"
+        if _is_fake_ocr:
+            outcome = CollectionOutcome.UNAVAILABLE
         method_observations.append(make_observation(
             **common_kwargs(),
             value=_visual_value(method),
@@ -634,7 +644,9 @@ def observations_from_visual(
             ),
             collection_outcome=outcome,
             provenance=(
-                Provenance.DERIVED
+                Provenance.FIXTURE
+                if _is_fake_ocr
+                else Provenance.DERIVED
                 if outcome is CollectionOutcome.SUCCESS_WITH_VALUE
                 else Provenance.LEGACY_UNKNOWN
             ),

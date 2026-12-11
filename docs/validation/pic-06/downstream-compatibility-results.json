@@ -1,0 +1,12 @@
+{
+  "checkpoint": "PIC-06",
+  "checks": {
+    "observations_inconclusive_no_credit": true,
+    "correlated_methods_share_source_group": true,
+    "duplicate_replays_collapse": true,
+    "synthetic_fake_ocr_marked_fixture": true,
+    "historical_observed_at_preserved": true,
+    "missing_evidence_explicit_unavailable": true
+  },
+  "evidence": "evaluation/pic06_visual.py scenarios 02/08/11/13/14 + PIC-06-fix in core/intelligence/adapters.py observations_from_visual; dossier/report/AI-context surfaces covered by existing suites run in PIC-06 validation (test_visual_presentation, test_die15_reports, test_ai_context). Visual interpretations remain DERIVED/FIXTURE observations, never observed facts; saved assessments not rewritten."
+}

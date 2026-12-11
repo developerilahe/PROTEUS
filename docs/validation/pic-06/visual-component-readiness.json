@@ -1,0 +1,16 @@
+{
+  "checkpoint": "PIC-06",
+  "pipeline": "caller-supplied screenshot/HTML -> core/visual/analyzer.py (opt-in flags, default off) -> core/inspection/orchestrator.py _run_visual_analysis -> core/intelligence/adapters.py observations_from_visual (INCONCLUSIVE polarity, no scoring credit) -> dossier/report surfaces. Production scoring does NOT consume visual similarity (risk.py branding signals use observed inspection title/mentions only; logo_match/visual_match DNA excluded).",
+  "components": {
+    "screenshot_hash": {"status": "implemented", "algorithm": "sha256 exact", "default": "off"},
+    "structural": {"status": "implemented", "algorithm": "dhash/ahash/phash vs reference asset", "default": "off"},
+    "logo": {"status": "implemented-as-unavailable", "note": "no logo crop/object detection; always UNAVAILABLE with explicit reason"},
+    "favicon": {"status": "implemented-as-unavailable_in_analyzer", "note": "orchestrator _compare_favicons compares caller-supplied favicon bytes vs reference asset; analyzer method itself unavailable"},
+    "ocr": {"status": "seam-only", "note": "default UnavailableOcrEngine; no Tesseract dependency selected; BoundedFakeOcrEngine is test-only (PIC-06 fix stops it becoming live-shaped evidence)"},
+    "dom_similarity": {"status": "implemented", "algorithm": "normalized DOM signature equality (1.0/0.0, not graded)"},
+    "behavioral": {"status": "implemented", "algorithm": "static form/destination parsing of supplied HTML (no execution)"},
+    "independent_brand_attribution_top1": {"status": "not_in_production", "note": "FV1 research attribution (PEEP-04R-F) is not wired into core/visual; production compares against one tenant-selected monitored reference only (brand-conditioned, explicit context)"},
+    "reference_registry": {"status": "implemented_in_memory", "note": "tenant-scoped select(); no durable assets held in repo (see reference-asset-inventory.json)"}
+  },
+  "dependencies": {"pillow": "present (image decode/hash)", "ocr_binary": "absent by design", "models": "no ML model files required by production visual engine (hash-based)"}
+}

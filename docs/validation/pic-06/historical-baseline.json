@@ -1,0 +1,36 @@
+{
+  "checkpoint": "PIC-06",
+  "note": "Historical artifacts preserved verbatim; nothing overwritten. Metrics come from DIFFERENT populations by design (see sources).",
+  "visual_top1_66_99": {
+    "value_pct": 66.99,
+    "configuration": "FV1_normalized (PEEP-04R-F)",
+    "population": "Phish360-derived; holdout known-brand n=306 (43 brands), unknown controls n=492",
+    "top3_pct": 96.08,
+    "unknown_rejection_pct": 98.98,
+    "target_pct": 80,
+    "target_met": false,
+    "source": "docs/peep/manifests/peep04r_f_visual_results.json (results.FV1_normalized.holdout)",
+    "limitations_recorded_upstream": [
+      "No legitimate known-brand reference assets exist; galleries are phishing screenshots from training only",
+      "Legitimate pages carry no brand labels; legitimate known-brand performance not computable",
+      "Visual evaluation remains Phish360-only and development-exposed"
+    ]
+  },
+  "visual_diagnostic_75pct": {
+    "value_pct": 75,
+    "population": "4 known-brand real images (convenience diagnostic, PEEP-04R acceptance)",
+    "target_pct": 80,
+    "target_met": false,
+    "source": "docs/peep/reports/PEEP_04R_FINAL_ACCEPTANCE_REPORT.md",
+    "note": "Separate tiny diagnostic population; not comparable to FV1 n=306."
+  },
+  "fpr_5_70": {
+    "value_pct": 5.70,
+    "population": "URL/HTML detector, development-exposed n=970 (33 false positives)",
+    "target_pct": 5,
+    "target_met": false,
+    "source": "docs/peep/reports/PEEP_04_FINAL_REPORT.md; PEEP_04R_D_ACCEPTANCE_REPORT.md",
+    "note": "Detector FPR, NOT a visual-attribution metric; different population and label definition from top-1."
+  },
+  "pic06_reproduction": "Historical results were NOT re-run in PIC-06 (Phish360 data not held locally; licensing unresolved per PIC-03). Current-code controlled correctness measured on synthetic corpus only (controlled-correctness-results.json). No tuning against holdout performed."
+}

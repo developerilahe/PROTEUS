@@ -1,0 +1,7 @@
+{
+ "brand_conditioned_context": "explicit ReferenceProfile selection via tenant-scoped registry",
+ "checkpoint": "PIC-06",
+ "label_leakage_test": "scenario 16 (screenshot fingerprint + similarity invariant to brand label)",
+ "passed": true,
+ "production_independent_attribution": "none implemented in core/visual (single monitored-reference comparison only)"
+}

@@ -1,0 +1,93 @@
+{
+ "checkpoint": "PIC-06",
+ "passed": 16,
+ "phase": "before",
+ "scenarios": [
+  {
+   "detail": "structural=1.0",
+   "passed": true,
+   "scenario": "01_correct_reference_identity"
+  },
+  {
+   "detail": "screenshot_status=UNAVAILABLE",
+   "passed": true,
+   "scenario": "02_missing_visual_evidence"
+  },
+  {
+   "detail": "structural similarity=0.609375",
+   "passed": true,
+   "scenario": "03_unrelated_visual_content"
+  },
+  {
+   "detail": "structural similarity=0.98828125 (not exact, not forced)",
+   "passed": true,
+   "scenario": "04_ambiguous_visual_identity"
+  },
+  {
+   "detail": "selected tenant=pic06-tenant cross-tenant=other-tenant",
+   "passed": true,
+   "scenario": "05_multiple_brand_identities_tenant_scoped"
+  },
+  {
+   "detail": "structural=UNAVAILABLE",
+   "passed": true,
+   "scenario": "06_unknown_brand_no_reference"
+  },
+  {
+   "detail": "ocr exact=False structural=1.0",
+   "passed": true,
+   "scenario": "07_ocr_visual_disagreement_recorded"
+  },
+  {
+   "detail": "collapsed=7 kept=7 of 14",
+   "passed": true,
+   "scenario": "08_duplicate_visual_observations_collapsed"
+  },
+  {
+   "detail": "screenshot_status=BLOCKED",
+   "passed": true,
+   "scenario": "09_invalid_image_input"
+  },
+  {
+   "detail": "svg status=BLOCKED",
+   "passed": true,
+   "scenario": "09b_svg_rejected"
+  },
+  {
+   "detail": "ocr=UNAVAILABLE reason=No OCR backend configured; text was not collected",
+   "passed": true,
+   "scenario": "10_unavailable_ocr_component"
+  },
+  {
+   "detail": "structural observed; behavioral disabled; all visual observations INCONCLUSIVE polarity",
+   "passed": true,
+   "scenario": "11_resemblance_without_behavioral_evidence"
+  },
+  {
+   "detail": "behavioral=OBSERVED details={'credential_form_count': 1, 'off_domain_form_count': 1}",
+   "passed": true,
+   "scenario": "12_behavioral_independent_of_visual"
+  },
+  {
+   "detail": "observed_at sample=2025-01-01T00:00:00+00:00",
+   "passed": true,
+   "scenario": "13_historical_visual_evidence"
+  },
+  {
+   "detail": "ocr observations=[('OBSERVED', 'DERIVED')]",
+   "passed": false,
+   "scenario": "14_synthetic_visual_not_live"
+  },
+  {
+   "detail": "both recorded independently; no winner forced by analyzer",
+   "passed": true,
+   "scenario": "15_conflicting_model_interpretations"
+  },
+  {
+   "detail": "screenshot sha + structural similarity unchanged when reference brand label changes (monitored-brand context is explicit reference selection, not a prediction input)",
+   "passed": true,
+   "scenario": "16_prediction_inputs_independent_of_label"
+  }
+ ],
+ "total": 17
+}

@@ -1,0 +1,12 @@
+{
+  "checkpoint": "PIC-06",
+  "assets_held_in_repo": 0,
+  "registry": "core/visual/reference.py ReferenceRegistry (in-memory, tenant-scoped); app.state.reference_registry starts empty; profiles arrive only via caller-supplied context",
+  "source": "none held",
+  "permitted_usage": "no reference assets held; no provenance to fabricate",
+  "identity_versioning": "ReferenceProfile carries brand_id, tenant_id, version, created_at, source, permission, asset_hashes (hashes only, no image bytes/URLs/paths)",
+  "duplicates": "registry keyed by (tenant, brand, version); newest created_at+version wins deterministically",
+  "development_evaluation_overlap": "none held to overlap; synthetic PIC-06 fixtures use fictional brands generated deterministically in evaluation/pic06_visual.py and are not registered as production references",
+  "missing_or_corrupt": "no asset files exist to corrupt; missing reference -> UNAVAILABLE methods with similarity=None (analyzer-enforced)",
+  "licensing_restrictions": "n/a (no assets); future real brand assets would need per-asset source/permission records (fields exist on ReferenceProfile)"
+}

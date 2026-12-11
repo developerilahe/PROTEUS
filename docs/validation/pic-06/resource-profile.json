@@ -1,0 +1,8 @@
+{
+ "checkpoint": "PIC-06",
+ "note": "synthetic 320x200 PNG, all methods enabled; comparative only",
+ "per_run_ms": 1.07,
+ "runs": 20,
+ "total_ms": 21.5,
+ "tracemalloc_peak_mib": 0.019
+}
