@@ -1,0 +1,96 @@
+{
+ "checkpoint": "PIC-05",
+ "phase": "before",
+ "pure": {
+  "checkpoint": "PIC-05",
+  "phase": "before",
+  "pure_passed": 11,
+  "pure_total": 12,
+  "scenarios": [
+   {
+    "actual": "ADDED",
+    "detail": "",
+    "expected": "ADDED",
+    "passed": true,
+    "scenario": "01_initial_observation"
+   },
+   {
+    "actual": "UNCHANGED",
+    "detail": "",
+    "expected": "UNCHANGED",
+    "passed": true,
+    "scenario": "02_repeated_unchanged"
+   },
+   {
+    "actual": "CHANGED",
+    "detail": "",
+    "expected": "CHANGED",
+    "passed": true,
+    "scenario": "03_dns_attribute_change"
+   },
+   {
+    "actual": "CHANGED",
+    "detail": "",
+    "expected": "CHANGED",
+    "passed": true,
+    "scenario": "04_registration_attribute_change"
+   },
+   {
+    "actual": "CHANGED",
+    "detail": "",
+    "expected": "CHANGED",
+    "passed": true,
+    "scenario": "05_certificate_attribute_change"
+   },
+   {
+    "actual": "UNCHANGED",
+    "detail": "current_obs=s2-o2",
+    "expected": "UNCHANGED",
+    "passed": true,
+    "scenario": "06_duplicate_unchanged_replay"
+   },
+   {
+    "actual": "CHANGED",
+    "detail": "dns: order-insensitive set comparison; set comparison; order-insensitive; IP canonicalized added=203.0.113.99; removed=203.0.113.10; no threat verdict; no verdi",
+    "expected": "INCOMPARABLE",
+    "passed": false,
+    "scenario": "07_out_of_order_not_current"
+   },
+   {
+    "actual": "CONFLICTED",
+    "detail": "dns: provider disagreement: feed-a=frozenset({'203.0.113.10'}), feed-b=frozenset({'203.0.113.77'}) no threat verdict; no verdict inference; no scoring inference",
+    "expected": "CONFLICTED",
+    "passed": true,
+    "scenario": "08_conflicting_providers_visible"
+   },
+   {
+    "actual": "UNAVAILABLE",
+    "detail": "",
+    "expected": "UNAVAILABLE",
+    "passed": true,
+    "scenario": "09_provider_unavailable_not_removal"
+   },
+   {
+    "actual": "STALE_OR_UNAVAILABLE",
+    "detail": "raw outcome=STALE",
+    "expected": "STALE_OR_UNAVAILABLE",
+    "passed": true,
+    "scenario": "10_stale_not_fresh"
+   },
+   {
+    "actual": "ASSOCIATION_ONLY_NOT_OWNERSHIP",
+    "detail": "observations retained=2 (distinct subjects never merged)",
+    "expected": "ASSOCIATION_ONLY_NOT_OWNERSHIP",
+    "passed": true,
+    "scenario": "11_shared_infra_no_ownership_inference"
+   },
+   {
+    "actual": "LINEAGE_PRESENT",
+    "detail": "prev=s1-o1 cur=s3-o3",
+    "expected": "LINEAGE_PRESENT",
+    "passed": true,
+    "scenario": "12_change_lineage_references"
+   }
+  ]
+ }
+}

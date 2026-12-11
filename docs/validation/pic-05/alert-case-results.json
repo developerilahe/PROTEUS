@@ -1,0 +1,14 @@
+{
+ "alert_probe": {
+  "alert_count_for_org": 1,
+  "first_alert_id": "761f7167-7e93-5694-ad31-2a6288d0b369",
+  "originating_detail": {
+   "change": "dns_a",
+   "observation_id": "pic05-obs-2"
+  },
+  "repeat_same_alert": true,
+  "skipped": false
+ },
+ "checkpoint": "PIC-05",
+ "note": "Case linkage covered by tests/test_die14_cases.py (DB-gated suite); alert idempotency probed here via MonitoringStore."
+}

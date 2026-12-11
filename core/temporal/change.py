@@ -443,6 +443,12 @@ def compare_fields(
 
     entity_mismatch = bool(before.entity_key and after.entity_key
                            and before.entity_key != after.entity_key)
+    # PIC-05: an observation recorded earlier than the previous one must not
+    # be treated as the newer/current evidence (silent overwrite). Callers
+    # ordering by observed_at are unaffected; equal timestamps are fine.
+    _before_at, _after_at = _parse_at(before.at), _parse_at(after.at)
+    out_of_order = bool(_before_at is not None and _after_at is not None
+                        and _after_at < _before_at)
     incompatible = _incompatibility_reason(before, after, require_reference=require_reference)
     artifact_before = _artifact_issue(before, now, require=require_artifact)
     artifact_after = _artifact_issue(after, now, require=require_artifact)
@@ -461,6 +467,13 @@ def compare_fields(
             emit(field, raw_before, raw_after, meta_before, meta_after,
                  ChangeOutcome.INCOMPARABLE,
                  f"incomparable entities {before.entity_key!r} vs {after.entity_key!r};")
+            continue
+
+        if out_of_order:
+            emit(field, raw_before, raw_after, meta_before, meta_after,
+                 ChangeOutcome.INCOMPARABLE,
+                 f"out-of-order observation: current observed_at {after.at!r} precedes "
+                 f"previous {before.at!r}; older evidence is not treated as newer;")
             continue
 
         if artifact_before or artifact_after:

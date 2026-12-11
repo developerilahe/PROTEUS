@@ -1,0 +1,18 @@
+{
+ "checkpoint": "PIC-05",
+ "db_replay": {
+  "changed_comparison_outcomes": [
+   "CHANGED"
+  ],
+  "changed_ingest_accepted": 1,
+  "cleanup_note": "fixture orgs left for disposable DB teardown (container-local only)",
+  "duplicate_replay_accepted_new": 1,
+  "first_available": true,
+  "first_ingest_accepted": 1,
+  "history_after_restart_dns": 2,
+  "history_available": true,
+  "history_items_dns": 2,
+  "skipped": false,
+  "tenant_isolation_other_tenant_items": 0
+ }
+}

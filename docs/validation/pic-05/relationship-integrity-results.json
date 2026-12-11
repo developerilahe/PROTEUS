@@ -1,0 +1,24 @@
+{
+ "checkpoint": "PIC-05",
+ "die16a_assertion_names": [
+  "distinct_shared_relationship_investigation",
+  "related_entity_display",
+  "relationship_explanation",
+  "evidence_references",
+  "shared_infrastructure_safeguards",
+  "cdn_hard_negative",
+  "historical_cluster_update",
+  "stable_identity_version"
+ ],
+ "die16a_note": "Eight DIE-16A assertions verified by existing suites (test_relationship_engine/test_relationship_persistence) run in PIC-05 validation.",
+ "edge_count": 2,
+ "edge_types": [
+  "RESOLVES_TO"
+ ],
+ "forbidden_claims_in_explanations": [],
+ "ownership_edge_types": [],
+ "shared_infrastructure_is_association_only": true,
+ "shared_ip_strengths": [
+  "LIMITED_ASSOCIATION"
+ ]
+}

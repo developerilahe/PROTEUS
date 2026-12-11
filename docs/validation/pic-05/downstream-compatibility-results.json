@@ -1,0 +1,7 @@
+{
+ "checkpoint": "PIC-05",
+ "evidence_survives_restart": true,
+ "history_retrieval_via_production_interface": true,
+ "note": "Schema/report/AI-context compatibility covered by existing suites (test_die15_reports, test_ai_context, test_die09_integration) run in PIC-05 validation; saved snapshots are immutable by design (additive durable writes only).",
+ "tenant_isolation": true
+}
