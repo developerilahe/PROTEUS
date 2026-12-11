@@ -1,0 +1,215 @@
+{
+ "acmecorp_gt": {
+  "gt_total": 20,
+  "covered": 14,
+  "coverage_pct": 70.0,
+  "covered_ranks": {
+   "acmecorp-login.com": 228,
+   "acmecorp-secure.com": 252,
+   "acmecorp-verify.com": 254,
+   "acmecorp.com.evil.com": null,
+   "acrnecorp.com": null,
+   "acmec0rp.com": 15,
+   "acmecorp-support.com": 272,
+   "secure-acmecorp.com": 255,
+   "acmecorp-alert.com": null,
+   "acmecorp-update.com": null,
+   "acme-corp.com": 134,
+   "acmecorpp.com": 139,
+   "acmecorp.net": 34,
+   "acmecorp.org": 36,
+   "xn--acmecorp-123.com": null,
+   "acmecorp-billing.com": 271,
+   "login-acmecorp.com": 229,
+   "acmecorp-accounts.com": null,
+   "acmcorp.com": 150,
+   "acmecorp.co": 23
+  }
+ },
+ "example.com": {
+  "generated": 298,
+  "valid_ascii": 298,
+  "distinct_domains": 298,
+  "distinct_registrable": 298,
+  "deduped": 298,
+  "techniques_top3": [
+   [
+    "character_insertion",
+    76
+   ],
+   [
+    "combosquatting",
+    50
+   ],
+   [
+    "tld_substitution",
+    28
+   ]
+  ],
+  "planned8": 8,
+  "budget_exhausted": 290
+ },
+ "pashabank.az": {
+  "generated": 333,
+  "valid_ascii": 333,
+  "distinct_domains": 333,
+  "distinct_registrable": 333,
+  "deduped": 333,
+  "techniques_top3": [
+   [
+    "character_insertion",
+    95
+   ],
+   [
+    "combosquatting",
+    50
+   ],
+   [
+    "brand_typo_keyword",
+    31
+   ]
+  ],
+  "planned8": 8,
+  "budget_exhausted": 325
+ },
+ "acmecorp.com": {
+  "generated": 309,
+  "valid_ascii": 309,
+  "distinct_domains": 309,
+  "distinct_registrable": 309,
+  "deduped": 309,
+  "techniques_top3": [
+   [
+    "character_insertion",
+    86
+   ],
+   [
+    "combosquatting",
+    50
+   ],
+   [
+    "tld_substitution",
+    28
+   ]
+  ],
+  "planned8": 8,
+  "budget_exhausted": 301
+ },
+ "acme-updates.example.test": {
+  "generated": 384,
+  "valid_ascii": 384,
+  "distinct_domains": 384,
+  "distinct_registrable": 34,
+  "deduped": 384,
+  "techniques_top3": [
+   [
+    "character_insertion",
+    123
+   ],
+   [
+    "combosquatting",
+    50
+   ],
+   [
+    "brand_typo_keyword",
+    40
+   ]
+  ],
+  "planned8": 8,
+  "budget_exhausted": 376
+ },
+ "gt_resolving/online_cap8": {
+  "planned": 8,
+  "heuristic": 8,
+  "eligible": 8,
+  "emitted": 8,
+  "emitted_distinct_domains": 8,
+  "gt_emitted": 0,
+  "gt_emitted_list": []
+ },
+ "gt_resolving/offline_unlimited": {
+  "planned": 309,
+  "heuristic": 309,
+  "eligible": 309,
+  "emitted": 309,
+  "emitted_distinct_domains": 309,
+  "gt_emitted": 14,
+  "gt_emitted_list": [
+   "acmec0rp.com",
+   "acmecorp.co",
+   "acmecorp.net",
+   "acmecorp.org",
+   "acme-corp.com",
+   "acmecorpp.com",
+   "acmcorp.com",
+   "acmecorp-login.com",
+   "login-acmecorp.com",
+   "acmecorp-secure.com"
+  ]
+ },
+ "all_nxdomain/online_cap8": {
+  "planned": 8,
+  "heuristic": 8,
+  "eligible": 8,
+  "emitted": 8,
+  "emitted_distinct_domains": 8,
+  "gt_emitted": 0,
+  "gt_emitted_list": []
+ },
+ "all_nxdomain/offline_unlimited": {
+  "planned": 309,
+  "heuristic": 309,
+  "eligible": 309,
+  "emitted": 309,
+  "emitted_distinct_domains": 309,
+  "gt_emitted": 14,
+  "gt_emitted_list": [
+   "acmec0rp.com",
+   "acmecorp.co",
+   "acmecorp.net",
+   "acmecorp.org",
+   "acme-corp.com",
+   "acmecorpp.com",
+   "acmcorp.com",
+   "acmecorp-login.com",
+   "login-acmecorp.com",
+   "acmecorp-secure.com"
+  ]
+ },
+ "all_timeout/online_cap8": {
+  "planned": 8,
+  "heuristic": 8,
+  "eligible": 0,
+  "emitted": 0,
+  "emitted_distinct_domains": 0,
+  "gt_emitted": 0,
+  "gt_emitted_list": []
+ },
+ "all_timeout/offline_unlimited": {
+  "planned": 309,
+  "heuristic": 309,
+  "eligible": 0,
+  "emitted": 0,
+  "emitted_distinct_domains": 0,
+  "gt_emitted": 0,
+  "gt_emitted_list": []
+ },
+ "all_unknown/online_cap8": {
+  "planned": 8,
+  "heuristic": 8,
+  "eligible": 0,
+  "emitted": 0,
+  "emitted_distinct_domains": 0,
+  "gt_emitted": 0,
+  "gt_emitted_list": []
+ },
+ "all_unknown/offline_unlimited": {
+  "planned": 309,
+  "heuristic": 309,
+  "eligible": 0,
+  "emitted": 0,
+  "emitted_distinct_domains": 0,
+  "gt_emitted": 0,
+  "gt_emitted_list": []
+ }
+}

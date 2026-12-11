@@ -4916,6 +4916,11 @@ async def health_ready() -> JSONResponse:
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+# DEMO-FINAL: built shells may reference /assets/... (Vite default base).
+# Serve them as assets too; never let the SPA fallback return HTML for JS/CSS.
+_assets_dir = STATIC_DIR / "assets"
+if _assets_dir.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="assets")
 
 
 @app.get("/")
@@ -4926,7 +4931,7 @@ def read_index():
 @app.get("/{full_path:path}", include_in_schema=False)
 def spa_fallback(full_path: str):
     """Serve the SPA shell for client-side routes; keep API/health 404s JSON."""
-    if full_path.startswith(("api/", "static/", "health/", "openapi.json", "docs", "redoc")):
+    if full_path.startswith(("api/", "static/", "assets/", "health/", "openapi.json", "docs", "redoc")):
         raise HTTPException(status_code=404, detail="Not Found")
     index = STATIC_DIR / "index.html"
     if not index.exists():
