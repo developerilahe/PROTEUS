@@ -1,0 +1,25 @@
+{
+  "checkpoint": "PIC-09",
+  "ancestry_linear": true,
+  "revisions": {
+    "PIC-01": "bc3c5dd1", "PIC-02": "14b955be", "PIC-03": "828accf5",
+    "PIC-04": "4b6774af", "PIC-05": "c5fd7db7", "PIC-06": "f53c71ea",
+    "PIC-07": "3a73b58d", "PIC-08": "bbf0f709"
+  },
+  "corrections_present": {
+    "PIC-02_existence_points_zero": "core/scoring.py _infra_signals a_record/mx_present = 0 pts",
+    "PIC-04_whoisjson_subject_and_timestamps": "core/providers/whoisjson.py SUBJECT_MISMATCH + normalized fields",
+    "PIC-05_temporal_out_of_order": "core/temporal/change.py INCOMPARABLE guard",
+    "PIC-06_fake_ocr_fencing": "core/intelligence/adapters.py FIXTURE provenance",
+    "PIC-07_correlate_caching": "core/intelligence/conflicts.py + evidence.py scope caching/bucketing",
+    "PIC-08_context_ordering": "core/ai_context.py newest-first stable sort"
+  },
+  "pic09_corrections": {
+    "ai_validation_rules": ["EXISTENCE_AS_SUSPICION", "OWNERSHIP_FROM_VISUAL", "LEGITIMACY_FROM_AGE_OR_AUTH", "UNCITED_DEFINITIVE_CONCLUSION"],
+    "ai_context_dedup": "exact-duplicate (id + identical normalized content) collapse, conflicts preserved",
+    "ai_context_ordering_edge": "missing/unparseable timestamps sort last",
+    "test_doubles": ["test_ai_api _Ledger start_attempt/finalize", "test_ai_rate_limit _Ledger completion + sentinel db"]
+  },
+  "artifact_regeneration_note": "die09c_temporal_benchmark.json regenerated in PIC-05 (implementation_sha256 only; outcomes identical). All other historical artifacts untouched.",
+  "owner_working_tree": "unrelated owner changes preserved, excluded from PIC commits (verified per-commit file lists)"
+}

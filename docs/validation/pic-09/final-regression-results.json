@@ -1,0 +1,16 @@
+{
+  "checkpoint": "PIC-09",
+  "batches_disjoint": true,
+  "backend_pic_and_ai_batch": {"passed": 227, "failed": 0, "note": "tests/test_pic09_final, pic08_quality, pic01-07 suites, ai_context/validation/api/error_paths/rate_limit/limits, final01 normalization, die15 reports, synthetic containment, evidence contract, cp91c2 (disposable PG env set)"},
+  "evaluation_suite": {"passed": 219, "failed": 0},
+  "frontend": {"passed": 218, "skipped": 2, "failed": 0},
+  "typescript": {"command": "npm run lint (tsc --noEmit)", "result": "clean"},
+  "production_frontend_build": {"command": "npm run build", "result": "built in 989ms (chunk-size warning only, pre-existing)"},
+  "rate_limit_investigation": {
+    "classification": "stale test doubles (not production regression, not shared-state contamination for these two)",
+    "root_cause": "test_ai_rate_limit _Ledger lacked start_attempt/finalize and tenant.db=None made _enforce_ai_rate_limit return before applying headers (production correctly skips limiting without a tenant DB)",
+    "fix": "completed double + sentinel db object in tests/test_ai_rate_limit.py; verified failing identically at clean HEAD 3a73b58d before fix",
+    "shared_state_note": "test_persistence 429s observed in PIC-05 were shared disposable-DB rate_limit_counters state (environmental), separate issue"
+  },
+  "preexisting_failures_elsewhere": "test_frontend_dossier.py (4 tests) reads retired static/app.js (deleted 8c5cc30c, hashed bundles since) - classified PIC-04, untouched"
+}

@@ -24,17 +24,35 @@ FINDING = {
 @pytest.fixture()
 def client(monkeypatch):
     class _Tenant:
-        db = None
+        # PIC-09: production skips limiting when tenant.db is None; a sentinel
+        # object lets the (monkeypatched) limiter.check run as intended.
+        db = object()
 
     class _Ledger:
         tenant = _Tenant()
         organization_id = "org-1"
         user_id = "user-1"
+        request_id = "test-req"
 
     async def _admit(*args, **kwargs):
         return None
 
+    async def _pre_provider(*args, **kwargs):
+        return None
+
+    async def _start_attempt(*args, **kwargs):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(completed_at=None, usage=None, status=None,
+                               failure_category=None)
+
+    async def _finalize(*args, **kwargs):
+        return None
+
     _Ledger.admit = _admit
+    _Ledger.pre_provider = _pre_provider
+    _Ledger.start_attempt = _start_attempt
+    _Ledger.finalize = _finalize
     monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: _Ledger())
     async def _generate(system, prompt, *, json_mode, ledger=None):
         return '{"in_scope":true,"answer":"ok","executive_summary":"s","key_risk_drivers":[],"infrastructure_and_registration_notes":[],"recommended_next_steps":[]}', "m", "l"

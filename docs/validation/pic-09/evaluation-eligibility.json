@@ -1,0 +1,15 @@
+{
+  "checkpoint": "PIC-09",
+  "categories": {
+    "A_controlled_engineering_correctness": {"eligible": true, "population": "PIC-02/05/06/07/08/09 controlled scenario suites"},
+    "B_controlled_assessment_behavior": {"eligible": true, "population": "DEMO-03A development (80) + frozen held-out run at pic09-final-1"},
+    "C_historical_evidence_interpretation": {"eligible": true, "population": "PIC-05 12-scenario replay (synthetic recorded evidence)"},
+    "D_independent_brand_attribution": {"eligible": false, "reason": "no production independent attribution; Phish360 licensing unresolved; no licensed independent population held"},
+    "E_independent_phishing_effectiveness": {"eligible": false, "reason": "no brand-mapped legitimate population; precision/recall/FPR NOT EVALUABLE"},
+    "F_local_resource_efficiency": {"eligible": true, "population": "PIC-07/09 local workloads 10-500 records"},
+    "G_ai_output_validation": {"eligible": true, "population": "PIC-08/09 deterministic stub corpus (27+18 scenarios)"},
+    "H_human_analyst_usefulness": {"eligible": false, "reason": "rubric/package ready; NOT PERFORMED (no reviewers)"},
+    "I_operational_readiness": {"eligible": false, "reason": "providers default-off, monitoring disabled; offline evidence only"}
+  },
+  "heldout_use": "DEMO-03A held-out evaluated once at frozen pic09-final-1 (2026-12-12); no tuning derived from it; slicing correction (per-partition metrics) applied to harness reporting only, evaluation code unchanged"
+}

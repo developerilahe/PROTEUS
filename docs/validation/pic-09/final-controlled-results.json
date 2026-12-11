@@ -1,0 +1,134 @@
+{
+ "budget8": {
+  "all_evaluated": 2,
+  "development_reproduced": {
+   "deferred_budget": 76,
+   "evaluated": 2,
+   "not_generated": 2,
+   "samples": 80
+  },
+  "heldout": {
+   "deferred_budget": 39,
+   "evaluated": 0,
+   "not_generated": 1,
+   "reconciles": true,
+   "samples": 40
+  },
+  "heldout_abstention": {
+   "corpus_total": 6,
+   "correct": 0,
+   "deferred_budget_not_credited": 6,
+   "emitted": 0,
+   "evaluated_total": 0,
+   "not_generated_not_credited": 0
+  },
+  "heldout_assessment_quality": {
+   "negatives_elevated_of_emitted": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "negatives_elevated_rate_of_evaluated": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "negatives_emitted_with_positive_polarity": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "positives_elevated_of_emitted": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "positives_emitted_with_positive_polarity": {
+    "denominator": 0,
+    "numerator": 0
+   }
+  },
+  "heldout_emission": {
+   "negatives_emitted_of_corpus": {
+    "denominator": 9,
+    "numerator": 0
+   },
+   "negatives_emitted_of_evaluated": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "positives_emitted_of_corpus": {
+    "denominator": 25,
+    "numerator": 0
+   },
+   "positives_emitted_of_evaluated": {
+    "denominator": 0,
+    "numerator": 0
+   }
+  },
+  "partition_slicing": "heldout/development subsets via corrected_metrics per partition (PIC-09 harness slicing correction; evaluation code unchanged)"
+ },
+ "checkpoint": "PIC-09",
+ "evaluation_revision": "pic09-final-1",
+ "unlimited": {
+  "all_evaluated": 117,
+  "development_reproduced": {
+   "deferred_budget": 0,
+   "evaluated": 78,
+   "not_generated": 2,
+   "samples": 80
+  },
+  "heldout": {
+   "deferred_budget": 0,
+   "evaluated": 39,
+   "not_generated": 1,
+   "reconciles": true,
+   "samples": 40
+  },
+  "heldout_abstention": {
+   "corpus_total": 6,
+   "correct": 6,
+   "deferred_budget_not_credited": 0,
+   "emitted": 0,
+   "evaluated_total": 6,
+   "not_generated_not_credited": 0
+  },
+  "heldout_assessment_quality": {
+   "negatives_elevated_of_emitted": {
+    "denominator": 9,
+    "numerator": 0
+   },
+   "negatives_elevated_rate_of_evaluated": {
+    "denominator": 9,
+    "numerator": 0
+   },
+   "negatives_emitted_with_positive_polarity": {
+    "denominator": 9,
+    "numerator": 9
+   },
+   "positives_elevated_of_emitted": {
+    "denominator": 24,
+    "numerator": 17
+   },
+   "positives_emitted_with_positive_polarity": {
+    "denominator": 24,
+    "numerator": 24
+   }
+  },
+  "heldout_emission": {
+   "negatives_emitted_of_corpus": {
+    "denominator": 9,
+    "numerator": 9
+   },
+   "negatives_emitted_of_evaluated": {
+    "denominator": 9,
+    "numerator": 9
+   },
+   "positives_emitted_of_corpus": {
+    "denominator": 25,
+    "numerator": 24
+   },
+   "positives_emitted_of_evaluated": {
+    "denominator": 24,
+    "numerator": 24
+   }
+  },
+  "partition_slicing": "heldout/development subsets via corrected_metrics per partition (PIC-09 harness slicing correction; evaluation code unchanged)"
+ }
+}

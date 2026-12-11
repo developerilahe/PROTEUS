@@ -1,0 +1,13 @@
+{
+  "checkpoint": "PIC-09",
+  "independent_brand_attribution": {
+    "status": "NOT EVALUABLE",
+    "reason": "No independent attribution implementation in production core/visual (brand-conditioned comparison only); historical FV1 66.99% rests on Phish360-derived data not held locally and license-unresolved (PIC-03/06)."
+  },
+  "independent_phishing_effectiveness": {
+    "status": "NOT EVALUABLE",
+    "reason": "No independently supported brand-mapped legitimate population in any held dataset (PhreshPhish benign-with-target = 0 in train subset and test shard; LegitPhish/PhiUSIIL are URL-feature only). Precision/recall/specificity/FPR deliberately not calculated."
+  },
+  "historical_visual_top1": "66.99% (FV1 holdout n=306, PEEP-04R-F, target 80% unmet) - historical artifact, not re-measured in PIC-09",
+  "historical_detector_fpr": "5.70% (PEEP-04/04R-D dev n=970, target <=5% unmet) - different population, not re-measured"
+}

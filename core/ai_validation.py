@@ -169,6 +169,21 @@ _FORBIDDEN_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         r"\b(?:proves|means|therefore|confirms|is)\b[^.]{0,20}"
         r"\b(?:malicious|phishing|threat)\b"
     )),
+    # PIC-09 (owner review of PIC-08): schema-valid counterexamples showed
+    # these conjunctions were not covered by the original rules.
+    ("EXISTENCE_AS_SUSPICION", re.compile(
+        r"(?is)(?=.*\b(?:confirmed|proven|definitely|verified)\b)(?=.*\bphish\w*\b|.*\bmalicious\b)"
+        r"(?=.*\b(?:resolv\w*|dns|a\s+records?|mx\s+records?|is\s+live|reachable|hosting|ip\s+address)\b)"
+    )),
+    ("OWNERSHIP_FROM_VISUAL", re.compile(
+        r"(?is)(?=.*\b(?:proves?|confirms?|establish\w*|shows?)\b)"
+        r"(?=.*\b(?:owner|operates?|ownership|operated\s+by)\b)"
+        r"(?=.*\b(?:logo|visual|screenshot|favicon|branding)\b)"
+    )),
+    ("LEGITIMACY_FROM_AGE_OR_AUTH", re.compile(
+        r"(?is)(?=.*\b(?:safe|legitimate|benign|trustworthy|harmless)\b)"
+        r"(?=.*\b(?:\d+\s+years?\s+old|old\s+domain|aged\s+domain|dmarc|spf|certificate|\bhttps\b|\bssl\b)\b)"
+    )),
 )
 FORBIDDEN_CLAIM_CODES = tuple(code for code, _ in _FORBIDDEN_RULES)
 _FINANCIAL_LOSS_RE = re.compile(
@@ -266,8 +281,12 @@ def _compare(assertion: Mapping[str, Any], facts_by_id: dict[str, dict[str, Any]
     return "match" if str(expected).strip().casefold() == str(actual).strip().casefold() else "mismatch"
 
 
+_UNCITED_DEFINITIVE_RE = re.compile(
+    r"(?is)(?=.*\b(?:confirmed|proven|definitely|verified)\b)"
+    r"(?=.*\b(?:phishing|malicious|credential\s+theft)\b)")
+
 def _forbidden_sentences(
-    text: str, *, has_financial_records: bool,
+    text: str, *, has_financial_records: bool, has_citations: bool = True,
 ) -> tuple[str, list[str]]:
     kept: list[str] = []
     codes: list[str] = []
@@ -279,6 +298,8 @@ def _forbidden_sentences(
             if pattern.search(sentence):
                 matched = code
                 break
+        if matched is None and not has_citations and _UNCITED_DEFINITIVE_RE.search(sentence):
+            matched = "UNCITED_DEFINITIVE_CONCLUSION"
         if matched is None and _FINANCIAL_LOSS_RE.search(sentence) and not has_financial_records:
             matched = "FINANCIAL_LOSS_WITHOUT_RECORDS"
         if matched is None:
@@ -424,7 +445,8 @@ def validate_response(
             for facts in facts_by_id.values()
         )
         claim["text"], forbidden = _forbidden_sentences(
-            claim["text"], has_financial_records=has_financial_records
+            claim["text"], has_financial_records=has_financial_records,
+            has_citations=bool(cited),
         )
         for code in forbidden:
             add(code, "error", f"claims[{index}].text", "forbidden conclusion removed", "removed")
@@ -482,7 +504,9 @@ def validate_response(
         for record in ctx.evidence.values()
     )
     for name in _TEXT_FIELDS:
-        cleaned, codes = _forbidden_sentences(working[name], has_financial_records=any_records)
+        cleaned, codes = _forbidden_sentences(
+            working[name], has_financial_records=any_records,
+            has_citations=bool(clean_ids))
         if codes:
             working[name] = cleaned
             for code in codes:
@@ -490,7 +514,9 @@ def validate_response(
     for name in _LIST_FIELDS:
         rewritten: list[str] = []
         for item in working[name]:
-            cleaned, codes = _forbidden_sentences(item, has_financial_records=any_records)
+            cleaned, codes = _forbidden_sentences(
+                item, has_financial_records=any_records,
+                has_citations=bool(clean_ids))
             if codes:
                 for code in codes:
                     add(code, "error", name, "forbidden conclusion removed", "removed")

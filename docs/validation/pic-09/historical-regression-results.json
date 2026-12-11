@@ -1,0 +1,18 @@
+{
+  "checkpoint": "PIC-09",
+  "replay_scenarios": "12/12 pass (evaluation/pic05_replay.py pure scenarios, re-run at final revision via test_pic05_replay.py)",
+  "die16a_assertions": [
+    "distinct_shared_relationship_investigation",
+    "related_entity_display",
+    "relationship_explanation",
+    "evidence_references",
+    "shared_infrastructure_safeguards",
+    "cdn_hard_negative",
+    "historical_cluster_update",
+    "stable_identity_version"
+  ],
+  "early_timestamp_edge": "PIC-09 harness ORD scenarios cover equal/missing/invalid timestamps at AI-context layer; temporal engine equal timestamps allow comparison (PIC-05 guard is strictly-before only)",
+  "durable_retrieval_after_restart": "PIC-05 DB replay: 2 DNS observations before and after engine restart, tenant isolation 0 leaked (re-verified by suites in PIC-09 validation)",
+  "alert_dedup": "MonitoringStore occurrence idempotency probed PIC-05; DIE-14 case suite green",
+  "api_access": "entity_observation_history production interface used in replay (authorized tenant-scoped retrieval)"
+}

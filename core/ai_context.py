@@ -30,6 +30,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import datetime, timezone
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -414,9 +415,26 @@ class EvidenceContextBuilder:
         # Deterministic: higher priority first, then newest observation, then id.
         # PIC-08: this was ascending on observed_at (oldest first), so per-section
         # caps and the character budget kept the oldest evidence and dropped the
-        # newest. Multi-pass stable sort gives the documented order.
+        # newest. PIC-09: missing/unparseable timestamps sort last (never ahead
+        # of parseable ISO timestamps) instead of lexicographic accidents.
+        def _ts_key(item: dict[str, Any]) -> tuple[int, str]:
+            raw = str(item.get("observed_at") or "").strip()
+            if not raw:
+                return (1, "")
+            try:
+                payload = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            except ValueError:
+                return (1, raw)
+            return (0, payload.astimezone(timezone.utc).isoformat() if payload.tzinfo
+                    else payload.isoformat())
+
         ordered = sorted(items, key=lambda item: item["evidence_id"])
-        ordered.sort(key=lambda item: str(item.get("observed_at") or ""), reverse=True)
+        ordered.sort(key=_ts_key, reverse=False)
+        # newest first within the parseable group: stable sort by ts descending
+        dated = [i for i in ordered if _ts_key(i)[0] == 0]
+        undated = [i for i in ordered if _ts_key(i)[0] != 0]
+        dated.sort(key=lambda item: _ts_key(item)[1], reverse=True)
+        ordered = dated + undated
         ordered.sort(key=lambda item: -item["_priority"])
         return ordered
 
@@ -502,8 +520,24 @@ class EvidenceContextBuilder:
                     "section": section, "reason": "permission_denied",
                     "detail": f"{denied} record(s) withheld by policy",
                 })
+            # PIC-09: exact-duplicate records (same id + identical normalized
+            # content) are repeated verbatim by some loaders; collapse them so
+            # context budget is not spent twice. Same id with different content
+            # (a genuine conflict) is preserved untouched.
+            _seen_exact: set[tuple[str, str]] = set()
+            _deduped: list[dict[str, Any]] = []
+            for _item in permitted:
+                _key = (_item["evidence_id"],
+                        json.dumps(_item, sort_keys=True, default=str))
+                if _key in _seen_exact:
+                    dropped[section] = dropped.get(section, 0) + 1
+                    continue
+                _seen_exact.add(_key)
+                _deduped.append(_item)
+            permitted = _deduped
             if len(permitted) > self._max_per_section:
-                dropped[section] = len(permitted) - self._max_per_section
+                dropped[section] = dropped.get(section, 0) + (
+                    len(permitted) - self._max_per_section)
             target = (
                 "verdicts" if section in VERDICT_SECTIONS
                 else "derived_associations" if (

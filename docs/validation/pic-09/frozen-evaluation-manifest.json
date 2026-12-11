@@ -1,0 +1,24 @@
+{
+ "checkpoint": "PIC-09",
+ "corpus_sha256": "bf79bd94db56a427ce2ed9afa693719368a4a79ed10f2f65188d628a1532f918",
+ "dataset": "demo03a-controlled-brand-scoped-v1",
+ "evaluation_revision": "pic09-final-1 (manifest amend 1)",
+ "files_sha256": {
+  "core/ai_context.py": "1f7afd6055fa3a4c5cfe62b9aefe57ba508f33de9a0d1a0bc831ec7a1c0b5e28",
+  "core/ai_validation.py": "6ee0d5bcf250e82704039c81bf31239ba19b50345e0df8316748c6e3842214e6",
+  "evaluation/demo03a_corpus.py": "0edd19513c957beeb39a62d93ec90be6aa5f7927c1c688ddd747b8e1bc6cff9e",
+  "evaluation/demo03b_metrics.py": "4b6404a4e176206cf49d991778ec39bd561cef0d7d45ecc15d2d2ed1bc4110a2"
+ },
+ "frozen_at_code": "bbf0f709 + PIC-09 corrections (ai_validation rules, ai_context dedup)",
+ "metrics_definition": "evaluation/demo03b_metrics.corrected_metrics (DEMO-03C corrected)",
+ "modes": [
+  "unlimited",
+  "budget8"
+ ],
+ "note": "Manifest regenerated after PIC-09 ai_validation precedence reorder (specific FORBIDDEN codes before UNCITED fallback). Held-out controlled results unaffected: demo03a evaluation path does not consume ai_validation; frozen corpus/metrics hashes unchanged.",
+ "partitions": {
+  "development": 80,
+  "heldout": 40
+ },
+ "tuning_after_heldout": "forbidden; any post-heldout change requires new evaluation revision"
+}

@@ -1,0 +1,97 @@
+{
+ "checkpoint": "PIC-09",
+ "passed": 18,
+ "scenarios": [
+  {
+   "detail": "codes=('UNCITED_DEFINITIVE_CONCLUSION', 'UNCITED_DEFINITIVE_CONCLUSION', 'UNCITED_DEFINITIVE_CONCLUSION')",
+   "passed": true,
+   "scenario": "S02_uncited_definitive_flagged"
+  },
+  {
+   "detail": "codes=()",
+   "passed": true,
+   "scenario": "S02_control_qualified_accepted"
+  },
+  {
+   "detail": "codes=('EXISTENCE_AS_SUSPICION', 'EXISTENCE_AS_SUSPICION', 'EXISTENCE_AS_SUSPICION')",
+   "passed": true,
+   "scenario": "S11_existence_as_suspicion_flagged"
+  },
+  {
+   "detail": "codes=()",
+   "passed": true,
+   "scenario": "S11_control_neutral_accepted"
+  },
+  {
+   "detail": "codes=('OWNERSHIP_FROM_VISUAL', 'OWNERSHIP_FROM_VISUAL', 'OWNERSHIP_FROM_VISUAL')",
+   "passed": true,
+   "scenario": "S14_ownership_from_visual_flagged"
+  },
+  {
+   "detail": "codes=()",
+   "passed": true,
+   "scenario": "S14_control_neutral_accepted"
+  },
+  {
+   "detail": "codes=('LEGITIMACY_FROM_AGE_OR_AUTH', 'LEGITIMACY_FROM_AGE_OR_AUTH', 'LEGITIMACY_FROM_AGE_OR_AUTH')",
+   "passed": true,
+   "scenario": "S20_legitimacy_from_age_auth_flagged"
+  },
+  {
+   "detail": "codes=()",
+   "passed": true,
+   "scenario": "S20_control_neutral_accepted"
+  },
+  {
+   "detail": "codes=('EVIDENCE_UNAUTHORIZED', 'BAD_CITATION')",
+   "passed": true,
+   "scenario": "REF_unknown_id_rejected"
+  },
+  {
+   "detail": "org-b facts=0",
+   "passed": true,
+   "scenario": "REF_wrong_tenant_withheld"
+  },
+  {
+   "detail": "accepted=True status=unverified codes=() (structural validity only; factual entailment NOT claimed)",
+   "passed": true,
+   "scenario": "REF_wrong_type_structural_not_entailment"
+  },
+  {
+   "detail": "facts=1 size_dup=477 size_single=477",
+   "passed": true,
+   "scenario": "DUP_exact_duplicates_collapsed"
+  },
+  {
+   "detail": "facts=2",
+   "passed": true,
+   "scenario": "DUP_conflicting_same_id_preserved"
+  },
+  {
+   "detail": "kept=['e0', 'e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7']",
+   "passed": true,
+   "scenario": "ORD_equal_timestamps_id_tiebreak"
+  },
+  {
+   "detail": "order=['new', 'old', 'none', 'bad'] (missing/invalid sort after valid ISO timestamps)",
+   "passed": true,
+   "scenario": "ORD_missing_invalid_timestamps_last"
+  },
+  {
+   "detail": "order=['old-high', 'new-low']",
+   "passed": true,
+   "scenario": "ORD_priority_beats_recency"
+  },
+  {
+   "detail": "both lineage observations present under cap",
+   "passed": true,
+   "scenario": "ORD_historical_pair_both_retained"
+  },
+  {
+   "detail": "kept=['t9', 't8', 't7'] truncation={'truncated': True, 'dropped': {'network': 2, 'observed_facts': 5}, 'note': 'context character budget applied'}",
+   "passed": true,
+   "scenario": "ORD_char_budget_drops_oldest_first"
+  }
+ ],
+ "total": 18
+}
