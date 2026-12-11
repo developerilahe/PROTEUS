@@ -1925,6 +1925,16 @@ class AlertItemSchema(BaseModel):
     acknowledged_at: str | None = None
     acknowledged_by: str | None = None
     evidence_refs: list[str] = Field(default_factory=list, max_length=20)
+    # DEMO-02: additive presentation fields populated from the defining
+    # condition/occurrence detail (never invented when absent).
+    event_type: str | None = None
+    category: str | None = None
+    severity_category: str | None = None
+    evidence_explanation: str | None = None
+    uncertainty: str | None = None
+    related_investigation_id: str | None = None
+    first_seen_at: str | None = None
+    last_seen_at: str | None = None
 
 
 class AlertListResponse(BaseModel):

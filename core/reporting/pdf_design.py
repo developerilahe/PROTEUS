@@ -356,8 +356,10 @@ class DocumentRenderer:
                      for v, w in zip(row, widths)]
             offset, count = 0, max(map(len, cells))
             # Draw header before the first row of this table entry, ensuring
-            # at least one row can follow it on the same page.
-            if offset == 0:
+            # at least one row can follow it on the same page. DEMO-02: this
+            # must be ridx==0 only — offset==0 is true for every row and
+            # previously repeated the header before every single row.
+            if ridx == 0 and offset == 0:
                 # Need room for header + at least one row line
                 needed = header_h + row_h_min
                 if self.y - needed < BODY_BOTTOM:

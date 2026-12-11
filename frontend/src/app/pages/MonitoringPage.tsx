@@ -62,7 +62,7 @@ function AlertTable({
   onAcknowledge: (row: MonitoringAlertRow) => void;
   canAcknowledge: boolean;
   onAlertToCase: (row: MonitoringAlertRow) => void;
-  caseLinks: Record<string, string>;
+  caseLinks: Record<string, { id: string; label: string }>;
 }): ReactNode {
   return (
     <section aria-labelledby={`monitoring-alerts-${title.replace(/\s+/g, '-').toLowerCase()}`}>
@@ -76,13 +76,13 @@ function AlertTable({
         </caption>
         <thead>
           <tr>
-            <th scope="col" style={{ textAlign: 'left' }}>State</th>
-            <th scope="col" style={{ textAlign: 'left' }}>Event type</th>
             <th scope="col" style={{ textAlign: 'left' }}>Entity</th>
+            <th scope="col" style={{ textAlign: 'left' }}>Event type</th>
+            <th scope="col" style={{ textAlign: 'left' }}>State</th>
+            <th scope="col" style={{ textAlign: 'left' }}>Evidence explanation</th>
             <th scope="col" style={{ textAlign: 'left' }}>Occurrences</th>
             <th scope="col" style={{ textAlign: 'left' }}>First occurrence</th>
             <th scope="col" style={{ textAlign: 'left' }}>Last occurrence</th>
-            <th scope="col" style={{ textAlign: 'left' }}>Evidence explanation</th>
             <th scope="col" style={{ textAlign: 'left' }}>Uncertainty</th>
             <th scope="col" style={{ textAlign: 'left' }}>Related investigation</th>
             <th scope="col" style={{ textAlign: 'left' }}>Case</th>
@@ -99,18 +99,26 @@ function AlertTable({
           ) : (
             rows.map((row) => (
               <tr key={row.key} style={{ borderTop: '1px solid var(--border)' }}>
+                <td>{row.entity}</td>
+                <td>{row.eventType}</td>
                 <td>
                   {row.state === 'new' ? 'New' : row.state === 'resolved' ? 'Resolved' : 'Acknowledged'}
                 </td>
-                <td>{row.eventType}</td>
-                <td>{row.entity}</td>
+                <td>{row.evidence}</td>
                 <td>{formatAlertOccurrences(row)}</td>
                 <td>{row.firstSeen ? formatTimestamp(row.firstSeen) : 'NOT COLLECTED'}</td>
                 <td>{row.lastSeen ? formatTimestamp(row.lastSeen) : 'NOT COLLECTED'}</td>
-                <td>{row.evidence}</td>
                 <td>{row.uncertainty}</td>
                 <td>{row.investigationId}</td>
-                <td>{caseLinks[row.id] ?? 'No case recorded'}</td>
+                <td>
+                  {caseLinks[row.id] ? (
+                    <a className="intel-link" href={`/cases?case=${encodeURIComponent(caseLinks[row.id].id)}`}>
+                      {caseLinks[row.id].label}
+                    </a>
+                  ) : (
+                    'No case recorded'
+                  )}
+                </td>
                 <td>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {row.state === 'new' && isOpaqueId(row.id) ? (
@@ -160,7 +168,7 @@ export function MonitoringPage(): ReactNode {
   const [onlyNew, setOnlyNew] = useState(false);
   const [alertKindFilter, setAlertKindFilter] = useState<'all' | 'security' | 'operational' | 'unclassified'>('all');
   const [draftIntervals, setDraftIntervals] = useState<Record<string, number>>({});
-  const [caseLinks, setCaseLinks] = useState<Record<string, string>>({});
+  const [caseLinks, setCaseLinks] = useState<Record<string, { id: string; label: string }>>({});
 
   // Sidebar "Alerts" deep-links to #alert-inbox; scroll once data has
   // rendered (the section exists immediately, its tables fill in async).
@@ -196,6 +204,31 @@ export function MonitoringPage(): ReactNode {
       }
       setOverview((await overviewResponse.json()) as MonitoringEnvelopeDto);
       setAlertsEnvelope((await alertsResponse.json()) as MonitoringAlertsEnvelopeDto);
+      // DEMO-02: resolve alert -> case labels from persisted cases so the
+      // inbox shows a human-readable, linked case title instead of a UUID.
+      try {
+        const casesResponse = await apiFetch(`${CASE_ENDPOINTS.list}?limit=100`, {
+          headers, signal: controller.signal,
+        });
+        if (casesResponse.ok) {
+          const payload = (await casesResponse.json()) as {
+            cases?: Array<Record<string, unknown>>;
+            items?: Array<Record<string, unknown>>;
+          };
+          const resolved: Record<string, { id: string; label: string }> = {};
+          for (const item of payload.cases ?? payload.items ?? []) {
+            const alertId = typeof item.source_alert_id === 'string' ? item.source_alert_id : '';
+            const caseId = String(item.case_id ?? item.id ?? '');
+            if (alertId && caseId) {
+              const title = typeof item.title === 'string' && item.title.trim() ? item.title.trim() : null;
+              resolved[alertId] = { id: caseId, label: title ?? `Case ${caseId.slice(0, 8)}` };
+            }
+          }
+          setCaseLinks((previous) => ({ ...resolved, ...previous }));
+        }
+      } catch {
+        // Case labels are supplementary; inbox remains usable without them.
+      }
     } catch (caught) {
       if (!(caught instanceof Error && caught.name === 'AbortError')) {
         setError('Could not load monitoring data.');
@@ -334,15 +367,19 @@ export function MonitoringPage(): ReactNode {
         return;
       }
       const linked = (await response.json()) as {
-        case_id?: string; caseId?: string; id?: string;
-        case?: { case_id?: string; id?: string };
+        case_id?: string; caseId?: string; id?: string; title?: string;
+        case?: { case_id?: string; id?: string; title?: string };
       };
       const caseIdValue =
         linked.case_id ?? linked.caseId ?? linked.id ?? linked.case?.case_id ?? linked.case?.id;
+      const caseTitle = linked.title ?? linked.case?.title;
       if (caseIdValue) {
-        setCaseLinks((previous) => ({ ...previous, [row.id]: caseIdValue }));
+        setCaseLinks((previous) => ({
+          ...previous,
+          [row.id]: { id: caseIdValue, label: caseTitle ?? `Alert case: ${row.entity || row.id}` },
+        }));
       }
-      setActionError(caseIdValue ? `Alert linked to case ${caseIdValue}.` : 'Case action recorded.');
+      setActionError(caseIdValue ? `Alert linked to case: ${caseTitle ?? `Alert case: ${row.entity || row.id}`}.` : 'Case action recorded.');
     } catch {
       setActionError('A case could not be created from this alert.');
     } finally {

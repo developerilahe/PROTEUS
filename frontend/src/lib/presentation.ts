@@ -2580,14 +2580,21 @@ export function buildAiAnswerSections(
 
   const sections: AiAnswerSection[] = [
     {
+      // DEMO-02 hierarchy: executive assessment first, then observed facts,
+      // suspicious indicators, recommendations, and limitations last.
+      key: 'executive_assessment',
+      label: 'Executive assessment (AI interpretation — not evidence)',
+      items: interpretations.slice(0, 1).length ? interpretations.slice(0, 1) : ['No executive assessment supplied.'],
+    },
+    {
       key: 'observed_facts',
       label: 'Observed facts (collected evidence)',
       items: facts.length ? facts : buildObservedFacts(finding),
     },
     {
-      key: 'interpretation',
-      label: 'AI interpretation — executive assessment & suspicious indicators (unverified, not evidence)',
-      items: interpretations.length ? interpretations : ['No AI interpretation supplied.'],
+      key: 'suspicious_indicators',
+      label: 'Suspicious indicators & AI interpretation (unverified, not evidence)',
+      items: interpretations.slice(1).length ? interpretations.slice(1) : ['No further AI interpretation supplied.'],
     },
     {
       key: 'recommendations',

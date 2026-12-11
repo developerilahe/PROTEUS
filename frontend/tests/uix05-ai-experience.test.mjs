@@ -98,14 +98,14 @@ test('AI answer sections keep separated semantics with clearer labels', async ()
   const finding = { domain: 'acme.example.com', evidence_observations: [], confidence_missing: [] };
   const sections = buildAiAnswerSections(response, finding);
   assert.deepEqual(sections.map((s) => s.key), [
-    'observed_facts', 'interpretation', 'recommendations', 'missing_information',
+    'executive_assessment', 'observed_facts', 'suspicious_indicators', 'recommendations', 'missing_information',
   ]);
-  assert.match(sections[1].label, /AI interpretation/);
-  assert.match(sections[1].label, /executive assessment/i);
-  assert.match(sections[2].label, /Recommended analyst verification/);
-  assert.match(sections[3].label, /Evidence limitations/);
+  assert.match(sections[0].label, /Executive assessment/);
+  assert.match(sections[2].label, /AI interpretation/);
+  assert.match(sections[3].label, /Recommended analyst verification/);
+  assert.match(sections[4].label, /Evidence limitations/);
   // Deterministic facts never absorb AI interpretation text.
-  assert.doesNotMatch(sections[0].items.join(' '), /Exec summary/);
+  assert.doesNotMatch(sections[1].items.join(' '), /Exec summary/);
 });
 
 test('report generation is bounded with readback recovery; brand title shown', () => {

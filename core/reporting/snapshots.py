@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import re
+from collections.abc import Mapping
 from copy import deepcopy
 from datetime import datetime, timezone
 
@@ -90,6 +91,23 @@ async def capture(db, report, *, package=None, provider=None):
                     "collected_at": str(record["collected_at"]),
                     "caption": "Stored investigation screenshot",
                 })
+    # DEMO-02: when no normalized durable observations exist (e.g. fixture
+    # scans whose evidence lives in finding payloads), freeze the eligible
+    # evidence-package items actually supplied to the AI instead of an empty
+    # snapshot. Durable rows remain authoritative when present.
+    if not observations and package is not None:
+        for item in package.items:
+            observations.append({
+                "evidence_id": item.evidence_id,
+                "section": str((item.facts or {}).get("evidence_type") or item.section),
+                "state": item.state,
+                "source": item.source,
+                "observed_at": item.observed_at,
+                "collected_at": item.observed_at,
+                "facts": safe(dict(item.facts)),
+                "data_provenance": item.data_provenance,
+                "snapshot_source": "evidence_package",
+            })
     old = report.snapshot or {}
     snap = bounded({
         "schema": 1, "organization_id": str(report.organization_id),
@@ -102,6 +120,7 @@ async def capture(db, report, *, package=None, provider=None):
         "original_narrative": old.get("original_narrative", report.narrative if package is not None else None),
         "ai_evidence": [dict(evidence_id=i.evidence_id, section=i.section,
                              state=i.state, facts=dict(i.facts), source=i.source,
+                             data_provenance=i.data_provenance,
                              observed_at=i.observed_at) for i in package.items] if package else old.get("ai_evidence", []),
         "provider": provider or old.get("provider", "Not recorded"),
         "requested_model": report.model_id, "returned_model": old.get("returned_model"),
@@ -152,13 +171,23 @@ def verify_snapshot(snapshot, digest, narrative):
         raise HTTPException(409, "Report snapshot integrity check failed")
 
 
-async def check_export(db, org, investigation, evidence):
+async def check_export(db, org, investigation, evidence, snapshot=None):
+    package_ids = {
+        str(item.get("evidence_id") or "")
+        for item in ((snapshot or {}).get("ai_evidence") or [])
+        if isinstance(item, Mapping)
+    }
     for item in evidence:
         row = (await db.execute(text(
             "SELECT * FROM evidence_observations WHERE organization_id=:org "
             "AND investigation_id=:inv AND identity_digest=:ref"
         ), {"org": org, "inv": investigation, "ref": item["evidence_id"]})).mappings().first()
         if not row:
+            # DEMO-02: package-sourced snapshot evidence was captured from the
+            # frozen, integrity-verified snapshot itself; its presence in
+            # ai_evidence is the revalidation (no live substitution).
+            if str(item.get("evidence_id") or "") in package_ids:
+                continue
             raise DeliveryPolicyError("snapshot_evidence_unavailable")
         eligible(dict(row), str(org))
 

@@ -446,11 +446,9 @@ export function DomainAiPanel({
             <GeminiBrandMark />
             <div className="ai-provider-text">
               <span className="ai-provider-name">
-                {currentAnalysis?.provider || 'Google Gemini'}
+                {currentAnalysis?.provider || 'Google Gemini'} · {currentAnalysis?.model_label || 'AI model'}
               </span>
-              <span className="ai-model-id">
-                {currentAnalysis?.model_label || 'AI model'} · AI-generated
-              </span>
+              <span className="ai-model-id">AI-generated advisory analysis</span>
             </div>
           </div>
 
@@ -484,7 +482,6 @@ export function DomainAiPanel({
             ? 'Unverified evidence — provenance could not be confirmed from an authorized scan. Treat this AI output as analysis only, not verified live telemetry.'
             : "AI-generated from this finding's evidence. Verify against the dossier before acting."}
       </p>
-      <p className="ai-disclaimer">{DIE13_AI_SCOPE_NOTE}</p>
       {persistedMeta && currentAnalysis && !loading && (
         <p className="ai-disclaimer" role="status">
           Saved assessment · {persistedMeta.provider || 'provider'} · {persistedMeta.model || 'model'}
@@ -513,6 +510,21 @@ export function DomainAiPanel({
         <div className="ai-state-card" role="status" aria-live="polite">
           <div className="ai-block-title">{notice.label}</div>
           <p className="ai-block-copy">{notice.message}</p>
+        </div>
+      )}
+
+      {currentAnalysis && currentAnalysis.in_scope && aiState === 'READY' && (
+        <div className="ai-answer-card" role="group" aria-label="Contextual AI answer">
+          {answerSections.map((section) => (
+            <div className="ai-block" key={section.key}>
+              <div className="ai-block-title">{section.label}</div>
+              <ul className="ai-bullet-list">
+                {section.items.map((item, idx) => (
+                  <li key={`${section.key}-${idx}`}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       )}
 
@@ -552,23 +564,8 @@ export function DomainAiPanel({
       {error && <div className="ai-error-box">{error}</div>}
 
       {currentAnalysis && currentAnalysis.in_scope && aiState === 'READY' && (
-        <div className="ai-answer-card" role="group" aria-label="Contextual AI answer">
-          {answerSections.map((section) => (
-            <div className="ai-block" key={section.key}>
-              <div className="ai-block-title">{section.label}</div>
-              <ul className="ai-bullet-list">
-                {section.items.map((item, idx) => (
-                  <li key={`${section.key}-${idx}`}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {currentAnalysis && currentAnalysis.in_scope && aiState === 'READY' && (
-        <div className="ai-citation-card" role="group" aria-label="Authorized evidence citations">
-          <div className="ai-block-title">Authorized evidence citations</div>
+        <details className="ai-citation-card" role="group" aria-label="Authorized evidence citations">
+          <summary className="ai-block-title">Evidence citations &amp; technical details</summary>
           <p className="ai-disclaimer">
             Only collected, non-synthetic, display-permitted observations are shown. Select a citation to jump to its evidence detail below.
           </p>
@@ -598,7 +595,8 @@ export function DomainAiPanel({
               <p className="ai-block-copy">{row.detail}</p>
             </div>
           ))}
-        </div>
+          <p className="ai-disclaimer">{DIE13_AI_SCOPE_NOTE}</p>
+        </details>
       )}
 
       <div className="ai-report-card" role="group" aria-label="Editable report draft">

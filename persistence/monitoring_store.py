@@ -215,6 +215,66 @@ def _row(row: Any, fields: Iterable[str]) -> dict[str, Any]:
     return {field: _serialize(mapping[field]) for field in fields}
 
 
+def _enrich_alert_occurrence(occurrence: dict[str, Any],
+                             condition: dict[str, Any] | None) -> dict[str, Any]:
+    """Fill inbox presentation fields from the defining condition/detail.
+
+    Only fields actually present in stored condition rule/metadata or the
+    occurrence detail are surfaced; nothing is invented for absent data.
+    """
+    item = dict(occurrence)
+    rule = condition.get("rule") if condition else None
+    rule = rule if isinstance(rule, Mapping) else {}
+    metadata = condition.get("metadata") if condition else None
+    metadata = metadata if isinstance(metadata, Mapping) else {}
+    detail = item.get("detail")
+    detail = detail if isinstance(detail, Mapping) else {}
+
+    def _pick(*sources: Any) -> str:
+        for source in sources:
+            if isinstance(source, str) and source.strip():
+                return source.strip()
+        return ""
+
+    event_type = _pick(
+        rule.get("event_type"), metadata.get("event_type"),
+        detail.get("event_type"), condition.get("name") if condition else "",
+    )
+    kind = _pick(
+        rule.get("kind"), rule.get("category"), metadata.get("kind"),
+        metadata.get("category"), detail.get("kind"), detail.get("category"),
+    )
+    if event_type:
+        item.setdefault("event_type", event_type[:64])
+    if kind:
+        item.setdefault("kind", kind[:64])
+        item.setdefault("category", kind[:64])
+    if condition:
+        item.setdefault("severity_category", str(condition.get("severity") or "")[:32])
+        item.setdefault("condition_name", str(condition.get("name") or "")[:128])
+    explanation = _pick(
+        detail.get("evidence_explanation"), detail.get("explanation"),
+        detail.get("summary"), rule.get("explanation"), metadata.get("explanation"),
+    )
+    if explanation:
+        item.setdefault("evidence_explanation", explanation[:600])
+    refs = detail.get("evidence_refs") or detail.get("evidence_references")
+    if isinstance(refs, (list, tuple)) and refs:
+        item.setdefault("evidence_refs", [str(ref)[:128] for ref in refs][:20])
+    elif item.get("evidence_ref"):
+        item.setdefault("evidence_refs", [str(item["evidence_ref"])[:128]])
+    related = _pick(
+        detail.get("related_investigation_id"), detail.get("investigation_id"),
+        metadata.get("related_investigation_id"),
+    )
+    if related:
+        item.setdefault("related_investigation_id", related[:128])
+    uncertainty = _pick(detail.get("uncertainty"), rule.get("uncertainty"))
+    if uncertainty:
+        item.setdefault("uncertainty", uncertainty[:300])
+    return item
+
+
 def _window_start(value: Any, kind: str) -> datetime:
     moment = _as_datetime(value, "window_start")
     if kind == models.WINDOW_MINUTE:
@@ -1457,8 +1517,33 @@ class MonitoringStore:
             try:
                 await self._set_tenant(session, tenant)
                 rows = (await session.execute(stmt)).all()
+                occurrences = [_row(row, _OCCURRENCE_FIELDS) for row in rows]
+                # DEMO-02: occurrences carry no kind/event fields of their
+                # own; enrich from the defining condition so the inbox DTO
+                # can classify the event instead of defaulting every alert
+                # to "unclassified".
+                condition_ids = {
+                    str(item.get("condition_id"))
+                    for item in occurrences if item.get("condition_id") is not None
+                }
+                conditions: dict[str, dict[str, Any]] = {}
+                if condition_ids:
+                    cond_table = models.alert_conditions
+                    cond_rows = (await session.execute(
+                        select(cond_table).where(
+                            cond_table.c.organization_id == tenant,
+                            cond_table.c.condition_id.in_(
+                                [_as_uuid(cid, "condition_id") for cid in condition_ids]
+                            ),
+                        )
+                    )).all()
+                    conditions = {}
+                    for row in cond_rows:
+                        record = _row(row, _CONDITION_FIELDS)
+                        conditions[str(record["condition_id"])] = record
                 await session.commit()
-                return [_row(row, _OCCURRENCE_FIELDS) for row in rows]
+                return [_enrich_alert_occurrence(item, conditions.get(str(item.get("condition_id"))))
+                        for item in occurrences]
             except Exception:
                 await self._rollback(session)
                 raise

@@ -72,8 +72,8 @@ test('PEEP-05A structured investigation fields are presented without becoming fa
   const sections = buildAiAnswerSections(analysis, finding);
   const byKey = Object.fromEntries(sections.map((section) => [section.key, section.items.join(' ')]));
   assert.match(byKey.observed_facts, /a_record 192\.0\.2\.10/);
-  assert.match(byKey.interpretation, /Credential form/);
-  assert.match(byKey.interpretation, /Visual similarity is not proof/);
+  assert.match(byKey.suspicious_indicators, /Credential form/);
+  assert.match(byKey.suspicious_indicators, /Visual similarity is not proof/);
   assert.match(byKey.recommendations, /Verify current DNS/);
   assert.match(byKey.missing_information, /Registration evidence is stale/);
   assert.doesNotMatch(byKey.observed_facts, /lookalike scenario/);

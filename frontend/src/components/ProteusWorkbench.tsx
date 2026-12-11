@@ -577,26 +577,60 @@ export function ProteusWorkbench({
     const deferred = discovery.filter((candidate) =>
       /budget/i.test(candidate.verification?.reason ?? '')
     ).length;
-    const generated = findings.length +
-      (currentData?.discovery_candidates_total ?? discovery.length);
+    // DEMO-02 canonical counts: backend `generated` is authoritative for
+    // candidate records; finding records and unique finding domains are
+    // distinct quantities and must never be conflated.
+    const generated = typeof currentData?.generated === 'number'
+      ? currentData.generated
+      : findings.length + (currentData?.discovery_candidates_total ?? discovery.length);
+    const uniqueDomains = new Set(findings.map((f) => f.domain.toLowerCase())).size;
+    const representatives: typeof findings = [];
+    const seenDomains = new Set<string>();
+    for (const finding of findings) {
+      const key = finding.domain.toLowerCase();
+      if (!seenDomains.has(key)) {
+        seenDomains.add(key);
+        representatives.push(finding);
+      }
+    }
     return {
       generated,
       evaluated: Math.max(0, generated - deferred),
       findings: findings.length,
-      ips: findings.filter((finding) => (finding.facts?.a_records ?? []).length > 0).length,
-      registered: findings.filter((finding) => finding.verification?.registration === 'REGISTERED').length,
-      resolving: findings.filter((finding) => finding.verification?.dns === 'RESOLVING').length,
-      unresolved: findings.filter((finding) =>
+      uniqueDomains,
+      ips: representatives.filter((finding) => (finding.facts?.a_records ?? []).length > 0).length,
+      registered: representatives.filter((finding) => finding.verification?.registration === 'REGISTERED').length,
+      resolving: representatives.filter((finding) => finding.verification?.dns === 'RESOLVING').length,
+      unresolved: representatives.filter((finding) =>
         !['RESOLVING', 'FOUND'].includes(finding.verification?.dns ?? '')
       ).length,
       deferred,
     };
   }, [currentData]);
 
+
   const filteredFindings = useMemo(
     () => filterFindings(findings, activeFilter, searchQuery),
     [findings, activeFilter, searchQuery]
   );
+
+  // DEMO-02: domain-level groups preserving record order and stable indices.
+  const findingGroups = useMemo(() => {
+    const groups: { domain: string; items: { finding: (typeof findings)[number]; index: number }[] }[] = [];
+    const byDomain = new Map<string, (typeof groups)[number]>();
+    for (const finding of filteredFindings) {
+      const key = finding.domain.toLowerCase();
+      let group = byDomain.get(key);
+      if (!group) {
+        group = { domain: finding.domain, items: [] };
+        byDomain.set(key, group);
+        groups.push(group);
+      }
+      group.items.push({ finding, index: findings.indexOf(finding) });
+    }
+    return groups;
+  }, [filteredFindings, findings]);
+  const [collapsedDomains, setCollapsedDomains] = useState<ReadonlySet<string>>(new Set());
 
   const activeFinding = useMemo(() => {
     if (!findings.length) return null;
@@ -1055,7 +1089,12 @@ export function ProteusWorkbench({
                     <div className="list-pane-header" ref={filterPopoverRef}>
                       <div className="list-pane-title-wrap">
                         <span className="list-pane-title">Scanned Domains</span>
-                        <span className="list-pane-count">{filteredFindings.length}</span>
+                        <span className="list-pane-count">
+                          {new Set(filteredFindings.map((f) => f.domain.toLowerCase())).size}
+                        </span>
+                        <span className="list-pane-records-label">
+                          {filteredFindings.length} finding record{filteredFindings.length === 1 ? '' : 's'}
+                        </span>
                       </div>
 
                       <button
@@ -1136,7 +1175,8 @@ export function ProteusWorkbench({
                           <span className="detection-coverage-title">Detection coverage</span>
                           <span className="detection-coverage-meta">
                             {coverage.generated} generated · {coverage.evaluated} evaluated ·{' '}
-                            {coverage.findings} findings
+                            {coverage.findings} finding records · {coverage.uniqueDomains} unique{' '}
+                            {coverage.uniqueDomains === 1 ? 'domain' : 'domains'}
                           </span>
                         </summary>
                         <div className="detection-coverage-chips">
@@ -1193,7 +1233,37 @@ export function ProteusWorkbench({
                           )}
                         </div>
                       ) : (
-                        filteredFindings.map((f, index) => {
+                        findingGroups.flatMap((group) => {
+                          const multi = group.items.length > 1;
+                          const groupKey = group.domain.toLowerCase();
+                          const expanded = !multi
+                            || group.items.some(({ finding }) => finding === activeFinding)
+                            || !collapsedDomains.has(groupKey);
+                          const header = multi ? (
+                            <button
+                              type="button"
+                              key={`group:${groupKey}`}
+                              className="finding-group-header"
+                              aria-expanded={expanded}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCollapsedDomains((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(groupKey)) next.delete(groupKey);
+                                  else next.add(groupKey);
+                                  return next;
+                                });
+                              }}
+                            >
+                              <span className="f-domain"><DomainWithConfusables domain={group.domain} /></span>
+                              <span className="finding-group-meta">
+                                {group.items.length} finding records ·{' '}
+                                {[...new Set(group.items.map(({ finding }) => formatPrimaryTierShort(finding)))].join(' / ')}
+                              </span>
+                            </button>
+                          ) : null;
+                          if (!expanded) return [header];
+                          return [header, ...group.items.map(({ finding: f, index }) => {
                           const isActive = activeFinding === f;
                           // CP9.1E: primary tier drives the row; legacy score is detail.
                           const primary = primaryTier(f);
@@ -1208,7 +1278,7 @@ export function ProteusWorkbench({
                               key={`${f.domain}|${f.candidate.rule}|${technique}|${index}`}
                               role="option"
                               aria-selected={isActive}
-                              className={`finding-row ${scoreToneClass} ${isActive ? 'active' : ''}`}
+                              className={`finding-row ${scoreToneClass} ${isActive ? 'active' : ''}${multi ? ' is-grouped-child' : ''}`}
                               onClick={() => selectFindingFromAnywhere(f)}
                             >
                               <div className="f-row-left">
@@ -1227,6 +1297,7 @@ export function ProteusWorkbench({
                               </span>
                             </div>
                           );
+                        })];
                         })
                       )}
                     </div>

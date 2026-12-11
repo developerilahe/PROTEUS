@@ -612,6 +612,38 @@
   color: var(--text-mute);
 }
 
+/* DEMO-02: domain-level grouping of multiple finding records. */
+#proteus-workbench .list-pane-records-label {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  color: var(--text-faint, var(--text-mute));
+}
+
+#proteus-workbench .finding-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.5rem 0.2rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+#proteus-workbench .finding-group-meta {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+
+#proteus-workbench .finding-row.is-grouped-child {
+  margin-left: 0.75rem;
+  border-left: 2px solid var(--border-1, var(--border-2));
+}
+
 #proteus-workbench .filter-icon-btn {
   position: relative;
   display: inline-flex;

@@ -3072,6 +3072,7 @@ async def _die13_load_evidence(
                     "evidence_id": f"investigation:{investigation_id}",
                     "source": "persisted_investigation",
                     "scope": str(investigation_id),
+                    "brand": str(getattr(scan, "brand", "") or ""),
                     "outcome": getattr(scan, "status", None),
                     "observed_at": str(scan.created_at) if getattr(scan, "created_at", None) else None,
                     "accepted_observations": status.get("accepted_observations"),
@@ -3083,6 +3084,7 @@ async def _die13_load_evidence(
                 sections["identity"].append(identity_record)
                 results = await persistence_service.load_results(tenant.db, scan)
                 synthetic_scan = False
+                finding_domains: list[str] = []
                 for finding in results.findings:
                     synthetic_scan = synthetic_scan or _finding_is_synthetic(finding)
                     candidate = getattr(finding, "candidate", None)
@@ -3113,6 +3115,88 @@ async def _die13_load_evidence(
                             "value": payload,
                             "restrictions": ["SHADOW_EXPERIMENTAL", "not_an_authority"],
                         })
+                    if domain and domain not in finding_domains:
+                        finding_domains.append(domain)
+                    # DEMO-02: embedded finding observations are authoritative
+                    # stored evidence. Previously only assessments were loaded,
+                    # so DNS/registration/website observations present in the
+                    # finding payloads never reached AI context or reports
+                    # (the shadow assessment being unavailable erased them).
+                    # Only accepted/observed statuses become facts; failures
+                    # stay excluded rather than becoming negatives.
+                    def _obs_section(obs: Mapping[str, Any]) -> str:
+                        kind = str(
+                            obs.get("dimension") or obs.get("evidence_type") or ""
+                        ).lower()
+                        if any(w in kind for w in ("visual", "screenshot", "logo")):
+                            return "visual"
+                        if any(w in kind for w in ("behavior", "website", "http", "form")):
+                            return "behavioral"
+                        if any(w in kind for w in ("relation", "shared", "cluster")):
+                            return "relationships"
+                        if any(w in kind for w in ("histor", "threat", "feed", "reputation")):
+                            return "historical"
+                        if any(w in kind for w in ("rdap", "regist", "owner", "identity")):
+                            return "identity"
+                        return "network"
+
+                    def _append_embedded(obs_list: Any, *, force_section: str | None = None) -> None:
+                        for obs in obs_list or []:
+                            data = (
+                                obs.model_dump(mode="json")
+                                if hasattr(obs, "model_dump") else dict(obs)
+                            ) if isinstance(obs, Mapping) or hasattr(obs, "model_dump") else {}
+                            if not isinstance(data, Mapping) or not data:
+                                continue
+                            state = str(data.get("status") or "").upper()
+                            if state in {"ERROR", "TIMEOUT", "NOT_COLLECTED", "FAILED", "UNAVAILABLE", ""}:
+                                continue
+                            obs_id = str(
+                                data.get("observation_id") or data.get("fingerprint") or "obs"
+                            )[:96]
+                            value = data.get("value")
+                            if isinstance(value, str):
+                                try:
+                                    value = json.loads(value)
+                                except Exception:  # noqa: BLE001 - keep raw text value
+                                    value = {"value": value}
+                            sections[force_section or _obs_section(data)].append({
+                                "evidence_id": f"obs:{domain}:{obs_id}",
+                                "tenant_id": str(tenant_id),
+                                "investigation_id": str(investigation_id),
+                                "source": str(data.get("source") or data.get("provider_id") or "finding_payload"),
+                                "provider_id": str(data.get("provider_id") or ""),
+                                "upstream_source": str(data.get("upstream_source") or ""),
+                                "scope": domain,
+                                "domain": domain,
+                                "evidence_type": str(data.get("evidence_type") or data.get("dimension") or ""),
+                                "outcome": state,
+                                "status": state,
+                                "observed_at": str(data.get("observed_at") or ""),
+                                "value": value if isinstance(value, Mapping) else {"value": value},
+                                "provenance": str(data.get("provenance") or ""),
+                                "data_provenance": (
+                                    str(data.get("data_provenance") or "")
+                                    or ("synthetic_fixture"
+                                        if "synthetic" in str(data.get("provenance") or "").lower()
+                                        else "unknown")
+                                ),
+                                "restrictions": [],
+                            })
+
+                    _append_embedded(getattr(finding, "evidence_observations", None))
+                    _hist = getattr(finding, "historical_intelligence", None)
+                    if _hist is not None:
+                        _hist_data = (
+                            _hist.model_dump(mode="json") if hasattr(_hist, "model_dump")
+                            else dict(_hist) if isinstance(_hist, Mapping) else {}
+                        )
+                        if isinstance(_hist_data, Mapping):
+                            _append_embedded(
+                                _hist_data.get("observations"), force_section="historical"
+                            )
+                identity_record["domains"] = finding_domains
+                identity_record["domain"] = finding_domains[0] if finding_domains else ""
                 if synthetic_scan:
                     # Demo/fixture investigations are explicitly synthetic. Only
                     # these may ever be used for anonymous demonstration
@@ -3124,6 +3208,15 @@ async def _die13_load_evidence(
                         sections["legacy_assessment"] + sections["unified_assessment"]
                     ):
                         record["data_provenance"] = "synthetic_fixture"
+                    # DEMO-02: embedded observations lose data_provenance when
+                    # the finding payload is parsed into schemas; the trusted
+                    # loader re-attaches the synthetic marker it derived from
+                    # the finding provenance (never from client input).
+                    for _sec in ("network", "visual", "behavioral", "historical",
+                                 "relationships", "ownership"):
+                        for record in sections[_sec]:
+                            if str(record.get("evidence_id") or "").startswith("obs:"):
+                                record["data_provenance"] = "synthetic_fixture"
                     # Other sections retain their own server-recorded provenance.
                     # A case note or linked real record must never inherit the
                     # synthetic marker merely because it is shown beside a demo
@@ -3261,9 +3354,58 @@ async def _die13_context(
     )
     builder = EvidenceContextBuilder(
         source=source, permissions=permissions, identifiers=identifiers,
+        # DEMO-02: report/chat generation over multi-domain investigations
+        # legitimately carries more than the default 40 items; the identity
+        # record must not be truncated away (see _scan_identity below).
+        max_total_items=96, max_context_chars=24000,
     )
     context = await builder.build()
     return builder.for_transmission(context)
+
+
+async def _scan_identity(tenant: Any, investigation_id: Any) -> tuple[str, list[str]]:
+    """Authoritative (brand, finding domains) for an investigation.
+
+    DEMO-02: identity must not depend on the truncated AI context; read the
+    persisted scan + finding domains directly, tenant-scoped.
+    """
+    if investigation_id is None:
+        return "", []
+    try:
+        from sqlalchemy import select
+        from db.models import Scan, ScanFinding
+
+        brand = ""
+        scan = (
+            await tenant.db.execute(
+                select(Scan).where(
+                    Scan.id == investigation_id,
+                    Scan.organization_id == tenant.organization.id,
+                )
+            )
+        ).scalar_one_or_none()
+        if scan is None:
+            return "", []
+        brand = str(getattr(scan, "brand", "") or "")
+        rows = (
+            await tenant.db.execute(
+                select(ScanFinding.domain)
+                .where(
+                    ScanFinding.scan_id == investigation_id,
+                    ScanFinding.organization_id == tenant.organization.id,
+                )
+                .order_by(ScanFinding.position)
+            )
+        ).scalars().all()
+        domains: list[str] = []
+        for row in rows:
+            value = str(row or "")
+            if value and value not in domains:
+                domains.append(value)
+        return brand, domains
+    except Exception:  # noqa: BLE001 - identity fallback must not mask evidence errors
+        logger.debug("scan identity lookup unavailable", exc_info=True)
+        return "", []
 
 
 def _investigation_summary_fixture_reply(package: EvidencePackage) -> str:
@@ -3401,15 +3543,38 @@ async def _ai_investigation_summary(
         raise HTTPException(
             status_code=422, detail="No permitted stored evidence for the supplied selector"
         )
+    # DEMO-02: investigation identity comes from the authoritative persisted
+    # scan (loaded server-side into the identity record), never from empty
+    # request fields. Previously domain="" and monitored_brand=None were
+    # hardcoded, producing "unknown / Not specified" reports.
+    _identity = next(
+        (i for i in evidence_items
+         if str(i.get("evidence_id") or "").startswith("investigation:")), {}
+    )
+    _identity_facts = _identity.get("facts") if isinstance(_identity.get("facts"), Mapping) else {}
+    _brand = str(_identity_facts.get("brand") or "")
+    _domains = _identity_facts.get("domains") or []
+    _db_brand, _db_domains = await _scan_identity(tenant, req.investigation_id)
+    if _db_brand:
+        _brand = _db_brand
+    if _db_domains:
+        _domains = _db_domains
     package = build_package(
         tenant_id=str(tenant.organization.id),
         investigation_id=str(req.investigation_id),
-        domain=str(req.entity or ""),
-        monitored_brand=None,
+        domain=str(req.entity or (_domains[0] if _domains else "")),
+        monitored_brand=_brand or None,
         evidence=evidence_items,
         untrusted_content=untrusted,
     )
-    await ledger.admit()
+    try:
+        await ledger.admit()
+    except IdempotencyConflict as exc:
+        # DEMO-02: same replay mapping as the chat path (DEMO-01 fix);
+        # previously a replayed report submission surfaced as HTTP 500.
+        raise HTTPException(status_code=409, detail=str(exc) or "duplicate AI request") from exc
+    except QuotaExceeded as exc:
+        raise HTTPException(status_code=429, detail=f"AI quota exceeded: {exc}") from exc
     manager = getattr(request.app.state, "db", None)
     if manager is None:
         raise HTTPException(status_code=503, detail="Database is unavailable")
@@ -3900,11 +4065,21 @@ async def ai_chat(
             detail="No permitted stored evidence for the supplied selector",
         )
 
+    # DEMO-02: same authoritative identity propagation as report generation.
+    _identity = next(
+        (i for i in evidence_items
+         if str(i.get("evidence_id") or "").startswith("investigation:")), {}
+    )
+    _identity_facts = _identity.get("facts") if isinstance(_identity.get("facts"), Mapping) else {}
+    _domains = _identity_facts.get("domains") or []
+    _db_brand, _db_domains = await _scan_identity(tenant, investigation_id)
+    if _db_domains:
+        _domains = _db_domains
     package = build_package(
         tenant_id=str(tenant.organization.id),
         investigation_id=str(investigation_id),
-        domain="",
-        monitored_brand=None,
+        domain=str(_domains[0] if _domains else ""),
+        monitored_brand=str(_identity_facts.get("brand") or _db_brand or "") or None,
         evidence=evidence_items,
         untrusted_content=untrusted,
     )
@@ -4461,7 +4636,11 @@ async def export_ai_report_pdf(
         export_snapshot = report.evidence_snapshot_id or ""
         export_generated_at = report.generated_at
         snapshot = report.snapshot
-        if snapshot and version is None:
+        # DEMO-02: ai_reports.snapshot is not reliably persisted by the
+        # generation path (observed NULL while the version row holds the
+        # frozen snapshot). Always resolve the version snapshot when no
+        # explicit version is requested; fall back to the report snapshot.
+        if version is None:
             version = report.version
         if version is not None:
             from sqlalchemy import select
@@ -4483,7 +4662,7 @@ async def export_ai_report_pdf(
             export_prompt = vr.prompt_version or ""
             export_snapshot = vr.evidence_snapshot_id or ""
             export_generated_at = vr.generated_at
-            snapshot = vr.snapshot
+            snapshot = vr.snapshot or snapshot
         from core.reporting.snapshots import bounded, screenshot_bytes, verify_snapshot
         verify_snapshot(snapshot, export_snapshot, narrative)
         from core.reporting.snapshots import check_export
@@ -4493,7 +4672,7 @@ async def export_ai_report_pdf(
         # Revalidation gates disclosure; never replace frozen values with live values.
         if evidence:
             try:
-                await check_export(db, tenant.organization.id, report.investigation_id, evidence)
+                await check_export(db, tenant.organization.id, report.investigation_id, evidence, snapshot)
             except DeliveryPolicyError:
                 raise HTTPException(409, "Snapshot evidence is no longer export-permitted")
         images = []
@@ -4506,7 +4685,7 @@ async def export_ai_report_pdf(
     display_title = f"{export_brand} — Investigation Report" if export_brand else stored_title
     data = build_report_data(
         title=display_title,
-        domain=str((snapshot or {}).get("domain") or narrative.get("domain") or ""),
+        domain=str((snapshot or {}).get("domain") or narrative.get("domain") or export_brand or ""),
         monitored_brand=str((snapshot or {}).get("brand") or narrative.get("brand") or ""),
         investigation_id=str(report.investigation_id), report_id=str(report.id),
         version=export_version, status=(snapshot or {}).get("status", "legacy"), generated_at=export_generated_at,

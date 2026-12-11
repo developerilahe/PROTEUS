@@ -130,17 +130,18 @@ test('citations are clickable only for authorized, display-permitted evidence', 
 test('observed facts are separated from interpretations, recommendations and missing information', () => {
   const sections = buildAiAnswerSections(response, finding({ confidence_missing: ['Whois unavailable'] }));
   assert.deepEqual(sections.map((section) => section.key), [
+    'executive_assessment',
     'observed_facts',
-    'interpretation',
+    'suspicious_indicators',
     'recommendations',
     'missing_information',
   ]);
   const byKey = Object.fromEntries(sections.map((section) => [section.key, section.items.join(' ')]));
   assert.match(byKey.observed_facts, /Verification:/);
   assert.doesNotMatch(byKey.observed_facts, /Triage summary from AI/);
-  assert.match(byKey.interpretation, /Triage summary from AI/);
-  assert.match(byKey.interpretation, /Registration age not collected/);
-  assert.doesNotMatch(byKey.interpretation, /Verify current hosting/);
+  assert.match(byKey.executive_assessment, /Triage summary from AI/);
+  assert.match(byKey.suspicious_indicators, /Registration age not collected/);
+  assert.doesNotMatch(byKey.suspicious_indicators, /Verify current hosting/);
   assert.match(byKey.recommendations, /Verify current hosting before acting/);
   assert.match(byKey.missing_information, /Threat intelligence not provided/);
   assert.match(byKey.missing_information, /Whois unavailable/);
@@ -150,9 +151,10 @@ test('observed facts are separated from interpretations, recommendations and mis
     { ...response, observed_facts: ['DNS resolved at 2026-11-30 00:00:00 UTC'] },
     finding()
   );
-  assert.deepEqual(supplied[0].items, ['DNS resolved at 2026-11-30 00:00:00 UTC']);
-  assert.match(supplied[0].label, /^Observed facts/);
-  assert.match(supplied[1].label, /AI interpretation/);
+  assert.deepEqual(supplied[1].items, ['DNS resolved at 2026-11-30 00:00:00 UTC']);
+  assert.match(supplied[0].label, /^Executive assessment/);
+  assert.match(supplied[1].label, /^Observed facts/);
+  assert.match(supplied[2].label, /AI interpretation/);
 });
 
 test('all AI states have explicit, non-verdict labels and messages', () => {
