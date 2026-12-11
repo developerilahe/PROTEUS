@@ -1,0 +1,10 @@
+{
+ "checkpoint": "PIC-08",
+ "context_size": {
+  "estimated_tokens_chars_div_4": 1338,
+  "items": 8,
+  "note": "estimate only (chars/4); not provider-reported usage",
+  "serialized_chars": 5350
+ },
+ "validation_ms": 21.91
+}

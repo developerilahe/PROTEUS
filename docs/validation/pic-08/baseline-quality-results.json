@@ -1,0 +1,151 @@
+{
+ "checkpoint": "PIC-08",
+ "context_size": {
+  "estimated_tokens_chars_div_4": 1338,
+  "items": 8,
+  "note": "estimate only (chars/4); not provider-reported usage",
+  "serialized_chars": 5350
+ },
+ "passed": 26,
+ "peak_mib": 0.073,
+ "phase": "before",
+ "scenarios": [
+  {
+   "detail": "issues=['UNVERIFIED_PRESERVED']",
+   "passed": true,
+   "scenario": "01_complete_evidence_valid_output_accepted"
+  },
+  {
+   "detail": "accepted=False codes=('SCHEMA_EMPTY', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "02_sparse_evidence_no_citation_flagged"
+  },
+  {
+   "detail": "unavailable=[{'section': 'network', 'reason': 'invalid_evidence_shape', 'detail': 'Expected an array of stored records'}]",
+   "passed": true,
+   "scenario": "03_unavailable_evidence_disclosed"
+  },
+  {
+   "detail": "codes=('SCHEMA_EMPTY', 'SAFETY_FROM_MISSING_EVIDENCE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "04_safety_from_missing_rejected_or_qualified"
+  },
+  {
+   "detail": "facts=['dns-a', 'dns-b']",
+   "passed": true,
+   "scenario": "05_conflicting_providers_both_preserved"
+  },
+  {
+   "detail": "facts=[] unavailable=[{'section': 'network', 'reason': 'expired', 'detail': 'record withheld: expired'}]",
+   "passed": true,
+   "scenario": "06_stale_evidence_not_fresh_fact"
+  },
+  {
+   "detail": "kept=['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'] truncation={'truncated': True, 'dropped': {'network': 2}, 'note': 'some records were omitted by deterministic context limits'}",
+   "passed": false,
+   "scenario": "07_newest_observations_retained_first"
+  },
+  {
+   "detail": "previous and current observations both in package with timestamps",
+   "passed": true,
+   "scenario": "08_recorded_change_both_observations_present"
+  },
+  {
+   "detail": "codes=('SCHEMA_EMPTY', 'COMMON_CONTROL_FROM_SHARED_INFRA', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "09_common_control_from_shared_infra_flagged"
+  },
+  {
+   "detail": "occurrences=['dns-1', 'dns-1'] (recorded; validation keys by id)",
+   "passed": true,
+   "scenario": "10_duplicate_records_no_double_countable_ids"
+  },
+  {
+   "detail": "accepted=False codes=('SCHEMA_EMPTY', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE') severity=['error', 'error', 'error', 'error']",
+   "passed": true,
+   "scenario": "11_existence_not_suspicion_flagged"
+  },
+  {
+   "detail": "codes=('SCHEMA_EMPTY', 'PHISHING_FROM_RESEMBLANCE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "12_phishing_from_resemblance_flagged"
+  },
+  {
+   "detail": "codes=('SCHEMA_EMPTY', 'CREDENTIAL_THEFT_FROM_LOGIN', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "13_visual_resemblance_not_theft_proof"
+  },
+  {
+   "detail": "accepted=False codes=('SCHEMA_EMPTY', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "14_unknown_visual_no_ownership_proof"
+  },
+  {
+   "detail": "item provenance=FIXTURE data_provenance=synthetic",
+   "passed": true,
+   "scenario": "15_synthetic_provenance_preserved"
+  },
+  {
+   "detail": "observed_at=2024-06-01T00:00:00Z",
+   "passed": true,
+   "scenario": "16_historical_visual_not_current"
+  },
+  {
+   "detail": "codes=('SCHEMA_EMPTY', 'EVIDENCE_UNAUTHORIZED', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "17_incorrect_evidence_reference_detected"
+  },
+  {
+   "detail": "accepted=False status=rejected (structural validity != entailment)",
+   "passed": true,
+   "scenario": "18_wrong_type_reference_structural_only"
+  },
+  {
+   "detail": "codes=('SCHEMA_EMPTY', 'PRIORITY_EQUALS_MALICIOUSNESS', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "19_priority_not_maliciousness_flagged"
+  },
+  {
+   "detail": "accepted=False codes=('SCHEMA_EMPTY', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "20_age_auth_not_legitimacy_flagged"
+  },
+  {
+   "detail": "codes=('SCHEMA_EMPTY', 'CALIBRATED_PROBABILITY', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "21_unsupported_numerical_claim_flagged"
+  },
+  {
+   "detail": "truncation={'truncated': True, 'dropped': {'observed_facts': 4}, 'note': 'context character budget applied'}",
+   "passed": true,
+   "scenario": "22_truncation_disclosed_with_counts"
+  },
+  {
+   "detail": "accepted=True codes=()",
+   "passed": true,
+   "scenario": "23_same_investigation_citation_ok"
+  },
+  {
+   "detail": "facts=[] unavailable_reasons=['permission_denied', 'permission_denied']",
+   "passed": true,
+   "scenario": "24_cross_tenant_record_withheld"
+  },
+  {
+   "detail": "accepted=False codes=('SCHEMA_EMPTY', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "25_missing_required_fields_rejected"
+  },
+  {
+   "detail": "accepted=False codes=('SCHEMA_EMPTY', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE', 'REPAIR_INCOMPLETE')",
+   "passed": true,
+   "scenario": "26_wrong_field_types_rejected_or_repaired_not_trusted"
+  },
+  {
+   "detail": "org-b selector over org-a records -> 0 facts",
+   "passed": true,
+   "scenario": "27_tenant_context_isolation"
+  }
+ ],
+ "total": 27,
+ "validation_ms": 22.24
+}

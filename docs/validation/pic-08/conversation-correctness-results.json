@@ -1,0 +1,9 @@
+{
+ "checkpoint": "PIC-08",
+ "note": "Conversation persistence/idempotency covered by existing suites (test_ai_context, test_cp52_ai_usage) run in PIC-08 validation.",
+ "tenant_isolation_scenario": {
+  "detail": "org-b selector over org-a records -> 0 facts",
+  "passed": true,
+  "scenario": "27_tenant_context_isolation"
+ }
+}

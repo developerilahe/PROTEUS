@@ -31,10 +31,22 @@ def ai_unit_context(monkeypatch):
         async def pre_provider(self, category):
             return None
 
+        async def start_attempt(self, provider, model):
+            from types import SimpleNamespace
+
+            return SimpleNamespace(completed_at=None, usage=None, status=None,
+                                   failure_category=None)
+
+        async def finalize(self, succeeded, failure_category=None):
+            return None
+
     async def _allow(db, key):
         from core.ratelimit import RateLimitDecision
         return RateLimitDecision(True, 11, 0)
 
+    # PIC-08: provider selection must be deterministic regardless of
+    # developer-machine env (KILO_API_KEY presence flips the default provider).
+    monkeypatch.delenv("KILO_API_KEY", raising=False)
     monkeypatch.setattr(app_module.AI_EXPLAIN_LIMITER, "check", _allow)
     monkeypatch.setattr(app_module.AI_ASSISTANT_LIMITER, "check", _allow)
     monkeypatch.setitem(app_module.app.dependency_overrides, get_ai_ledger, lambda: _Ledger())

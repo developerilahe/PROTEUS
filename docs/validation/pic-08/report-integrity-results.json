@@ -1,0 +1,12 @@
+{
+  "checkpoint": "PIC-08",
+  "method": "Existing report/PDF suites (test_die15_reports, test_peep05c_reporting) + saved DEMO-03C PDF artifact preserved; PIC-08 changes context ordering only, no report renderer changes",
+  "checks": {
+    "evidence_references_resolve": "covered by test_die15_reports + validation BAD_CITATION handling",
+    "complete_cited_evidence_index": "covered by existing report suite",
+    "immutable_snapshots": "covered by report snapshot tests (PIC-05 additive-only writes)",
+    "synthetic_historical_disclosures": "covered by DEMO-03C/PIC-06 provenance handling"
+  },
+  "pic08_renderer_changes": "none",
+  "note": "No new PDF generated in PIC-08 because no report defect was confirmed in the renderer; context package ordering fix propagates to any future report generation."
+}

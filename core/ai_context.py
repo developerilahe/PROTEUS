@@ -412,15 +412,13 @@ class EvidenceContextBuilder:
     @staticmethod
     def _ordered(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # Deterministic: higher priority first, then newest observation, then id.
-        return sorted(
-            items,
-            key=lambda item: (
-                -item["_priority"],
-                str(item.get("observed_at") or ""),
-                item["evidence_id"],
-            ),
-            reverse=False,
-        )
+        # PIC-08: this was ascending on observed_at (oldest first), so per-section
+        # caps and the character budget kept the oldest evidence and dropped the
+        # newest. Multi-pass stable sort gives the documented order.
+        ordered = sorted(items, key=lambda item: item["evidence_id"])
+        ordered.sort(key=lambda item: str(item.get("observed_at") or ""), reverse=True)
+        ordered.sort(key=lambda item: -item["_priority"])
+        return ordered
 
     async def build(self) -> EvidenceContext:
         """Retrieve and sanitize permitted stored evidence.

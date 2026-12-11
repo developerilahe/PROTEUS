@@ -122,6 +122,7 @@ def test_non_dict_and_empty_candidates_are_rejected(monkeypatch):
 
 def test_missing_api_key_fails_before_provider(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.delenv("KILO_API_KEY", raising=False)  # PIC-08 env isolation
     def fail(request, *, timeout):
         raise AssertionError("provider called without API key")
     monkeypatch.setattr(ai.urllib.request, "urlopen", fail)
