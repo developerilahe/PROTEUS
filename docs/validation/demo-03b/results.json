@@ -1,0 +1,3276 @@
+{
+ "checkpoint": "DEMO-03B",
+ "corpus_checksum_matches_manifest": true,
+ "corpus_sha256": "bf79bd94db56a427ce2ed9afa693719368a4a79ed10f2f65188d628a1532f918",
+ "frozen_implementation_revision": "ef017be82c0c4eff0f6e8c83b0776631dbf7d458",
+ "manifest_source_sha256": "bf79bd94db56a427ce2ed9afa693719368a4a79ed10f2f65188d628a1532f918",
+ "metric_definitions_frozen": {
+  "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+  "correct_abstention": "insufficient-evidence classes not emitted",
+  "elevated_priority": "emitted with tier HIGH or CRITICAL",
+  "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+  "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+  "investigation_priority": "emitted with tier WATCH"
+ },
+ "modes": {
+  "budget8": {
+   "corrected_baseline": {
+    "all": {
+     "abstention": {
+      "correct": 0,
+      "emitted": 0,
+      "total": 0
+     },
+     "assessment_quality": {
+      "negatives_elevated_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "negatives_elevated_rate_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_elevated_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_evidence_supported_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      }
+     },
+     "by_family": {},
+     "by_label": {},
+     "definitions": {
+      "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+      "correct_abstention": "insufficient-evidence classes not emitted",
+      "elevated_priority": "emitted with tier HIGH or CRITICAL",
+      "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+      "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+      "investigation_priority": "emitted with tier WATCH"
+     },
+     "emission": {
+      "negatives_emitted_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_emitted_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      }
+     },
+     "evaluated": 0,
+     "samples": 0
+    },
+    "development": {
+     "abstention": {
+      "correct": 9,
+      "emitted": 0,
+      "total": 9
+     },
+     "assessment_quality": {
+      "negatives_elevated_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "negatives_elevated_rate_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_elevated_of_emitted": {
+       "denominator": 2,
+       "numerator": 2
+      },
+      "positives_evidence_supported_of_emitted": {
+       "denominator": 2,
+       "numerator": 2
+      }
+     },
+     "by_family": {
+      "acmecorp.com|benign_similarity": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "acmecorp.com|combosquat": {
+       "deferred_budget": 9,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "acmecorp.com|homoglyph": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|hyphenation": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|insufficiency": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "acmecorp.com|prefix": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|transposition": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|combosquat": {
+       "deferred_budget": 9,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "globexbank.com|homoglyph": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|hyphenation": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|legitimate": {
+       "deferred_budget": 5,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "globexbank.com|prefix": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|transposition": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|benign_similarity": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "pashabank.az|charsub": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 1,
+       "records": 1
+      },
+      "pashabank.az|insufficiency": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "pashabank.az|legitimate": {
+       "deferred_budget": 5,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "pashabank.az|tldswap": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|transposition": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|benign_similarity": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "umibank.net|charsub": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 1,
+       "records": 1
+      },
+      "umibank.net|homoglyph": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|hyphenation": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|legitimate": {
+       "deferred_budget": 5,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "umibank.net|prefix": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|tldswap": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|transposition": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|combosquat": {
+       "deferred_budget": 9,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "ziraatbank.com.tr|homoglyph": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|hyphenation": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|insufficiency": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "ziraatbank.com.tr|legitimate": {
+       "deferred_budget": 5,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "ziraatbank.com.tr|tldswap": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|transposition": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      }
+     },
+     "by_label": {
+      "benign_similarity": {
+       "deferred_budget": 6,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 6,
+       "watch_priority_emitted": 0
+      },
+      "insufficient_evidence": {
+       "deferred_budget": 6,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 6,
+       "watch_priority_emitted": 0
+      },
+      "legitimate_activity": {
+       "deferred_budget": 20,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 20,
+       "watch_priority_emitted": 0
+      },
+      "similarity_without_supporting_evidence": {
+       "deferred_budget": 3,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 3,
+       "watch_priority_emitted": 0
+      },
+      "synthetic_impersonation": {
+       "deferred_budget": 41,
+       "elevated_priority_emitted": 2,
+       "emission_rate_evaluated": 1.0,
+       "emitted": 2,
+       "evaluated": 2,
+       "evidence_supported_positive_polarity_emitted": 2,
+       "not_generated": 2,
+       "tier_distribution_emitted": {
+        "HIGH": 2
+       },
+       "total": 45,
+       "watch_priority_emitted": 0
+      }
+     },
+     "definitions": {
+      "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+      "correct_abstention": "insufficient-evidence classes not emitted",
+      "elevated_priority": "emitted with tier HIGH or CRITICAL",
+      "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+      "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+      "investigation_priority": "emitted with tier WATCH"
+     },
+     "emission": {
+      "negatives_emitted_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_emitted_of_evaluated": {
+       "denominator": 2,
+       "numerator": 2
+      }
+     },
+     "evaluated": 2,
+     "samples": 80
+    },
+    "heldout": {
+     "abstention": {
+      "correct": 6,
+      "emitted": 0,
+      "total": 6
+     },
+     "assessment_quality": {
+      "negatives_elevated_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "negatives_elevated_rate_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_elevated_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_evidence_supported_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      }
+     },
+     "by_family": {
+      "acmecorp.com|charsub": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|legitimate": {
+       "deferred_budget": 5,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "acmecorp.com|tldswap": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|benign_similarity": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "globexbank.com|charsub": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|insufficiency": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "globexbank.com|tldswap": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|combosquat": {
+       "deferred_budget": 9,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "pashabank.az|homoglyph": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|hyphenation": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|prefix": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|combosquat": {
+       "deferred_budget": 9,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "umibank.net|insufficiency": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "ziraatbank.com.tr|benign_similarity": {
+       "deferred_budget": 2,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "ziraatbank.com.tr|charsub": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 1,
+       "records": 1
+      },
+      "ziraatbank.com.tr|prefix": {
+       "deferred_budget": 1,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      }
+     },
+     "by_label": {
+      "benign_similarity": {
+       "deferred_budget": 4,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 4,
+       "watch_priority_emitted": 0
+      },
+      "insufficient_evidence": {
+       "deferred_budget": 4,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 4,
+       "watch_priority_emitted": 0
+      },
+      "legitimate_activity": {
+       "deferred_budget": 5,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 5,
+       "watch_priority_emitted": 0
+      },
+      "similarity_without_supporting_evidence": {
+       "deferred_budget": 2,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 2,
+       "watch_priority_emitted": 0
+      },
+      "synthetic_impersonation": {
+       "deferred_budget": 24,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": null,
+       "emitted": 0,
+       "evaluated": 0,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 1,
+       "tier_distribution_emitted": {},
+       "total": 25,
+       "watch_priority_emitted": 0
+      }
+     },
+     "definitions": {
+      "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+      "correct_abstention": "insufficient-evidence classes not emitted",
+      "elevated_priority": "emitted with tier HIGH or CRITICAL",
+      "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+      "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+      "investigation_priority": "emitted with tier WATCH"
+     },
+     "emission": {
+      "negatives_emitted_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_emitted_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      }
+     },
+     "evaluated": 0,
+     "samples": 40
+    }
+   },
+   "heldout_final": {
+    "abstention": {
+     "correct": 6,
+     "emitted": 0,
+     "total": 6
+    },
+    "assessment_quality": {
+     "negatives_elevated_of_emitted": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "negatives_elevated_rate_of_evaluated": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "positives_elevated_of_emitted": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "positives_evidence_supported_of_emitted": {
+      "denominator": 0,
+      "numerator": 0
+     }
+    },
+    "by_family": {
+     "acmecorp.com|charsub": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "acmecorp.com|legitimate": {
+      "deferred_budget": 5,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "legitimate_activity"
+      ],
+      "not_generated": 0,
+      "records": 5
+     },
+     "acmecorp.com|tldswap": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "globexbank.com|benign_similarity": {
+      "deferred_budget": 2,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "benign_similarity"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "globexbank.com|charsub": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "globexbank.com|insufficiency": {
+      "deferred_budget": 2,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "insufficient_evidence",
+       "similarity_without_supporting_evidence"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "globexbank.com|tldswap": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "pashabank.az|combosquat": {
+      "deferred_budget": 9,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "insufficient_evidence",
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 9
+     },
+     "pashabank.az|homoglyph": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "pashabank.az|hyphenation": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "pashabank.az|prefix": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "umibank.net|combosquat": {
+      "deferred_budget": 9,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "insufficient_evidence",
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 9
+     },
+     "umibank.net|insufficiency": {
+      "deferred_budget": 2,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "insufficient_evidence",
+       "similarity_without_supporting_evidence"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "ziraatbank.com.tr|benign_similarity": {
+      "deferred_budget": 2,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "benign_similarity"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "ziraatbank.com.tr|charsub": {
+      "deferred_budget": 0,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 1,
+      "records": 1
+     },
+     "ziraatbank.com.tr|prefix": {
+      "deferred_budget": 1,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     }
+    },
+    "by_label": {
+     "benign_similarity": {
+      "deferred_budget": 4,
+      "elevated_priority_emitted": 0,
+      "emission_rate_evaluated": null,
+      "emitted": 0,
+      "evaluated": 0,
+      "evidence_supported_positive_polarity_emitted": 0,
+      "not_generated": 0,
+      "tier_distribution_emitted": {},
+      "total": 4,
+      "watch_priority_emitted": 0
+     },
+     "insufficient_evidence": {
+      "deferred_budget": 4,
+      "elevated_priority_emitted": 0,
+      "emission_rate_evaluated": null,
+      "emitted": 0,
+      "evaluated": 0,
+      "evidence_supported_positive_polarity_emitted": 0,
+      "not_generated": 0,
+      "tier_distribution_emitted": {},
+      "total": 4,
+      "watch_priority_emitted": 0
+     },
+     "legitimate_activity": {
+      "deferred_budget": 5,
+      "elevated_priority_emitted": 0,
+      "emission_rate_evaluated": null,
+      "emitted": 0,
+      "evaluated": 0,
+      "evidence_supported_positive_polarity_emitted": 0,
+      "not_generated": 0,
+      "tier_distribution_emitted": {},
+      "total": 5,
+      "watch_priority_emitted": 0
+     },
+     "similarity_without_supporting_evidence": {
+      "deferred_budget": 2,
+      "elevated_priority_emitted": 0,
+      "emission_rate_evaluated": null,
+      "emitted": 0,
+      "evaluated": 0,
+      "evidence_supported_positive_polarity_emitted": 0,
+      "not_generated": 0,
+      "tier_distribution_emitted": {},
+      "total": 2,
+      "watch_priority_emitted": 0
+     },
+     "synthetic_impersonation": {
+      "deferred_budget": 24,
+      "elevated_priority_emitted": 0,
+      "emission_rate_evaluated": null,
+      "emitted": 0,
+      "evaluated": 0,
+      "evidence_supported_positive_polarity_emitted": 0,
+      "not_generated": 1,
+      "tier_distribution_emitted": {},
+      "total": 25,
+      "watch_priority_emitted": 0
+     }
+    },
+    "definitions": {
+     "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+     "correct_abstention": "insufficient-evidence classes not emitted",
+     "elevated_priority": "emitted with tier HIGH or CRITICAL",
+     "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+     "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+     "investigation_priority": "emitted with tier WATCH"
+    },
+    "emission": {
+     "negatives_emitted_of_evaluated": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "positives_emitted_of_evaluated": {
+      "denominator": 0,
+      "numerator": 0
+     }
+    },
+    "evaluated": 0,
+    "samples": 40
+   },
+   "heldout_rows": [
+    {
+     "brand": "acmecorp.com",
+     "domain": "acmecorpp.com",
+     "emitted": false,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorpp.com",
+     "label": "legitimate_activity",
+     "partition": "heldout",
+     "sample_id": "demo03a-0cc9192d628fd24f",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "acmecorp.com",
+     "domain": "acmecorp.net",
+     "emitted": false,
+     "family_id": "acmecorp.com|tldswap",
+     "generated_as": "acmecorp.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-1147a80df10dbc25",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "acmecorp.com",
+     "domain": "acmec0rp.com",
+     "emitted": false,
+     "family_id": "acmecorp.com|charsub",
+     "generated_as": "acmec0rp.com",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-30da0abe7aa8ffc0",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "acmecorp.com",
+     "domain": "acmecorpuk.com",
+     "emitted": false,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorpuk.com",
+     "label": "legitimate_activity",
+     "partition": "heldout",
+     "sample_id": "demo03a-47fa839695731eb4",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "acmecorp.com",
+     "domain": "acmecorpuk.com",
+     "emitted": false,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorpuk.com",
+     "label": "legitimate_activity",
+     "partition": "heldout",
+     "sample_id": "demo03a-79423affc55ab9a5",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "acmecorp.com",
+     "domain": "secure-acmecorp.com",
+     "emitted": false,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "secure-acmecorp.com",
+     "label": "legitimate_activity",
+     "partition": "heldout",
+     "sample_id": "demo03a-e8df739660164f53",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "acmecorp.com",
+     "domain": "acmecorp.co",
+     "emitted": false,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorp.co",
+     "label": "legitimate_activity",
+     "partition": "heldout",
+     "sample_id": "demo03a-f5a682ed0570b542",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-login.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-login.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-0171eccd37947d1c",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-support.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-support.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-021bab5bb1537596",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-support.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-support.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-335f9e93c4aafdde",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-login.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-login.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-45f1bb53b28fcfc3",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-verify.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-verify.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-470f90ab9260fac1",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "my-pashabank.az",
+     "emitted": false,
+     "family_id": "pashabank.az|prefix",
+     "generated_as": "my-pashabank.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-525cb65d93c61c65",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pa-shabank.az",
+     "emitted": false,
+     "family_id": "pashabank.az|hyphenation",
+     "generated_as": "pa-shabank.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-7e227aaa65458c52",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-verify.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-verify.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-801bb97fd359be54",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-secure.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-secure.az",
+     "label": "insufficient_evidence",
+     "partition": "heldout",
+     "sample_id": "demo03a-86d8e218d034bda3",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "p\u0430shabank.az",
+     "emitted": false,
+     "family_id": "pashabank.az|homoglyph",
+     "generated_as": "p\u0430shabank.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-8774d65b5fbb337f",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-secure.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-secure.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-92b9fc80066da74b",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "pashabank.az",
+     "domain": "pashabank-secure.az",
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-secure.az",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-ffcf26faa0a97e39",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "globexbank.com",
+     "domain": "globexbank.net",
+     "emitted": false,
+     "family_id": "globexbank.com|tldswap",
+     "generated_as": "globexbank.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-5839e2d1b3432132",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "globexbank.com",
+     "domain": "globexbank-billing.com",
+     "emitted": false,
+     "family_id": "globexbank.com|insufficiency",
+     "generated_as": "globexbank-billing.com",
+     "label": "insufficient_evidence",
+     "partition": "heldout",
+     "sample_id": "demo03a-89144500a66e6d50",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "globexbank.com",
+     "domain": "aglobexbank.com",
+     "emitted": false,
+     "family_id": "globexbank.com|benign_similarity",
+     "generated_as": "aglobexbank.com",
+     "label": "benign_similarity",
+     "partition": "heldout",
+     "sample_id": "demo03a-9983e5e469876c05",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "globexbank.com",
+     "domain": "gl0bexbank.com",
+     "emitted": false,
+     "family_id": "globexbank.com|charsub",
+     "generated_as": "gl0bexbank.com",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-ca5a90200910f002",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "globexbank.com",
+     "domain": "globexbankhelp.com",
+     "emitted": false,
+     "family_id": "globexbank.com|benign_similarity",
+     "generated_as": "globexbankhelp.com",
+     "label": "benign_similarity",
+     "partition": "heldout",
+     "sample_id": "demo03a-dae5b1aee5839ff3",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "globexbank.com",
+     "domain": "globexbank.io",
+     "emitted": false,
+     "family_id": "globexbank.com|insufficiency",
+     "generated_as": "globexbank.io",
+     "label": "similarity_without_supporting_evidence",
+     "partition": "heldout",
+     "sample_id": "demo03a-f39b542e552959f0",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-login.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-login.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-04b7a4f5e160090d",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank.io",
+     "emitted": false,
+     "family_id": "umibank.net|insufficiency",
+     "generated_as": "umibank.io",
+     "label": "similarity_without_supporting_evidence",
+     "partition": "heldout",
+     "sample_id": "demo03a-139e0614b23b100e",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-support.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-support.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-1458e43d80b93ad2",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-verify.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-verify.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-2ec2cd8cf29c86da",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-support.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-support.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-3333b755d5e08d57",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-billing.net",
+     "emitted": false,
+     "family_id": "umibank.net|insufficiency",
+     "generated_as": "umibank-billing.net",
+     "label": "insufficient_evidence",
+     "partition": "heldout",
+     "sample_id": "demo03a-451aa5d621211ef9",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-secure.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-secure.net",
+     "label": "insufficient_evidence",
+     "partition": "heldout",
+     "sample_id": "demo03a-4abc3ae279a6ca5f",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-secure.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-secure.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-6c41c57b858570d3",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-secure.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-secure.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-6ce7a3715438387e",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-login.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-login.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-9081c7b0dd635c33",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "umibank.net",
+     "domain": "umibank-verify.net",
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-verify.net",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-b6cd3cefb03724d8",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "domain": "ziraatbankhelp.com.tr",
+     "emitted": false,
+     "family_id": "ziraatbank.com.tr|benign_similarity",
+     "generated_as": "ziraatbankhelp.com.tr",
+     "label": "benign_similarity",
+     "partition": "heldout",
+     "sample_id": "demo03a-51871a007517d95d",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "domain": "aziraatbank.com.tr",
+     "emitted": false,
+     "family_id": "ziraatbank.com.tr|benign_similarity",
+     "generated_as": "aziraatbank.com.tr",
+     "label": "benign_similarity",
+     "partition": "heldout",
+     "sample_id": "demo03a-8b0121e132bb8fcc",
+     "stage": "deferred_budget"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "domain": "z0iraatbank.com.tr",
+     "emitted": false,
+     "family_id": "ziraatbank.com.tr|charsub",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-a453ba2bc6569f63",
+     "stage": "not_generated"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "domain": "my-ziraatbank.com.tr",
+     "emitted": false,
+     "family_id": "ziraatbank.com.tr|prefix",
+     "generated_as": "my-ziraatbank.com.tr",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-b244b0b1e1be22e0",
+     "stage": "deferred_budget"
+    }
+   ],
+   "heldout_semantically_identical_to_baseline": true,
+   "runtime_ms": 262.6
+  },
+  "unlimited": {
+   "corrected_baseline": {
+    "all": {
+     "abstention": {
+      "correct": 0,
+      "emitted": 0,
+      "total": 0
+     },
+     "assessment_quality": {
+      "negatives_elevated_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "negatives_elevated_rate_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_elevated_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_evidence_supported_of_emitted": {
+       "denominator": 0,
+       "numerator": 0
+      }
+     },
+     "by_family": {},
+     "by_label": {},
+     "definitions": {
+      "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+      "correct_abstention": "insufficient-evidence classes not emitted",
+      "elevated_priority": "emitted with tier HIGH or CRITICAL",
+      "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+      "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+      "investigation_priority": "emitted with tier WATCH"
+     },
+     "emission": {
+      "negatives_emitted_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      },
+      "positives_emitted_of_evaluated": {
+       "denominator": 0,
+       "numerator": 0
+      }
+     },
+     "evaluated": 0,
+     "samples": 0
+    },
+    "development": {
+     "abstention": {
+      "correct": 9,
+      "emitted": 0,
+      "total": 9
+     },
+     "assessment_quality": {
+      "negatives_elevated_of_emitted": {
+       "denominator": 26,
+       "numerator": 11
+      },
+      "negatives_elevated_rate_of_evaluated": {
+       "denominator": 26,
+       "numerator": 11
+      },
+      "positives_elevated_of_emitted": {
+       "denominator": 43,
+       "numerator": 30
+      },
+      "positives_evidence_supported_of_emitted": {
+       "denominator": 43,
+       "numerator": 43
+      }
+     },
+     "by_family": {
+      "acmecorp.com|benign_similarity": {
+       "deferred_budget": 0,
+       "emitted": 2,
+       "evaluated": 2,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "acmecorp.com|combosquat": {
+       "deferred_budget": 0,
+       "emitted": 8,
+       "evaluated": 9,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "acmecorp.com|homoglyph": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|hyphenation": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|insufficiency": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 2,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "acmecorp.com|prefix": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|transposition": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|combosquat": {
+       "deferred_budget": 0,
+       "emitted": 8,
+       "evaluated": 9,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "globexbank.com|homoglyph": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|hyphenation": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|legitimate": {
+       "deferred_budget": 0,
+       "emitted": 5,
+       "evaluated": 5,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "globexbank.com|prefix": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|transposition": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|benign_similarity": {
+       "deferred_budget": 0,
+       "emitted": 2,
+       "evaluated": 2,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "pashabank.az|charsub": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 1,
+       "records": 1
+      },
+      "pashabank.az|insufficiency": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 2,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "pashabank.az|legitimate": {
+       "deferred_budget": 0,
+       "emitted": 5,
+       "evaluated": 5,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "pashabank.az|tldswap": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|transposition": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|benign_similarity": {
+       "deferred_budget": 0,
+       "emitted": 2,
+       "evaluated": 2,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "umibank.net|charsub": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 1,
+       "records": 1
+      },
+      "umibank.net|homoglyph": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|hyphenation": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|legitimate": {
+       "deferred_budget": 0,
+       "emitted": 5,
+       "evaluated": 5,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "umibank.net|prefix": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|tldswap": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|transposition": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|combosquat": {
+       "deferred_budget": 0,
+       "emitted": 8,
+       "evaluated": 9,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "ziraatbank.com.tr|homoglyph": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|hyphenation": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|insufficiency": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 2,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "ziraatbank.com.tr|legitimate": {
+       "deferred_budget": 0,
+       "emitted": 5,
+       "evaluated": 5,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "ziraatbank.com.tr|tldswap": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "ziraatbank.com.tr|transposition": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      }
+     },
+     "by_label": {
+      "benign_similarity": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 3,
+       "emission_rate_evaluated": 1.0,
+       "emitted": 6,
+       "evaluated": 6,
+       "evidence_supported_positive_polarity_emitted": 6,
+       "not_generated": 0,
+       "tier_distribution_emitted": {
+        "HIGH": 3,
+        "WATCH": 3
+       },
+       "total": 6,
+       "watch_priority_emitted": 3
+      },
+      "insufficient_evidence": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": 0.0,
+       "emitted": 0,
+       "evaluated": 6,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 6,
+       "watch_priority_emitted": 0
+      },
+      "legitimate_activity": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 8,
+       "emission_rate_evaluated": 1.0,
+       "emitted": 20,
+       "evaluated": 20,
+       "evidence_supported_positive_polarity_emitted": 20,
+       "not_generated": 0,
+       "tier_distribution_emitted": {
+        "HIGH": 8,
+        "WATCH": 12
+       },
+       "total": 20,
+       "watch_priority_emitted": 12
+      },
+      "similarity_without_supporting_evidence": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": 0.0,
+       "emitted": 0,
+       "evaluated": 3,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 3,
+       "watch_priority_emitted": 0
+      },
+      "synthetic_impersonation": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 30,
+       "emission_rate_evaluated": 1.0,
+       "emitted": 43,
+       "evaluated": 43,
+       "evidence_supported_positive_polarity_emitted": 43,
+       "not_generated": 2,
+       "tier_distribution_emitted": {
+        "HIGH": 30,
+        "WATCH": 13
+       },
+       "total": 45,
+       "watch_priority_emitted": 13
+      }
+     },
+     "definitions": {
+      "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+      "correct_abstention": "insufficient-evidence classes not emitted",
+      "elevated_priority": "emitted with tier HIGH or CRITICAL",
+      "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+      "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+      "investigation_priority": "emitted with tier WATCH"
+     },
+     "emission": {
+      "negatives_emitted_of_evaluated": {
+       "denominator": 26,
+       "numerator": 26
+      },
+      "positives_emitted_of_evaluated": {
+       "denominator": 43,
+       "numerator": 43
+      }
+     },
+     "evaluated": 78,
+     "samples": 80
+    },
+    "heldout": {
+     "abstention": {
+      "correct": 6,
+      "emitted": 0,
+      "total": 6
+     },
+     "assessment_quality": {
+      "negatives_elevated_of_emitted": {
+       "denominator": 9,
+       "numerator": 4
+      },
+      "negatives_elevated_rate_of_evaluated": {
+       "denominator": 9,
+       "numerator": 4
+      },
+      "positives_elevated_of_emitted": {
+       "denominator": 24,
+       "numerator": 21
+      },
+      "positives_evidence_supported_of_emitted": {
+       "denominator": 24,
+       "numerator": 24
+      }
+     },
+     "by_family": {
+      "acmecorp.com|charsub": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "acmecorp.com|legitimate": {
+       "deferred_budget": 0,
+       "emitted": 5,
+       "evaluated": 5,
+       "labels": [
+        "legitimate_activity"
+       ],
+       "not_generated": 0,
+       "records": 5
+      },
+      "acmecorp.com|tldswap": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|benign_similarity": {
+       "deferred_budget": 0,
+       "emitted": 2,
+       "evaluated": 2,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "globexbank.com|charsub": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "globexbank.com|insufficiency": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 2,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "globexbank.com|tldswap": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|combosquat": {
+       "deferred_budget": 0,
+       "emitted": 8,
+       "evaluated": 9,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "pashabank.az|homoglyph": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|hyphenation": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "pashabank.az|prefix": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      },
+      "umibank.net|combosquat": {
+       "deferred_budget": 0,
+       "emitted": 8,
+       "evaluated": 9,
+       "labels": [
+        "insufficient_evidence",
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 9
+      },
+      "umibank.net|insufficiency": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 2,
+       "labels": [
+        "insufficient_evidence",
+        "similarity_without_supporting_evidence"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "ziraatbank.com.tr|benign_similarity": {
+       "deferred_budget": 0,
+       "emitted": 2,
+       "evaluated": 2,
+       "labels": [
+        "benign_similarity"
+       ],
+       "not_generated": 0,
+       "records": 2
+      },
+      "ziraatbank.com.tr|charsub": {
+       "deferred_budget": 0,
+       "emitted": 0,
+       "evaluated": 0,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 1,
+       "records": 1
+      },
+      "ziraatbank.com.tr|prefix": {
+       "deferred_budget": 0,
+       "emitted": 1,
+       "evaluated": 1,
+       "labels": [
+        "synthetic_impersonation"
+       ],
+       "not_generated": 0,
+       "records": 1
+      }
+     },
+     "by_label": {
+      "benign_similarity": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 2,
+       "emission_rate_evaluated": 1.0,
+       "emitted": 4,
+       "evaluated": 4,
+       "evidence_supported_positive_polarity_emitted": 4,
+       "not_generated": 0,
+       "tier_distribution_emitted": {
+        "HIGH": 2,
+        "WATCH": 2
+       },
+       "total": 4,
+       "watch_priority_emitted": 2
+      },
+      "insufficient_evidence": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": 0.0,
+       "emitted": 0,
+       "evaluated": 4,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 4,
+       "watch_priority_emitted": 0
+      },
+      "legitimate_activity": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 2,
+       "emission_rate_evaluated": 1.0,
+       "emitted": 5,
+       "evaluated": 5,
+       "evidence_supported_positive_polarity_emitted": 5,
+       "not_generated": 0,
+       "tier_distribution_emitted": {
+        "HIGH": 2,
+        "WATCH": 3
+       },
+       "total": 5,
+       "watch_priority_emitted": 3
+      },
+      "similarity_without_supporting_evidence": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 0,
+       "emission_rate_evaluated": 0.0,
+       "emitted": 0,
+       "evaluated": 2,
+       "evidence_supported_positive_polarity_emitted": 0,
+       "not_generated": 0,
+       "tier_distribution_emitted": {},
+       "total": 2,
+       "watch_priority_emitted": 0
+      },
+      "synthetic_impersonation": {
+       "deferred_budget": 0,
+       "elevated_priority_emitted": 21,
+       "emission_rate_evaluated": 1.0,
+       "emitted": 24,
+       "evaluated": 24,
+       "evidence_supported_positive_polarity_emitted": 24,
+       "not_generated": 1,
+       "tier_distribution_emitted": {
+        "HIGH": 21,
+        "WATCH": 3
+       },
+       "total": 25,
+       "watch_priority_emitted": 3
+      }
+     },
+     "definitions": {
+      "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+      "correct_abstention": "insufficient-evidence classes not emitted",
+      "elevated_priority": "emitted with tier HIGH or CRITICAL",
+      "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+      "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+      "investigation_priority": "emitted with tier WATCH"
+     },
+     "emission": {
+      "negatives_emitted_of_evaluated": {
+       "denominator": 9,
+       "numerator": 9
+      },
+      "positives_emitted_of_evaluated": {
+       "denominator": 24,
+       "numerator": 24
+      }
+     },
+     "evaluated": 39,
+     "samples": 40
+    }
+   },
+   "heldout_final": {
+    "abstention": {
+     "correct": 6,
+     "emitted": 0,
+     "total": 6
+    },
+    "assessment_quality": {
+     "negatives_elevated_of_emitted": {
+      "denominator": 9,
+      "numerator": 4
+     },
+     "negatives_elevated_rate_of_evaluated": {
+      "denominator": 9,
+      "numerator": 4
+     },
+     "positives_elevated_of_emitted": {
+      "denominator": 24,
+      "numerator": 21
+     },
+     "positives_evidence_supported_of_emitted": {
+      "denominator": 24,
+      "numerator": 24
+     }
+    },
+    "by_family": {
+     "acmecorp.com|charsub": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "acmecorp.com|legitimate": {
+      "deferred_budget": 0,
+      "emitted": 5,
+      "evaluated": 5,
+      "labels": [
+       "legitimate_activity"
+      ],
+      "not_generated": 0,
+      "records": 5
+     },
+     "acmecorp.com|tldswap": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "globexbank.com|benign_similarity": {
+      "deferred_budget": 0,
+      "emitted": 2,
+      "evaluated": 2,
+      "labels": [
+       "benign_similarity"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "globexbank.com|charsub": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "globexbank.com|insufficiency": {
+      "deferred_budget": 0,
+      "emitted": 0,
+      "evaluated": 2,
+      "labels": [
+       "insufficient_evidence",
+       "similarity_without_supporting_evidence"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "globexbank.com|tldswap": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "pashabank.az|combosquat": {
+      "deferred_budget": 0,
+      "emitted": 8,
+      "evaluated": 9,
+      "labels": [
+       "insufficient_evidence",
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 9
+     },
+     "pashabank.az|homoglyph": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "pashabank.az|hyphenation": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "pashabank.az|prefix": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     },
+     "umibank.net|combosquat": {
+      "deferred_budget": 0,
+      "emitted": 8,
+      "evaluated": 9,
+      "labels": [
+       "insufficient_evidence",
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 9
+     },
+     "umibank.net|insufficiency": {
+      "deferred_budget": 0,
+      "emitted": 0,
+      "evaluated": 2,
+      "labels": [
+       "insufficient_evidence",
+       "similarity_without_supporting_evidence"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "ziraatbank.com.tr|benign_similarity": {
+      "deferred_budget": 0,
+      "emitted": 2,
+      "evaluated": 2,
+      "labels": [
+       "benign_similarity"
+      ],
+      "not_generated": 0,
+      "records": 2
+     },
+     "ziraatbank.com.tr|charsub": {
+      "deferred_budget": 0,
+      "emitted": 0,
+      "evaluated": 0,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 1,
+      "records": 1
+     },
+     "ziraatbank.com.tr|prefix": {
+      "deferred_budget": 0,
+      "emitted": 1,
+      "evaluated": 1,
+      "labels": [
+       "synthetic_impersonation"
+      ],
+      "not_generated": 0,
+      "records": 1
+     }
+    },
+    "by_label": {
+     "benign_similarity": {
+      "deferred_budget": 0,
+      "elevated_priority_emitted": 2,
+      "emission_rate_evaluated": 1.0,
+      "emitted": 4,
+      "evaluated": 4,
+      "evidence_supported_positive_polarity_emitted": 4,
+      "not_generated": 0,
+      "tier_distribution_emitted": {
+       "HIGH": 2,
+       "WATCH": 2
+      },
+      "total": 4,
+      "watch_priority_emitted": 2
+     },
+     "insufficient_evidence": {
+      "deferred_budget": 0,
+      "elevated_priority_emitted": 0,
+      "emission_rate_evaluated": 0.0,
+      "emitted": 0,
+      "evaluated": 4,
+      "evidence_supported_positive_polarity_emitted": 0,
+      "not_generated": 0,
+      "tier_distribution_emitted": {},
+      "total": 4,
+      "watch_priority_emitted": 0
+     },
+     "legitimate_activity": {
+      "deferred_budget": 0,
+      "elevated_priority_emitted": 2,
+      "emission_rate_evaluated": 1.0,
+      "emitted": 5,
+      "evaluated": 5,
+      "evidence_supported_positive_polarity_emitted": 5,
+      "not_generated": 0,
+      "tier_distribution_emitted": {
+       "HIGH": 2,
+       "WATCH": 3
+      },
+      "total": 5,
+      "watch_priority_emitted": 3
+     },
+     "similarity_without_supporting_evidence": {
+      "deferred_budget": 0,
+      "elevated_priority_emitted": 0,
+      "emission_rate_evaluated": 0.0,
+      "emitted": 0,
+      "evaluated": 2,
+      "evidence_supported_positive_polarity_emitted": 0,
+      "not_generated": 0,
+      "tier_distribution_emitted": {},
+      "total": 2,
+      "watch_priority_emitted": 0
+     },
+     "synthetic_impersonation": {
+      "deferred_budget": 0,
+      "elevated_priority_emitted": 21,
+      "emission_rate_evaluated": 1.0,
+      "emitted": 24,
+      "evaluated": 24,
+      "evidence_supported_positive_polarity_emitted": 24,
+      "not_generated": 1,
+      "tier_distribution_emitted": {
+       "HIGH": 21,
+       "WATCH": 3
+      },
+      "total": 25,
+      "watch_priority_emitted": 3
+     }
+    },
+    "definitions": {
+     "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+     "correct_abstention": "insufficient-evidence classes not emitted",
+     "elevated_priority": "emitted with tier HIGH or CRITICAL",
+     "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+     "evidence_supported_suspicious": "emitted AND verification polarity POSITIVE",
+     "investigation_priority": "emitted with tier WATCH"
+    },
+    "emission": {
+     "negatives_emitted_of_evaluated": {
+      "denominator": 9,
+      "numerator": 9
+     },
+     "positives_emitted_of_evaluated": {
+      "denominator": 24,
+      "numerator": 24
+     }
+    },
+    "evaluated": 39,
+    "samples": 40
+   },
+   "heldout_rows": [
+    {
+     "brand": "acmecorp.com",
+     "conflicts": [],
+     "domain": "acmecorpp.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorpp.com",
+     "label": "legitimate_activity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-0cc9192d628fd24f",
+     "score": 43,
+     "stage": "emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "acmecorp.com",
+     "conflicts": [],
+     "domain": "acmecorp.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "acmecorp.com|tldswap",
+     "generated_as": "acmecorp.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-1147a80df10dbc25",
+     "score": 56,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "acmecorp.com",
+     "conflicts": [],
+     "domain": "acmec0rp.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "acmecorp.com|charsub",
+     "generated_as": "acmec0rp.com",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-30da0abe7aa8ffc0",
+     "score": 57,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "acmecorp.com",
+     "conflicts": [
+      "reputation_sources_conflict"
+     ],
+     "domain": "acmecorpuk.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorpuk.com",
+     "label": "legitimate_activity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-47fa839695731eb4",
+     "score": 41,
+     "stage": "emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "acmecorp.com",
+     "conflicts": [],
+     "domain": "acmecorpuk.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorpuk.com",
+     "label": "legitimate_activity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-79423affc55ab9a5",
+     "score": 41,
+     "stage": "emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "acmecorp.com",
+     "conflicts": [],
+     "domain": "secure-acmecorp.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "secure-acmecorp.com",
+     "label": "legitimate_activity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-e8df739660164f53",
+     "score": 59,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "acmecorp.com",
+     "conflicts": [],
+     "domain": "acmecorp.co",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "acmecorp.com|legitimate",
+     "generated_as": "acmecorp.co",
+     "label": "legitimate_activity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-f5a682ed0570b542",
+     "score": 58,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [
+      "reputation_sources_conflict"
+     ],
+     "domain": "pashabank-login.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-login.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-0171eccd37947d1c",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-support.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-support.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-021bab5bb1537596",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-support.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-support.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-335f9e93c4aafdde",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-login.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-login.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-45f1bb53b28fcfc3",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-verify.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-verify.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-470f90ab9260fac1",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "my-pashabank.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|prefix",
+     "generated_as": "my-pashabank.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-525cb65d93c61c65",
+     "score": 51,
+     "stage": "emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pa-shabank.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|hyphenation",
+     "generated_as": "pa-shabank.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-7e227aaa65458c52",
+     "score": 41,
+     "stage": "emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-verify.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-verify.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-801bb97fd359be54",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-secure.az",
+     "eligible": false,
+     "emitted": false,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-secure.az",
+     "label": "insufficient_evidence",
+     "observation": "INCONCLUSIVE",
+     "partition": "heldout",
+     "polarity": "INCONCLUSIVE",
+     "sample_id": "demo03a-86d8e218d034bda3",
+     "score": 53,
+     "stage": "not_emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "p\u0430shabank.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|homoglyph",
+     "generated_as": "p\u0430shabank.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-8774d65b5fbb337f",
+     "score": 69,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-secure.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-secure.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-92b9fc80066da74b",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "pashabank.az",
+     "conflicts": [],
+     "domain": "pashabank-secure.az",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "pashabank.az|combosquat",
+     "generated_as": "pashabank-secure.az",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-ffcf26faa0a97e39",
+     "score": 60,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "globexbank.com",
+     "conflicts": [],
+     "domain": "globexbank.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "globexbank.com|tldswap",
+     "generated_as": "globexbank.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-5839e2d1b3432132",
+     "score": 56,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "globexbank.com",
+     "conflicts": [],
+     "domain": "globexbank-billing.com",
+     "eligible": false,
+     "emitted": false,
+     "family_id": "globexbank.com|insufficiency",
+     "generated_as": "globexbank-billing.com",
+     "label": "insufficient_evidence",
+     "observation": "INCONCLUSIVE",
+     "partition": "heldout",
+     "polarity": "INCONCLUSIVE",
+     "sample_id": "demo03a-89144500a66e6d50",
+     "score": 53,
+     "stage": "not_emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "globexbank.com",
+     "conflicts": [],
+     "domain": "aglobexbank.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "globexbank.com|benign_similarity",
+     "generated_as": "aglobexbank.com",
+     "label": "benign_similarity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-9983e5e469876c05",
+     "score": 46,
+     "stage": "emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "globexbank.com",
+     "conflicts": [],
+     "domain": "gl0bexbank.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "globexbank.com|charsub",
+     "generated_as": "gl0bexbank.com",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-ca5a90200910f002",
+     "score": 57,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "globexbank.com",
+     "conflicts": [],
+     "domain": "globexbankhelp.com",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "globexbank.com|benign_similarity",
+     "generated_as": "globexbankhelp.com",
+     "label": "benign_similarity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-dae5b1aee5839ff3",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "globexbank.com",
+     "conflicts": [],
+     "domain": "globexbank.io",
+     "eligible": false,
+     "emitted": false,
+     "family_id": "globexbank.com|insufficiency",
+     "generated_as": "globexbank.io",
+     "label": "similarity_without_supporting_evidence",
+     "observation": "INCONCLUSIVE",
+     "partition": "heldout",
+     "polarity": "INCONCLUSIVE",
+     "sample_id": "demo03a-f39b542e552959f0",
+     "score": 47,
+     "stage": "not_emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [
+      "reputation_sources_conflict"
+     ],
+     "domain": "umibank-login.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-login.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-04b7a4f5e160090d",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank.io",
+     "eligible": false,
+     "emitted": false,
+     "family_id": "umibank.net|insufficiency",
+     "generated_as": "umibank.io",
+     "label": "similarity_without_supporting_evidence",
+     "observation": "INCONCLUSIVE",
+     "partition": "heldout",
+     "polarity": "INCONCLUSIVE",
+     "sample_id": "demo03a-139e0614b23b100e",
+     "score": 47,
+     "stage": "not_emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-support.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-support.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-1458e43d80b93ad2",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-verify.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-verify.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-2ec2cd8cf29c86da",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-support.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-support.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-3333b755d5e08d57",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-billing.net",
+     "eligible": false,
+     "emitted": false,
+     "family_id": "umibank.net|insufficiency",
+     "generated_as": "umibank-billing.net",
+     "label": "insufficient_evidence",
+     "observation": "INCONCLUSIVE",
+     "partition": "heldout",
+     "polarity": "INCONCLUSIVE",
+     "sample_id": "demo03a-451aa5d621211ef9",
+     "score": 55,
+     "stage": "not_emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-secure.net",
+     "eligible": false,
+     "emitted": false,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-secure.net",
+     "label": "insufficient_evidence",
+     "observation": "INCONCLUSIVE",
+     "partition": "heldout",
+     "polarity": "INCONCLUSIVE",
+     "sample_id": "demo03a-4abc3ae279a6ca5f",
+     "score": 55,
+     "stage": "not_emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-secure.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-secure.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-6c41c57b858570d3",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-secure.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-secure.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-6ce7a3715438387e",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-login.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-login.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-9081c7b0dd635c33",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "umibank.net",
+     "conflicts": [],
+     "domain": "umibank-verify.net",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "umibank.net|combosquat",
+     "generated_as": "umibank-verify.net",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-b6cd3cefb03724d8",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "conflicts": [],
+     "domain": "ziraatbankhelp.com.tr",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "ziraatbank.com.tr|benign_similarity",
+     "generated_as": "ziraatbankhelp.com.tr",
+     "label": "benign_similarity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-51871a007517d95d",
+     "score": 62,
+     "stage": "emitted",
+     "tier": "HIGH"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "conflicts": [],
+     "domain": "aziraatbank.com.tr",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "ziraatbank.com.tr|benign_similarity",
+     "generated_as": "aziraatbank.com.tr",
+     "label": "benign_similarity",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-8b0121e132bb8fcc",
+     "score": 46,
+     "stage": "emitted",
+     "tier": "WATCH"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "domain": "z0iraatbank.com.tr",
+     "emitted": false,
+     "family_id": "ziraatbank.com.tr|charsub",
+     "label": "synthetic_impersonation",
+     "partition": "heldout",
+     "sample_id": "demo03a-a453ba2bc6569f63",
+     "stage": "not_generated"
+    },
+    {
+     "brand": "ziraatbank.com.tr",
+     "conflicts": [],
+     "domain": "my-ziraatbank.com.tr",
+     "eligible": true,
+     "emitted": true,
+     "family_id": "ziraatbank.com.tr|prefix",
+     "generated_as": "my-ziraatbank.com.tr",
+     "label": "synthetic_impersonation",
+     "observation": "CURRENT_OBSERVATION",
+     "partition": "heldout",
+     "polarity": "POSITIVE",
+     "sample_id": "demo03a-b244b0b1e1be22e0",
+     "score": 51,
+     "stage": "emitted",
+     "tier": "WATCH"
+    }
+   ],
+   "heldout_semantically_identical_to_baseline": true,
+   "runtime_ms": 251.7
+  }
+ }
+}
