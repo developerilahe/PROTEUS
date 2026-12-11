@@ -1,0 +1,44 @@
+{
+ "checkpoint": "PIC-04",
+ "passed": 9,
+ "phase": "after",
+ "probes": {
+  "contradictions_preserved": {
+   "detail": "retained polarities=['NEGATIVE', 'POSITIVE'] conflicts=1",
+   "invariant_holds": true
+  },
+  "duplicate_collapsed_not_corroborated": {
+   "detail": "collapsed=1 kept=1",
+   "invariant_holds": true
+  },
+  "ipinfo_empty_rejected": {
+   "detail": "MalformedResponse on empty payload",
+   "invariant_holds": true
+  },
+  "ipinfo_ip_mismatch_rejected": {
+   "detail": "MalformedResponse on IP mismatch",
+   "invariant_holds": true
+  },
+  "whoisjson_merge_no_false_timestamp_conflict": {
+   "detail": "conflicts=() provider_only={'registrar': 'R'}",
+   "invariant_holds": true
+  },
+  "whoisjson_merge_true_conflict_preserved": {
+   "detail": "conflicts=(Conflict(field='registration_date', native_value='2019-04-02T00:00:00Z', provider_value='2021-06-15T00:00:00Z', resolution='PRESERVED_BOTH'),)",
+   "invariant_holds": true
+  },
+  "whoisjson_subject_match_accepted": {
+   "detail": "entity='example.com'",
+   "invariant_holds": true
+  },
+  "whoisjson_subject_mismatch_rejected": {
+   "detail": "rejected: ('SUBJECT_MISMATCH',)",
+   "invariant_holds": true
+  },
+  "whoisjson_timestamp_fields_normalized": {
+   "detail": "created='2019-04-02T00:00:00Z' expires='2030-01-01T00:00:00Z'",
+   "invariant_holds": true
+  }
+ },
+ "total": 9
+}

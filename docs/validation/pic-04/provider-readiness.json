@@ -1,0 +1,40 @@
+{
+ "checkpoint": "PIC-04",
+ "live_checks_performed": false,
+ "note": "No live provider requests in PIC-04; PDEI-01 live evidence is historical.",
+ "providers": {
+  "abuseipdb_pulsedive_otx": {
+   "adapter": "none in core/providers (HCD operations only)",
+   "classification": "offline contract validated (transport suites); no production adapter/policy"
+  },
+  "dnsniffer": {
+   "adapter": "experiments/discovery/adapters/dnsniffer.py (experimental)",
+   "classification": "offline contract validated; customer rights unresolved; offline only"
+  },
+  "ipinfo_lite": {
+   "adapter": "core/providers/ipinfo.py IpinfoLiteAdapter (production)",
+   "classification": "production adapter, default-off; attribution carried in provenance (ATTRIBUTION_NOTE); live readiness NOT ESTABLISHED in PIC-04",
+   "enabled_by_default": false,
+   "license_verified": "IPinfo Lite data/API CC BY-SA 4.0 (ipinfo.io/lite): commercial use permitted with attribution; general IPinfo API terms separately require Commercial/OEM license for selling products built on non-Lite API data",
+   "live_validated_historically": "PDEI-01 (2026-12-09)",
+   "quota_in_code": "Lite unlimited per publisher; code budget caps per-scan (20) as internal controls"
+  },
+  "urlhaus_abusech": {
+   "adapter": "reputation path (blocked)",
+   "classification": "BLOCKED by licensing; URLHAUS_AUTH_KEY blank; restrictions preserved"
+  },
+  "whoisfreaks": {
+   "adapter": "experiments/discovery/adapters/whoisfreaks.py (experimental)",
+   "classification": "offline contract validated; blocked for production (terms/licensing, DEMO-03C); sinks denied"
+  },
+  "whoisjson": {
+   "adapter": "core/providers/whoisjson.py (production)",
+   "classification": "production adapter, default-off; live readiness NOT ESTABLISHED in PIC-04 (offline validation only, PIC-04 fixes applied)",
+   "enabled_by_default": false,
+   "license_verified": "Terms of Service 2026-02-09 (whoisjson.com/terms-of-service): Basic free 1000 req/mo, 20/min; display in own products permitted with attribution where feasible; reselling/redistributing data or key prohibited absent commercial agreement; GDPR responsibility on customer",
+   "live_validated_historically": "PDEI-01 (2026-12-09)",
+   "quota_in_code": "20/min, 1000/mo defaults match published Basic limits"
+  }
+ },
+ "verification_date": "2026-12-11"
+}

@@ -1,0 +1,23 @@
+{
+ "checkpoint": "PIC-04",
+ "failure_isolation": {
+  "assessment_eligible_despite_cert_failure": true,
+  "certificate_failure_distinct": true,
+  "certificate_status": "ERROR",
+  "dns_observation_retained": true,
+  "duplicates_collapsed": 0,
+  "observation_count": 3,
+  "rdap_observation_retained": true,
+  "schema_preserves_provider_and_timestamps": true
+ },
+ "note": "PDF/report rendering covered by existing suites (test_die15_reports); no AI inference invoked; deterministic fixtures only.",
+ "passed": true,
+ "stages": [
+  "provider response (fixture)",
+  "validated observation",
+  "normalized evidence",
+  "correlation",
+  "verification eligibility",
+  "schema serialization (dossier/report snapshot source)"
+ ]
+}

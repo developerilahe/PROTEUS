@@ -524,6 +524,18 @@ def validate_response(
     entity = str(clean.get("name") or clean.get("domain") or query_domain or "").strip().lower().rstrip(".")
     if not entity or len(entity) > 253 or not _DOMAIN_RE.fullmatch(entity):
         reasons.append("INVALID_ENTITY")
+    # PIC-04: a response naming a different subject than the one queried must
+    # never be attributed to the queried domain (mirrors IPinfo's IP check).
+    explicit_entity = str(clean.get("name") or clean.get("domain") or "").strip()
+    if explicit_entity and query_domain:
+        def _canon(value: str) -> str:
+            text = value.strip().lower().rstrip(".")
+            try:
+                return text.encode("idna").decode("ascii")
+            except (UnicodeError, ValueError):
+                return text
+        if _canon(explicit_entity) != _canon(str(query_domain)):
+            reasons.append("SUBJECT_MISMATCH")
     assumptions: list[str] = []
     fields: dict[str, Any] = {}
     observation_time: str | None = None
@@ -544,7 +556,9 @@ def validate_response(
                 if ts is None:
                     reasons.append(f"INVALID_{key.upper()}")
                 else:
-                    fields[key] = value
+                    # PIC-04: store the normalized timestamp (was raw string),
+                    # so downstream merges do not see false format conflicts.
+                    fields[key] = ts
                     assumptions.append(f"{key}:{assumption}")
                     if key == "created":
                         observation_time = ts
@@ -644,7 +658,7 @@ def validate_response(
                 if ts is None:
                     reasons.append(f"INVALID_{key.upper()}")
                 else:
-                    fields[key] = clean[key]
+                    fields[key] = ts  # PIC-04: normalized (see whois branch)
                     assumptions.append(f"{key}:{assumption}")
                     if key in ("valid_from", "not_before") and observation_time is None:
                         observation_time = ts

@@ -421,7 +421,8 @@ def test_remaining_header_reduces_allowance_and_records_external_consumption():
     accountant = FakeAccountant()
     clock = Clock()
     transport = WhoisTransport(
-        accountant, whois_result(remaining="10"), whois_result(remaining="8")
+        accountant, whois_result(remaining="10"),
+        whois_result({**WHOIS, "name": "example.org"}, remaining="8"),
     )
     adapter = whois_adapter(accountant, transport, clock=clock)
     adapter.collect_whois(DOMAIN, rdap_result=object())
@@ -440,7 +441,8 @@ def test_unknown_or_inconsistent_header_tightens_limits():
     clock = Clock()
     transport = WhoisTransport(
         accountant, whois_result(remaining="5"),
-        whois_result(remaining="9"), whois_result(remaining=None),
+        whois_result({**WHOIS, "name": "example.org"}, remaining="9"),
+        whois_result({**WHOIS, "name": "example.net"}, remaining=None),
     )
     adapter = whois_adapter(accountant, transport, clock=clock)
     adapter.collect_whois(DOMAIN, rdap_result=object())
