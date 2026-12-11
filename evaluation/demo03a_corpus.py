@@ -395,7 +395,7 @@ def main(out_dir: str | Path = "docs/validation/demo-03a") -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     records = build_corpus()
     corpus_text = "\n".join(json.dumps(r.to_dict(), sort_keys=True) for r in records) + "\n"
-    (out / "corpus.jsonl").write_text(corpus_text, encoding="utf-8")
+    (out / "corpus.jsonl").write_text(corpus_text, encoding="utf-8", newline="\n")
     manifest = corpus_manifest(records, corpus_text.encode())
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
 

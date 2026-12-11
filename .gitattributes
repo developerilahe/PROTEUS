@@ -14,3 +14,4 @@
 *.pdf binary
 *.ttf binary
 *.png binary
+docs/validation/demo-03a/corpus.jsonl text eol=lf
