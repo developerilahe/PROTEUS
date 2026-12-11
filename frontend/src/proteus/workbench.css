@@ -366,8 +366,7 @@
   border-radius: 7px;
   white-space: nowrap;
   box-shadow:
-    0 8px 22px rgba(2, 108, 196, 0.44),
-    0 0 24px rgba(14, 165, 233, 0.34),
+    0 4px 12px rgba(2, 108, 196, 0.25),
     inset 0 1px 0 rgba(125, 211, 252, 0.32);
   transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
@@ -376,8 +375,7 @@
   background: linear-gradient(180deg, #33abff 0%, #098ef2 52%, #026bc2 100%);
   border-color: rgba(125, 211, 252, 0.9);
   box-shadow:
-    0 12px 28px rgba(2, 132, 199, 0.54),
-    0 0 32px rgba(56, 189, 248, 0.46),
+    0 6px 16px rgba(2, 132, 199, 0.32),
     inset 0 1px 0 rgba(186, 230, 253, 0.4);
 }
 
@@ -786,6 +784,38 @@
   line-height: 1.35;
 }
 
+/* UIX-02R: on phones the full domain beats a clipped label. */
+@media (max-width: 640px) {
+  #proteus-workbench .f-domain {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* UIX-03: secondary legacy/experimental detail disclosures in the dossier. */
+#proteus-workbench .dossier-legacy-details {
+  margin-top: 8px;
+}
+
+#proteus-workbench .dossier-legacy-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .dossier-synthetic-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 #proteus-workbench .f-domain .confusable,
 #proteus-workbench .dossier-domain .confusable,
 #proteus-workbench .geo-domain-name .confusable {
@@ -1042,6 +1072,24 @@
 #proteus-workbench .dossier-tab.active {
   color: #ffffff;
   font-weight: 600;
+  border-bottom-color: var(--cyan);
+}
+
+/* Evidence sub-tabs: Assessment / Server & DNS / Brand Check behind one tab. */
+#proteus-workbench .dossier-subtabs {
+  padding-top: 0;
+  border-bottom: 1px dashed var(--border);
+  background: var(--bg-elevated, var(--bg));
+}
+
+#proteus-workbench .dossier-subtab {
+  font-size: 11.5px;
+  padding: 8px 10px;
+  color: var(--text-mute);
+}
+
+#proteus-workbench .dossier-subtab.active {
+  color: var(--cyan);
   border-bottom-color: var(--cyan);
 }
 

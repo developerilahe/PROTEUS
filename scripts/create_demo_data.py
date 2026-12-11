@@ -111,46 +111,12 @@ async def create_org_and_user(session, org_name: str, org_slug: str,
     )
     print(f"  Created org: {org.id} ({org.name})")
 
-    # Set up org AI config with Kilo BYOK credentials
-    crypto = CredentialCrypto.from_env()
-    KILO_API_KEY = os.environ.get("KILO_API_KEY", "")
-    if KILO_API_KEY:
-        nonce, ciphertext, key_id = crypto.encrypt(
-            organization_id=org.id,
-            provider_id="kilo",
-            credential_ref="kilo-cred-1",
-            plaintext=KILO_API_KEY,
-        )
-    else:
-        nonce, ciphertext, key_id = crypto.encrypt(
-            organization_id=org.id,
-            provider_id="kilo",
-            credential_ref="kilo-cred-1",
-            plaintext="demo-placeholder-key",
-        )
-
-    await session.execute(
-        text("""
-            INSERT INTO public.organization_ai_config
-            (id, organization_id, mode, provider_id, model_id, credential_ref,
-             credential_status, credential_key_id, credential_nonce,
-             credential_ciphertext, external_ai_authorized, version,
-             created_by_user_id, updated_by_user_id, created_at, updated_at,
-             credential_created_at)
-            VALUES (:id, :org, 'BYOK', 'kilo', 'nvidia/nemotron-3.5-super-vl:free',
-                    'kilo-cred-1', 'ACTIVE', :key_id, :nonce,
-                    :ciphertext, true, 1, :user_id, :user_id, now(), now(), now())
-        """),
-        {
-            "id": str(uuid.uuid4()),
-            "org": str(org.id),
-            "key_id": key_id,
-            "nonce": nonce,
-            "ciphertext": ciphertext,
-            "user_id": str(user.id),
-        },
-    )
-    print(f"  Set up org AI config: kilo / nvidia/nemotron-3.5-super-vl:free")
+    # Organization AI config is optional for the synthetic demonstration:
+    # anonymous demo mode resolves Kilo at request time and the settings
+    # endpoint reports AVAILABLE for allowlisted demo orgs. The schema's
+    # ck_org_ai_model constraint predates the nvidia model, so a BYOK row
+    # cannot be stored here; skip it rather than weaken the constraint.
+    print("  Skipped org AI config row (anonymous demo mode resolves at request time)")
 
     return org.id, user.id
 
@@ -168,6 +134,15 @@ async def create_scan_and_findings(session, org_id: uuid.UUID, user_id: uuid.UUI
         print(f"  Scan {scan_id} already exists, skipping")
         return
 
+    # Canonical aggregates (mirrors persistence.service: findings_so_far =
+    # len(findings); summary generated/tier counts derive from the same rows).
+    # UIX-03: previously hardcoded to 1 while inserting len(findings_data) rows.
+    findings_count = len(findings_data)
+    tier_counts: dict[str, int] = {}
+    for row in findings_data:
+        tier_counts[row[1]] = tier_counts.get(row[1], 0) + 1
+    distinct_domains = len({row[0] for row in findings_data})
+
     # Create scan
     await session.execute(
         text("""
@@ -176,11 +151,14 @@ async def create_scan_and_findings(session, org_id: uuid.UUID, user_id: uuid.UUI
              inspect_websites, allowlist, status, progress_pct, current_step,
              domains_total, domains_processed, findings_so_far, created_at, updated_at)
             VALUES (:id, :org, :user, :brand, 1, false, false,
-                    '[]'::jsonb, 'completed', 100, 'completed', 1, 1, 1, now(), now())
+                    '[]'::jsonb, 'completed', 100, 'completed',
+                    :domains_total, :domains_total, :findings_count, now(), now())
         """),
         {
             "id": str(scan_id), "org": str(org_id), "user": str(user_id),
             "brand": domain,
+            "domains_total": distinct_domains,
+            "findings_count": findings_count,
         },
     )
 
@@ -190,11 +168,15 @@ async def create_scan_and_findings(session, org_id: uuid.UUID, user_id: uuid.UUI
             INSERT INTO public.scan_summaries
             (scan_id, organization_id, generated_count, tier_counts, impact, geo,
              payload_version, created_at)
-            VALUES (:scan_id, :org, 1, '{"WATCH": 1}'::jsonb,
+            VALUES (:scan_id, :org, :generated_count, CAST(:tier_counts AS jsonb),
                     '{"business_impact": "potential brand confusion"}'::jsonb,
                     '[]'::jsonb, 1, now())
         """),
-        {"scan_id": str(scan_id), "org": str(org_id)},
+        {
+            "scan_id": str(scan_id), "org": str(org_id),
+            "generated_count": findings_count,
+            "tier_counts": json.dumps(tier_counts),
+        },
     )
 
     # Create findings

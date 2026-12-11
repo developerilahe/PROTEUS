@@ -327,7 +327,7 @@ test('DossierPane adds only the Relationships tab with graph, fallback and guard
   assert.match(dossier, /RELATIONSHIP_SCOPE_NOTE/);
 
   // Other tabs and the production risk model stay untouched.
-  assert.match(dossier, /\['tab-history', 'History'\]/);
+  assert.match(dossier, /\['tab-history', 'Domain history'\]/);
   assert.match(dossier, /\['tab-osint', 'Actions & Links'\]/);
   assert.match(dossier, /buildUnifiedAssessment\(activeFinding\)/);
   assert.match(dossier, /isLiveThreat \? 'Recommended' : 'Not required'/);

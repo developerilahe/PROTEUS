@@ -26,6 +26,7 @@ import {
   setLastScanId,
 } from '../app/scanContext.ts';
 import { Link } from '../app/router.tsx';
+import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
 import { SavedInvestigationReport } from './SavedInvestigationReport.tsx';
 import { FINDING_FILTERS, filterFindings, type FindingFilter } from '../lib/filter.ts';
 import { DossierPane, type DossierTab } from './workbench/DossierPane.tsx';
@@ -133,6 +134,12 @@ export function ProteusWorkbench({
   const prefsLoadedFor = useRef<string | null>(null);
 
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
+  // UIX-02R: findings are selected by position as well as domain. Several
+  // findings can share one candidate domain (e.g. fixture evidence angles),
+  // so domain-only selection always resolved to the first match. The key is
+  // `<domain>::<index into findings>`; domain-only flows (session restore,
+  // takedown) keep working through the fallback in activeFinding.
+  const [selectedFindingKey, setSelectedFindingKey] = useState<string | null>(null);
   const [activeOsintDomain, setActiveOsintDomain] = useState<string | null>(null);
   const [inspectedCountry, setInspectedCountry] = useState<GeoPointDto | null>(null);
 
@@ -204,6 +211,7 @@ export function ProteusWorkbench({
     setCurrentData(null);
     setCurrentScanId(null);
     setSelectedDomain(null);
+    setSelectedFindingKey(null);
     setActiveOsintDomain(null);
   }, [organizationId, clearPoll]);
 
@@ -345,6 +353,7 @@ export function ProteusWorkbench({
         setProgress(null);
         const firstDomain = results.findings[0]?.domain ?? null;
         setSelectedDomain(firstDomain);
+        setSelectedFindingKey(null);
         setActiveOsintDomain(firstDomain);
         setDossierTab('tab-overview');
       } catch (err) {
@@ -384,6 +393,19 @@ export function ProteusWorkbench({
    */
   const loadScan = useCallback(
     async (scanId: string) => {
+      if (scanId === 'demo-example-com') {
+        // Demo fixture: render bundled sample data without any API call.
+        setCurrentScanId(scanId);
+        setCurrentData(DEMO_EXAMPLE_SCAN);
+        setProgress(null);
+        const demoDomain = DEMO_EXAMPLE_SCAN.findings[0]?.domain ?? null;
+        setSelectedDomain(demoDomain);
+        setSelectedFindingKey(null);
+        setActiveOsintDomain(demoDomain);
+        setDossierTab('tab-overview');
+        setScanning(false);
+        return;
+      }
       clearPoll();
       setHasStartedScan(true);
       setScanning(true);
@@ -462,6 +484,7 @@ export function ProteusWorkbench({
             ? stored.osintDomain
             : restoredDomain;
         setSelectedDomain(restoredDomain);
+        setSelectedFindingKey(null);
         setActiveOsintDomain(restoredOsintDomain);
         setDossierTab('tab-overview');
         setLastScanId(scanId, organizationId);
@@ -577,8 +600,16 @@ export function ProteusWorkbench({
 
   const activeFinding = useMemo(() => {
     if (!findings.length) return null;
+    if (selectedFindingKey) {
+      const separator = selectedFindingKey.lastIndexOf('::');
+      const index = Number(selectedFindingKey.slice(separator + 2));
+      const byKey = findings[index];
+      if (byKey && byKey.domain === selectedFindingKey.slice(0, separator)) {
+        return byKey;
+      }
+    }
     return findings.find((f) => f.domain === selectedDomain) ?? findings[0];
-  }, [findings, selectedDomain]);
+  }, [findings, selectedDomain, selectedFindingKey]);
 
   const osintTarget = useMemo(() => {
     if (!findings.length) return null;
@@ -646,6 +677,8 @@ export function ProteusWorkbench({
 
   const selectFindingFromAnywhere = (f: FindingDto, switchToTriage = false) => {
     setSelectedDomain(f.domain);
+    const index = findings.indexOf(f);
+    setSelectedFindingKey(index >= 0 ? `${f.domain}::${index}` : null);
     setActiveOsintDomain(f.domain);
     if (switchToTriage) {
       setActiveView('view-triage');
@@ -666,7 +699,7 @@ export function ProteusWorkbench({
     if (!filteredFindings.length) return;
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    const curIdx = filteredFindings.findIndex((f) => f.domain === activeFinding?.domain);
+    const curIdx = filteredFindings.indexOf(activeFinding as FindingDto);
     const nextIdx =
       e.key === 'ArrowDown'
         ? Math.min(filteredFindings.length - 1, curIdx + 1)
@@ -690,6 +723,96 @@ export function ProteusWorkbench({
     if (!brandInput.trim() || scanning) return;
     void executeScan(brandInput, scanPass, onlineEnrich, inspectWebsites);
   };
+
+  const scanForm = (
+    <div className="wb-dash-brand-bar">
+      <form
+        className="wb-dash-search-form"
+        onSubmit={handleLaunchSubmit}
+      >
+        <Search size={14} className="wb-dash-search-icon" aria-hidden="true" />
+        <input
+          type="text"
+          id="brand-input"
+          aria-label="Target domain"
+          placeholder="Enter domain"
+          value={brandInput}
+          onChange={(e) => setBrandInput(e.target.value)}
+        />
+        <button
+          type="submit"
+          id="scan-btn"
+          className="wb-btn-compact"
+          disabled={!brandInput.trim() || scanning}
+        >
+          {scanning ? 'Scanning…' : 'Scan'}
+        </button>
+      </form>
+    </div>
+  );
+
+  const scanOptions = (
+    <>
+      <label
+        className="toggle-switch"
+        title="Query live public DNS, RDAP, and SSL certificates"
+      >
+        <input
+          type="checkbox"
+          id="online-toggle"
+          checked={onlineEnrich}
+          onChange={(e) => setOnlineEnrich(e.target.checked)}
+        />
+        <span>Live DNS</span>
+      </label>
+
+      <label
+        className="toggle-switch"
+        title="Inspect candidate websites with the local browser service"
+      >
+        <input
+          type="checkbox"
+          id="inspect-toggle"
+          checked={inspectWebsites}
+          onChange={(e) => setInspectWebsites(e.target.checked)}
+        />
+        <span>Inspect Sites</span>
+      </label>
+    </>
+  );
+
+  const exportActions = (
+    <>
+      <button
+        type="button"
+        className="btn-outline"
+        disabled={!currentScanId || !currentData}
+        onClick={() => {
+          if (!currentScanId) return;
+          triggerUrlDownload(
+            resolveApiUrl(`/api/export/csv?scan_id=${currentScanId}`),
+            `proteus_scan_${currentScanId}.csv`
+          );
+        }}
+      >
+        CSV
+      </button>
+      <button
+        type="button"
+        className="btn-outline"
+        disabled={!currentScanId || !currentData}
+        onClick={() => {
+          if (!currentScanId) return;
+          triggerUrlDownload(
+            resolveApiUrl(`/api/export/json?scan_id=${currentScanId}`),
+            `proteus_scan_${currentScanId}.json`
+          );
+        }}
+      >
+        JSON
+      </button>
+    </>
+  );
 
   return (
     <section
@@ -786,159 +909,111 @@ export function ProteusWorkbench({
            FULL-SCREEN DASHBOARD (100vw ON SCAN)
            ============================================================ */
         <div className="wb-dashboard-screen">
-          {/* Compact Top Bar */}
-          <header className="wb-dash-topbar">
-            <div className="wb-dash-brand-bar">
-              <form
-                className="wb-dash-search-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!scanning && brandInput.trim()) {
-                    void executeScan(brandInput, scanPass, onlineEnrich, inspectWebsites);
-                  }
-                }}
-              >
-                <Search size={14} className="wb-dash-search-icon" aria-hidden="true" />
-                <input
-                  type="text"
-                  id="brand-input"
-                  aria-label="Target domain"
-                  placeholder="Enter domain"
-                  value={brandInput}
-                  onChange={(e) => setBrandInput(e.target.value)}
-                />
-                <button
-                  type="submit"
-                  id="scan-btn"
-                  className="wb-btn-compact"
-                  disabled={!brandInput.trim() || scanning}
-                >
-                  {scanning ? 'Scanning…' : 'Scan'}
-                </button>
-              </form>
-            </div>
-
-            <nav className="nav-links" role="tablist" aria-label="Dashboard views">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'view-triage'}
-                className={`nav-tab ${activeView === 'view-triage' ? 'active' : ''}`}
-                onClick={() => setActiveView('view-triage')}
-              >
-                Domains ({findings.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'view-constellation'}
-                className={`nav-tab ${activeView === 'view-constellation' ? 'active' : ''}`}
-                onClick={() => setActiveView('view-constellation')}
-              >
-                Threat Map
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'view-osint'}
-                className={`nav-tab ${activeView === 'view-osint' ? 'active' : ''}`}
-                onClick={() => setActiveView('view-osint')}
-              >
-                OSINT
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'view-history'}
-                className={`nav-tab ${activeView === 'view-history' ? 'active' : ''}`}
-                onClick={() => setActiveView('view-history')}
-              >
-                Changes
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'view-url-risk'}
-                className={`nav-tab ${activeView === 'view-url-risk' ? 'active' : ''}`}
-                onClick={() => setActiveView('view-url-risk')}
-              >
-                URL Check
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === 'view-report'}
-                className={`nav-tab ${activeView === 'view-report' ? 'active' : ''}`}
-                onClick={() => setActiveView('view-report')}
-              >
-                Report
-              </button>
-            </nav>
-
-            <div className="wb-dash-actions">
-              <label
-                className="toggle-switch"
-                title="Query live public DNS, RDAP, and SSL certificates"
-              >
-                <input
-                  type="checkbox"
-                  id="online-toggle"
-                  checked={onlineEnrich}
-                  onChange={(e) => setOnlineEnrich(e.target.checked)}
-                />
-                <span>Live DNS</span>
-              </label>
-
-              <label
-                className="toggle-switch"
-                title="Inspect candidate websites with the local browser service"
-              >
-                <input
-                  type="checkbox"
-                  id="inspect-toggle"
-                  checked={inspectWebsites}
-                  onChange={(e) => setInspectWebsites(e.target.checked)}
-                />
-                <span>Inspect Sites</span>
-              </label>
-
-              <button
-                type="button"
-                className="btn-outline"
-                disabled={!currentScanId || !currentData}
-                onClick={() => {
-                  if (!currentScanId) return;
-                  triggerUrlDownload(
-                    resolveApiUrl(`/api/export/csv?scan_id=${currentScanId}`),
-                    `proteus_scan_${currentScanId}.csv`
-                  );
-                }}
-              >
-                CSV
-              </button>
-              <button
-                type="button"
-                className="btn-outline"
-                disabled={!currentScanId || !currentData}
-                onClick={() => {
-                  if (!currentScanId) return;
-                  triggerUrlDownload(
-                    resolveApiUrl(`/api/export/json?scan_id=${currentScanId}`),
-                    `proteus_scan_${currentScanId}.json`
-                  );
-                }}
-              >
-                JSON
-              </button>
-
-              {onBackTo3D && (
-                <button type="button" className="btn-back-3d" onClick={onBackTo3D}>
-                  <ArrowUp size={12} aria-hidden="true" />
-                  <span>3D View</span>
-                </button>
+          {controlledView !== undefined ? (
+            <header className="scan-result-heading">
+              <div className="scan-result-title">
+                <h1>{currentData?.brand ?? 'Scan results'}</h1>
+                <p role="status">
+                  {initialScanId === 'demo-example-com' ? 'Demo scan' :
+                    scanError ? 'Scan unavailable' : scanning ? 'Scan in progress' :
+                      currentData ? 'Scan complete' : 'Loading scan…'}
+                </p>
+              </div>
+              {currentData && currentScanId && (
+                <div className="scan-result-actions" role="group" aria-label="Export scan">
+                  {exportActions}
+                </div>
               )}
-            </div>
-          </header>
+              <details className="scan-result-options">
+                <summary>Run another scan</summary>
+                <div className="scan-result-options-content">
+                  {scanForm}
+                  <div className="wb-dash-actions">{scanOptions}</div>
+                </div>
+              </details>
+            </header>
+          ) : (
+            <header className="wb-dash-topbar">
+              {scanForm}
+              <nav className="nav-links" role="tablist" aria-label="Workspace views">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'view-triage'}
+                  className={`nav-tab ${activeView === 'view-triage' ? 'active' : ''}`}
+                  onClick={() => setActiveView('view-triage')}
+                >
+                  Domains ({findings.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'view-constellation'}
+                  className={`nav-tab ${activeView === 'view-constellation' ? 'active' : ''}`}
+                  onClick={() => setActiveView('view-constellation')}
+                >
+                  Threat Map
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'view-osint'}
+                  className={`nav-tab ${activeView === 'view-osint' ? 'active' : ''}`}
+                  onClick={() => setActiveView('view-osint')}
+                >
+                  OSINT
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'view-history'}
+                  className={`nav-tab ${activeView === 'view-history' ? 'active' : ''}`}
+                  onClick={() => setActiveView('view-history')}
+                >
+                  Changes
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'view-url-risk'}
+                  className={`nav-tab ${activeView === 'view-url-risk' ? 'active' : ''}`}
+                  onClick={() => setActiveView('view-url-risk')}
+                >
+                  URL Check
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'view-report'}
+                  className={`nav-tab ${activeView === 'view-report' ? 'active' : ''}`}
+                  onClick={() => setActiveView('view-report')}
+                >
+                  Report
+                </button>
+              </nav>
+
+              <div className="wb-dash-actions">
+                {scanOptions}
+                {exportActions}
+
+                {onBackTo3D && (
+                  <button
+                    type="button"
+                    className="btn-back-3d"
+                    title="Leave the workspace and open the How It Works walkthrough"
+                    onClick={onBackTo3D}
+                  >
+                    <ArrowUp size={12} aria-hidden="true" />
+                    <span>How It Works</span>
+                  </button>
+                )}
+              </div>
+            </header>
+          )}
+
+          {controlledView !== undefined && scanError && (
+            <p className="auth-error scan-result-error" role="alert">{scanError}</p>
+          )}
 
           {/* Compact Progress Strip */}
           {progress && (
@@ -959,7 +1034,7 @@ export function ProteusWorkbench({
             </div>
           )}
 
-          {currentData && activeView !== 'view-url-risk' && (impactMetrics.length > 0 || impactNote) && (
+          {currentData && (controlledView === undefined ? activeView !== 'view-url-risk' : activeView === 'view-report') && (impactMetrics.length > 0 || impactNote) && (
             <div className="wb-scan-summary">
               <span className="wb-summary-label">Scan aggregate impact (modeled):</span>
               {impactMetrics.map((metric) => (
@@ -985,13 +1060,14 @@ export function ProteusWorkbench({
 
                       <button
                         type="button"
-                        className={`filter-icon-btn ${hasActiveFilter ? 'is-filtered' : ''}`}
+                        className={`filter-icon-btn${controlledView !== undefined ? ' scan-result-filter' : ''} ${hasActiveFilter ? 'is-filtered' : ''}`}
                         aria-label="Filter scanned domains"
                         aria-expanded={filterOpen}
                         onClick={() => setFilterOpen((v) => !v)}
                         title="Filter domains"
                       >
                         <SlidersHorizontal size={15} aria-hidden="true" />
+                        {controlledView !== undefined && <span className="scan-result-filter-label">Filters</span>}
                       </button>
 
                       {filterOpen && (
@@ -1055,14 +1131,14 @@ export function ProteusWorkbench({
                     </div>
 
                     {currentData && techniqueBreakdown.length > 0 && (
-                      <div className="detection-coverage" aria-label="Detection coverage">
-                        <div className="detection-coverage-head">
+                      <details className="detection-coverage" aria-label="Detection coverage" open={controlledView === undefined ? true : undefined}>
+                        <summary className="detection-coverage-head scan-result-coverage-summary">
                           <span className="detection-coverage-title">Detection coverage</span>
                           <span className="detection-coverage-meta">
                             {coverage.generated} generated · {coverage.evaluated} evaluated ·{' '}
                             {coverage.findings} findings
                           </span>
-                        </div>
+                        </summary>
                         <div className="detection-coverage-chips">
                           {techniqueBreakdown.slice(0, 8).map(([key, count]) => (
                             <span className="detection-chip" key={key} title={formatTechnique(key)}>
@@ -1083,7 +1159,7 @@ export function ProteusWorkbench({
                           <span className="detection-outcome is-deferred">{coverage.deferred} deferred</span>
                           <span className="detection-outcome">{techniqueBreakdown.length} of 18 techniques</span>
                         </div>
-                      </div>
+                      </details>
                     )}
 
                     <div
@@ -1095,15 +1171,30 @@ export function ProteusWorkbench({
                     >
                       {scanError ? (
                         <div className="empty-state" style={{ color: 'var(--crit)' }}>
-                          Error: {scanError}
+                          {controlledView === undefined ? `Error: ${scanError}` : 'No scan results available.'}
                         </div>
                       ) : !currentData ? (
                         <div className="empty-state">Scanning domains…</div>
                       ) : filteredFindings.length === 0 ? (
-                        <div className="empty-state">No domains match your filter.</div>
+                        <div className="empty-state">
+                          No domains match your filter.
+                          {hasActiveFilter && (
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              style={{ marginTop: 8 }}
+                              onClick={() => {
+                                setActiveFilter('ALL');
+                                setSearchQuery('');
+                              }}
+                            >
+                              Clear filter
+                            </button>
+                          )}
+                        </div>
                       ) : (
                         filteredFindings.map((f, index) => {
-                          const isActive = activeFinding?.domain === f.domain;
+                          const isActive = activeFinding === f;
                           // CP9.1E: primary tier drives the row; legacy score is detail.
                           const primary = primaryTier(f);
                           const scoreToneClass = primary === 'UNDETERMINED'
@@ -1623,6 +1714,7 @@ export function ProteusWorkbench({
                     <SavedInvestigationReport
                       organizationId={organizationId}
                       investigationId={currentScanId}
+                      investigationLabel={currentData?.brand}
                     />
                   ) : (
                     <div className="empty-state">

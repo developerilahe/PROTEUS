@@ -217,6 +217,46 @@
   gap: var(--sp-3);
 }
 
+/* Workspace view row: only on `/scan/:id`, where the views are URL state. */
+.app-bar.has-views {
+  height: auto;
+}
+
+.app-bar.has-views .app-bar-inner {
+  height: var(--shell-bar-h);
+}
+
+.app-bar-views {
+  max-width: var(--shell-max-w);
+  margin: 0 auto;
+  padding: 0 var(--sp-4);
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.app-bar-view {
+  flex: none;
+  padding: 6px var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-dim);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.app-bar-view:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.app-bar-view.is-active {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent);
+}
+
 .app-bar-context {
   font-family: var(--font-data);
   font-size: var(--fs-xs);
@@ -279,6 +319,73 @@
   color: var(--text);
   background: var(--surface-2);
   border-color: var(--border-2);
+}
+
+/* "More" overflow menu in the workspace bar */
+.app-bar-more {
+  position: relative;
+}
+
+.app-bar-more > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
+.app-bar-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.app-bar-more > summary::after {
+  content: "\25BE";
+  margin-left: 6px;
+  font-size: 0.7em;
+}
+
+.app-bar-more[open] > summary {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.app-bar-more-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 130;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.app-bar-more-link {
+  padding: 8px 10px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.app-bar-more-link:hover,
+.app-bar-more-link[aria-current='page'] {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+@media (max-width: 1024px) {
+  .app-bar-more-panel {
+    position: static;
+    box-shadow: none;
+    border: none;
+    background: transparent;
+    padding: 0 0 0 12px;
+  }
 }
 
 @media (max-width: 1024px) {
@@ -555,13 +662,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-3);
-  padding: var(--sp-10) var(--sp-6);
+  padding: var(--sp-6) var(--sp-6);
   text-align: center;
   color: var(--text-dim);
 }
 
 .state-block.is-compact {
-  padding: var(--sp-8) var(--sp-4);
+  padding: var(--sp-4) var(--sp-4);
 }
 
 .state-icon {

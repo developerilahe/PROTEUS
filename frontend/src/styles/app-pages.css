@@ -41,9 +41,9 @@
 
 .quiet-note {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.6;
-  color: var(--text-mute);
+  color: var(--text-dim);
 }
 
 .section-title {
@@ -536,4 +536,166 @@ section[aria-label='Reporting and SOC integrations'] button:disabled {
   .app-table tbody td {
     padding: 9px 11px;
   }
+}
+
+/* Dashboard */
+.scan-dashboard {
+  width: min(100%, 1040px);
+  margin-inline: auto;
+  padding: clamp(24px, 5vw, 64px) clamp(16px, 4vw, 36px) 88px;
+  color: var(--text);
+}
+.scan-dashboard-heading { margin-bottom: 28px; }
+.scan-dashboard h1,
+.scan-dashboard h2,
+.scan-page .scan-result-heading h1 { font-family: var(--font-display); margin: 0; overflow-wrap: anywhere; }
+.scan-dashboard h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.1; }
+.scan-dashboard h2 { font-size: var(--fs-lg); }
+.scan-dashboard-heading p,
+.scan-dashboard-launch-heading p { color: var(--text-dim); margin: 6px 0 0; }
+.scan-dashboard-launch {
+  padding: clamp(18px, 4vw, 32px);
+  margin-bottom: clamp(28px, 5vw, 52px);
+  background: linear-gradient(110deg, #101c29, var(--surface) 65%);
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+}
+.scan-dashboard-launch-heading { display: flex; align-items: center; gap: 15px; margin-bottom: 23px; }
+.scan-dashboard-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  height: 46px;
+  border: 1px solid var(--border-2);
+  color: var(--accent-text);
+  background: var(--bg-elevated);
+  border-radius: 12px;
+}
+.scan-dashboard-launch form { max-width: 660px; }
+.scan-dashboard-launch label { display: block; margin-bottom: 7px; font-size: var(--fs-sm); font-weight: 700; }
+.scan-dashboard-form-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.scan-dashboard-form-row input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 11px 13px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  color: var(--text);
+}
+.scan-dashboard-form-row .auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  margin: 0;
+}
+.scan-dashboard-recent-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.scan-dashboard-recent-heading a { display: inline-flex; align-items: center; gap: 7px; color: var(--accent-text); }
+.scan-dashboard-recent {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.scan-dashboard-recent ul { margin: 0; padding: 0; list-style: none; }
+.scan-dashboard-recent li + li { border-top: 1px solid var(--border); }
+.scan-dashboard-result {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) minmax(95px, auto) minmax(85px, auto) 16px;
+  gap: 12px;
+  align-items: center;
+  min-height: 67px;
+  padding: 10px 16px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 8px;
+}
+.scan-dashboard-result:hover,
+.scan-dashboard-result:focus-visible { background: var(--surface-2); }
+.scan-dashboard-result-domain { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.scan-dashboard-result time,
+.scan-dashboard-result-count,
+.scan-dashboard-message { color: var(--text-dim); font-size: var(--fs-sm); }
+.scan-dashboard-result-icon { color: var(--accent-text); }
+.scan-dashboard-status {
+  justify-self: start;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.scan-dashboard-status[data-status="complete"] { color: var(--low); }
+.scan-dashboard-status[data-status="running"] { color: var(--accent-text); }
+.scan-dashboard-status[data-status="failed"] { color: var(--danger); }
+.scan-dashboard-message { margin: 0; padding: 20px; }
+.scan-dashboard-message p { margin: 0 0 10px; }
+@media (max-width: 580px) {
+  .scan-dashboard-form-row .auth-submit { flex: 1 1 auto; }
+  .scan-dashboard-result { grid-template-columns: minmax(0, 1fr) auto 16px; gap: 4px 10px; }
+  .scan-dashboard-result-icon { display: none; }
+  .scan-dashboard-result-count { grid-column: 1; grid-row: 2; }
+  .scan-dashboard-result > svg:last-child { grid-column: 3; grid-row: 1; }
+}
+
+/* Routed scan results */
+.scan-page .scan-result-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.scan-result-title { flex: 1 1 180px; min-width: 0; }
+.scan-result-heading h1 { font-size: clamp(21px, 3vw, 30px); }
+.scan-result-heading p { margin: 4px 0 0; color: var(--text-dim); font-size: var(--fs-sm); }
+.scan-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.scan-result-options[open] { flex: 1 0 100%; }
+.scan-result-options > summary {
+  width: fit-content;
+  padding: 6px 9px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+}
+.scan-result-options[open] > summary { margin-bottom: 10px; }
+.scan-result-options-content { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+#proteus-workbench .scan-result-options .wb-dash-search-form { margin: 0; max-width: 100%; }
+#proteus-workbench .scan-result-options .wb-dash-actions { flex-wrap: wrap; gap: 8px; }
+#proteus-workbench .scan-result-options .wb-dash-search-form input { min-width: 0; }
+#proteus-workbench .scan-result-coverage-summary {
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  cursor: pointer;
+}
+#proteus-workbench .scan-result-coverage-summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);
+}
+#proteus-workbench details[open] > .scan-result-coverage-summary { margin-bottom: 6px; }
+#proteus-workbench details[open] > .scan-result-coverage-summary::before { transform: rotate(45deg); }
+#proteus-workbench .scan-result-coverage-summary .detection-coverage-meta { white-space: normal; }
+.scan-dashboard-form-row input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#proteus-workbench .scan-result-filter-label { margin-left: 4px; font-size: var(--fs-sm); }
+#proteus-workbench .scan-result-filter { display: inline-flex; align-items: center; width: auto; padding-inline: 8px; }
+.scan-page .scan-result-error { margin: 12px 22px; }
+@media (max-width: 640px) {
+  .scan-page .scan-result-heading { padding: 14px 12px; align-items: flex-start; }
 }

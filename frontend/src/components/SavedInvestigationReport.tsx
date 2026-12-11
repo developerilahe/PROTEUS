@@ -17,8 +17,10 @@ interface Report {
   history: { version: number; status: string; created_at: string }[];
 }
 
-export function SavedInvestigationReport({ organizationId, investigationId }: {
+export function SavedInvestigationReport({ organizationId, investigationId, investigationLabel }: {
   organizationId: string; investigationId: string;
+  /** Brand/domain for display titles; the opaque report title is retained as secondary text. */
+  investigationLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [reports, setReports] = useState<Report[]>([]);
@@ -75,12 +77,26 @@ export function SavedInvestigationReport({ organizationId, investigationId }: {
   async function createReport() {
     setCreating(true); setError(''); setMessage('');
     const identity = sequence.current;
+    const startedAt = Date.now();
+    // Snapshot existing report ids so timeout recovery can identify the
+    // exact newly-created report instead of guessing by timestamp alone.
+    let preExistingIds = new Set<string>();
+    try {
+      const before = await (await request('/api/reports')).json() as Report[];
+      preExistingIds = new Set(before.map((item) => item.report_id));
+    } catch { /* recovery falls back to the timestamp window below */ }
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 290000);
     try {
       const created = await (await request('/api/reports', {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-Token': readCsrfToken() || '',
+          // Per-submission idempotency (ledger-reserved): retries of this
+          // exact creation conflict instead of duplicating inference.
+          'Idempotency-Key': crypto.randomUUID(),
         },
         body: JSON.stringify({ investigation_id: investigationId }),
       })).json() as { report_id: string };
@@ -96,8 +112,43 @@ export function SavedInvestigationReport({ organizationId, investigationId }: {
         setMessage('AI report generated and saved. Review the evidence references before finalizing.');
       }
     } catch (err) {
-      if (identity === sequence.current) setError(err instanceof Error ? err.message : 'Report generation failed');
+      if (identity !== sequence.current) return;
+      const aborted = err instanceof DOMException && err.name === 'AbortError';
+      if (aborted) {
+        // Generation may have completed server-side; recover by readback
+        // instead of re-generating (which would duplicate inference).
+        try {
+          const values = await (await request('/api/reports')).json() as Report[];
+          if (identity !== sequence.current) return;
+          const filtered = values.filter(item => item.investigation_id === investigationId);
+          setReports(filtered);
+          const newReports = filtered
+            .filter(item => !preExistingIds.has(item.report_id))
+            .sort((a, b) => String(b.generated_at ?? '').localeCompare(String(a.generated_at ?? '')));
+          const recovered = newReports.length === 1
+            ? newReports[0]
+            : newReports.length > 1
+              ? null
+              : filtered
+                  .filter(item => !item.generated_at || Date.parse(item.generated_at) >= startedAt - 10000)
+                  .sort((a, b) => String(b.generated_at ?? '').localeCompare(String(a.generated_at ?? '')))[0];
+          if (newReports.length > 1 && identity === sequence.current) {
+            setMessage('Multiple reports were created during the wait. Open the saved report and choose the correct one — nothing was auto-selected.');
+            return;
+          }
+          if (recovered) {
+            setOpen(true);
+            display(await load(recovered.report_id));
+            setMessage('Report recovered from saved reports after the wait timed out. Review it before finalizing.');
+            return;
+          }
+        } catch { /* fall through to timeout error */ }
+      }
+      setError(aborted
+        ? 'Report generation timed out before a response arrived. If it completes, reopen the saved report; generating again may duplicate the request.'
+        : err instanceof Error ? err.message : 'Report generation failed');
     } finally {
+      window.clearTimeout(timeoutId);
       if (identity === sequence.current) setCreating(false);
     }
   }
@@ -143,16 +194,23 @@ export function SavedInvestigationReport({ organizationId, investigationId }: {
     {(busy || creating) && <p role="status">{creating ? 'Generating AI report…' : 'Loading report…'}</p>}
     {error && <p role="alert">{error}</p>}
     {message && <p role="status">{message}</p>}
-    {open && !busy && reports.length === 0 && <p>No saved report exists for this investigation.</p>}
+    {open && !busy && reports.length === 0 && (
+      <p>
+        No saved report exists for this investigation. Use{' '}
+        <strong>Generate AI report</strong> above, or export CSV/JSON from the
+        workspace toolbar.
+      </p>
+    )}
     {open && report && <>
       <label>Report <select aria-label="Saved report" disabled={busy} value={report.report_id}
         onChange={e => { const id = e.target.value; void run(async () => {
           const identity = sequence.current; const value = await load(id);
           if (identity === sequence.current) display(value);
         }); }}>
-        {reports.map(r => <option key={r.report_id} value={r.report_id}>{r.title}</option>)}
+        {reports.map(r => <option key={r.report_id} value={r.report_id}>{investigationLabel ? `${investigationLabel} — report v${r.version}` : r.title}</option>)}
       </select></label>
-      <h4>{report.title}</h4>
+      <h4>{investigationLabel ? `${investigationLabel} — investigation report` : report.title}</h4>
+      {investigationLabel && <p className="quiet-note">Stored title: {report.title} · Report {report.report_id}</p>}
       <p>Version {report.version} · {report.status} · Generated {report.generated_at || 'Not recorded'}</p>
       {report.stale && <p role="status">Stale report: investigation evidence has changed. Historical exports retain the selected snapshot.</p>}
       {report.limitations?.map(text => <p key={text}>{text}</p>)}

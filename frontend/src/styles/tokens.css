@@ -88,3 +88,25 @@
 
   color-scheme: dark;
 }
+
+/*
+ * Authenticated application palette (UIX-02). These variables are consumed
+ * only inside `.app-shell` (see styles/app-shell.css); the public marketing
+ * palette above is unchanged. Values per UIX-02 §4; --app-text-dim on
+ * --app-surface exceeds WCAG AA for normal text.
+ */
+:root {
+  --app-bg: #0b0e12;
+  --app-sidebar: #101419;
+  --app-surface: #141a21;
+  --app-elevated: #1b222c;
+  --app-border: #27313b;
+  --app-text: #e2e8f0;
+  --app-text-dim: #94a3b8;
+  --app-accent: #38bdf8;
+  --app-accent-hover: #7dd3fc;
+  --app-font: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --app-sidebar-w: 240px;
+  --app-sidebar-w-collapsed: 68px;
+  --app-topbar-h: 60px;
+}

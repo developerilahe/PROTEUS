@@ -46,7 +46,7 @@ export function RegisterPage(): ReactNode {
         password,
         display_name: displayName.trim() || undefined,
       });
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (caught) {
       if (caught instanceof AuthApiError) {
         setError(

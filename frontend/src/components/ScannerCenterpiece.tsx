@@ -95,8 +95,8 @@ export function ScannerCenterpiece({ children }: ScannerCenterpieceProps): React
           <div className="scanner-workbench-slot">{children}</div>
         </Reveal>
         <Reveal delayMs={90} className="scanner-stream-col">
-          <div
-            className="sample-selector-stage"
+          <div className="sample-selector-stage">
+            <div
             role="region"
             aria-label="Interactive sample domains"
           >
@@ -128,6 +128,7 @@ export function ScannerCenterpiece({ children }: ScannerCenterpieceProps): React
               </div>
             </div>
             <p className="sample-selector-meta">{activeMeta}</p>
+            </div>
           </div>
         </Reveal>
       </div>

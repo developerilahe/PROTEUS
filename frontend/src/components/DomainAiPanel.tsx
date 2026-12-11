@@ -132,6 +132,10 @@ export function DomainAiPanel({
   const [aiStateInput, setAiStateInput] = useState<AiStateInput | null>(null);
   const [reportDraft, setReportDraft] = useState<string>('');
   const [orgAiState, setOrgAiState] = useState<OrgAiStateSummary | null>(null);
+  const [persistedMeta, setPersistedMeta] = useState<{
+    createdAt: string | null; provider: string; model: string; stale: boolean;
+  } | null>(null);
+  const [generatedUnsaved, setGeneratedUnsaved] = useState(false);
   const [, setStoreTick] = useState<number>(0);
   const activeDomainRef = useRef<string>(cacheKey);
   activeDomainRef.current = cacheKey;
@@ -186,6 +190,39 @@ export function DomainAiPanel({
     };
   }, [organizationId]);
 
+  // UIX-05R: restore a durable saved assessment without inference. Runs once
+  // per cacheKey when no in-session analysis exists yet.
+  useEffect(() => {
+    if (!scanId || !organizationId || analysisCache.has(cacheKey)) return;
+    let active = true;
+    const controller = new AbortController();
+    apiFetch(
+      `/api/organizations/${organizationId}/ai/assessments?investigation_id=${encodeURIComponent(scanId)}&domain=${encodeURIComponent(finding.domain)}`,
+      {
+        headers: { 'X-Organization-Id': organizationId },
+        credentials: 'include',
+        signal: controller.signal,
+      }
+    )
+      .then(async (response) => (response.ok ? await response.json() : null))
+      .then((data) => {
+        if (!active || !data?.assessment || !isDomainAiExplanation(data.assessment)) return;
+        analysisCache.set(cacheKey, data.assessment as DomainAiExplanationDto);
+        notifyCacheListeners();
+        setPersistedMeta({
+          createdAt: typeof data.created_at === 'string' ? data.created_at : null,
+          provider: String(data.provider ?? ''),
+          model: String(data.model ?? ''),
+          stale: data.stale === true,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [cacheKey, scanId, organizationId, finding.domain]);
+
   useEffect(() => {
     requestSeqRef.current += 1;
     activeRequestRef.current?.abort();
@@ -195,6 +232,8 @@ export function DomainAiPanel({
     setLoading(false);
     setAiStateInput(null);
     setReportDraft('');
+    setPersistedMeta(null);
+    setGeneratedUnsaved(false);
   }, [cacheKey]);
 
   const currentAnalysis = analysisCache.get(cacheKey) ?? null;
@@ -238,7 +277,9 @@ export function DomainAiPanel({
 
       const controller = new AbortController();
       activeRequestRef.current = controller;
-      const timeoutId = window.setTimeout(() => controller.abort(), 28000);
+      // UIX-05: measured provider latency is ~45s (transport ceiling 120s);
+      // the previous 28s abort guaranteed failure. 290s matches the chat bound.
+      const timeoutId = window.setTimeout(() => controller.abort(), 290000);
 
       try {
         const headers: Record<string, string> = {
@@ -300,6 +341,9 @@ export function DomainAiPanel({
 
         const parsed = data as DomainAiExplanationDto;
         if (isStillCurrent()) {
+          // Truthful persistence labelling: only claim "saved" when the
+          // server confirmed the durable write.
+          setGeneratedUnsaved(parsed.assessment_persisted !== true);
           setAiStateInput({
             explicit: parsed.state ?? null,
             inScope: parsed.in_scope,
@@ -441,10 +485,26 @@ export function DomainAiPanel({
             : "AI-generated from this finding's evidence. Verify against the dossier before acting."}
       </p>
       <p className="ai-disclaimer">{DIE13_AI_SCOPE_NOTE}</p>
+      {persistedMeta && currentAnalysis && !loading && (
+        <p className="ai-disclaimer" role="status">
+          Saved assessment · {persistedMeta.provider || 'provider'} · {persistedMeta.model || 'model'}
+          {persistedMeta.createdAt ? ` · ${persistedMeta.createdAt.slice(0, 10)}` : ''}
+          {persistedMeta.stale
+            ? ' — evidence changed since this assessment was generated; regenerate to refresh.'
+            : ' — reopened without new inference.'}
+        </p>
+      )}
+      {generatedUnsaved && currentAnalysis && !loading && !persistedMeta && (
+        <p className="ai-disclaimer" role="status">
+          Generated but not saved — this assessment will not persist after the panel closes.
+        </p>
+      )}
       {orgAiNotice && orgAiState && (
         <p className="ai-disclaimer" data-testid="org-ai-mode-state" role="status">
           Organization AI:{' '}
-          {orgAiState.mode ? ORG_AI_MODE_NOTICE[orgAiState.mode].label : 'UNKNOWN'} —{' '}
+          {orgAiState.mode && orgAiState.status !== 'AVAILABLE'
+            ? `${ORG_AI_MODE_NOTICE[orgAiState.mode].label} — `
+            : ''}
           {orgAiNotice.label}: {orgAiNotice.message}
         </p>
       )}

@@ -1,0 +1,311 @@
+/*
+ * URL Risk Evaluator styles (UIX-02R).
+ *
+ * The evaluator's original styles live in proteus/workbench.css scoped to
+ * `#proteus-workbench`, so the standalone Tools page (no such ancestor)
+ * rendered unstyled. These rules are scoped to the component root class
+ * `.url-risk-evaluator` instead: the ID-scoped workbench rules still win
+ * when embedded in the investigation workspace or the landing scanner,
+ * and these fill in everywhere else. Declarations mirror the workbench
+ * values so both mount points look the same.
+ */
+
+/* Layout roots: normal flow standalone; the workbench `.view` flex rules
+   still win when embedded under #proteus-workbench. */
+.url-risk-evaluator {
+  display: block;
+  min-width: 0;
+}
+
+.url-risk-evaluator .view-scroll-pad {
+  padding: 0;
+  overflow: visible;
+}
+
+.url-risk-evaluator .view-heading {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.url-risk-evaluator .view-subhead {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+
+/* Form */
+.url-risk-evaluator .url-risk-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.url-risk-evaluator .url-risk-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.url-risk-evaluator .url-risk-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.url-risk-evaluator .url-risk-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+}
+
+.url-risk-evaluator .url-risk-field:focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan);
+}
+
+.url-risk-evaluator .url-risk-icon {
+  color: var(--text-mute);
+  flex-shrink: 0;
+}
+
+.url-risk-evaluator .url-risk-field input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 9px 0;
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  color: var(--text);
+  outline: none;
+}
+
+.url-risk-evaluator .url-risk-field input:focus-visible {
+  outline: none;
+}
+
+.url-risk-evaluator .url-risk-field input[aria-invalid='true'] {
+  color: #fca5a5;
+}
+
+/* Primary action (flat treatment; no glow) */
+.url-risk-evaluator .url-risk-submit {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: #f8fafc;
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.url-risk-evaluator .url-risk-submit:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.url-risk-evaluator .url-risk-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Error / sign-in notice */
+.url-risk-evaluator .url-risk-error {
+  border-left: 3px solid #ef4444;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* Results */
+.url-risk-evaluator .url-risk-results {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.url-risk-evaluator .url-risk-summary-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+}
+
+.url-risk-evaluator .url-risk-summary-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.url-risk-evaluator .url-risk-eyebrow {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+
+.url-risk-evaluator .url-risk-target-url {
+  font-family: var(--font-data);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+
+.url-risk-evaluator .url-risk-submeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.url-risk-evaluator .url-risk-score-box {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.url-risk-evaluator .url-risk-score-val {
+  font-family: var(--font-data);
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text);
+}
+
+.url-risk-evaluator .url-risk-tier {
+  margin-top: 4px;
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.url-risk-evaluator .dossier-score-denom {
+  font-size: 14px;
+  color: var(--text-mute);
+}
+
+.url-risk-evaluator .url-risk-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.url-risk-evaluator .url-signal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.url-risk-evaluator .url-signal-row:last-child {
+  border-bottom: none;
+}
+
+.url-risk-evaluator .url-signal-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.url-risk-evaluator .url-signal-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.url-risk-evaluator .url-signal-evidence {
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  color: var(--text-mute);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.url-risk-evaluator .url-signal-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.url-risk-evaluator .url-signal-pts {
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.url-risk-evaluator .url-signal-src {
+  font-family: var(--font-data);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.url-risk-evaluator .url-signal-icon.is-crit {
+  color: #f87171;
+}
+
+.url-risk-evaluator .url-signal-icon.is-watch {
+  color: #fbbf24;
+}
+
+/* Registration/hosting grid fallback outside the workbench */
+.url-risk-evaluator .data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .url-risk-evaluator .url-risk-form {
+    grid-template-columns: 1fr;
+  }
+  .url-risk-evaluator .url-risk-summary-card {
+    flex-direction: column;
+  }
+  .url-risk-evaluator .url-risk-score-box {
+    align-items: flex-start;
+    text-align: left;
+  }
+}

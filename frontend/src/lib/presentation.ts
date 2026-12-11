@@ -1825,8 +1825,8 @@ export const MONITORING_ENDPOINTS = {
   alerts: '/api/monitoring/alerts',
   jobs: '/api/monitoring/jobs',
   history: '/api/monitoring/history',
-  watchlist: '/api/monitoring/watchlist',
-  watch: (id: string) => `/api/monitoring/watches/${encodeURIComponent(id)}`,
+  watchlist: '/api/monitoring/watchlists',
+  watch: (id: string) => `/api/monitoring/watchlists/${encodeURIComponent(id)}`,
   pause: (id: string) => `${MONITORING_ENDPOINTS.watch(id)}/pause`,
   resume: (id: string) => `${MONITORING_ENDPOINTS.watch(id)}/resume`,
   acknowledge: (id: string) =>
@@ -2586,17 +2586,17 @@ export function buildAiAnswerSections(
     },
     {
       key: 'interpretation',
-      label: 'AI interpretation (unverified, not evidence)',
+      label: 'AI interpretation — executive assessment & suspicious indicators (unverified, not evidence)',
       items: interpretations.length ? interpretations : ['No AI interpretation supplied.'],
     },
     {
       key: 'recommendations',
-      label: 'AI recommendations (review before acting)',
+      label: 'Recommended analyst verification (review before acting)',
       items: recommendations.length ? recommendations : ['No recommendations supplied.'],
     },
     {
       key: 'missing_information',
-      label: 'Missing information / limitations',
+      label: 'Evidence limitations / missing information',
       items: missing.length
         ? [...new Set(missing)].slice(0, 12)
         : ['No missing-information statement supplied (not proof of complete coverage).'],

@@ -15,7 +15,7 @@ import { ProteusWorkbench } from '../../components/ProteusWorkbench.tsx';
 import type { ScanProgressDto } from '../../types/proteus-api.ts';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
 import { AppLayout } from '../layouts/AppLayout.tsx';
-import { navigate, useQueryParam } from '../router.tsx';
+import { Link, navigate, useQueryParam } from '../router.tsx';
 import {
   DEFAULT_SCAN_FILTER,
   DEFAULT_SCAN_VIEW,
@@ -71,7 +71,7 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
 
   const [workspaceStatus, setWorkspaceStatus] = useState<string | null>(null);
   // The scan's owning organization, confirmed by the server before UI renders.
-  const [authorizedOrg, setAuthorizedOrg] = useState<string | null>(null);
+  const [access, setAccess] = useState<{ scanId: string; organizationId: string } | null>(null);
 
   useEffect(() => {
     const current = activeOrganization?.id ?? null;
@@ -96,7 +96,7 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
     if (organizationStatus !== 'ready' || !organizationId) return;
 
     let cancelled = false;
-    setAuthorizedOrg(null);
+    setAccess(null);
     setWorkspaceStatus('Confirming workspace access…');
 
     const headers: Record<string, string> = { 'X-Organization-Id': organizationId };
@@ -129,7 +129,7 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
           switchOrganization(statusPayload.organization_id);
           return;
         }
-        setAuthorizedOrg(statusPayload.organization_id ?? organizationId);
+        setAccess({ scanId, organizationId });
         setWorkspaceStatus(null);
       } catch {
         if (!cancelled) setWorkspaceStatus('Could not confirm access to this scan.');
@@ -141,7 +141,8 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
     };
   }, [scanId, organizationId, organizationStatus, switchOrganization]);
 
-  const scanReady = scanId === 'demo-example-com' || authorizedOrg === organizationId;
+  const scanReady = scanId === 'demo-example-com' ||
+    (organizationStatus === 'ready' && access?.scanId === scanId && access.organizationId === organizationId);
 
   if (!scanReady) {
     return (
@@ -149,8 +150,13 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
         <div className="app-page app-page--narrow">
           <section className="auth-card" aria-label="Preparing scan workspace">
             <p className="auth-note" role="status">
-              {workspaceStatus ?? 'Confirming workspace access…'}
+              {workspaceStatus ?? (organizationStatus === 'error'
+                ? 'Could not load your workspaces.'
+                : organizationStatus === 'ready' && !organizationId
+                  ? 'Select a workspace to open this scan.'
+                  : 'Confirming workspace access…')}
             </p>
+            <Link to="/dashboard">Back to dashboard</Link>
           </section>
         </div>
       </AppLayout>
@@ -158,9 +164,10 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
   }
 
   return (
-    <AppLayout context="Scan workspace">
+    <AppLayout scanView={view}>
       <div className="scan-page">
         <ProteusWorkbench
+          key={scanId}
           initialScanId={scanId}
           view={view}
           filter={filter}
@@ -173,9 +180,8 @@ export function ScanPage({ scanId }: { scanId: string }): ReactNode {
             inspect: preferences.launch_inspect,
           }}
           onScanStart={(nextId) =>
-            navigate(`/scan/${encodeURIComponent(nextId)}`, { replace: true })
+            navigate(`/scan/${encodeURIComponent(nextId)}`)
           }
-          onBackTo3D={() => navigate('/how-it-works')}
         />
       </div>
     </AppLayout>

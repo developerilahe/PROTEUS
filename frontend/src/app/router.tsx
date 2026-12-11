@@ -43,6 +43,9 @@ export type RouteMatch =
   | { name: 'monitoring' }
   | { name: 'cases' }
   | { name: 'settings' }
+  | { name: 'assets' }
+  | { name: 'reports' }
+  | { name: 'url-check' }
   | { name: 'experimental-discovery' }
   | { name: 'not-found'; path: string };
 
@@ -50,7 +53,7 @@ export const ROUTE_TITLES: Record<RouteMatch['name'], string> = {
   home: 'PROTEUS - Brand Impersonation & Phishing Detection',
   briefing: 'How It Works - PROTEUS',
   scan: 'Scan Workspace - PROTEUS',
-  dashboard: 'PROTEUS - Brand Impersonation & Phishing Detection',
+  dashboard: 'Overview - PROTEUS',
   demo: 'How It Works - PROTEUS',
   login: 'Sign in - PROTEUS',
   register: 'Create account - PROTEUS',
@@ -61,6 +64,9 @@ export const ROUTE_TITLES: Record<RouteMatch['name'], string> = {
   monitoring: 'Monitoring - PROTEUS',
   cases: 'Case workspace - PROTEUS',
   settings: 'Settings - PROTEUS',
+  assets: 'Assets - PROTEUS',
+  reports: 'Reports - PROTEUS',
+  'url-check': 'URL Check - PROTEUS',
   'experimental-discovery': 'Experimental discovery - PROTEUS',
   'not-found': 'Page not found - PROTEUS',
 };
@@ -108,6 +114,9 @@ export function matchRoute(pathname: string): RouteMatch {
   if (path === '/monitoring') return { name: 'monitoring' };
   if (path === '/cases') return { name: 'cases' };
   if (path === '/settings') return { name: 'settings' };
+  if (path === '/assets') return { name: 'assets' };
+  if (path === '/reports') return { name: 'reports' };
+  if (path === '/tools/url-check') return { name: 'url-check' };
   if (path === '/experimental-discovery') return { name: 'experimental-discovery' };
 
   const scan = /^\/scan\/([^/]+)$/.exec(path);
@@ -257,6 +266,7 @@ interface LinkProps {
   replace?: boolean;
   ariaCurrent?: 'page' | undefined;
   onNavigate?: () => void;
+  title?: string;
 }
 
 /**
@@ -270,6 +280,7 @@ export function Link({
   replace,
   ariaCurrent,
   onNavigate,
+  title,
 }: LinkProps): ReactElement {
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -288,7 +299,7 @@ export function Link({
   };
 
   return (
-    <a href={to} className={className} aria-current={ariaCurrent} onClick={handleClick}>
+    <a href={to} className={className} aria-current={ariaCurrent} title={title} onClick={handleClick}>
       {children}
     </a>
   );

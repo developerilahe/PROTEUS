@@ -896,6 +896,8 @@ export interface DomainAiExplanationDto {
   missing_information?: string[] | null;
   unified_assessment_explanation?: string | null;
   report_draft?: string | null;
+  /** UIX-FINAL: true only when the assessment was durably persisted server-side. */
+  assessment_persisted?: boolean | null;
 }
 
 /** DIE-13/DIE-14: advisory AI operation readback. Never authoritative. */

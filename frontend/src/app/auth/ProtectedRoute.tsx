@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { Redirect, useLocation } from '../router.tsx';
 import { loginTarget, safeReturnPath } from '../scanViewState.ts';
 import { useAuth } from './AuthProvider.tsx';
+import { LoadingSkeleton } from '../ui/states.tsx';
 
 export function ProtectedRoute({ children }: { children: ReactNode }): ReactNode {
   const { user, status } = useAuth();
@@ -18,7 +19,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }): ReactNode
   if (status === 'loading') {
     return (
       <div className="auth-loading" role="status" aria-live="polite">
-        <span className="sr-only">Checking session…</span>
+        <LoadingSkeleton label="Checking session…" lines={4} />
       </div>
     );
   }

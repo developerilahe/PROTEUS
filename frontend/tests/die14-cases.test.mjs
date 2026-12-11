@@ -130,7 +130,7 @@ test('alert-to-case action is analyst-triggered and idempotent', () => {
   assert.equal(alertToCaseKey('alert-9', 'case-1'), alertToCaseKey('alert-9', 'case-1'));
   assert.notEqual(alertToCaseKey('alert-9', 'case-1'), alertToCaseKey('alert-9', 'case-2'));
   assert.equal(alertToCaseKey(''), '');
-  assert.equal(CASE_ENDPOINTS.alertToCase, '/api/alerts/to-case');
+  assert.equal(CASE_ENDPOINTS.alertToCase, '/api/cases');
 
   const page = casesPage();
   assert.match(page, /Idempotency-Key/);

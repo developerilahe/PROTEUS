@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowDown } from 'lucide-react';
+import { Link } from '../app/router.tsx';
 import { DEMO_EXAMPLE_SCAN } from '../data/demoExampleScan.ts';
 import type { FindingDto, GeoPointDto } from '../types/proteus-api.ts';
 import { DomainWithConfusables, getPrimaryIp } from './workbench/shared.tsx';
@@ -183,6 +184,9 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
               <h2 className="demo-preview-heading proteus-inset-title">
                 Inspect <span className="demo-preview-mono">example.com</span> lookalikes
               </h2>
+              <p className="demo-preview-badge">
+                DEMO SPECIMEN · static example data, not a live scan
+              </p>
             </div>
 
             <div className="specimen-head-actions">
@@ -236,6 +240,9 @@ export function DemoDashboardPreview({ onJumpToScanner }: DemoDashboardPreviewPr
                 <span>Scan a Domain</span>
                 <ArrowDown size={14} className="studio-btn-icon" aria-hidden="true" />
               </button>
+              <Link to="/scan/demo-example-com" className="studio-btn-ghost">
+                <span>Open the demo workspace</span>
+              </Link>
             </div>
           </div>
         </Reveal>

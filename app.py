@@ -198,7 +198,7 @@ from persistence.ai_conversation_store import AiConversationStore
 from persistence.org_ai_store import OrgAiStore
 from db.config import DatabaseSettings
 from db.engine import DatabaseManager
-from db.models import AiReport, AiReportVersion
+from db.models import AiDomainAssessment, AiReport, AiReportVersion, Scan
 from tenancy.db_context import set_user_context, set_organization_context
 from auth.routes import router as auth_router
 from auth.deps import require_csrf, require_trusted_origin
@@ -2727,6 +2727,7 @@ async def ai_explain_domain(
         finding.pop("unified_assessment", None)
     server_unified_assessment = None
     provenance = unverified_provenance()
+    persist_ctx = None
     if req.scan_id is not None:
         tenant = getattr(ledger, "tenant", None)
         if tenant is None:
@@ -2749,6 +2750,7 @@ async def ai_explain_domain(
         if not matches:
             raise HTTPException(status_code=404, detail="Finding not found")
         persisted = matches[0]
+        persist_ctx = (tenant, scan_ctx, persisted)
         finding = persisted.model_dump(mode="json")
         # Server-generated only; the submitted copy was stripped above.
         # Test doubles and legacy rows may predate this additive field.
@@ -2803,7 +2805,7 @@ async def ai_explain_domain(
         )
     finding = safe_finding
     try:
-        return await explain_domain(
+        result = await explain_domain(
             client_key=_client_key(request),
             domain=req.domain,
             finding=finding,
@@ -2814,6 +2816,73 @@ async def ai_explain_domain(
             unified_assessment=server_unified_assessment,
             relationship_explanations=relationship_explanations,
         )
+        # UIX-05R: durable assessment persistence (best-effort). Reopening the
+        # panel restores this validated assessment without new inference;
+        # failures here never fail a delivered assessment.
+        result["assessment_persisted"] = False
+        if persist_ctx is not None and result.get("in_scope"):
+            try:
+                tenant_p, scan_ctx_p, persisted_p = persist_ctx
+                manager = getattr(request.app.state, "db", None)
+                if manager is not None:
+                    from sqlalchemy import select as _select
+
+                    observation_ids = sorted(
+                        str(obs.observation_id)
+                        for obs in (persisted_p.evidence_observations or [])
+                    )
+                    scan_updated_at = scan_ctx_p.scan.updated_at
+                    # UIX-FINAL: fingerprint covers observation CONTENT (value,
+                    # status, timestamps), not just ids — a changed value under
+                    # an unchanged observation id must read as new evidence.
+                    obs_payload = [
+                        obs.model_dump(mode="json")
+                        for obs in sorted(
+                            persisted_p.evidence_observations or [],
+                            key=lambda o: str(o.observation_id),
+                        )
+                    ]
+                    fingerprint = hashlib.sha256(
+                        json.dumps(
+                            {
+                                "domain": req.domain,
+                                "observations": obs_payload,
+                                "scan_updated_at": scan_updated_at.isoformat() if scan_updated_at else None,
+                            },
+                            sort_keys=True,
+                            default=str,
+                        ).encode()
+                    ).hexdigest()
+                    async with manager.session() as db:
+                        await set_user_context(db, tenant_p.user.id)
+                        await set_organization_context(db, tenant_p.organization.id)
+                        existing = (
+                            await db.execute(
+                                _select(AiDomainAssessment).where(
+                                    AiDomainAssessment.organization_id == tenant_p.organization.id,
+                                    AiDomainAssessment.investigation_id == req.scan_id,
+                                    AiDomainAssessment.domain == req.domain,
+                                )
+                            )
+                        ).scalar_one_or_none()
+                        if existing is None:
+                            existing = AiDomainAssessment(
+                                organization_id=tenant_p.organization.id,
+                                investigation_id=req.scan_id,
+                                domain=req.domain,
+                            )
+                            db.add(existing)
+                        existing.provider = str(result.get("provider") or "unknown")
+                        existing.model = str(result.get("model") or "unknown")
+                        existing.assessment = result
+                        existing.evidence_refs = observation_ids
+                        existing.evidence_fingerprint = fingerprint
+                        existing.scan_updated_at = scan_updated_at
+                        await db.commit()
+                        result["assessment_persisted"] = True
+            except Exception:
+                logger.warning("ai_assessment_persist_failed domain=%s", req.domain)
+        return result
     except IdempotencyConflict as exc:
         raise HTTPException(status_code=409, detail=exc.detail) from None
     except QuotaExceeded as exc:
@@ -4146,6 +4215,63 @@ async def get_conversation_turns(
     return {"turns": report.get("turns", [])}
 
 
+@app.get("/api/organizations/{organization_id}/ai/assessments")
+async def get_domain_assessment(
+    organization_id: UUID,
+    request: Request,
+    tenant: Any = Depends(get_header_tenant_context),
+    investigation_id: UUID | None = None,
+    domain: str | None = None,
+):
+    """Latest durable AI domain assessment (UIX-05R); restoring it never infers."""
+    if organization_id != tenant.organization.id:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    if not investigation_id or not domain:
+        return {"assessment": None}
+    manager = getattr(request.app.state, "db", None)
+    if manager is None:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    from sqlalchemy import select
+
+    async with manager.session() as db:
+        await set_user_context(db, tenant.user.id)
+        await set_organization_context(db, tenant.organization.id)
+        row = (
+            await db.execute(
+                select(AiDomainAssessment).where(
+                    AiDomainAssessment.organization_id == tenant.organization.id,
+                    AiDomainAssessment.investigation_id == investigation_id,
+                    AiDomainAssessment.domain == domain,
+                )
+            )
+        ).scalar_one_or_none()
+        if row is None:
+            return {"assessment": None}
+        stale = False
+        scan = (
+            await db.execute(
+                select(Scan).where(
+                    Scan.id == investigation_id,
+                    Scan.organization_id == tenant.organization.id,
+                )
+            )
+        ).scalar_one_or_none()
+        if scan is not None and row.scan_updated_at is not None:
+            stale = scan.updated_at != row.scan_updated_at
+        assessment = dict(row.assessment or {})
+        assessment["provider"] = row.provider
+        assessment["model"] = row.model
+        return {
+            "assessment": assessment,
+            "provider": row.provider,
+            "model": row.model,
+            "created_at": row.created_at.isoformat() if row.created_at else None,
+            "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+            "evidence_refs": row.evidence_refs or [],
+            "stale": stale,
+        }
+
+
 @app.delete("/api/organizations/{organization_id}/ai/conversations/{conversation_id}")
 async def delete_conversation(
     organization_id: UUID,
@@ -4306,12 +4432,24 @@ async def export_ai_report_pdf(
     if mode not in ("executive", "detailed"):
         raise HTTPException(status_code=422, detail="mode must be 'executive' or 'detailed'")
     from tenancy.db_context import set_user_context, set_organization_context
+    from sqlalchemy import select
     async with manager.session() as db:
         await set_user_context(db, tenant.user.id)
         await set_organization_context(db, tenant.organization.id)
         report = await db.get(AiReport, report_id)
         if not report or report.organization_id != tenant.organization.id:
             raise HTTPException(status_code=404, detail="Report not found")
+        # UIX-05R: display title from canonical scan metadata (brand). The
+        # stored title is never mutated; identifiers stay in metadata fields.
+        scan_row = (
+            await db.execute(
+                select(Scan).where(
+                    Scan.id == report.investigation_id,
+                    Scan.organization_id == tenant.organization.id,
+                )
+            )
+        ).scalar_one_or_none()
+        export_brand = scan_row.brand if scan_row is not None else ""
         narrative = report.narrative or {}
         export_version = report.version
         export_model_id = report.model_id or ""
@@ -4361,8 +4499,10 @@ async def export_ai_report_pdf(
                 manager, db, tenant.organization.id, report.investigation_id, ref)})
     from core.reporting.threat_report import build_report_data, render_report
     from fastapi.responses import Response
+    stored_title = (snapshot or {}).get("title", "Legacy investigation report")
+    display_title = f"{export_brand} — Investigation Report" if export_brand else stored_title
     data = build_report_data(
-        title=(snapshot or {}).get("title", "Legacy investigation report"),
+        title=display_title,
         domain=str((snapshot or {}).get("domain") or narrative.get("domain") or ""),
         monitored_brand=str((snapshot or {}).get("brand") or narrative.get("brand") or ""),
         investigation_id=str(report.investigation_id), report_id=str(report.id),
@@ -4373,6 +4513,7 @@ async def export_ai_report_pdf(
         prompt_version=export_prompt, evidence_snapshot_id=export_snapshot,
     )
     data["provider"] = (snapshot or {}).get("provider") or "Not recorded"
+    data["stored_title"] = stored_title
     data["screenshots"] = images
     if (snapshot or {}).get("synthetic"):
         data["confidentiality"] = "SYNTHETIC DEMONSTRATION — NOT REAL INVESTIGATION DATA"

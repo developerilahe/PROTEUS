@@ -39,6 +39,7 @@ from core.enrichment.infrastructure import infrastructure_facts_view
 from core.providers.enforcement import DownstreamOperation, require_sink
 from core.ratelimit import SlidingWindowLimiter
 from core.schemas import AiOperation
+from persistence.ai_usage import AccountingError
 
 if TYPE_CHECKING:
     from persistence.ai_usage import UsageLedger
@@ -714,7 +715,11 @@ def _generate_once_kilo(
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.2,
-        "max_tokens": 2048,
+        # UIX-05R: free reasoning models spend much of the budget on reasoning
+        # before emitting the final channel; 2048 truncated the JSON answer
+        # (measured: malformed-response failures on explain-domain while the
+        # gateway chat path, which tolerates prose summaries, succeeded).
+        "max_tokens": 8192 if json_mode else 2048,
     }
     if json_mode and api_key and not resolved_model.endswith(":free"):
         payload["response_format"] = {"type": "json_object"}
@@ -945,6 +950,7 @@ async def _generate(
         (selected is not None and selected.provider_id == "kilo")
         or (_kilo_demo_anonymous_enabled() and not _kilo_api_key())
     )
+    malformed_retried = False
     deadline_seconds = max(float(settings.logical_deadline_seconds), 120.0) if is_kilo_demo_run else float(settings.logical_deadline_seconds)
     deadline = time.monotonic() + deadline_seconds
     for index, model in enumerate(models):
@@ -1021,14 +1027,42 @@ async def _generate(
                 attempt.completed_at = attempt.completed_at or datetime.now(timezone.utc)
             if model_unavailable and index + 1 < len(models) and time.monotonic() < deadline:
                 continue
+            # UIX-FINAL: one corrective regeneration for malformed JSON
+            # inside the same _generate invocation (before finalize, so the
+            # ledger transaction stays clean and both attempts are recorded).
+            if (
+                exc.category == "malformed_response"
+                and not malformed_retried
+                and time.monotonic() < deadline
+            ):
+                malformed_retried = True
+                prompt = (
+                    prompt
+                    + "\n\nIMPORTANT: The previous reply was not valid JSON and was discarded. "
+                    "Respond with ONLY a single JSON object with keys: in_scope, answer, "
+                    "executive_summary, key_risk_drivers, infrastructure_and_registration_notes, "
+                    "recommended_next_steps. No markdown fences, no commentary outside the JSON."
+                )
+                models.append(model)
+                continue
             if ledger is not None:
-                await ledger.finalize(False, exc.category)
+                try:
+                    await ledger.finalize(False, exc.category)
+                except AccountingError:
+                    # UIX-05R: accounting failures must not mask the provider
+                    # outcome or block a bounded repair retry (same policy as
+                    # the chat path in app.py). The attempt remains recorded
+                    # as failed in-memory; finalize is best-effort here.
+                    logger.warning("ai_finalize_failed request_id=%s category=%s", ledger.request_id, exc.category)
             raise
         else:
             if attempt is not None:
                 attempt.status = "succeeded"
             if ledger is not None:
-                await ledger.finalize(True)
+                try:
+                    await ledger.finalize(True)
+                except AccountingError:
+                    logger.warning("ai_finalize_failed request_id=%s category=success_path", ledger.request_id)
             return reply.text, model, _model_label(model)
     raise AiUpstreamError(503, "provider unavailable")
 

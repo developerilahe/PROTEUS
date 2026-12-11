@@ -299,8 +299,8 @@ test('pause, resume and interval mutations require CSRF, auth header and global 
   assert.equal(write['X-CSRF-Token'], 'csrf-1');
   assert.equal(write['Content-Type'], 'application/json');
 
-  assert.equal(MONITORING_ENDPOINTS.pause('watch-1'), '/api/monitoring/watches/watch-1/pause');
-  assert.equal(MONITORING_ENDPOINTS.resume('watch-1'), '/api/monitoring/watches/watch-1/resume');
+  assert.equal(MONITORING_ENDPOINTS.pause('watch-1'), '/api/monitoring/watchlists/watch-1/pause');
+  assert.equal(MONITORING_ENDPOINTS.resume('watch-1'), '/api/monitoring/watchlists/watch-1/resume');
   assert.equal(MONITORING_ENDPOINTS.acknowledge('alert 1'), '/api/monitoring/alerts/alert%201/acknowledge');
 
   const page = source('../src/app/pages/MonitoringPage.tsx');

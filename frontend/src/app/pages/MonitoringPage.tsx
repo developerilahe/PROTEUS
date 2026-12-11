@@ -33,8 +33,9 @@ import type {
   WatchedEntityDto,
 } from '../../types/proteus-api.ts';
 import { AppLayout } from '../layouts/AppLayout.tsx';
+import { StatusBanner } from '../ui/primitives.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
-import { Link } from '../router.tsx';
+import { Link, useLocation } from '../router.tsx';
 
 const INTERVAL_OPTIONS = [60, 180, 360, 720, 1440];
 
@@ -157,11 +158,22 @@ export function MonitoringPage(): ReactNode {
   const [actionError, setActionError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [onlyNew, setOnlyNew] = useState(false);
+  const [alertKindFilter, setAlertKindFilter] = useState<'all' | 'security' | 'operational' | 'unclassified'>('all');
   const [draftIntervals, setDraftIntervals] = useState<Record<string, number>>({});
   const [caseLinks, setCaseLinks] = useState<Record<string, string>>({});
 
-  const load = useCallback(async () => {
-    if (!organizationId) return;
+  // Sidebar "Alerts" deep-links to #alert-inbox; scroll once data has
+  // rendered (the section exists immediately, its tables fill in async).
+  // Hash-only navigation re-renders via useLocation, so the hash value
+  // itself is the effect dependency.
+  useLocation();
+  const currentHash = typeof window !== 'undefined' ? window.location.hash : '';
+  useEffect(() => {
+    if (loading || currentHash !== '#alert-inbox') return;
+    document.getElementById('alert-inbox')?.scrollIntoView({ block: 'start' });
+  }, [loading, currentHash]);
+
+  const load = useCallback(async () => {    if (!organizationId) return;
     const headers = monitoringRequestHeaders({ organizationId });
     const controller = new AbortController();
     setLoading(true);
@@ -308,7 +320,10 @@ export function MonitoringPage(): ReactNode {
           }),
           'Idempotency-Key': idempotencyKey,
         },
-        body: JSON.stringify({ alert_id: row.id, source_alert_id: row.id }),
+        body: JSON.stringify({
+          title: `Alert case: ${row.entity || row.id}`,
+          alert_id: row.id,
+        }),
       });
       if (response.status === 409) {
         setActionError('This alert is already linked to a case; no duplicate was created.');
@@ -318,8 +333,12 @@ export function MonitoringPage(): ReactNode {
         setActionError('A case could not be created from this alert.');
         return;
       }
-      const linked = (await response.json()) as { case_id?: string; caseId?: string; id?: string };
-      const caseIdValue = linked.case_id ?? linked.caseId ?? linked.id;
+      const linked = (await response.json()) as {
+        case_id?: string; caseId?: string; id?: string;
+        case?: { case_id?: string; id?: string };
+      };
+      const caseIdValue =
+        linked.case_id ?? linked.caseId ?? linked.id ?? linked.case?.case_id ?? linked.case?.id;
       if (caseIdValue) {
         setCaseLinks((previous) => ({ ...previous, [row.id]: caseIdValue }));
       }
@@ -339,7 +358,18 @@ export function MonitoringPage(): ReactNode {
         <p className="auth-lede">
           Approved-scope watch status, investigation schedule, resource usage and the alert inbox.
         </p>
-        <p className="quiet-note">{MONITORING_SCOPE_NOTE}</p>
+        <details className="ui-page-note">
+          <summary>About monitoring scope</summary>
+          <p className="quiet-note">{MONITORING_SCOPE_NOTE}</p>
+        </details>
+        {!loading && !error && (
+          <StatusBanner
+            tone={activation === 'ENABLED' ? 'success' : activation === 'UNAVAILABLE' ? 'danger' : 'warning'}
+            title={`Monitoring is ${activation}`}
+          >
+            {activationLabel}
+          </StatusBanner>
+        )}
 
         {error && <p className="auth-error" role="alert">{error}</p>}
         {actionError && <p className="auth-note" role="status">{actionError}</p>}
@@ -364,7 +394,7 @@ export function MonitoringPage(): ReactNode {
           </div>
         </div>
 
-        <div className="table-scroll"><table className="app-table">
+        <div className="table-scroll"><table className="app-table entities-table">
           <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
             Watched brands and entities; global disablement overrides every per-watch flag
           </caption>
@@ -372,20 +402,16 @@ export function MonitoringPage(): ReactNode {
             <tr>
               <th scope="col" style={{ textAlign: 'left' }}>Entity</th>
               <th scope="col" style={{ textAlign: 'left' }}>Status</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Interval</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Next investigation</th>
               <th scope="col" style={{ textAlign: 'left' }}>Last investigation</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Approved scope</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Reference profile</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Collection options</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Resource limits</th>
+              <th scope="col" style={{ textAlign: 'left' }}>Next investigation</th>
+              <th scope="col" style={{ textAlign: 'left' }}>Configuration</th>
               <th scope="col" style={{ textAlign: 'left' }}>Watch controls</th>
             </tr>
           </thead>
           <tbody>
             {entityRows.length === 0 ? (
               <tr>
-                <td colSpan={10}>
+                <td colSpan={6}>
                   No watched entities recorded. Discovery is not internet-wide and remains gated.
                 </td>
               </tr>
@@ -399,18 +425,32 @@ export function MonitoringPage(): ReactNode {
                     : INTERVAL_OPTIONS[0]);
                 const entityState = entity ? watchedEntityState(entity, activation) : 'UNAVAILABLE';
                 const canWatch = canMutateMonitoring(watchContext);
+                const entityName = entity?.entity || entity?.brand || '';
                 return (
                   <tr key={row.id} style={{ borderTop: '1px solid var(--border)' }}>
-                    <td>{row.entity}</td>
-                    <td>{row.state}</td>
-                    <td>{row.interval}</td>
-                    <td>{row.nextInvestigation}</td>
-                    <td>{row.lastInvestigation}</td>
-                    <td>{row.scope}</td>
-                    <td>{row.profile}</td>
-                    <td>{row.collection}</td>
-                    <td>{row.limits}</td>
-                    <td>
+                    <td data-label="Entity">
+                      {entityName && entityName.includes('.') ? (
+                        <Link to={`/assets?asset=${encodeURIComponent(entityName)}`}>{row.entity}</Link>
+                      ) : (
+                        row.entity
+                      )}
+                    </td>
+                    <td data-label="Status">{row.state}</td>
+                    <td data-label="Last investigation">{row.lastInvestigation}</td>
+                    <td data-label="Next investigation">{row.nextInvestigation}</td>
+                    <td data-label="Configuration">
+                      <details className="mon-entity-config">
+                        <summary>Configuration</summary>
+                        <dl className="dash-facts">
+                          <div><dt>Interval</dt><dd>{row.interval}</dd></div>
+                          <div><dt>Approved scope</dt><dd>{row.scope}</dd></div>
+                          <div><dt>Reference profile</dt><dd>{row.profile}</dd></div>
+                          <div><dt>Collection options</dt><dd>{row.collection}</dd></div>
+                          <div><dt>Resource limits</dt><dd>{row.limits}</dd></div>
+                        </dl>
+                      </details>
+                    </td>
+                    <td data-label="Watch controls">
                       {canWatch && isOpaqueId(row.id) ? (
                         <>
                           <label className="auth-field">
@@ -521,6 +561,8 @@ export function MonitoringPage(): ReactNode {
 
       <section className="auth-card" aria-labelledby="monitoring-capacity-title">
         <h2 id="monitoring-capacity-title" className="auth-title">Quota and remaining capacity</h2>
+        <details className="ui-page-note">
+          <summary>Quota details</summary>
         <div className="table-scroll"><table className="app-table">
           <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
             Backend-reported usage only; no quota value is treated as a detection signal
@@ -546,10 +588,13 @@ export function MonitoringPage(): ReactNode {
             )}
           </tbody>
         </table></div>
+        </details>
       </section>
 
       <section className="auth-card" aria-labelledby="monitoring-history-title">
         <h2 id="monitoring-history-title" className="auth-title">Monitoring history</h2>
+        <details className="ui-page-note">
+          <summary>History details</summary>
         {historyRows.length === 0 ? (
           <p className="auth-note">No stored monitoring investigations in this workspace.</p>
         ) : (
@@ -570,9 +615,10 @@ export function MonitoringPage(): ReactNode {
             ))}
           </ul>
         )}
+        </details>
       </section>
 
-      <section className="auth-card" aria-labelledby="monitoring-inbox-title">
+      <section className="auth-card" id="alert-inbox" aria-labelledby="monitoring-inbox-title">
         <h2 id="monitoring-inbox-title" className="auth-title">Alert inbox</h2>
         <p className="auth-lede">
           {inbox.newCount} new · {inbox.acknowledgedCount} acknowledged. Repeated events are shown once with an
@@ -586,6 +632,19 @@ export function MonitoringPage(): ReactNode {
           />
           <span>Show only new alerts</span>
         </label>
+        <label className="quiet-note">
+          Category{' '}
+          <select
+            value={alertKindFilter}
+            onChange={(event) => setAlertKindFilter(event.target.value as typeof alertKindFilter)}
+          >
+            <option value="all">All categories</option>
+            <option value="security">Security alerts</option>
+            <option value="operational">Operational failures</option>
+            <option value="unclassified">Unclassified events</option>
+          </select>
+        </label>
+        {(alertKindFilter === 'all' || alertKindFilter === 'security') && (
         <AlertTable
           title="Security alerts"
           description="Security-relevant events on approved, in-scope entities. No similarity or score is a threat probability."
@@ -597,6 +656,8 @@ export function MonitoringPage(): ReactNode {
           onAlertToCase={(row) => void createCaseFromAlert(row)}
           caseLinks={caseLinks}
         />
+        )}
+        {(alertKindFilter === 'all' || alertKindFilter === 'operational') && (
         <AlertTable
           title="Operational failures"
           description="Scheduler, collection, provider, quota and other operational failures are shown separately from security alerts."
@@ -608,6 +669,8 @@ export function MonitoringPage(): ReactNode {
           onAlertToCase={(row) => void createCaseFromAlert(row)}
           caseLinks={caseLinks}
         />
+        )}
+        {(alertKindFilter === 'all' || alertKindFilter === 'unclassified') && (
         <AlertTable
           title="Unclassified events"
           description="Events without an explicit category are withheld from both lists until their category is supplied."
@@ -619,6 +682,7 @@ export function MonitoringPage(): ReactNode {
           onAlertToCase={(row) => void createCaseFromAlert(row)}
           caseLinks={caseLinks}
         />
+        )}
       </section>
       </div>
     </AppLayout>

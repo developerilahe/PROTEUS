@@ -40,12 +40,43 @@ export function Skeleton({ lines = 3, className, label }: SkeletonProps): ReactN
   );
 }
 
+export type EmptyStateKind =
+  | 'no-records'
+  | 'not-configured'
+  | 'disabled'
+  | 'not-collected'
+  | 'unavailable'
+  | 'error'
+  | 'forbidden';
+
+/**
+ * Canonical captions per kind. Missing evidence is described, never upgraded
+ * to a clean result: "not collected" and "unavailable" stay distinct from
+ * "no records" (a completed query that returned nothing).
+ */
+export const EMPTY_STATE_KIND_LABELS: Record<EmptyStateKind, string> = {
+  'no-records': 'No records',
+  'not-configured': 'Not configured',
+  disabled: 'Disabled',
+  'not-collected': 'Not collected',
+  unavailable: 'Unavailable',
+  error: 'Request failed',
+  forbidden: 'Insufficient permissions',
+};
+
 interface EmptyStateProps {
   title: string;
   description?: ReactNode;
   icon?: ReactNode;
   action?: ReactNode;
   compact?: boolean;
+  /** Why this state occurred, semantically. Defaults to a plain block. */
+  kind?: EmptyStateKind;
+  /**
+   * Technical explanation kept available but out of the primary reading flow
+   * (rendered in a collapsed "Details" disclosure). Meaning is preserved.
+   */
+  detail?: ReactNode;
 }
 
 export function EmptyState({
@@ -54,15 +85,29 @@ export function EmptyState({
   icon,
   action,
   compact,
+  kind,
+  detail,
 }: EmptyStateProps): ReactNode {
   return (
-    <div className={`state-block${compact ? ' is-compact' : ''}`}>
+    <div className={`state-block${compact ? ' is-compact' : ''}`} data-kind={kind}>
       {icon && <span className="state-icon">{icon}</span>}
+      {kind && <p className="state-kind">{EMPTY_STATE_KIND_LABELS[kind]}</p>}
       <p className="state-title">{title}</p>
       {description && <p className="state-body">{description}</p>}
       {action && <div className="state-actions">{action}</div>}
+      {detail && (
+        <details className="state-detail">
+          <summary>Details</summary>
+          <div className="state-detail-body">{detail}</div>
+        </details>
+      )}
     </div>
   );
+}
+
+/** Labelled loading region: the shell's standard in-page loading state. */
+export function LoadingSkeleton(props: SkeletonProps): ReactNode {
+  return <Skeleton label={props.label ?? 'Loading'} {...props} />;
 }
 
 interface ErrorStateProps {

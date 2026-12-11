@@ -24,7 +24,10 @@ export const CASE_ENDPOINTS = {
     `${CASE_ENDPOINTS.tasks(caseId)}/${encodeURIComponent(taskId)}`,
   transitions: (caseId: string) => `${CASE_ENDPOINTS.detail(caseId)}/transitions`,
   disposition: (caseId: string) => `${CASE_ENDPOINTS.detail(caseId)}/disposition`,
-  alertToCase: '/api/alerts/to-case',
+  // UIX-05: no dedicated /api/alerts/to-case route exists (verified live:
+  // 405). Alert-to-case is case creation with alert_id — the service dedupes
+  // by alert_id. Linking to an *existing* case has no API support.
+  alertToCase: '/api/cases',
   operations: '/api/ai/operations',
 } as const;
 
@@ -115,6 +118,9 @@ export interface CaseDto {
   disposition_justification?: string | null;
   disposition_evidence_ids?: string[] | null;
   evidence_refs?: string[] | null;
+  /** Persisted on create/alert-link; the detail `investigations[]` collection may stay empty. */
+  source_investigation_id?: string | null;
+  source_alert_id?: string | null;
 }
 
 export interface CaseEnvelopeDto {

@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useOrganizations } from "./app/organizations/OrganizationProvider";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { useCurrentInvestigation } from "./app/investigations/useCurrentInvestigation";
+import { onAssistantOpenRequest } from "./app/assistant/assistantBus.ts";
 import { readCsrfToken } from "./api/auth.ts";
-
-interface ProteusBottomRightChatProps {
-  route: string;
-}
+import {
+  normalizeOrgAiSettings,
+  orgAiStatus,
+  orgAiStatusNotice,
+  type OrgAiStatus,
+} from "./lib/orgAi.ts";
 
 interface Citation {
   observation_id?: string;
@@ -16,11 +20,6 @@ interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   citations?: Citation[];
-}
-
-function investigationIdFromRoute(route: string): string | null {
-  const match = route.match(/^\/scan\/([0-9a-fA-F-]{36})(?:\/|$)/);
-  return match ? match[1] : null;
 }
 
 const COLORS = {
@@ -36,21 +35,50 @@ const COLORS = {
 };
 
 /**
+ * Send bound: provider transport ceiling is 120s upstream; measured demo
+ * responses take ~45s, with occasional multi-minute hosting stalls. 290s
+ * covers the transport plus queueing; on abort the send path recovers via
+ * conversation readback instead of re-asking.
+ */
+const CHAT_TIMEOUT_MS = 290_000;
+const CHAT_SLOW_HINT_MS = 20_000;
+const SUGGESTED_QUESTIONS = [
+  "What are the strongest observed risk indicators?",
+  "What evidence is missing?",
+  "Explain the infrastructure relationships.",
+  "Summarize this investigation for management.",
+  "What should an analyst verify next?",
+] as const;
+
+/**
  * Bottom-right PROTEUS AI square. Clicking it opens a panel that hosts the
  * real, investigation-scoped assistant (/api/ai/chat: evidence-grounded answers,
  * citations and persisted conversation turns). Styled self-contained so it does
  * not depend on the workbench CSS scope.
  */
-export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
-  const { activeOrganization } = useOrganizations();
+export function ProteusBottomRightChat({ inShell = false }: { inShell?: boolean } = {}) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  // UIX-05: mounted by AppLayout (inShell) — the shell top bar is the single
+  // visible entry point; the floating square renders only for non-shell
+  // mounts. Sends are bounded (290s) with server-readback recovery: a
+  // timed-out request may already have been persisted, so recovery re-reads
+  // turns instead of blindly re-asking (no duplicate inference).
 
-  const investigationId = investigationIdFromRoute(route);
-  const organizationId = activeOrganization?.id ?? null;
+  // One shared notion of the current investigation: the route scan when
+  // present, otherwise the last scan of the active organization.
+  const { scanId: investigationId, organizationId, source } = useCurrentInvestigation();
   const ready = Boolean(organizationId && investigationId);
 
-  const [availability, setAvailability] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState<OrgAiStatus | null>(null);
+  const [availabilityFailed, setAvailabilityFailed] = useState(false);
+  const [availabilityAttempt, setAvailabilityAttempt] = useState(0);
+  const [slowHint, setSlowHint] = useState(false);
+  const [recoveredNotice, setRecoveredNotice] = useState(false);
+  const contextRef = useRef<string>("");
+  const activeControllerRef = useRef<AbortController | null>(null);
+  contextRef.current = `${organizationId ?? ""}|${investigationId ?? ""}`;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [input, setInput] = useState("");
@@ -60,7 +88,30 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
 
   useEffect(() => {
     setMounted(true);
+    return () => {
+      // Unmount cancels an in-flight send; the server may still persist the
+      // turn, which the next mount recovers via conversation readback.
+      activeControllerRef.current?.abort();
+    };
   }, []);
+
+  // Shell top-bar button toggles this panel via the shared bus (UIX-02R).
+  useEffect(() => {
+    return onAssistantOpenRequest(() => setOpen((prev) => !prev));
+  }, []);
+
+  // Escape closes the panel (keyboard parity with the drawer).
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   useEffect(() => {
     if (typeof document !== "undefined" && document.body) {
@@ -86,9 +137,43 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
     setInput("");
     setError(null);
     setLoading(false);
+    setAiStatus(null);
+    setAvailabilityFailed(false);
+    setSlowHint(false);
+    setRecoveredNotice(false);
   }, [organizationId, investigationId]);
 
-  // On open, read AI availability and restore the most recent conversation.
+  // Restore the persisted conversation for the current investigation.
+  // Returns the restored turns, or null when nothing was restored.
+  const restoreConversation = useCallback(async (): Promise<ChatMessage[] | null> => {
+    if (!organizationId || !investigationId) return null;
+    const lres = await orgFetch(
+      `/api/organizations/${organizationId}/ai/conversations?investigation_id=${investigationId}`
+    );
+    if (!lres.ok) return null;
+    const ldata = await lres.json();
+    const convs = Array.isArray(ldata.conversations) ? ldata.conversations : [];
+    if (convs.length === 0) return null;
+    const conv = convs[0];
+    const tres = await orgFetch(
+      `/api/organizations/${organizationId}/ai/conversations/${conv.conversation_id}/turns`
+    );
+    if (!tres.ok) return null;
+    const tdata = await tres.json();
+    const turns = Array.isArray(tdata.turns) ? tdata.turns : [];
+    const mapped: ChatMessage[] = turns.map((t: any, i: number) => ({
+      id: String(t.turn_id ?? i),
+      role: t.role === "user" ? "user" : "assistant",
+      text: String(t.text ?? ""),
+      citations: Array.isArray(t.citations) ? t.citations : [],
+    }));
+    setConversationId(conv.conversation_id);
+    setMessages(mapped);
+    return mapped;
+  }, [organizationId, investigationId, orgFetch]);
+
+  // On open, read AI availability (unified orgAiStatus semantics) and
+  // restore the most recent conversation.
   useEffect(() => {
     if (!open || !ready) return;
     let active = true;
@@ -97,32 +182,18 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
         const sres = await orgFetch(`/api/organizations/${organizationId}/ai/settings`);
         if (sres.ok) {
           const sdata = await sres.json();
-          if (active) setAvailability(String(sdata.availability ?? "").toUpperCase() || null);
+          if (active) {
+            setAiStatus(orgAiStatus(normalizeOrgAiSettings(sdata)));
+            setAvailabilityFailed(false);
+          }
+        } else if (active) {
+          setAvailabilityFailed(true);
         }
-        const lres = await orgFetch(
-          `/api/organizations/${organizationId}/ai/conversations?investigation_id=${investigationId}`
-        );
-        if (!lres.ok) return;
-        const ldata = await lres.json();
-        const convs = Array.isArray(ldata.conversations) ? ldata.conversations : [];
-        if (convs.length === 0) return;
-        const conv = convs[0];
-        const tres = await orgFetch(
-          `/api/organizations/${organizationId}/ai/conversations/${conv.conversation_id}/turns`
-        );
-        if (!tres.ok) return;
-        const tdata = await tres.json();
-        const turns = Array.isArray(tdata.turns) ? tdata.turns : [];
-        if (!active) return;
-        setConversationId(conv.conversation_id);
-        setMessages(
-          turns.map((t: any, i: number) => ({
-            id: String(t.turn_id ?? i),
-            role: t.role === "user" ? "user" : "assistant",
-            text: String(t.text ?? ""),
-            citations: Array.isArray(t.citations) ? t.citations : [],
-          }))
-        );
+      } catch {
+        if (active) setAvailabilityFailed(true);
+      }
+      try {
+        await restoreConversation();
       } catch {
         /* optional readback; stay usable */
       }
@@ -130,7 +201,7 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
     return () => {
       active = false;
     };
-  }, [open, ready, organizationId, investigationId, orgFetch]);
+  }, [open, ready, organizationId, orgFetch, restoreConversation, availabilityAttempt]);
 
   useEffect(() => {
     if (!open) return;
@@ -142,9 +213,16 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
     async (raw: string) => {
       const question = raw.trim();
       if (!question || loading || !ready) return;
-      if (availability !== "AVAILABLE") return;
+      if (aiStatus !== "AVAILABLE") return;
+      const controller = new AbortController();
+      activeControllerRef.current = controller;
+      const sendContext = `${organizationId}|${investigationId}`;
+      const timeoutId = window.setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
+      const slowId = window.setTimeout(() => setSlowHint(true), CHAT_SLOW_HINT_MS);
       setInput("");
       setError(null);
+      setRecoveredNotice(false);
+      setSlowHint(false);
       setMessages((prev) => [
         ...prev,
         { id: `u-${Date.now()}`, role: "user", text: question },
@@ -153,7 +231,13 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
       try {
         const res = await orgFetch("/api/ai/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            // Per-submission idempotency: the ledger reserves this key, so a
+            // double-click/retry of THIS submission cannot double-infer.
+            "Idempotency-Key": crypto.randomUUID(),
+          },
+          signal: controller.signal,
           body: JSON.stringify({
             investigation_id: investigationId,
             conversation_id: conversationId,
@@ -174,6 +258,7 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
         }
         const data = JSON.parse(rawBody);
         const turn = data.turn ?? {};
+        if (contextRef.current !== sendContext) return;
         setConversationId(data.conversation_id ?? conversationId);
         setMessages((prev) => [
           ...prev,
@@ -185,19 +270,69 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
           },
         ]);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "AI request failed");
+        const aborted = err instanceof DOMException && err.name === "AbortError";
+        if (aborted) {
+          // The request may already have succeeded server-side (turns persist
+          // before the response returns). Recover by readback only when the
+          // restored thread ends with THIS question + an assistant reply, so
+          // an unrelated newer turn (other session) is never claimed as ours.
+          // Context-switch guard: never write into a different org/investigation.
+          let recovered: ChatMessage[] | null = null;
+          if (contextRef.current === sendContext) {
+            try {
+              recovered = await restoreConversation();
+            } catch {
+              recovered = null;
+            }
+          }
+          const candidates = recovered
+            ? recovered
+                .map((turn, idx) =>
+                  turn.role === "user" &&
+                  turn.text === question &&
+                  recovered[idx + 1]?.role === "assistant"
+                    ? idx
+                    : -1
+                )
+                .filter((idx) => idx >= 0)
+            : [];
+          // Claim recovery only when exactly one matching exchange exists:
+          // identical repeated questions (incl. from another session) are
+          // ambiguous and must never be misattributed.
+          if (candidates.length === 1 && contextRef.current === sendContext) {
+            setRecoveredNotice(true);
+          } else {
+            if (contextRef.current === sendContext) {
+              setError(
+                "The request timed out before a response arrived. It may still complete; reopening this panel re-reads the saved conversation. Retrying below sends the question again and may duplicate it."
+              );
+            }
+          }
+        } else {
+          setError(err instanceof Error ? err.message : "AI request failed");
+        }
       } finally {
+        window.clearTimeout(timeoutId);
+        window.clearTimeout(slowId);
+        if (activeControllerRef.current === controller) activeControllerRef.current = null;
+        setSlowHint(false);
         setLoading(false);
       }
     },
-    [availability, conversationId, investigationId, loading, orgFetch, ready]
+    [aiStatus, conversationId, investigationId, loading, messages.length, orgFetch, ready, restoreConversation]
   );
 
   if (!mounted || typeof document === "undefined" || !document.body) {
     return null;
   }
 
-  const canChat = ready && availability === "AVAILABLE";
+  const canChat = ready && aiStatus === "AVAILABLE";
+  const statusNotice = aiStatus ? orgAiStatusNotice(aiStatus) : null;
+  const contextLabel = ready
+    ? source === "recent"
+      ? "last investigation"
+      : "investigation assistant"
+    : null;
   const header = (label: string, color: string) => (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
       <span style={{ width: 8, height: 8, borderRadius: 99, background: color }} />
@@ -224,9 +359,9 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
       {open && (
         <div
           style={{
-            width: 440,
+            width: expanded ? "min(720px, calc(100vw - 32px))" : 440,
             maxWidth: "calc(100vw - 40px)",
-            height: "min(640px, calc(100vh - 120px))",
+            height: expanded ? "min(760px, calc(100dvh - 100px))" : "min(640px, calc(100dvh - 120px))",
             background: COLORS.bg,
             color: COLORS.text,
             border: `1px solid ${COLORS.border}`,
@@ -249,34 +384,63 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
             }}
           >
             <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-              {header("PROTEUS AI", COLORS.accent)}
+              {header(
+                "PROTEUS AI",
+                availabilityFailed
+                  ? COLORS.error
+                  : aiStatus === "AVAILABLE"
+                    ? COLORS.accent
+                    : COLORS.dim
+              )}
               <span style={{ fontSize: 11, color: COLORS.dim }}>
                 {ready
-                  ? availability === "AVAILABLE"
-                    ? "investigation assistant"
-                    : availability
-                    ? `AI ${availability.toLowerCase()}`
+                  ? availabilityFailed
+                    ? "status unavailable"
+                    : aiStatus === "AVAILABLE"
+                    ? `${contextLabel} · ${String(investigationId).slice(0, 8)}…`
+                    : aiStatus
+                    ? statusNotice?.label.toLowerCase() ?? "checking…"
                     : "checking…"
                   : "no investigation open"}
               </span>
             </span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close PROTEUS AI chat"
-              style={{
-                background: "transparent",
-                color: COLORS.dim,
-                border: "none",
-                cursor: "pointer",
-                fontSize: 18,
-                fontWeight: 700,
-                lineHeight: 1,
-                padding: "0 4px",
-              }}
-            >
-              ×
-            </button>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                aria-label={expanded ? "Shrink PROTEUS AI chat panel" : "Expand PROTEUS AI chat panel"}
+                aria-expanded={expanded}
+                style={{
+                  background: "transparent",
+                  color: COLORS.dim,
+                  border: `1px solid ${COLORS.border}`,
+                  borderRadius: 6,
+                  cursor: "pointer",
+                  padding: "3px 7px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                }}
+              >
+                {expanded ? <Minimize2 size={13} aria-hidden="true" /> : <Maximize2 size={13} aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close PROTEUS AI chat"
+                style={{
+                  background: "transparent",
+                  color: COLORS.dim,
+                  border: "none",
+                  cursor: "pointer",
+                  fontSize: 18,
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  padding: "0 4px",
+                }}
+              >
+                ×
+              </button>
+            </span>
           </div>
 
           <div
@@ -298,7 +462,41 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
                 about its evidence, then reopen this panel.
               </div>
             )}
-            {ready && availability && availability !== "AVAILABLE" && (
+            {ready && availabilityFailed && (
+              <div
+                style={{
+                  color: COLORS.error,
+                  fontSize: 12.5,
+                  border: "1px solid rgba(248,113,113,0.3)",
+                  background: "rgba(248,113,113,0.08)",
+                  borderRadius: 8,
+                  padding: "9px 11px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  flexWrap: "wrap",
+                }}
+              >
+                <span>Could not read this organization&rsquo;s AI status. Chat stays off until the status is known.</span>
+                <button
+                  type="button"
+                  onClick={() => setAvailabilityAttempt((value) => value + 1)}
+                  style={{
+                    background: "transparent",
+                    color: COLORS.text,
+                    border: `1px solid ${COLORS.border}`,
+                    borderRadius: 6,
+                    padding: "4px 10px",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+            {ready && aiStatus && aiStatus !== "AVAILABLE" && statusNotice && (
               <div
                 style={{
                   color: COLORS.error,
@@ -309,13 +507,41 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
                   padding: "9px 11px",
                 }}
               >
-                AI is not available for this organization ({availability.toLowerCase()}).
+                <strong>{statusNotice.label}.</strong> {statusNotice.message}
               </div>
             )}
-            {ready && messages.length === 0 && availability === "AVAILABLE" && (
-              <div style={{ color: COLORS.dim, fontSize: 13, lineHeight: 1.55 }}>
-                Ask about this investigation’s evidence, risk and confidence, or what
-                to check next.
+            {ready && messages.length === 0 && aiStatus === "AVAILABLE" && (
+              <>
+                <div style={{ color: COLORS.dim, fontSize: 13, lineHeight: 1.55 }}>
+                  Ask about this investigation’s evidence, risk and confidence, or what
+                  to check next.
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }} role="group" aria-label="Suggested questions">
+                  {SUGGESTED_QUESTIONS.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => void send(suggestion)}
+                      style={{
+                        background: COLORS.surface,
+                        color: COLORS.text,
+                        border: `1px solid ${COLORS.border}`,
+                        borderRadius: 999,
+                        padding: "5px 11px",
+                        fontSize: 12,
+                        cursor: loading ? "not-allowed" : "pointer",
+                      }}
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {recoveredNotice && (
+              <div style={{ color: COLORS.dim, fontSize: 12.5 }} role="status">
+                Response recovered from the saved conversation after the wait timed out.
               </div>
             )}
             {messages.map((m) => (
@@ -364,7 +590,9 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
               </div>
             ))}
             {loading && (
-              <div style={{ color: COLORS.dim, fontSize: 12.5 }}>Thinking…</div>
+              <div style={{ color: COLORS.dim, fontSize: 12.5 }} role="status">
+                Thinking…{slowHint ? " Still waiting for the provider — this can take over a minute on the free demo tier." : ""}
+              </div>
             )}
             {error && (
               <div
@@ -442,6 +670,7 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
         </div>
       )}
 
+      {!inShell && (
       <div
         role="button"
         tabIndex={0}
@@ -474,6 +703,7 @@ export function ProteusBottomRightChat({ route }: ProteusBottomRightChatProps) {
         <span style={{ color: "#a5b4fc" }}>PROTEUS</span>
         <span>AI</span>
       </div>
+      )}
     </div>,
     document.body
   );

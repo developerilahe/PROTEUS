@@ -74,6 +74,9 @@ export function OrganizationsPage(): ReactNode {
   } = useOrganizations();
 
   const [members, setMembers] = useState<Member[]>([]);
+  // UIX-04: section tabs. Panels stay mounted (hidden) so in-progress form
+  // state in DomainManagement/AI/integrations is never lost on tab switches.
+  const [orgTab, setOrgTab] = useState<'overview' | 'assets' | 'members' | 'configuration'>('overview');
   const [membersLoading, setMembersLoading] = useState(false);
   const [membersError, setMembersError] = useState<string | null>(null);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
@@ -406,18 +409,49 @@ export function OrganizationsPage(): ReactNode {
             </section>
           ) : (
             <>
-              <DomainManagement
-                organizationId={activeOrganization.id}
-                canManage={activeRole === 'owner' || activeRole === 'admin'}
-              />
-              <OrganizationAiSettings
-                organizationId={activeOrganization.id}
-                canManage={activeRole === 'owner' || activeRole === 'admin'}
-                canAuthorize={activeRole === 'owner'}
-              />
-              <IntegrationSettings key={activeOrganization.id}
-                organizationId={activeOrganization.id}
-                canManage={activeRole === 'owner' || activeRole === 'admin'} />
+              <div className="ui-tabs" role="tablist" aria-label="Organization sections">
+                {(
+                  [
+                    ['overview', 'Overview'],
+                    ['assets', 'Protected assets'],
+                    ['members', 'Members & invitations'],
+                    ['configuration', 'Configuration'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={orgTab === id}
+                    className={`ui-tab${orgTab === id ? ' is-active' : ''}`}
+                    onClick={() => setOrgTab(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div hidden={orgTab !== 'assets'}>
+                <DomainManagement
+                  organizationId={activeOrganization.id}
+                  canManage={activeRole === 'owner' || activeRole === 'admin'}
+                />
+                <p className="org-note">
+                  Protected domains also appear in the <Link to="/assets">Assets workspace</Link> with
+                  monitoring and investigation context.
+                </p>
+              </div>
+              <div hidden={orgTab !== 'configuration'}>
+                <OrganizationAiSettings
+                  organizationId={activeOrganization.id}
+                  canManage={activeRole === 'owner' || activeRole === 'admin'}
+                  canAuthorize={activeRole === 'owner'}
+                />
+                <IntegrationSettings key={activeOrganization.id}
+                  organizationId={activeOrganization.id}
+                  canManage={activeRole === 'owner' || activeRole === 'admin'} />
+              </div>
+              <div hidden={orgTab !== 'overview'}>
               <section className="org-panel">
                 <div className="org-panel-head">
                   <div>
@@ -466,7 +500,9 @@ export function OrganizationsPage(): ReactNode {
                   </p>
                 )}
               </section>
+              </div>
 
+              <div hidden={orgTab !== 'members'}>
               <section className="org-panel">
                 <h2 className="org-subtitle">Members</h2>
                 {membersLoading && <p className="org-muted">Loading members…</p>}
@@ -686,7 +722,9 @@ export function OrganizationsPage(): ReactNode {
                   </table>
                 </section>
               )}
+              </div>
 
+              <div hidden={orgTab !== 'configuration'}>
               {activeRole === 'owner' && !personal && (
                 <section className="org-panel org-danger-zone">
                   <h2 className="org-subtitle">Danger zone</h2>
@@ -708,6 +746,7 @@ export function OrganizationsPage(): ReactNode {
                   )}
                 </section>
               )}
+              </div>
             </>
           )}
 

@@ -1267,3 +1267,44 @@ class AiReportVersion(Base):
         Index("ix_ai_report_versions_report_version", "report_id", "version"),
         UniqueConstraint("report_id", "version", name="uq_ai_report_versions_version"),
     )
+
+
+class AiDomainAssessment(Base):
+    """Durable validated explain-domain assessment (UIX-05R).
+
+    One row per (organization, investigation, domain); regeneration upserts.
+    Reopening a saved assessment never triggers a provider inference.
+    """
+
+    __tablename__ = "ai_domain_assessments"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    investigation_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    domain: Mapped[str] = mapped_column(String(253), nullable=False)
+    provider: Mapped[str] = mapped_column(String(64), nullable=False)
+    model: Mapped[str] = mapped_column(String(128), nullable=False)
+    assessment: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    evidence_refs: Mapped[list] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    evidence_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    scan_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "organization_id", "investigation_id", "domain",
+            name="uq_ai_domain_assessments_org_inv_domain",
+        ),
+        Index("ix_ai_domain_assessments_org_inv", "organization_id", "investigation_id"),
+    )

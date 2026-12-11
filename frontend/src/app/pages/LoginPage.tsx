@@ -21,7 +21,7 @@ export function LoginPage(): ReactNode {
     try {
       await signIn(email.trim(), password);
       const requested = safeReturnPath(new URLSearchParams(search).get('next'));
-      navigate(requested && requested !== '/login' ? requested : '/', { replace: true });
+      navigate(requested && requested !== '/login' ? requested : '/dashboard', { replace: true });
     } catch (caught) {
       if (caught instanceof AuthApiError) {
         setError(

@@ -10,21 +10,37 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Menu, X } from 'lucide-react';
-import { Link, useRoute } from '../router.tsx';
+import { Link, useLocation, useRoute } from '../router.tsx';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { OrganizationSwitcher } from '../organizations/OrganizationSwitcher.tsx';
+import { type ScanView } from '../scanViewState.ts';
+
+const WORKSPACE_VIEWS: ReadonlyArray<readonly [ScanView, string]> = [
+  ['view-triage', 'Domains'],
+  ['view-constellation', 'Threat Map'],
+  ['view-osint', 'OSINT'],
+  ['view-history', 'Changes'],
+  ['view-url-risk', 'URL Check'],
+  ['view-report', 'Report'],
+];
 
 interface SiteHeaderProps {
   /** `public` shows the marketing/exploration links; `app` is the workspace bar. */
   variant?: 'public' | 'app';
   /** Optional short label describing the current workspace route. */
   context?: string;
+  scanView?: ScanView;
 }
 
-export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): ReactNode {
+export function SiteHeader({ variant = 'public', context, scanView }: SiteHeaderProps): ReactNode {
   const route = useRoute();
+  const { search } = useLocation();
   const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Workspace views are URL state on the scan route, so the app bar can be the
+  // single primary navigation instead of stacking a second tab row in the
+  // workbench.
+  const scanId = route.name === 'scan' && scanView ? route.scanId : null;
 
   useEffect(() => {
     setMenuOpen(false);
@@ -43,9 +59,13 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
   }, [menuOpen]);
 
   return (
-    <header className={variant === 'app' ? 'app-bar' : 'site-header'}>
+    <header
+      className={
+        variant === 'app' ? `app-bar${scanId ? ' has-views' : ''}` : 'site-header'
+      }
+    >
       <div className={variant === 'app' ? 'app-bar-inner' : 'site-header-inner'}>
-        <Link to="/" className="brand">
+        <Link to={variant === 'app' ? '/dashboard' : '/'} className="brand">
           <span className="brand-mark" aria-hidden="true" />
           <span>PROTEUS</span>
           {variant === 'public' && <span className="brand-sub">Brand defense</span>}
@@ -84,7 +104,7 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               <Link
                 to="/dashboard"
                 className="app-bar-btn"
-                ariaCurrent={route.name === 'dashboard' || route.name === 'scan' ? 'page' : undefined}
+                ariaCurrent={route.name === 'dashboard' ? 'page' : undefined}
               >
                 Dashboard
               </Link>
@@ -94,7 +114,7 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
                 className="app-bar-btn"
                 ariaCurrent={route.name === 'history' ? 'page' : undefined}
               >
-                History
+                Scan history
               </Link>
 
               <Link
@@ -106,14 +126,6 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
               </Link>
 
               <Link
-                to="/mail-shield"
-                className="app-bar-btn"
-                ariaCurrent={route.name === 'mail-shield' ? 'page' : undefined}
-              >
-                Mail Shield
-              </Link>
-
-              <Link
                 to="/monitoring"
                 className="app-bar-btn"
                 ariaCurrent={route.name === 'monitoring' ? 'page' : undefined}
@@ -121,33 +133,41 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
                 Monitoring
               </Link>
 
-              <Link
-                to="/organizations"
-                className="app-bar-btn"
-                ariaCurrent={route.name === 'organizations' ? 'page' : undefined}
-              >
-                Organizations
-              </Link>
-
-              <Link
-                to="/settings"
-                className="app-bar-btn"
-                ariaCurrent={route.name === 'settings' ? 'page' : undefined}
-              >
-                Settings
-              </Link>
-
-              <Link
-                to="/how-it-works"
-                className="app-bar-btn"
-                ariaCurrent={route.name === 'briefing' ? 'page' : undefined}
-              >
-                How It Works
-              </Link>
-
-              <Link to="/#proteus-workbench" className="app-bar-btn">
-                New scan
-              </Link>
+              {/* Secondary destinations stay one click away without widening
+                  the primary bar. Native <details> keeps this dependency-free. */}
+              <details className="app-bar-more">
+                <summary className="app-bar-btn">More</summary>
+                <div className="app-bar-more-panel">
+                  <Link
+                    to="/mail-shield"
+                    className="app-bar-more-link"
+                    ariaCurrent={route.name === 'mail-shield' ? 'page' : undefined}
+                  >
+                    Mail Shield
+                  </Link>
+                  <Link
+                    to="/organizations"
+                    className="app-bar-more-link"
+                    ariaCurrent={route.name === 'organizations' ? 'page' : undefined}
+                  >
+                    Organizations
+                  </Link>
+                  <Link
+                    to="/settings"
+                    className="app-bar-more-link"
+                    ariaCurrent={route.name === 'settings' ? 'page' : undefined}
+                  >
+                    Settings
+                  </Link>
+                  <Link
+                    to="/how-it-works"
+                    className="app-bar-more-link"
+                    ariaCurrent={route.name === 'briefing' ? 'page' : undefined}
+                  >
+                    How It Works
+                  </Link>
+                </div>
+              </details>
 
               {user && (
                 <button
@@ -177,6 +197,25 @@ export function SiteHeader({ variant = 'public', context }: SiteHeaderProps): Re
           </button>
         )}
       </div>
+
+      {variant === 'app' && scanId && (
+        <nav className="app-bar-views" aria-label="Workspace views">
+          {WORKSPACE_VIEWS.map(([view, label]) => {
+            const query = new URLSearchParams(search);
+            query.set('view', view);
+            return (
+              <Link
+                key={view}
+                to={`/scan/${encodeURIComponent(scanId)}?${query}`}
+                className={`app-bar-view${scanView === view ? ' is-active' : ''}`}
+                ariaCurrent={scanView === view ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }

@@ -349,7 +349,30 @@ async def main():
                         "status": stat, "payload": json.dumps(payload),
                     },
                 )
-    
+
+            # Canonical aggregates (UIX-03): counts derive from the inserted
+            # finding rows, mirroring persistence.service (len(findings)).
+            _tier_counts: dict[str, int] = {}
+            for _row in findings:
+                _tier_counts[_row[1]] = _tier_counts.get(_row[1], 0) + 1
+            _distinct = len({r[0] for r in findings})
+            await session.execute(
+                text("""
+                    UPDATE public.scans
+                    SET findings_so_far=:n, domains_total=:d, domains_processed=:d
+                    WHERE id=:scan
+                """),
+                {"n": len(findings), "d": _distinct, "scan": str(scan_id)},
+            )
+            await session.execute(
+                text("""
+                    UPDATE public.scan_summaries
+                    SET generated_count=:n, tier_counts=CAST(:t AS jsonb)
+                    WHERE scan_id=:scan
+                """),
+                {"n": len(findings), "t": json.dumps(_tier_counts), "scan": str(scan_id)},
+            )
+
     await engine.dispose()
     
     print("\n" + "=" * 60)

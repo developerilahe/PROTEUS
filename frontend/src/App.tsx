@@ -1,4 +1,3 @@
-import { ProteusBottomRightChat } from "./ProteusBottomRightChat";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -11,7 +10,8 @@ import { PublicLayout } from './app/layouts/PublicLayout.tsx';
 import { ProtectedRoute } from './app/auth/ProtectedRoute.tsx';
 import { BriefingPage } from './app/pages/BriefingPage.tsx';
 import { CasesPage } from './app/pages/CasesPage.tsx';
-import { DashboardRedirect } from './app/pages/DashboardRedirect.tsx';
+import { DashboardPage } from './app/pages/DashboardPage.tsx';
+import { AppLayout } from './app/layouts/AppLayout.tsx';
 import { HistoryPage } from './app/pages/HistoryPage.tsx';
 import { MonitoringPage } from './app/pages/MonitoringPage.tsx';
 import { HomePage } from './app/pages/HomePage.tsx';
@@ -23,6 +23,9 @@ import { RegisterPage } from './app/pages/RegisterPage.tsx';
 import { ResetPasswordPage } from './app/pages/ResetPasswordPage.tsx';
 import { ScanPage } from './app/pages/ScanPage.tsx';
 import { SettingsPage } from './app/pages/SettingsPage.tsx';
+import { ReportsPage } from './app/pages/ReportsPage.tsx';
+import { AssetsPage } from './app/pages/AssetsPage.tsx';
+import { UrlCheckPage } from './app/pages/UrlCheckPage.tsx';
 import { ExperimentalDiscoveryPage } from './app/pages/ExperimentalDiscoveryPage.tsx';
 import {
   Redirect,
@@ -38,11 +41,18 @@ import {
  * Route table. Unknown paths render the 404 page â€” they never fall back to
  * the homepage, which is what previously hid every broken link.
  *
- * `/demo` and `/dashboard` are legacy addresses kept alive as redirects:
- * `/demo` duplicated `/how-it-works`, and `/dashboard` could not survive a
- * refresh (its state was in memory only), so it now forwards to the
- * addressable workspace `/scan/{id}` when one is known.
+ * `/demo` is a legacy address kept alive as a redirect to `/how-it-works`
+ * (it duplicated that page). `/dashboard` is the workspace home: it launches
+ * new scans and lists recent ones, each linking to its addressable
+ * `/scan/{id}` workspace.
  */
+/**
+ * UIX-05: the AI assistant is mounted by the authenticated shell
+ * (AppLayout), not here. Every AppLayout route is a workspace route, and
+ * public pages never render the shell — preserving the previous
+ * workspace-only mounting without a route list or DOM detection.
+ */
+
 function renderRoute(match: RouteMatch): React.ReactNode {
   switch (match.name) {
     case 'home':
@@ -60,7 +70,7 @@ function renderRoute(match: RouteMatch): React.ReactNode {
     case 'dashboard':
       return (
         <ProtectedRoute>
-          <DashboardRedirect />
+          <DashboardPage />
         </ProtectedRoute>
       );
     case 'scan':
@@ -90,9 +100,9 @@ function renderRoute(match: RouteMatch): React.ReactNode {
     case 'organizations':
       return (
         <ProtectedRoute>
-          <PublicLayout variant="other" showFooter={false}>
+          <AppLayout context="Organizations">
             <OrganizationsPage />
-          </PublicLayout>
+          </AppLayout>
         </ProtectedRoute>
       );
     case 'mail-shield':
@@ -125,6 +135,24 @@ function renderRoute(match: RouteMatch): React.ReactNode {
           <SettingsPage />
         </ProtectedRoute>
       );
+    case 'reports':
+      return (
+        <ProtectedRoute>
+          <ReportsPage />
+        </ProtectedRoute>
+      );
+    case 'assets':
+      return (
+        <ProtectedRoute>
+          <AssetsPage />
+        </ProtectedRoute>
+      );
+    case 'url-check':
+      return (
+        <ProtectedRoute>
+          <UrlCheckPage />
+        </ProtectedRoute>
+      );
     case 'experimental-discovery':
       return <ProtectedRoute><ExperimentalDiscoveryPage /></ProtectedRoute>;
     case 'not-found':
@@ -148,7 +176,6 @@ export default function App() {
       <AuthProvider>
         <OrganizationProvider>
           {renderRoute(match)}
-          <ProteusBottomRightChat route={pathname} />
         </OrganizationProvider>
       </AuthProvider>
     </ErrorBoundary>

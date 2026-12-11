@@ -47,6 +47,14 @@ export function HomePage(): ReactNode {
       <DemoDashboardPreview onJumpToScanner={scrollToScanner} />
 
       <div className="proteus-scanner-band">
+        <div className="proteus-scanner-band-heading">
+          <p className="proteus-scanner-band-kicker">LIVE SCANNER</p>
+          <h2 className="proteus-scanner-band-title">Run a live scan on your domain</h2>
+          <p className="proteus-scanner-band-sub">
+            Real DNS, RDAP and TLS checks against a target you own - the tour above
+            uses static demo data only.
+          </p>
+        </div>
         <ScannerCenterpiece>
           <ProteusWorkbench
             onScanStart={(scanId) => navigate(`/scan/${encodeURIComponent(scanId)}`)}

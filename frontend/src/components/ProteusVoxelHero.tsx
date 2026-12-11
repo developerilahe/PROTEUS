@@ -378,10 +378,10 @@ export function ProteusVoxelHero({ onScrollToSpecimen }: ProteusVoxelHeroProps) 
           type="button"
           className="voxel-scroll-cue"
           onClick={handleScrollCue}
-          aria-label="Explore example.com specimen section"
+          aria-label="Explore the example.com demo specimen (static demo data)"
         >
           <span className="voxel-scroll-cue-stem" aria-hidden="true" />
-          <span className="voxel-scroll-cue-label">Explore Specimen</span>
+          <span className="voxel-scroll-cue-label">Explore Demo</span>
           <ArrowDown size={13} className="voxel-scroll-cue-icon" aria-hidden="true" />
         </button>
       </div>

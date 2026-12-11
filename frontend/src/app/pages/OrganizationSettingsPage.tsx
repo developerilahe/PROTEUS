@@ -273,9 +273,18 @@ export function OrganizationAiSettings({
           <p className="org-note" data-testid="org-ai-status" role="status">
             <strong>{statusNotice.label}</strong> — {statusNotice.message}
           </p>
-          <p className="org-note" data-testid="org-ai-mode-explanation">
-            {ORG_AI_MODE_NOTICE[settings.mode].explanation}
-          </p>
+          {stateSummary.status !== 'AVAILABLE' && (
+            <p className="org-note" data-testid="org-ai-mode-explanation">
+              {ORG_AI_MODE_NOTICE[settings.mode].explanation}
+            </p>
+          )}
+          {stateSummary.status === 'AVAILABLE' && settings.mode === 'DISABLED' && (
+            <p className="org-note" data-testid="org-ai-mode-explanation">
+              Stored mode is Disabled; the server currently reports AI as available for this
+              organization (for example platform-managed demo authorization). The availability
+              above is authoritative for requests.
+            </p>
+          )}
           <p className="org-note">{ORG_AI_STORED_STATUS_NOTE}</p>
           {aiBlocked && (
             <p className="org-note" data-testid="org-ai-blocked">

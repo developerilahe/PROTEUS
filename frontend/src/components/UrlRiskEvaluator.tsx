@@ -92,11 +92,11 @@ export function UrlRiskEvaluator({
   };
 
   return (
-    <div id="view-url-risk" className="view active">
+    <div id="view-url-risk" className="view active url-risk-evaluator">
       <div className="view-scroll-pad">
         <div className="url-risk-header">
           <div>
-            <h3 className="view-heading">URL Risk &amp; Severity Calculator</h3>
+            <h2 className="view-heading">URL Risk &amp; Severity Calculator</h2>
             <p className="view-subhead">
               Inspect any URL against DNS, RDAP registration, TLS, redirect, and form signals.
             </p>
@@ -118,6 +118,8 @@ export function UrlRiskEvaluator({
                 onChange={(e) => setUrlInput(e.target.value)}
                 autoComplete="off"
                 spellCheck={false}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'url-risk-error' : undefined}
               />
             </div>
           </div>
@@ -173,7 +175,7 @@ export function UrlRiskEvaluator({
         )}
 
         {error && (
-          <div className="data-block url-risk-error">
+          <div id="url-risk-error" className="data-block url-risk-error" role="alert">
             <strong>Evaluation error:</strong> {error}
           </div>
         )}

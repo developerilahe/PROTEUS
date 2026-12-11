@@ -19,8 +19,8 @@ test('scan status contract carries the owning organization', () => {
 test('scan page aligns the workspace before rendering scan data', () => {
   const page = source('../src/app/pages/ScanPage.tsx');
   assert.match(page, /switchOrganization\(statusPayload\.organization_id\)/);
-  assert.match(page, /setAuthorizedOrg\(statusPayload\.organization_id/);
-  assert.match(page, /const scanReady = scanId === 'demo-example-com' \|\| authorizedOrg === organizationId/);
+  assert.match(page, /setAccess\(\{ scanId, organizationId \}\)/);
+  assert.match(page, /access\?\.scanId === scanId && access\.organizationId === organizationId/);
   assert.match(page, /if \(!scanReady\)/);
   assert.doesNotMatch(page, /navigate\('\/', \{ replace: true \}\)/);
 });

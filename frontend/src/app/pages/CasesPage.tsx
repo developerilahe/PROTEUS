@@ -37,15 +37,35 @@ import {
   type OrgAiStateSummary,
 } from '../../lib/orgAi.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { MONITORING_ENDPOINTS, monitoringAlerts } from '../../lib/presentation.ts';
+import type { MonitoringAlertsEnvelopeDto } from '../../types/proteus-api.ts';
 import { AppLayout } from '../layouts/AppLayout.tsx';
 import { useOrganizations } from '../organizations/OrganizationProvider.tsx';
-import { useQueryParam } from '../router.tsx';
+import { Link, useQueryParam } from '../router.tsx';
+import { DataTable, PageHeader, Section, StatusBanner, StatusChip, type StatusTone } from '../ui/primitives.tsx';
+import { EmptyState, LoadingSkeleton } from '../ui/states.tsx';
 
 const GRID_STYLE = {
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
   gap: 12,
 } as const;
+
+/** Chip tones are presentation only; the label text stays authoritative. */
+function caseStatusTone(status: string): StatusTone {
+  if (/CLOSED|COMPLETE|RESOLVED/i.test(status)) return 'success';
+  if (/ESCALATED|CRITICAL|HIGH/i.test(status)) return 'danger';
+  if (/UNAVAILABLE/i.test(status)) return 'muted';
+  return 'neutral';
+}
+
+function casePriorityTone(priority: string): StatusTone {
+  if (/CRITICAL/i.test(priority)) return 'danger';
+  if (/HIGH/i.test(priority)) return 'warning';
+  if (/LOW/i.test(priority)) return 'muted';
+  if (/UNAVAILABLE/i.test(priority)) return 'muted';
+  return 'neutral';
+}
 
 function extractCases(payload: unknown): CaseDto[] {
   if (Array.isArray(payload)) return payload as CaseDto[];
@@ -82,7 +102,13 @@ function LinkTable({ title, rows }: { title: string; rows: Array<[string, string
           ) : rows.map(([kind, reference, detail], index) => (
             <tr key={`${kind}-${reference}-${index}`} style={{ borderTop: '1px solid var(--border)' }}>
               <td>{presentCaseText(kind)}</td>
-              <td>{presentCaseText(reference)}</td>
+              <td>
+                {/investigation/i.test(kind) && /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(reference) ? (
+                  <Link to={`/scan/${encodeURIComponent(reference)}`}>{presentCaseText(reference)}</Link>
+                ) : (
+                  presentCaseText(reference)
+                )}
+              </td>
               <td>{detail}</td>
             </tr>
           ))}
@@ -112,6 +138,13 @@ export function CasesPage(): ReactNode {
   const [alertId, setAlertId] = useState('');
   const [alertTargetCase, setAlertTargetCase] = useState('');
   const [orgAiState, setOrgAiState] = useState<OrgAiStateSummary | null>(null);
+  // UIX-03: create-case form + selectable alert/investigation records.
+  const [newCaseTitle, setNewCaseTitle] = useState('');
+  const [newCasePriority, setNewCasePriority] = useState('MEDIUM');
+  const [newCaseDescription, setNewCaseDescription] = useState('');
+  const [newCaseInvestigation, setNewCaseInvestigation] = useState('');
+  const [investigationOptions, setInvestigationOptions] = useState<Array<{ id: string; label: string }>>([]);
+  const [alertOptions, setAlertOptions] = useState<Array<{ id: string; label: string }>>([]);
 
   const headers = useCallback((mutation = false): Record<string, string> => {
     const result: Record<string, string> = {
@@ -187,6 +220,54 @@ export function CasesPage(): ReactNode {
     if (selectedParam) void loadDetail(selectedParam);
     else setDetail(null);
   }, [loadDetail, selectedParam]);
+
+  // Selectable existing records for create-case + alert linking (UIX-03).
+  // Failures leave the manual reference inputs in place; nothing is invented.
+  useEffect(() => {
+    if (!organizationId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await apiFetch('/api/scans?limit=20&offset=0', {
+          headers: headers(),
+          credentials: 'include',
+        });
+        if (response.ok && !cancelled) {
+          const data = (await response.json()) as {
+            items?: Array<{ scan_id: string; brand: string; created_at?: string }>;
+          };
+          setInvestigationOptions(
+            (data.items ?? []).map((item) => ({
+              id: item.scan_id,
+              label: `${item.brand}${item.created_at ? ` · ${item.created_at.slice(0, 10)}` : ''}`,
+            }))
+          );
+        }
+      } catch {
+        /* manual entry remains available */
+      }
+      try {
+        const response = await apiFetch(MONITORING_ENDPOINTS.alerts, {
+          headers: headers(),
+          credentials: 'include',
+        });
+        if (response.ok && !cancelled) {
+          const envelope = (await response.json()) as MonitoringAlertsEnvelopeDto;
+          setAlertOptions(
+            monitoringAlerts(null, envelope)
+              .map((alert) => ({
+                id: String(alert.alert_id ?? alert.id ?? ''),
+                label: `${alert.entity ?? 'Alert'} · ${alert.event_type ?? alert.reason_code ?? 'event'}`,
+              }))
+              .filter((option) => option.id)
+          );
+        }
+      } catch {
+        /* manual entry remains available */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [headers, organizationId]);
 
   const visibleCases = useMemo(() => filterCases(cases, filters), [cases, filters]);
   const assignees = useMemo(
@@ -268,41 +349,154 @@ export function CasesPage(): ReactNode {
     if (saved) setTaskDraft('');
   };
 
+  const createCase = async (): Promise<void> => {
+    const title = newCaseTitle.trim();
+    if (!title || pending) return;
+    if (!organizationId || !user) {
+      setActionNote('Sign in and select an organization to create a case.');
+      return;
+    }
+    setPending('create-case');
+    setActionNote(null);
+    try {
+      const response = await apiFetch(CASE_ENDPOINTS.list, {
+        method: 'POST',
+        headers: { ...headers(true), 'Idempotency-Key': crypto.randomUUID() },
+        credentials: 'include',
+        body: JSON.stringify({
+          title,
+          description: newCaseDescription.trim(),
+          priority: newCasePriority,
+          ...(newCaseInvestigation ? { investigation_id: newCaseInvestigation } : {}),
+        }),
+      });
+      if (response.status === 409) {
+        setActionNote('No change: this case was already recorded for this request.');
+        return;
+      }
+      if (!response.ok) {
+        setActionNote(response.status === 403
+          ? 'You do not have access to this workspace.'
+          : 'The case could not be created.');
+        return;
+      }
+      const data = (await response.json().catch(() => null)) as { case?: CaseDto } | null;
+      setActionNote('Case created.');
+      setNewCaseTitle('');
+      setNewCaseDescription('');
+      setNewCaseInvestigation('');
+      await loadList();
+      const createdId = data?.case ? caseId(data.case) : null;
+      if (createdId && createdId !== CASE_UNAVAILABLE) selectCase(createdId);
+    } catch {
+      setActionNote('The case could not be created.');
+    } finally {
+      setPending(null);
+    }
+  };
+
   const createFromAlert = async (): Promise<void> => {
     const key = alertToCaseKey(alertId, alertTargetCase);
     if (!key) {
       setActionNote('Enter an alert reference to create or locate a case.');
       return;
     }
+    if (alertTargetCase.trim()) {
+      // No API operation links an alert to an existing case (verified:
+      // create_case accepts alert_id only at creation). Say so instead of
+      // calling a non-existent endpoint.
+      setActionNote(
+        'Linking an alert to an existing case is not supported by the current API. Create a new case from the alert, or record the alert reference in a case comment.'
+      );
+      return;
+    }
     const response = await mutate(
       CASE_ENDPOINTS.alertToCase,
       'POST',
       {
+        title: `Alert case: ${alertId.trim()}`,
         alert_id: alertId.trim(),
-        source_alert_id: alertId.trim(),
-        case_id: alertTargetCase.trim() || undefined,
       },
       'alert-case',
-      'Alert linked to its case.',
+      'Case created from alert.',
       { 'Idempotency-Key': key }
     );
-    if (response && alertTargetCase.trim()) selectCase(alertTargetCase.trim());
+    void response;
   };
 
   return (
     <AppLayout context="Cases">
       <div className="app-page">
-      <section className="auth-card" aria-labelledby="cases-title">
-        <h1 id="cases-title" className="auth-title">Case workspace</h1>
-        <p className="auth-lede">Analyst-controlled case queue, evidence, tasks and disposition history.</p>
-        <p className="quiet-note">{CASE_SCOPE_NOTE}</p>
-        {error && <p className="auth-error" role="alert">{error}</p>}
-        {actionNote && <p className="auth-note" role="status">{actionNote}</p>}
-        {loading && <p className="auth-note" role="status">Loading case queue…</p>}
-      </section>
+      <PageHeader
+        title="Case workspace"
+        description="Analyst-controlled case queue, evidence, tasks and disposition history."
+        note={CASE_SCOPE_NOTE}
+      />
+      {error && <StatusBanner tone="danger" title="Case workspace error">{error}</StatusBanner>}
+      {actionNote && <StatusBanner tone="success">{actionNote}</StatusBanner>}
+      {loading && <LoadingSkeleton label="Loading case queue" lines={3} />}
 
-      <section className="auth-card" aria-labelledby="case-queue-title">
-        <h2 id="case-queue-title" className="auth-title">Case queue</h2>
+      <Section title="Create case" description="Analyst-created work item. Nothing is sent or actioned automatically.">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void createCase();
+          }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 640 }}
+        >
+          <label className="quiet-note">
+            Title{' '}
+            <input
+              className="ai-ask-input"
+              value={newCaseTitle}
+              maxLength={200}
+              onChange={(event) => setNewCaseTitle(event.target.value)}
+              placeholder="e.g. Suspected acme credential-harvest clones"
+              required
+            />
+          </label>
+          <label className="quiet-note">
+            Priority{' '}
+            <select value={newCasePriority} onChange={(event) => setNewCasePriority(event.target.value)}>
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="CRITICAL">Critical</option>
+            </select>
+          </label>
+          {investigationOptions.length > 0 && (
+            <label className="quiet-note">
+              Link investigation (optional){' '}
+              <select
+                value={newCaseInvestigation}
+                onChange={(event) => setNewCaseInvestigation(event.target.value)}
+              >
+                <option value="">None</option>
+                {investigationOptions.map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="quiet-note">
+            Description (optional){' '}
+            <textarea
+              className="ai-ask-input"
+              value={newCaseDescription}
+              maxLength={4000}
+              rows={3}
+              onChange={(event) => setNewCaseDescription(event.target.value)}
+            />
+          </label>
+          <div>
+            <button type="submit" className="btn-inline-action" disabled={pending !== null || !newCaseTitle.trim()}>
+              {pending === 'create-case' ? 'Creating case…' : 'Create case'}
+            </button>
+          </div>
+        </form>
+      </Section>
+
+      <Section title="Case queue" description={`${visibleCases.length} case(s) in view`}>
         <div role="group" aria-label="Case filters" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           <label className="quiet-note">
             Status{' '}
@@ -332,41 +526,48 @@ export function CasesPage(): ReactNode {
             </select>
           </label>
         </div>
-        <p className="quiet-note">Stable order: priority, then most recently updated, then opaque case reference.</p>
-        <div className="table-scroll"><table className="app-table">
-          <caption className="quiet-note" style={{ textAlign: 'left', paddingBottom: 6 }}>
-            {visibleCases.length} case(s) in view
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" style={{ textAlign: 'left' }}>Case</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Status</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Priority</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Assignee</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Updated</th>
-              <th scope="col" style={{ textAlign: 'left' }}>Open</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibleCases.length === 0 ? (
-              <tr><td colSpan={6}>{CASE_NONE_RECORDED}</td></tr>
-            ) : visibleCases.map((item) => (
-              <tr key={caseId(item)} style={{ borderTop: '1px solid var(--border)' }}>
-                <td>{presentCaseText(item.title ?? caseId(item))}</td>
-                <td>{caseStatus(item)}</td>
-                <td>{casePriority(item)}</td>
-                <td>{caseAssignee(item)}</td>
-                <td>{presentCaseText(item.updated_at ?? item.created_at)}</td>
-                <td>
-                  <button type="button" className="btn-inline-action" onClick={() => selectCase(caseId(item))}>
-                    Open case
-                  </button>
-                </td>
+        <details className="ui-page-note">
+          <summary>Queue ordering</summary>
+          <p className="quiet-note">Stable order: priority, then most recently updated, then opaque case reference.</p>
+        </details>
+        {visibleCases.length === 0 ? (
+          <EmptyState
+            kind="no-records"
+            title="No cases in view"
+            description="Cases appear here when an analyst creates one or links an alert. Nothing here acts automatically."
+            detail={CASE_NONE_RECORDED}
+          />
+        ) : (
+          <DataTable caption={`${visibleCases.length} case(s) in view`}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ textAlign: 'left' }}>Case</th>
+                <th scope="col" style={{ textAlign: 'left' }}>Status</th>
+                <th scope="col" style={{ textAlign: 'left' }}>Priority</th>
+                <th scope="col" style={{ textAlign: 'left' }}>Assignee</th>
+                <th scope="col" style={{ textAlign: 'left' }}>Updated</th>
+                <th scope="col" style={{ textAlign: 'left' }}>Open</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
-      </section>
+            </thead>
+            <tbody>
+              {visibleCases.map((item) => (
+                <tr key={caseId(item)} style={{ borderTop: '1px solid var(--border)' }}>
+                  <td>{presentCaseText(item.title ?? caseId(item))}</td>
+                  <td><StatusChip tone={caseStatusTone(caseStatus(item))}>{caseStatus(item)}</StatusChip></td>
+                  <td><StatusChip tone={casePriorityTone(casePriority(item))}>{casePriority(item)}</StatusChip></td>
+                  <td>{caseAssignee(item)}</td>
+                  <td>{presentCaseText(item.updated_at ?? item.created_at)}</td>
+                  <td>
+                    <button type="button" className="btn-inline-action" onClick={() => selectCase(caseId(item))}>
+                      Open case
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+      </Section>
 
       {selectedId && selectedId !== CASE_UNAVAILABLE && (
         <>
@@ -388,7 +589,12 @@ export function CasesPage(): ReactNode {
                 </div>
 
                 <div style={{ ...GRID_STYLE, marginTop: 12 }}>
-                  <LinkTable title="Linked investigations" rows={linkRows(detail.investigations)} />
+                  <LinkTable title="Linked investigations" rows={[
+                    ...linkRows(detail.investigations),
+                    ...(detail.source_investigation_id
+                      ? [['investigation', detail.source_investigation_id, 'Source investigation'] as [string, string, string]]
+                      : []),
+                  ]} />
                   <LinkTable title="Linked alerts" rows={linkRows(detail.alerts)} />
                   <LinkTable title="Linked findings" rows={linkRows(detail.findings)} />
                   <LinkTable title="Linked entities" rows={linkRows(detail.entities)} />
@@ -632,26 +838,59 @@ export function CasesPage(): ReactNode {
 
       <section className="auth-card" aria-labelledby="alert-case-title">
         <h2 id="alert-case-title" className="auth-title">Alert to case</h2>
-        <p className="quiet-note">
-          Analyst-triggered only. The idempotency key is derived from the alert and target case, so repeat clicks cannot create duplicate cases.
-        </p>
+        <details className="ui-page-note">
+          <summary>How alert linking works</summary>
+          <p className="quiet-note">
+            Analyst-triggered only. The idempotency key is derived from the alert and target case, so repeat clicks cannot create duplicate cases.
+          </p>
+        </details>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <input
-            className="ai-ask-input"
-            aria-label="Alert reference"
-            placeholder="Alert reference"
-            value={alertId}
-            maxLength={128}
-            onChange={(event) => setAlertId(event.target.value)}
-          />
-          <input
-            className="ai-ask-input"
-            aria-label="Existing case reference (optional)"
-            placeholder="Existing case (optional)"
-            value={alertTargetCase}
-            maxLength={128}
-            onChange={(event) => setAlertTargetCase(event.target.value)}
-          />
+          {alertOptions.length > 0 ? (
+            <select
+              className="ai-ask-input"
+              aria-label="Alert"
+              value={alertId}
+              onChange={(event) => setAlertId(event.target.value)}
+            >
+              <option value="">Select an alert…</option>
+              {alertOptions.map((option) => (
+                <option key={option.id} value={option.id}>{option.label}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              className="ai-ask-input"
+              aria-label="Alert reference"
+              placeholder="Alert reference"
+              value={alertId}
+              maxLength={128}
+              onChange={(event) => setAlertId(event.target.value)}
+            />
+          )}
+          {cases.length > 0 ? (
+            <select
+              className="ai-ask-input"
+              aria-label="Existing case (optional)"
+              value={alertTargetCase}
+              onChange={(event) => setAlertTargetCase(event.target.value)}
+            >
+              <option value="">New case from alert</option>
+              {cases.map((item) => (
+                <option key={caseId(item)} value={caseId(item)}>
+                  {presentCaseText(item.title ?? caseId(item))}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              className="ai-ask-input"
+              aria-label="Existing case reference (optional)"
+              placeholder="Existing case (optional)"
+              value={alertTargetCase}
+              maxLength={128}
+              onChange={(event) => setAlertTargetCase(event.target.value)}
+            />
+          )}
           <button type="button" className="btn-inline-action" disabled={pending !== null || !alertId.trim()} onClick={() => void createFromAlert()}>
             Link alert to case
           </button>

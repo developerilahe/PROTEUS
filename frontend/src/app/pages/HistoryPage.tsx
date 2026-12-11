@@ -97,7 +97,10 @@ export function HistoryPage(): ReactNode {
         )}
 
         {!loading && !error && items.length === 0 && (
-          <p className="auth-note">No scans have been saved in this workspace yet.</p>
+          <p className="auth-note">
+            No scans have been saved in this workspace yet.{' '}
+            <Link to="/dashboard">Start a scan</Link>.
+          </p>
         )}
 
         {items.length > 0 && (

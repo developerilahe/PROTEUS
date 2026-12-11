@@ -65,6 +65,22 @@ export type DossierTab =
   | 'tab-relationships'
   | 'tab-osint';
 
+// Full per-domain tab set. The evidence views (Assessment, Server & DNS,
+// Brand Check) are grouped behind one "Evidence" tab in the bar, but each id
+// remains a real, reachable tab with its own content.
+const DOSSIER_TABS: Array<[DossierTab, string]> = [
+  ['tab-overview', 'Overview'],
+  ['tab-assessment', 'Assessment'],
+  ['tab-ai', 'AI Analyst'],
+  ['tab-infra', 'Server & DNS'],
+  ['tab-dna', 'Brand Check'],
+  ['tab-history', 'Domain history'],
+  ['tab-relationships', 'Relationships'],
+  ['tab-osint', 'Actions & Links'],
+];
+
+const EVIDENCE_TABS: ReadonlyArray<DossierTab> = ['tab-assessment', 'tab-infra', 'tab-dna'];
+
 interface DossierPaneProps {
   activeFinding: FindingDto | null;
   currentData: ScanResultsDto | null;
@@ -776,34 +792,70 @@ export function DossierPane({
             {activeFinding?.threat_assessment?.explanation?.summary ??
               'Evidence-grounded explanation'}
           </span>
+          {(activeFinding?.evidence_observations ?? []).some((obs) =>
+            /synthetic/i.test(obs.provenance ?? '') || /synthetic/i.test(obs.provider_id ?? '')
+          ) && (
+            <span className="dossier-synthetic-chip" title="Observations for this finding come from synthetic fixture sources, not live collection">
+              Synthetic fixture evidence
+            </span>
+          )}
         </div>
       </header>
 
-      <div className="dossier-tabs" role="tablist" aria-label="Domain details">
-        {(
-          [
-            ['tab-overview', 'Overview'],
-            ['tab-assessment', 'Assessment'],
-            ['tab-ai', 'AI Analyst'],
-            ['tab-infra', 'Server & DNS'],
-            ['tab-dna', 'Brand Check'],
-            ['tab-history', 'History'],
-            ['tab-relationships', 'Relationships'],
-            ['tab-osint', 'Actions & Links'],
-          ] as Array<[DossierTab, string]>
-        ).map(([tabId, label]) => (
-          <button
-            key={tabId}
-            type="button"
-            role="tab"
-            aria-selected={dossierTab === tabId}
-            className={`dossier-tab ${dossierTab === tabId ? 'active' : ''}`}
-            onClick={() => onChangeTab(tabId)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {(() => {
+        const evidenceActive = EVIDENCE_TABS.includes(dossierTab);
+        const labelFor = (id: DossierTab) =>
+          DOSSIER_TABS.find(([tabId]) => tabId === id)?.[1] ?? id;
+        // Primary row: one "Evidence" entry replaces three tabs; the evidence
+        // sub-tabs below keep every view reachable.
+        const primary: Array<{ id: DossierTab; label: string; active: boolean; onClick: () => void }> = [
+          { id: 'tab-overview', label: labelFor('tab-overview'), active: dossierTab === 'tab-overview', onClick: () => onChangeTab('tab-overview') },
+          {
+            id: 'tab-assessment',
+            label: 'Evidence',
+            active: evidenceActive,
+            onClick: () => (evidenceActive ? undefined : onChangeTab('tab-assessment')),
+          },
+          { id: 'tab-ai', label: labelFor('tab-ai'), active: dossierTab === 'tab-ai', onClick: () => onChangeTab('tab-ai') },
+          { id: 'tab-history', label: labelFor('tab-history'), active: dossierTab === 'tab-history', onClick: () => onChangeTab('tab-history') },
+          { id: 'tab-relationships', label: labelFor('tab-relationships'), active: dossierTab === 'tab-relationships', onClick: () => onChangeTab('tab-relationships') },
+          { id: 'tab-osint', label: labelFor('tab-osint'), active: dossierTab === 'tab-osint', onClick: () => onChangeTab('tab-osint') },
+        ];
+        return (
+          <>
+            <div className="dossier-tabs" role="tablist" aria-label="Domain details">
+              {primary.map(({ id, label, active, onClick }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`dossier-tab ${active ? 'active' : ''}`}
+                  onClick={onClick}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {evidenceActive && (
+              <div className="dossier-tabs dossier-subtabs" role="tablist" aria-label="Evidence views">
+                {EVIDENCE_TABS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={dossierTab === id}
+                    className={`dossier-tab dossier-subtab ${dossierTab === id ? 'active' : ''}`}
+                    onClick={() => onChangeTab(id)}
+                  >
+                    {labelFor(id)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        );
+      })()}
 
       <div
         ref={contentRef}
@@ -975,6 +1027,8 @@ export function DossierPane({
                           <span className="cp-fact-v">{activeFinding.facts.observed_at}</span>
                         </div>
                       )}
+                      <details className="dossier-legacy-details">
+                        <summary>Legacy scoring detail</summary>
                       <div className="cp-fact-row">
                         <span className="cp-fact-k">Legacy Heuristic Score</span>
                         <span className="cp-fact-v" style={{ color: tierTone }}>
@@ -990,6 +1044,7 @@ export function DossierPane({
                             : ' · evidence-aware'}
                         </span>
                       </div>
+                      </details>
                       <div className="cp-fact-row">
                         <span className="cp-fact-k">Threat Assessment</span>
                         <span className="cp-fact-v">
@@ -1249,6 +1304,8 @@ export function DossierPane({
               <div className="section-title">Unified Assessment — {DIE10_SHADOW_LABEL}</div>
               <p className="quiet-note">{DIE10_ASSESSMENT_SCOPE_NOTE}</p>
             </section>
+            <details className="dossier-legacy-details">
+              <summary>Experimental assessment detail</summary>
             {buildUnifiedAssessment(activeFinding).map((category) => (
               <section key={category.key}>
                 <div className="section-title">{category.label}</div>
@@ -1262,10 +1319,15 @@ export function DossierPane({
                 </div>
               </section>
             ))}
+            </details>
           </div>
         )}
 
-        {dossierTab === 'tab-ai' && (
+        {/* UIX-05: keep the AI panel mounted (hidden) across tab switches so a
+            generated assessment survives leaving and reopening the tab
+            within the session; the module-level cache in DomainAiPanel keys
+            results by domain+organization. */}
+        <div hidden={dossierTab !== 'tab-ai'}>
           <div className="dossier-stack">
             <DomainAiPanel
               finding={activeFinding}
@@ -1274,7 +1336,7 @@ export function DossierPane({
               reportDraftRequestNonce={reportDraftRequestNonce}
             />
           </div>
-        )}
+        </div>
 
         {dossierTab === 'tab-infra' && (
           <div className="dossier-stack">
