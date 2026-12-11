@@ -55,7 +55,7 @@ npm run dev
 ## 5. Sign in
 
 - Email: `demo-analyst-a@example.test`
-- Password: `DemoPassword123!`
+- Password: owner-held; not recorded in maintained documentation (hosted demo credentials rotated 2026-12-11 under DEMO-01). Local disposable seeders still define their own seed password in `scripts/create_demo_data.py`.
 - Organization A: `68dcf001-a269-466c-b2c3-94fd25faab36`
 - Investigation A: `d6d42107-a5f9-4727-8e7a-fcea082dfdc6`
 

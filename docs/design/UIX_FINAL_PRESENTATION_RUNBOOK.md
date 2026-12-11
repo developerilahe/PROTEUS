@@ -1,13 +1,13 @@
 # PROTEUS — Presentation Runbook (UIX-FINAL)
 
 **Hosted application:** https://proteus-vo4g.onrender.com
-**Demo account:** `demo-analyst-a@example.test` / `DemoPassword123!` (invite-only product; seeded demo workspace)
+**Demo account:** `demo-analyst-a@example.test` (password owner-held; not recorded in maintained documentation — rotated 2026-12-11 under DEMO-01, see `docs/validation/DEMO_01_HOSTED_RECOVERY_REPORT.md`)
 **Golden-path investigation:** *acme-updates.example.test* (Scan workspace — synthetic fixture evidence, labelled as such throughout the UI)
 
 > Honesty rules for presenters: synthetic records are labelled in-product ("Synthetic fixture evidence", PDF banner). Never present them as real detected phishing. PROTEUS monitors approved/protected scope only — do not claim internet-wide discovery. AI output is always advisory analysis, never a verdict.
 
 ## 0. Warm-up (2 minutes before presenting)
-- Hard-refresh once (Cmd/Ctrl+Shift+R) if the shell looks like the old top-bar layout — long-lived browser caches can hold the pre-release bundle briefly after a deploy.
+- Hard-refresh once (Cmd/Ctrl+Shift+R) if the shell looks like the old top-bar layout - long-lived browser caches can hold the pre-release bundle briefly after a deploy. (Correction, DEMO-01 2026-12-11: the blank page seen during UIX-FINAL acceptance was a server asset-routing defect, not cache; it is fixed and deployed. A stale shell after a future deploy is still resolved by hard-refresh.)
 - Sign in, confirm the left sidebar shell and **Demo Analyst Org A** in the organization switcher (top of sidebar).
 - AI calls on the free demo tier typically take **30–90 seconds** (occasionally longer). Start any live generation early; saved results are the fallback (below).
 

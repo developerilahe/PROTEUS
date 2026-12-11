@@ -56,4 +56,10 @@ Landing/3D bust/briefing: no diffs to public components; served bundle contains 
 5. PDF-internal stored title remains UUID-based (display title brand-derived at export; record unmutated by design).
 6. Monitoring entities table is card-collapsed on mobile but still scrolls horizontally on small tablets; alert severity column absent (not in row model).
 
-**UIX-FINAL: PASS** (with the two environmental caveats above explicitly scoped). Presentation runbook: `UIX_FINAL_PRESENTATION_RUNBOOK.md`. Stopping for owner review — DEMO-FINAL not begun.
+**UIX-FINAL: PASS** (with the two environmental caveats above explicitly scoped). Presentation runbook: `UIX_FINAL_PRESENTATION_RUNBOOK.md`. Stopping for owner review - DEMO-FINAL not begun.
+
+---
+
+## Correction addendum — DEMO-01 (2026-12-11): cache diagnosis was wrong
+
+The §6/§10 claim that the hosted blank page was caused by a "poisoned cache entry" in the test browser profile was **incorrect**. DEMO-FINAL's server-side reproduction (confirmed again under DEMO-01) showed the hosted server returned `index.html` (1,405 bytes, `text/html`) for `GET /assets/index-BGIImfw8.js`, because the UIX-FINAL bundle was built with Vite's default `/assets/` base while the backend only mounts `/static/`. The blank page affected every visitor, not one profile. The related claim in §6 that the served bundle was verified correct because the old asset 404'd was also misleading: the new bundle file existed under `/static/assets/`, but the shipped `index.html` referenced the unmounted `/assets/` path. Fixed and deployed under DEMO-01 (commits `5a511ad2` + `ef0471c8`); see `docs/validation/DEMO_01_HOSTED_RECOVERY_REPORT.md`. The original text above is preserved unchanged for the record.
