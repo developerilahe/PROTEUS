@@ -3911,6 +3911,9 @@ async def ai_chat(
 
     try:
         await ledger.admit()
+    except IdempotencyConflict as exc:
+        # UIX-FINAL: replayed submission key — no duplicate inference.
+        raise HTTPException(status_code=409, detail=str(exc) or "duplicate AI request") from exc
     except QuotaExceeded as exc:
         raise HTTPException(
             status_code=429,
