@@ -1,0 +1,42 @@
+{
+ "checkpoint": "PIC-03",
+ "label_leakage_check": "adapter separates source/truth/assessment-input representations (existing DDI-02 design; tested in PIC-03 tests)",
+ "partitions_frozen": {
+  "demo03a": {
+   "development": 80,
+   "heldout": 40
+  },
+  "phreshphish_test_shard": {
+   "heldout_upstream_test": 1000
+  },
+  "phreshphish_train_subset": {
+   "development": 1000
+  }
+ },
+ "phresh_train_subset_vs_test_shard": {
+  "note": "registrable/target overlap is expected across upstream splits and is reported as a related-family leakage risk, not silently ignored",
+  "registrable_domain_overlap": 55,
+  "sha256_overlap": 0,
+  "target_brand_overlap": 16,
+  "url_overlap": 0
+ },
+ "temporal_overlap_note": "upstream split is temporal: train subset observations end 2025-09-08 and test shard begins 2025-09-08 (shared boundary date only); registrable/target-family overlap (55/16) remains a related-family leakage risk for any future effectiveness run",
+ "within_dataset": {
+  "legitphish_v2": {
+   "conflicting_label_urls": 0,
+   "duplicate_url_records": 346
+  },
+  "phiusiil_v2": {
+   "conflicting_label_urls": 0,
+   "duplicate_url_records": 425
+  },
+  "phreshphish_test_shard": {
+   "conflicting_label_urls": 0,
+   "duplicate_url_records": 0
+  },
+  "phreshphish_train_subset": {
+   "conflicting_label_urls": 0,
+   "duplicate_url_records": 0
+  }
+ }
+}

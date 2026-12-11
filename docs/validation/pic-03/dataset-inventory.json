@@ -1,0 +1,231 @@
+{
+ "checkpoint": "PIC-03",
+ "datasets": [
+  {
+   "brand_identity": "none (no brand/target column)",
+   "bytes": 8963838,
+   "dataset": "legitphish_v2",
+   "duplicate_url_records": 346,
+   "evidence_fields": [
+    "url lexical features only"
+   ],
+   "fields": [
+    "URL",
+    "url_length",
+    "has_ip_address",
+    "dot_count",
+    "https_flag",
+    "url_entropy",
+    "token_count",
+    "subdomain_count",
+    "query_param_count",
+    "tld_length",
+    "path_length",
+    "has_hyphen_in_domain",
+    "number_of_digits",
+    "tld_popularity",
+    "suspicious_file_extension",
+    "domain_name_length",
+    "percentage_numeric_chars",
+    "ClassLabel"
+   ],
+   "label_distribution": {
+    "": 1,
+    "0": 63678,
+    "1": 37540
+   },
+   "license_documentation": "NOT FOUND locally (no manifest)",
+   "present": true,
+   "records": 101219,
+   "sha256": "8685e7901c3b4e73eb43c106cb166cc932dd14f76960a032c713c2c32f09dbcd",
+   "suitable_tasks": [
+    "E_generic_phishing_classification_research (external only)"
+   ],
+   "temporal_coverage": null,
+   "unique_urls": 100873,
+   "unsuitable_tasks": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "F (no brand/evidence semantics)"
+   ],
+   "urls_with_conflicting_labels": 0
+  },
+  {
+   "brand_identity": "none (no brand/target column)",
+   "bytes": 56854345,
+   "dataset": "phiusiil_v2",
+   "duplicate_url_records": 425,
+   "evidence_fields": [
+    "url/page feature columns (no archived payload)"
+   ],
+   "fields": [
+    "\ufeffFILENAME",
+    "URL",
+    "URLLength",
+    "Domain",
+    "DomainLength",
+    "IsDomainIP",
+    "TLD",
+    "URLSimilarityIndex",
+    "CharContinuationRate",
+    "TLDLegitimateProb",
+    "URLCharProb",
+    "TLDLength",
+    "NoOfSubDomain",
+    "HasObfuscation",
+    "NoOfObfuscatedChar",
+    "ObfuscationRatio",
+    "NoOfLettersInURL",
+    "LetterRatioInURL",
+    "NoOfDegitsInURL",
+    "DegitRatioInURL",
+    "NoOfEqualsInURL",
+    "NoOfQMarkInURL",
+    "NoOfAmpersandInURL",
+    "NoOfOtherSpecialCharsInURL",
+    "SpacialCharRatioInURL",
+    "IsHTTPS",
+    "LineOfCode",
+    "LargestLineLength",
+    "HasTitle",
+    "Title",
+    "DomainTitleMatchScore",
+    "URLTitleMatchScore",
+    "HasFavicon",
+    "Robots",
+    "IsResponsive",
+    "NoOfURLRedirect",
+    "NoOfSelfRedirect",
+    "HasDescription",
+    "NoOfPopup",
+    "NoOfiFrame",
+    "HasExternalFormSubmit",
+    "HasSocialNet",
+    "HasSubmitButton",
+    "HasHiddenFields",
+    "HasPasswordField",
+    "Bank",
+    "Pay",
+    "Crypto",
+    "HasCopyrightInfo",
+    "NoOfImage",
+    "NoOfCSS",
+    "NoOfJS",
+    "NoOfSelfRef",
+    "NoOfEmptyRef",
+    "NoOfExternalRef",
+    "label"
+   ],
+   "label_distribution": {
+    "0": 100945,
+    "1": 134850
+   },
+   "license_documentation": "NOT FOUND locally (no manifest)",
+   "present": true,
+   "records": 235795,
+   "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+   "suitable_tasks": [
+    "E_generic_phishing_classification_research (external only)"
+   ],
+   "temporal_coverage": null,
+   "unique_urls": 235370,
+   "unsuitable_tasks": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "F (no brand/evidence semantics)"
+   ],
+   "urls_with_conflicting_labels": 0
+  },
+  {
+   "acquired": true,
+   "benign_with_source_target": 0,
+   "dataset": "phreshphish_train_subset_pic03",
+   "distinct_targets": 51,
+   "duplicate_url_records": 0,
+   "evidence_fields": [
+    "url",
+    "date",
+    "lang",
+    "lang_score (html excluded at acquisition)"
+   ],
+   "label_distribution": {
+    "benign": 594,
+    "phish": 406
+   },
+   "license": "CC BY 4.0",
+   "partition_role": "upstream train \u2014 PIC-03 development-side population",
+   "phish_with_source_target": 406,
+   "records": 1000,
+   "sha256": "fa052b439a88019d0410ec2040853a77baf1696638e4c0e306a5a68dbc55ae67",
+   "temporal_coverage": [
+    "2024-07-04",
+    "2025-09-08"
+   ],
+   "unique_urls": 1000,
+   "urls_with_conflicting_labels": 0
+  },
+  {
+   "benign_with_source_target": 0,
+   "dataset": "phreshphish_test_shard",
+   "distinct_targets": 157,
+   "duplicate_url_records": 0,
+   "evidence_fields": [
+    "url",
+    "date",
+    "lang",
+    "lang_score (html excluded upstream)"
+   ],
+   "label_distribution": {
+    "benign": 547,
+    "phish": 453
+   },
+   "license": "CC BY 4.0",
+   "partition_role": "upstream test \u2014 FROZEN HELD-OUT; integrity counting only in PIC-03",
+   "phish_with_source_target": 453,
+   "records": 1000,
+   "sha256": "e470206db548654aa691f114b2877ebef229e7f7410dce88b7135a02bf2f5e5c",
+   "temporal_coverage": [
+    "2025-09-08",
+    "2025-12-16"
+   ],
+   "unique_urls": 1000,
+   "urls_with_conflicting_labels": 0
+  },
+  {
+   "dataset": "demo03a_controlled",
+   "evidence_fields": [
+    "dns",
+    "registration",
+    "tls",
+    "mail",
+    "reputation fixture flags"
+   ],
+   "license": "project-owned synthetic fixtures",
+   "partitions": {
+    "development": 80,
+    "heldout": 40
+   },
+   "records": 120,
+   "sha256": "bf79bd94db56a427ce2ed9afa693719368a4a79ed10f2f65188d628a1532f918",
+   "suitable_tasks": [
+    "A_controlled_assessment_correctness",
+    "F_evidence_availability_uncertainty"
+   ],
+   "unsuitable_tasks": [
+    "historical/prospective effectiveness (synthetic)"
+   ]
+  }
+ ],
+ "expenditure_usd": 0,
+ "pic01_pic02_reconciliation": {
+  "downgraded_positives": "2 synthetic_impersonation records HIGH->WATCH in PIC-02 (assessment-differences.json)",
+  "note": "PIC-01 tests were updated in PIC-02 to current semantics; frozen PIC-01 artifacts unchanged.",
+  "pic01_frozen_elevated_negatives": "11/26 (bc3c5dd1 artifacts, historical record)",
+  "pic02_after_elevated_negatives": "1/26; elevated positives 28/43 (was 30/43); candidate inclusion 69=69; abstentions 9/9",
+  "remaining_lexical_elevated_negative": "umibankhelp.net HIGH 55 post-fix (lexical baseline only; research residual G4)"
+ }
+}

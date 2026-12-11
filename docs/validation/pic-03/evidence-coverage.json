@@ -1,0 +1,71 @@
+{
+ "by_dataset": {
+  "demo03a_controlled": {
+   "available": [
+    "dns fixture",
+    "registration fixture",
+    "tls fixture",
+    "mail fixture"
+   ],
+   "unavailable": [
+    "website_behavior",
+    "visual"
+   ]
+  },
+  "legitphish_v2": {
+   "available": [],
+   "unavailable": "all (url features only)"
+  },
+  "phiusiil_v2": {
+   "available": [],
+   "unavailable": "all (url/page feature columns only)"
+  },
+  "phreshphish_test_shard": {
+   "available": [
+    "url",
+    "date",
+    "lang"
+   ],
+   "unavailable": [
+    "dns",
+    "ip",
+    "rdap",
+    "tls",
+    "reputation",
+    "website",
+    "html_visual"
+   ],
+   "visual_evidence_records": 0
+  },
+  "phreshphish_train_subset": {
+   "available": [
+    "url",
+    "date",
+    "lang"
+   ],
+   "unavailable": [
+    "dns",
+    "ip",
+    "rdap",
+    "tls",
+    "reputation",
+    "website",
+    "html_visual"
+   ],
+   "visual_evidence_records": 0
+  }
+ },
+ "checkpoint": "PIC-03",
+ "dimensions": [
+  "registration_rdap",
+  "dns",
+  "ip_asn",
+  "tls",
+  "reputation",
+  "website_behavior",
+  "visual",
+  "historical",
+  "infrastructure_relationships"
+ ],
+ "usable_historical_evidence": "PhreshPhish train subset: inert url/date/lang metadata only \u2014 usable for historical eligibility/availability interpretation (Task B/F), not for infrastructure assessment"
+}

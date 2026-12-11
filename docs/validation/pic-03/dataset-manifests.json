@@ -1,0 +1,36 @@
+{
+ "checkpoint": "PIC-03",
+ "manifests": {
+  "demo03a_controlled": {
+   "dataset_id": "demo03a-controlled-brand-scoped-v1",
+   "license": "project-owned synthetic fixtures",
+   "partitions": {
+    "development": 80,
+    "heldout": 40
+   },
+   "version": "1.0.0"
+  },
+  "phreshphish_test_shard": {
+   "dataset_id": "phreshphish-historical-test-shard",
+   "license": "CC BY 4.0",
+   "record_count": 1000,
+   "version": "1.0.1/test/0000"
+  },
+  "phreshphish_train_subset_pic03": {
+   "dataset_id": "phreshphish-train-subset-pic03",
+   "license": "CC BY 4.0",
+   "manifest_path": "datasets/pic03/manifest.json",
+   "partitions": {
+    "development": 1000
+   },
+   "source_files": [
+    [
+     "phreshphish_train_subset_1000.jsonl",
+     "fa052b439a88019d0410ec2040853a77baf1696638e4c0e306a5a68dbc55ae67"
+    ]
+   ],
+   "validation_ok": true,
+   "version": "1.0.0"
+  }
+ }
+}

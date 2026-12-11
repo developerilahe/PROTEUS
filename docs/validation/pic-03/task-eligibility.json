@@ -1,0 +1,113 @@
+{
+ "brand_identity_taxonomy_applied": {
+  "ambiguous": "none assigned",
+  "explicit_source_provided": "PhreshPhish target on phish records",
+  "independently_documented_reference": "none held",
+  "missing": "all benign PhreshPhish records; all LegitPhish/PhiUSIIL records",
+  "unsupported_attribution": "none created (no domain-string inference)"
+ },
+ "checkpoint": "PIC-03",
+ "negative_class_statement": "NO independently supported brand-mapped legitimate population exists in any held dataset: PhreshPhish benign records carry no target brand (0 in both train subset if present and test shard); LegitPhish/PhiUSIIL negatives are URL-class only. Brand-conditioned precision/FPR/specificity are therefore NOT EVALUABLE.",
+ "phreshphish_test_shard_counts_only": {
+  "note": "upstream test held-out; eligibility counts from existing DDI-02 manifest, not re-evaluated",
+  "records": 1000
+ },
+ "phreshphish_train_subset": {
+  "abstained": 594,
+  "abstention_reasons": {
+   "missing_monitored_brand_context": 594
+  },
+  "brand_conditioned_eligible": 406
+ },
+ "task_contracts": {
+  "A_controlled_assessment_correctness": {
+   "eligible_datasets": [
+    "demo03a_controlled (development partition only)"
+   ],
+   "metrics_allowed": [
+    "stage reconciliation",
+    "eligibility/abstention behaviour",
+    "signal semantics",
+    "tier/confidence distributions by construction label"
+   ],
+   "metrics_forbidden": [
+    "real-world precision/recall/FPR",
+    "confirmed maliciousness"
+   ],
+   "population": "synthetic controlled fixtures with recorded evidence bundles",
+   "verdict": "READY (existing DEMO-03A development partition + PIC-02 invariant synthetics)"
+  },
+  "B_historical_evidence_interpretation": {
+   "eligible_datasets": [
+    "phreshphish_train_subset",
+    "phreshphish_test_shard (held-out, frozen)"
+   ],
+   "metrics_allowed": [
+    "adapter eligibility/abstention counts",
+    "evidence-availability states",
+    "normalization correctness"
+   ],
+   "metrics_forbidden": [
+    "live detection effectiveness",
+    "binary precision/FPR (no brand-mapped negatives)"
+   ],
+   "population": "historical records with inert recorded metadata (no live enrichment)",
+   "verdict": "READY for eligibility/availability measurement; NOT an effectiveness benchmark"
+  },
+  "C_brand_attribution": {
+   "eligible_datasets": [
+    "phreshphish_train_subset (development-side)",
+    "phreshphish_test_shard (held-out)"
+   ],
+   "metrics_allowed": [
+    "attribution coverage",
+    "adapter brand-context handling"
+   ],
+   "metrics_forbidden": [
+    "attribution accuracy claims without a frozen evaluation run (PIC-04+)"
+   ],
+   "population": "phishing records with source-provided target brand",
+   "verdict": "POPULATION ACQUIRED in PIC-03 (train subset); effectiveness evaluation deferred"
+  },
+  "D_archived_visual_evidence": {
+   "eligible_datasets": [],
+   "metrics_allowed": [],
+   "metrics_forbidden": [
+    "visual effectiveness (no visual population held)"
+   ],
+   "population": "records with recorded screenshots/DOM snapshots",
+   "verdict": "NOT READY \u2014 Phish360 (screenshots+brand) identified but license unconfirmed on official page; not acquired"
+  },
+  "E_generic_phishing_classification_research": {
+   "eligible_datasets": [
+    "legitphish_v2",
+    "phiusiil_v2"
+   ],
+   "metrics_allowed": [
+    "external URL-classifier benchmarking by others"
+   ],
+   "metrics_forbidden": [
+    "PROTEUS pipeline precision/FPR",
+    "brand-scoped detection claims"
+   ],
+   "population": "URL-feature datasets (external classifier research only)",
+   "verdict": "REGISTERED for research context only; no PROTEUS classifier built (per PIC-03 \u00a75)"
+  },
+  "F_evidence_availability_uncertainty": {
+   "eligible_datasets": [
+    "demo03a_controlled",
+    "phreshphish_train_subset",
+    "phreshphish_test_shard"
+   ],
+   "metrics_allowed": [
+    "availability-state counts",
+    "abstention correctness (evaluated only)"
+   ],
+   "metrics_forbidden": [
+    "treating missing evidence as safety or guilt"
+   ],
+   "population": "records across datasets with typed availability states",
+   "verdict": "READY (adapter UNAVAILABLE states + DEMO-03A abstention classes)"
+  }
+ }
+}
