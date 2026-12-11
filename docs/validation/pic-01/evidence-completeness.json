@@ -1,0 +1,106 @@
+{
+ "budget8_deferred": 76,
+ "budget8_dev_counts": {
+  "dns": {
+   "available": 2,
+   "excluded_by_context_limits": 76
+  },
+  "historical": {
+   "available_historical_certificate_only": 2,
+   "excluded_by_context_limits": 76
+  },
+  "infrastructure_relationships": {
+   "available_association_only_no_ownership": 2,
+   "excluded_by_context_limits": 76
+  },
+  "ip_asn": {
+   "available": 2,
+   "excluded_by_context_limits": 76
+  },
+  "registration_rdap": {
+   "available": 2,
+   "excluded_by_context_limits": 76
+  },
+  "reputation": {
+   "excluded_by_context_limits": 76,
+   "not_collected": 2
+  },
+  "tls": {
+   "available": 2,
+   "excluded_by_context_limits": 76
+  },
+  "visual": {
+   "excluded_by_context_limits": 76,
+   "not_collected": 2
+  },
+  "website_behavior": {
+   "excluded_by_context_limits": 76,
+   "not_collected": 2
+  }
+ },
+ "budget8_evaluated": 2,
+ "checkpoint": "PIC-01",
+ "denominator_note": "unlimited counts sum to evaluated dev records per dimension; not-generated records carry no dimension state; budget8 deferred records are counted as excluded_by_context_limits",
+ "dev_records_total": 80,
+ "dimensions": [
+  "registration_rdap",
+  "dns",
+  "ip_asn",
+  "tls",
+  "reputation",
+  "website_behavior",
+  "visual",
+  "historical",
+  "infrastructure_relationships"
+ ],
+ "partition": "development",
+ "provider_readiness_note": "See DEMO-03C report \u00a72 matrix: credential presence / mocked contract tests are not live validation; WhoisJSON/IPinfo previously live validated in PDEI-01 (historical), all others offline-contract or blocked. PIC-01 made no external requests.",
+ "unlimited_dev_counts": {
+  "dns": {
+   "available": 66,
+   "not_collected": 3,
+   "stale": 3,
+   "unavailable": 6
+  },
+  "historical": {
+   "available_historical_certificate_only": 66,
+   "not_collected": 3,
+   "stale": 3,
+   "unavailable": 6
+  },
+  "infrastructure_relationships": {
+   "available_association_only_no_ownership": 66,
+   "not_collected": 6,
+   "unavailable": 6
+  },
+  "ip_asn": {
+   "available": 66,
+   "not_collected": 6,
+   "unavailable": 6
+  },
+  "registration_rdap": {
+   "available": 69,
+   "not_collected": 3,
+   "unavailable": 6
+  },
+  "reputation": {
+   "conflicting": 7,
+   "not_collected": 62,
+   "stale": 3,
+   "unavailable": 6
+  },
+  "tls": {
+   "available": 69,
+   "not_collected": 3,
+   "unavailable": 6
+  },
+  "visual": {
+   "not_collected": 78
+  },
+  "website_behavior": {
+   "not_collected": 78
+  }
+ },
+ "unlimited_evaluated": 78,
+ "unlimited_not_generated": 2
+}

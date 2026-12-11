@@ -1,0 +1,234 @@
+{
+ "demo03a_controlled_corpus": {
+  "brand_identity_available": true,
+  "evidence_dimensions": [
+   "dns",
+   "registration",
+   "tls",
+   "mail",
+   "reputation_fixture_only"
+  ],
+  "label_semantics": "fixture construction classes: synthetic_impersonation / legitimate_activity / benign_similarity / insufficient_evidence / similarity_without_supporting_evidence",
+  "leakage_risks": "family-partitioned; same domain multi-record shares partition (tested)",
+  "license": "project-owned synthetic fixtures",
+  "license_evidence": "generated deterministically by evaluation/demo03a_corpus.py; no third-party data",
+  "negative_class": "legitimate_activity + benign_similarity hard negatives by construction",
+  "partitions": {
+   "development": 80,
+   "heldout": 40
+  },
+  "present": true,
+  "record_count": 120,
+  "suitable_tasks": [
+   "pipeline stage accounting",
+   "eligibility/abstention behaviour",
+   "budget/deferral measurement",
+   "triage-tier analysis"
+  ],
+  "unsupported_tasks": [
+   "real-world effectiveness",
+   "confirmed maliciousness",
+   "live provider validation"
+  ]
+ },
+ "legitphish_v2": {
+  "brand_identity_available": false,
+  "data_rows": 101219,
+  "evidence_dimensions": [
+   "url_lexical_features_only"
+  ],
+  "field_count": 18,
+  "fields": [
+   "URL",
+   "url_length",
+   "has_ip_address",
+   "dot_count",
+   "https_flag",
+   "url_entropy",
+   "token_count",
+   "subdomain_count",
+   "query_param_count",
+   "tld_length",
+   "path_length",
+   "has_hyphen_in_domain",
+   "number_of_digits",
+   "tld_popularity",
+   "suspicious_file_extension",
+   "domain_name_length",
+   "percentage_numeric_chars",
+   "ClassLabel"
+  ],
+  "label_distribution": {
+   "": 1,
+   "0": 63678,
+   "1": 37540
+  },
+  "label_semantics": "ClassLabel 0/1 URL-level class (generic, not brand-scoped)",
+  "leakage_risks": [
+   "URL overlap with any future web-collected corpus; lexical shortcuts"
+  ],
+  "license_documentation": "NOT FOUND locally under datasets/ddi01/ (no manifest); see DDI report",
+  "malformed_rows": 0,
+  "negative_class": "present as URL class 0, but not brand-mapped legitimate domains",
+  "present": true,
+  "sha256": "8685e7901c3b4e73eb43c106cb166cc932dd14f76960a032c713c2c32f09dbcd",
+  "suitable_tasks": [
+   "URL lexical classifier benchmarking (not PROTEUS pipeline)"
+  ],
+  "unsupported_tasks": [
+   "brand-scoped detection",
+   "PROTEUS precision/FPR",
+   "evidence assessment"
+  ]
+ },
+ "minimum_requirements_for_new_independent_corpus": [
+  "brand-mapped records: monitored brand domain + candidate domain per record",
+  "both classes brand-mapped (benign/legitimate records with target brand, not only phish)",
+  "recorded evidence bundle per dimension with provenance + collection timestamp (offline replayable)",
+  "label source independent of PROTEUS predictions, with documented adjudication",
+  "license documented in a local manifest with redistribution terms",
+  "family/domain-level partition with held-out frozen before tuning; no domain crosses partitions",
+  "deduplication and near-duplicate/leakage audit between partitions",
+  "negative class includes hard negatives (alt-TLD, geo/service variants, shared infra)",
+  "evidence-completeness fields explicit: available / not collected / unavailable / stale / conflicting"
+ ],
+ "phiusiil_v2": {
+  "brand_identity_available": false,
+  "data_rows": 235795,
+  "evidence_dimensions": [
+   "url_features",
+   "page_features_as_columns (no archived evidence payload)"
+  ],
+  "field_count": 56,
+  "fields": [
+   "\ufeffFILENAME",
+   "URL",
+   "URLLength",
+   "Domain",
+   "DomainLength",
+   "IsDomainIP",
+   "TLD",
+   "URLSimilarityIndex",
+   "CharContinuationRate",
+   "TLDLegitimateProb",
+   "URLCharProb",
+   "TLDLength",
+   "NoOfSubDomain",
+   "HasObfuscation",
+   "NoOfObfuscatedChar",
+   "ObfuscationRatio",
+   "NoOfLettersInURL",
+   "LetterRatioInURL",
+   "NoOfDegitsInURL",
+   "DegitRatioInURL",
+   "NoOfEqualsInURL",
+   "NoOfQMarkInURL",
+   "NoOfAmpersandInURL",
+   "NoOfOtherSpecialCharsInURL",
+   "SpacialCharRatioInURL",
+   "IsHTTPS",
+   "LineOfCode",
+   "LargestLineLength",
+   "HasTitle",
+   "Title",
+   "DomainTitleMatchScore",
+   "URLTitleMatchScore",
+   "HasFavicon",
+   "Robots",
+   "IsResponsive",
+   "NoOfURLRedirect",
+   "NoOfSelfRedirect",
+   "HasDescription",
+   "NoOfPopup",
+   "NoOfiFrame",
+   "HasExternalFormSubmit",
+   "HasSocialNet",
+   "HasSubmitButton",
+   "HasHiddenFields",
+   "HasPasswordField",
+   "Bank",
+   "Pay",
+   "Crypto",
+   "HasCopyrightInfo",
+   "NoOfImage",
+   "NoOfCSS",
+   "NoOfJS",
+   "NoOfSelfRef",
+   "NoOfEmptyRef",
+   "NoOfExternalRef",
+   "label"
+  ],
+  "label_distribution": {
+   "0": 100945,
+   "1": 134850
+  },
+  "label_semantics": "label column (URL-feature dataset, not brand-scoped)",
+  "leakage_risks": [
+   "duplicate URLs across splits if split naively; lexical shortcuts"
+  ],
+  "license_documentation": "NOT FOUND locally under datasets/ddi01/ (no manifest); see DDI report",
+  "malformed_rows": 0,
+  "negative_class": "present as URL class, but not brand-mapped legitimate domains (Bank/Pay/Crypto columns are category flags, not monitored-brand identity)",
+  "present": true,
+  "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "suitable_tasks": [
+   "URL/page-feature classifier benchmarking (not PROTEUS pipeline)"
+  ],
+  "unsupported_tasks": [
+   "brand-scoped detection",
+   "PROTEUS precision/FPR",
+   "evidence assessment"
+  ]
+ },
+ "phreshphish_test_0000": {
+  "benign_with_target": 0,
+  "brand_identity_available": "phish-target names only; no monitored-brand domain mapping, 0 benign with target",
+  "distinct_phish_targets": 157,
+  "domain_like_targets": 0,
+  "evidence_dimensions": [
+   "url",
+   "date",
+   "lang only; html excluded; all infra dimensions UNAVAILABLE by adapter design"
+  ],
+  "fields": [
+   "date",
+   "label",
+   "lang",
+   "lang_score",
+   "sha256",
+   "target",
+   "url"
+  ],
+  "label_distribution": {
+   "benign": 547,
+   "phish": 453
+  },
+  "label_semantics": "phish/benign URL records; target is a brand NAME for phish, empty for benign",
+  "leakage_risks": [
+   "same target brand/domain across records; upstream shard split only"
+  ],
+  "license_documentation": "CC BY 4.0",
+  "license_evidence": "https://huggingface.co/datasets/phreshphish/phreshphish",
+  "manifest_sha256_expected": "e470206db548654aa691f114b2877ebef229e7f7410dce88b7135a02bf2f5e5c",
+  "negative_class": "547 benign URLs present, but 0 in brand-conditioned eligible population",
+  "phish_with_target": 453,
+  "present": true,
+  "sha256": "e470206db548654aa691f114b2877ebef229e7f7410dce88b7135a02bf2f5e5c",
+  "sha256_matches_manifest": true,
+  "suitable_tasks": [
+   "offline historical record ingestion",
+   "URL and host normalization",
+   "brand-conditioned eligibility and abstention",
+   "ground-truth isolation",
+   "explicit unavailable evidence states"
+  ],
+  "unsupported_tasks": [
+   "binary precision/recall/F1",
+   "false-positive rate from a positive-only eligible population",
+   "live DNS/IP/RDAP/TLS/reputation assessment",
+   "HTML or visual assessment",
+   "prospective discovery effectiveness",
+   "independent brand attribution accuracy"
+  ]
+ }
+}

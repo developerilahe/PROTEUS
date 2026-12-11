@@ -1,0 +1,1118 @@
+{
+ "classification_counts": {
+  "incorrect_evidence_interpretation_existence_counted_as_risk": 10,
+  "intended_triage_behavior_lexical_baseline_no_mitigating_credit": 1
+ },
+ "definitions": {
+  "elevated_priority": "emitted with tier HIGH or CRITICAL (DEMO-03C corrected definition)",
+  "note": "Elevated priority is investigation triage, not confirmed maliciousness."
+ },
+ "elevated_negative_count": 11,
+ "elevated_negative_rate_of_evaluated": 0.4230769230769231,
+ "evaluated_negative_total": 26,
+ "records": [
+  {
+   "brand": "acmecorp.com",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 9,
+    "lure": 4,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 37,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "benign_similarity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "acmecorphelp.com",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 53,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-0befcbaa0aa38c42",
+   "scenario": "established",
+   "score": 62,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorphelp.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.acmecorphelp.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "globexbank.com",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 9,
+    "lure": 6,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 32,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "secure-globexbank.com",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 50,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-1b0a2d68bad95988",
+   "scenario": "established",
+   "score": 59,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'secure-globexbank.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-globexbank.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "globexbank.com",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 11,
+    "lure": 0,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 35,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "globexbank.co",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 49,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-a7ea7571c00d11c6",
+   "scenario": "established",
+   "score": 58,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=globexbank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "pashabank.az",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 9,
+    "lure": 6,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 32,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "secure-pashabank.az",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 50,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-402d2f7777939d80",
+   "scenario": "established",
+   "score": 59,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'pashabank' in 'secure-pashabank.az'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-pashabank.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "pashabank.az",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 9,
+    "lure": 4,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 37,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "benign_similarity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "pashabankhelp.az",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 53,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-d50af70ebc38c1fd",
+   "scenario": "established",
+   "score": 62,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'pashabank' in 'pashabankhelp.az'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankhelp.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "pashabank.az",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 11,
+    "lure": 0,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 35,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "pashabank.co",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 49,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-dc79268f7c2da783",
+   "scenario": "established",
+   "score": 58,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=pashabank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "umibank.net",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 11,
+    "lure": 0,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 35,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "umibank.co",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 49,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-7169fe46ef137380",
+   "scenario": "established",
+   "score": 58,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=umibank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "umibank.net",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 11,
+    "lure": 6,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 32,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "secure-umibank.net",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 52,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-78c90248aa5bf2b7",
+   "scenario": "established",
+   "score": 61,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'secure-umibank.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-umibank.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "umibank.net",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 11,
+    "lure": 4,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 37,
+    "threat_intel": 0
+   },
+   "classification": "intended_triage_behavior_lexical_baseline_no_mitigating_credit",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "benign_similarity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "umibankhelp.net",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 55,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Technique+similarity+lure points alone reach HIGH/CRITICAL; established age/SPF/DMARC evidence gates eligibility but earns no mitigating points, and live DNS/MX add risk points. Emission is candidate inclusion, not a verdict.",
+   "sample_id": "demo03a-af24f45eecf9fce6",
+   "scenario": "established",
+   "score": 64,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'umibankhelp.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankhelp.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "ziraatbank.com.tr",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 11,
+    "lure": 0,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 35,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "ziraatbank.co",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 49,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-04327c9142f1995f",
+   "scenario": "established",
+   "score": 58,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=ziraatbank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "tier": "HIGH"
+  },
+  {
+   "brand": "ziraatbank.com.tr",
+   "breakdown_by_category": {
+    "branding": 0,
+    "credential_form": 0,
+    "infra": 9,
+    "lure": 6,
+    "redirect": 0,
+    "similarity": 12,
+    "technique": 32,
+    "threat_intel": 0
+   },
+   "classification": "incorrect_evidence_interpretation_existence_counted_as_risk",
+   "confidence_factors": [
+    "Deterministic technique classification (not independent evidence)",
+    "Fixture DNS data (synthetic; not live corroboration)"
+   ],
+   "confidence_level": "LOW",
+   "confidence_missing_evidence": [
+    "Website inspection records absent (unverified landing page)",
+    "Third-party threat intelligence not provided"
+   ],
+   "confidence_score": 15,
+   "construction_label": "legitimate_activity",
+   "contradictory": false,
+   "dimensions_available": [
+    "registration_rdap",
+    "dns",
+    "ip_asn",
+    "tls",
+    "historical",
+    "infrastructure_relationships"
+   ],
+   "dimensions_missing_or_other": {
+    "reputation": "not_collected",
+    "visual": "not_collected",
+    "website_behavior": "not_collected"
+   },
+   "domain": "secure-ziraatbank.com.tr",
+   "duplicate_signal_keys": [],
+   "eligible": true,
+   "facts_summary": {
+    "created_days_ago": 2500,
+    "dns_status": "resolved",
+    "has_a": true,
+    "has_dmarc": true,
+    "has_mx": true,
+    "has_spf": true,
+    "observed_at": null,
+    "source": "CONTROLLED FIXTURE"
+   },
+   "lexical_heuristic_static_points": 50,
+   "mitigating_evidence_present_without_scoring_credit": true,
+   "observation": "CURRENT_OBSERVATION",
+   "observed_fixture_threat_points": 9,
+   "polarity": "POSITIVE",
+   "rationale": "Existence observations (A/MX) contribute positive risk points toward elevation.",
+   "sample_id": "demo03a-a2904bd546c469b9",
+   "scenario": "established",
+   "score": 59,
+   "signals": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'secure-ziraatbank.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-ziraatbank.com.tr",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "tier": "HIGH"
+  }
+ ]
+}

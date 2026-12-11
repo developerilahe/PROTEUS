@@ -1,0 +1,382 @@
+{
+ "checkpoint": "PIC-01",
+ "limits_observed": {
+  "DISCOVERY_CANDIDATE_CAP_in_app_py": 250,
+  "GLOBAL_CANDIDATE_CAP": 2000,
+  "TECHNIQUE_CANDIDATE_CAP": 250,
+  "VERIFICATION_REQUEST_CAP": 8
+ },
+ "memory": {
+  "note": "tracemalloc overstates Python-object memory; comparative only",
+  "tracemalloc_current_bytes_at_stop": 908168,
+  "tracemalloc_peak_bytes": 1474148,
+  "tracemalloc_peak_mib": 1.406
+ },
+ "modes": {
+  "budget8": {
+   "brands": {
+    "acmecorp.com": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 309,
+      "brand": "acmecorp.com",
+      "duplicates_collapsed_in_dedup": 11,
+      "generated_raw": 320,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 2.485,
+       "generation_raw_ms": 8.094,
+       "ranking_ms": 15.975
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 309,
+      "valid_pre_dedup": 320
+     },
+     "planned_domains": 8,
+     "scheduler_counters": {
+      "budget_exhausted": 301,
+      "cache_hits": 0,
+      "candidates_considered": 309,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 8,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "globexbank.com": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 352,
+      "brand": "globexbank.com",
+      "duplicates_collapsed_in_dedup": 19,
+      "generated_raw": 371,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 2.708,
+       "generation_raw_ms": 8.061,
+       "ranking_ms": 19.06
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 352,
+      "valid_pre_dedup": 371
+     },
+     "planned_domains": 8,
+     "scheduler_counters": {
+      "budget_exhausted": 344,
+      "cache_hits": 0,
+      "candidates_considered": 352,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 8,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "pashabank.az": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 333,
+      "brand": "pashabank.az",
+      "duplicates_collapsed_in_dedup": 13,
+      "generated_raw": 346,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 2.647,
+       "generation_raw_ms": 8.771,
+       "ranking_ms": 16.56
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 333,
+      "valid_pre_dedup": 346
+     },
+     "planned_domains": 8,
+     "scheduler_counters": {
+      "budget_exhausted": 325,
+      "cache_hits": 0,
+      "candidates_considered": 333,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 8,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "umibank.net": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 291,
+      "brand": "umibank.net",
+      "duplicates_collapsed_in_dedup": 11,
+      "generated_raw": 302,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 2.31,
+       "generation_raw_ms": 6.84,
+       "ranking_ms": 12.713
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 291,
+      "valid_pre_dedup": 302
+     },
+     "planned_domains": 8,
+     "scheduler_counters": {
+      "budget_exhausted": 283,
+      "cache_hits": 0,
+      "candidates_considered": 291,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 8,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "ziraatbank.com.tr": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 347,
+      "brand": "ziraatbank.com.tr",
+      "duplicates_collapsed_in_dedup": 20,
+      "generated_raw": 367,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 3.33,
+       "generation_raw_ms": 10.043,
+       "ranking_ms": 21.823
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 347,
+      "valid_pre_dedup": 367
+     },
+     "planned_domains": 8,
+     "scheduler_counters": {
+      "budget_exhausted": 339,
+      "cache_hits": 0,
+      "candidates_considered": 347,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 8,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    }
+   },
+   "stage_timings_ms": {
+    "breakdown_ms": 0.351,
+    "evidence_and_scoring_ms": 0.575,
+    "scheduler_ms": 1.336,
+    "verification_ms": 0.031
+   },
+   "totals": {
+    "analyze_candidate_calls": 2,
+    "assess_verification_calls": 2,
+    "calculate_confidence_calls": 2,
+    "calculate_risk_breakdown_calls": 2,
+    "correct_abstentions_evaluated": 0,
+    "deferred_budget": 76,
+    "duplicates_collapsed_in_dedup": 74,
+    "emitted": 2,
+    "evaluated": 2,
+    "generated_raw": 1706,
+    "not_generated": 2,
+    "unavailable_evidence_records": 0,
+    "unique_after_dedup": 1632
+   }
+  },
+  "unlimited": {
+   "brands": {
+    "acmecorp.com": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 309,
+      "brand": "acmecorp.com",
+      "duplicates_collapsed_in_dedup": 11,
+      "generated_raw": 320,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 11.912,
+       "generation_raw_ms": 47.0,
+       "ranking_ms": 65.417
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 309,
+      "valid_pre_dedup": 320
+     },
+     "planned_domains": 309,
+     "scheduler_counters": {
+      "budget_exhausted": 0,
+      "cache_hits": 0,
+      "candidates_considered": 309,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 309,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "globexbank.com": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 352,
+      "brand": "globexbank.com",
+      "duplicates_collapsed_in_dedup": 19,
+      "generated_raw": 371,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 13.735,
+       "generation_raw_ms": 45.217,
+       "ranking_ms": 81.064
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 352,
+      "valid_pre_dedup": 371
+     },
+     "planned_domains": 352,
+     "scheduler_counters": {
+      "budget_exhausted": 0,
+      "cache_hits": 0,
+      "candidates_considered": 352,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 352,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "pashabank.az": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 333,
+      "brand": "pashabank.az",
+      "duplicates_collapsed_in_dedup": 13,
+      "generated_raw": 346,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 14.151,
+       "generation_raw_ms": 44.546,
+       "ranking_ms": 75.959
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 333,
+      "valid_pre_dedup": 346
+     },
+     "planned_domains": 333,
+     "scheduler_counters": {
+      "budget_exhausted": 0,
+      "cache_hits": 0,
+      "candidates_considered": 333,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 333,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "umibank.net": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 291,
+      "brand": "umibank.net",
+      "duplicates_collapsed_in_dedup": 11,
+      "generated_raw": 302,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 11.086,
+       "generation_raw_ms": 41.707,
+       "ranking_ms": 60.412
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 291,
+      "valid_pre_dedup": 302
+     },
+     "planned_domains": 291,
+     "scheduler_counters": {
+      "budget_exhausted": 0,
+      "cache_hits": 0,
+      "candidates_considered": 291,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 291,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    },
+    "ziraatbank.com.tr": {
+     "generate_matches_production_generate": true,
+     "generation": {
+      "after_ranking_global_cap": 347,
+      "brand": "ziraatbank.com.tr",
+      "duplicates_collapsed_in_dedup": 20,
+      "generated_raw": 367,
+      "invalid_dropped": 0,
+      "technique_cap_dropped": 0,
+      "timings_ms": {
+       "deduplication_ms": 18.354,
+       "generation_raw_ms": 63.879,
+       "ranking_ms": 102.279
+      },
+      "truncated_by_global_cap": 0,
+      "unique_after_dedup": 347,
+      "valid_pre_dedup": 367
+     },
+     "planned_domains": 347,
+     "scheduler_counters": {
+      "budget_exhausted": 0,
+      "cache_hits": 0,
+      "candidates_considered": 347,
+      "duplicate_candidates_collapsed": 0,
+      "failures": 0,
+      "requests": 347,
+      "retries": 0,
+      "successful_observations": 0
+     }
+    }
+   },
+   "stage_timings_ms": {
+    "breakdown_ms": 29.276,
+    "evidence_and_scoring_ms": 41.331,
+    "scheduler_ms": 7.639,
+    "verification_ms": 2.91
+   },
+   "totals": {
+    "analyze_candidate_calls": 78,
+    "assess_verification_calls": 78,
+    "calculate_confidence_calls": 78,
+    "calculate_risk_breakdown_calls": 78,
+    "correct_abstentions_evaluated": 9,
+    "deferred_budget": 0,
+    "duplicates_collapsed_in_dedup": 74,
+    "emitted": 69,
+    "evaluated": 78,
+    "generated_raw": 1706,
+    "not_generated": 2,
+    "unavailable_evidence_records": 6,
+    "unique_after_dedup": 1632
+   }
+  }
+ },
+ "repeated_computation": {
+  "diagnostic_calls_unlimited_dev": {
+   "analyze_candidate": 78,
+   "assess_verification": 78,
+   "calculate_confidence": 78,
+   "calculate_risk_extra_for_breakdown": 78
+  },
+  "note": "Production re-assesses twice after inspection; the offline diagnostic calls each production interface once per record plus one explicit calculate_risk breakdown call.",
+  "production_app_py_per_planned_domain": [
+   "analyze_candidate (app.py:1485)",
+   "assess_verification initial (app.py:1488)",
+   "assess_verification post-inspection (app.py:1555)",
+   "assess_domain final -> calculate_risk again (app.py:1560)"
+  ]
+ }
+}

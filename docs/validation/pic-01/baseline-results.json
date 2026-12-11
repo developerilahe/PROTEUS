@@ -1,0 +1,297 @@
+{
+ "checkpoint": "PIC-01",
+ "development_counts": {
+  "budget8": {
+   "deferred_budget": 76,
+   "emitted": 2,
+   "evaluated": 2,
+   "not_generated": 2
+  },
+  "records": 80,
+  "unlimited": {
+   "emitted": 69,
+   "evaluated": 78,
+   "not_generated": 2
+  }
+ },
+ "development_reconciliation": {
+  "budget8": {
+   "frozen_demo03c_development": {
+    "abstention": {
+     "corpus_total": 9,
+     "correct": 0,
+     "deferred_budget_not_credited": 9,
+     "emitted": 0,
+     "evaluated_total": 0,
+     "not_generated_not_credited": 0
+    },
+    "assessment_quality": {
+     "negatives_elevated_of_emitted": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "negatives_elevated_rate_of_evaluated": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "negatives_emitted_with_positive_polarity": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "positives_elevated_of_emitted": {
+      "denominator": 2,
+      "numerator": 2
+     },
+     "positives_emitted_with_positive_polarity": {
+      "denominator": 2,
+      "numerator": 2
+     }
+    },
+    "deferred_budget": 76,
+    "emission": {
+     "negatives_emitted_of_corpus": {
+      "denominator": 26,
+      "numerator": 0
+     },
+     "negatives_emitted_of_evaluated": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "positives_emitted_of_corpus": {
+      "denominator": 45,
+      "numerator": 2
+     },
+     "positives_emitted_of_evaluated": {
+      "denominator": 2,
+      "numerator": 2
+     }
+    },
+    "evaluated": 2,
+    "not_generated": 2,
+    "reconciles": true,
+    "samples": 80
+   },
+   "matches_frozen_development": true,
+   "reproduced_development": {
+    "abstention": {
+     "corpus_total": 9,
+     "correct": 0,
+     "deferred_budget_not_credited": 9,
+     "emitted": 0,
+     "evaluated_total": 0,
+     "not_generated_not_credited": 0
+    },
+    "assessment_quality": {
+     "negatives_elevated_of_emitted": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "negatives_elevated_rate_of_evaluated": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "negatives_emitted_with_positive_polarity": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "positives_elevated_of_emitted": {
+      "denominator": 2,
+      "numerator": 2
+     },
+     "positives_emitted_with_positive_polarity": {
+      "denominator": 2,
+      "numerator": 2
+     }
+    },
+    "deferred_budget": 76,
+    "emission": {
+     "negatives_emitted_of_corpus": {
+      "denominator": 26,
+      "numerator": 0
+     },
+     "negatives_emitted_of_evaluated": {
+      "denominator": 0,
+      "numerator": 0
+     },
+     "positives_emitted_of_corpus": {
+      "denominator": 45,
+      "numerator": 2
+     },
+     "positives_emitted_of_evaluated": {
+      "denominator": 2,
+      "numerator": 2
+     }
+    },
+    "evaluated": 2,
+    "not_generated": 2,
+    "reconciles": true,
+    "samples": 80
+   }
+  },
+  "unlimited": {
+   "frozen_demo03c_development": {
+    "abstention": {
+     "corpus_total": 9,
+     "correct": 9,
+     "deferred_budget_not_credited": 0,
+     "emitted": 0,
+     "evaluated_total": 9,
+     "not_generated_not_credited": 0
+    },
+    "assessment_quality": {
+     "negatives_elevated_of_emitted": {
+      "denominator": 26,
+      "numerator": 11
+     },
+     "negatives_elevated_rate_of_evaluated": {
+      "denominator": 26,
+      "numerator": 11
+     },
+     "negatives_emitted_with_positive_polarity": {
+      "denominator": 26,
+      "numerator": 26
+     },
+     "positives_elevated_of_emitted": {
+      "denominator": 43,
+      "numerator": 30
+     },
+     "positives_emitted_with_positive_polarity": {
+      "denominator": 43,
+      "numerator": 43
+     }
+    },
+    "deferred_budget": 0,
+    "emission": {
+     "negatives_emitted_of_corpus": {
+      "denominator": 26,
+      "numerator": 26
+     },
+     "negatives_emitted_of_evaluated": {
+      "denominator": 26,
+      "numerator": 26
+     },
+     "positives_emitted_of_corpus": {
+      "denominator": 45,
+      "numerator": 43
+     },
+     "positives_emitted_of_evaluated": {
+      "denominator": 43,
+      "numerator": 43
+     }
+    },
+    "evaluated": 78,
+    "not_generated": 2,
+    "reconciles": true,
+    "samples": 80
+   },
+   "matches_frozen_development": true,
+   "reproduced_development": {
+    "abstention": {
+     "corpus_total": 9,
+     "correct": 9,
+     "deferred_budget_not_credited": 0,
+     "emitted": 0,
+     "evaluated_total": 9,
+     "not_generated_not_credited": 0
+    },
+    "assessment_quality": {
+     "negatives_elevated_of_emitted": {
+      "denominator": 26,
+      "numerator": 11
+     },
+     "negatives_elevated_rate_of_evaluated": {
+      "denominator": 26,
+      "numerator": 11
+     },
+     "negatives_emitted_with_positive_polarity": {
+      "denominator": 26,
+      "numerator": 26
+     },
+     "positives_elevated_of_emitted": {
+      "denominator": 43,
+      "numerator": 30
+     },
+     "positives_emitted_with_positive_polarity": {
+      "denominator": 43,
+      "numerator": 43
+     }
+    },
+    "deferred_budget": 0,
+    "emission": {
+     "negatives_emitted_of_corpus": {
+      "denominator": 26,
+      "numerator": 26
+     },
+     "negatives_emitted_of_evaluated": {
+      "denominator": 26,
+      "numerator": 26
+     },
+     "positives_emitted_of_corpus": {
+      "denominator": 45,
+      "numerator": 43
+     },
+     "positives_emitted_of_evaluated": {
+      "denominator": 43,
+      "numerator": 43
+     }
+    },
+    "evaluated": 78,
+    "not_generated": 2,
+    "reconciles": true,
+    "samples": 80
+   }
+  }
+ },
+ "expenditure_usd": 0,
+ "frozen_verification": {
+  "artifacts_sha256_recorded": {
+   "docs/validation/demo-03a/baseline-results.json": {
+    "present": true,
+    "sha256": "155b3f47233df32caea56832ec5de6e38bf17b9e2754efaea27237c563d95e4a"
+   },
+   "docs/validation/demo-03a/manifest.json": {
+    "present": true,
+    "sha256": "734cdeeac467ea62a2709fb03cedb4359ccb2356ee5f7c8c8d25fef155be01ce"
+   },
+   "docs/validation/demo-03b/results.json": {
+    "present": true,
+    "sha256": "db8dabd22c4c6a48de792d7e1298f1dc83ffb5ec3f4350b314c3783a047ba5a4"
+   },
+   "docs/validation/demo-03c/corrected-results.json": {
+    "present": true,
+    "sha256": "8f81e041549f63f646e6e6c1b43182e7f8e4cbcf23cb8263c677fc61e550b97a"
+   }
+  },
+  "corpus_checksum_matches_manifest": true,
+  "corpus_sha256_actual_file": "bf79bd94db56a427ce2ed9afa693719368a4a79ed10f2f65188d628a1532f918",
+  "corpus_sha256_expected_from_manifest": "bf79bd94db56a427ce2ed9afa693719368a4a79ed10f2f65188d628a1532f918",
+  "demo03b_corpus_checksum_matches": true,
+  "demo03b_frozen_corpus_sha256": "bf79bd94db56a427ce2ed9afa693719368a4a79ed10f2f65188d628a1532f918",
+  "demo03b_frozen_implementation_revision": "ef017be82c0c4eff0f6e8c83b0776631dbf7d458",
+  "note": "baseline-results.json sha256 is recorded as-found; its historical content is not modified by PIC-01."
+ },
+ "historical_preserved_from_task_and_demo03c": {
+  "budget8_evaluated": "2/120 (all partitions, DEMO-03C corrected)",
+  "elevated_priority_negative_class_unlimited": "15/35",
+  "heldout_budget8_evaluated": "0/40 (all held-out deferred under budget-8)",
+  "source": "docs/validation/demo-03c/corrected-results.json + DEMO_03C report \u00a71",
+  "unlimited_evaluated": "117/120 (all partitions, DEMO-03C corrected)"
+ },
+ "memory": {
+  "note": "tracemalloc overstates Python-object memory; comparative only",
+  "tracemalloc_current_bytes_at_stop": 908168,
+  "tracemalloc_peak_bytes": 1474148,
+  "tracemalloc_peak_mib": 1.406
+ },
+ "metric_definitions": {
+  "confirmed_maliciousness": "NOT EVALUABLE in this corpus (no independent confirmation scenario)",
+  "correct_abstention": "evaluated insufficient-evidence records that were not emitted; deferred/not-generated records are never credited",
+  "elevated_priority": "emitted with tier HIGH or CRITICAL",
+  "emission": "stage == emitted (heuristic finding AND eligible); candidate inclusion, not a verdict",
+  "investigation_priority": "emitted with tier WATCH",
+  "positive_polarity": "emitted AND verification polarity POSITIVE = at least one positive observation (registered, resolving, active website, certificate observed, or non-stale abuse report). Establishes observable infrastructure/registration, NOT suspicious activity."
+ },
+ "network_requests": 0,
+ "partition_policy": "development partition profiled; held-out referenced only via frozen DEMO-03C aggregates, never tuned or profiled",
+ "wall_time_ms_both_dev_modes": 1713.1
+}
