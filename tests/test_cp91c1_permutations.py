@@ -38,7 +38,12 @@ def test_standalone_risk_extractors_no_longer_raise_keyerror() -> None:
     registration = extract_registration_signals(facts, candidate)
     infra = extract_dns_infra_signals(facts)
     assert registration and all(s.points > 0 for s in registration)
-    assert infra and all(s.points > 0 for s in infra)
+    # PIC-02: existence signals (live DNS) carry 0 points; concern signals
+    # (SPF/DMARC absent on a live domain) still score.
+    assert infra and all(s.points >= 0 for s in infra)
+    # Existence contributes nothing: either dropped by the cap helper or 0 points.
+    assert sum(s.points for s in infra if s.key == "live_dns_resolution") == 0
+    assert any(s.points > 0 for s in infra)
     assert sum(s.points for s in registration) <= CATEGORY_CAPS["registration"]
     assert sum(s.points for s in infra) <= CATEGORY_CAPS["dns_infra"]
 

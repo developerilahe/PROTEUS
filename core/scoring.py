@@ -139,11 +139,16 @@ def _infra_signals(
 ) -> list[Signal]:
     out: list[Signal] = []
     if facts is not None:
+        # PIC-02: ordinary infrastructure existence is an observation, not
+        # suspicion. A/MX presence establishes that infrastructure exists
+        # (already reflected in verification eligibility/polarity); it must
+        # not add risk points merely for existing. Signals are retained at
+        # 0 points so the observation stays visible in explanations.
         if facts.a_records or facts.aaaa_records:
-            out.append(_sig("a_record", "Live DNS (A/AAAA)", 5,
+            out.append(_sig("a_record", "Live DNS (A/AAAA) observed — existence is not suspicion", 0,
                             ", ".join((*facts.a_records, *facts.aaaa_records)[:2])))
         if facts.mx_records:
-            out.append(_sig("mx_present", "Mail-enabled (MX present)", 4,
+            out.append(_sig("mx_present", "Mail infrastructure (MX) observed — existence is not suspicion", 0,
                             ", ".join(facts.mx_records[:2])))
         if enrichment is None and facts.mx_records and not facts.spf:
             out.append(_sig("spf_absent", "SPF record absent or weak", 2))

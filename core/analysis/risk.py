@@ -303,25 +303,26 @@ def extract_dns_infra_signals(facts: DnsFacts | None) -> list[Signal]:
 
     signals: list[Signal] = []
 
-    # Live A/AAAA records
+    # Live A/AAAA records — PIC-02: existence is infrastructure context,
+    # not suspicion; retained at 0 points for visibility (see scoring.py).
     if facts.a_records or facts.aaaa_records:
         rec_summary = ", ".join((*facts.a_records, *facts.aaaa_records)[:2])
         signals.append(
             create_signal(
                 key="live_dns_resolution",
-                label="Active DNS resolution (A/AAAA records live)",
-                points=5,
+                label="Active DNS resolution observed — existence is not suspicion",
+                points=0,
                 evidence=f"IPs: {rec_summary}",
             )
         )
 
-    # Mail exchange
+    # Mail exchange — same PIC-02 semantics as A/AAAA existence.
     if facts.mx_records:
         signals.append(
             create_signal(
                 key="mail_enabled_mx",
-                label="Mail-enabled domain (MX records present)",
-                points=4,
+                label="Mail-enabled domain observed — existence is not suspicion",
+                points=0,
                 evidence=f"MX: {', '.join(facts.mx_records[:2])}",
             )
         )

@@ -1,0 +1,5952 @@
+{
+ "changed_records": 69,
+ "checkpoint": "PIC-02",
+ "records": [
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorp-secure.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-036eebf9e1cdfcc0",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "observed"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "observed"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "observed"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "observed"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "\u0430cmecorp.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-0968692099552962",
+   "score_after": 64,
+   "score_before": 69,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--cmecorp-1fg' folds to 'acmecorp'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--cmecorp-1fg.com",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--cmecorp-1fg' folds to 'acmecorp'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--cmecorp-1fg.com",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 30,
+   "confidence_before": 30,
+   "domain": "acmecorp-login.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-0a50a69c53dd3ec9",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorphelp.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "benign_similarity",
+   "sample_id": "demo03a-0befcbaa0aa38c42",
+   "score_after": 53,
+   "score_before": 62,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorphelp.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.acmecorphelp.com",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorphelp.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.acmecorphelp.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ac-mecorp.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-0f906f2a1db7726c",
+   "score_after": 36,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "my-acmecorp.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-15414332be218359",
+   "score_after": 46,
+   "score_before": 51,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'my-acmecorp.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'my-acmecorp.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorp-secure.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-431ba82d1a2f8274",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorp-login.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-432454d44783392d",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "aacmecorp.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "benign_similarity",
+   "sample_id": "demo03a-52ce0e10c63d69b4",
+   "score_after": 37,
+   "score_before": 46,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Insertion (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.aacmecorp.com",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Insertion (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.aacmecorp.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acemcorp.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-64fb91a72e58835c",
+   "score_after": 41,
+   "score_before": 46,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorp-support.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-835905a757ff435a",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorp-verify.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-c55f7178493f037b",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorp-support.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-c8240e19459b7653",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "acmecorp-verify.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-e9d994fbdecd3b39",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'acmecorp' in 'acmecorp-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbankuk.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-17c2c3ac5634dfe6",
+   "score_after": 32,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbankuk.com",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbankuk.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "secure-globexbank.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-1b0a2d68bad95988",
+   "score_after": 50,
+   "score_before": 59,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'secure-globexbank.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-globexbank.com",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'secure-globexbank.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-globexbank.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank-secure.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-21ce311408844018",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "observed"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "observed"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "observed"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "observed"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank-verify.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-29b224ff86f6c2fb",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank-login.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-378d16267f484468",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank-verify.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-3a95dd9a0f6c8be1",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-verify.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "gl-obexbank.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-69b69ef89346101b",
+   "score_after": 36,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 30,
+   "confidence_before": 30,
+   "domain": "globexbankuk.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-7fa02351c5178145",
+   "score_after": 32,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbankuk.com",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbankuk.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank.co",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-a7ea7571c00d11c6",
+   "score_after": 49,
+   "score_before": 58,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=globexbank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbank.co",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=globexbank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank-secure.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-a973f82b76f22dbe",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-secure.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "glboexbank.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-cbf4cc4f69edf2c1",
+   "score_after": 41,
+   "score_before": 46,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexb\u0430nk.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-d0e56ba7aba25c0c",
+   "score_after": 64,
+   "score_before": 69,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--globexbnk-6yh' folds to 'globexbank'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--globexbnk-6yh.com",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--globexbnk-6yh' folds to 'globexbank'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--globexbnk-6yh.com",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbankk.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-d43444712f19445f",
+   "score_after": 34,
+   "score_before": 43,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbankk.com",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.globexbankk.com",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 30,
+   "confidence_before": 30,
+   "domain": "globexbank-login.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-dba937dad083ed26",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-login.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank-support.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-ed06b08dcb29a6ce",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "my-globexbank.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-edf5096bb9903309",
+   "score_after": 46,
+   "score_before": 51,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'my-globexbank.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'my-globexbank.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "globexbank-support.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-febb386b5a8ff328",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'globexbank' in 'globexbank-support.com'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "apashabank.az",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "benign_similarity",
+   "sample_id": "demo03a-1e26c459ba43c789",
+   "score_after": 37,
+   "score_before": 46,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Insertion (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.apashabank.az",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Insertion (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.apashabank.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "pahsabank.az",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-2776a7e6360f681c",
+   "score_after": 41,
+   "score_before": 46,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "pashabankk.az",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-3dc6f1c9daf0120b",
+   "score_after": 34,
+   "score_before": 43,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankk.az",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankk.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "pashabank.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-3e6c5f369c4af284",
+   "score_after": 51,
+   "score_before": 56,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=pashabank.net",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=pashabank.net",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "secure-pashabank.az",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-402d2f7777939d80",
+   "score_after": 50,
+   "score_before": 59,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'pashabank' in 'secure-pashabank.az'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-pashabank.az",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'pashabank' in 'secure-pashabank.az'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-pashabank.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 30,
+   "confidence_before": 30,
+   "domain": "pashabankuk.az",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-947feb66d7725baf",
+   "score_after": 32,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankuk.az",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankuk.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "pashabankhelp.az",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "benign_similarity",
+   "sample_id": "demo03a-d50af70ebc38c1fd",
+   "score_after": 53,
+   "score_before": 62,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'pashabank' in 'pashabankhelp.az'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankhelp.az",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'pashabank' in 'pashabankhelp.az'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankhelp.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "pashabank.co",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-dc79268f7c2da783",
+   "score_after": 49,
+   "score_before": 58,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=pashabank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabank.co",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=pashabank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "pashabankuk.az",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-e9980bde2739c88f",
+   "score_after": 32,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankuk.az",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.pashabankuk.az",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "aumibank.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "benign_similarity",
+   "sample_id": "demo03a-280cb277448b5f07",
+   "score_after": 39,
+   "score_before": 48,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Insertion (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.aumibank.net",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Insertion (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.aumibank.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 30,
+   "confidence_before": 30,
+   "domain": "umibankuk.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-4284e5e9a3ec96b1",
+   "score_after": 34,
+   "score_before": 43,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankuk.net",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankuk.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "umibankuk.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-4530c2d1076ae2e5",
+   "score_after": 34,
+   "score_before": 43,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankuk.net",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankuk.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "um-ibank.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-5133c8b6d4e25bd2",
+   "score_after": 38,
+   "score_before": 43,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "umibank.com",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-5cd4fd8f4e1eb228",
+   "score_after": 49,
+   "score_before": 54,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=umibank.com",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=umibank.com",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "umibank.co",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-7169fe46ef137380",
+   "score_after": 49,
+   "score_before": 58,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=umibank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibank.co",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=umibank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "secure-umibank.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-78c90248aa5bf2b7",
+   "score_after": 52,
+   "score_before": 61,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'secure-umibank.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-umibank.net",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'secure-umibank.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-umibank.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "my-umibank.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-7a258450d4711c2b",
+   "score_after": 48,
+   "score_before": 53,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'my-umibank.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'my-umibank.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "umibankhelp.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "benign_similarity",
+   "sample_id": "demo03a-af24f45eecf9fce6",
+   "score_after": 55,
+   "score_before": 64,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'umibankhelp.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankhelp.net",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 75/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Combosquatting (High)",
+     "points": 37,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'umibank' in 'umibankhelp.net'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankhelp.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "umbiank.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-e6b307c9b1a19291",
+   "score_after": 43,
+   "score_before": 48,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "umib\u0430nk.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-e8f2287184f8c25c",
+   "score_after": 66,
+   "score_before": 71,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--umibnk-6nf' folds to 'umibank'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--umibnk-6nf.net",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--umibnk-6nf' folds to 'umibank'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--umibnk-6nf.net",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "umibankk.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-f0167fe52f6addcf",
+   "score_after": 36,
+   "score_before": 45,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankk.net",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.umibankk.net",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank.co",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-04327c9142f1995f",
+   "score_after": 49,
+   "score_before": 58,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=ziraatbank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbank.co",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=ziraatbank.co",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbank.co",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .co",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank-verify.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-2144823452ee1445",
+   "score_after": 69,
+   "score_before": 74,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-verify.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-verify.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbankk.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-23059ffea770e0b9",
+   "score_after": 34,
+   "score_before": 43,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbankk.com.tr",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Repetition (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbankk.com.tr",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank-login.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-2682e6669146ca64",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-login.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-login.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank.net",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-53dfdeda1211c9a8",
+   "score_after": 51,
+   "score_before": 56,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=ziraatbank.net",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Tld Substitution (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "eTLD+1=ziraatbank.net",
+     "key": "tld_swap_same_label",
+     "label": "Brand label reused on another TLD",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "risky_tld",
+     "label": "Risky/typo TLD .net",
+     "points": 2,
+     "provenance": "static"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank-secure.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-5de64efee307ec82",
+   "score_after": 69,
+   "score_before": 74,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-secure.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "observed"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "observed"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-secure.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "observed"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "observed"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 30,
+   "confidence_before": 30,
+   "domain": "ziraatbank-login.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-6dacb72318a88a98",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-login.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Suffix Addition (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-login.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "login",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "zi-raatbank.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-719afca6c1e8d591",
+   "score_after": 36,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 45/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Hyphenation (Medium)",
+     "points": 22,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "zir\u0430atbank.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-73c7726a8cfcea2c",
+   "score_after": 64,
+   "score_before": 69,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--ziratbank-2yh' folds to 'ziraatbank'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--ziratbank-2yh.com.tr",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Homoglyph (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'xn--ziratbank-2yh' folds to 'ziraatbank'",
+     "key": "homoglyph_clone",
+     "label": "Skeleton-identical clone",
+     "points": 15,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "xn--ziratbank-2yh.com.tr",
+     "key": "punycode_label",
+     "label": "Punycode (xn--) label present",
+     "points": 2,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbankuk.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-7b18f5ae9a810754",
+   "score_after": 32,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbankuk.com.tr",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbankuk.com.tr",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "secure-ziraatbank.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-a2904bd546c469b9",
+   "score_after": 50,
+   "score_before": 59,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'secure-ziraatbank.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-ziraatbank.com.tr",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 65/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Prefix Addition (High)",
+     "points": 32,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'secure-ziraatbank.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.secure-ziraatbank.com.tr",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank-secure.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-a425319e00a708af",
+   "score_after": 69,
+   "score_before": 74,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-secure.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-secure.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "secure",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank-support.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-a75fbbd4699f17a0",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-support.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-support.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 30,
+   "confidence_before": 30,
+   "domain": "ziraatbankuk.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-c35476904df31e4c",
+   "score_after": 32,
+   "score_before": 41,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbankuk.com.tr",
+     "key": "mx_present",
+     "label": "Mail infrastructure (MX) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 50/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Geography (Medium)",
+     "points": 25,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_2",
+     "label": "Edit distance 2 from brand",
+     "points": 7,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.10",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "mail.ziraatbankuk.com.tr",
+     "key": "mx_present",
+     "label": "Mail-enabled (MX present)",
+     "points": 4,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "LOW",
+   "tier_before": "WATCH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank-support.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-d88242a8a1ccab30",
+   "score_after": 55,
+   "score_before": 60,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-support.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 70/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Service (High)",
+     "points": 35,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-support.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "support",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziraatbank-verify.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-edd9d883f571c016",
+   "score_after": 69,
+   "score_before": 74,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-verify.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 90/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Brand Typo Keyword (Very High)",
+     "points": 45,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "'ziraatbank' in 'ziraatbank-verify.com.tr'",
+     "key": "brand_in_registrable",
+     "label": "Brand embedded in registrable",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "verify",
+     "key": "lure_present",
+     "label": "Brand-lure token present",
+     "points": 6,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "technique_combo",
+     "label": "Combined typo + lure construction",
+     "points": 4,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "HIGH",
+   "tier_before": "HIGH"
+  },
+  {
+   "confidence_after": 15,
+   "confidence_before": 15,
+   "domain": "ziaratbank.com.tr",
+   "emitted_after": true,
+   "emitted_before": true,
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-f0259f68c9a2cdba",
+   "score_after": 41,
+   "score_before": 46,
+   "signals_after": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA) observed \u2014 existence is not suspicion",
+     "points": 0,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "signals_before": [
+    {
+     "evidence": "Initial heuristic weight 55/100 \u2014 adjusted by context",
+     "key": "technique_baseline",
+     "label": "Technique: Character Transposition (Medium)",
+     "points": 27,
+     "provenance": "heuristic"
+    },
+    {
+     "evidence": "",
+     "key": "typosquat_distance_1",
+     "label": "Edit distance 1 from brand",
+     "points": 12,
+     "provenance": "lexical"
+    },
+    {
+     "evidence": "203.0.113.21",
+     "key": "a_record",
+     "label": "Live DNS (A/AAAA)",
+     "points": 5,
+     "provenance": "fixture"
+    },
+    {
+     "evidence": "",
+     "key": "fresh_domain",
+     "label": "Registered 3d ago",
+     "points": 2,
+     "provenance": "fixture"
+    }
+   ],
+   "stage_after": "emitted",
+   "stage_before": "emitted",
+   "tier_after": "WATCH",
+   "tier_before": "WATCH"
+  }
+ ],
+ "unchanged_records": 11
+}

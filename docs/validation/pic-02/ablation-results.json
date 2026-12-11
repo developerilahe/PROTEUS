@@ -1,0 +1,2187 @@
+{
+ "baseline_score_sum": 4270,
+ "checkpoint": "PIC-02",
+ "note": "Ablations isolate causal contribution of each interpretation; they are not label-optimized. A3 (existence points) is the only variant implemented in PIC-02 because A/MX existence has no concern-supporting semantics. A4/A5 are documented research hypotheses (age/TLD context) left unchanged.",
+ "per_record": [
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-secure.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-036eebf9e1cdfcc0"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 64
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 69
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 64
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 67
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 69
+   },
+   "baseline_score": 69,
+   "baseline_tier": "HIGH",
+   "domain": "\u0430cmecorp.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-0968692099552962"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-login.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-0a50a69c53dd3ec9"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 57
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 58
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 53
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 62
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 62
+   },
+   "baseline_score": 62,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorphelp.com",
+   "label": "benign_similarity",
+   "sample_id": "demo03a-0befcbaa0aa38c42"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 39
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "ac-mecorp.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-0f906f2a1db7726c"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 46
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 51
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 46
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 49
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 51
+   },
+   "baseline_score": 51,
+   "baseline_tier": "WATCH",
+   "domain": "my-acmecorp.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-15414332be218359"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "baseline_score": 53,
+   "baseline_tier": "WATCH",
+   "domain": "acmecorp-secure.com",
+   "label": "insufficient_evidence",
+   "sample_id": "demo03a-3dfce31d1a84bd62"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-secure.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-431ba82d1a2f8274"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-login.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-432454d44783392d"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 42
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 37
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "baseline_score": 46,
+   "baseline_tier": "WATCH",
+   "domain": "aacmecorp.com",
+   "label": "benign_similarity",
+   "sample_id": "demo03a-52ce0e10c63d69b4"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "baseline_score": 53,
+   "baseline_tier": "WATCH",
+   "domain": "acmecorp-billing.com",
+   "label": "insufficient_evidence",
+   "sample_id": "demo03a-5deed25d00ee43cb"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 44
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "baseline_score": 46,
+   "baseline_tier": "WATCH",
+   "domain": "acemcorp.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-64fb91a72e58835c"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-support.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-835905a757ff435a"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "baseline_score": 47,
+   "baseline_tier": "WATCH",
+   "domain": "acmecorp.io",
+   "label": "similarity_without_supporting_evidence",
+   "sample_id": "demo03a-b78c5e6f38b52136"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-verify.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-c55f7178493f037b"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-support.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-c8240e19459b7653"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "acmecorp-verify.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-e9d994fbdecd3b39"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "baseline_score": 53,
+   "baseline_tier": "WATCH",
+   "domain": "globexbank-secure.com",
+   "label": "insufficient_evidence",
+   "sample_id": "demo03a-12454c1625c33abb"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 37
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 32
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "globexbankuk.com",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-17c2c3ac5634dfe6"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 54
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 55
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 50
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 59
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 59
+   },
+   "baseline_score": 59,
+   "baseline_tier": "HIGH",
+   "domain": "secure-globexbank.com",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-1b0a2d68bad95988"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-secure.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-21ce311408844018"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-verify.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-29b224ff86f6c2fb"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-login.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-378d16267f484468"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-verify.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-3a95dd9a0f6c8be1"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 39
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "gl-obexbank.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-69b69ef89346101b"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 37
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 32
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "globexbankuk.com",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-7fa02351c5178145"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 54
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 49
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 56
+   },
+   "baseline_score": 58,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank.co",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-a7ea7571c00d11c6"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-secure.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-a973f82b76f22dbe"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 44
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "baseline_score": 46,
+   "baseline_tier": "WATCH",
+   "domain": "glboexbank.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-cbf4cc4f69edf2c1"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 64
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 69
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 64
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 67
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 69
+   },
+   "baseline_score": 69,
+   "baseline_tier": "HIGH",
+   "domain": "globexb\u0430nk.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-d0e56ba7aba25c0c"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 38
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 39
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 34
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "baseline_score": 43,
+   "baseline_tier": "WATCH",
+   "domain": "globexbankk.com",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-d43444712f19445f"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-login.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-dba937dad083ed26"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-support.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-ed06b08dcb29a6ce"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 46
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 51
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 46
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 49
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 51
+   },
+   "baseline_score": 51,
+   "baseline_tier": "WATCH",
+   "domain": "my-globexbank.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-edf5096bb9903309"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "globexbank-support.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-febb386b5a8ff328"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 42
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 37
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "baseline_score": 46,
+   "baseline_tier": "WATCH",
+   "domain": "apashabank.az",
+   "label": "benign_similarity",
+   "sample_id": "demo03a-1e26c459ba43c789"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 44
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "baseline_score": 46,
+   "baseline_tier": "WATCH",
+   "domain": "pahsabank.az",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-2776a7e6360f681c"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 38
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 39
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 34
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "baseline_score": 43,
+   "baseline_tier": "WATCH",
+   "domain": "pashabankk.az",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-3dc6f1c9daf0120b"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 51
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 56
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 51
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 54
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 54
+   },
+   "baseline_score": 56,
+   "baseline_tier": "HIGH",
+   "domain": "pashabank.net",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-3e6c5f369c4af284"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 54
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 55
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 50
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 59
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 59
+   },
+   "baseline_score": 59,
+   "baseline_tier": "HIGH",
+   "domain": "secure-pashabank.az",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-402d2f7777939d80"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "baseline_score": 53,
+   "baseline_tier": "WATCH",
+   "domain": "pashabank-billing.az",
+   "label": "insufficient_evidence",
+   "sample_id": "demo03a-6ca303d62f9c4831"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "baseline_score": 47,
+   "baseline_tier": "WATCH",
+   "domain": "pashabank.io",
+   "label": "similarity_without_supporting_evidence",
+   "sample_id": "demo03a-8c7f2cc0d35bf452"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 37
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 32
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "pashabankuk.az",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-947feb66d7725baf"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 57
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 58
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 53
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 62
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 62
+   },
+   "baseline_score": 62,
+   "baseline_tier": "HIGH",
+   "domain": "pashabankhelp.az",
+   "label": "benign_similarity",
+   "sample_id": "demo03a-d50af70ebc38c1fd"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 54
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 49
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 56
+   },
+   "baseline_score": 58,
+   "baseline_tier": "HIGH",
+   "domain": "pashabank.co",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-dc79268f7c2da783"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 37
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 32
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "pashabankuk.az",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-e9980bde2739c88f"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 43
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 44
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 39
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 48
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 46
+   },
+   "baseline_score": 48,
+   "baseline_tier": "WATCH",
+   "domain": "aumibank.net",
+   "label": "benign_similarity",
+   "sample_id": "demo03a-280cb277448b5f07"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 38
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 39
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 34
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 41
+   },
+   "baseline_score": 43,
+   "baseline_tier": "WATCH",
+   "domain": "umibankuk.net",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-4284e5e9a3ec96b1"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 38
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 39
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 34
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 41
+   },
+   "baseline_score": 43,
+   "baseline_tier": "WATCH",
+   "domain": "umibankuk.net",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-4530c2d1076ae2e5"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 38
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 38
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 41
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 41
+   },
+   "baseline_score": 43,
+   "baseline_tier": "WATCH",
+   "domain": "um-ibank.net",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-5133c8b6d4e25bd2"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 49
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 54
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 49
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 52
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 54
+   },
+   "baseline_score": 54,
+   "baseline_tier": "WATCH",
+   "domain": "umibank.com",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-5cd4fd8f4e1eb228"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 54
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 49
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 56
+   },
+   "baseline_score": 58,
+   "baseline_tier": "HIGH",
+   "domain": "umibank.co",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-7169fe46ef137380"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 56
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 57
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 52
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 61
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 59
+   },
+   "baseline_score": 61,
+   "baseline_tier": "HIGH",
+   "domain": "secure-umibank.net",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-78c90248aa5bf2b7"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 48
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 48
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 51
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 51
+   },
+   "baseline_score": 53,
+   "baseline_tier": "WATCH",
+   "domain": "my-umibank.net",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-7a258450d4711c2b"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 59
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 64
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 62
+   },
+   "baseline_score": 64,
+   "baseline_tier": "HIGH",
+   "domain": "umibankhelp.net",
+   "label": "benign_similarity",
+   "sample_id": "demo03a-af24f45eecf9fce6"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 43
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 48
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 43
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 46
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 46
+   },
+   "baseline_score": 48,
+   "baseline_tier": "WATCH",
+   "domain": "umbiank.net",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-e6b307c9b1a19291"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 66
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 71
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 66
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 69
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 69
+   },
+   "baseline_score": 71,
+   "baseline_tier": "HIGH",
+   "domain": "umib\u0430nk.net",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-e8f2287184f8c25c"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 40
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 41
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 36
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 45
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 43
+   },
+   "baseline_score": 45,
+   "baseline_tier": "WATCH",
+   "domain": "umibankk.net",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-f0167fe52f6addcf"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 54
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 49
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 56
+   },
+   "baseline_score": 58,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank.co",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-04327c9142f1995f"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 72
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "baseline_score": 74,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-verify.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-2144823452ee1445"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 38
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 39
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 34
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 43
+   },
+   "baseline_score": 43,
+   "baseline_tier": "WATCH",
+   "domain": "ziraatbankk.com.tr",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-23059ffea770e0b9"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-login.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-2682e6669146ca64"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 51
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 56
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 51
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 54
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 2,
+    "score": 54
+   },
+   "baseline_score": 56,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank.net",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-53dfdeda1211c9a8"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 47
+   },
+   "baseline_score": 47,
+   "baseline_tier": "WATCH",
+   "domain": "ziraatbank.io",
+   "label": "similarity_without_supporting_evidence",
+   "sample_id": "demo03a-59cdf45f3cdae883"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 72
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "baseline_score": 74,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-secure.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-5de64efee307ec82"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-login.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-6dacb72318a88a98"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 39
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "zi-raatbank.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-719afca6c1e8d591"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 64
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 69
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 64
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 67
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 69
+   },
+   "baseline_score": 69,
+   "baseline_tier": "HIGH",
+   "domain": "zir\u0430atbank.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-73c7726a8cfcea2c"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 37
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 32
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "ziraatbankuk.com.tr",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-7b18f5ae9a810754"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 53
+   },
+   "baseline_score": 53,
+   "baseline_tier": "WATCH",
+   "domain": "ziraatbank-billing.com.tr",
+   "label": "insufficient_evidence",
+   "sample_id": "demo03a-8a74d8cc37521fb9"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 0,
+    "score": 67
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 67
+   },
+   "A3_no_existence_points": {
+    "points_removed": 0,
+    "score": 67
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 67
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 67
+   },
+   "baseline_score": 67,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-secure.com.tr",
+   "label": "insufficient_evidence",
+   "sample_id": "demo03a-9abb137759a3b2f6"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 54
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 55
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 50
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 59
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 59
+   },
+   "baseline_score": 59,
+   "baseline_tier": "HIGH",
+   "domain": "secure-ziraatbank.com.tr",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-a2904bd546c469b9"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 72
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "baseline_score": 74,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-secure.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-a425319e00a708af"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-support.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-a75fbbd4699f17a0"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 36
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 4,
+    "score": 37
+   },
+   "A3_no_existence_points": {
+    "points_removed": 9,
+    "score": 32
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 41
+   },
+   "baseline_score": 41,
+   "baseline_tier": "WATCH",
+   "domain": "ziraatbankuk.com.tr",
+   "label": "legitimate_activity",
+   "sample_id": "demo03a-c35476904df31e4c"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 55
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 58
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 60
+   },
+   "baseline_score": 60,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-support.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-d88242a8a1ccab30"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 69
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 72
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 74
+   },
+   "baseline_score": 74,
+   "baseline_tier": "HIGH",
+   "domain": "ziraatbank-verify.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-edd9d883f571c016"
+  },
+  {
+   "A1_no_a_record_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A2_no_mx_present_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "A3_no_existence_points": {
+    "points_removed": 5,
+    "score": 41
+   },
+   "A4_no_fresh_domain_points": {
+    "points_removed": 2,
+    "score": 44
+   },
+   "A5_no_risky_tld_points": {
+    "points_removed": 0,
+    "score": 46
+   },
+   "baseline_score": 46,
+   "baseline_tier": "WATCH",
+   "domain": "ziaratbank.com.tr",
+   "label": "synthetic_impersonation",
+   "sample_id": "demo03a-f0259f68c9a2cdba"
+  }
+ ],
+ "variants": {
+  "A0_baseline": {
+   "dropped_signal_keys": [],
+   "elevated_negatives": 11,
+   "elevated_positives": 30,
+   "records_with_tier_change_vs_baseline": 0,
+   "tier_distribution_evaluated": {
+    "HIGH": 42,
+    "WATCH": 36
+   }
+  },
+  "A1_no_a_record_points": {
+   "dropped_signal_keys": [
+    "a_record"
+   ],
+   "elevated_negatives": 4,
+   "elevated_positives": 28,
+   "records_with_tier_change_vs_baseline": 9,
+   "tier_distribution_evaluated": {
+    "HIGH": 33,
+    "WATCH": 45
+   }
+  },
+  "A2_no_mx_present_points": {
+   "dropped_signal_keys": [
+    "mx_present"
+   ],
+   "elevated_negatives": 7,
+   "elevated_positives": 30,
+   "records_with_tier_change_vs_baseline": 4,
+   "tier_distribution_evaluated": {
+    "HIGH": 38,
+    "WATCH": 40
+   }
+  },
+  "A3_no_existence_points": {
+   "dropped_signal_keys": [
+    "a_record",
+    "mx_present"
+   ],
+   "elevated_negatives": 1,
+   "elevated_positives": 28,
+   "records_with_tier_change_vs_baseline": 23,
+   "tier_distribution_evaluated": {
+    "HIGH": 30,
+    "LOW": 11,
+    "WATCH": 37
+   }
+  },
+  "A4_no_fresh_domain_points": {
+   "dropped_signal_keys": [
+    "fresh_domain"
+   ],
+   "elevated_negatives": 11,
+   "elevated_positives": 28,
+   "records_with_tier_change_vs_baseline": 2,
+   "tier_distribution_evaluated": {
+    "HIGH": 40,
+    "WATCH": 38
+   }
+  },
+  "A5_no_risky_tld_points": {
+   "dropped_signal_keys": [
+    "risky_tld"
+   ],
+   "elevated_negatives": 11,
+   "elevated_positives": 28,
+   "records_with_tier_change_vs_baseline": 2,
+   "tier_distribution_evaluated": {
+    "HIGH": 40,
+    "WATCH": 38
+   }
+  }
+ }
+}

@@ -53,10 +53,13 @@ def test_development_unlimited_reconciles_and_is_deterministic(monkeypatch):
     m = first["metrics_corrected"]
     assert m["reconciles"] is True
     assert m["samples"] == 80
-    # Frozen DEMO-03C development headline (unlimited): 78 evaluated, 11/26 negatives elevated.
+    # Frozen DEMO-03C development headline (unlimited): 78 evaluated.
+    # PIC-02 removed existence points (a_record/mx_present = 0), so elevated
+    # negatives drop from the frozen 11/26 to 1/26; PIC-01 frozen artifacts
+    # in docs/validation/pic-01/ remain the historical record of 11/26.
     assert m["evaluated"] == 78
     assert m["assessment_quality"]["negatives_elevated_of_emitted"] == {
-        "numerator": 11, "denominator": 26}
+        "numerator": 1, "denominator": 26}
 
 
 def test_budget8_defers_almost_everything_and_credits_no_abstention():
@@ -80,7 +83,8 @@ def test_evidence_matrix_sums_to_evaluated_plus_deferred():
 def test_error_analysis_only_elevated_negatives_with_traceable_signals():
     unlimited = profile_development(_dev(), None)
     errors = error_analysis(unlimited["rows"])
-    assert errors["elevated_negative_count"] == 11
+    # PIC-02: existence points removed -> 1 elevated negative remains (was 11 pre-fix).
+    assert errors["elevated_negative_count"] == 1
     assert errors["evaluated_negative_total"] == 26
     for rec in errors["records"]:
         assert rec["tier"] in ("HIGH", "CRITICAL")

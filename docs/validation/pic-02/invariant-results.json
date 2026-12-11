@@ -1,0 +1,72 @@
+{
+ "all_passed": true,
+ "checkpoint": "PIC-02",
+ "checks": {
+  "age_spf_dmarc_do_not_establish_legitimacy": {
+   "detail": "established+authenticated score=50, fresh+unauthenticated=56; no negative/safety points are ever awarded",
+   "passed": true
+  },
+  "ai_not_observed_fact": {
+   "detail": "signal provenances are lexical/heuristic/static/fixture/observed/threat_intel only",
+   "passed": true
+  },
+  "conflicting_visible_no_corroboration": {
+   "detail": "conflict retained in verification, contributes no threat-intel points",
+   "passed": true
+  },
+  "counterexample_auth_present_concern_still_scores": {
+   "detail": "with SPF/DMARC=68, without=72; blocklist scores either way, auth awards nothing",
+   "passed": true
+  },
+  "counterexample_established_plus_contradiction": {
+   "detail": "established domain with conflicting intel: contradiction visible, no intel points",
+   "passed": true
+  },
+  "counterexample_fresh_without_concern_not_elevated": {
+   "detail": "fresh low-pattern candidate tier=LOW score=12",
+   "passed": true
+  },
+  "counterexample_missing_and_stale_inconclusive": {
+   "detail": "timeout + stale intel: stale treated as HISTORICAL (never fresh/current, no points); historical eligibility is pre-existing CP9.1B semantics, unchanged",
+   "passed": true
+  },
+  "counterexample_ordinary_infra_no_behavioral_categories": {
+   "detail": "unobserved categories contribute zero, not inferred values",
+   "passed": true
+  },
+  "duplicate_no_double_corroboration": {
+   "detail": "duplicate blocklist entries yield 1 hit signal(s)",
+   "passed": true
+  },
+  "existence_alone_no_suspicion": {
+   "detail": "score with A/MX=50, without=50; existence signals carry 0 points",
+   "passed": true
+  },
+  "existence_observations_preserved_zero_points": {
+   "detail": "a_record/mx_present points=0/0, facts retained",
+   "passed": true
+  },
+  "missing_evidence_no_fabrication": {
+   "detail": "absent facts stay None/UNKNOWN end-to-end",
+   "passed": true
+  },
+  "missing_infrastructure_not_safety": {
+   "detail": "no-facts candidate is GENERATED_ONLY/ineligible, never a safety verdict",
+   "passed": true
+  },
+  "shared_infrastructure_not_ownership": {
+   "detail": "identical ASN/org facts add no ownership inference or points",
+   "passed": true
+  },
+  "stale_not_fresh": {
+   "detail": "stale blocklist hit contributes no points",
+   "passed": true
+  },
+  "synthetic_not_live": {
+   "detail": "verification provenance=fixture",
+   "passed": true
+  }
+ },
+ "passed": 16,
+ "total": 16
+}

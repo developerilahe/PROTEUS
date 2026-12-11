@@ -1,0 +1,151 @@
+{
+ "budget8": {
+  "abstention": {
+   "corpus_total": 9,
+   "correct": 0,
+   "deferred_budget_not_credited": 9,
+   "emitted": 0,
+   "evaluated_total": 0,
+   "not_generated_not_credited": 0
+  },
+  "assessment_quality": {
+   "negatives_elevated_of_emitted": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "negatives_elevated_rate_of_evaluated": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "negatives_emitted_with_positive_polarity": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "positives_elevated_of_emitted": {
+    "denominator": 2,
+    "numerator": 2
+   },
+   "positives_emitted_with_positive_polarity": {
+    "denominator": 2,
+    "numerator": 2
+   }
+  },
+  "cap": 8,
+  "confidence_level_counts_by_label": {
+   "synthetic_impersonation|LOW": 2
+  },
+  "deferred_budget": 76,
+  "emission": {
+   "negatives_emitted_of_corpus": {
+    "denominator": 26,
+    "numerator": 0
+   },
+   "negatives_emitted_of_evaluated": {
+    "denominator": 0,
+    "numerator": 0
+   },
+   "positives_emitted_of_corpus": {
+    "denominator": 45,
+    "numerator": 2
+   },
+   "positives_emitted_of_evaluated": {
+    "denominator": 2,
+    "numerator": 2
+   }
+  },
+  "evaluated": 2,
+  "not_generated": 2,
+  "priority_tier_distribution_emitted_by_label": {
+   "benign_similarity": {},
+   "insufficient_evidence": {},
+   "legitimate_activity": {},
+   "similarity_without_supporting_evidence": {},
+   "synthetic_impersonation": {
+    "HIGH": 2
+   }
+  },
+  "reconciles": true,
+  "samples": 80
+ },
+ "checkpoint": "PIC-02",
+ "phase": "before",
+ "unlimited": {
+  "abstention": {
+   "corpus_total": 9,
+   "correct": 9,
+   "deferred_budget_not_credited": 0,
+   "emitted": 0,
+   "evaluated_total": 9,
+   "not_generated_not_credited": 0
+  },
+  "assessment_quality": {
+   "negatives_elevated_of_emitted": {
+    "denominator": 26,
+    "numerator": 11
+   },
+   "negatives_elevated_rate_of_evaluated": {
+    "denominator": 26,
+    "numerator": 11
+   },
+   "negatives_emitted_with_positive_polarity": {
+    "denominator": 26,
+    "numerator": 26
+   },
+   "positives_elevated_of_emitted": {
+    "denominator": 43,
+    "numerator": 30
+   },
+   "positives_emitted_with_positive_polarity": {
+    "denominator": 43,
+    "numerator": 43
+   }
+  },
+  "cap": null,
+  "confidence_level_counts_by_label": {
+   "benign_similarity|LOW": 6,
+   "insufficient_evidence|LOW": 6,
+   "legitimate_activity|LOW": 20,
+   "similarity_without_supporting_evidence|LOW": 3,
+   "synthetic_impersonation|LOW": 43
+  },
+  "deferred_budget": 0,
+  "emission": {
+   "negatives_emitted_of_corpus": {
+    "denominator": 26,
+    "numerator": 26
+   },
+   "negatives_emitted_of_evaluated": {
+    "denominator": 26,
+    "numerator": 26
+   },
+   "positives_emitted_of_corpus": {
+    "denominator": 45,
+    "numerator": 43
+   },
+   "positives_emitted_of_evaluated": {
+    "denominator": 43,
+    "numerator": 43
+   }
+  },
+  "evaluated": 78,
+  "not_generated": 2,
+  "priority_tier_distribution_emitted_by_label": {
+   "benign_similarity": {
+    "HIGH": 3,
+    "WATCH": 3
+   },
+   "insufficient_evidence": {},
+   "legitimate_activity": {
+    "HIGH": 8,
+    "WATCH": 12
+   },
+   "similarity_without_supporting_evidence": {},
+   "synthetic_impersonation": {
+    "HIGH": 30,
+    "WATCH": 13
+   }
+  },
+  "reconciles": true,
+  "samples": 80
+ }
+}

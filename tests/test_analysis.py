@@ -99,7 +99,11 @@ class TestProteusAnalysis(unittest.TestCase):
             self.assertIn("points", sig)
             self.assertIn("evidence", sig)
             self.assertIsInstance(sig["points"], int)
-            self.assertTrue(sig["points"] > 0)
+            # PIC-02: ordinary-existence signals (a_record/mx_present) carry
+            # 0 points by design; all concern signals remain positive.
+            self.assertTrue(sig["points"] >= 0)
+            if sig["key"] in ("a_record", "mx_present"):
+                self.assertEqual(sig["points"], 0)
 
         # With active login form, blocklist hit, and live DNS, severity must be CRITICAL
         self.assertEqual(result["severity"], "CRITICAL")
