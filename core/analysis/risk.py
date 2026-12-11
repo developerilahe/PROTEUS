@@ -365,6 +365,12 @@ def extract_threat_intel_signals(threat_intel: Mapping[str, Any] | None) -> list
     """Evaluates third-party threat feeds, blocklists, and malware/phishing reports."""
     if not threat_intel or threat_intel.get("stale"):
         return []
+    # DEMO-03: conflicting provider reports are retained as contradictory
+    # evidence by verification; they must not also contribute positive risk
+    # signals (previously a conflicting blocklist hit still added +18 and
+    # could elevate a finding to CRITICAL while flagged contradictory).
+    if threat_intel.get("conflicting"):
+        return []
 
     source = str(threat_intel.get("source") or "threat intelligence")
     observed = str(threat_intel.get("checked_at") or "unknown time")

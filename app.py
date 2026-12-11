@@ -3003,6 +3003,25 @@ def _case_http_error(exc: Exception) -> HTTPException:
     return HTTPException(status_code=503, detail="case service unavailable")
 
 
+def _legacy_assessment_data(legacy: Any) -> Any:
+    """Normalize a finding's legacy assessment to plain data.
+
+    DEMO-03: ThreatAssessmentSchema is a pydantic model (model_dump, no
+    instance to_dict); the previous hasattr(..., "to_dict") guard in the
+    evidence loader silently dropped every legacy assessment from AI
+    context and report evidence.
+    """
+    if legacy is None:
+        return None
+    if hasattr(legacy, "model_dump"):
+        return legacy.model_dump(mode="json")
+    if hasattr(legacy, "to_dict"):
+        return legacy.to_dict()
+    if isinstance(legacy, Mapping):
+        return dict(legacy)
+    return None
+
+
 async def _die13_load_evidence(
     *,
     request: Request,
@@ -3092,13 +3111,14 @@ async def _die13_load_evidence(
                     if entity and domain.lower() != entity.lower():
                         continue
                     legacy = getattr(finding, "threat_assessment", None)
-                    if legacy is not None and hasattr(legacy, "to_dict"):
+                    legacy_data = _legacy_assessment_data(legacy)
+                    if legacy_data is not None:
                         sections["legacy_assessment"].append({
                             "evidence_id": f"assessment:{investigation_id}:{domain}",
                             "source": "server_generated_legacy_assessment",
                             "scope": domain,
                             "outcome": "AUTHORITATIVE_LEGACY",
-                            "value": legacy.to_dict(),
+                            "value": legacy_data,
                             "restrictions": ["advisory_context_only"],
                         })
                     envelope = getattr(finding, "unified_assessment", None)
@@ -3734,6 +3754,9 @@ async def _ai_investigation_summary(
         append_version(db, report, tenant.user.id)
         # Refresh while the transaction-local tenant context is still set. A
         # post-commit refresh would be filtered by FORCE RLS for proteus_app.
+        # DEMO-03: flush first — refresh() otherwise expires and discards the
+        # unflushed snapshot assignment (verified: ai_reports.snapshot NULL).
+        await db.flush()
         await db.refresh(report)
         await db.commit()
 

@@ -149,3 +149,76 @@ def test_scan_identity_reads_brand_and_unique_domains_in_order():
     brand, domains = asyncio.run(_scan_identity(tenant, "inv-1"))
     assert brand == "acmecorp.example.test"
     assert domains == ["acmec0rp.example.test", "acmecorp.example.test"]
+
+
+def test_legacy_assessment_data_handles_pydantic_schema():
+    from app import _legacy_assessment_data
+    from core.schemas import ThreatAssessmentSchema
+
+    schema = ThreatAssessmentSchema(threat_risk_score=58, threat_risk_tier="WATCH")
+    data = _legacy_assessment_data(schema)
+    assert data["threat_risk_tier"] == "WATCH"
+    assert _legacy_assessment_data({"threat_risk_tier": "LOW"}) == {"threat_risk_tier": "LOW"}
+    assert _legacy_assessment_data(None) is None
+
+
+def test_report_classification_mixed_when_legacy_tiers_conflict():
+    evidence = [
+        {"evidence_id": "legacy:1", "section": "legacy_assessment", "state": "AVAILABLE",
+         "source": "server", "observed_at": "2026-12-01T10:00:00Z",
+         "facts": {"value": "Threat Risk Tier: WATCH"}},
+        {"evidence_id": "legacy:2", "section": "legacy_assessment", "state": "AVAILABLE",
+         "source": "server", "observed_at": "2026-12-01T10:00:00Z",
+         "facts": {"value": "Threat Risk Tier: LOW"}},
+    ]
+    data = build_report_data(
+        title="t", domain="acmecorp.example.test", monitored_brand="acmecorp.example.test",
+        investigation_id="inv-1", report_id="r-1", version=1, status="draft",
+        generated_at=None, narrative={"executive_summary": "x"}, evidence=evidence,
+    )
+    assert data["classification"] == "MIXED"
+
+
+def test_capture_merges_durable_and_package_without_duplicates():
+    class _RowResult:
+        def mappings(self):
+            return self
+
+        def __iter__(self):
+            return iter([{
+                "identity_digest": "digest-1", "observation_type": "network",
+                "source": "first_party", "source_observed_at": "2026-12-01T10:00:00Z",
+                "collected_at": "2026-12-01T10:01:00Z", "payload": {"observation_id": "demo02-imp-dns", "a_record": "203.0.113.21"},
+                "artifact_refs": [], "freshness": {"state": "AVAILABLE"},
+                "content_fingerprint": "fp-1", "restrictions": [], "retention_until": None,
+                "organization_id": "org-1", "lifecycle_status": "ACTIVE",
+                "canonical_entity": "acmec0rp.example.test",
+                "provenance": {"permission": "ALLOWED"},
+            }])
+
+    class _DB:
+        async def execute(self, *args, **kwargs):
+            return _RowResult()
+
+    report = SimpleNamespace(
+        organization_id="org-1", investigation_id="inv-1", narrative={},
+        snapshot=None, model_id="kilo:test", evidence_snapshot_id=None,
+    )
+    asyncio.run(capture(_DB(), report, package=_package(), provider="kilo"))
+    ids = [row["evidence_id"] for row in report.snapshot["evidence"]]
+    # Durable row kept once; package duplicate (same observation id) excluded;
+    # package-only identity item merged in.
+    assert ids.count("digest-1") == 1
+    assert "obs:acmec0rp.example.test:demo02-imp-dns" not in ids
+    assert "investigation:inv-1" in ids
+
+
+def test_conflicting_threat_intel_adds_no_risk_signals():
+    from core.analysis.risk import extract_threat_intel_signals
+
+    conflicting = {"conflicting": True, "blocklists": ["phishtank"],
+                   "source": "test-feed", "checked_at": "2026-12-01T00:00:00Z"}
+    assert extract_threat_intel_signals(conflicting) == []
+    clean = {"blocklists": ["phishtank"], "source": "test-feed",
+             "checked_at": "2026-12-01T00:00:00Z"}
+    assert [s.key for s in extract_threat_intel_signals(clean)] == ["blocklist_confirmed_hit"]

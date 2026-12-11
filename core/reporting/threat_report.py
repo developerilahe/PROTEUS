@@ -170,20 +170,21 @@ def build_report_data(
     classification = _s(n.get("primary_threat_tier") or n.get("tier") or "UNDETERMINED").upper()
     if not classification:
         classification = "UNDETERMINED"
-    # DEMO-02: report-schema narratives often omit a tier. Fall back to the
-    # authoritative legacy assessment carried in the evidence itself (never
-    # invented); take the highest-severity legacy tier present.
+    # DEMO-03: report-schema narratives often omit a tier. When the evidence
+    # carries legacy assessments, surface them faithfully: a single distinct
+    # tier may be shown, but conflicting tiers are reported as MIXED — never
+    # silently reduced to the first or highest-scoring assessment.
     if classification == "UNDETERMINED":
         import re as _re
 
-        _order = {"CRITICAL": 4, "HIGH": 3, "WATCH": 2, "LOW": 1}
-        _best = ""
+        _tiers = set()
         for _f in facts:
-            _m = _re.search(r"Threat Risk Tier:\s*([A-Z]+)", _f.get("description", ""))
-            if _m and _order.get(_m.group(1), 0) > _order.get(_best, 0):
-                _best = _m.group(1)
-        if _best:
-            classification = _best
+            for _m in _re.finditer(r"Threat Risk Tier:\s*([A-Z]+)", _f.get("description", "")):
+                _tiers.add(_m.group(1))
+        if len(_tiers) == 1:
+            classification = next(iter(_tiers))
+        elif len(_tiers) > 1:
+            classification = "MIXED"
 
     # Key findings derived from narrative, with E-label citations resolved.
     key_findings_raw = n.get("key_findings")

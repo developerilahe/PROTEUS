@@ -91,20 +91,41 @@ async def capture(db, report, *, package=None, provider=None):
                     "collected_at": str(record["collected_at"]),
                     "caption": "Stored investigation screenshot",
                 })
-    # DEMO-02: when no normalized durable observations exist (e.g. fixture
-    # scans whose evidence lives in finding payloads), freeze the eligible
-    # evidence-package items actually supplied to the AI instead of an empty
-    # snapshot. Durable rows remain authoritative when present.
-    if not observations and package is not None:
+    # DEMO-03: merge durable rows with eligible evidence-package items.
+    # Durable observations remain authoritative when present, but embedded
+    # package evidence must not be silently discarded merely because durable
+    # rows exist. Duplicates represented in both sources are deduplicated by
+    # evidence id and by embedded observation id/fingerprint.
+    if package is not None:
+        known_ids = {row["evidence_id"] for row in observations}
+        known_obs_ids = set()
+        for row in observations:
+            facts = row.get("facts")
+            if isinstance(facts, dict):
+                normalized = facts.get("normalized") if isinstance(facts.get("normalized"), dict) else facts
+                for key in ("observation_id", "fingerprint", "id"):
+                    value = normalized.get(key) if isinstance(normalized, dict) else None
+                    if value:
+                        known_obs_ids.add(str(value))
         for item in package.items:
+            if item.evidence_id in known_ids:
+                continue
+            suffix = str(item.evidence_id).rsplit(":", 1)[-1]
+            item_facts = dict(item.facts or {})
+            embedded_ids = {
+                str(item_facts.get(k)) for k in ("observation_id", "fingerprint", "id")
+                if item_facts.get(k)
+            }
+            if suffix in known_obs_ids or embedded_ids & known_obs_ids:
+                continue
             observations.append({
                 "evidence_id": item.evidence_id,
-                "section": str((item.facts or {}).get("evidence_type") or item.section),
+                "section": str(item_facts.get("evidence_type") or item.section),
                 "state": item.state,
                 "source": item.source,
                 "observed_at": item.observed_at,
                 "collected_at": item.observed_at,
-                "facts": safe(dict(item.facts)),
+                "facts": safe(item_facts),
                 "data_provenance": item.data_provenance,
                 "snapshot_source": "evidence_package",
             })

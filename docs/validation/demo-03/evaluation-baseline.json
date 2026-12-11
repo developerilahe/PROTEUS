@@ -1,0 +1,635 @@
+{
+ "brands": [
+  {
+   "brand": "acmecorp.com",
+   "generated_candidates": 309,
+   "distinct_domains": 309,
+   "modes": {
+    "budget8": {
+     "rows": [
+      {
+       "domain": "acmecorp-login.com",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp-login.com"
+      },
+      {
+       "domain": "acmecorp-secure.com",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp-secure.com"
+      },
+      {
+       "domain": "acmecorp-verify.com",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp-verify.com"
+      },
+      {
+       "domain": "acmec0rp.com",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "acmec0rp.com"
+      },
+      {
+       "domain": "acmecorp.net",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp.net"
+      },
+      {
+       "domain": "acmecorp.org",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp.org"
+      },
+      {
+       "domain": "acmecorp-support.com",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp-support.com"
+      },
+      {
+       "domain": "secure-acmecorp.com",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "secure-acmecorp.com"
+      },
+      {
+       "domain": "acmecorp.co",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp.co"
+      },
+      {
+       "domain": "acme-corp.com",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "acme-corp.com"
+      },
+      {
+       "domain": "acmecorpp.com",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorpp.com"
+      },
+      {
+       "domain": "my-acmecorp.com",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "my-acmecorp.com"
+      },
+      {
+       "domain": "acmecorpuk.com",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorpuk.com"
+      },
+      {
+       "domain": "acmecorp-billing.com",
+       "class": "insufficient",
+       "stage": "deferred_budget",
+       "generated_as": "acmecorp-billing.com"
+      },
+      {
+       "domain": "acmecorp-alerts.com",
+       "class": "insufficient",
+       "stage": "not_generated"
+      }
+     ],
+     "positive": {
+      "total": 8,
+      "generated": 8,
+      "generation_coverage": 1.0,
+      "evaluated": 0,
+      "emitted": 0,
+      "recall_end_to_end": 0.0,
+      "recall_evaluated": null,
+      "lost_not_generated": 0,
+      "lost_deferred": 8,
+      "lost_assessment": 0
+     },
+     "negative": {
+      "total": 5,
+      "generated": 5,
+      "evaluated": 0,
+      "false_positives": 0,
+      "specificity_evaluated": null,
+      "fpr_evaluated": null
+     },
+     "insufficient": {
+      "total": 2,
+      "abstained": 2,
+      "emitted": 0
+     },
+     "precision_evaluated": null
+    },
+    "unlimited": {
+     "rows": [
+      {
+       "domain": "acmecorp-login.com",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "acmecorp-login.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 60,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorp-secure.com",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "acmecorp-secure.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 60,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorp-verify.com",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "acmecorp-verify.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 60,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmec0rp.com",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "acmec0rp.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 57,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorp.net",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "acmecorp.net",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 56,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorp.org",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "acmecorp.org",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 56,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorp-support.com",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "acmecorp-support.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 60,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "secure-acmecorp.com",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "secure-acmecorp.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 57,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorp.co",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "acmecorp.co",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 58,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acme-corp.com",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "acme-corp.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 43,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorpp.com",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "acmecorpp.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 43,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "my-acmecorp.com",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "my-acmecorp.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 53,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorpuk.com",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "acmecorpuk.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 41,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "acmecorp-billing.com",
+       "class": "insufficient",
+       "stage": "not_emitted",
+       "generated_as": "acmecorp-billing.com",
+       "heuristic": true,
+       "eligible": false,
+       "tier": "WATCH",
+       "score": 53,
+       "observation": "INCONCLUSIVE",
+       "polarity": "INCONCLUSIVE"
+      },
+      {
+       "domain": "acmecorp-alerts.com",
+       "class": "insufficient",
+       "stage": "not_generated"
+      }
+     ],
+     "positive": {
+      "total": 8,
+      "generated": 8,
+      "generation_coverage": 1.0,
+      "evaluated": 8,
+      "emitted": 8,
+      "recall_end_to_end": 1.0,
+      "recall_evaluated": 1.0,
+      "lost_not_generated": 0,
+      "lost_deferred": 0,
+      "lost_assessment": 0
+     },
+     "negative": {
+      "total": 5,
+      "generated": 5,
+      "evaluated": 5,
+      "false_positives": 5,
+      "specificity_evaluated": 0.0,
+      "fpr_evaluated": 1.0
+     },
+     "insufficient": {
+      "total": 2,
+      "abstained": 2,
+      "emitted": 0
+     },
+     "precision_evaluated": 0.6153846153846154
+    }
+   },
+   "runtime_ms": 45.3
+  },
+  {
+   "brand": "pashabank.az",
+   "generated_candidates": 333,
+   "distinct_domains": 333,
+   "modes": {
+    "budget8": {
+     "rows": [
+      {
+       "domain": "pashabank-login.az",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "pashabank-login.az"
+      },
+      {
+       "domain": "pashabank-secure.az",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "pashabank-secure.az"
+      },
+      {
+       "domain": "pashabank-verify.az",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "pashabank-verify.az"
+      },
+      {
+       "domain": "pashabank.com",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "pashabank.com"
+      },
+      {
+       "domain": "pasksabank.az",
+       "class": "positive",
+       "stage": "not_generated"
+      },
+      {
+       "domain": "pashabnak.az",
+       "class": "positive",
+       "stage": "deferred_budget",
+       "generated_as": "pashabnak.az"
+      },
+      {
+       "domain": "pashabank.net",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "pashabank.net"
+      },
+      {
+       "domain": "my-pashabank.az",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "my-pashabank.az"
+      },
+      {
+       "domain": "pashabankuk.az",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "pashabankuk.az"
+      },
+      {
+       "domain": "pashabankk.az",
+       "class": "negative",
+       "stage": "deferred_budget",
+       "generated_as": "pashabankk.az"
+      },
+      {
+       "domain": "pashabank-billing.az",
+       "class": "insufficient",
+       "stage": "deferred_budget",
+       "generated_as": "pashabank-billing.az"
+      },
+      {
+       "domain": "pashabank-alerts.az",
+       "class": "insufficient",
+       "stage": "not_generated"
+      }
+     ],
+     "positive": {
+      "total": 6,
+      "generated": 5,
+      "generation_coverage": 0.8333333333333334,
+      "evaluated": 0,
+      "emitted": 0,
+      "recall_end_to_end": 0.0,
+      "recall_evaluated": null,
+      "lost_not_generated": 1,
+      "lost_deferred": 5,
+      "lost_assessment": 0
+     },
+     "negative": {
+      "total": 4,
+      "generated": 4,
+      "evaluated": 0,
+      "false_positives": 0,
+      "specificity_evaluated": null,
+      "fpr_evaluated": null
+     },
+     "insufficient": {
+      "total": 2,
+      "abstained": 2,
+      "emitted": 0
+     },
+     "precision_evaluated": null
+    },
+    "unlimited": {
+     "rows": [
+      {
+       "domain": "pashabank-login.az",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "pashabank-login.az",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 60,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pashabank-secure.az",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "pashabank-secure.az",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 60,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pashabank-verify.az",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "pashabank-verify.az",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 60,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pashabank.com",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "pashabank.com",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 54,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pasksabank.az",
+       "class": "positive",
+       "stage": "not_generated"
+      },
+      {
+       "domain": "pashabnak.az",
+       "class": "positive",
+       "stage": "emitted",
+       "generated_as": "pashabnak.az",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 46,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pashabank.net",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "pashabank.net",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "HIGH",
+       "score": 58,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "my-pashabank.az",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "my-pashabank.az",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 53,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pashabankuk.az",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "pashabankuk.az",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 41,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pashabankk.az",
+       "class": "negative",
+       "stage": "emitted",
+       "generated_as": "pashabankk.az",
+       "heuristic": true,
+       "eligible": true,
+       "tier": "WATCH",
+       "score": 43,
+       "observation": "CURRENT_OBSERVATION",
+       "polarity": "POSITIVE"
+      },
+      {
+       "domain": "pashabank-billing.az",
+       "class": "insufficient",
+       "stage": "not_emitted",
+       "generated_as": "pashabank-billing.az",
+       "heuristic": true,
+       "eligible": false,
+       "tier": "WATCH",
+       "score": 53,
+       "observation": "INCONCLUSIVE",
+       "polarity": "INCONCLUSIVE"
+      },
+      {
+       "domain": "pashabank-alerts.az",
+       "class": "insufficient",
+       "stage": "not_generated"
+      }
+     ],
+     "positive": {
+      "total": 6,
+      "generated": 5,
+      "generation_coverage": 0.8333333333333334,
+      "evaluated": 5,
+      "emitted": 5,
+      "recall_end_to_end": 0.8333333333333334,
+      "recall_evaluated": 1.0,
+      "lost_not_generated": 1,
+      "lost_deferred": 0,
+      "lost_assessment": 0
+     },
+     "negative": {
+      "total": 4,
+      "generated": 4,
+      "evaluated": 4,
+      "false_positives": 4,
+      "specificity_evaluated": 0.0,
+      "fpr_evaluated": 1.0
+     },
+     "insufficient": {
+      "total": 2,
+      "abstained": 2,
+      "emitted": 0
+     },
+     "precision_evaluated": 0.5555555555555556
+    }
+   },
+   "runtime_ms": 45.0
+  }
+ ],
+ "datasets": {
+  "legitphish_v2.csv": {
+   "present": true,
+   "sha256": "8685e7901c3b4e73eb43c106cb166cc932dd14f76960a032c713c2c32f09dbcd",
+   "data_rows": 101219,
+   "header": "URL,url_length,has_ip_address,dot_count,https_flag,url_entropy,token_count,subdomain_count,query_param_count,tld_length,path_length,has_hyphen_in_domain,number_of_digits,tld_popularity,suspicious_file_extension,domain_name_length,percentage_numeric_chars,ClassLabel",
+   "label_distribution": {
+    "0": 63680,
+    "16.98113208": 1,
+    "1": 37535,
+    "6.060606061": 1,
+    "9": 1,
+    "": 1
+   }
+  },
+  "phiusiil_v2.csv": {
+   "present": true,
+   "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+   "data_rows": 235795,
+   "header": "\ufeffFILENAME,URL,URLLength,Domain,DomainLength,IsDomainIP,TLD,URLSimilarityIndex,CharContinuationRate,TLDLegitimateProb,URLCharProb,TLDLength,NoOfSubDomain,HasObfuscation,NoOfObfuscatedChar,ObfuscationRatio,NoOfLettersInURL,LetterRatioInURL,NoOfDegitsInURL,DegitRatioInURL,NoOfEqualsInURL,NoOfQMarkInURL"
+  },
+  "phreshphish_test_0000.jsonl": {
+   "present": true,
+   "sha256": "e470206db548654aa691f114b2877ebef229e7f7410dce88b7135a02bf2f5e5c",
+   "records": 1000,
+   "brand_conditioned_eligible_phish": 453,
+   "abstained_benign_or_missing_target": 547,
+   "distinct_phish_targets": 157,
+   "targets_that_are_domain_like": 0,
+   "generation_coverage": "NOT EVALUABLE: targets are brand names, not domains; no brand->domain mapping in dataset",
+   "precision_fpr": "NOT EVALUABLE: eligible population contains 0 benign records with target"
+  }
+ }
+}

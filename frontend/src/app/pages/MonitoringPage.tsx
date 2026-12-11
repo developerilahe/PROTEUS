@@ -53,6 +53,7 @@ function AlertTable({
   canAcknowledge,
   onAlertToCase,
   caseLinks,
+  investigationLabels,
 }: {
   title: string;
   description: string;
@@ -63,6 +64,7 @@ function AlertTable({
   canAcknowledge: boolean;
   onAlertToCase: (row: MonitoringAlertRow) => void;
   caseLinks: Record<string, { id: string; label: string }>;
+  investigationLabels: Record<string, string>;
 }): ReactNode {
   return (
     <section aria-labelledby={`monitoring-alerts-${title.replace(/\s+/g, '-').toLowerCase()}`}>
@@ -109,7 +111,20 @@ function AlertTable({
                 <td>{row.firstSeen ? formatTimestamp(row.firstSeen) : 'NOT COLLECTED'}</td>
                 <td>{row.lastSeen ? formatTimestamp(row.lastSeen) : 'NOT COLLECTED'}</td>
                 <td>{row.uncertainty}</td>
-                <td>{row.investigationId}</td>
+                <td>
+                  {(() => {
+                    const match = row.investigationId.match(
+                      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+                    );
+                    if (!match) return row.investigationId;
+                    const uuid = match[0];
+                    return (
+                      <a className="intel-link" href={`/scan/${uuid}`}>
+                        {investigationLabels[uuid] ?? `Investigation ${uuid.slice(0, 8)}…`}
+                      </a>
+                    );
+                  })()}
+                </td>
                 <td>
                   {caseLinks[row.id] ? (
                     <a className="intel-link" href={`/cases?case=${encodeURIComponent(caseLinks[row.id].id)}`}>
@@ -169,6 +184,7 @@ export function MonitoringPage(): ReactNode {
   const [alertKindFilter, setAlertKindFilter] = useState<'all' | 'security' | 'operational' | 'unclassified'>('all');
   const [draftIntervals, setDraftIntervals] = useState<Record<string, number>>({});
   const [caseLinks, setCaseLinks] = useState<Record<string, { id: string; label: string }>>({});
+  const [investigationLabels, setInvestigationLabels] = useState<Record<string, string>>({});
 
   // Sidebar "Alerts" deep-links to #alert-inbox; scroll once data has
   // rendered (the section exists immediately, its tables fill in async).
@@ -228,6 +244,27 @@ export function MonitoringPage(): ReactNode {
         }
       } catch {
         // Case labels are supplementary; inbox remains usable without them.
+      }
+      // DEMO-03: resolve related-investigation UUIDs to authoritative scan
+      // titles (brand) where available; fallback is a short linked label.
+      try {
+        const scansResponse = await apiFetch('/api/scans?limit=100&offset=0', {
+          headers, signal: controller.signal,
+        });
+        if (scansResponse.ok) {
+          const payload = (await scansResponse.json()) as {
+            items?: Array<Record<string, unknown>>;
+          };
+          const labels: Record<string, string> = {};
+          for (const item of payload.items ?? []) {
+            const id = String(item.scan_id ?? item.id ?? '');
+            const brand = typeof item.brand === 'string' ? item.brand : '';
+            if (id && brand) labels[id] = brand;
+          }
+          setInvestigationLabels(labels);
+        }
+      } catch {
+        // Labels are supplementary; linked short labels remain available.
       }
     } catch (caught) {
       if (!(caught instanceof Error && caught.name === 'AbortError')) {
@@ -692,6 +729,7 @@ export function MonitoringPage(): ReactNode {
           canAcknowledge={canMutateMonitoring(alertContext)}
           onAlertToCase={(row) => void createCaseFromAlert(row)}
           caseLinks={caseLinks}
+          investigationLabels={investigationLabels}
         />
         )}
         {(alertKindFilter === 'all' || alertKindFilter === 'operational') && (
@@ -705,6 +743,7 @@ export function MonitoringPage(): ReactNode {
           canAcknowledge={canMutateMonitoring(alertContext)}
           onAlertToCase={(row) => void createCaseFromAlert(row)}
           caseLinks={caseLinks}
+          investigationLabels={investigationLabels}
         />
         )}
         {(alertKindFilter === 'all' || alertKindFilter === 'unclassified') && (
@@ -718,6 +757,7 @@ export function MonitoringPage(): ReactNode {
           canAcknowledge={canMutateMonitoring(alertContext)}
           onAlertToCase={(row) => void createCaseFromAlert(row)}
           caseLinks={caseLinks}
+          investigationLabels={investigationLabels}
         />
         )}
       </section>

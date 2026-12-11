@@ -601,8 +601,9 @@ export function ProteusWorkbench({
       ips: representatives.filter((finding) => (finding.facts?.a_records ?? []).length > 0).length,
       registered: representatives.filter((finding) => finding.verification?.registration === 'REGISTERED').length,
       resolving: representatives.filter((finding) => finding.verification?.dns === 'RESOLVING').length,
-      unresolved: representatives.filter((finding) =>
-        !['RESOLVING', 'FOUND'].includes(finding.verification?.dns ?? '')
+      unresolved: representatives.filter((finding) => finding.verification?.dns === 'NON_RESOLVING').length,
+      unavailable: representatives.filter((finding) =>
+        !['RESOLVING', 'NON_RESOLVING'].includes(finding.verification?.dns ?? '')
       ).length,
       deferred,
     };
@@ -1195,7 +1196,8 @@ export function ProteusWorkbench({
                           <span className="detection-outcome is-live">{coverage.ips} IP observed</span>
                           <span className="detection-outcome">{coverage.registered} registered</span>
                           <span className="detection-outcome">{coverage.resolving} resolving</span>
-                          <span className="detection-outcome is-unknown">{coverage.unresolved} unresolved</span>
+                          <span className="detection-outcome">{coverage.unresolved} unresolved</span>
+                          <span className="detection-outcome is-unknown">{coverage.unavailable} unavailable</span>
                           <span className="detection-outcome is-deferred">{coverage.deferred} deferred</span>
                           <span className="detection-outcome">{techniqueBreakdown.length} of 18 techniques</span>
                         </div>
