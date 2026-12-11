@@ -598,6 +598,19 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
             continue
         unique[replay_key] = obs
 
+    # PIC-07: independence requires same scope (are_independent checks it
+    # first), so bucket candidates by normalized scope once instead of
+    # scanning every observation (with IDNA normalization) per pair.
+    from .provenance import normalize_scope_key
+
+    _scope_buckets: dict[tuple[Any, Any, str], list[EvidenceObservation]] = {}
+    for _candidate in unique.values():
+        _bucket_key = (_candidate.tenant_id, _candidate.entity_scope,
+                       normalize_scope_key(_candidate.entity_scope,
+                                           _candidate.scope_key,
+                                           fallback_domain=_candidate.domain))
+        _scope_buckets.setdefault(_bucket_key, []).append(_candidate)
+
     normalized: list[EvidenceObservation] = []
     for obs in unique.values():
         providers = fingerprint_providers.get(obs.fingerprint, set())
@@ -616,13 +629,17 @@ def correlate(observations: Iterable[EvidenceObservation]) -> CorrelationResult:
             # Independent corroboration requires a different dimension from a
             # different upstream. Same-dimension results with unknown lineage
             # stay UNKNOWN rather than being counted as confirmations.
+            _bucket = _scope_buckets.get(
+                (obs.tenant_id, obs.entity_scope,
+                 normalize_scope_key(obs.entity_scope, obs.scope_key,
+                                     fallback_domain=obs.domain)), ())
             independent = any(
                 other.observation_id != obs.observation_id
                 and other.dimension is not obs.dimension
                 and other.upstream_source.strip().lower()
                 != obs.upstream_source.strip().lower()
                 and are_independent(obs, other)
-                for other in unique.values()
+                for other in _bucket
             )
             independence = (
                 SourceIndependence.INDEPENDENT

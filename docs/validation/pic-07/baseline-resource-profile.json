@@ -1,0 +1,101 @@
+{
+ "checkpoint": "PIC-07",
+ "db": {
+  "10": {
+   "history_after_duplicate_replay": 10,
+   "history_after_first": 10,
+   "median_ms_persist": 170.43,
+   "median_ms_retrieve": 13.66
+  },
+  "100": {
+   "history_after_duplicate_replay": 20,
+   "history_after_first": 20,
+   "median_ms_persist": 270.44,
+   "median_ms_retrieve": 13.02
+  },
+  "250": {
+   "history_after_duplicate_replay": 20,
+   "history_after_first": 20,
+   "median_ms_persist": 267.23,
+   "median_ms_retrieve": 13.79
+  },
+  "50": {
+   "history_after_duplicate_replay": 20,
+   "history_after_first": 20,
+   "median_ms_persist": 289.42,
+   "median_ms_retrieve": 16.08
+  },
+  "500": {
+   "history_after_duplicate_replay": 20,
+   "history_after_first": 20,
+   "median_ms_persist": 265.04,
+   "median_ms_retrieve": 13.28
+  }
+ },
+ "environment": {
+  "platform": "win32",
+  "python": "3.15.2",
+  "repeats_pure": 5
+ },
+ "phase": "before",
+ "pure": {
+  "10": {
+   "after_correlation": 20,
+   "assessed_eligible": 10,
+   "max_ms_total": 8.1,
+   "median_ms_assess": 0.76,
+   "median_ms_correlate": 2.98,
+   "median_ms_normalize": 1.17,
+   "median_ms_total": 4.8,
+   "min_ms_total": 4.52,
+   "observations": 20
+  },
+  "100": {
+   "after_correlation": 200,
+   "assessed_eligible": 100,
+   "max_ms_total": 236.93,
+   "median_ms_assess": 7.41,
+   "median_ms_correlate": 213.33,
+   "median_ms_normalize": 9.4,
+   "median_ms_total": 230.14,
+   "min_ms_total": 227.51,
+   "observations": 200
+  },
+  "250": {
+   "after_correlation": 500,
+   "assessed_eligible": 250,
+   "max_ms_total": 1426.17,
+   "median_ms_assess": 18.71,
+   "median_ms_correlate": 1326.05,
+   "median_ms_normalize": 24.59,
+   "median_ms_total": 1367.87,
+   "min_ms_total": 1351.68,
+   "observations": 500
+  },
+  "50": {
+   "after_correlation": 100,
+   "assessed_eligible": 50,
+   "max_ms_total": 66.74,
+   "median_ms_assess": 3.71,
+   "median_ms_correlate": 55.78,
+   "median_ms_normalize": 5.02,
+   "median_ms_total": 65.5,
+   "min_ms_total": 63.64,
+   "observations": 100
+  },
+  "500": {
+   "after_correlation": 1000,
+   "assessed_eligible": 500,
+   "max_ms_total": 5731.21,
+   "median_ms_assess": 39.53,
+   "median_ms_correlate": 5490.45,
+   "median_ms_normalize": 48.44,
+   "median_ms_total": 5578.78,
+   "min_ms_total": 5422.38,
+   "observations": 1000
+  },
+  "peak_memory_500": {
+   "tracemalloc_peak_mib": 4.996
+  }
+ }
+}

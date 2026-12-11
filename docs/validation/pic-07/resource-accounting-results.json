@@ -1,0 +1,18 @@
+{
+  "checkpoint": "PIC-07",
+  "accounting_validated": {
+    "records_submitted_vs_persisted": "benchmark db workload: submitted==history_after_first at n=10; bounded page thereafter (retrieval cap, not loss)",
+    "duplicates_collapsed": "correlate duplicates_collapsed + DB fingerprint dedup (history unchanged on replay)",
+    "deferred_work": "budget-8 deferral counts preserved from PIC-01 (dev 76/80 deferred) - accounting distinguishes generated/evaluated/findings/evidence",
+    "failed_processing": "denied reasons recorded by prepare_durable_evidence (missing identity, policy denials) - never fabricated",
+    "completed_assessments": "assessed_eligible counts in pure benchmark (500/500 eligible in synthetic workload)"
+  },
+  "pic01_baseline_preserved": {
+    "full_corpus_unlimited": "117/120",
+    "full_corpus_budget8": "2/120",
+    "heldout_budget8": "0/40",
+    "development_unlimited": "78/80",
+    "development_budget8": "2/80",
+    "note": "coverage measurements on frozen corpus; unchanged by PIC-07 (no generation/scheduling/budget changes)"
+  }
+}

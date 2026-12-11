@@ -1,0 +1,15 @@
+{
+  "checkpoint": "PIC-07",
+  "mechanism": "DurableEvidenceStore.put_observation dedups on (content_fingerprint, source_record_id) per tenant/entity; replay key in correlate() = fingerprint+observed_at+collected_at+provider_record_id+tenant+scope",
+  "observations": {
+    "identical_replay_collapses_in_correlation": true,
+    "identical_replay_no_new_persisted_row": true,
+    "time_separated_same_content_stays_distinct": true,
+    "historical_not_represented_as_current": true,
+    "expired_not_refreshed_by_replay": true,
+    "synthetic_provenance_preserved": true,
+    "tenant_boundary_respected": true
+  },
+  "measurements": "db workload: duplicate batch replay leaves history count unchanged at every size (10->10, 50/100/250/500->bounded retrieval page 20); correlate duplicate_collapsed counts in benchmark pure runs",
+  "note": "Successful replays return the existing observation id (accepted_observations counts the call, history count proves no duplicate row was created)."
+}

@@ -1,0 +1,27 @@
+{
+  "checkpoint": "PIC-07",
+  "whoisjson": {
+    "config_gate": "default-off (WhoisJsonFallbackAdapter requires explicit construction + env key)",
+    "credential_handling": "Secret wrapper, sanitized errors/logs (contract suites green)",
+    "usage_accounting": "QuotaLedger minute/monthly + durable accounting; defaults match published Basic 20/min, 1000/mo",
+    "error_classification": "auth/rate-limit/credits/malformed/oversize/timeout single-attempt taxonomy",
+    "attribution": "license_reference + attribution fields carried into evidence",
+    "failure_isolation": "verified PIC-04/PIC-07 (failure never becomes negative result)",
+    "licensing": "display-with-attribution permitted; redistribution prohibited (register in PIC-04)",
+    "rollback": "disable via env/config gate-off; no schema dependency",
+    "live_readiness": "NOT ESTABLISHED (offline only)"
+  },
+  "ipinfo_lite": {
+    "config_gate": "default-off with activation gate evaluation",
+    "credential_handling": "Secret wrapper; credential-echo payloads rejected",
+    "usage_accounting": "accounting sessions + per-scan caps in code (Lite API itself unlimited per publisher)",
+    "error_classification": "status taxonomy + malformed rejection incl. IP mismatch",
+    "attribution": "CC BY-SA 4.0 ATTRIBUTION_NOTE in provenance",
+    "failure_isolation": "verified",
+    "licensing": "Lite CC BY-SA commercial-with-attribution; non-Lite needs Commercial license",
+    "rollback": "gate-off",
+    "live_readiness": "NOT ESTABLISHED (offline only)"
+  },
+  "others": "WhoisFreaks/DNSniffer experimental-blocked; AbuseIPDB/Pulsedive/OTX no production adapters; URLhaus blocked (PIC-04 classifications retained)",
+  "pilot_prerequisites": "see PIC-04 activation-prerequisites.md (owner-gated; attribution surfacing, GDPR handling, quota budget, bounded live contract check)"
+}

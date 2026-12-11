@@ -1,0 +1,14 @@
+{
+  "checkpoint": "PIC-07",
+  "tested": {
+    "local_pure_workloads_records": [10, 50, 100, 250, 500],
+    "db_persist_workloads_records": [10, 50, 100, 250, 500],
+    "repeats": "pure x5 (median), db x3 (median)",
+    "concurrent_tenants": "sequential multi-org fixture orgs in suites; tenant isolation asserted (0 cross-tenant items)",
+    "duplicate_submissions": "full-batch replay at every size: history unchanged",
+    "component_unavailability": "certificate/provider failure isolation (PIC-04/PIC-05 probes)",
+    "db_interruption": "not injected destructively; restart = engine dispose + reconnect retrieval (PIC-05), recovery suite green"
+  },
+  "not_tested": ["hosted capacity", "external throughput", "memory-pressure OOM behaviour"],
+  "limits_observed": "bounded history retrieval page (MAX_DURABLE_ITEMS) at >=50 records in benchmark harness (limit=500 requested, page returned 20); persist flat ~260ms median dominated by fixed batch overhead on loopback PG"
+}

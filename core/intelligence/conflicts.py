@@ -18,7 +18,7 @@ from .evidence import (
     VerificationDimension,
     _parse_timestamp,
 )
-from .provenance import same_scope, usable_evidence
+from .provenance import normalize_scope_key, usable_evidence
 
 
 class ConflictResolution(str, Enum):
@@ -141,13 +141,28 @@ def analyze_conflicts(
     by_dimension: dict[VerificationDimension, list[EvidenceObservation]] = {}
     for obs in ordered:
         by_dimension.setdefault(obs.dimension, []).append(obs)
+    # PIC-07: cache per-observation usability + normalized scope key once.
+    # Pairwise scope normalization (IDNA encodes) dominated batch correlation
+    # (measured 98% of pure processing at 500 records); semantics unchanged.
+    _usable: dict[int, bool] = {}
+    _scope_keys: dict[int, str] = {}
+    for obs in ordered:
+        _usable[id(obs)] = usable_evidence(obs)
+        _scope_keys[id(obs)] = normalize_scope_key(
+            obs.entity_scope, obs.scope_key, fallback_domain=obs.domain)
+
+    def _same_scope_cached(left, right) -> bool:
+        return bool(left.tenant_id == right.tenant_id
+                    and left.entity_scope is right.entity_scope
+                    and _scope_keys[id(left)] == _scope_keys[id(right)])
+
     for group in by_dimension.values():
         for index, left in enumerate(group):
             for right in group[index + 1:]:
-                if not usable_evidence(left) or not usable_evidence(right):
+                if not _usable[id(left)] or not _usable[id(right)]:
                     non_comparable += 1
                     continue
-                if not same_scope(left, right):
+                if not _same_scope_cached(left, right):
                     non_comparable += 1
                     continue
                 if left.evidence_type is not right.evidence_type:

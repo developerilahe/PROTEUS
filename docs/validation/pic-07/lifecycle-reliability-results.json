@@ -1,0 +1,14 @@
+{
+  "checkpoint": "PIC-07",
+  "evidence": "Existing DB-gated suites on disposable PostgreSQL (see report §6 for exact run): test_persistence (claim atomicity, terminal-state immutability, recovery of interrupted scans, revoked-membership blocking), test_monitoring_persistence (job claiming/fencing, occurrence idempotency), test_die14_cases (creation idempotency, alert->case dedup), test_die09_integration (durable pipeline fail-closed paths)",
+  "scenarios": {
+    "successful_completion": "covered by suites",
+    "partial_evidence_availability": "covered (fail-closed durable outcome, no fabricated evidence)",
+    "controlled_timeout": "covered by provider/enrichment suites (PIC-04)",
+    "recoverable_component_failure": "covered (engine unavailable -> comparison_unavailable, persistence still represented distinctly)",
+    "duplicate_execution_attempt": "claim_scan atomicity + alert occurrence idempotency (probed in PIC-05/PIC-07 runs)",
+    "application_restart": "PIC-05 restart retrieval + recover_on_startup suite",
+    "terminal_state_preservation": "covered by test_claim_is_atomic_and_terminal_states_are_immutable"
+  },
+  "pic07_changes_to_lifecycle": "none (no lifecycle defects confirmed; correlate optimization only)"
+}

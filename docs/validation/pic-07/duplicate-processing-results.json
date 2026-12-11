@@ -1,0 +1,10 @@
+{
+  "checkpoint": "PIC-07",
+  "before": {"correlate_ms_median_500_records": 5490.45, "pure_total_ms_median_500": 5578.78, "correlate_share_pct": 98.4},
+  "after": {"correlate_ms_median_500_records": 156.21, "pure_total_ms_median_500": 250.6, "correlate_share_pct": 62.3},
+  "speedup_total_500": "22.3x",
+  "speedup_correlate_500": "35.1x",
+  "equivalence": "observations emitted and after-correlation counts identical at every size (10/50/100/250/500); cp91c2 + evidence-contract + temporal suites green (146 passed batch)",
+  "root_cause": "normalize_scope_key -> to_ascii -> IDNA encode executed per pair (1,006,000 calls for 1000 observations), plus full-list independence scans",
+  "fix": "core/intelligence/conflicts.py: per-observation usable+scope-key cache; core/intelligence/evidence.py: independence candidates bucketed by normalized scope. Order/counts preserved."
+}
