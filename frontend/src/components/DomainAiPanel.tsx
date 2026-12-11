@@ -445,10 +445,19 @@ export function DomainAiPanel({
           <div className="ai-provider-badge">
             <GeminiBrandMark />
             <div className="ai-provider-text">
-              <span className="ai-provider-name">
-                {currentAnalysis?.provider || 'Google Gemini'} · {currentAnalysis?.model_label || 'AI model'}
-              </span>
-              <span className="ai-model-id">AI-generated advisory analysis</span>
+              {currentAnalysis?.execution === 'stub' ? (
+                <>
+                  <span className="ai-provider-name">Deterministic stub — not a provider response</span>
+                  <span className="ai-model-id">Test endpoint output; never persisted as a saved assessment</span>
+                </>
+              ) : (
+                <>
+                  <span className="ai-provider-name">
+                    {currentAnalysis?.provider || 'Google Gemini'} · {currentAnalysis?.model_label || 'AI model'}
+                  </span>
+                  <span className="ai-model-id">AI-generated advisory analysis</span>
+                </>
+              )}
             </div>
           </div>
 

@@ -898,6 +898,8 @@ export interface DomainAiExplanationDto {
   report_draft?: string | null;
   /** UIX-FINAL: true only when the assessment was durably persisted server-side. */
   assessment_persisted?: boolean | null;
+  /** DEMO-04: execution provenance — "provider" (real provider call) or "stub" (deterministic test endpoint). */
+  execution?: string | null;
 }
 
 /** DIE-13/DIE-14: advisory AI operation readback. Never authoritative. */

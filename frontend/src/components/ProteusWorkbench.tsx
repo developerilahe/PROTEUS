@@ -37,6 +37,7 @@ import {
   formatPrimaryTier,
   formatPrimaryTierShort,
   formatStatusLabel,
+  findingStatusLabel,
   formatTechnique,
   isLegacyAssessment,
   primaryTier,
@@ -1094,7 +1095,10 @@ export function ProteusWorkbench({
                           {new Set(filteredFindings.map((f) => f.domain.toLowerCase())).size}
                         </span>
                         <span className="list-pane-records-label">
-                          {filteredFindings.length} finding record{filteredFindings.length === 1 ? '' : 's'}
+                          {filteredFindings.length ===
+                          new Set(filteredFindings.map((f) => f.domain.toLowerCase())).size
+                            ? 'unique domains'
+                            : `${filteredFindings.length} finding records`}
                         </span>
                       </div>
 
@@ -1273,7 +1277,7 @@ export function ProteusWorkbench({
                             ? 'tier-LOW'
                             : `tier-${primary}`;
                           const technique = f.candidate.technique ?? f.candidate.rule;
-                          const statusLabel = formatStatusLabel(f.status);
+                          const statusLabel = findingStatusLabel(f);
 
                           return (
                             <div

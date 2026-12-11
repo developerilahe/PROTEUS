@@ -7,6 +7,7 @@ no external resources, no layout generation by a model.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from typing import Any, Mapping, Sequence
 
@@ -115,6 +116,7 @@ def build_report_data(
     evidence_snapshot_id: str = "",
     provider: str = "Not recorded",
     screenshots: Sequence[Mapping[str, Any]] = (),
+    context_truncation: Mapping[str, Any] | None = None,
     confidentiality: str = "CONFIDENTIAL — AUTHORIZED RECIPIENTS ONLY",
 ) -> dict:
     """Build a normalized report data structure from persisted report fields.
@@ -225,8 +227,24 @@ def build_report_data(
             text = _s(rec)
             if not text:
                 continue
-            refs = resolved_refs[:3] if resolved_refs else []
-            rec_refs = ", ".join(refs) if refs else "General guidance"
+            # DEMO-04: cite evidence relevant to this action (token overlap
+            # with fact descriptions/sources), not the same first three refs
+            # for every recommendation.
+            action_tokens = {
+                tok for tok in re.findall(r"[a-z0-9]+", text.lower())
+                if len(tok) > 3
+            }
+            scored = []
+            for fact in facts:
+                haystack = f"{fact.get('description', '')} {fact.get('section', '')} {fact.get('source', '')}".lower()
+                score = sum(1 for tok in action_tokens if tok in haystack)
+                if score:
+                    scored.append((score, fact["ref"]))
+            scored.sort(key=lambda item: (-item[0], item[1]))
+            picked = [ref for _, ref in scored[:2]]
+            if not picked and resolved_refs:
+                picked = [resolved_refs[index % len(resolved_refs)]]
+            rec_refs = ", ".join(picked) if picked else "General guidance"
             rec_rows.append([
                 f"P{index + 1}",
                 text,
@@ -281,7 +299,17 @@ def build_report_data(
         "infrastructure_findings": _as_text(n.get("infrastructure_findings") or ""),
         "website_findings": _as_text(n.get("website_inspection_findings") or ""),
         "visual_evidence": _as_text(n.get("visual_brand_evidence") or ""),
-        "limitations": _as_text(n.get("evidence_limitations") or n.get("missing_information") or ""),
+        "limitations": _as_text(n.get("evidence_limitations") or n.get("missing_information") or "")
+        + (
+            "; Context limits during generation: "
+            + ", ".join(
+                f"{count} record(s) excluded in section {section}"
+                for section, count in sorted((context_truncation or {}).get("dropped", {}).items())
+            )
+            + ". Excluded by context limits is distinct from not collected."
+            if context_truncation and (context_truncation or {}).get("dropped")
+            else ""
+        ),
         "related_domains": _as_text(n.get("related_domains") or n.get("related_infrastructure") or ""),
         "recommendations": [str(x) for x in recommended if _s(x)],
         "recommendation_rows": rec_rows,
@@ -297,6 +325,7 @@ def build_report_data(
         "evidence_snapshot_id": _s(evidence_snapshot_id),
         "provider": _s(provider),
         "screenshots": list(screenshots or []),
+        "context_truncation": dict(context_truncation or {}),
         # Category availability derived from actual evidence observations.
         "category_evidence": {
             section: [f["ref"] for f in items] for section, items in category_evidence.items()
@@ -428,10 +457,14 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         if refs:
             r.section("Appendix A. Evidence reference index")
             by_raw = {str(f.get("id")): f for f in (data.get("facts") or [])}
+            by_ref = {str(f.get("ref")): f for f in (data.get("facts") or [])}
             for raw in refs:
-                f = by_raw.get(str(raw), {})
+                # DEMO-04: refs are resolved E-labels for known ids; look up
+                # by label first (previously keyed by raw id only, producing
+                # "unknown · unknown" metadata for every resolved entry).
+                f = by_ref.get(str(raw)) or by_raw.get(str(raw), {})
                 r.bullet(
-                    f"{f.get('ref', raw)} — {raw} · "
+                    f"{f.get('ref', raw)} — {f.get('id', raw)} · "
                     f"{f.get('source', 'unknown')} · {f.get('timestamp', 'unknown')}"
                 )
         else:

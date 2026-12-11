@@ -154,6 +154,21 @@ def _kilo_endpoint() -> str:
     return f"{cleaned}/api/v1/chat/completions"
 
 
+def _execution_kind() -> str:
+    """DEMO-04: distinguish deterministic stub endpoints from provider calls.
+
+    A localhost endpoint is a test double by construction; its responses must
+    never be presented (or persisted) as genuine provider-generated output.
+    """
+    try:
+        from urllib.parse import urlparse
+
+        host = (urlparse(_kilo_endpoint()).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        host = ""
+    return "stub" if host in {"127.0.0.1", "localhost", "::1"} else "provider"
+
+
 def _kilo_model(fallback_model: str) -> str:
     if fallback_model.startswith("kilo-auto/"):
         return fallback_model
@@ -1234,6 +1249,7 @@ async def explain_domain(
             "provider": AI_PROVIDER,
             "model": model_id,
             "model_label": model_label,
+            "execution": _execution_kind(),
             "domain": clean_domain,
             "in_scope": False,
             "answer": _truncate(parsed.get("answer"), 600) or SCOPE_REFUSAL,
@@ -1252,6 +1268,7 @@ async def explain_domain(
         "provider": "Kilo AI" if kilo_active else AI_PROVIDER,
         "model": _kilo_model(model_id) if kilo_active else model_id,
         "model_label": f"Kilo ({_kilo_model(model_id)})" if kilo_active else model_label,
+        "execution": _execution_kind(),
         "domain": clean_domain,
         "in_scope": True,
         "answer": _truncate(parsed.get("answer"), 1200)
@@ -1335,6 +1352,7 @@ async def ask_assistant(
         "provider": "Kilo AI" if kilo_active else AI_PROVIDER,
         "model": model_id,
         "model_label": f"Kilo ({model_id})" if kilo_active else model_label,
+        "execution": _execution_kind(),
         "reply": cleaned,
         "in_scope": True,
     }

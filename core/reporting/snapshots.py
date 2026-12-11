@@ -144,6 +144,10 @@ async def capture(db, report, *, package=None, provider=None):
                              data_provenance=i.data_provenance,
                              observed_at=i.observed_at) for i in package.items] if package else old.get("ai_evidence", []),
         "provider": provider or old.get("provider", "Not recorded"),
+        "context_truncation": (
+            dict(getattr(package, "context_truncation", {}) or {})
+            if package is not None else old.get("context_truncation", {})
+        ),
         "requested_model": report.model_id, "returned_model": old.get("returned_model"),
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "source_revision": source_digest(rows),

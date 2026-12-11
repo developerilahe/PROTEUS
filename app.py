@@ -2820,7 +2820,9 @@ async def ai_explain_domain(
         # panel restores this validated assessment without new inference;
         # failures here never fail a delivered assessment.
         result["assessment_persisted"] = False
-        if persist_ctx is not None and result.get("in_scope"):
+        # DEMO-04: deterministic stub responses are never persisted as saved
+        # provider assessments.
+        if persist_ctx is not None and result.get("in_scope") and result.get("execution") != "stub":
             try:
                 tenant_p, scan_ctx_p, persisted_p = persist_ctx
                 manager = getattr(request.app.state, "db", None)
@@ -3383,6 +3385,16 @@ async def _die13_context(
     return builder.for_transmission(context)
 
 
+def _execution_kind_for(provider_id: Any, model_id: Any) -> str:
+    """DEMO-04: deterministic fixture executions must never masquerade as
+    genuine provider-generated output."""
+    provider = str(provider_id or "").strip().lower()
+    model = str(model_id or "").strip().lower()
+    if provider in {"controlled", "controlled-provider", "fixture", "stub"} or model == "controlled-provider":
+        return "fixture"
+    return "provider"
+
+
 async def _scan_identity(tenant: Any, investigation_id: Any) -> tuple[str, list[str]]:
     """Authoritative (brand, finding domains) for an investigation.
 
@@ -3586,6 +3598,7 @@ async def _ai_investigation_summary(
         monitored_brand=_brand or None,
         evidence=evidence_items,
         untrusted_content=untrusted,
+        context_truncation=(context.get("truncation") if isinstance(context, Mapping) else None),
     )
     try:
         await ledger.admit()
@@ -3766,6 +3779,7 @@ async def _ai_investigation_summary(
         "provider": result.receipt.usage.provider_id or "kilo",
         "model": result.model_id,
         "model_label": result.model_id,
+        "execution": _execution_kind_for(result.receipt.usage.provider_id, result.model_id),
         "operation": "investigation_summary",
         "report_id": str(report.id),
         "investigation_id": str(report.investigation_id),
@@ -4105,6 +4119,7 @@ async def ai_chat(
         monitored_brand=str(_identity_facts.get("brand") or _db_brand or "") or None,
         evidence=evidence_items,
         untrusted_content=untrusted,
+        context_truncation=(context.get("truncation") if isinstance(context, Mapping) else None),
     )
 
     try:
@@ -4315,6 +4330,8 @@ async def ai_chat(
         "provider": result.result.usage.provider_id or "kilo",
         "model": result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
         "model_label": result.result.usage.model_id or "nvidia/nemotron-3.5-super-vl:free",
+        "execution": _execution_kind_for(
+            result.result.usage.provider_id, result.result.usage.model_id),
         "operation": "investigation_summary",
         "ai_generated": True,
         "authoritative": False,
@@ -4716,6 +4733,7 @@ async def export_ai_report_pdf(
         model_id=(snapshot or {}).get("requested_model") or export_model_id,
         returned_model=(snapshot or {}).get("returned_model") or "",
         prompt_version=export_prompt, evidence_snapshot_id=export_snapshot,
+        context_truncation=(snapshot or {}).get("context_truncation") or {},
     )
     data["provider"] = (snapshot or {}).get("provider") or "Not recorded"
     data["stored_title"] = stored_title

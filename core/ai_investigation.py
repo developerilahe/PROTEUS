@@ -108,6 +108,9 @@ class EvidencePackage:
     untrusted_content: tuple[str, ...] = ()
     injection_attempts: tuple[str, ...] = ()
     snapshot_id: str = ""
+    # DEMO-04: deterministic context-limit disclosure from the builder
+    # (records excluded by context limits are distinct from not collected).
+    context_truncation: dict = field(default_factory=dict)
 
     @property
     def by_id(self) -> dict[str, EvidenceItem]:
@@ -139,6 +142,7 @@ def build_package(
     *, tenant_id: str, investigation_id: str, domain: str,
     monitored_brand: str | None, evidence: list[Mapping[str, Any]],
     untrusted_content: list[Any] | None = None,
+    context_truncation: Mapping[str, Any] | None = None,
 ) -> EvidencePackage:
     """Tenant-bound evidence package; caller-supplied facts are selectors only."""
     items: list[EvidenceItem] = []
@@ -192,6 +196,7 @@ def build_package(
              "observed_at": i.observed_at, "source": i.source} for i in items
         ],
         "untrusted": untrusted,
+        "context_truncation": dict(context_truncation or {}),
     }, sort_keys=True, separators=(",", ":"))
     return EvidencePackage(
         tenant_id=str(tenant_id), investigation_id=str(investigation_id),
@@ -199,6 +204,7 @@ def build_package(
         items=tuple(items), untrusted_content=tuple(untrusted),
         injection_attempts=tuple(injections),
         snapshot_id=hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+        context_truncation=dict(context_truncation or {}),
     )
 
 
@@ -438,6 +444,28 @@ def validate_report_narrative(analysis: Mapping[str, Any], package: EvidencePack
     )
 
 
+def _replace_forbidden_sentences(text: str) -> str:
+    """DEMO-04: remove whole forbidden sentences instead of substituting a
+    phrase inside a sentence (which produced fragments such as
+    "No The available evidence does not support that conclusion.
+    indicators are present..."). The safe qualification is appended once.
+    """
+    qualification = "The available evidence does not support that conclusion."
+    sentences = re.split(r"(?<=[.!?])\s+", str(text or "").strip())
+    kept: list[str] = []
+    dropped = False
+    for sentence in sentences:
+        if not sentence.strip():
+            continue
+        if any(pattern.search(sentence) for pattern in _FORBIDDEN_CONCLUSIONS):
+            dropped = True
+            continue
+        kept.append(sentence.strip())
+    if dropped and qualification not in kept:
+        kept.append(qualification)
+    return " ".join(kept)
+
+
 def repair_analysis(
     analysis: dict[str, Any], package: EvidencePackage, report: ValidationReport,
 ) -> dict[str, Any]:
@@ -462,16 +490,12 @@ def repair_analysis(
     if report.forbidden_claims:
         for key in ("executive_summary", "possible_threat_scenario", "potential_business_impact"):
             if isinstance(result.get(key), str):
-                text = result[key]
-                for pattern in _FORBIDDEN_CONCLUSIONS:
-                    text = pattern.sub("The available evidence does not support that conclusion.", text)
-                result[key] = text
+                result[key] = _replace_forbidden_sentences(result[key])
         for key in LIST_FIELDS:
             if isinstance(result.get(key), list):
                 result[key] = [
-                    "The available evidence does not support that conclusion."
-                    if any(pattern.search(str(item)) for pattern in _FORBIDDEN_CONCLUSIONS)
-                    else item for item in result[key]
+                    repaired for item in result[key]
+                    if (repaired := _replace_forbidden_sentences(str(item)))
                 ]
     if report.injection_violations:
         for key in LIST_FIELDS:
@@ -507,16 +531,12 @@ def repair_report_narrative(
     if report.forbidden_claims:
         for key in ("executive_summary", "threat_assessment", "potential_business_impact"):
             if isinstance(result.get(key), str):
-                text = result[key]
-                for pattern in _FORBIDDEN_CONCLUSIONS:
-                    text = pattern.sub("The available evidence does not support that conclusion.", text)
-                result[key] = text
+                result[key] = _replace_forbidden_sentences(result[key])
         for key in REPORT_LIST_FIELDS:
             if isinstance(result.get(key), list):
                 result[key] = [
-                    "The available evidence does not support that conclusion."
-                    if any(pattern.search(str(item)) for pattern in _FORBIDDEN_CONCLUSIONS)
-                    else item for item in result[key]
+                    repaired for item in result[key]
+                    if (repaired := _replace_forbidden_sentences(str(item)))
                 ]
     if report.injection_violations:
         for key in REPORT_LIST_FIELDS:

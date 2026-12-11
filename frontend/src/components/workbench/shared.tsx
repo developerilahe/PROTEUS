@@ -11,6 +11,7 @@ export {
   geoThreatLevel,
   formatRiskLevel,
   formatStatusLabel,
+  findingStatusLabel,
   isLegacyAssessment,
   getPlainTakeaway,
   getPrimaryIp,

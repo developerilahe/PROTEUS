@@ -29,6 +29,7 @@ import {
   edgesForEntity,
   filterRelationshipGraph,
   formatEvidenceProvenanceBadge,
+  findingStatusLabel,
   formatObservedWindow,
   formatRelationshipCategory,
   layoutRelationshipGraph,
@@ -705,7 +706,7 @@ export function DossierPane({
       activeFinding.status === 'DRIFT DETECTED');
 
   const primaryIp = getPrimaryIp(activeFinding);
-  const statusLabel = formatStatusLabel(activeFinding.status);
+  const statusLabel = findingStatusLabel(activeFinding);
   const riskLevelLabel = formatPrimaryTier(activeFinding);
 
   const handleCopyDomain = async () => {

@@ -84,6 +84,23 @@ export function formatStatusLabel(status: FindingStatus | string): string {
   }
 }
 
+/**
+ * DEMO-04: synthetic fixture findings must never look live-verified.
+ * Detection uses server-recorded provenance only (candidate provenance or
+ * fixture fact source), never the display status string.
+ */
+export function isSyntheticFinding(finding: FindingDto): boolean {
+  const provenance = (finding.candidate as { provenance?: Record<string, unknown> } | undefined)?.provenance;
+  if (provenance?.data_provenance === 'synthetic_fixture') return true;
+  const source = (finding.facts as { source?: string } | null | undefined)?.source;
+  return source === 'synthetic' || source === 'fixture';
+}
+
+export function findingStatusLabel(finding: FindingDto): string {
+  if (isSyntheticFinding(finding)) return 'Fixture — not live verified';
+  return formatStatusLabel(finding.status);
+}
+
 export function formatRiskLevel(score: number, status?: FindingStatus | string): string {
   if (status === 'FIXTURE') return 'Fixture / Modeled';
   if (score >= 75) return 'Critical';

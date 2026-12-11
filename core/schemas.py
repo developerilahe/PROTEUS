@@ -1420,6 +1420,10 @@ class DomainAiExplanation(BaseModel):
     infrastructure_and_registration_notes: list[str] = []
     recommended_next_steps: list[str] = []
     evidence_context: AiEvidenceContext | None = None
+    # DEMO-04: execution provenance + persistence truth (previously stripped
+    # by response_model filtering, so the panel could not distinguish them).
+    execution: str | None = None
+    assessment_persisted: bool | None = None
 
 
 class AiAssistantContext(BaseModel):
