@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build --base=/static/",
     "preview": "node serve.mjs",
     "start": "node serve.mjs",
     "lint": "tsc --noEmit",

@@ -48,3 +48,12 @@ def test_missing_asset_path_is_404_not_spa_html() -> None:
     resp = client.get("/assets/definitely-missing-bundle.js")
     assert resp.status_code == 404
     assert "text/html" not in resp.headers.get("content-type", "")
+
+
+def test_canonical_build_uses_static_base() -> None:
+    """The /static/ base must come from the normal build command, not a
+    one-off manual flag (DEMO-01 permanence requirement)."""
+    import json
+
+    pkg = json.loads((Path(app_module.__file__).resolve().parent / "frontend" / "package.json").read_text(encoding="utf-8"))
+    assert "--base=/static/" in pkg["scripts"]["build"]
