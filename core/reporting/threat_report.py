@@ -157,6 +157,7 @@ def build_report_data(
             "section": _s(item.get("section") or "observation"),
             "state": _s(item.get("state") or item.get("freshness") or "AVAILABLE").upper(),
             "source": _s(item.get("source") or "unknown"),
+            "provenance": _s(item.get("provenance") or item.get("data_provenance") or ""),
             "timestamp": _parse_timestamp(item.get("observed_at") or item.get("source_observed_at")),
             "description": _as_text(item_facts or item.get("description") or item.get("value")),
             "fact_lines": _facts_to_strings(item_facts),
@@ -299,6 +300,14 @@ def build_report_data(
         "infrastructure_findings": _as_text(n.get("infrastructure_findings") or ""),
         "website_findings": _as_text(n.get("website_inspection_findings") or ""),
         "visual_evidence": _as_text(n.get("visual_brand_evidence") or ""),
+        "synthetic_evidence": any(
+            marker in f"{f.get('source', '')} {f.get('provenance', '')}".lower()
+            for f in facts
+            for marker in ("synthetic", "fixture", "offline fixture", "controlled")
+        ),
+        "unavailable_evidence_count": sum(
+            1 for f in facts
+            if str(f.get("state", "")).upper() in ("UNAVAILABLE", "NOT_COLLECTED", "NOT COLLECTED", "BLOCKED")),
         "limitations": _as_text(n.get("evidence_limitations") or n.get("missing_information") or "")
         + (
             "; Context limits during generation: "
@@ -308,6 +317,14 @@ def build_report_data(
             )
             + ". Excluded by context limits is distinct from not collected."
             if context_truncation and (context_truncation or {}).get("dropped")
+            else ""
+        )
+        + (
+            f"; {sum(1 for f in facts if str(f.get('state', '')).upper() in ('UNAVAILABLE', 'NOT_COLLECTED', 'NOT COLLECTED', 'BLOCKED'))}"
+            " evidence record(s) were unavailable or not collected for this report. "
+            "Unavailable evidence is disclosed as a gap above and is not treated as a negative result "
+            "or as evidence of safety."
+            if any(str(f.get("state", "")).upper() in ("UNAVAILABLE", "NOT_COLLECTED", "NOT COLLECTED", "BLOCKED") for f in facts)
             else ""
         ),
         "related_domains": _as_text(n.get("related_domains") or n.get("related_infrastructure") or ""),
@@ -344,6 +361,16 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         str(data.get("title", "Threat Intelligence Report")),
         f"{'Executive' if mode_exec else 'Detailed'} view · {data.get('domain')} · {data.get('brand')}",
     )
+
+    # REL-01: synthetic/fixture evidence must be prominent, not buried in
+    # limitations prose. Controlled fixtures never read as live observations.
+    if data.get("synthetic_evidence"):
+        r.callout(
+            "SYNTHETIC / FIXTURE EVIDENCE — controlled or fixture observations are "
+            "presented in this report. They are not live observations of the "
+            "investigated domain and must not be read as current real-world evidence.",
+            label="Synthetic evidence disclosure",
+        )
 
     # Compact top strip: domain, brand, version, status.
     r.key_value_panel([
@@ -437,7 +464,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
             rows = [[row[0], row[1], row[4], row[5]] for row in recs]
             r.table(Table(
                 headers=["Priority", "Recommended action", "Suggested timeframe", "Evidence"],
-                rows=rows, widths=[60, 270, 110, 74],
+                rows=rows, widths=[60, 270, 110, 74], keep_rows_together=True,
             ))
         else:
             r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)
@@ -679,7 +706,7 @@ def _render_body(r: DocumentRenderer, data: Mapping[str, Any], mode_exec: bool) 
         rows = [[row[0], row[1], row[2], row[3], row[4], row[5]] for row in rec_rows]
         r.table(Table(
             headers=["Priority", "Recommended action", "Reason", "Suggested team", "Suggested timeframe", "Evidence"],
-            rows=rows, widths=[55, 125, 100, 80, 78, 76],
+            rows=rows, widths=[55, 125, 100, 80, 78, 76], keep_rows_together=True,
         ))
     else:
         r.paragraph("No validated recommendations are available.", size=FONT_SIZE_SMALL)

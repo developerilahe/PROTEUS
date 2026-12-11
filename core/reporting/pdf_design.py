@@ -86,17 +86,36 @@ def _wrap(text: str, width: int) -> list[str]:
 
 
 def _fit_lines(text: Any, width: float, font: str, size: float) -> list[str]:
-    """Wrap by actual glyph widths, including unbroken URLs and identifiers."""
+    """Wrap by actual glyph widths, including unbroken URLs and identifiers.
+
+    REL-01: long tokens (domains, identifiers) first break at [-.] segment
+    boundaries so e.g. a domain wraps at a dot/hyphen instead of mid-label
+    ("pic09-alpha.example" -> "pic09-alpha." / "example"); character-level
+    splitting is only a fallback for a single over-wide segment.
+    """
     lines, current = [], ""
+    segments: list[tuple[str, bool]] = []
     for word in _clean(text).split():
-        candidate = f"{current} {word}" if current else word
+        # Split keeping separators attached to the preceding segment.
+        parts, buf = [], ""
+        for ch in word:
+            buf += ch
+            if ch in "-.":
+                parts.append(buf)
+                buf = ""
+        if buf:
+            parts.append(buf)
+        for index, part in enumerate(parts):
+            segments.append((part, index == 0))
+    for segment, starts_new_word in segments:
+        candidate = f"{current} {segment}" if current and starts_new_word else current + segment
         if pdfmetrics.stringWidth(candidate, font, size) <= width:
             current = candidate
             continue
         if current:
             lines.append(current)
         current = ""
-        for char in word:
+        for char in segment:
             if current and pdfmetrics.stringWidth(current + char, font, size) > width:
                 lines.append(current)
                 current = ""
@@ -112,6 +131,7 @@ class Table:
     rows: Sequence[Sequence[Any]]
     widths: Sequence[float] | None = None
     header_repeat: bool = True
+    keep_rows_together: bool = False
 
     def col_widths(self) -> list[float]:
         if self.widths and len(self.widths) == len(self.headers):
@@ -365,6 +385,15 @@ class DocumentRenderer:
                 if self.y - needed < BODY_BOTTOM:
                     self._new_page()
                 draw_header()
+            elif table.keep_rows_together and offset == 0:
+                # REL-01: move a whole row to the next page instead of
+                # splitting it across pages (recommendation rows).
+                row_height = count * leading + 10
+                capacity = int((self.y - BODY_BOTTOM - 10) // leading)
+                page_capacity = int((BODY_TOP - BODY_BOTTOM - 10 - header_h) // leading)
+                if count > capacity and count <= page_capacity:
+                    self._new_page()
+                    draw_header()
             while offset < count:
                 capacity = int((self.y - BODY_BOTTOM - 10) // leading)
                 if capacity < 1:
